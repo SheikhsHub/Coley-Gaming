@@ -1,5 +1,6 @@
 /**
- * Room server (Vercel function): POST /api/room.
+ * Room server (Vercel function): POST /api/room. Bundled into api/room.js by
+ * `npm run build` (Vercel cannot load extensionless TypeScript imports).
  *
  * Needs two settings in the Vercel project:
  *   VITE_SUPABASE_URL      public project URL (already set)
@@ -7,8 +8,8 @@
  *                          Never sent to browsers, never committed.
  */
 import { createClient } from '@supabase/supabase-js';
-import { createRoomService } from '../server/rooms';
-import { supabaseStore } from '../server/supabaseStore';
+import { createRoomService } from './rooms';
+import { supabaseStore } from './supabaseStore';
 import type { RoomRequest } from '../src/online/protocol';
 
 declare const process: { env: Record<string, string | undefined> };

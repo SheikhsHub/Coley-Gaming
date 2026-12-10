@@ -1,0 +1,3018 @@
+import { createClient } from "@supabase/supabase-js";
+// src/engine/timer.ts
+/**
+* Turn timer as plain data. Deadline-based (not a countdown) so it survives
+* re-renders, reconnects and clock-driven tests.
+*/
+var DEFAULT_TURN_MS = 15e3;
+function createTimer(enabled, durationMs = DEFAULT_TURN_MS) {
+	return {
+		enabled,
+		durationMs,
+		deadline: null
+	};
+}
+function startTurn(timer, now) {
+	return {
+		...timer,
+		deadline: timer.enabled ? now + timer.durationMs : null
+	};
+}
+function stopTurn(timer) {
+	return {
+		...timer,
+		deadline: null
+	};
+}
+function isExpired(timer, now) {
+	return timer.deadline !== null && now >= timer.deadline;
+}
+// src/engine/session.ts
+function startSession(rules, seats, options, timer, rng, now) {
+	if (seats.length < rules.minPlayers || seats.length > rules.maxPlayers) throw new Error(`${rules.id} needs ${rules.minPlayers}-${rules.maxPlayers} players`);
+	const game = rules.setup(seats.length, options, rng);
+	return resync(rules, {
+		game,
+		seats,
+		timer,
+		timedSeat: null,
+		status: rules.status(game),
+		lastEvents: []
+	}, now);
+}
+/** Restart or stop the timer whenever the seat to move changes. */
+function resync(rules, s, now) {
+	const status = rules.status(s.game);
+	const seat = status.kind === "playing" ? rules.currentSeat(s.game) : null;
+	if (seat === null) return {
+		...s,
+		status,
+		timedSeat: null,
+		timer: stopTurn(s.timer)
+	};
+	const timer = s.seats[seat]?.kind === "human" ? startTurn(s.timer, now) : stopTurn(s.timer);
+	return {
+		...s,
+		status,
+		timedSeat: seat,
+		timer
+	};
+}
+function playMove(rules, s, seat, move, rng, now) {
+	if (s.status.kind !== "playing") throw new Error("game is over");
+	if (rules.currentSeat(s.game) !== seat) throw new Error(`not seat ${seat}'s turn`);
+	const t = rules.applyMove(s.game, seat, move, rng);
+	return resync(rules, {
+		...s,
+		game: t.state,
+		lastEvents: t.events
+	}, now);
+}
+/** Applies a timeout if the running turn has expired; otherwise returns `s` unchanged. */
+function tick(rules, s, now) {
+	if (s.status.kind !== "playing" || s.timedSeat === null || !isExpired(s.timer, now)) return s;
+	const seat = s.timedSeat;
+	const t = rules.onTimeout(s.game, seat);
+	const events = [{
+		kind: "timeout",
+		seat
+	}, ...t.events];
+	return resync(rules, {
+		...s,
+		game: t.state,
+		lastEvents: events
+	}, now);
+}
+/** Plays one computer turn if a computer seat is to move; otherwise returns `s`. */
+function playComputerTurn(rules, s, rng, now) {
+	if (s.status.kind !== "playing") return s;
+	const seat = rules.currentSeat(s.game);
+	if (seat === null) return s;
+	const controller = s.seats[seat];
+	if (controller?.kind !== "computer") return s;
+	return playMove(rules, s, seat, rules.chooseMove(s.game, seat, controller.level, rng), rng, now);
+}
+// src/engine/rng.ts
+/** Deterministic seeded generator (mulberry32). For tests and replays only. */
+function seededRng(seed) {
+	let a = seed >>> 0;
+	return () => {
+		a = a + 0x6d2b79f5 >>> 0;
+		let t = a;
+		t = Math.imul(t ^ t >>> 15, t | 1);
+		t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+		return ((t ^ t >>> 14) >>> 0) / 4294967296;
+	};
+}
+/** Cryptographically strong generator for real games (mine maps, deals). */
+function cryptoRng() {
+	const buf = /* @__PURE__ */ new Uint32Array(1);
+	return () => {
+		globalThis.crypto.getRandomValues(buf);
+		return buf[0] / 4294967296;
+	};
+}
+function randomInt(rng, maxExclusive) {
+	return Math.floor(rng() * maxExclusive);
+}
+/** Fisher–Yates; returns a new array. */
+function shuffle(items, rng) {
+	const out = items.slice();
+	for (let i = out.length - 1; i > 0; i--) {
+		const j = randomInt(rng, i + 1);
+		[out[i], out[j]] = [out[j], out[i]];
+	}
+	return out;
+}
+// src/engine/fairplay.ts
+/**
+* Places exactly `perRegion` mines in each region.
+* Regions must not overlap and must each have at least `perRegion` cells.
+*/
+function placeBalancedMines(regions, perRegion, rng) {
+	if (!Number.isInteger(perRegion) || perRegion < 0) throw new Error("perRegion must be a non-negative integer");
+	const seen = /* @__PURE__ */ new Set();
+	const cells = [];
+	for (const region of regions) {
+		if (region.length < perRegion) throw new Error("region smaller than mine count");
+		for (const cell of region) {
+			if (seen.has(cell)) throw new Error(`cell ${cell} appears in more than one region`);
+			seen.add(cell);
+		}
+		cells.push(...shuffle(region, rng).slice(0, perRegion));
+	}
+	return { cells: cells.sort((a, b) => a - b) };
+}
+/** Fixed text form of the map, so the same map always hashes the same way. */
+function canonicalMap(map) {
+	return [...map.cells].sort((a, b) => a - b).join(",");
+}
+function generateSecret() {
+	const bytes = /* @__PURE__ */ new Uint8Array(16);
+	globalThis.crypto.getRandomValues(bytes);
+	return toHex(bytes);
+}
+async function commit(map, secret) {
+	const hash = await sha256Hex(`${canonicalMap(map)}|${secret}`);
+	return {
+		hash,
+		short: shortCode(hash)
+	};
+}
+/** First 8 hex digits, grouped for reading aloud: "3F2A-91C0". */
+function shortCode(hash) {
+	const s = hash.slice(0, 8).toUpperCase();
+	return `${s.slice(0, 4)}-${s.slice(4)}`;
+}
+async function sha256Hex(text) {
+	const digest = await globalThis.crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+	return toHex(new Uint8Array(digest));
+}
+function toHex(bytes) {
+	return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+// src/ui/players.ts
+/**
+* Player identity: icon + colour. To add an icon, append to PLAYER_ICONS and
+* add its SVG drawing in Icon.tsx.
+*/
+var PLAYER_ICONS = [
+	{
+		id: "crown",
+		label: "Crown"
+	},
+	{
+		id: "blow-dryer",
+		label: "Blow dryer"
+	},
+	{
+		id: "book",
+		label: "Book"
+	},
+	{
+		id: "basketball",
+		label: "Basketball"
+	},
+	{
+		id: "x",
+		label: "X"
+	},
+	{
+		id: "o",
+		label: "O"
+	}
+];
+var PLAYER_COLOURS = [
+	{
+		id: "pink",
+		label: "Pink",
+		hex: "#e8478b"
+	},
+	{
+		id: "gold",
+		label: "Gold",
+		hex: "#e0a800"
+	},
+	{
+		id: "slate",
+		label: "Slate",
+		hex: "#4b5563"
+	},
+	{
+		id: "teal",
+		label: "Teal",
+		hex: "#0f9d8a"
+	},
+	{
+		id: "blue",
+		label: "Blue",
+		hex: "#2f6fde"
+	},
+	{
+		id: "purple",
+		label: "Purple",
+		hex: "#8b4fd8"
+	},
+	{
+		id: "orange",
+		label: "Orange",
+		hex: "#ee6a1f"
+	},
+	{
+		id: "green",
+		label: "Green",
+		hex: "#3a9d23"
+	}
+];
+// src/games/uttt/rules.ts
+var TRAPS$1 = [
+	"flip",
+	"skip",
+	"wipe"
+];
+var NINE_LINES = [
+	[
+		0,
+		1,
+		2
+	],
+	[
+		3,
+		4,
+		5
+	],
+	[
+		6,
+		7,
+		8
+	],
+	[
+		0,
+		3,
+		6
+	],
+	[
+		1,
+		4,
+		7
+	],
+	[
+		2,
+		5,
+		8
+	],
+	[
+		0,
+		4,
+		8
+	],
+	[
+		2,
+		4,
+		6
+	]
+];
+function boardOf(cell) {
+	return Math.floor(cell / 9);
+}
+function localOf(cell) {
+	return cell % 9;
+}
+/** Regions the mines are spread across. */
+function mineRegions(mode) {
+	if (mode === "nine") return Array.from({ length: 9 }, (_, b) => Array.from({ length: 9 }, (_, c) => b * 9 + c));
+	const regions = [
+		[],
+		[],
+		[],
+		[]
+	];
+	for (let r = 0; r < 10; r++) for (let c = 0; c < 10; c++) regions[(r < 5 ? 0 : 2) + (c < 5 ? 0 : 1)].push(r * 10 + c);
+	return regions;
+}
+var MINES_PER_REGION = {
+	nine: 1,
+	grid: 2
+};
+function createState$5(players, mineMap) {
+	const mode = players === 2 ? "nine" : "grid";
+	return {
+		mode,
+		players,
+		cells: Array(mode === "nine" ? 81 : 100).fill(null),
+		boards: Array(9).fill(null),
+		forced: null,
+		turn: 0,
+		skipNext: Array(players).fill(false),
+		mines: [...mineMap],
+		mineMap: [...mineMap],
+		lastMove: null,
+		result: { kind: "playing" }
+	};
+}
+function lineOwner(cells, line) {
+	const first = cells[line[0]];
+	if (first === null || first === void 0) return null;
+	return line.every((i) => cells[i] === first) ? first : null;
+}
+function smallBoardResult(cells, b) {
+	const local = cells.slice(b * 9, b * 9 + 9);
+	for (const line of NINE_LINES) {
+		const w = lineOwner(local, line);
+		if (w !== null) return w;
+	}
+	return local.every((c) => c !== null) ? "draw" : null;
+}
+/** Seat with four in a row through `cell` on the big grid, or null. */
+function gridFourAt(cells, cell) {
+	const who = cells[cell];
+	if (who === null || who === void 0) return null;
+	const r0 = Math.floor(cell / 10);
+	const c0 = cell % 10;
+	for (const [dr, dc] of [
+		[0, 1],
+		[1, 0],
+		[1, 1],
+		[1, -1]
+	]) {
+		let run = 1;
+		for (const sign of [1, -1]) {
+			let r = r0 + dr * sign;
+			let c = c0 + dc * sign;
+			while (r >= 0 && r < 10 && c >= 0 && c < 10 && cells[r * 10 + c] === who) {
+				run++;
+				r += dr * sign;
+				c += dc * sign;
+			}
+		}
+		if (run >= 4) return who;
+	}
+	return null;
+}
+function legalMoves$4(s) {
+	if (s.result.kind !== "playing") return [];
+	const out = [];
+	if (s.mode === "grid") {
+		s.cells.forEach((v, i) => v === null && out.push(i));
+		return out;
+	}
+	for (let b = 0; b < 9; b++) {
+		if (s.boards[b] !== null) continue;
+		if (s.forced !== null && s.forced !== b) continue;
+		for (let c = 0; c < 9; c++) if (s.cells[b * 9 + c] === null) out.push(b * 9 + c);
+	}
+	return out;
+}
+function nextSeat(s, from) {
+	return (from + 1) % s.players;
+}
+/** Passes the turn on, consuming any "skip next turn" penalties. */
+function advanceTurn(s, events) {
+	let seat = nextSeat(s, s.turn);
+	for (let guard = 0; guard < s.players && s.skipNext[seat]; guard++) {
+		s.skipNext[seat] = false;
+		events.push({
+			kind: "skipped",
+			seat
+		});
+		seat = nextSeat(s, seat);
+	}
+	s.turn = seat;
+}
+function settle$1(s) {
+	if (s.mode === "grid") {
+		if (s.cells.every((c) => c !== null)) s.result = { kind: "draw" };
+		return;
+	}
+	for (const line of NINE_LINES) {
+		const owners = line.map((b) => s.boards[b]);
+		const w = owners[0];
+		if (typeof w === "number" && owners.every((o) => o === w)) {
+			s.result = {
+				kind: "won",
+				winners: [w]
+			};
+			return;
+		}
+	}
+	if (s.boards.every((b) => b !== null)) {
+		const counts = Array(s.players).fill(0);
+		for (const b of s.boards) if (typeof b === "number") counts[b]++;
+		const best = Math.max(...counts);
+		const winners = counts.flatMap((n, seat) => n === best ? [seat] : []);
+		s.result = winners.length === 1 ? {
+			kind: "won",
+			winners
+		} : { kind: "draw" };
+	}
+}
+function setForced(s, cell) {
+	if (s.mode !== "nine") return;
+	const target = localOf(cell);
+	s.forced = s.boards[target] === null ? target : null;
+}
+function clone$1(s) {
+	return {
+		...s,
+		cells: s.cells.slice(),
+		boards: s.boards.slice(),
+		skipNext: s.skipNext.slice(),
+		mines: s.mines.slice()
+	};
+}
+function applyMove$5(state, seat, cell, rng) {
+	if (state.result.kind !== "playing") throw new Error("game over");
+	if (seat !== state.turn) throw new Error("not your turn");
+	if (!legalMoves$4(state).includes(cell)) throw new Error(`illegal move ${cell}`);
+	const s = clone$1(state);
+	const events = [{
+		kind: "place",
+		seat,
+		cell
+	}];
+	s.cells[cell] = seat;
+	s.lastMove = cell;
+	const mineIdx = s.mines.indexOf(cell);
+	if (mineIdx >= 0) {
+		s.mines.splice(mineIdx, 1);
+		const trap = TRAPS$1[randomInt(rng, TRAPS$1.length)];
+		events.push({
+			kind: "mine",
+			seat,
+			cell,
+			trap
+		});
+		if (trap === "flip") s.cells[cell] = nextSeat(s, seat);
+		else if (trap === "wipe") s.cells[cell] = null;
+		else s.skipNext[seat] = true;
+	}
+	if (s.mode === "nine") {
+		const b = boardOf(cell);
+		const res = smallBoardResult(s.cells, b);
+		if (res !== null) {
+			s.boards[b] = res;
+			events.push({
+				kind: res === "draw" ? "board-full" : "board-won",
+				seat: res === "draw" ? void 0 : res,
+				board: b
+			});
+		}
+		settle$1(s);
+	} else {
+		const w = gridFourAt(s.cells, cell);
+		if (w !== null) s.result = {
+			kind: "won",
+			winners: [w]
+		};
+		else settle$1(s);
+	}
+	if (s.result.kind === "playing") {
+		setForced(s, cell);
+		advanceTurn(s, events);
+		if (legalMoves$4(s).length === 0) {
+			s.forced = null;
+			if (legalMoves$4(s).length === 0) s.result = { kind: "draw" };
+		}
+	}
+	if (s.result.kind === "won") events.push({
+		kind: "win",
+		winners: s.result.winners
+	});
+	return {
+		state: s,
+		events
+	};
+}
+function onTimeout$5(state, seat) {
+	if (seat !== state.turn) return {
+		state,
+		events: []
+	};
+	const s = clone$1(state);
+	const events = [];
+	advanceTurn(s, events);
+	return {
+		state: s,
+		events
+	};
+}
+function wouldWinBoard(s, cell, seat) {
+	const cells = s.cells.slice();
+	cells[cell] = seat;
+	return smallBoardResult(cells, boardOf(cell)) === seat;
+}
+function wouldWinGame(s, cell, seat) {
+	if (s.mode === "grid") {
+		const cells = s.cells.slice();
+		cells[cell] = seat;
+		return gridFourAt(cells, cell) === seat;
+	}
+	if (!wouldWinBoard(s, cell, seat)) return false;
+	const boards = s.boards.slice();
+	boards[boardOf(cell)] = seat;
+	return NINE_LINES.some((line) => line.every((b) => boards[b] === seat));
+}
+/** Can `seat` win small board `b` with one mark right now? */
+function canWinBoardNow(s, b, seat) {
+	if (s.boards[b] !== null) return false;
+	for (let c = 0; c < 9; c++) if (s.cells[b * 9 + c] === null && wouldWinBoard(s, b * 9 + c, seat)) return true;
+	return false;
+}
+function gridLineScore(s, cell, seat) {
+	const r0 = Math.floor(cell / 10);
+	const c0 = cell % 10;
+	let score = 0;
+	for (const [dr, dc] of [
+		[0, 1],
+		[1, 0],
+		[1, 1],
+		[1, -1]
+	]) {
+		let run = 0;
+		for (const sign of [1, -1]) {
+			let r = r0 + dr * sign;
+			let c = c0 + dc * sign;
+			while (r >= 0 && r < 10 && c >= 0 && c < 10 && s.cells[r * 10 + c] === seat) {
+				run++;
+				r += dr * sign;
+				c += dc * sign;
+			}
+		}
+		score += run * run;
+	}
+	return score;
+}
+function scoreMove(s, cell, seat) {
+	if (wouldWinGame(s, cell, seat)) return 1e4;
+	let score = 0;
+	for (let o = 0; o < s.players; o++) if (o !== seat && wouldWinGame(s, cell, o)) score += 5e3;
+	if (s.mode === "grid") {
+		score += gridLineScore(s, cell, seat) * 10;
+		for (let o = 0; o < s.players; o++) if (o !== seat) score += gridLineScore(s, cell, o) * 6;
+		const r = Math.floor(cell / 10);
+		const c = cell % 10;
+		return score - (Math.abs(r - 4.5) + Math.abs(c - 4.5));
+	}
+	if (wouldWinBoard(s, cell, seat)) score += 300;
+	for (let o = 0; o < s.players; o++) if (o !== seat && wouldWinBoard(s, cell, o)) score += 200;
+	const target = localOf(cell);
+	const opp = nextSeat(s, seat);
+	const after = s.boards.slice();
+	if (wouldWinBoard(s, cell, seat)) after[boardOf(cell)] = seat;
+	if (after[target] !== null) score -= 120;
+	else if (canWinBoardNow(s, target, opp)) score -= 250;
+	const local = localOf(cell);
+	score += local === 4 ? 15 : local % 2 === 0 ? 8 : 0;
+	return score;
+}
+function chooseMove$5(s, seat, level, rng) {
+	const moves = legalMoves$4(s);
+	if (moves.length === 0) throw new Error("no legal moves");
+	if (level === "simple") return moves.find((m) => wouldWinGame(s, m, seat)) ?? moves[randomInt(rng, moves.length)];
+	let best = -1e400;
+	let picks = [];
+	for (const m of moves) {
+		const v = scoreMove(s, m, seat);
+		if (v > best) {
+			best = v;
+			picks = [m];
+		} else if (v === best) picks.push(m);
+	}
+	return picks[randomInt(rng, picks.length)];
+}
+var utttRules = {
+	id: "ultimate-ttt",
+	minPlayers: 2,
+	maxPlayers: 4,
+	setup: (players, _options, rng) => {
+		const mode = players === 2 ? "nine" : "grid";
+		return createState$5(players, placeBalancedMines(mineRegions(mode), MINES_PER_REGION[mode], rng).cells);
+	},
+	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
+	legalMoves: (s, seat) => seat === s.turn ? legalMoves$4(s) : [],
+	applyMove: applyMove$5,
+	onTimeout: onTimeout$5,
+	status: (s) => s.result,
+	chooseMove: chooseMove$5
+};
+// src/games/checkers/rules.ts
+var TRAPS = [
+	"remove",
+	"freeze",
+	"home"
+];
+var rowOf = (sq) => Math.floor(sq / 8);
+var colOf = (sq) => sq % 8;
+var isDark = (sq) => (rowOf(sq) + colOf(sq)) % 2 === 1;
+var at = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8 ? r * 8 + c : -1;
+var forward = (seat) => seat === 0 ? -1 : 1;
+var homeRow = (seat) => seat === 0 ? 7 : 0;
+var kingRow = (seat) => seat === 0 ? 0 : 7;
+/** One trap per quarter of the board, on dark squares. */
+function trapRegions() {
+	const regions = [
+		[],
+		[],
+		[],
+		[]
+	];
+	for (let sq = 0; sq < 64; sq++) if (isDark(sq)) regions[(rowOf(sq) < 4 ? 0 : 2) + (colOf(sq) < 4 ? 0 : 1)].push(sq);
+	return regions;
+}
+function createState$4(variant, trapMap = []) {
+	const board = Array(64).fill(null);
+	for (let sq = 0; sq < 64; sq++) {
+		if (!isDark(sq)) continue;
+		if (rowOf(sq) <= 2) board[sq] = {
+			seat: 1,
+			king: false
+		};
+		if (rowOf(sq) >= 5) board[sq] = {
+			seat: 0,
+			king: false
+		};
+	}
+	return {
+		variant,
+		board,
+		turn: 0,
+		traps: [...trapMap],
+		trapMap: [...trapMap],
+		frozen: [null, null],
+		pliesSinceCapture: 0,
+		lastMove: null,
+		result: { kind: "playing" }
+	};
+}
+function dirs(p) {
+	const f = forward(p.seat);
+	return p.king ? [
+		[-1, -1],
+		[-1, 1],
+		[1, -1],
+		[1, 1]
+	] : [[f, -1], [f, 1]];
+}
+/** All jump sequences for the piece on `from`, following American rules. */
+function jumpsFrom(board, from) {
+	const piece = board[from];
+	const out = [];
+	const walk = (sq, path, captures, king) => {
+		let extended = false;
+		for (const [dr, dc] of dirs({
+			seat: piece.seat,
+			king
+		})) {
+			const mid = at(rowOf(sq) + dr, colOf(sq) + dc);
+			const land = at(rowOf(sq) + 2 * dr, colOf(sq) + 2 * dc);
+			if (mid < 0 || land < 0) continue;
+			const victim = board[mid];
+			if (!victim || victim.seat === piece.seat || captures.includes(mid)) continue;
+			if (board[land] && land !== from) continue;
+			const nextPath = [...path, land];
+			const nextCaps = [...captures, mid];
+			extended = true;
+			if (!king && rowOf(land) === kingRow(piece.seat)) out.push({
+				from,
+				path: nextPath,
+				captures: nextCaps
+			});
+			else walk(land, nextPath, nextCaps, king);
+		}
+		if (!extended && path.length > 0) out.push({
+			from,
+			path,
+			captures
+		});
+	};
+	walk(from, [], [], piece.king);
+	return out;
+}
+function stepsFrom(board, from) {
+	const piece = board[from];
+	const out = [];
+	for (const [dr, dc] of dirs(piece)) {
+		const to = at(rowOf(from) + dr, colOf(from) + dc);
+		if (to >= 0 && !board[to]) out.push({
+			from,
+			path: [to],
+			captures: []
+		});
+	}
+	return out;
+}
+function legalMoves$3(s, seat = s.turn) {
+	if (s.result.kind !== "playing" || seat !== s.turn) return [];
+	const mine = [];
+	for (let sq = 0; sq < 64; sq++) if (s.board[sq]?.seat === seat && s.frozen[seat] !== sq) mine.push(sq);
+	const jumps = mine.flatMap((sq) => jumpsFrom(s.board, sq));
+	if (jumps.length) return jumps;
+	return mine.flatMap((sq) => stepsFrom(s.board, sq));
+}
+function pieceCount(board, seat) {
+	return board.reduce((n, p) => n + (p?.seat === seat ? 1 : 0), 0);
+}
+function sameMove$1(a, b) {
+	return a.from === b.from && a.path.length === b.path.length && a.path.every((x, i) => x === b.path[i]);
+}
+function clone(s) {
+	return {
+		...s,
+		board: s.board.slice(),
+		traps: s.traps.slice(),
+		frozen: s.frozen.slice()
+	};
+}
+/** Nearest empty dark square on the seat's home row, then the rows inward. */
+function homeSquare(board, seat, nearCol) {
+	const home = homeRow(seat);
+	for (let k = 0; k < 8; k++) {
+		const r = home - forward(seat) * k;
+		const options = [];
+		for (let c = 0; c < 8; c++) {
+			const sq = r * 8 + c;
+			if (isDark(sq) && !board[sq]) options.push(sq);
+		}
+		if (options.length) return options.sort((a, b) => Math.abs(colOf(a) - nearCol) - Math.abs(colOf(b) - nearCol) || a - b)[0];
+	}
+	return null;
+}
+/** Ends the turn: hands over, checks for a win or draw. */
+function finishTurn(s, mover, events) {
+	const next = (mover + 1) % 2;
+	s.turn = next;
+	if (pieceCount(s.board, mover) === 0) s.result = {
+		kind: "won",
+		winners: [next]
+	};
+	else if (pieceCount(s.board, next) === 0) s.result = {
+		kind: "won",
+		winners: [mover]
+	};
+	else if (s.pliesSinceCapture >= 80) s.result = { kind: "draw" };
+	else if (legalMoves$3(s).length === 0) {
+		const frozenSq = s.frozen[next];
+		if (frozenSq !== null && frozenSq !== void 0) {
+			if (legalMoves$3({
+				...s,
+				frozen: s.frozen.map((f, i) => i === next ? null : f)
+			}).length > 0) {
+				events.push({
+					kind: "frozen-pass",
+					seat: next
+				});
+				s.frozen[next] = null;
+				s.turn = mover;
+				if (legalMoves$3(s).length === 0) s.result = { kind: "draw" };
+				return;
+			}
+		}
+		s.result = {
+			kind: "won",
+			winners: [mover]
+		};
+	}
+	if (s.result.kind === "won") events.push({
+		kind: "win",
+		winners: s.result.winners
+	});
+}
+/** Moves without traps. Used by play (before the trap check) and by the computer's lookahead. */
+function moveCore(state, seat, move) {
+	const s = clone(state);
+	const piece = s.board[move.from];
+	const to = move.path[move.path.length - 1];
+	s.board[move.from] = null;
+	for (const c of move.captures) s.board[c] = null;
+	const crowned = !piece.king && rowOf(to) === kingRow(seat);
+	s.board[to] = {
+		seat,
+		king: piece.king || crowned
+	};
+	for (let o = 0; o < 2; o++) if (s.frozen[o] !== null && move.captures.includes(s.frozen[o])) s.frozen[o] = null;
+	s.pliesSinceCapture = move.captures.length ? 0 : s.pliesSinceCapture + 1;
+	s.lastMove = move;
+	const events = [{
+		kind: "move",
+		seat,
+		from: move.from,
+		to,
+		captures: move.captures.length
+	}];
+	if (move.captures.length) events.push({
+		kind: "capture",
+		seat,
+		squares: move.captures
+	});
+	if (crowned) events.push({
+		kind: "crown",
+		seat,
+		square: to
+	});
+	return {
+		s,
+		events,
+		crowned
+	};
+}
+function applyMove$4(state, seat, move, rng) {
+	if (state.result.kind !== "playing") throw new Error("game over");
+	if (seat !== state.turn) throw new Error("not your turn");
+	const legal = legalMoves$3(state).find((m) => sameMove$1(m, move));
+	if (!legal) throw new Error("illegal move");
+	const { s, events } = moveCore(state, seat, legal);
+	const to = legal.path[legal.path.length - 1];
+	const trapIdx = s.traps.indexOf(to);
+	if (trapIdx >= 0) {
+		s.traps.splice(trapIdx, 1);
+		const trap = TRAPS[randomInt(rng, TRAPS.length)];
+		events.push({
+			kind: "trap",
+			seat,
+			square: to,
+			trap
+		});
+		if (trap === "remove") s.board[to] = null;
+		else if (trap === "freeze") s.frozen[seat] = to;
+		else {
+			const piece = s.board[to];
+			s.board[to] = null;
+			const home = homeSquare(s.board, seat, colOf(to));
+			if (home !== null) s.board[home] = piece;
+			events.push({
+				kind: "sent-home",
+				seat,
+				from: to,
+				to: home
+			});
+		}
+	}
+	const served = state.frozen[seat];
+	if (served !== null && served !== void 0 && s.frozen[seat] === served) s.frozen[seat] = null;
+	finishTurn(s, seat, events);
+	return {
+		state: s,
+		events
+	};
+}
+function onTimeout$4(state, seat) {
+	if (seat !== state.turn || state.result.kind !== "playing") return {
+		state,
+		events: []
+	};
+	const s = clone(state);
+	s.frozen[seat] = null;
+	s.pliesSinceCapture += 1;
+	const events = [];
+	finishTurn(s, seat, events);
+	return {
+		state: s,
+		events
+	};
+}
+function evaluate$2(board, seat) {
+	let score = 0;
+	for (let sq = 0; sq < 64; sq++) {
+		const p = board[sq];
+		if (!p) continue;
+		const advance = p.king ? 0 : p.seat === 0 ? 7 - rowOf(sq) : rowOf(sq);
+		const centre = colOf(sq) >= 2 && colOf(sq) <= 5 && rowOf(sq) >= 2 && rowOf(sq) <= 5 ? 4 : 0;
+		const backGuard = !p.king && rowOf(sq) === homeRow(p.seat) ? 6 : 0;
+		const v = (p.king ? 175 : 100) + advance * 3 + centre + backGuard;
+		score += p.seat === seat ? v : -v;
+	}
+	return score;
+}
+function search$1(s, depth, alpha, beta, me) {
+	const moves = legalMoves$3(s);
+	if (moves.length === 0) return s.turn === me ? -1e5 - depth : 1e5 + depth;
+	if (depth === 0) return evaluate$2(s.board, me);
+	const maximizing = s.turn === me;
+	let best = maximizing ? -1e400 : 1e400;
+	for (const m of moves) {
+		const { s: next } = moveCore(s, s.turn, m);
+		next.turn = (s.turn + 1) % 2;
+		next.frozen = [null, null];
+		const v = search$1(next, depth - 1, alpha, beta, me);
+		if (maximizing) {
+			best = Math.max(best, v);
+			alpha = Math.max(alpha, v);
+		} else {
+			best = Math.min(best, v);
+			beta = Math.min(beta, v);
+		}
+		if (beta <= alpha) break;
+	}
+	return best;
+}
+function chooseMove$4(s, seat, level, rng) {
+	const moves = legalMoves$3(s, seat);
+	if (moves.length === 0) throw new Error("no legal moves");
+	if (level === "simple") {
+		const most = Math.max(...moves.map((m) => m.captures.length));
+		const pool = most > 0 ? moves.filter((m) => m.captures.length === most) : moves;
+		return pool[randomInt(rng, pool.length)];
+	}
+	const blind = {
+		...s,
+		traps: [],
+		trapMap: []
+	};
+	let best = -1e400;
+	let picks = [];
+	for (const m of moves) {
+		const { s: next } = moveCore(blind, seat, m);
+		next.turn = (seat + 1) % 2;
+		next.frozen = [null, null];
+		const v = search$1(next, 4, -1e400, 1e400, seat);
+		if (v > best) {
+			best = v;
+			picks = [m];
+		} else if (v === best) picks.push(m);
+	}
+	return picks[randomInt(rng, picks.length)];
+}
+var checkersRules = {
+	id: "checkers",
+	minPlayers: 2,
+	maxPlayers: 2,
+	setup: (_players, options, rng) => createState$4(options.variant, options.variant === "modern" ? placeBalancedMines(trapRegions(), 1, rng).cells : []),
+	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
+	legalMoves: (s, seat) => legalMoves$3(s, seat),
+	applyMove: applyMove$4,
+	onTimeout: onTimeout$4,
+	status: (s) => s.result,
+	chooseMove: chooseMove$4
+};
+var MILLS = (() => {
+	const m = [];
+	for (let ring = 0; ring < 3; ring++) {
+		const o = ring * 8;
+		for (let side = 0; side < 4; side++) m.push([
+			o + side * 2,
+			o + side * 2 + 1,
+			o + (side * 2 + 2) % 8
+		]);
+	}
+	for (const k of [
+		1,
+		3,
+		5,
+		7
+	]) m.push([
+		k,
+		k + 8,
+		k + 16
+	]);
+	return m;
+})();
+var ADJ = (() => {
+	const adj = Array.from({ length: 24 }, () => []);
+	const link = (a, b) => {
+		adj[a].push(b);
+		adj[b].push(a);
+	};
+	for (let ring = 0; ring < 3; ring++) for (let k = 0; k < 8; k++) link(ring * 8 + k, ring * 8 + (k + 1) % 8);
+	for (const k of [
+		1,
+		3,
+		5,
+		7
+	]) {
+		link(k, k + 8);
+		link(k + 8, k + 16);
+	}
+	return adj;
+})();
+function createState$3() {
+	return {
+		points: Array(24).fill(null),
+		inHand: [9, 9],
+		turn: 0,
+		pliesSinceRemoval: 0,
+		lastMove: null,
+		result: { kind: "playing" }
+	};
+}
+function onBoard(s, seat) {
+	return s.points.reduce((n, p) => n + (p === seat ? 1 : 0), 0);
+}
+function phaseOf(s, seat) {
+	if (s.inHand[seat] > 0) return "placing";
+	return onBoard(s, seat) === 3 ? "flying" : "moving";
+}
+function inMill(points, p) {
+	const who = points[p];
+	if (who === null || who === void 0) return false;
+	return MILLS.some((m) => m.includes(p) && m.every((q) => points[q] === who));
+}
+/** Points the mover may remove after making a mill. */
+function removable(points, victim) {
+	const theirs = points.flatMap((v, i) => v === victim ? [i] : []);
+	const free = theirs.filter((p) => !inMill(points, p));
+	return free.length ? free : theirs;
+}
+/** Piece moves before any removal: [from, to] pairs (from null = place). */
+function baseMoves(s, seat) {
+	const empty = s.points.flatMap((v, i) => v === null ? [i] : []);
+	const phase = phaseOf(s, seat);
+	if (phase === "placing") return empty.map((to) => [null, to]);
+	const out = [];
+	s.points.forEach((v, from) => {
+		if (v !== seat) return;
+		const targets = phase === "flying" ? empty : ADJ[from].filter((q) => s.points[q] === null);
+		for (const to of targets) out.push([from, to]);
+	});
+	return out;
+}
+function makesMill(points, seat, from, to) {
+	const next = points.slice();
+	if (from !== null) next[from] = null;
+	next[to] = seat;
+	return inMill(next, to);
+}
+function legalMoves$2(s, seat = s.turn) {
+	if (s.result.kind !== "playing" || seat !== s.turn) return [];
+	const out = [];
+	for (const [from, to] of baseMoves(s, seat)) {
+		if (!makesMill(s.points, seat, from, to)) {
+			out.push({
+				from,
+				to,
+				remove: null
+			});
+			continue;
+		}
+		const next = s.points.slice();
+		if (from !== null) next[from] = null;
+		next[to] = seat;
+		const victims = removable(next, 1 - seat);
+		if (victims.length === 0) out.push({
+			from,
+			to,
+			remove: null
+		});
+		for (const r of victims) out.push({
+			from,
+			to,
+			remove: r
+		});
+	}
+	return out;
+}
+function sameMove(a, b) {
+	return a.from === b.from && a.to === b.to && a.remove === b.remove;
+}
+function rawApply(state, seat, move) {
+	const s = {
+		...state,
+		points: state.points.slice(),
+		inHand: state.inHand.slice()
+	};
+	if (move.from === null) s.inHand[seat]--;
+	else s.points[move.from] = null;
+	s.points[move.to] = seat;
+	if (move.remove !== null) s.points[move.remove] = null;
+	s.pliesSinceRemoval = move.remove !== null ? 0 : s.pliesSinceRemoval + 1;
+	s.lastMove = move;
+	s.turn = 1 - seat;
+	return s;
+}
+function settle(s, mover) {
+	const opp = 1 - mover;
+	if (onBoard(s, opp) + s.inHand[opp] < 3) s.result = {
+		kind: "won",
+		winners: [mover]
+	};
+	else if (legalMoves$2(s, opp).length === 0) s.result = {
+		kind: "won",
+		winners: [mover]
+	};
+	else if (s.pliesSinceRemoval >= 100) s.result = { kind: "draw" };
+}
+function applyMove$3(state, seat, move) {
+	if (state.result.kind !== "playing") throw new Error("game over");
+	if (seat !== state.turn) throw new Error("not your turn");
+	if (!legalMoves$2(state).some((m) => sameMove(m, move))) throw new Error("illegal move");
+	const s = rawApply(state, seat, move);
+	const events = [{
+		kind: move.from === null ? "place" : "move",
+		seat,
+		from: move.from,
+		to: move.to
+	}];
+	if (move.remove !== null) events.push({
+		kind: "mill",
+		seat,
+		at: move.to
+	}, {
+		kind: "remove",
+		seat,
+		point: move.remove
+	});
+	settle(s, seat);
+	if (s.result.kind === "won") events.push({
+		kind: "win",
+		winners: s.result.winners
+	});
+	return {
+		state: s,
+		events
+	};
+}
+function onTimeout$3(state, seat) {
+	if (seat !== state.turn || state.result.kind !== "playing") return {
+		state,
+		events: []
+	};
+	const s = {
+		...state,
+		turn: 1 - seat,
+		pliesSinceRemoval: state.pliesSinceRemoval + 1
+	};
+	if (legalMoves$2(s).length === 0) s.result = {
+		kind: "won",
+		winners: [seat]
+	};
+	return {
+		state: s,
+		events: []
+	};
+}
+/** Moves that make a mill right now. */
+function millMoves(s, seat) {
+	return legalMoves$2(s, seat).filter((m) => makesMill(s.points, seat, m.from, m.to));
+}
+function evaluate$1(s, me) {
+	if (s.result.kind === "won") return s.result.winners[0] === me ? 1e5 : -1e5;
+	let score = 0;
+	for (const seat of [0, 1]) {
+		const sign = seat === me ? 1 : -1;
+		score += sign * (onBoard(s, seat) + s.inHand[seat]) * 100;
+		for (const m of MILLS) {
+			const mine = m.filter((p) => s.points[p] === seat).length;
+			const empty = m.filter((p) => s.points[p] === null).length;
+			if (mine === 2 && empty === 1) score += sign * 18;
+			if (mine === 3) score += sign * 10;
+		}
+		if (phaseOf(s, seat) === "moving") score += sign * Math.min(baseMoves(s, seat).length, 10) * 3;
+	}
+	return score;
+}
+function search(s, depth, alpha, beta, me) {
+	if (depth === 0 || s.result.kind !== "playing") return evaluate$1(s, me);
+	const moves = legalMoves$2(s);
+	const maximizing = s.turn === me;
+	let best = maximizing ? -1e400 : 1e400;
+	for (const m of moves) {
+		const next = rawApply(s, s.turn, m);
+		settle(next, s.turn);
+		const v = search(next, depth - 1, alpha, beta, me);
+		if (maximizing) {
+			best = Math.max(best, v);
+			alpha = Math.max(alpha, v);
+		} else {
+			best = Math.min(best, v);
+			beta = Math.min(beta, v);
+		}
+		if (beta <= alpha) break;
+	}
+	return best;
+}
+function chooseMove$3(s, seat, level, rng) {
+	const moves = legalMoves$2(s, seat);
+	if (moves.length === 0) throw new Error("no legal moves");
+	if (level === "simple") {
+		const mills = millMoves(s, seat);
+		const pool = mills.length ? mills : moves;
+		return pool[randomInt(rng, pool.length)];
+	}
+	let best = -1e400;
+	let picks = [];
+	const depth = phaseOf(s, seat) === "flying" || phaseOf(s, 1 - seat) === "flying" ? 2 : 3;
+	for (const m of moves) {
+		const next = rawApply(s, seat, m);
+		settle(next, seat);
+		const v = search(next, depth - 1, -1e400, 1e400, seat) + (m.remove !== null ? 5 : 0);
+		if (v > best) {
+			best = v;
+			picks = [m];
+		} else if (v === best) picks.push(m);
+	}
+	return picks[randomInt(rng, picks.length)];
+}
+var morrisRules = {
+	id: "morris",
+	minPlayers: 2,
+	maxPlayers: 2,
+	setup: () => createState$3(),
+	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
+	legalMoves: (s, seat) => legalMoves$2(s, seat),
+	applyMove: (s, seat, m) => applyMove$3(s, seat, m),
+	onTimeout: onTimeout$3,
+	status: (s) => s.result,
+	chooseMove: chooseMove$3
+};
+// src/games/go/rules.ts
+var KOMI = 7.5;
+function createState$2(size) {
+	return {
+		size,
+		board: Array(size * size).fill(null),
+		turn: 0,
+		prevBoard: null,
+		passes: 0,
+		captured: [0, 0],
+		lastMove: null,
+		moveCount: 0,
+		result: { kind: "playing" },
+		score: null
+	};
+}
+function neighbours(size, p) {
+	const r = Math.floor(p / size);
+	const c = p % size;
+	const out = [];
+	if (r > 0) out.push(p - size);
+	if (r < size - 1) out.push(p + size);
+	if (c > 0) out.push(p - 1);
+	if (c < size - 1) out.push(p + 1);
+	return out;
+}
+/** The connected group containing `p` and its liberties. */
+function group(board, size, p) {
+	const colour = board[p];
+	const stones = [];
+	const liberties = /* @__PURE__ */ new Set();
+	const seen = /* @__PURE__ */ new Set([p]);
+	const stack = [p];
+	while (stack.length) {
+		const q = stack.pop();
+		stones.push(q);
+		for (const n of neighbours(size, q)) if (board[n] === null) liberties.add(n);
+		else if (board[n] === colour && !seen.has(n)) {
+			seen.add(n);
+			stack.push(n);
+		}
+	}
+	return {
+		stones,
+		liberties
+	};
+}
+/** Result of placing a stone, or null if illegal (occupied, suicide, ko). */
+function tryPlace(s, seat, p) {
+	if (s.board[p] !== null) return null;
+	const board = s.board.slice();
+	board[p] = seat;
+	const captured = [];
+	for (const n of neighbours(s.size, p)) if (board[n] === 1 - seat) {
+		const g = group(board, s.size, n);
+		if (g.liberties.size === 0) {
+			for (const q of g.stones) if (board[q] !== null) {
+				board[q] = null;
+				captured.push(q);
+			}
+		}
+	}
+	if (group(board, s.size, p).liberties.size === 0) return null;
+	if (s.prevBoard && board.every((v, i) => v === s.prevBoard[i])) return null;
+	return {
+		board,
+		captured
+	};
+}
+function legalPlacements(s, seat = s.turn) {
+	if (s.result.kind !== "playing" || seat !== s.turn) return [];
+	const out = [];
+	for (let p = 0; p < s.board.length; p++) if (s.board[p] === null && tryPlace(s, seat, p)) out.push(p);
+	return out;
+}
+function legalMoves$1(s, seat = s.turn) {
+	if (s.result.kind !== "playing" || seat !== s.turn) return [];
+	return [...legalPlacements(s, seat).map((point) => ({
+		kind: "place",
+		point
+	})), { kind: "pass" }];
+}
+function score(board, size, komi = KOMI) {
+	const stones = [0, 0];
+	const territory = [0, 0];
+	const owner = Array(board.length).fill(null);
+	for (const v of board) if (v !== null) stones[v]++;
+	const seen = /* @__PURE__ */ new Set();
+	for (let p = 0; p < board.length; p++) {
+		if (board[p] !== null || seen.has(p)) continue;
+		const region = [];
+		const touches = /* @__PURE__ */ new Set();
+		const stack = [p];
+		seen.add(p);
+		while (stack.length) {
+			const q = stack.pop();
+			region.push(q);
+			for (const n of neighbours(size, q)) {
+				const v = board[n];
+				if (v === null && !seen.has(n)) {
+					seen.add(n);
+					stack.push(n);
+				} else if (v !== null && v !== void 0) touches.add(v);
+			}
+		}
+		if (touches.size === 1) {
+			const who = [...touches][0];
+			territory[who] += region.length;
+			for (const q of region) owner[q] = who;
+		}
+	}
+	return {
+		stones,
+		territory,
+		komi,
+		total: [stones[0] + territory[0], stones[1] + territory[1] + komi],
+		owner
+	};
+}
+function finish(s) {
+	s.score = score(s.board, s.size);
+	const [b, w] = s.score.total;
+	s.result = {
+		kind: "won",
+		winners: [b > w ? 0 : 1]
+	};
+}
+function applyMove$2(state, seat, move) {
+	if (state.result.kind !== "playing") throw new Error("game over");
+	if (seat !== state.turn) throw new Error("not your turn");
+	const s = {
+		...state,
+		captured: state.captured.slice(),
+		moveCount: state.moveCount + 1,
+		lastMove: move,
+		turn: 1 - seat
+	};
+	const events = [];
+	if (move.kind === "pass") {
+		s.passes = state.passes + 1;
+		s.prevBoard = state.board;
+		events.push({
+			kind: "pass",
+			seat
+		});
+		if (s.passes >= 2) {
+			finish(s);
+			events.push({
+				kind: "win",
+				winners: s.result.winners
+			});
+		}
+		return {
+			state: s,
+			events
+		};
+	}
+	const placed = tryPlace(state, seat, move.point);
+	if (!placed) throw new Error("illegal move");
+	s.prevBoard = state.board;
+	s.board = placed.board;
+	s.passes = 0;
+	s.captured[seat] += placed.captured.length;
+	events.push({
+		kind: "place",
+		seat,
+		point: move.point
+	});
+	if (placed.captured.length) events.push({
+		kind: "capture",
+		seat,
+		points: placed.captured
+	});
+	return {
+		state: s,
+		events
+	};
+}
+function onTimeout$2(state, seat) {
+	if (seat !== state.turn || state.result.kind !== "playing") return {
+		state,
+		events: []
+	};
+	return {
+		state: {
+			...state,
+			turn: 1 - seat
+		},
+		events: []
+	};
+}
+/** Groups of `seat` with exactly one liberty, with that liberty. */
+function ataris(board, size, seat) {
+	const seen = /* @__PURE__ */ new Set();
+	const out = [];
+	for (let p = 0; p < board.length; p++) {
+		if (board[p] !== seat || seen.has(p)) continue;
+		const g = group(board, size, p);
+		g.stones.forEach((q) => seen.add(q));
+		if (g.liberties.size === 1) out.push({
+			stones: g.stones,
+			liberty: [...g.liberties][0]
+		});
+	}
+	return out;
+}
+/** An empty point all of whose neighbours are `seat`'s stones: filling it is almost always wrong. */
+function isOwnEye(board, size, p, seat) {
+	return board[p] === null && neighbours(size, p).every((n) => board[n] === seat);
+}
+function linePreference(size, p, moveCount) {
+	if (moveCount > size * 2) return 0;
+	const r = Math.floor(p / size);
+	const c = p % size;
+	const line = Math.min(r, c, size - 1 - r, size - 1 - c) + 1;
+	if (size === 9) return line === 3 ? 6 : line === 4 || line === 5 ? 4 : line === 1 ? -10 : 0;
+	return line === 3 || line === 4 ? 6 : line === 1 ? -10 : line === 2 ? -3 : 0;
+}
+function moveValue(s, seat, p) {
+	const placed = tryPlace(s, seat, p);
+	const opp = 1 - seat;
+	let v = placed.captured.length * 30;
+	for (const a of ataris(s.board, s.size, seat)) if (a.liberty === p) v += a.stones.length * 25;
+	const mine = group(placed.board, s.size, p);
+	if (mine.liberties.size === 1) v -= 40 + mine.stones.length * 10;
+	else v += Math.min(mine.liberties.size, 5) * 2;
+	for (const n of neighbours(s.size, p)) {
+		if (placed.board[n] !== opp) continue;
+		const g = group(placed.board, s.size, n);
+		if (g.liberties.size === 1) v += 8 + g.stones.length * 3;
+	}
+	if (isOwnEye(s.board, s.size, p, seat)) v -= 100;
+	v += linePreference(s.size, p, s.moveCount);
+	const near = neighbours(s.size, p).filter((n) => s.board[n] !== null).length;
+	v += near === 1 ? 2 : near >= 3 ? -2 : 0;
+	return v;
+}
+function chooseMove$2(s, seat, level, rng) {
+	const points = legalPlacements(s, seat).filter((p) => !isOwnEye(s.board, s.size, p, seat));
+	if (points.length === 0) return { kind: "pass" };
+	if (s.moveCount > s.size * s.size * 2) return { kind: "pass" };
+	if (level === "simple") {
+		const captures = points.filter((p) => tryPlace(s, seat, p).captured.length > 0);
+		if (s.lastMove?.kind === "pass" && !captures.length && s.moveCount > s.size * s.size / 2) return { kind: "pass" };
+		const pool = captures.length ? captures : points;
+		return {
+			kind: "place",
+			point: pool[randomInt(rng, pool.length)]
+		};
+	}
+	if (s.lastMove?.kind === "pass") {
+		const sc = score(s.board, s.size);
+		if (sc.total[seat] > sc.total[1 - seat]) return { kind: "pass" };
+	}
+	let best = -1e400;
+	let picks = [];
+	for (const p of points) {
+		const v = moveValue(s, seat, p) + rng() * .5;
+		if (v > best) {
+			best = v;
+			picks = [p];
+		} else if (v === best) picks.push(p);
+	}
+	if (best < -20 || s.lastMove?.kind === "pass" && best < 10 && s.moveCount > s.size * 2) return { kind: "pass" };
+	return {
+		kind: "place",
+		point: picks[randomInt(rng, picks.length)]
+	};
+}
+var goRules = {
+	id: "go",
+	minPlayers: 2,
+	maxPlayers: 2,
+	setup: (_players, options) => createState$2(options.size),
+	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
+	legalMoves: (s, seat) => legalMoves$1(s, seat),
+	applyMove: (s, seat, m) => applyMove$2(s, seat, m),
+	onTimeout: onTimeout$2,
+	status: (s) => s.result,
+	chooseMove: chooseMove$2
+};
+/** The 21 pieces, smallest first. */
+var PIECES = [
+	[[0, 0]],
+	[[0, 0], [0, 1]],
+	[
+		[0, 0],
+		[0, 1],
+		[0, 2]
+	],
+	[
+		[0, 0],
+		[1, 0],
+		[1, 1]
+	],
+	[
+		[0, 0],
+		[0, 1],
+		[0, 2],
+		[0, 3]
+	],
+	[
+		[0, 0],
+		[1, 0],
+		[2, 0],
+		[2, 1]
+	],
+	[
+		[0, 0],
+		[0, 1],
+		[0, 2],
+		[1, 1]
+	],
+	[
+		[0, 1],
+		[0, 2],
+		[1, 0],
+		[1, 1]
+	],
+	[
+		[0, 0],
+		[0, 1],
+		[1, 0],
+		[1, 1]
+	],
+	[
+		[0, 0],
+		[0, 1],
+		[0, 2],
+		[0, 3],
+		[0, 4]
+	],
+	[
+		[0, 0],
+		[1, 0],
+		[2, 0],
+		[3, 0],
+		[3, 1]
+	],
+	[
+		[0, 0],
+		[1, 0],
+		[2, 0],
+		[3, 0],
+		[1, 1]
+	],
+	[
+		[0, 1],
+		[1, 1],
+		[2, 1],
+		[2, 0],
+		[3, 0]
+	],
+	[
+		[0, 0],
+		[0, 1],
+		[1, 0],
+		[1, 1],
+		[2, 0]
+	],
+	[
+		[0, 0],
+		[0, 2],
+		[1, 0],
+		[1, 1],
+		[1, 2]
+	],
+	[
+		[0, 0],
+		[1, 0],
+		[2, 0],
+		[2, 1],
+		[2, 2]
+	],
+	[
+		[0, 0],
+		[0, 1],
+		[0, 2],
+		[1, 1],
+		[2, 1]
+	],
+	[
+		[0, 0],
+		[1, 0],
+		[1, 1],
+		[2, 1],
+		[2, 2]
+	],
+	[
+		[0, 0],
+		[0, 1],
+		[1, 1],
+		[2, 1],
+		[2, 2]
+	],
+	[
+		[0, 1],
+		[0, 2],
+		[1, 0],
+		[1, 1],
+		[2, 1]
+	],
+	[
+		[0, 1],
+		[1, 0],
+		[1, 1],
+		[1, 2],
+		[2, 1]
+	]
+];
+PIECES.reduce((n, p) => n + p.length, 0);
+/**
+* Orientation o (0–7): flip left-right if o ≥ 4, then rotate clockwise
+* (o % 4) times. Cells are shifted so the top-left is (0,0) and sorted.
+*/
+function orient(piece, o) {
+	let cells = PIECES[piece].map(([r, c]) => [r, o >= 4 ? -c : c]);
+	for (let k = 0; k < o % 4; k++) cells = cells.map(([r, c]) => [c, -r]);
+	const minR = Math.min(...cells.map((x) => x[0]));
+	const minC = Math.min(...cells.map((x) => x[1]));
+	return cells.map(([r, c]) => [r - minR, c - minC]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+}
+var ORIENTS = PIECES.map((_, p) => Array.from({ length: 8 }, (_, o) => orient(p, o)));
+var orientation = (piece, o) => ORIENTS[piece][o];
+var CORNERS = [
+	[0, 0],
+	[0, 19],
+	[19, 19],
+	[19, 0]
+];
+function createState$1(players) {
+	const colours = players === 2 ? 4 : players;
+	const seatOf = Array.from({ length: colours }, (_, c) => players === 2 ? c % 2 : c);
+	return {
+		board: Array(400).fill(null),
+		colours,
+		seatOf,
+		remaining: Array.from({ length: colours }, () => PIECES.map(() => true)),
+		out: Array(colours).fill(false),
+		turn: 0,
+		lastMove: null,
+		moves: 0,
+		result: { kind: "playing" }
+	};
+}
+var idx = (r, c) => r * 20 + c;
+var inside = (r, c) => r >= 0 && r < 20 && c >= 0 && c < 20;
+var SIDES = [
+	[1, 0],
+	[-1, 0],
+	[0, 1],
+	[0, -1]
+];
+var DIAGS = [
+	[1, 1],
+	[1, -1],
+	[-1, 1],
+	[-1, -1]
+];
+function cellsOf(m) {
+	return orientation(m.piece, m.orient).map(([r, c]) => idx(m.row + r, m.col + c));
+}
+function isFirstMove(s, colour) {
+	return s.remaining[colour].every(Boolean);
+}
+/** Why a placement is not allowed, or null if it is. Used for teaching. */
+function whyIllegal(s, colour, m) {
+	if (!s.remaining[colour]?.[m.piece]) return "That piece is already on the board.";
+	const cells = orientation(m.piece, m.orient).map(([r, c]) => [m.row + r, m.col + c]);
+	if (cells.some(([r, c]) => !inside(r, c))) return "The piece hangs off the board.";
+	if (cells.some(([r, c]) => s.board[idx(r, c)] !== null)) return "The piece covers a square that is already taken.";
+	if (cells.some(([r, c]) => SIDES.some(([dr, dc]) => inside(r + dr, c + dc) && s.board[idx(r + dr, c + dc)] === colour))) return "It touches your own colour along a side. Your pieces may only touch at corners.";
+	if (isFirstMove(s, colour)) {
+		const [cr, cc] = CORNERS[colour];
+		return cells.some(([r, c]) => r === cr && c === cc) ? null : "Your first piece must cover your corner square.";
+	}
+	return cells.some(([r, c]) => DIAGS.some(([dr, dc]) => inside(r + dr, c + dc) && s.board[idx(r + dr, c + dc)] === colour)) ? null : "It must touch one of your own pieces at a corner.";
+}
+/** Empty squares a new piece of this colour could grow from. */
+function anchors(s, colour) {
+	if (isFirstMove(s, colour)) {
+		const [r, c] = CORNERS[colour];
+		return s.board[idx(r, c)] === null ? [idx(r, c)] : [];
+	}
+	const out = [];
+	for (let r = 0; r < 20; r++) for (let c = 0; c < 20; c++) {
+		if (s.board[idx(r, c)] !== null) continue;
+		if (SIDES.some(([dr, dc]) => inside(r + dr, c + dc) && s.board[idx(r + dr, c + dc)] === colour)) continue;
+		if (DIAGS.some(([dr, dc]) => inside(r + dr, c + dc) && s.board[idx(r + dr, c + dc)] === colour)) out.push(idx(r, c));
+	}
+	return out;
+}
+/** Every distinct legal placement for a colour (optionally stop after the first). */
+function placements(s, colour, firstOnly = false, pieces) {
+	const out = [];
+	const seen = /* @__PURE__ */ new Set();
+	const anc = anchors(s, colour);
+	if (!anc.length) return out;
+	const list = pieces ?? PIECES.map((_, i) => i);
+	for (const piece of list) {
+		if (!s.remaining[colour][piece]) continue;
+		for (let o = 0; o < 8; o++) {
+			const shape = orientation(piece, o);
+			for (const a of anc) {
+				const ar = Math.floor(a / 20);
+				const ac = a % 20;
+				for (const [pr, pc] of shape) {
+					const m = {
+						kind: "place",
+						piece,
+						orient: o,
+						row: ar - pr,
+						col: ac - pc
+					};
+					const key = `${piece}:${cellsOf(m).sort((x, y) => x - y).join(",")}`;
+					if (seen.has(key)) continue;
+					seen.add(key);
+					if (whyIllegal(s, colour, m) === null) {
+						out.push(m);
+						if (firstOnly) return out;
+					}
+				}
+			}
+		}
+	}
+	return out;
+}
+function hasMove(s, colour) {
+	return placements(s, colour, true).length > 0;
+}
+function squaresLeft(s, colour) {
+	return s.remaining[colour].reduce((n, left, p) => n + (left ? PIECES[p].length : 0), 0);
+}
+/** Squares left per seat (a seat with two colours adds both). */
+function seatScores(s) {
+	const seats = Math.max(...s.seatOf) + 1;
+	const out = Array(seats).fill(0);
+	for (let c = 0; c < s.colours; c++) out[s.seatOf[c]] += squaresLeft(s, c);
+	return out;
+}
+function finishOrAdvance(s, events) {
+	const out = s.out.slice();
+	let turn = s.turn;
+	for (let k = 0; k < s.colours; k++) {
+		turn = (turn + 1) % s.colours;
+		if (out[turn]) continue;
+		if (s.remaining[turn].some(Boolean) && hasMove(s, turn)) return {
+			...s,
+			out,
+			turn
+		};
+		out[turn] = true;
+		events.push({
+			kind: "out",
+			seat: s.seatOf[turn],
+			colour: turn
+		});
+	}
+	const scores = seatScores(s);
+	const best = Math.min(...scores);
+	const winners = scores.flatMap((v, i) => v === best ? [i] : []);
+	const result = winners.length === scores.length ? { kind: "draw" } : {
+		kind: "won",
+		winners
+	};
+	events.push(result.kind === "won" ? {
+		kind: "win",
+		seats: winners
+	} : { kind: "draw" });
+	return {
+		...s,
+		out,
+		result
+	};
+}
+function legalMoves(s, seat) {
+	if (s.result.kind !== "playing" || s.seatOf[s.turn] !== seat) return [];
+	return placements(s, s.turn);
+}
+function applyMove$1(s, seat, m) {
+	if (s.result.kind !== "playing" || s.seatOf[s.turn] !== seat) throw new Error("Not your turn");
+	const why = whyIllegal(s, s.turn, m);
+	if (why) throw new Error(why);
+	const board = s.board.slice();
+	const cells = cellsOf(m);
+	for (const i of cells) board[i] = s.turn;
+	const remaining = s.remaining.map((r, c) => c === s.turn ? r.map((v, p) => p === m.piece ? false : v) : r);
+	const events = [{
+		kind: "move",
+		seat,
+		colour: s.turn,
+		cells
+	}];
+	return {
+		state: finishOrAdvance({
+			...s,
+			board,
+			remaining,
+			lastMove: {
+				colour: s.turn,
+				cells
+			},
+			moves: s.moves + 1
+		}, events),
+		events
+	};
+}
+/** Time ran out: the colour loses this turn (brief §3), no piece is placed. */
+function onTimeout$1(s) {
+	if (s.result.kind !== "playing") return {
+		state: s,
+		events: []
+	};
+	const events = [];
+	return {
+		state: finishOrAdvance(s, events),
+		events
+	};
+}
+/** New corner squares this colour would gain minus ones it takes from others. */
+function evaluate(s, colour, m) {
+	const cells = cellsOf(m);
+	const board = s.board.slice();
+	for (const i of cells) board[i] = colour;
+	const mine = anchors({
+		...s,
+		board,
+		remaining: s.remaining.map((r, c) => c === colour ? r.map((v, p) => p === m.piece ? false : v) : r)
+	}, colour).length - anchors(s, colour).length;
+	let blocked = 0;
+	for (let c = 0; c < s.colours; c++) {
+		if (c === colour || s.out[c] || s.seatOf[c] === s.seatOf[colour]) continue;
+		const set = new Set(anchors(s, c));
+		blocked += cells.filter((i) => set.has(i)).length;
+	}
+	const centre = 9.5;
+	const dist = cells.reduce((d, i) => d + Math.abs(Math.floor(i / 20) - centre) + Math.abs(i % 20 - centre), 0) / cells.length;
+	const early = s.moves < s.colours * 6 ? 1 : .2;
+	return cells.length * 4 + mine * 1.5 + blocked * 3 - dist * early;
+}
+function chooseMove$1(s, seat, level, rng) {
+	const colour = s.turn;
+	if (level === "simple") {
+		for (const size of [
+			5,
+			4,
+			3,
+			2,
+			1
+		]) {
+			if (rng() < .35 && size > 1) continue;
+			const moves = placements(s, colour, false, PIECES.flatMap((p, i) => p.length === size ? [i] : []));
+			if (moves.length) return moves[randomInt(rng, moves.length)];
+		}
+		const all = legalMoves(s, seat);
+		return all[randomInt(rng, all.length)];
+	}
+	const remaining = [...new Set(PIECES.flatMap((p, i) => s.remaining[colour][i] ? [p.length] : []))].sort((a, b) => b - a);
+	for (const size of remaining) {
+		const moves = placements(s, colour, false, PIECES.flatMap((p, i) => p.length === size ? [i] : []));
+		if (!moves.length) continue;
+		let best = -1e400;
+		let pick = moves[0];
+		for (const m of moves) {
+			const v = evaluate(s, colour, m) + rng() * .3;
+			if (v > best) {
+				best = v;
+				pick = m;
+			}
+		}
+		return pick;
+	}
+	return legalMoves(s, seat)[0];
+}
+var corneredRules = {
+	id: "cornered",
+	minPlayers: 2,
+	maxPlayers: 4,
+	setup: (players) => createState$1(players),
+	currentSeat: (s) => s.result.kind === "playing" ? s.seatOf[s.turn] : null,
+	legalMoves,
+	applyMove: applyMove$1,
+	onTimeout: onTimeout$1,
+	status: (s) => s.result,
+	chooseMove: chooseMove$1
+};
+// src/games/spades/rules.ts
+var DEFAULT_SETTINGS = {
+	removed: "CH",
+	bagPenalty: 100,
+	target: 500
+};
+var LOSE_AT = -200;
+var SUIT_NAME = {
+	S: "Spades",
+	H: "Hearts",
+	D: "Diamonds",
+	C: "Clubs"
+};
+var SUIT_SYMBOL = {
+	S: "♠",
+	H: "♥",
+	D: "♦",
+	C: "♣"
+};
+var RANKS = [
+	"2",
+	"3",
+	"4",
+	"5",
+	"6",
+	"7",
+	"8",
+	"9",
+	"10",
+	"J",
+	"Q",
+	"K",
+	"A"
+];
+var partnerOf = (seat) => (seat + 2) % 4;
+function suitOf(card) {
+	if (card === "BJ" || card === "LJ") return "S";
+	return card.slice(-1);
+}
+function rankOf(card) {
+	return card === "BJ" ? "Big Joker" : card === "LJ" ? "Little Joker" : card.slice(0, -1);
+}
+var isTrump = (card) => suitOf(card) === "S";
+/** Strength within its suit; trumps rank Big Joker > Little Joker > 2♠ > A♠ … 3♠. */
+function power(card) {
+	if (card === "BJ") return 100;
+	if (card === "LJ") return 99;
+	if (card === "2S") return 98;
+	return RANKS.indexOf(rankOf(card)) + 2;
+}
+function cardName(card) {
+	if (card === "BJ" || card === "LJ") return rankOf(card);
+	return `${rankOf(card)}${SUIT_SYMBOL[suitOf(card)]}`;
+}
+function makeDeck(removed) {
+	const out = ["BJ", "LJ"];
+	const gone = new Set(removed.split("").map((s) => `2${s}`));
+	for (const s of [
+		"S",
+		"H",
+		"D",
+		"C"
+	]) for (const r of RANKS) if (!gone.has(r + s)) out.push(r + s);
+	return out;
+}
+/** Display order: spades (high first) then hearts, clubs, diamonds. */
+function sortHand(cards) {
+	const order = [
+		"S",
+		"H",
+		"C",
+		"D"
+	];
+	return cards.slice().sort((a, b) => order.indexOf(suitOf(a)) - order.indexOf(suitOf(b)) || power(b) - power(a));
+}
+function deal(seed, handNo, settings) {
+	const deck = shuffle(makeDeck(settings.removed), seededRng(seed + handNo * 7919));
+	return [
+		0,
+		1,
+		2,
+		3
+	].map((p) => sortHand(deck.slice(p * 13, p * 13 + 13)));
+}
+function newHand(s, dealer) {
+	return {
+		...s,
+		dealer,
+		hands: deal(s.seed, s.handNo, s.settings),
+		phase: "bidding",
+		bids: [
+			null,
+			null,
+			null,
+			null
+		],
+		turn: (dealer + 1) % 4,
+		leader: (dealer + 1) % 4,
+		trick: [],
+		books: [
+			0,
+			0,
+			0,
+			0
+		],
+		spadesBroken: false,
+		played: [],
+		lastTrick: null
+	};
+}
+function createState(settings = {}, seed = 1, dealer = 3) {
+	return newHand({
+		settings: {
+			...DEFAULT_SETTINGS,
+			...settings
+		},
+		seed,
+		handNo: 1,
+		dealer,
+		scores: [0, 0],
+		bags: [0, 0],
+		history: [],
+		result: { kind: "playing" }
+	}, dealer);
+}
+/** Bids this seat may make now. Index 0 = Nil. */
+function allowedBids(s, seat) {
+	const partner = s.bids[partnerOf(seat)];
+	let min = 1;
+	let nil = true;
+	if (partner) {
+		if (partner.nil) {
+			min = 4;
+			nil = false;
+		} else {
+			min = Math.max(1, 4 - partner.n);
+			nil = partner.n >= 4;
+		}
+	}
+	const max = 13 - (partner && !partner.nil ? partner.n : 0);
+	const numbers = [];
+	for (let n = min; n <= max; n++) numbers.push(n);
+	return {
+		nil,
+		blindNil: nil,
+		numbers
+	};
+}
+function legalCards(s, seat) {
+	if (s.phase !== "playing" || s.turn !== seat) return [];
+	const hand = s.hands[seat];
+	if (s.trick.length === 0) {
+		if (s.spadesBroken) return hand.slice();
+		const nonSpades = hand.filter((c) => !isTrump(c));
+		return nonSpades.length ? nonSpades : hand.slice();
+	}
+	const led = suitOf(s.trick[0].card);
+	const follow = hand.filter((c) => suitOf(c) === led);
+	return follow.length ? follow : hand.slice();
+}
+function trickWinner(trick) {
+	const led = suitOf(trick[0].card);
+	let best = trick[0];
+	for (const t of trick.slice(1)) {
+		const bt = isTrump(best.card);
+		const tt = isTrump(t.card);
+		if (tt && !bt || suitOf(t.card) === suitOf(best.card) && power(t.card) > power(best.card)) best = t;
+		else if (!tt && !bt && suitOf(t.card) === led && suitOf(best.card) !== led) best = t;
+	}
+	return best;
+}
+function scoreHand(bids, books, bagsBefore, scoresBefore, settings, handNo = 0) {
+	const teams = [0, 1].map((t) => {
+		let bid = 0;
+		let took = 0;
+		let points = 0;
+		let bags = 0;
+		const lines = [];
+		for (const p of [t, t + 2]) {
+			const b = bids[p];
+			const got = books[p];
+			if (b.nil) {
+				const v = b.blind ? 200 : 100;
+				const name = b.blind ? "Blind nil" : "Nil";
+				if (got === 0) {
+					points += v;
+					lines.push(`${name} made (no books): +${v}`);
+				} else {
+					points -= v;
+					bags += got;
+					lines.push(`${name} broken (took ${got}): −${v}; those ${got} count as bags`);
+				}
+			} else {
+				bid += b.n;
+				took += got;
+			}
+		}
+		if (bid > 0) {
+			if (took >= bid) {
+				const over = took - bid;
+				points += bid * 10 + over;
+				bags += over;
+				lines.push(`Bid ${bid}, took ${took}: ${bid} × 10 = +${bid * 10}${over ? `, plus ${over} bag${over > 1 ? "s" : ""} = +${over}` : ""}`);
+			} else {
+				points -= bid * 10;
+				lines.push(`Bid ${bid}, took only ${took} — set: −${bid * 10}`);
+			}
+		}
+		let bagTotal = bagsBefore[t] + bags;
+		if (settings.bagPenalty > 0) while (bagTotal >= 10) {
+			bagTotal -= 10;
+			points -= settings.bagPenalty;
+			lines.push(`Bags reached 10: −${settings.bagPenalty} (bags reset)`);
+		}
+		return {
+			bid,
+			took,
+			points,
+			bags,
+			bagTotal,
+			lines,
+			score: scoresBefore[t] + points
+		};
+	});
+	return {
+		handNo,
+		bids,
+		books,
+		teamBid: teams.map((x) => x.bid),
+		teamBooks: teams.map((x) => x.took),
+		points: teams.map((x) => x.points),
+		bagsAdded: teams.map((x) => x.bags),
+		lines: teams.map((x) => x.lines),
+		scores: teams.map((x) => x.score),
+		bags: teams.map((x) => x.bagTotal)
+	};
+}
+function gameResult(scores, target) {
+	const [a, b] = scores;
+	const aLost = a <= LOSE_AT;
+	const bLost = b <= LOSE_AT;
+	if (aLost && !bLost) return {
+		kind: "won",
+		winners: [1, 3]
+	};
+	if (bLost && !aLost) return {
+		kind: "won",
+		winners: [0, 2]
+	};
+	if (a >= target || b >= target || aLost && bLost) {
+		if (a > b) return {
+			kind: "won",
+			winners: [0, 2]
+		};
+		if (b > a) return {
+			kind: "won",
+			winners: [1, 3]
+		};
+	}
+	return { kind: "playing" };
+}
+function applyMove(s, seat, m) {
+	if (s.result.kind !== "playing" || s.turn !== seat) throw new Error("Not your turn");
+	const events = [];
+	if (m.kind === "bid") {
+		if (s.phase !== "bidding") throw new Error("Bidding is over");
+		const ok = allowedBids(s, seat);
+		const nil = m.n === 0;
+		if (nil ? !(m.blind ? ok.blindNil : ok.nil) : !ok.numbers.includes(m.n)) throw new Error("Bid not allowed");
+		const bids = s.bids.slice();
+		bids[seat] = {
+			n: m.n,
+			nil,
+			blind: nil && !!m.blind
+		};
+		events.push({
+			kind: "bid",
+			seat,
+			n: m.n,
+			nil,
+			blind: !!m.blind
+		});
+		const done = bids.every(Boolean);
+		return {
+			state: {
+				...s,
+				bids,
+				phase: done ? "playing" : "bidding",
+				turn: done ? s.leader : (seat + 1) % 4
+			},
+			events
+		};
+	}
+	if (s.phase !== "playing") throw new Error("Still bidding");
+	if (!legalCards(s, seat).includes(m.card)) throw new Error("Card not allowed");
+	const hands = s.hands.map((h, i) => i === seat ? h.filter((c) => c !== m.card) : h);
+	const trick = [...s.trick, {
+		seat,
+		card: m.card
+	}];
+	const broke = !s.spadesBroken && isTrump(m.card);
+	events.push({
+		kind: "play",
+		seat,
+		card: m.card,
+		cut: broke && trick.length > 1
+	});
+	if (broke) events.push({
+		kind: "broken",
+		seat
+	});
+	let next = {
+		...s,
+		hands,
+		trick,
+		played: [...s.played, m.card],
+		spadesBroken: s.spadesBroken || broke
+	};
+	if (trick.length < 4) return {
+		state: {
+			...next,
+			turn: (seat + 1) % 4
+		},
+		events
+	};
+	const win = trickWinner(trick);
+	const books = next.books.map((v, p) => p === win.seat ? v + 1 : v);
+	events.push({
+		kind: "trick",
+		seat: win.seat,
+		card: win.card
+	});
+	next = {
+		...next,
+		books,
+		trick: [],
+		lastTrick: {
+			cards: trick,
+			winner: win.seat
+		},
+		turn: win.seat,
+		leader: win.seat
+	};
+	if (hands[0].length > 0) return {
+		state: next,
+		events
+	};
+	const r = scoreHand(next.bids, books, next.bags, next.scores, next.settings, next.handNo);
+	const result = gameResult(r.scores, next.settings.target);
+	events.push({
+		kind: "hand",
+		points: r.points
+	});
+	if (result.kind === "won") events.push({
+		kind: "win",
+		seats: result.winners
+	});
+	const base = {
+		...next,
+		scores: r.scores,
+		bags: r.bags,
+		history: [...next.history, r],
+		result
+	};
+	if (result.kind !== "playing") return {
+		state: base,
+		events
+	};
+	const dealer = (next.dealer + 1) % 4;
+	return {
+		state: {
+			...newHand({
+				...base,
+				handNo: next.handNo + 1
+			}, dealer),
+			lastTrick: next.lastTrick
+		},
+		events
+	};
+}
+/** Lowest card first: side suits before trumps, low before high. */
+function lowestFirst(cards) {
+	return cards.slice().sort((a, b) => Number(isTrump(a)) - Number(isTrump(b)) || power(a) - power(b));
+}
+/** Owner decision 2026-12-10: on timeout the lowest legal card (or lowest allowed bid) is played. */
+function onTimeout(s) {
+	if (s.result.kind !== "playing") return {
+		state: s,
+		events: []
+	};
+	if (s.phase === "bidding") {
+		const ok = allowedBids(s, s.turn);
+		return applyMove(s, s.turn, {
+			kind: "bid",
+			n: ok.numbers[0] ?? 0
+		});
+	}
+	return applyMove(s, s.turn, {
+		kind: "play",
+		card: lowestFirst(legalCards(s, s.turn))[0]
+	});
+}
+/** Counts likely books in a hand, with the reason for each. */
+function countBooks(hand) {
+	const lines = [];
+	let est = 0;
+	const spades = hand.filter(isTrump);
+	const top = [
+		"BJ",
+		"LJ",
+		"2S",
+		"AS"
+	].filter((c) => spades.includes(c));
+	for (const c of top) {
+		est += 1;
+		lines.push(`${cardName(c)} — a top trump, almost always a book (+1)`);
+	}
+	if (spades.includes("KS")) {
+		const v = spades.length >= 3 ? 1 : .5;
+		est += v;
+		lines.push(`K♠ with ${spades.length - 1} other spade${spades.length === 2 ? "" : "s"} to protect it (+${v})`);
+	}
+	if (spades.includes("QS") && spades.length >= 4) {
+		est += .5;
+		lines.push("Q♠ with long spades (+½)");
+	}
+	if (spades.length > 4) {
+		est += spades.length - 4;
+		lines.push(`${spades.length} spades — the extra ${spades.length - 4} beyond four usually win late (+${spades.length - 4})`);
+	}
+	for (const s of [
+		"H",
+		"C",
+		"D"
+	]) {
+		const cards = hand.filter((c) => suitOf(c) === s);
+		if (cards.length === 0 && spades.length >= 3) {
+			est += 1;
+			lines.push(`No ${SUIT_NAME[s].toLowerCase()} — you can cut them with a spade (+1)`);
+		} else if (cards.length === 1 && spades.length >= 3 && !cards.includes(`A${s}`)) {
+			est += .5;
+			lines.push(`Only one ${SUIT_NAME[s].toLowerCase().slice(0, -1)} — you can cut soon (+½)`);
+		}
+		if (cards.includes(`A${s}`) && cards.length <= 6) {
+			est += 1;
+			lines.push(`A${SUIT_SYMBOL[s]} — the highest ${SUIT_NAME[s].toLowerCase().slice(0, -1)} (+1)`);
+		}
+		if (cards.includes(`K${s}`) && cards.length >= 2 && cards.length <= 5) {
+			est += .7;
+			lines.push(`K${SUIT_SYMBOL[s]} with another ${SUIT_NAME[s].toLowerCase().slice(0, -1)} — wins once the ace is gone (+¾)`);
+		}
+	}
+	if (!lines.length) lines.push("No sure books — a weak hand. Consider Nil if you also have only low spades.");
+	return {
+		estimate: est,
+		lines
+	};
+}
+function nilSafe(hand) {
+	const spades = hand.filter(isTrump);
+	if (spades.some((c) => power(c) >= 11)) return false;
+	if (spades.length > 3) return false;
+	for (const s of [
+		"H",
+		"C",
+		"D"
+	]) {
+		const cards = hand.filter((c) => suitOf(c) === s);
+		if (cards.some((c) => power(c) >= 13) && cards.length < 4) return false;
+	}
+	return countBooks(hand).estimate < 1.5;
+}
+function chooseBid(s, seat, level, rng) {
+	const ok = allowedBids(s, seat);
+	const hand = s.hands[seat];
+	if (!ok.numbers.length) return {
+		kind: "bid",
+		n: 0
+	};
+	if (level === "challenging" && ok.nil && nilSafe(hand)) return {
+		kind: "bid",
+		n: 0
+	};
+	let n = Math.round(countBooks(hand).estimate);
+	if (level === "simple") n += randomInt(rng, 3) - 1;
+	n = Math.min(Math.max(n, ok.numbers[0]), ok.numbers[ok.numbers.length - 1]);
+	return {
+		kind: "bid",
+		n
+	};
+}
+/** Cards nobody has played that this seat cannot see. */
+function unseen(s, seat) {
+	const known = /* @__PURE__ */ new Set([
+		...s.played,
+		...s.hands[seat],
+		...s.trick.map((t) => t.card)
+	]);
+	return new Set(makeDeck(s.settings.removed).filter((c) => !known.has(c)));
+}
+/** True if no unseen card of the same suit beats it. */
+function isBoss(s, seat, card) {
+	for (const c of unseen(s, seat)) if (suitOf(c) === suitOf(card) && power(c) > power(card)) return false;
+	return true;
+}
+function beats(card, current, led) {
+	return trickWinner([{
+		seat: 0,
+		card: current
+	}, {
+		seat: 1,
+		card
+	}]).seat === 1 && (isTrump(card) || suitOf(card) === led || isTrump(current));
+}
+/** The Challenging computer's choice, with a plain-English reason (used by the "Why?" button). */
+function planCard(s, seat) {
+	const legal = legalCards(s, seat);
+	const low = lowestFirst(legal);
+	const me = s.bids[seat];
+	const partner = partnerOf(seat);
+	const pBid = s.bids[partner];
+	const need = (me.nil ? 0 : me.n) + (pBid.nil ? 0 : pBid.n) - (me.nil ? 0 : s.books[seat]) - (pBid.nil ? 0 : s.books[partner]);
+	const highestLoser = (winner, led) => {
+		const losers = legal.filter((c) => !beats(c, winner, led));
+		return losers.length ? losers.sort((a, b) => power(b) - power(a))[0] : null;
+	};
+	if (s.trick.length === 0) {
+		if (me.nil) return {
+			card: low[0],
+			why: "You bid Nil, so lead your lowest card — let someone else win it."
+		};
+		const bosses = legal.filter((c) => !isTrump(c) && isBoss(s, seat, c));
+		if (need > 0 && bosses.length) {
+			const c = bosses.sort((a, b) => power(b) - power(a))[0];
+			return {
+				card: c,
+				why: `${cardName(c)} is the highest ${SUIT_NAME[suitOf(c)].toLowerCase()} left, so leading it should win a book your team needs.`
+			};
+		}
+		const trumpBoss = legal.filter((c) => isTrump(c) && isBoss(s, seat, c));
+		if (need > 0 && trumpBoss.length && s.spadesBroken) {
+			const c = trumpBoss[0];
+			return {
+				card: c,
+				why: `${cardName(c)} is the highest trump left — lead it to pull out other players’ spades.`
+			};
+		}
+		const side = low.filter((c) => !isTrump(c));
+		if (side.length) {
+			const counts = (c) => s.hands[seat].filter((x) => suitOf(x) === suitOf(c)).length;
+			const c = side.slice().sort((a, b) => counts(b) - counts(a) || power(a) - power(b))[0];
+			return {
+				card: c,
+				why: `Lead a low card from your longest suit (${SUIT_NAME[suitOf(c)].toLowerCase()}); keep your high cards for later.`
+			};
+		}
+		return {
+			card: low[0],
+			why: "Only spades left — lead your lowest one."
+		};
+	}
+	const led = suitOf(s.trick[0].card);
+	const best = trickWinner(s.trick);
+	const partnerWinning = best.seat === partner;
+	const last = s.trick.length === 3;
+	const winners = legal.filter((c) => beats(c, best.card, led)).sort((a, b) => Number(isTrump(a)) - Number(isTrump(b)) || power(a) - power(b));
+	const following = legal.some((c) => suitOf(c) === led);
+	if (me.nil) {
+		const c = highestLoser(best.card, led);
+		if (c) return {
+			card: c,
+			why: `You bid Nil: play your highest card that still loses (${cardName(c)}) to get rid of danger cards safely.`
+		};
+		return {
+			card: low[0],
+			why: "You bid Nil but every card wins here — play the lowest and hope someone beats it."
+		};
+	}
+	if (pBid.nil && (partnerWinning || !s.trick.some((t) => t.seat === partner))) {
+		if (winners.length) {
+			const c = winners[winners.length - 1];
+			return {
+				card: c,
+				why: `Your partner bid Nil — win this book with ${cardName(c)} so they don’t have to.`
+			};
+		}
+	}
+	if (partnerWinning && (last || isBoss(s, seat, best.card))) return {
+		card: low[0],
+		why: `Your partner is already winning this book with ${cardName(best.card)}, so play your lowest card (${cardName(low[0])}).`
+	};
+	if (need > 0 && winners.length) {
+		const c = last ? winners[0] : winners.find((w) => isBoss(s, seat, w) || isTrump(w)) ?? winners[0];
+		if (!following && isTrump(c)) return {
+			card: c,
+			why: `You have no ${SUIT_NAME[led].toLowerCase()}, so you may cut with a spade. ${cardName(c)} wins the book your team needs.`
+		};
+		return {
+			card: c,
+			why: `Your team still needs ${need} book${need > 1 ? "s" : ""}. ${cardName(c)} is the cheapest card that wins this one.`
+		};
+	}
+	if (need <= 0) {
+		const c = highestLoser(best.card, led);
+		if (c) return {
+			card: c,
+			why: `Your team has made its bid. Extra books become bags, so play a card that loses (${cardName(c)}).`
+		};
+	}
+	return {
+		card: low[0],
+		why: following ? `You can’t win this one — follow suit with your lowest ${SUIT_NAME[led].toLowerCase().slice(0, -1)}.` : `You can’t win this one — throw away your lowest card (${cardName(low[0])}).`
+	};
+}
+function chooseMove(s, seat, level, rng) {
+	if (s.phase === "bidding") return chooseBid(s, seat, level, rng);
+	if (level === "challenging") return {
+		kind: "play",
+		card: planCard(s, seat).card
+	};
+	const legal = legalCards(s, seat);
+	if (rng() < .5) return {
+		kind: "play",
+		card: lowestFirst(legal)[0]
+	};
+	return {
+		kind: "play",
+		card: legal[randomInt(rng, legal.length)]
+	};
+}
+var spadesRules = {
+	id: "spades",
+	minPlayers: 4,
+	maxPlayers: 4,
+	setup: (_players, options, rng) => createState(options.settings, options.seed ?? Math.floor(rng() * 2 ** 31), options.dealer ?? randomInt(rng, 4)),
+	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
+	legalMoves: (s, seat) => {
+		if (s.turn !== seat || s.result.kind !== "playing") return [];
+		if (s.phase === "bidding") {
+			const ok = allowedBids(s, seat);
+			return [...ok.nil ? [{
+				kind: "bid",
+				n: 0
+			}] : [], ...ok.numbers.map((n) => ({
+				kind: "bid",
+				n
+			}))];
+		}
+		return legalCards(s, seat).map((card) => ({
+			kind: "play",
+			card
+		}));
+	},
+	applyMove: (s, seat, m) => applyMove(s, seat, m),
+	onTimeout: (s) => onTimeout(s),
+	status: (s) => s.result,
+	chooseMove
+};
+// src/online/registry.ts
+function spadesSettings(raw = {}) {
+	return {
+		removed: [
+			"CH",
+			"CD",
+			"HD"
+		].includes(raw.removed ?? "") ? raw.removed : "CH",
+		bagPenalty: raw.bagPenalty === "0" ? 0 : 100,
+		target: raw.target === "300" ? 300 : 500
+	};
+}
+var same = (state) => state;
+var ONLINE_GAMES = {
+	spades: {
+		rules: spadesRules,
+		turnSeconds: 15,
+		options: (c) => ({ settings: spadesSettings(c.settings) }),
+		redact: (state, seat) => {
+			const s = state;
+			return {
+				...s,
+				seed: 0,
+				hands: s.hands.map((h, i) => i === seat ? h : h.map(() => "??"))
+			};
+		},
+		pauseAfter: (events) => events.some((e) => e.kind === "hand") ? 8e3 : events.some((e) => e.kind === "trick") ? 1500 : 0
+	},
+	"ultimate-ttt": {
+		rules: utttRules,
+		turnSeconds: 15,
+		options: () => ({}),
+		redact: (state, _seat, over) => {
+			const s = state;
+			return over ? s : {
+				...s,
+				mines: [],
+				mineMap: s.mineMap.filter((c) => !s.mines.includes(c))
+			};
+		},
+		hiddenMap: (state) => state.mineMap
+	},
+	checkers: {
+		rules: checkersRules,
+		turnSeconds: 15,
+		options: (c) => ({ variant: c.variant === "modern" ? "modern" : "classic" }),
+		redact: (state, _seat, over) => {
+			const s = state;
+			return over ? s : {
+				...s,
+				traps: [],
+				trapMap: s.trapMap.filter((c) => !s.traps.includes(c))
+			};
+		},
+		hiddenMap: (state) => {
+			const s = state;
+			return s.variant === "modern" ? s.trapMap : [];
+		}
+	},
+	morris: {
+		rules: morrisRules,
+		turnSeconds: 15,
+		options: () => ({}),
+		redact: same
+	},
+	go: {
+		rules: goRules,
+		turnSeconds: 30,
+		options: (c) => ({ size: [
+			9,
+			13,
+			19
+		].includes(Number(c.variant)) ? Number(c.variant) : 9 }),
+		redact: same
+	},
+	cornered: {
+		rules: corneredRules,
+		turnSeconds: 15,
+		options: (c) => ({ players: c.seats.length }),
+		redact: same
+	}
+};
+function isOnlineGame(id) {
+	return Object.prototype.hasOwnProperty.call(ONLINE_GAMES, id);
+}
+// src/online/protocol.ts
+/** Unambiguous letters and digits (no 0/O, 1/I/L). */
+var CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+var CODE_RE = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{5}$/;
+var MAX_NAME = 24;
+var MAX_MOVE_BYTES = 2e3;
+var RoomError = class extends Error {};
+var fail = (msg) => {
+	throw new RoomError(msg);
+};
+function cleanName(raw) {
+	return (typeof raw === "string" ? raw.replace(/\s+/g, " ").trim().slice(0, MAX_NAME) : "") || fail("Please type a name.");
+}
+function cleanConfig(raw) {
+	const c = raw ?? {};
+	if (typeof c.game !== "string" || !isOnlineGame(c.game)) fail("That game cannot be played online.");
+	const game = ONLINE_GAMES[c.game];
+	const seats = Array.isArray(c.seats) ? c.seats : [];
+	if (seats.length < game.rules.minPlayers || seats.length > game.rules.maxPlayers) fail("Wrong number of players for this game.");
+	if (!seats.every((s) => s === "remote" || s === "simple" || s === "challenging")) fail("Unknown player type.");
+	if (!seats.includes("remote")) fail("At least one seat must be for a person.");
+	const profiles = Array.isArray(c.profiles) ? c.profiles : [];
+	if (profiles.length !== seats.length) fail("Each seat needs a player.");
+	const icons = PLAYER_ICONS.map((i) => i.id);
+	const colours = PLAYER_COLOURS.map((x) => x.id);
+	const clean = profiles.map((p, i) => ({
+		name: typeof p?.name === "string" && p.name.trim().slice(0, MAX_NAME) || `Player ${i + 1}`,
+		icon: icons.includes(p?.icon) ? p.icon : icons[i % icons.length],
+		colour: colours.includes(p?.colour) ? p.colour : colours[i % colours.length]
+	}));
+	const settings = {};
+	for (const [k, v] of Object.entries(c.settings ?? {})) if (typeof v === "string" && k.length < 20 && v.length < 20) settings[k] = v;
+	return {
+		game: c.game,
+		profiles: clean,
+		seats,
+		timerOn: c.timerOn !== false,
+		variant: typeof c.variant === "string" ? c.variant.slice(0, 20) : void 0,
+		settings
+	};
+}
+function controllers(config) {
+	return config.seats.map((s) => s === "remote" ? { kind: "human" } : {
+		kind: "computer",
+		level: s
+	});
+}
+/** A seat's view of the room. The only path by which game data leaves the server. */
+function viewFor(room, seat, now) {
+	const game = ONLINE_GAMES[room.config.game];
+	const over = room.phase === "over";
+	const s = room.session;
+	return {
+		code: room.code,
+		version: room.version,
+		phase: room.phase,
+		config: room.config,
+		members: room.members,
+		host: room.host,
+		game: s ? game.redact(s.game, seat, over) : null,
+		status: s ? s.status : { kind: "playing" },
+		turnSeat: s && s.status.kind === "playing" ? game.rules.currentSeat(s.game) : null,
+		deadline: s ? s.timer.deadline : null,
+		resumeAt: room.resumeAt,
+		lastEvents: s ? s.lastEvents : [],
+		lock: room.lock ? {
+			hash: room.lock.hash,
+			secret: over ? room.lock.secret : null,
+			map: over ? room.lock.map : null
+		} : null,
+		serverNow: now
+	};
+}
+function allViews(room, now) {
+	return room.config.seats.map((_, seat) => ({
+		seat,
+		view: viewFor(room, seat, now)
+	}));
+}
+function createRoomService(store, deps = {
+	now: Date.now,
+	rng: cryptoRng()
+}) {
+	const newCode = () => Array.from({ length: 5 }, () => CODE_ALPHABET[Math.floor(deps.rng() * CODE_ALPHABET.length)]).join("");
+	async function load(code) {
+		if (typeof code !== "string" || !CODE_RE.test(code.toUpperCase())) fail("Room codes are 5 letters or numbers.");
+		return await store.load(code.toUpperCase()) ?? fail("No room with that code. Check the code and try again.");
+	}
+	const memberOf = (room, userId) => room.members.find((m) => m.userId === userId);
+	/** Load, change, save; retried if another request saved in between. */
+	async function mutate(code, userId, change) {
+		for (let attempt = 0; attempt < 4; attempt++) {
+			const room = await load(code);
+			const now = deps.now();
+			const next = await change(room, now);
+			if (!next) return respond(room, userId, now);
+			const saved = {
+				...next,
+				version: room.version + 1,
+				updatedAt: now
+			};
+			if (await store.save(saved, room.version, allViews(saved, now))) return respond(saved, userId, now);
+		}
+		return fail("The room is busy. Try again.");
+	}
+	function respond(room, userId, now) {
+		return {
+			ok: true,
+			view: viewFor(room, (memberOf(room, userId) ?? fail("You are not in this room.")).seat, now)
+		};
+	}
+	/** Applies a finished session step: game-over phase and pauses after tricks/hands. */
+	function advance(room, session, now) {
+		const pause = ONLINE_GAMES[room.config.game].pauseAfter?.(session.lastEvents) ?? 0;
+		const timer = pause && session.timer.deadline !== null ? {
+			...session.timer,
+			deadline: session.timer.deadline + pause
+		} : session.timer;
+		return {
+			...room,
+			session: {
+				...session,
+				timer
+			},
+			phase: session.status.kind === "playing" ? "playing" : "over",
+			resumeAt: pause ? now + pause : now
+		};
+	}
+	async function create(userId, rawConfig, rawName) {
+		const config = cleanConfig(rawConfig);
+		const name = cleanName(rawName);
+		const seat = config.seats.indexOf("remote");
+		config.profiles[seat] = {
+			...config.profiles[seat],
+			name
+		};
+		for (let attempt = 0; attempt < 6; attempt++) {
+			const now = deps.now();
+			const room = {
+				code: newCode(),
+				host: userId,
+				config,
+				phase: "lobby",
+				version: 1,
+				members: [{
+					userId,
+					seat,
+					name
+				}],
+				session: null,
+				lock: null,
+				resumeAt: now,
+				updatedAt: now
+			};
+			if (await store.save(room, null, allViews(room, now))) return respond(room, userId, now);
+		}
+		return fail("Could not make a room code. Try again.");
+	}
+	async function handle(userId, req) {
+		try {
+			switch (req?.action) {
+				case "create": return await create(userId, req.config, req.name);
+				case "view": return respond(await load(req.code), userId, deps.now());
+				case "join": {
+					const name = cleanName(req.name);
+					return await mutate(req.code, userId, (room) => {
+						if (memberOf(room, userId)) return null;
+						if (room.phase !== "lobby") fail("This game has already started.");
+						const taken = new Set(room.members.map((m) => m.seat));
+						const seat = room.config.seats.findIndex((s, i) => s === "remote" && !taken.has(i));
+						if (seat < 0) fail("This room is full.");
+						const profiles = room.config.profiles.map((p, i) => i === seat ? {
+							...p,
+							name
+						} : p);
+						return {
+							...room,
+							config: {
+								...room.config,
+								profiles
+							},
+							members: [...room.members, {
+								userId,
+								seat,
+								name
+							}]
+						};
+					});
+				}
+				case "start": return await mutate(req.code, userId, async (room, now) => {
+					if (room.host !== userId) fail("Only the host can start the game.");
+					if (room.phase === "playing") fail("The game is already running.");
+					const remote = room.config.seats.filter((s) => s === "remote").length;
+					if (room.members.length < remote) fail("Waiting for everyone to join.");
+					const game = ONLINE_GAMES[room.config.game];
+					const timer = createTimer(room.config.timerOn, game.turnSeconds * 1e3);
+					const session = startSession(game.rules, controllers(room.config), game.options(room.config), timer, deps.rng, now);
+					const map = game.hiddenMap?.(session.game) ?? [];
+					let lock = null;
+					if (map.length) {
+						const secret = generateSecret();
+						lock = {
+							hash: (await commit({ cells: map }, secret)).hash,
+							secret,
+							map: [...map].sort((a, b) => a - b)
+						};
+					}
+					return {
+						...room,
+						session,
+						lock,
+						phase: "playing",
+						resumeAt: now
+					};
+				});
+				case "move":
+					if (JSON.stringify(req.move ?? null).length > MAX_MOVE_BYTES) fail("Move too large.");
+					return await mutate(req.code, userId, (room, now) => {
+						const me = memberOf(room, userId) ?? fail("You are not in this room.");
+						if (room.phase !== "playing" || !room.session) fail("The game is not running.");
+						if (req.version !== room.version) fail("stale");
+						const game = ONLINE_GAMES[room.config.game];
+						if (game.rules.currentSeat(room.session.game) !== me.seat) fail("It is not your turn.");
+						let session;
+						try {
+							session = playMove(game.rules, room.session, me.seat, req.move, deps.rng, now);
+						} catch {
+							return fail("That move is not allowed.");
+						}
+						return advance(room, session, now);
+					});
+				case "tick": return await mutate(req.code, userId, (room, now) => {
+					memberOf(room, userId) ?? fail("You are not in this room.");
+					if (room.phase !== "playing" || !room.session || now < room.resumeAt) return null;
+					const session = tick(ONLINE_GAMES[room.config.game].rules, room.session, now);
+					return session === room.session ? null : advance(room, session, now);
+				});
+				case "step": return await mutate(req.code, userId, (room, now) => {
+					memberOf(room, userId) ?? fail("You are not in this room.");
+					if (room.phase !== "playing" || !room.session) return null;
+					if (now < room.resumeAt || now < room.updatedAt + 700) return null;
+					const session = playComputerTurn(ONLINE_GAMES[room.config.game].rules, room.session, deps.rng, now);
+					return session === room.session ? null : advance(room, session, now);
+				});
+				default: return fail("Unknown request.");
+			}
+		} catch (e) {
+			if (e instanceof RoomError) return {
+				ok: false,
+				error: e.message
+			};
+			throw e;
+		}
+	}
+	return { handle };
+}
+// server/supabaseStore.ts
+function supabaseStore(db) {
+	return {
+		async load(code) {
+			const { data, error } = await db.rpc("cg_load_room", { p_code: code });
+			if (error) throw new Error(`load failed: ${error.message}`);
+			return data ?? null;
+		},
+		async save(room, expected, views) {
+			const { data, error } = await db.rpc("cg_save_room", {
+				p_room: room,
+				p_expected: expected,
+				p_views: views
+			});
+			if (error) throw new Error(`save failed: ${error.message}`);
+			return data === true;
+		}
+	};
+}
+// server/handler.ts
+/**
+* Room server (Vercel function): POST /api/room. Bundled into api/room.js by
+* `npm run build` (Vercel cannot load extensionless TypeScript imports).
+*
+* Needs two settings in the Vercel project:
+*   VITE_SUPABASE_URL      public project URL (already set)
+*   SUPABASE_SECRET_KEY    secret key, added by the owner as Sensitive.
+*                          Never sent to browsers, never committed.
+*/
+var json = (body, status = 200) => new Response(JSON.stringify(body), {
+	status,
+	headers: {
+		"content-type": "application/json",
+		"cache-control": "no-store"
+	}
+});
+function service() {
+	const url = process.env.VITE_SUPABASE_URL;
+	const key = process.env.SUPABASE_SECRET_KEY;
+	if (!url || !key) return null;
+	const db = createClient(url, key, { auth: {
+		persistSession: false,
+		autoRefreshToken: false
+	} });
+	return {
+		db,
+		rooms: createRoomService(supabaseStore(db))
+	};
+}
+var cached = null;
+async function GET() {
+	return json({
+		ok: true,
+		configured: Boolean(process.env.VITE_SUPABASE_URL && process.env.SUPABASE_SECRET_KEY)
+	});
+}
+async function POST(request) {
+	cached ??= service();
+	if (!cached) return json({
+		ok: false,
+		error: "Online rooms are not set up yet (server key missing)."
+	}, 503);
+	const token = (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+	if (!token) return json({
+		ok: false,
+		error: "Please sign in again."
+	}, 401);
+	const { data, error } = await cached.db.auth.getUser(token);
+	if (error || !data.user) return json({
+		ok: false,
+		error: "Please sign in again."
+	}, 401);
+	const raw = await request.text();
+	if (raw.length > 2e4) return json({
+		ok: false,
+		error: "Request too large."
+	}, 413);
+	let body;
+	try {
+		body = JSON.parse(raw);
+	} catch {
+		return json({
+			ok: false,
+			error: "Bad request."
+		}, 400);
+	}
+	try {
+		const result = await cached.rooms.handle(data.user.id, body);
+		return json(result, result.ok ? 200 : 400);
+	} catch (e) {
+		console.error("room error", e);
+		return json({
+			ok: false,
+			error: "Something went wrong on the server. Try again."
+		}, 500);
+	}
+}
+export { GET, POST };

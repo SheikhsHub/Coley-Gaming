@@ -49,7 +49,7 @@ export const GAMES: readonly GameInfo[] = [
     { id: 'classics', label: 'Black American classics', hint: 'Soul Train line, durag, Sunday dinner, step show…' },
     { id: 'custom', label: 'Custom', hint: 'Type your own words below.' },
   ] },
-  { id: 'cornered', name: 'Cornered', tagline: 'Corners only. Never sides.', minPlayers: 2, maxPlayers: 4, theme: 'theme-cornered', ready: false },
+  { id: 'cornered', name: 'Cornered', tagline: 'Corners only. Never sides.', minPlayers: 2, maxPlayers: 4, theme: 'theme-cornered', ready: true },
 ];
 
 export function gameById(id: string): GameInfo | undefined {

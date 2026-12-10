@@ -13,6 +13,8 @@ import type { BoardSize } from '../games/go/rules';
 import { SketchScreen } from '../games/sketch/SketchScreen';
 import { SketchTutorial } from '../games/sketch/Tutorial';
 import { wordsFor } from '../games/sketch/words';
+import { CorneredScreen } from '../games/cornered/CorneredScreen';
+import { CorneredTutorial } from '../games/cornered/Tutorial';
 import { defaultProfile } from './players';
 import { Lobby } from './Lobby';
 import { Setup, type SetupResult } from './Setup';
@@ -77,6 +79,8 @@ function tutorialFor(game: GameInfo): ((onDone: () => void, onPractice: () => vo
       return (onDone, onPractice) => <GoTutorial onDone={onDone} onPractice={onPractice} />;
     case 'sketch':
       return (onDone) => <SketchTutorial onDone={onDone} />;
+    case 'cornered':
+      return (onDone, onPractice) => <CorneredTutorial onDone={onDone} onPractice={onPractice} />;
     default:
       return null;
   }
@@ -91,6 +95,8 @@ function playFor(game: GameInfo, setup: SetupResult, onExit: () => void) {
       return <MorrisScreen {...common} />;
     case 'go':
       return <GoScreen {...common} size={Number(setup.variant ?? 9) as BoardSize} />;
+    case 'cornered':
+      return <CorneredScreen {...common} />;
     case 'sketch':
       return <SketchScreen profiles={setup.profiles} seats={setup.seats} timerOn={setup.timerOn} words={wordsFor(setup.variant ?? 'mix', setup.words)} onExit={onExit} />;
     case 'checkers':
@@ -109,6 +115,8 @@ function practiceFor(game: GameInfo, onExit: () => void) {
       return <MorrisScreen profiles={profiles} seats={seats} timerOn={false} turnSeconds={turnSeconds(game)} onExit={onExit} coach />;
     case 'go':
       return <GoScreen profiles={profiles} seats={seats} timerOn={false} turnSeconds={turnSeconds(game)} size={9} onExit={onExit} coach />;
+    case 'cornered':
+      return <CorneredScreen profiles={profiles} seats={seats} timerOn={false} turnSeconds={turnSeconds(game)} onExit={onExit} coach />;
     default:
       return null;
   }

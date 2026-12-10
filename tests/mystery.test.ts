@@ -144,7 +144,8 @@ describe('murder mystery', () => {
 
   it('a player whose name matches a family suspect plays that suspect; family cases have all 13', () => {
     const fam = CASES.filter((c) => c.personas.some((p) => p.name === 'Grandma Yvonne'));
-    expect(fam.length).toBeGreaterThanOrEqual(5);
+    expect(fam.length).toBe(CASES.length);
+    expect(CASES).toHaveLength(10);
     for (const c of fam) expect(c.personas).toHaveLength(13);
     for (let seed = 1; seed < 20; seed++) {
       const s = R.setup(5, { caseId: 'wedding', names: ['Phil', 'Player 2', 'yvonne', 'Dorian', 'Nobody'] }, seededRng(seed));

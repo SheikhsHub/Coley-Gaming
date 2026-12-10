@@ -3354,12 +3354,32 @@ function redactImposter(s, seat) {
 	};
 }
 // src/games/mystery/cases.ts
+/** The family, who appear as suspects in every family case. A player with one of these names plays themselves. */
+var FAMILY = [
+	"Dorian",
+	"Niah",
+	"Donyah",
+	"Terry",
+	"Shaheen",
+	"Eli",
+	"Grandma Yvonne",
+	"Sheikh",
+	"Cicero",
+	"Nyala",
+	"Kaden",
+	"Nicky",
+	"Phil"
+];
+var fam = (notes) => FAMILY.map((name) => ({
+	name,
+	note: notes[name]
+}));
 var STORY_CASES = [
 	{
 		id: "cookout",
-		title: "The Last Cookout",
+		title: "The Family Cookout",
 		tagline: "The grill was hot. The family was hotter.",
-		intro: "The whole family came out for the summer reunion: music in the yard, cards on the table, smoke from the grill. Just after the fireworks, Uncle Reggie — grill master, loan shark, keeper of the secret sauce recipe — was found dead. Nobody has left. Somebody here did it.",
+		intro: "The whole family came out for the summer reunion: music in the yard, cards on the table, smoke from the grill. Just after the fireworks, Uncle Reggie — grill master, loan shark, keeper of the secret sauce recipe — was found dead. Nobody has left. Somebody in this family did it.",
 		victim: "Uncle Reggie",
 		victimNote: "Grill master for thirty years. Lent everybody money. Wrote it all down in a little red book that is now missing.",
 		timeOfDeath: "around 9:40 pm, right after the fireworks",
@@ -3396,40 +3416,21 @@ var STORY_CASES = [
 				herrings: ["Wet footprints from a kid who was told to stay out of the pool.", "A towel with the price tag still on."]
 			}
 		],
-		personas: [
-			{
-				name: "Cousin Dre",
-				note: "DJ for the day. Owes Reggie for the speakers."
-			},
-			{
-				name: "Auntie Pat",
-				note: "Brought the potato salad. Wants the sauce recipe."
-			},
-			{
-				name: "Big Mike",
-				note: "Reggie’s brother-in-law. Lost the grill job to him in ’98."
-			},
-			{
-				name: "Lil Tasha",
-				note: "Just back from college. Asked Reggie for a loan last week."
-			},
-			{
-				name: "Deacon Earl",
-				note: "Says grace at every cookout. Knows everybody’s business."
-			},
-			{
-				name: "Cousin Kev",
-				note: "Showed up late, uninvited, with a new girlfriend."
-			},
-			{
-				name: "Grandma Lou",
-				note: "Matriarch. Sees all. Says nothing. Until now."
-			},
-			{
-				name: "Neighbor Ray",
-				note: "Not family. Came for the food. Has complained about the noise for years."
-			}
-		],
+		personas: fam({
+			Dorian: "Ran the music all day. Owes Reggie for the new speakers.",
+			Niah: "Brought the potato salad. Has wanted the sauce recipe for years.",
+			Donyah: "Asked Reggie for a loan last week. Got told no in front of everybody.",
+			Terry: "Lost the grill job to Reggie years ago. Still brings his own tongs.",
+			Shaheen: "Kept score at the spades table. Swears the scorecard was right.",
+			Eli: "Was in charge of the fireworks. Had a perfect view of the yard.",
+			"Grandma Yvonne": "Sees all. Says nothing. Until now.",
+			Sheikh: "Said grace before the meal. Knows everybody’s business.",
+			Cicero: "Showed up late with a mystery dish nobody asked for.",
+			Nyala: "Watched the kids by the pool. Says nobody went near the garage.",
+			Kaden: "Reggie caught them sneaking ribs off the grill. Twice.",
+			Nicky: "Made the mac and cheese. Somebody dug a crater in it, and Nicky wants answers.",
+			Phil: "Fixed the cooler this morning. Knows exactly what was in it."
+		}),
 		weapons: [
 			"cast-iron skillet",
 			"grill tongs",
@@ -3447,7 +3448,7 @@ var STORY_CASES = [
 	},
 	{
 		id: "gallery",
-		title: "Death at the Gallery Opening",
+		title: "Death at the Art Gallery",
 		tagline: "The art was priceless. The collector, less so.",
 		intro: "Opening night at the Ashford Gallery: champagne, a string quartet, and a new painting worth more than the building. During the toast the lights flickered. When they came back on, the collector Victor Lane was dead behind the velvet rope — and the painting was still on the wall. So why did he die?",
 		victim: "Victor Lane",
@@ -3486,40 +3487,21 @@ var STORY_CASES = [
 				herrings: ["A crate labelled FRAGILE that is completely empty.", "A forged certificate — for a painting nobody here owns."]
 			}
 		],
-		personas: [
-			{
-				name: "Sienna Cruz",
-				note: "The artist. Victor called her work “wallpaper” in print."
-			},
-			{
-				name: "Marcus Hale",
-				note: "Gallery owner. Deep in debt to Victor."
-			},
-			{
-				name: "Professor Ode",
-				note: "Art historian. Says the painting is a fake."
-			},
-			{
-				name: "Jules Park",
-				note: "Victor’s assistant. Knows where every secret is filed."
-			},
-			{
-				name: "Countess Mira",
-				note: "Rival collector. Outbid by Victor three times this year."
-			},
-			{
-				name: "Dex Romero",
-				note: "Security guard. Was not at his post during the toast."
-			},
-			{
-				name: "Nina Bright",
-				note: "Critic. Writes the reviews that make or break careers."
-			},
-			{
-				name: "Theo Grant",
-				note: "Young painter. Victor bought his first piece — and then sold it at a loss to embarrass him."
-			}
-		],
+		personas: fam({
+			Dorian: "Painted the big canvas on the wall. Victor called it “wallpaper” in the paper.",
+			Niah: "Runs the gallery. Owes Victor more than the building is worth.",
+			Donyah: "Art history buff. Has whispered all night that the painting is fake.",
+			Terry: "Working security tonight. Was not at the post during the toast.",
+			Shaheen: "Victor’s assistant for one week. Already knows where the secrets are filed.",
+			Eli: "Rival collector. Victor outbid them three times this year.",
+			"Grandma Yvonne": "Bought a painting from Victor in 1975. It turned out to be a fake.",
+			Sheikh: "Writes the reviews that make or break careers. Brought a notebook.",
+			Cicero: "Young painter. Victor bought their first piece, then sold it cheap just to embarrass them.",
+			Nyala: "Ran the gift shop till. It came up short tonight.",
+			Kaden: "DJ at the rooftop bar. Left the booth right before the toast.",
+			Nicky: "Catered the opening. Victor sent the crab cakes back.",
+			Phil: "Moved crates in the storage vault all afternoon. The camera down there was unplugged."
+		}),
 		weapons: [
 			"marble bust",
 			"poisoned champagne",
@@ -3537,9 +3519,9 @@ var STORY_CASES = [
 	},
 	{
 		id: "lounge",
-		title: "Blackout at the Blue Note Lounge",
+		title: "Blackout at the Sullivan Lounge",
 		tagline: "The band played on. One guest didn’t.",
-		intro: "Friday night at the Blue Note Lounge: candles, a smoky trumpet, and a packed room. At the end of the second set the power cut out for ninety seconds. When the lights came back, club owner Lionel “Sugar” Banks was slumped at his own corner table. The doors were locked. The killer is still in the room.",
+		intro: "Friday night at the Sullivan Lounge: candles, a smoky trumpet, and a packed room. At the end of the second set the power cut out for ninety seconds. When the lights came back, club owner Lionel “Sugar” Banks was slumped at his own corner table. The doors were locked. The killer is still in the room.",
 		victim: "Sugar Banks",
 		victimNote: "Owned the club for twenty years. Sold it secretly last week. Told no one — or so he thought.",
 		timeOfDeath: "around 11:30 pm, during the blackout",
@@ -3576,40 +3558,21 @@ var STORY_CASES = [
 				herrings: ["Cigarette butts — dozens, from many nights.", "A cat that refuses to explain itself."]
 			}
 		],
-		personas: [
-			{
-				name: "Smooth Calvin",
-				note: "Trumpet player. Sugar fired him tonight, then rehired him an hour later."
-			},
-			{
-				name: "Miss Velvet",
-				note: "Headline singer. Her contract ends Sunday."
-			},
-			{
-				name: "Benny Ice",
-				note: "Bartender. The register is short and he knows it."
-			},
-			{
-				name: "Mr. Moss",
-				note: "Regular customer. Retired cop. Still carries a notebook."
-			},
-			{
-				name: "Lola Grace",
-				note: "Coat check. Hears every whisper in the room."
-			},
-			{
-				name: "Mr. Kingston",
-				note: "The quiet buyer who signed the papers last week."
-			},
-			{
-				name: "Ruby Fox",
-				note: "Sugar’s ex-wife. Here “just for the music”."
-			},
-			{
-				name: "Junior Banks",
-				note: "Sugar’s son. Thought the club would be his one day."
-			}
-		],
+		personas: fam({
+			Dorian: "Trumpet player. Sugar fired them tonight, then hired them back an hour later.",
+			Niah: "Headline singer. The contract ends Sunday.",
+			Donyah: "Works coat check. Hears every whisper in the room.",
+			Terry: "Regular at the corner table. Retired cop, still carries a notebook.",
+			Shaheen: "Bartender. The register is short, and Shaheen knows it.",
+			Eli: "Sound tech. Was standing by the fuse box when the lights died.",
+			"Grandma Yvonne": "Danced here the night it opened. Says Sugar never deserved the place.",
+			Sheikh: "The quiet buyer who signed the papers last week.",
+			Cicero: "Piano player. Swears they never stopped playing in the dark.",
+			Nyala: "Took photos all night. The camera roll stops right before the blackout.",
+			Kaden: "Busser. Cleared Sugar’s table five minutes before the blackout.",
+			Nicky: "Cooks in the back kitchen. Sugar owed three weeks of pay.",
+			Phil: "Sugar’s oldest friend. Always thought the club would go to Phil one day."
+		}),
 		weapons: [
 			"candlestick lamp",
 			"microphone cord",
@@ -3626,26 +3589,6 @@ var STORY_CASES = [
 		]
 	}
 ];
-/** The family, who appear as suspects in every family case. A player with one of these names plays themselves. */
-var FAMILY = [
-	"Dorian",
-	"Niah",
-	"Donyah",
-	"Terry",
-	"Shaheen",
-	"Eli",
-	"Grandma Yvonne",
-	"Sheikh",
-	"Cicero",
-	"Nyala",
-	"Kaden",
-	"Nicky",
-	"Phil"
-];
-var fam = (notes) => FAMILY.map((name) => ({
-	name,
-	note: notes[name]
-}));
 var CASES = [...[
 	{
 		id: "lodge",
@@ -4000,6 +3943,148 @@ var CASES = [...[
 			"Chip was about to disqualify them for seeing the answers.",
 			"Chip had their worst blooper and planned to play it on air.",
 			"Chip owed them money from a bet he swore he never made."
+		]
+	},
+	{
+		id: "dits",
+		title: "Last Call at Dit’s Restaurant & Grill",
+		tagline: "Oxtail on the stove. A body in the walk-in.",
+		intro: "Saturday night at Dit’s Restaurant & Grill: a full house, jerk smoke rolling off the grill, and the family’s long table booked for a birthday dinner. Just before the cake came out, the restaurant’s new investor, Mr. Bartholomew Crane, was found locked in the walk-in freezer. The front door was bolted for the private party. Whoever did it is still sitting at the table.",
+		victim: "Mr. Crane",
+		victimNote: "Bought half of Dit’s last month. Wanted to change the recipes, shrink the portions and raise the prices.",
+		timeOfDeath: "around 9:15 pm, just before the birthday cake",
+		found: "Mr. Crane was found in the walk-in freezer, a clipboard of new menu prices frozen to his glove.",
+		places: [
+			{
+				name: "Dining Room",
+				look: "Long tables pushed together, balloons, and a birthday banner hanging a little crooked.",
+				herrings: ["A birthday card signed by everyone except one person.", "A napkin folded into a swan, then crushed flat."]
+			},
+			{
+				name: "Grill Line",
+				look: "Jerk chicken smoking, flames jumping, a ticket rail full of orders.",
+				herrings: ["A burnt festival with one bite out of it.", "A bottle of scotch bonnet sauce with the cap missing."]
+			},
+			{
+				name: "Walk-in Freezer",
+				look: "Frosted shelves, boxes of meat, and a latch that sticks if you slam it.",
+				herrings: ["A tub of rum raisin ice cream with a spoon still in it.", "A frozen work glove that belongs to the kitchen staff."]
+			},
+			{
+				name: "Bar",
+				look: "Sorrel on tap and a TV replaying the cricket highlights.",
+				herrings: ["A bar tab left open under a fake name.", "A lime wedge squeezed completely dry."]
+			},
+			{
+				name: "Back Office",
+				look: "A desk buried in receipts and a photo from the restaurant’s opening day.",
+				herrings: ["A letter from the health inspector — the restaurant passed.", "The first dollar the restaurant ever made, framed on the wall."]
+			},
+			{
+				name: "Patio",
+				look: "String lights, dominoes slapping the table, and old reggae on the speaker.",
+				herrings: ["A domino game stopped on a double six.", "Sunglasses left on a chair — at night."]
+			}
+		],
+		personas: fam({
+			Dorian: "Booked the private party. Got into it with Crane over the bill.",
+			Niah: "Guest of honor. Crane cut the cake order in half.",
+			Donyah: "Waited tables here for years. Crane wanted to cut the staff.",
+			Terry: "Runs the grill. Crane wanted to change the jerk recipe.",
+			Shaheen: "Keeps the books at Dit’s. Found numbers in Crane’s papers that don’t add up.",
+			Eli: "Won every domino game on the patio. Had a clear view of the back door.",
+			"Grandma Yvonne": "Gave Dit’s the original oxtail recipe. Crane wanted it off the menu.",
+			Sheikh: "Gave a toast before dinner. Disappeared right after.",
+			Cicero: "Brought a cooler of their own drinks. Crane made them leave it outside.",
+			Nyala: "Decorated the dining room. Swears someone moved the balloons.",
+			Kaden: "Was sent to the walk-in for ice. Says the latch was already stuck.",
+			Nicky: "Baked the birthday cake at home. Crane said it tasted store-bought.",
+			Phil: "Fixed the freezer door last week. Knows exactly how the latch sticks."
+		}),
+		weapons: [
+			"cast-iron Dutch pot",
+			"meat cleaver",
+			"rolling pin",
+			"bottle of rum",
+			"frozen leg of lamb",
+			"box of dominoes"
+		],
+		motives: [
+			"Crane was going to fire the whole staff and close Dit’s for a remodel.",
+			"Crane found out they had been taking food home without paying.",
+			"Crane was going to sell the family oxtail recipe to a restaurant chain.",
+			"Crane had proof they still owed him money from an old bet."
+		]
+	},
+	{
+		id: "bank",
+		title: "Heist Night at the Bank of Jamaica",
+		tagline: "The vault was locked. The manager wasn’t so lucky.",
+		intro: "The family was invited to an after-hours gala in the grand hall of the Bank of Jamaica in Kingston. Halfway through the speeches the alarms blared and the lights went red. When the guards got the doors open again, vault manager Mr. Augustus Pryce was dead beside the vault — and one gold bar was gone. The building went into lockdown. Nobody has left.",
+		victim: "Mr. Pryce",
+		victimNote: "Ran the vault for twenty years. Knew every combination. Kept a black notebook of everybody’s debts.",
+		timeOfDeath: "around 10:00 pm, when the alarms went off",
+		found: "Mr. Pryce lay beside the open vault door, one gold coin clutched in his fist.",
+		places: [
+			{
+				name: "Grand Hall",
+				look: "Marble floors, a chandelier, and rows of chairs facing an empty podium.",
+				herrings: ["A speech with the last page missing.", "A champagne glass with a tiny Jamaican flag pin dropped inside."]
+			},
+			{
+				name: "Vault",
+				look: "A steel door a foot thick and safety deposit boxes floor to ceiling.",
+				herrings: ["A deposit box full of old coins from 1969.", "A gold bar wrapper — it’s chocolate."]
+			},
+			{
+				name: "Money Museum",
+				look: "Glass cases of old banknotes and coins, and a display about Jamaica’s first dollar.",
+				herrings: ["A fingerprint smudge on a display case — from a school trip this morning.", "A museum brochure folded into a paper airplane."]
+			},
+			{
+				name: "Security Room",
+				look: "A wall of screens, half of them showing nothing but static.",
+				herrings: ["A guard’s crossword, finished in pen.", "A cold cup of Blue Mountain coffee."]
+			},
+			{
+				name: "Teller Windows",
+				look: "A long counter, pens on chains, and a “Next customer, please” sign.",
+				herrings: ["A deposit slip with a phone number on the back.", "A pen that isn’t chained to anything."]
+			},
+			{
+				name: "Rooftop Terrace",
+				look: "Kingston lights, a cool breeze, and the harbour far below.",
+				herrings: ["Cigar ash on the railing, hours old.", "A dropped earring shaped like a hummingbird."]
+			}
+		],
+		personas: fam({
+			Dorian: "Got an invitation to the gala. Nobody knows how.",
+			Niah: "Opened a safety deposit box this afternoon. Won’t say what’s inside.",
+			Donyah: "Took the vault tour and asked a lot of questions about the locks.",
+			Terry: "Retired bank guard. Still knows the shift change by heart.",
+			Shaheen: "Accountant. Spotted something wrong in Pryce’s ledger last month.",
+			Eli: "Was on the rooftop when the alarms went off. Alone.",
+			"Grandma Yvonne": "Has banked here for fifty years. Pryce once lost her savings book.",
+			Sheikh: "Gave a speech at the gala. Pryce heckled from the front row.",
+			Cicero: "Fixed the security cameras last week. Half of them are static tonight.",
+			Nyala: "Spent the whole night in the money museum. Knows every coin by heart.",
+			Kaden: "Asked Pryce for a summer job. Got laughed at.",
+			Nicky: "Catered the gala. Pryce complained about the patties.",
+			Phil: "Owes Pryce money. It’s in the black notebook — and the notebook is missing."
+		}),
+		weapons: [
+			"gold bar",
+			"bag of coins",
+			"velvet rope",
+			"letter opener",
+			"marble paperweight",
+			"heavy ledger"
+		],
+		motives: [
+			"Pryce’s black notebook showed exactly how much they owed.",
+			"Pryce caught them trying to open a deposit box that wasn’t theirs.",
+			"Pryce was about to report a mistake that would cost them their job.",
+			"Pryce knew the real story of where the family money came from."
 		]
 	}
 ], ...STORY_CASES];

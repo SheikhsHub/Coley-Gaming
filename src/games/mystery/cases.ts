@@ -918,10 +918,10 @@ const FAMILY_CASES: CaseFile[] = [
   },
   {
     id: "bank",
-    title: "Heist Night at the Bank of Jamaica",
+    title: "Heist Night at Island Bank",
     tagline: "The vault was locked. The manager wasn’t so lucky.",
     intro:
-      "The family was invited to an after-hours gala in the grand hall of the Bank of Jamaica in Kingston. Halfway through the speeches the alarms blared and the lights went red. When the guards got the doors open again, vault manager Mr. Augustus Pryce was dead beside the vault — and one gold bar was gone. The building went into lockdown. Nobody has left.",
+      "The family was invited to an after-hours gala in the grand hall of Island Bank in Kingston. Halfway through the speeches the alarms blared and the lights went red. When the guards got the doors open again, vault manager Mr. Augustus Pryce was dead beside the vault — and one gold bar was gone. The building went into lockdown. Nobody has left.",
     victim: "Mr. Pryce",
     victimNote:
       "Ran the vault for twenty years. Knew every combination. Kept a black notebook of everybody’s debts.",

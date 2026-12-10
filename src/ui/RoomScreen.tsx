@@ -309,7 +309,7 @@ function GameFor({ view, online, onExit }: { view: SeatView; online: OnlineHandl
     case 'imposter':
       return <ImposterScreen {...common} options={imposterOptions(config.variant, config.settings)} />;
     case 'mystery':
-      return <MysteryScreen {...common} options={mysteryOptions(config.variant)} />;
+      return <MysteryScreen {...common} options={mysteryOptions(config.variant, config.profiles.map((p) => p.name))} />;
   }
 }
 

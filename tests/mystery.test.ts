@@ -34,11 +34,11 @@ describe('murder mystery', () => {
     }
   });
 
-  it('every case has six places with red herrings, eight suspects, weapons and motives', () => {
+  it('every case has six places with red herrings, at least eight suspects, weapons and motives', () => {
     for (const c of CASES) {
       expect(c.places).toHaveLength(6);
       expect(c.places.every((p) => p.herrings.length >= 2)).toBe(true);
-      expect(c.personas).toHaveLength(8);
+      expect(c.personas.length).toBeGreaterThanOrEqual(8);
       expect(c.weapons.length).toBeGreaterThanOrEqual(6);
       expect(c.motives.length).toBeGreaterThanOrEqual(3);
     }
@@ -139,6 +139,21 @@ describe('murder mystery', () => {
       }
       expect(s.phase).toBe('over');
       expect(R.status(s).kind).toBe('won');
+    }
+  });
+
+  it('a player whose name matches a family suspect plays that suspect; family cases have all 13', () => {
+    const fam = CASES.filter((c) => c.personas.some((p) => p.name === 'Grandma Yvonne'));
+    expect(fam.length).toBeGreaterThanOrEqual(5);
+    for (const c of fam) expect(c.personas).toHaveLength(13);
+    for (let seed = 1; seed < 20; seed++) {
+      const s = R.setup(5, { caseId: 'wedding', names: ['Phil', 'Player 2', 'yvonne', 'Dorian', 'Nobody'] }, seededRng(seed));
+      const file = CASES.find((c) => c.id === 'wedding')!;
+      const who = s.personas.map((i) => file.personas[i]!.name);
+      expect(who[0]).toBe('Phil');
+      expect(who[2]).toBe('Grandma Yvonne');
+      expect(who[3]).toBe('Dorian');
+      expect(new Set(s.personas).size).toBe(5);
     }
   });
 });

@@ -26,7 +26,7 @@
  * and the planted flag never leave the server until the case is closed.
  */
 import type { AiLevel, GameRules, GameStatus, Rng, Seat, Transition } from '../../engine/types';
-import { CASES, TRAIT_CATS, TRAIT_CLUES, caseById, type TraitCat } from './cases';
+import { CASES, TRAIT_CATS, TRAIT_CLUES, caseById, matchPersonas, type TraitCat } from './cases';
 
 export type Role = 'killer' | 'accomplice' | 'detective' | 'witness';
 export type Phase = 'night' | 'talk' | 'vote' | 'verdict' | 'over';
@@ -103,6 +103,8 @@ export type MysteryMove =
 
 export interface MysteryOptions {
   caseId?: string;
+  /** Player names, so a player whose name matches a suspect plays that suspect. */
+  names?: string[];
 }
 
 export const NOT_VOTED = -2;
@@ -162,7 +164,8 @@ function setup(players: number, options: MysteryOptions, rng: Rng): MysteryState
     [scene, pick(others, rng)].forEach((place, v) => add(place, { kind: 'trait', cat: c.id, value, text: traitClue(value, v, file.places[place]!.name) }));
   }
   // Alibis clear the innocent (the Accomplice was not the one who did it, either).
-  const personas = shuffle(file.personas.map((_, i) => i), rng).slice(0, players);
+  const names = Array.from({ length: players }, (_, i) => (typeof options.names?.[i] === 'string' ? options.names[i]! : ''));
+  const personas = matchPersonas(file, names, shuffle(file.personas.map((_, i) => i), rng));
   for (let s = 0; s < players; s++) {
     if (s === killer) continue;
     const where = file.places[pick(others, rng)]!.name;

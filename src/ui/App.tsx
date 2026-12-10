@@ -164,7 +164,7 @@ function playFor(game: GameInfo, setup: SetupResult, onExit: () => void) {
     case 'imposter':
       return <ImposterScreen {...common} options={imposterOptions(setup.variant, setup.settings)} />;
     case 'mystery':
-      return <MysteryScreen {...common} options={mysteryOptions(setup.variant)} />;
+      return <MysteryScreen {...common} options={mysteryOptions(setup.variant, setup.profiles.map((p) => p.name))} />;
     default:
       return null;
   }

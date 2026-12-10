@@ -29,157 +29,943 @@ export interface CaseFile {
   motives: string[];
 }
 
-export const CASES: CaseFile[] = [
+const STORY_CASES: CaseFile[] = [
   {
-    id: 'cookout',
-    title: 'The Last Cookout',
-    tagline: 'The grill was hot. The family was hotter.',
+    id: "cookout",
+    title: "The Last Cookout",
+    tagline: "The grill was hot. The family was hotter.",
     intro:
-      'The whole family came out for the summer reunion: music in the yard, cards on the table, smoke from the grill. Just after the fireworks, Uncle Reggie — grill master, loan shark, keeper of the secret sauce recipe — was found dead. Nobody has left. Somebody here did it.',
-    victim: 'Uncle Reggie',
-    victimNote: 'Grill master for thirty years. Lent everybody money. Wrote it all down in a little red book that is now missing.',
-    timeOfDeath: 'around 9:40 pm, right after the fireworks',
-    found: 'Uncle Reggie was found face-down by the cooler, apron still on, tongs still in his hand.',
+      "The whole family came out for the summer reunion: music in the yard, cards on the table, smoke from the grill. Just after the fireworks, Uncle Reggie — grill master, loan shark, keeper of the secret sauce recipe — was found dead. Nobody has left. Somebody here did it.",
+    victim: "Uncle Reggie",
+    victimNote:
+      "Grill master for thirty years. Lent everybody money. Wrote it all down in a little red book that is now missing.",
+    timeOfDeath: "around 9:40 pm, right after the fireworks",
+    found:
+      "Uncle Reggie was found face-down by the cooler, apron still on, tongs still in his hand.",
     places: [
-      { name: 'Grill', look: 'Coals still glowing. A tray of half-done ribs nobody wants to touch now.', herrings: ['A burned hot dog bun with one bite out of it.', 'An empty bottle of hot sauce, wiped clean of fingerprints — but it was always like that.'] },
-      { name: 'Spades Table', look: 'Cards scattered mid-hand. Somebody was about to win a book.', herrings: ['A scorecard where someone clearly cheated in round two.', 'A sticky cup of red punch with lipstick on the rim.'] },
-      { name: 'Kitchen', look: 'Pots everywhere, foil on everything, a fan buzzing in the window.', herrings: ['A pan of mac and cheese with a suspicious crater in the middle.', 'A recipe card in Grandma’s handwriting, torn in half.'] },
-      { name: 'Garage', look: 'Folding chairs, a deep freezer, and the smell of motor oil.', herrings: ['An open toolbox with one wrench missing — it has been missing since Easter.', 'A cooler full of melted ice and one lonely soda.'] },
-      { name: 'Front Porch', look: 'A swing creaking in the breeze. Mosquito coils burning down.', herrings: ['A pair of sunglasses left on the swing.', 'A phone face-down on the step, buzzing with a group chat.'] },
-      { name: 'Pool', look: 'The water is still. A pool noodle floats in a slow circle.', herrings: ['Wet footprints from a kid who was told to stay out of the pool.', 'A towel with the price tag still on.'] },
+      {
+        name: "Grill",
+        look: "Coals still glowing. A tray of half-done ribs nobody wants to touch now.",
+        herrings: [
+          "A burned hot dog bun with one bite out of it.",
+          "An empty bottle of hot sauce, wiped clean of fingerprints — but it was always like that.",
+        ],
+      },
+      {
+        name: "Spades Table",
+        look: "Cards scattered mid-hand. Somebody was about to win a book.",
+        herrings: [
+          "A scorecard where someone clearly cheated in round two.",
+          "A sticky cup of red punch with lipstick on the rim.",
+        ],
+      },
+      {
+        name: "Kitchen",
+        look: "Pots everywhere, foil on everything, a fan buzzing in the window.",
+        herrings: [
+          "A pan of mac and cheese with a suspicious crater in the middle.",
+          "A recipe card in Grandma’s handwriting, torn in half.",
+        ],
+      },
+      {
+        name: "Garage",
+        look: "Folding chairs, a deep freezer, and the smell of motor oil.",
+        herrings: [
+          "An open toolbox with one wrench missing — it has been missing since Easter.",
+          "A cooler full of melted ice and one lonely soda.",
+        ],
+      },
+      {
+        name: "Front Porch",
+        look: "A swing creaking in the breeze. Mosquito coils burning down.",
+        herrings: [
+          "A pair of sunglasses left on the swing.",
+          "A phone face-down on the step, buzzing with a group chat.",
+        ],
+      },
+      {
+        name: "Pool",
+        look: "The water is still. A pool noodle floats in a slow circle.",
+        herrings: [
+          "Wet footprints from a kid who was told to stay out of the pool.",
+          "A towel with the price tag still on.",
+        ],
+      },
     ],
     personas: [
-      { name: 'Cousin Dre', note: 'DJ for the day. Owes Reggie for the speakers.' },
-      { name: 'Auntie Pat', note: 'Brought the potato salad. Wants the sauce recipe.' },
-      { name: 'Big Mike', note: 'Reggie’s brother-in-law. Lost the grill job to him in ’98.' },
-      { name: 'Lil Tasha', note: 'Just back from college. Asked Reggie for a loan last week.' },
-      { name: 'Deacon Earl', note: 'Says grace at every cookout. Knows everybody’s business.' },
-      { name: 'Cousin Kev', note: 'Showed up late, uninvited, with a new girlfriend.' },
-      { name: 'Grandma Lou', note: 'Matriarch. Sees all. Says nothing. Until now.' },
-      { name: 'Neighbor Ray', note: 'Not family. Came for the food. Has complained about the noise for years.' },
+      {
+        name: "Cousin Dre",
+        note: "DJ for the day. Owes Reggie for the speakers.",
+      },
+      {
+        name: "Auntie Pat",
+        note: "Brought the potato salad. Wants the sauce recipe.",
+      },
+      {
+        name: "Big Mike",
+        note: "Reggie’s brother-in-law. Lost the grill job to him in ’98.",
+      },
+      {
+        name: "Lil Tasha",
+        note: "Just back from college. Asked Reggie for a loan last week.",
+      },
+      {
+        name: "Deacon Earl",
+        note: "Says grace at every cookout. Knows everybody’s business.",
+      },
+      {
+        name: "Cousin Kev",
+        note: "Showed up late, uninvited, with a new girlfriend.",
+      },
+      {
+        name: "Grandma Lou",
+        note: "Matriarch. Sees all. Says nothing. Until now.",
+      },
+      {
+        name: "Neighbor Ray",
+        note: "Not family. Came for the food. Has complained about the noise for years.",
+      },
     ],
-    weapons: ['cast-iron skillet', 'grill tongs', 'extension cord', 'bag of charcoal', 'folding chair', 'cooler lid'],
+    weapons: [
+      "cast-iron skillet",
+      "grill tongs",
+      "extension cord",
+      "bag of charcoal",
+      "folding chair",
+      "cooler lid",
+    ],
     motives: [
-      'Reggie’s little red book showed they owed him more than they could ever pay back.',
-      'Reggie was going to give the secret sauce recipe to someone else.',
-      'Reggie knew a family secret and threatened to tell it at dinner.',
-      'Reggie was selling the family house, and they would have lost everything.',
+      "Reggie’s little red book showed they owed him more than they could ever pay back.",
+      "Reggie was going to give the secret sauce recipe to someone else.",
+      "Reggie knew a family secret and threatened to tell it at dinner.",
+      "Reggie was selling the family house, and they would have lost everything.",
     ],
   },
   {
-    id: 'gallery',
-    title: 'Death at the Gallery Opening',
-    tagline: 'The art was priceless. The collector, less so.',
+    id: "gallery",
+    title: "Death at the Gallery Opening",
+    tagline: "The art was priceless. The collector, less so.",
     intro:
-      'Opening night at the Ashford Gallery: champagne, a string quartet, and a new painting worth more than the building. During the toast the lights flickered. When they came back on, the collector Victor Lane was dead behind the velvet rope — and the painting was still on the wall. So why did he die?',
-    victim: 'Victor Lane',
-    victimNote: 'Famous collector. Made artists rich, then ruined them. Carried a ledger of fakes he planned to expose tonight.',
-    timeOfDeath: 'around 8:15 pm, during the toast',
-    found: 'Victor Lane lay behind the velvet rope, champagne flute shattered beside him, eyes on the painting.',
+      "Opening night at the Ashford Gallery: champagne, a string quartet, and a new painting worth more than the building. During the toast the lights flickered. When they came back on, the collector Victor Lane was dead behind the velvet rope — and the painting was still on the wall. So why did he die?",
+    victim: "Victor Lane",
+    victimNote:
+      "Famous collector. Made artists rich, then ruined them. Carried a ledger of fakes he planned to expose tonight.",
+    timeOfDeath: "around 8:15 pm, during the toast",
+    found:
+      "Victor Lane lay behind the velvet rope, champagne flute shattered beside him, eyes on the painting.",
     places: [
-      { name: 'Main Hall', look: 'White walls, one enormous canvas, a velvet rope that is now crooked.', herrings: ['A guest book where someone signed “Picasso”.', 'A spilled tray of tiny crab cakes.'] },
-      { name: 'Sculpture Garden', look: 'Lanterns, marble figures, and a fountain with coins in it.', herrings: ['A coin in the fountain from a country that no longer exists.', 'A broken statue finger — it broke years ago, the label says so.'] },
-      { name: 'Artist Studio', look: 'Turpentine smell, half-finished canvases, a radio playing jazz.', herrings: ['A sketch of the victim, with devil horns drawn on.', 'A paint palette, still wet, in every colour but red.'] },
-      { name: 'Gift Shop', look: 'Postcards, tote bags, and a till left open.', herrings: ['A receipt for forty postcards of the same painting.', 'A snow globe of the gallery, cracked.'] },
-      { name: 'Rooftop Bar', look: 'City lights and an abandoned DJ booth.', herrings: ['A business card for a private detective.', 'Two glasses, one with ice still melting.'] },
-      { name: 'Storage Vault', look: 'Crates, bubble wrap, and a security camera that was unplugged.', herrings: ['A crate labelled FRAGILE that is completely empty.', 'A forged certificate — for a painting nobody here owns.'] },
+      {
+        name: "Main Hall",
+        look: "White walls, one enormous canvas, a velvet rope that is now crooked.",
+        herrings: [
+          "A guest book where someone signed “Picasso”.",
+          "A spilled tray of tiny crab cakes.",
+        ],
+      },
+      {
+        name: "Sculpture Garden",
+        look: "Lanterns, marble figures, and a fountain with coins in it.",
+        herrings: [
+          "A coin in the fountain from a country that no longer exists.",
+          "A broken statue finger — it broke years ago, the label says so.",
+        ],
+      },
+      {
+        name: "Artist Studio",
+        look: "Turpentine smell, half-finished canvases, a radio playing jazz.",
+        herrings: [
+          "A sketch of the victim, with devil horns drawn on.",
+          "A paint palette, still wet, in every colour but red.",
+        ],
+      },
+      {
+        name: "Gift Shop",
+        look: "Postcards, tote bags, and a till left open.",
+        herrings: [
+          "A receipt for forty postcards of the same painting.",
+          "A snow globe of the gallery, cracked.",
+        ],
+      },
+      {
+        name: "Rooftop Bar",
+        look: "City lights and an abandoned DJ booth.",
+        herrings: [
+          "A business card for a private detective.",
+          "Two glasses, one with ice still melting.",
+        ],
+      },
+      {
+        name: "Storage Vault",
+        look: "Crates, bubble wrap, and a security camera that was unplugged.",
+        herrings: [
+          "A crate labelled FRAGILE that is completely empty.",
+          "A forged certificate — for a painting nobody here owns.",
+        ],
+      },
     ],
     personas: [
-      { name: 'Sienna Cruz', note: 'The artist. Victor called her work “wallpaper” in print.' },
-      { name: 'Marcus Hale', note: 'Gallery owner. Deep in debt to Victor.' },
-      { name: 'Professor Ode', note: 'Art historian. Says the painting is a fake.' },
-      { name: 'Jules Park', note: 'Victor’s assistant. Knows where every secret is filed.' },
-      { name: 'Countess Mira', note: 'Rival collector. Outbid by Victor three times this year.' },
-      { name: 'Dex Romero', note: 'Security guard. Was not at his post during the toast.' },
-      { name: 'Nina Bright', note: 'Critic. Writes the reviews that make or break careers.' },
-      { name: 'Theo Grant', note: 'Young painter. Victor bought his first piece — and then sold it at a loss to embarrass him.' },
+      {
+        name: "Sienna Cruz",
+        note: "The artist. Victor called her work “wallpaper” in print.",
+      },
+      { name: "Marcus Hale", note: "Gallery owner. Deep in debt to Victor." },
+      {
+        name: "Professor Ode",
+        note: "Art historian. Says the painting is a fake.",
+      },
+      {
+        name: "Jules Park",
+        note: "Victor’s assistant. Knows where every secret is filed.",
+      },
+      {
+        name: "Countess Mira",
+        note: "Rival collector. Outbid by Victor three times this year.",
+      },
+      {
+        name: "Dex Romero",
+        note: "Security guard. Was not at his post during the toast.",
+      },
+      {
+        name: "Nina Bright",
+        note: "Critic. Writes the reviews that make or break careers.",
+      },
+      {
+        name: "Theo Grant",
+        note: "Young painter. Victor bought his first piece — and then sold it at a loss to embarrass him.",
+      },
     ],
-    weapons: ['marble bust', 'poisoned champagne', 'palette knife', 'picture wire', 'bronze award', 'heavy frame'],
+    weapons: [
+      "marble bust",
+      "poisoned champagne",
+      "palette knife",
+      "picture wire",
+      "bronze award",
+      "heavy frame",
+    ],
     motives: [
-      'Victor’s ledger proved they had sold a forgery.',
-      'Victor was about to ruin their career in tomorrow’s paper.',
-      'Victor had cut them out of a fortune in his will.',
-      'Victor was blackmailing them over an old scandal.',
+      "Victor’s ledger proved they had sold a forgery.",
+      "Victor was about to ruin their career in tomorrow’s paper.",
+      "Victor had cut them out of a fortune in his will.",
+      "Victor was blackmailing them over an old scandal.",
     ],
   },
   {
-    id: 'lounge',
-    title: 'Blackout at the Blue Note Lounge',
-    tagline: 'The band played on. One guest didn’t.',
+    id: "lounge",
+    title: "Blackout at the Blue Note Lounge",
+    tagline: "The band played on. One guest didn’t.",
     intro:
-      'Friday night at the Blue Note Lounge: candles, a smoky trumpet, and a packed room. At the end of the second set the power cut out for ninety seconds. When the lights came back, club owner Lionel “Sugar” Banks was slumped at his own corner table. The doors were locked. The killer is still in the room.',
-    victim: 'Sugar Banks',
-    victimNote: 'Owned the club for twenty years. Sold it secretly last week. Told no one — or so he thought.',
-    timeOfDeath: 'around 11:30 pm, during the blackout',
-    found: 'Sugar Banks was slumped at his corner table, a lit cigar still burning in the ashtray.',
+      "Friday night at the Blue Note Lounge: candles, a smoky trumpet, and a packed room. At the end of the second set the power cut out for ninety seconds. When the lights came back, club owner Lionel “Sugar” Banks was slumped at his own corner table. The doors were locked. The killer is still in the room.",
+    victim: "Sugar Banks",
+    victimNote:
+      "Owned the club for twenty years. Sold it secretly last week. Told no one — or so he thought.",
+    timeOfDeath: "around 11:30 pm, during the blackout",
+    found:
+      "Sugar Banks was slumped at his corner table, a lit cigar still burning in the ashtray.",
     places: [
-      { name: 'Stage', look: 'Instruments abandoned mid-song. A spotlight stuck on an empty mic.', herrings: ['A set list with one song crossed out three times.', 'A trumpet mute with gum stuck inside.'] },
-      { name: 'Bar', look: 'Rows of bottles, a register drawer hanging open.', herrings: ['A cocktail napkin with a phone number and a heart.', 'A tip jar that is suddenly very full.'] },
-      { name: 'Dressing Room', look: 'Mirror lights, sequins, flowers from an admirer.', herrings: ['A bouquet with no card, just a pressed petal.', 'Stage makeup in a shade nobody here wears.'] },
-      { name: 'Back Office', look: 'A safe, a ledger, and a photo of Sugar with a famous singer.', herrings: ['A bill from the electric company, three months overdue.', 'A framed gold record — the frame is real, the record is not.'] },
-      { name: 'Coat Check', look: 'Racks of coats, a bell, and a ticket book.', herrings: ['A coat with a pocket full of sunflower seeds.', 'A lost umbrella with initials that match no one.'] },
-      { name: 'Alley Door', look: 'Rain, a flickering bulb, and a fire exit propped open with a brick.', herrings: ['Cigarette butts — dozens, from many nights.', 'A cat that refuses to explain itself.'] },
+      {
+        name: "Stage",
+        look: "Instruments abandoned mid-song. A spotlight stuck on an empty mic.",
+        herrings: [
+          "A set list with one song crossed out three times.",
+          "A trumpet mute with gum stuck inside.",
+        ],
+      },
+      {
+        name: "Bar",
+        look: "Rows of bottles, a register drawer hanging open.",
+        herrings: [
+          "A cocktail napkin with a phone number and a heart.",
+          "A tip jar that is suddenly very full.",
+        ],
+      },
+      {
+        name: "Dressing Room",
+        look: "Mirror lights, sequins, flowers from an admirer.",
+        herrings: [
+          "A bouquet with no card, just a pressed petal.",
+          "Stage makeup in a shade nobody here wears.",
+        ],
+      },
+      {
+        name: "Back Office",
+        look: "A safe, a ledger, and a photo of Sugar with a famous singer.",
+        herrings: [
+          "A bill from the electric company, three months overdue.",
+          "A framed gold record — the frame is real, the record is not.",
+        ],
+      },
+      {
+        name: "Coat Check",
+        look: "Racks of coats, a bell, and a ticket book.",
+        herrings: [
+          "A coat with a pocket full of sunflower seeds.",
+          "A lost umbrella with initials that match no one.",
+        ],
+      },
+      {
+        name: "Alley Door",
+        look: "Rain, a flickering bulb, and a fire exit propped open with a brick.",
+        herrings: [
+          "Cigarette butts — dozens, from many nights.",
+          "A cat that refuses to explain itself.",
+        ],
+      },
     ],
     personas: [
-      { name: 'Smooth Calvin', note: 'Trumpet player. Sugar fired him tonight, then rehired him an hour later.' },
-      { name: 'Miss Velvet', note: 'Headline singer. Her contract ends Sunday.' },
-      { name: 'Benny Ice', note: 'Bartender. The register is short and he knows it.' },
-      { name: 'Mr. Moss', note: 'Regular customer. Retired cop. Still carries a notebook.' },
-      { name: 'Lola Grace', note: 'Coat check. Hears every whisper in the room.' },
-      { name: 'Mr. Kingston', note: 'The quiet buyer who signed the papers last week.' },
-      { name: 'Ruby Fox', note: 'Sugar’s ex-wife. Here “just for the music”.' },
-      { name: 'Junior Banks', note: 'Sugar’s son. Thought the club would be his one day.' },
+      {
+        name: "Smooth Calvin",
+        note: "Trumpet player. Sugar fired him tonight, then rehired him an hour later.",
+      },
+      {
+        name: "Miss Velvet",
+        note: "Headline singer. Her contract ends Sunday.",
+      },
+      {
+        name: "Benny Ice",
+        note: "Bartender. The register is short and he knows it.",
+      },
+      {
+        name: "Mr. Moss",
+        note: "Regular customer. Retired cop. Still carries a notebook.",
+      },
+      {
+        name: "Lola Grace",
+        note: "Coat check. Hears every whisper in the room.",
+      },
+      {
+        name: "Mr. Kingston",
+        note: "The quiet buyer who signed the papers last week.",
+      },
+      { name: "Ruby Fox", note: "Sugar’s ex-wife. Here “just for the music”." },
+      {
+        name: "Junior Banks",
+        note: "Sugar’s son. Thought the club would be his one day.",
+      },
     ],
-    weapons: ['candlestick lamp', 'microphone cord', 'champagne bottle', 'letter opener', 'pool cue', 'brass ashtray'],
+    weapons: [
+      "candlestick lamp",
+      "microphone cord",
+      "champagne bottle",
+      "letter opener",
+      "pool cue",
+      "brass ashtray",
+    ],
     motives: [
-      'Sugar had sold the club out from under them.',
-      'Sugar found out they had been stealing from the register for years.',
-      'Sugar was about to reveal who really wrote the club’s biggest hit.',
-      'Sugar had changed his will that very morning.',
+      "Sugar had sold the club out from under them.",
+      "Sugar found out they had been stealing from the register for years.",
+      "Sugar was about to reveal who really wrote the club’s biggest hit.",
+      "Sugar had changed his will that very morning.",
     ],
   },
 ];
 
+/** The family, who appear as suspects in every family case. A player with one of these names plays themselves. */
+export const FAMILY = [
+  "Dorian",
+  "Niah",
+  "Donyah",
+  "Terry",
+  "Shaheen",
+  "Eli",
+  "Grandma Yvonne",
+  "Sheikh",
+  "Cicero",
+  "Nyala",
+  "Kaden",
+  "Nicky",
+  "Phil",
+] as const;
+const fam = (notes: Record<(typeof FAMILY)[number], string>) =>
+  FAMILY.map((name) => ({ name, note: notes[name] }));
+
+const FAMILY_CASES: CaseFile[] = [
+  {
+    id: "lodge",
+    title: "Snowed In at Pine Ridge Lodge",
+    tagline: "No roads out. No phone signal. One less guest by morning.",
+    intro:
+      "The family rented a cabin lodge for the holidays. Then the blizzard hit: roads closed, power flickering, fire roaring. At midnight the lodge owner, Mr. Halvorsen, was found frozen stiff on the back deck — and the snow outside shows no footprints leaving. Whoever did it is still inside, warming their hands by the fire.",
+    victim: "Mr. Halvorsen",
+    victimNote:
+      "Grumpy lodge owner. Charged for everything, even the firewood. Kept a lockbox nobody was allowed to touch.",
+    timeOfDeath: "around midnight, when the lights went out",
+    found:
+      "Mr. Halvorsen was found on the deck, a mug of cocoa frozen solid in his hand.",
+    places: [
+      {
+        name: "Fireplace Lounge",
+        look: "A crackling fire, antlers on the wall, a half-finished puzzle on the rug.",
+        herrings: [
+          "A puzzle piece hidden under the couch cushion — someone was cheating.",
+          "A marshmallow, burnt to charcoal, still on the stick.",
+        ],
+      },
+      {
+        name: "Hot Tub",
+        look: "Steam rising into the snow. The bubbles are still on.",
+        herrings: [
+          "A rubber duck wearing tiny sunglasses.",
+          "A towel frozen into the shape of a chair.",
+        ],
+      },
+      {
+        name: "Ski Room",
+        look: "Skis, poles and a wall of wet boots dripping on the mat.",
+        herrings: [
+          "A ski pass from a resort three states away.",
+          "A single mitten with a hole in the thumb.",
+        ],
+      },
+      {
+        name: "Kitchen",
+        look: "A pot of chili, a stack of bowls, and a fridge humming loud.",
+        herrings: [
+          "A bag of cocoa powder with a hole chewed in it.",
+          "A burnt grilled cheese hidden in the trash.",
+        ],
+      },
+      {
+        name: "Loft Bunks",
+        look: "Bunk beds, sleeping bags, a flashlight left on.",
+        herrings: [
+          "A diary that just says “It’s too cold” forty times.",
+          "A phone charger plugged into nothing.",
+        ],
+      },
+      {
+        name: "Back Deck",
+        look: "Snow piled high, wind howling, a frozen grill under a tarp.",
+        herrings: [
+          "A snowman with a carrot nose and a suspicious smile.",
+          "Icicles snapped off the railing — the wind did that.",
+        ],
+      },
+    ],
+    personas: fam({
+      Dorian: "Booked the lodge. Argued with Halvorsen about the deposit.",
+      Niah: "Claims she was in the hot tub the whole time. Her hair says otherwise.",
+      Donyah:
+        "Saw Halvorsen open the lockbox earlier. Hasn’t said a word about it.",
+      Terry: "Volunteered to get more firewood — and was gone a long time.",
+      Shaheen:
+        "Found the lodge’s Wi-Fi password taped inside the owner’s office.",
+      Eli: "First one awake, last one asleep. Notices everything.",
+      "Grandma Yvonne": "Knew Halvorsen from back in the day. Won’t say how.",
+      Sheikh:
+        "Planned the trip schedule down to the minute. Midnight wasn’t on it.",
+      Cicero:
+        "Fixed the fuse box when the power first went out. Knows where every switch is.",
+      Nyala: "Was building a snow fort by the deck before the storm got bad.",
+      Kaden: "Lost a card game to Halvorsen. Paid for it in firewood duty.",
+      Nicky: "Cooked the chili. Halvorsen said it needed salt. Big mistake.",
+      Phil: "Took the last hot shower. Nobody has forgiven him.",
+    }),
+    weapons: [
+      "icicle",
+      "fire poker",
+      "snow shovel",
+      "frozen fish",
+      "ski pole",
+      "cast-iron kettle",
+    ],
+    motives: [
+      "Halvorsen’s lockbox held the deed to land that belonged to their family.",
+      "Halvorsen threatened to keep everyone’s deposit and call the police over a broken window.",
+      "Halvorsen knew they had been sneaking out of the lodge every night.",
+      "Halvorsen was planning to sell the lodge — the place where they proposed.",
+    ],
+  },
+  {
+    id: "wedding",
+    title: "Something Borrowed, Someone Dead",
+    tagline: "Dearly beloved, we are gathered here to find a killer.",
+    intro:
+      "The wedding was perfect — until the cake. Right after the first dance, the wedding planner, Clarence Vane, was found behind the dessert table, face-down in the second tier. The DJ is still playing. The guests are still dancing. And somewhere in the electric slide line, a killer is keeping perfect time.",
+    victim: "Clarence Vane",
+    victimNote:
+      "Bossy wedding planner. Had a clipboard, a headset and a secret list of every guest’s embarrassing stories.",
+    timeOfDeath: "around 9:15 pm, during the cake cutting",
+    found:
+      "Clarence Vane was found face-down in the second tier of the cake, headset still on.",
+    places: [
+      {
+        name: "Dance Floor",
+        look: "Disco lights, a crowd mid-slide, and a DJ who won’t stop.",
+        herrings: [
+          "A heel snapped clean off a shoe.",
+          "A glow stick, still glowing, stuck to the ceiling.",
+        ],
+      },
+      {
+        name: "Dessert Table",
+        look: "A ruined cake, a chocolate fountain, and nobody standing near it now.",
+        herrings: [
+          "A fork with frosting from the top tier — someone sneaked a taste.",
+          "A cupcake with one candle, never lit.",
+        ],
+      },
+      {
+        name: "Photo Booth",
+        look: "Props everywhere: giant glasses, feather boas, a cardboard crown.",
+        herrings: [
+          "A photo strip of four people making the same face.",
+          "A rubber chicken prop. Why is there a rubber chicken?",
+        ],
+      },
+      {
+        name: "Bridal Suite",
+        look: "Garment bags, a mirror covered in sticky notes, flowers everywhere.",
+        herrings: [
+          "A spare veil with a coffee stain.",
+          "A note: “DO NOT let Uncle sing.”",
+        ],
+      },
+      {
+        name: "Parking Lot",
+        look: "Tin cans tied to a car, “Just Married” written in shaving cream.",
+        herrings: [
+          "A shaving cream can, completely empty.",
+          "A car alarm that has been going off since 8 pm.",
+        ],
+      },
+      {
+        name: "Kitchen",
+        look: "Caterers rushing, plates stacked high, a sink full of champagne glasses.",
+        herrings: [
+          "A tray of shrimp that has definitely been out too long.",
+          "A chef’s hat with a name stitched inside — the chef is on break.",
+        ],
+      },
+    ],
+    personas: fam({
+      Dorian: "Best man. Had the rings. Lost the rings. Found the rings.",
+      Niah: "Maid of honour. Clarence took her microphone during the toast.",
+      Donyah:
+        "In charge of the guest book. Says half the names in it are fake.",
+      Terry: "Brought his own playlist. Clarence said no. Twice.",
+      Shaheen: "Caught the bouquet. Looked terrified about it.",
+      Eli: "Ring bearer energy. Everywhere at once, all night.",
+      "Grandma Yvonne":
+        "Sat front row. Saw everything. Approved of almost nothing.",
+      Sheikh: "Gave the toast. Clarence cut it off at minute nine.",
+      Cicero: "Ushered the guests. Seated Clarence right next to the speakers.",
+      Nyala: "Flower girl duties. Has petals in places petals shouldn’t be.",
+      Kaden: "Ran the photos. Has a picture of everyone — except at 9:15.",
+      Nicky: "Did everyone’s hair. Clarence said the bride’s was “fine”.",
+      Phil: "Showed up in a white suit. To a wedding. Clarence had words.",
+    }),
+    weapons: [
+      "cake knife",
+      "champagne bottle",
+      "flower vase",
+      "microphone stand",
+      "garter belt",
+      "heavy centerpiece",
+    ],
+    motives: [
+      "Clarence was about to read their most embarrassing story out loud at the reception.",
+      "Clarence had overcharged the family thousands of dollars and they found the receipts.",
+      "Clarence tried to stop the wedding — and nearly succeeded.",
+      "Clarence knew who really lost the rings, and was going to tell.",
+    ],
+  },
+  {
+    id: "videoshoot",
+    title: "Cut! Murder on the Music Video Set",
+    tagline: "Lights. Camera. Homicide.",
+    intro:
+      "The family landed cameo roles in a music video for a rising star. Smoke machines, a vintage car, an entire crew. Between takes, the director, Jax Monroe, was found slumped in his folding chair, megaphone at his feet. The cameras were rolling — but somebody switched them off for exactly two minutes.",
+    victim: "Jax Monroe",
+    victimNote:
+      "Hotshot director. Yelled “again!” forty times a day. Owned the only copy of the footage everyone wanted.",
+    timeOfDeath: "around 3:00 pm, during the lunch break",
+    found:
+      "Jax Monroe was found slumped in his director’s chair, megaphone at his feet.",
+    places: [
+      {
+        name: "Main Stage",
+        look: "A vintage car under bright lights, smoke drifting across the floor.",
+        herrings: [
+          "A tub of glitter, spilled in a perfect circle.",
+          "A cardboard cutout of the singer, knocked over.",
+        ],
+      },
+      {
+        name: "Makeup Trailer",
+        look: "Mirrors ringed with bulbs, wigs on stands, a curling iron still hot.",
+        herrings: [
+          "A wig with a twig stuck in it.",
+          "A lipstick worn down to nothing.",
+        ],
+      },
+      {
+        name: "Wardrobe Rack",
+        look: "Racks of sequins, leather jackets and one very large hat.",
+        herrings: [
+          "A jacket with a phone number written inside the collar.",
+          "A sock. Just one. Glittery.",
+        ],
+      },
+      {
+        name: "Catering Tent",
+        look: "Trays of wraps, a coffee urn, and a sign saying CAST FIRST.",
+        herrings: [
+          "A coffee cup with someone’s name spelled four different ways.",
+          "A plate of wings with only the flats eaten.",
+        ],
+      },
+      {
+        name: "Control Booth",
+        look: "Monitors, cables, a soundboard blinking red.",
+        herrings: [
+          "A sticky note with a password crossed out.",
+          "An energy drink can, still cold, nobody claims.",
+        ],
+      },
+      {
+        name: "Back Lot",
+        look: "Generators humming, a golf cart, and a fence with a gap in it.",
+        herrings: [
+          "Golf cart tyre tracks in a big lazy loop.",
+          "A security badge for a totally different movie.",
+        ],
+      },
+    ],
+    personas: fam({
+      Dorian: "Background dancer. Jax cut his best move from the final edit.",
+      Niah: "Stylist for the day. Jax called her outfit choices “a crime”.",
+      Donyah: "Ran the clapboard. Knows exactly who was where on every take.",
+      Terry: "Drove the vintage car. Scratched it. Jax noticed.",
+      Shaheen: "Wanted a speaking line. Didn’t get one.",
+      Eli: "Kept wandering into the shot. Jax had him banned from set.",
+      "Grandma Yvonne":
+        "Brought her own folding chair. Sat in Jax’s by “accident”.",
+      Sheikh:
+        "Executive producer, technically. Paid for the shoot and wanted the final cut.",
+      Cicero: "Ran the smoke machine. The smoke was thickest right at 3:00.",
+      Nyala: "Choreographed the dance. Jax changed it twelve times.",
+      Kaden:
+        "Filmed behind-the-scenes on his phone. The battery died at the worst moment.",
+      Nicky: "Did makeup. Jax made her redo his eyebrows four times.",
+      Phil: "Did the lunch run. Came back with the wrong order and a strange story.",
+    }),
+    weapons: [
+      "boom microphone",
+      "sandbag",
+      "curling iron",
+      "clapboard",
+      "light stand",
+      "trophy prop",
+    ],
+    motives: [
+      "Jax’s footage showed them doing something they swore never happened.",
+      "Jax was cutting them out of the video entirely.",
+      "Jax owed them money from a gig years ago and laughed about it.",
+      "Jax was going to post their blooper reel online.",
+    ],
+  },
+  {
+    id: "cruise",
+    title: "Overboard on the Family Cruise",
+    tagline: "All-you-can-eat buffet. All-you-can-suspect family.",
+    intro:
+      "Seven days in the Caribbean, all inclusive. Night four: island night on the top deck, steel drums and limbo. At the stroke of eleven, the ship’s entertainment director, Captain Fun (real name: Gerald), was found tangled in the limbo pole. The ship is in the middle of the ocean. Nobody can leave — and the killer knows it.",
+    victim: "Gerald “Captain Fun”",
+    victimNote:
+      "Entertainment director. Ran every game with a whistle. Had been quietly cheating the trivia night so his favourites won.",
+    timeOfDeath: "around 11:00 pm, during limbo night",
+    found:
+      "Captain Fun was found tangled in the limbo pole, whistle still around his neck.",
+    places: [
+      {
+        name: "Pool Deck",
+        look: "Lounge chairs, steel drums, and a limbo pole lying in the water.",
+        herrings: [
+          "A coconut cup with a tiny umbrella, still full.",
+          "A flip-flop floating in circles in the pool.",
+        ],
+      },
+      {
+        name: "Buffet",
+        look: "A dessert station, an ice sculpture of a dolphin, and a lot of crab legs.",
+        herrings: [
+          "A plate piled with eleven crab legs, abandoned.",
+          "The ice dolphin is missing its nose — it melted, the chef says.",
+        ],
+      },
+      {
+        name: "Casino",
+        look: "Slot machines ringing, a blackjack table, and a chip on the carpet.",
+        herrings: [
+          "A poker chip worth more than the whole trip.",
+          "A lucky rabbit’s foot keychain, not so lucky now.",
+        ],
+      },
+      {
+        name: "Cabin Hallway",
+        look: "Long, narrow, identical doors, room service trays stacked outside.",
+        herrings: [
+          "A “Do Not Disturb” sign hung upside down.",
+          "A room service order for nine desserts and no meal.",
+        ],
+      },
+      {
+        name: "Karaoke Lounge",
+        look: "Neon lights, a tiny stage, and a microphone still warm.",
+        herrings: [
+          "A song request slip: “Anything but this song again”.",
+          "A tambourine with a dent in it from enthusiasm.",
+        ],
+      },
+      {
+        name: "Lifeboat Station",
+        look: "Orange vests, a dark corner, and the sound of waves below.",
+        herrings: [
+          "A life vest with a name tag from a different ship.",
+          "Binoculars pointed at a passing island.",
+        ],
+      },
+    ],
+    personas: fam({
+      Dorian:
+        "Won the limbo contest two nights running. Lost tonight. Took it hard.",
+      Niah: "Spa day every day. Says she never left the spa. The spa closes at nine.",
+      Donyah:
+        "Booked the trip for everyone. Found an extra charge on the bill.",
+      Terry:
+        "Challenged Captain Fun to trivia. Lost to a question that was wrong.",
+      Shaheen: "Has been to the casino every night. Up big, he says.",
+      Eli: "Made friends with the whole crew in two days. Knows the ship’s secrets.",
+      "Grandma Yvonne":
+        "Brought her own seasoning to the buffet. The chef took it personally.",
+      Sheikh:
+        "Planned every shore excursion. Captain Fun cancelled his favourite.",
+      Cicero: "Signed up for the talent show. Captain Fun gave his slot away.",
+      Nyala: "Her cabin is right by the lifeboat station. She heard something.",
+      Kaden: "Won the belly-flop contest. The prize never showed up.",
+      Nicky: "Captain Fun dragged her into the dance-off without asking.",
+      Phil: "Fell asleep by the pool on day one. The sunburn makes him easy to spot.",
+    }),
+    weapons: [
+      "limbo pole",
+      "life preserver",
+      "conga drum",
+      "anchor paperweight",
+      "frozen lobster",
+      "champagne flute",
+    ],
+    motives: [
+      "Captain Fun rigged trivia night and cost them the grand prize.",
+      "Captain Fun saw them doing something at the casino they would rather keep quiet.",
+      "Captain Fun was about to have them kicked off the ship at the next port.",
+      "Captain Fun found out they had sneaked a stowaway on board.",
+    ],
+  },
+  {
+    id: "gameshow",
+    title: "Final Round: Murder on Family Feast",
+    tagline: "Survey says… somebody did it.",
+    intro:
+      "The family made it onto Family Feast, the hottest game show on TV. Bright lights, a live audience, a $50,000 grand prize. During the commercial break before the final round, host Chip Diamond — perfect teeth, terrible jokes — was found slumped behind the prize wheel. The cameras come back on in five minutes. Find the killer before the show goes live.",
+    victim: "Chip Diamond",
+    victimNote:
+      "Game show host for twenty years. Charming on camera, cruel off it. Kept the answer cards in his jacket pocket — and they are missing.",
+    timeOfDeath: "around 7:45 pm, during the commercial break",
+    found:
+      "Chip Diamond was found slumped behind the prize wheel, still holding his cue cards.",
+    places: [
+      {
+        name: "Main Stage",
+        look: "Podiums, a giant scoreboard, and the prize wheel still spinning slowly.",
+        herrings: [
+          "A buzzer that sticks every time you press it.",
+          "Confetti from the last show, swept into a corner.",
+        ],
+      },
+      {
+        name: "Green Room",
+        look: "A couch, a mirror, and a snack table that has been completely raided.",
+        herrings: [
+          "An empty bag of hot chips and orange fingerprints on the remote.",
+          "A contestant badge for a family from last season.",
+        ],
+      },
+      {
+        name: "Control Room",
+        look: "Rows of screens, a countdown clock, and a producer’s cold coffee.",
+        herrings: [
+          "A script with every joke crossed out in red pen.",
+          "A sticky note: “Do NOT let Chip ad-lib.”",
+        ],
+      },
+      {
+        name: "Prize Vault",
+        look: "A cage of prizes: a jet ski, a fridge, and a giant novelty cheque.",
+        herrings: [
+          "A jet ski key on a floating keychain.",
+          "A blender still in its box with a dent in the corner.",
+        ],
+      },
+      {
+        name: "Makeup Room",
+        look: "Powder, hairspray, and a chair with CHIP stitched on the back.",
+        herrings: [
+          "A tub of teeth-whitening strips, nearly empty.",
+          "A toupee on a stand. Whose? Nobody will say.",
+        ],
+      },
+      {
+        name: "Audience Seats",
+        look: "Three hundred empty chairs and an APPLAUSE sign flickering.",
+        herrings: [
+          "A homemade sign: “WE LOVE YOU CHIP” with the CHIP scribbled out.",
+          "A lost phone playing the show’s theme song on repeat.",
+        ],
+      },
+    ],
+    personas: fam({
+      Dorian: "Team captain. Chip mocked his answer on live TV.",
+      Niah: "Buzzed in early three times. Chip docked the points every time.",
+      Donyah:
+        "Walked past the answer cards in the green room. Says she didn’t look.",
+      Terry: "Spun the prize wheel so hard it came off its hinge.",
+      Shaheen: "Kept the family’s score. Thinks the scoreboard was rigged.",
+      Eli: "Took the backstage tour twice. Knows every hallway.",
+      "Grandma Yvonne":
+        "Shouted every answer before the contestants could. Chip did not like it.",
+      Sheikh:
+        "Read the prize contract. Found a clause that cancels the prize if the host “is unavailable”.",
+      Cicero: "Sat in the audience to cheer. Left his seat during the break.",
+      Nyala: "Was promised a walk-on. Chip forgot her name on air.",
+      Kaden: "Filmed everything for the family group chat — except the break.",
+      Nicky: "Designed the team’s matching outfits. Chip called them “loud”.",
+      Phil: "Ate all the green room snacks. Chip banned him from the green room.",
+    }),
+    weapons: [
+      "golden buzzer",
+      "host trophy",
+      "prize wheel peg",
+      "stage spotlight",
+      "novelty cheque",
+      "microphone",
+    ],
+    motives: [
+      "Chip was rigging the final round so another family would win.",
+      "Chip was about to disqualify them for seeing the answers.",
+      "Chip had their worst blooper and planned to play it on air.",
+      "Chip owed them money from a bet he swore he never made.",
+    ],
+  },
+];
+
+export const CASES: CaseFile[] = [...FAMILY_CASES, ...STORY_CASES];
+
 /** Physical traits every suspect has, in public. The killer’s traits leave evidence. */
 export const TRAIT_CATS = [
-  { id: 'shoes', label: 'Shoes', values: ['boots', 'sneakers', 'dress shoes', 'sandals'] },
-  { id: 'extra', label: 'Wearing', values: ['glasses', 'a hat', 'a watch', 'a gold chain'] },
-  { id: 'hand', label: 'Hand', values: ['left-handed', 'right-handed'] },
+  {
+    id: "shoes",
+    label: "Shoes",
+    values: ["boots", "sneakers", "dress shoes", "sandals"],
+  },
+  {
+    id: "extra",
+    label: "Wearing",
+    values: ["glasses", "a hat", "a watch", "a gold chain"],
+  },
+  { id: "hand", label: "Hand", values: ["left-handed", "right-handed"] },
 ] as const;
-export type TraitCat = (typeof TRAIT_CATS)[number]['id'];
+export type TraitCat = (typeof TRAIT_CATS)[number]["id"];
 
 export const TRAIT_ICON: Record<string, string> = {
-  boots: '🥾',
-  sneakers: '👟',
-  'dress shoes': '👞',
-  sandals: '🩴',
-  glasses: '👓',
-  'a hat': '🎩',
-  'a watch': '⌚',
-  'a gold chain': '📿',
-  'left-handed': '🤚L',
-  'right-handed': 'R✋',
+  boots: "🥾",
+  sneakers: "👟",
+  "dress shoes": "👞",
+  sandals: "🩴",
+  glasses: "👓",
+  "a hat": "🎩",
+  "a watch": "⌚",
+  "a gold chain": "📿",
+  "left-handed": "🤚L",
+  "right-handed": "R✋",
 };
 
 /** Two wordings for each trait clue, so repeated clues read differently. */
 export const TRAIT_CLUES: Record<string, [string, string]> = {
-  boots: ['Heavy boot prints at the {place}, heading for the door.', 'A clump of mud from a boot tread, still wet, by the {place}.'],
-  sneakers: ['A sneaker scuff on the {place} floor — someone left in a hurry.', 'A sneaker lace, snapped, caught on a nail at the {place}.'],
-  'dress shoes': ['A hard-soled dress-shoe print, sharp and clean, at the {place}.', 'A shoe-shine smear on the {place} floorboards.'],
-  sandals: ['A sandal strap, torn off, left at the {place}.', 'Bare toe prints next to a sandal sole at the {place}.'],
-  glasses: ['A cracked lens from a pair of glasses at the {place}.', 'A tiny glasses screw on the {place} floor.'],
-  'a hat': ['A hat lying upside down at the {place}, brim bent.', 'Hat-band fibres snagged on a hook at the {place}.'],
-  'a watch': ['A broken watch strap — not the victim’s — at the {place}.', 'A watch face, stopped at the time of death, at the {place}.'],
-  'a gold chain': ['A gold chain link caught on the victim’s sleeve — found at the {place}.', 'A gold clasp, freshly snapped, at the {place}.'],
-  'left-handed': ['A note at the {place} written by a left hand — the ink smeared to the right.', 'The bruise pattern found at the {place} shows a left-handed blow.'],
-  'right-handed': ['A note at the {place} written by a right hand, slanting hard.', 'The bruise pattern found at the {place} shows a right-handed blow.'],
+  boots: [
+    "Heavy boot prints at the {place}, heading for the door.",
+    "A clump of mud from a boot tread, still wet, by the {place}.",
+  ],
+  sneakers: [
+    "A sneaker scuff on the {place} floor — someone left in a hurry.",
+    "A sneaker lace, snapped, caught on a nail at the {place}.",
+  ],
+  "dress shoes": [
+    "A hard-soled dress-shoe print, sharp and clean, at the {place}.",
+    "A shoe-shine smear on the {place} floorboards.",
+  ],
+  sandals: [
+    "A sandal strap, torn off, left at the {place}.",
+    "Bare toe prints next to a sandal sole at the {place}.",
+  ],
+  glasses: [
+    "A cracked lens from a pair of glasses at the {place}.",
+    "A tiny glasses screw on the {place} floor.",
+  ],
+  "a hat": [
+    "A hat lying upside down at the {place}, brim bent.",
+    "Hat-band fibres snagged on a hook at the {place}.",
+  ],
+  "a watch": [
+    "A broken watch strap — not the victim’s — at the {place}.",
+    "A watch face, stopped at the time of death, at the {place}.",
+  ],
+  "a gold chain": [
+    "A gold chain link caught on the victim’s sleeve — found at the {place}.",
+    "A gold clasp, freshly snapped, at the {place}.",
+  ],
+  "left-handed": [
+    "A note at the {place} written by a left hand — the ink smeared to the right.",
+    "The bruise pattern found at the {place} shows a left-handed blow.",
+  ],
+  "right-handed": [
+    "A note at the {place} written by a right hand, slanting hard.",
+    "The bruise pattern found at the {place} shows a right-handed blow.",
+  ],
 };
+
+/** Personas for seats: a player whose name matches a suspect plays that suspect; the rest are dealt from what is left. */
+export function matchPersonas(
+  file: CaseFile,
+  names: string[],
+  deal: number[],
+): number[] {
+  const norm = (x: string) =>
+    x
+      .toLowerCase()
+      .replace(/[^a-z]+/g, " ")
+      .trim();
+  const taken = new Set<number>();
+  const out: (number | null)[] = names.map((n) => {
+    const nm = norm(n);
+    if (!nm) return null;
+    const i = file.personas.findIndex(
+      (p, k) =>
+        !taken.has(k) &&
+        (norm(p.name) === nm || norm(p.name).split(" ").includes(nm)),
+    );
+    if (i < 0) return null;
+    taken.add(i);
+    return i;
+  });
+  const rest = deal.filter((k) => !taken.has(k));
+  return out.map((v) => v ?? rest.shift()!);
+}
 
 export function caseById(id: string): CaseFile {
   return CASES.find((c) => c.id === id) ?? CASES[0]!;
 }
 
 export const CASE_OPTIONS = [
-  { id: 'random', label: 'Surprise me', hint: 'A random case file.' },
+  { id: "random", label: "Surprise me", hint: "A random case file." },
   ...CASES.map((c) => ({ id: c.id, label: c.title, hint: c.tagline })),
 ];

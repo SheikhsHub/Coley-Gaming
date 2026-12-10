@@ -74,7 +74,8 @@ export function MysteryScreen({
   const [curtain, setCurtain] = useState<Seat | null>(null);
   const [done, setDone] = useState<{ seat: Seat; handBefore: number } | null>(null);
   const { caseId } = options;
-  const config = useMemo(() => ({ seats, options: { caseId }, timerOn, turnSeconds, soundFor }), [seats, caseId, timerOn, turnSeconds]);
+  const namesKey = (options.names ?? []).join('\u0000');
+  const config = useMemo(() => ({ seats, options: { caseId, names: namesKey ? namesKey.split('\u0000') : [] }, timerOn, turnSeconds, soundFor }), [seats, caseId, namesKey, timerOn, turnSeconds]);
   const game = useGame(mysteryRules, config, curtain !== null || done !== null, online);
   const s: MysteryState = game.session.game;
   const file = caseById(s.caseId);
@@ -83,7 +84,9 @@ export function MysteryScreen({
   const me = online ? online.mySeat : null;
   const persona = (seat: Seat) => file.personas[s.personas[seat] ?? 0]!;
   const name = (seat: Seat) => profiles[seat]?.name ?? `Player ${seat + 1}`;
-  const who = (seat: Seat) => `${name(seat)} (${persona(seat).name})`;
+  // A player who plays themselves (name matches the suspect) is shown once.
+  const same = (seat: Seat) => persona(seat).name.toLowerCase().split(' ').includes(name(seat).toLowerCase().trim());
+  const who = (seat: Seat) => (same(seat) ? persona(seat).name : `${name(seat)} (${persona(seat).name})`);
 
   // Whose private file is on screen: online, always mine; one screen, the player whose turn it is, once the curtain is lifted.
   const [viewer, setViewer] = useState<Seat | null>(online ? online.mySeat : shared ? null : Math.max(0, seats.findIndex((c) => c.kind === 'human')));
@@ -219,7 +222,7 @@ export function MysteryScreen({
             <li key={i} className={`mx-dossier ${actor === i && !over ? 'active' : ''} ${s.standing[i]}`} style={seatStyle(p)}>
               <span className="mx-persona">{persona(i).name}</span>
               <span className="mx-player">
-                {p.name}
+                {same(i) ? 'playing themselves' : p.name}
                 {me === i || (viewer === i && !online) ? ' (you)' : ''}
               </span>
               <span className="mx-traits" aria-label={TRAIT_CATS.map((c) => s.traits[i]![c.id]).join(', ')}>
@@ -541,7 +544,7 @@ export function MysteryScreen({
                         <li key={i}>
                           <button className="mx-target" style={seatStyle(p)} onClick={() => act({ kind: 'vote', target: i })}>
                             <strong>{persona(i).name}</strong>
-                            <span>{p.name}</span>
+                            {!same(i) && <span>{p.name}</span>}
                             <span className="mx-traits">{TRAIT_CATS.map((c) => TRAIT_ICON[s.traits[i]![c.id]]).join(' ')}</span>
                           </button>
                         </li>

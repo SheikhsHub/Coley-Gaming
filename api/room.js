@@ -3354,7 +3354,7 @@ function redactImposter(s, seat) {
 	};
 }
 // src/games/mystery/cases.ts
-var CASES = [
+var STORY_CASES = [
 	{
 		id: "cookout",
 		title: "The Last Cookout",
@@ -3626,6 +3626,383 @@ var CASES = [
 		]
 	}
 ];
+/** The family, who appear as suspects in every family case. A player with one of these names plays themselves. */
+var FAMILY = [
+	"Dorian",
+	"Niah",
+	"Donyah",
+	"Terry",
+	"Shaheen",
+	"Eli",
+	"Grandma Yvonne",
+	"Sheikh",
+	"Cicero",
+	"Nyala",
+	"Kaden",
+	"Nicky",
+	"Phil"
+];
+var fam = (notes) => FAMILY.map((name) => ({
+	name,
+	note: notes[name]
+}));
+var CASES = [...[
+	{
+		id: "lodge",
+		title: "Snowed In at Pine Ridge Lodge",
+		tagline: "No roads out. No phone signal. One less guest by morning.",
+		intro: "The family rented a cabin lodge for the holidays. Then the blizzard hit: roads closed, power flickering, fire roaring. At midnight the lodge owner, Mr. Halvorsen, was found frozen stiff on the back deck — and the snow outside shows no footprints leaving. Whoever did it is still inside, warming their hands by the fire.",
+		victim: "Mr. Halvorsen",
+		victimNote: "Grumpy lodge owner. Charged for everything, even the firewood. Kept a lockbox nobody was allowed to touch.",
+		timeOfDeath: "around midnight, when the lights went out",
+		found: "Mr. Halvorsen was found on the deck, a mug of cocoa frozen solid in his hand.",
+		places: [
+			{
+				name: "Fireplace Lounge",
+				look: "A crackling fire, antlers on the wall, a half-finished puzzle on the rug.",
+				herrings: ["A puzzle piece hidden under the couch cushion — someone was cheating.", "A marshmallow, burnt to charcoal, still on the stick."]
+			},
+			{
+				name: "Hot Tub",
+				look: "Steam rising into the snow. The bubbles are still on.",
+				herrings: ["A rubber duck wearing tiny sunglasses.", "A towel frozen into the shape of a chair."]
+			},
+			{
+				name: "Ski Room",
+				look: "Skis, poles and a wall of wet boots dripping on the mat.",
+				herrings: ["A ski pass from a resort three states away.", "A single mitten with a hole in the thumb."]
+			},
+			{
+				name: "Kitchen",
+				look: "A pot of chili, a stack of bowls, and a fridge humming loud.",
+				herrings: ["A bag of cocoa powder with a hole chewed in it.", "A burnt grilled cheese hidden in the trash."]
+			},
+			{
+				name: "Loft Bunks",
+				look: "Bunk beds, sleeping bags, a flashlight left on.",
+				herrings: ["A diary that just says “It’s too cold” forty times.", "A phone charger plugged into nothing."]
+			},
+			{
+				name: "Back Deck",
+				look: "Snow piled high, wind howling, a frozen grill under a tarp.",
+				herrings: ["A snowman with a carrot nose and a suspicious smile.", "Icicles snapped off the railing — the wind did that."]
+			}
+		],
+		personas: fam({
+			Dorian: "Booked the lodge. Argued with Halvorsen about the deposit.",
+			Niah: "Claims she was in the hot tub the whole time. Her hair says otherwise.",
+			Donyah: "Saw Halvorsen open the lockbox earlier. Hasn’t said a word about it.",
+			Terry: "Volunteered to get more firewood — and was gone a long time.",
+			Shaheen: "Found the lodge’s Wi-Fi password taped inside the owner’s office.",
+			Eli: "First one awake, last one asleep. Notices everything.",
+			"Grandma Yvonne": "Knew Halvorsen from back in the day. Won’t say how.",
+			Sheikh: "Planned the trip schedule down to the minute. Midnight wasn’t on it.",
+			Cicero: "Fixed the fuse box when the power first went out. Knows where every switch is.",
+			Nyala: "Was building a snow fort by the deck before the storm got bad.",
+			Kaden: "Lost a card game to Halvorsen. Paid for it in firewood duty.",
+			Nicky: "Cooked the chili. Halvorsen said it needed salt. Big mistake.",
+			Phil: "Took the last hot shower. Nobody has forgiven him."
+		}),
+		weapons: [
+			"icicle",
+			"fire poker",
+			"snow shovel",
+			"frozen fish",
+			"ski pole",
+			"cast-iron kettle"
+		],
+		motives: [
+			"Halvorsen’s lockbox held the deed to land that belonged to their family.",
+			"Halvorsen threatened to keep everyone’s deposit and call the police over a broken window.",
+			"Halvorsen knew they had been sneaking out of the lodge every night.",
+			"Halvorsen was planning to sell the lodge — the place where they proposed."
+		]
+	},
+	{
+		id: "wedding",
+		title: "Something Borrowed, Someone Dead",
+		tagline: "Dearly beloved, we are gathered here to find a killer.",
+		intro: "The wedding was perfect — until the cake. Right after the first dance, the wedding planner, Clarence Vane, was found behind the dessert table, face-down in the second tier. The DJ is still playing. The guests are still dancing. And somewhere in the electric slide line, a killer is keeping perfect time.",
+		victim: "Clarence Vane",
+		victimNote: "Bossy wedding planner. Had a clipboard, a headset and a secret list of every guest’s embarrassing stories.",
+		timeOfDeath: "around 9:15 pm, during the cake cutting",
+		found: "Clarence Vane was found face-down in the second tier of the cake, headset still on.",
+		places: [
+			{
+				name: "Dance Floor",
+				look: "Disco lights, a crowd mid-slide, and a DJ who won’t stop.",
+				herrings: ["A heel snapped clean off a shoe.", "A glow stick, still glowing, stuck to the ceiling."]
+			},
+			{
+				name: "Dessert Table",
+				look: "A ruined cake, a chocolate fountain, and nobody standing near it now.",
+				herrings: ["A fork with frosting from the top tier — someone sneaked a taste.", "A cupcake with one candle, never lit."]
+			},
+			{
+				name: "Photo Booth",
+				look: "Props everywhere: giant glasses, feather boas, a cardboard crown.",
+				herrings: ["A photo strip of four people making the same face.", "A rubber chicken prop. Why is there a rubber chicken?"]
+			},
+			{
+				name: "Bridal Suite",
+				look: "Garment bags, a mirror covered in sticky notes, flowers everywhere.",
+				herrings: ["A spare veil with a coffee stain.", "A note: “DO NOT let Uncle sing.”"]
+			},
+			{
+				name: "Parking Lot",
+				look: "Tin cans tied to a car, “Just Married” written in shaving cream.",
+				herrings: ["A shaving cream can, completely empty.", "A car alarm that has been going off since 8 pm."]
+			},
+			{
+				name: "Kitchen",
+				look: "Caterers rushing, plates stacked high, a sink full of champagne glasses.",
+				herrings: ["A tray of shrimp that has definitely been out too long.", "A chef’s hat with a name stitched inside — the chef is on break."]
+			}
+		],
+		personas: fam({
+			Dorian: "Best man. Had the rings. Lost the rings. Found the rings.",
+			Niah: "Maid of honour. Clarence took her microphone during the toast.",
+			Donyah: "In charge of the guest book. Says half the names in it are fake.",
+			Terry: "Brought his own playlist. Clarence said no. Twice.",
+			Shaheen: "Caught the bouquet. Looked terrified about it.",
+			Eli: "Ring bearer energy. Everywhere at once, all night.",
+			"Grandma Yvonne": "Sat front row. Saw everything. Approved of almost nothing.",
+			Sheikh: "Gave the toast. Clarence cut it off at minute nine.",
+			Cicero: "Ushered the guests. Seated Clarence right next to the speakers.",
+			Nyala: "Flower girl duties. Has petals in places petals shouldn’t be.",
+			Kaden: "Ran the photos. Has a picture of everyone — except at 9:15.",
+			Nicky: "Did everyone’s hair. Clarence said the bride’s was “fine”.",
+			Phil: "Showed up in a white suit. To a wedding. Clarence had words."
+		}),
+		weapons: [
+			"cake knife",
+			"champagne bottle",
+			"flower vase",
+			"microphone stand",
+			"garter belt",
+			"heavy centerpiece"
+		],
+		motives: [
+			"Clarence was about to read their most embarrassing story out loud at the reception.",
+			"Clarence had overcharged the family thousands of dollars and they found the receipts.",
+			"Clarence tried to stop the wedding — and nearly succeeded.",
+			"Clarence knew who really lost the rings, and was going to tell."
+		]
+	},
+	{
+		id: "videoshoot",
+		title: "Cut! Murder on the Music Video Set",
+		tagline: "Lights. Camera. Homicide.",
+		intro: "The family landed cameo roles in a music video for a rising star. Smoke machines, a vintage car, an entire crew. Between takes, the director, Jax Monroe, was found slumped in his folding chair, megaphone at his feet. The cameras were rolling — but somebody switched them off for exactly two minutes.",
+		victim: "Jax Monroe",
+		victimNote: "Hotshot director. Yelled “again!” forty times a day. Owned the only copy of the footage everyone wanted.",
+		timeOfDeath: "around 3:00 pm, during the lunch break",
+		found: "Jax Monroe was found slumped in his director’s chair, megaphone at his feet.",
+		places: [
+			{
+				name: "Main Stage",
+				look: "A vintage car under bright lights, smoke drifting across the floor.",
+				herrings: ["A tub of glitter, spilled in a perfect circle.", "A cardboard cutout of the singer, knocked over."]
+			},
+			{
+				name: "Makeup Trailer",
+				look: "Mirrors ringed with bulbs, wigs on stands, a curling iron still hot.",
+				herrings: ["A wig with a twig stuck in it.", "A lipstick worn down to nothing."]
+			},
+			{
+				name: "Wardrobe Rack",
+				look: "Racks of sequins, leather jackets and one very large hat.",
+				herrings: ["A jacket with a phone number written inside the collar.", "A sock. Just one. Glittery."]
+			},
+			{
+				name: "Catering Tent",
+				look: "Trays of wraps, a coffee urn, and a sign saying CAST FIRST.",
+				herrings: ["A coffee cup with someone’s name spelled four different ways.", "A plate of wings with only the flats eaten."]
+			},
+			{
+				name: "Control Booth",
+				look: "Monitors, cables, a soundboard blinking red.",
+				herrings: ["A sticky note with a password crossed out.", "An energy drink can, still cold, nobody claims."]
+			},
+			{
+				name: "Back Lot",
+				look: "Generators humming, a golf cart, and a fence with a gap in it.",
+				herrings: ["Golf cart tyre tracks in a big lazy loop.", "A security badge for a totally different movie."]
+			}
+		],
+		personas: fam({
+			Dorian: "Background dancer. Jax cut his best move from the final edit.",
+			Niah: "Stylist for the day. Jax called her outfit choices “a crime”.",
+			Donyah: "Ran the clapboard. Knows exactly who was where on every take.",
+			Terry: "Drove the vintage car. Scratched it. Jax noticed.",
+			Shaheen: "Wanted a speaking line. Didn’t get one.",
+			Eli: "Kept wandering into the shot. Jax had him banned from set.",
+			"Grandma Yvonne": "Brought her own folding chair. Sat in Jax’s by “accident”.",
+			Sheikh: "Executive producer, technically. Paid for the shoot and wanted the final cut.",
+			Cicero: "Ran the smoke machine. The smoke was thickest right at 3:00.",
+			Nyala: "Choreographed the dance. Jax changed it twelve times.",
+			Kaden: "Filmed behind-the-scenes on his phone. The battery died at the worst moment.",
+			Nicky: "Did makeup. Jax made her redo his eyebrows four times.",
+			Phil: "Did the lunch run. Came back with the wrong order and a strange story."
+		}),
+		weapons: [
+			"boom microphone",
+			"sandbag",
+			"curling iron",
+			"clapboard",
+			"light stand",
+			"trophy prop"
+		],
+		motives: [
+			"Jax’s footage showed them doing something they swore never happened.",
+			"Jax was cutting them out of the video entirely.",
+			"Jax owed them money from a gig years ago and laughed about it.",
+			"Jax was going to post their blooper reel online."
+		]
+	},
+	{
+		id: "cruise",
+		title: "Overboard on the Family Cruise",
+		tagline: "All-you-can-eat buffet. All-you-can-suspect family.",
+		intro: "Seven days in the Caribbean, all inclusive. Night four: island night on the top deck, steel drums and limbo. At the stroke of eleven, the ship’s entertainment director, Captain Fun (real name: Gerald), was found tangled in the limbo pole. The ship is in the middle of the ocean. Nobody can leave — and the killer knows it.",
+		victim: "Gerald “Captain Fun”",
+		victimNote: "Entertainment director. Ran every game with a whistle. Had been quietly cheating the trivia night so his favourites won.",
+		timeOfDeath: "around 11:00 pm, during limbo night",
+		found: "Captain Fun was found tangled in the limbo pole, whistle still around his neck.",
+		places: [
+			{
+				name: "Pool Deck",
+				look: "Lounge chairs, steel drums, and a limbo pole lying in the water.",
+				herrings: ["A coconut cup with a tiny umbrella, still full.", "A flip-flop floating in circles in the pool."]
+			},
+			{
+				name: "Buffet",
+				look: "A dessert station, an ice sculpture of a dolphin, and a lot of crab legs.",
+				herrings: ["A plate piled with eleven crab legs, abandoned.", "The ice dolphin is missing its nose — it melted, the chef says."]
+			},
+			{
+				name: "Casino",
+				look: "Slot machines ringing, a blackjack table, and a chip on the carpet.",
+				herrings: ["A poker chip worth more than the whole trip.", "A lucky rabbit’s foot keychain, not so lucky now."]
+			},
+			{
+				name: "Cabin Hallway",
+				look: "Long, narrow, identical doors, room service trays stacked outside.",
+				herrings: ["A “Do Not Disturb” sign hung upside down.", "A room service order for nine desserts and no meal."]
+			},
+			{
+				name: "Karaoke Lounge",
+				look: "Neon lights, a tiny stage, and a microphone still warm.",
+				herrings: ["A song request slip: “Anything but this song again”.", "A tambourine with a dent in it from enthusiasm."]
+			},
+			{
+				name: "Lifeboat Station",
+				look: "Orange vests, a dark corner, and the sound of waves below.",
+				herrings: ["A life vest with a name tag from a different ship.", "Binoculars pointed at a passing island."]
+			}
+		],
+		personas: fam({
+			Dorian: "Won the limbo contest two nights running. Lost tonight. Took it hard.",
+			Niah: "Spa day every day. Says she never left the spa. The spa closes at nine.",
+			Donyah: "Booked the trip for everyone. Found an extra charge on the bill.",
+			Terry: "Challenged Captain Fun to trivia. Lost to a question that was wrong.",
+			Shaheen: "Has been to the casino every night. Up big, he says.",
+			Eli: "Made friends with the whole crew in two days. Knows the ship’s secrets.",
+			"Grandma Yvonne": "Brought her own seasoning to the buffet. The chef took it personally.",
+			Sheikh: "Planned every shore excursion. Captain Fun cancelled his favourite.",
+			Cicero: "Signed up for the talent show. Captain Fun gave his slot away.",
+			Nyala: "Her cabin is right by the lifeboat station. She heard something.",
+			Kaden: "Won the belly-flop contest. The prize never showed up.",
+			Nicky: "Captain Fun dragged her into the dance-off without asking.",
+			Phil: "Fell asleep by the pool on day one. The sunburn makes him easy to spot."
+		}),
+		weapons: [
+			"limbo pole",
+			"life preserver",
+			"conga drum",
+			"anchor paperweight",
+			"frozen lobster",
+			"champagne flute"
+		],
+		motives: [
+			"Captain Fun rigged trivia night and cost them the grand prize.",
+			"Captain Fun saw them doing something at the casino they would rather keep quiet.",
+			"Captain Fun was about to have them kicked off the ship at the next port.",
+			"Captain Fun found out they had sneaked a stowaway on board."
+		]
+	},
+	{
+		id: "gameshow",
+		title: "Final Round: Murder on Family Feast",
+		tagline: "Survey says… somebody did it.",
+		intro: "The family made it onto Family Feast, the hottest game show on TV. Bright lights, a live audience, a $50,000 grand prize. During the commercial break before the final round, host Chip Diamond — perfect teeth, terrible jokes — was found slumped behind the prize wheel. The cameras come back on in five minutes. Find the killer before the show goes live.",
+		victim: "Chip Diamond",
+		victimNote: "Game show host for twenty years. Charming on camera, cruel off it. Kept the answer cards in his jacket pocket — and they are missing.",
+		timeOfDeath: "around 7:45 pm, during the commercial break",
+		found: "Chip Diamond was found slumped behind the prize wheel, still holding his cue cards.",
+		places: [
+			{
+				name: "Main Stage",
+				look: "Podiums, a giant scoreboard, and the prize wheel still spinning slowly.",
+				herrings: ["A buzzer that sticks every time you press it.", "Confetti from the last show, swept into a corner."]
+			},
+			{
+				name: "Green Room",
+				look: "A couch, a mirror, and a snack table that has been completely raided.",
+				herrings: ["An empty bag of hot chips and orange fingerprints on the remote.", "A contestant badge for a family from last season."]
+			},
+			{
+				name: "Control Room",
+				look: "Rows of screens, a countdown clock, and a producer’s cold coffee.",
+				herrings: ["A script with every joke crossed out in red pen.", "A sticky note: “Do NOT let Chip ad-lib.”"]
+			},
+			{
+				name: "Prize Vault",
+				look: "A cage of prizes: a jet ski, a fridge, and a giant novelty cheque.",
+				herrings: ["A jet ski key on a floating keychain.", "A blender still in its box with a dent in the corner."]
+			},
+			{
+				name: "Makeup Room",
+				look: "Powder, hairspray, and a chair with CHIP stitched on the back.",
+				herrings: ["A tub of teeth-whitening strips, nearly empty.", "A toupee on a stand. Whose? Nobody will say."]
+			},
+			{
+				name: "Audience Seats",
+				look: "Three hundred empty chairs and an APPLAUSE sign flickering.",
+				herrings: ["A homemade sign: “WE LOVE YOU CHIP” with the CHIP scribbled out.", "A lost phone playing the show’s theme song on repeat."]
+			}
+		],
+		personas: fam({
+			Dorian: "Team captain. Chip mocked his answer on live TV.",
+			Niah: "Buzzed in early three times. Chip docked the points every time.",
+			Donyah: "Walked past the answer cards in the green room. Says she didn’t look.",
+			Terry: "Spun the prize wheel so hard it came off its hinge.",
+			Shaheen: "Kept the family’s score. Thinks the scoreboard was rigged.",
+			Eli: "Took the backstage tour twice. Knows every hallway.",
+			"Grandma Yvonne": "Shouted every answer before the contestants could. Chip did not like it.",
+			Sheikh: "Read the prize contract. Found a clause that cancels the prize if the host “is unavailable”.",
+			Cicero: "Sat in the audience to cheer. Left his seat during the break.",
+			Nyala: "Was promised a walk-on. Chip forgot her name on air.",
+			Kaden: "Filmed everything for the family group chat — except the break.",
+			Nicky: "Designed the team’s matching outfits. Chip called them “loud”.",
+			Phil: "Ate all the green room snacks. Chip banned him from the green room."
+		}),
+		weapons: [
+			"golden buzzer",
+			"host trophy",
+			"prize wheel peg",
+			"stage spotlight",
+			"novelty cheque",
+			"microphone"
+		],
+		motives: [
+			"Chip was rigging the final round so another family would win.",
+			"Chip was about to disqualify them for seeing the answers.",
+			"Chip had their worst blooper and planned to play it on air.",
+			"Chip owed them money from a bet he swore he never made."
+		]
+	}
+], ...STORY_CASES];
 /** Physical traits every suspect has, in public. The killer’s traits leave evidence. */
 var TRAIT_CATS = [
 	{
@@ -3667,6 +4044,21 @@ var TRAIT_CLUES = {
 	"left-handed": ["A note at the {place} written by a left hand — the ink smeared to the right.", "The bruise pattern found at the {place} shows a left-handed blow."],
 	"right-handed": ["A note at the {place} written by a right hand, slanting hard.", "The bruise pattern found at the {place} shows a right-handed blow."]
 };
+/** Personas for seats: a player whose name matches a suspect plays that suspect; the rest are dealt from what is left. */
+function matchPersonas(file, names, deal) {
+	const norm = (x) => x.toLowerCase().replace(/[^a-z]+/g, " ").trim();
+	const taken = /* @__PURE__ */ new Set();
+	const out = names.map((n) => {
+		const nm = norm(n);
+		if (!nm) return null;
+		const i = file.personas.findIndex((p, k) => !taken.has(k) && (norm(p.name) === nm || norm(p.name).split(" ").includes(nm)));
+		if (i < 0) return null;
+		taken.add(i);
+		return i;
+	});
+	const rest = deal.filter((k) => !taken.has(k));
+	return out.map((v) => v ?? rest.shift());
+}
 function caseById(id) {
 	return CASES.find((c) => c.id === id) ?? CASES[0];
 }
@@ -3726,7 +4118,7 @@ function setup(players, options, rng) {
 			text: traitClue(value, v, file.places[place].name)
 		}));
 	}
-	const personas = shuffle(file.personas.map((_, i) => i), rng).slice(0, players);
+	const personas = matchPersonas(file, Array.from({ length: players }, (_, i) => typeof options.names?.[i] === "string" ? options.names[i] : ""), shuffle(file.personas.map((_, i) => i), rng));
 	for (let s = 0; s < players; s++) {
 		if (s === killer) continue;
 		const where = file.places[pick(others, rng)].name;
@@ -4326,14 +4718,17 @@ var ONLINE_GAMES = {
 	mystery: {
 		rules: mysteryRules,
 		turnSeconds: 60,
-		options: (c) => mysteryOptions(c.variant),
+		options: (c) => mysteryOptions(c.variant, c.profiles.map((p) => p.name)),
 		redact: (state, seat) => redactMystery(state, seat),
 		pauseAfter: (events) => events.some((e) => e.kind === "dawn") ? 3e3 : 0
 	}
 };
 /** Murder Mystery options from the host's setup; unknown cases become a random one. */
-function mysteryOptions(variant) {
-	return { caseId: CASE_OPTIONS.some((c) => c.id === variant) ? variant : "random" };
+function mysteryOptions(variant, names = []) {
+	return {
+		caseId: CASE_OPTIONS.some((c) => c.id === variant) ? variant : "random",
+		names: names.map((n) => String(n).slice(0, 40))
+	};
 }
 /** Imposter options from the host's setup; unknown values fall back to the defaults. */
 function imposterOptions(variant, settings = {}) {

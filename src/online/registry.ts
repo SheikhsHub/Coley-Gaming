@@ -103,7 +103,7 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
   mystery: {
     rules: mysteryRules,
     turnSeconds: 60,
-    options: (c) => mysteryOptions(c.variant),
+    options: (c) => mysteryOptions(c.variant, c.profiles.map((p) => p.name)),
     redact: (state, seat) => redactMystery(state as MysteryState, seat),
     // Let everyone read the morning news and the verdict before the clock runs.
     pauseAfter: (events) => (events.some((e) => e.kind === 'dawn') ? 3000 : 0),
@@ -111,8 +111,8 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
 };
 
 /** Murder Mystery options from the host's setup; unknown cases become a random one. */
-export function mysteryOptions(variant: string | undefined): MysteryOptions {
-  return { caseId: CASE_OPTIONS.some((c) => c.id === variant) ? variant : 'random' };
+export function mysteryOptions(variant: string | undefined, names: string[] = []): MysteryOptions {
+  return { caseId: CASE_OPTIONS.some((c) => c.id === variant) ? variant : 'random', names: names.map((n) => String(n).slice(0, 40)) };
 }
 
 /** Imposter options from the host's setup; unknown values fall back to the defaults. */

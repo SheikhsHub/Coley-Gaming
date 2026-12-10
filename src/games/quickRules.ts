@@ -170,4 +170,24 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: ['Draw the big shape first, then details. No letters or numbers.'],
     },
   ],
+  imposter: [
+    {
+      title: 'Rules',
+      items: [
+        'Everyone picks a character. Each round, everyone sees the same secret word — except the imposter.',
+        'Take turns giving a short clue that shows you know the word, without saying it.',
+        'Then vote, in secret, for who you think the imposter is.',
+        'Imposter not caught: imposter +2. Caught: they get one guess at the word from six choices. Right: imposter +2. Wrong: everyone else +1.',
+        'Highest score after the last round wins.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: [
+        'Crew: be vague enough that the imposter can’t work out the word, but clear enough to prove you know it.',
+        'Imposter: listen to the first clues, then give something that fits them all.',
+        'On one screen, look away when someone else is checking their secret.',
+      ],
+    },
+  ],
 };

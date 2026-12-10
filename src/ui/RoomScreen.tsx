@@ -7,6 +7,7 @@ import { gameById, turnSeconds } from '../games/catalog';
 import type { SeatController } from '../engine/session';
 import { UtttScreen } from '../games/uttt/UtttScreen';
 import { CheckersScreen } from '../games/checkers/CheckersScreen';
+import { ImposterScreen } from '../games/imposter/ImposterScreen';
 import type { Variant } from '../games/checkers/rules';
 import { MorrisScreen } from '../games/morris/MorrisScreen';
 import { GoScreen } from '../games/go/GoScreen';
@@ -15,7 +16,7 @@ import { CorneredScreen } from '../games/cornered/CorneredScreen';
 import { SpadesScreen } from '../games/spades/SpadesScreen';
 import { roomCall } from '../online/client';
 import { CODE_RE, type RoomConfig, type SeatView } from '../online/protocol';
-import { spadesSettings } from '../online/registry';
+import { imposterOptions, spadesSettings } from '../online/registry';
 import { seatControllers, useRoomView, type OnlineHandle } from '../online/useOnlineGame';
 import { Icon } from './Icon';
 import { colourHex } from './players';
@@ -304,6 +305,8 @@ function GameFor({ view, online, onExit }: { view: SeatView; online: OnlineHandl
       return <SpadesScreen {...common} settings={spadesSettings(config.settings)} />;
     case 'checkers':
       return <CheckersScreen {...common} variant={(config.variant === 'modern' ? 'modern' : 'classic') as Variant} />;
+    case 'imposter':
+      return <ImposterScreen {...common} options={imposterOptions(config.variant, config.settings)} />;
   }
 }
 

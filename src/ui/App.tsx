@@ -16,11 +16,12 @@ import { wordsFor } from '../games/sketch/words';
 import { CorneredScreen } from '../games/cornered/CorneredScreen';
 import { CorneredTutorial } from '../games/cornered/Tutorial';
 import { SpadesScreen } from '../games/spades/SpadesScreen';
+import { ImposterScreen } from '../games/imposter/ImposterScreen';
 import { SpadesTutorial } from '../games/spades/Tutorial';
 import type { SpadesSettings } from '../games/spades/rules';
 import { onlineAvailable, roomCall } from '../online/client';
 import type { SeatView } from '../online/protocol';
-import { isOnlineGame, spadesSettings } from '../online/registry';
+import { imposterOptions, isOnlineGame, spadesSettings } from '../online/registry';
 import { defaultProfile } from './players';
 import { Lobby } from './Lobby';
 import { Setup, type SetupResult } from './Setup';
@@ -159,6 +160,8 @@ function playFor(game: GameInfo, setup: SetupResult, onExit: () => void) {
       return <SketchScreen profiles={setup.profiles} seats={setup.seats} timerOn={setup.timerOn} words={wordsFor(setup.variant ?? 'mix', setup.words)} onExit={onExit} />;
     case 'checkers':
       return <CheckersScreen {...common} variant={(setup.variant ?? 'classic') as Variant} />;
+    case 'imposter':
+      return <ImposterScreen {...common} options={imposterOptions(setup.variant, setup.settings)} />;
     default:
       return null;
   }

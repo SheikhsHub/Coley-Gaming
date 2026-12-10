@@ -12,6 +12,7 @@ import { morrisRules } from '../games/morris/rules';
 import { goRules, type BoardSize } from '../games/go/rules';
 import { corneredRules } from '../games/cornered/rules';
 import { spadesRules, type SpadesSettings, type SpadesState } from '../games/spades/rules';
+import { ART_ID, PACK_OPTIONS, imposterRules, redactImposter, type ImposterOptions, type ImposterState } from '../games/imposter/rules';
 import type { OnlineGameId, RoomConfig } from './protocol';
 
 export interface OnlineGame {
@@ -89,7 +90,20 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
     redact: same,
   },
   cornered: { rules: corneredRules, turnSeconds: 15, options: (c) => ({ players: c.seats.length }), redact: same },
+  imposter: {
+    rules: imposterRules,
+    turnSeconds: 40,
+    options: (c) => imposterOptions(c.variant, c.settings),
+    redact: (state, seat) => redactImposter(state as ImposterState, seat),
+    // Give everyone time to read the reveal before the next round's timer starts.
+    pauseAfter: (events) => (events.some((e) => e.kind === 'unmasked') ? 2500 : 0),
+  },
 };
+
+/** Imposter options from the host's setup; unknown values fall back to the defaults. */
+export function imposterOptions(variant: string | undefined, settings: Record<string, string> = {}): ImposterOptions {
+  return { pack: PACK_OPTIONS.some((p) => p.id === variant) ? variant : ART_ID, rounds: settings.rounds === '3' ? '3' : 'each' };
+}
 
 export function isOnlineGame(id: string): id is OnlineGameId {
   return Object.prototype.hasOwnProperty.call(ONLINE_GAMES, id);

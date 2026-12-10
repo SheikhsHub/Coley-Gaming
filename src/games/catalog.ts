@@ -3,6 +3,17 @@
  * game passes its definition of done (brief §7).
  */
 
+const IMPOSTER_PACKS: { id: string; label: string; hint: string }[] = [
+  { id: 'art', label: 'Art gallery', hint: 'Easels, murals, the museum gift shop…' },
+  { id: 'mix', label: 'Mix of everything', hint: 'Gallery words plus every Sketch It pack.' },
+  { id: '90s', label: '90s nostalgia', hint: 'The Sketch It 90s pack.' },
+  { id: 'cookout', label: 'Cookout and family', hint: 'The Sketch It cookout pack.' },
+  { id: 'modern', label: 'Modern life', hint: 'The Sketch It modern pack.' },
+  { id: 'crew', label: 'Our crew', hint: 'The Sketch It crew pack.' },
+  { id: 'jamaica', label: 'Jamaican yard', hint: 'The Sketch It Jamaica pack.' },
+  { id: 'classics', label: 'Black American classics', hint: 'The Sketch It classics pack.' },
+];
+
 export interface GameInfo {
   id: string;
   name: string;
@@ -59,6 +70,11 @@ export const GAMES: readonly GameInfo[] = [
     { id: 'classics', label: 'Black American classics', hint: 'Soul Train line, durag, Sunday dinner, step show…' },
     { id: 'custom', label: 'Custom', hint: 'Type your own words below.' },
   ] },
+  { id: 'imposter', name: 'Imposter', tagline: 'One of you is faking it. Find them.', minPlayers: 3, maxPlayers: 8, theme: 'theme-imposter', ready: true,
+    humansOnly: true, turnSeconds: 40, timerLabel: '40-second turn timer', variants: IMPOSTER_PACKS,
+    settings: [
+      { id: 'rounds', label: 'Rounds', hint: 'Everyone gets a turn as the imposter, or play a quick three.', options: [{ id: 'each', label: 'One each' }, { id: '3', label: 'Quick 3' }] },
+    ] },
   { id: 'cornered', name: 'Cornered', tagline: 'Corners only. Never sides.', minPlayers: 2, maxPlayers: 4, theme: 'theme-cornered', ready: true },
 ];
 

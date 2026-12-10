@@ -6,6 +6,7 @@ import { defaultProfile } from '../src/ui/players';
 import type { SpadesState } from '../src/games/spades/rules';
 import type { UtttState } from '../src/games/uttt/rules';
 import type { CheckersState } from '../src/games/checkers/rules';
+import { NOT_VOTED, VOTE_HIDDEN, type ImposterState } from '../src/games/imposter/rules';
 
 function setup() {
   let t = 1_000_000;
@@ -176,7 +177,7 @@ describe('online rooms', () => {
     for (const game of Object.keys(ONLINE_GAMES) as RoomConfig['game'][]) {
       const { svc, clock } = setup();
       const rules = ONLINE_GAMES[game].rules;
-      const n = game === 'spades' ? 4 : 2;
+      const n = game === 'spades' ? 4 : game === 'imposter' ? 3 : 2;
       const seats: RoomConfig['seats'] = ['remote', ...Array.from({ length: n - 1 }, () => 'simple' as const)];
       const v = ok(await svc.handle('h', { action: 'create', config: config(game, seats, { settings: { target: '300' } }), name: 'A' }));
       let s = ok(await svc.handle('h', { action: 'start', code: v.code }));
@@ -193,4 +194,54 @@ describe('online rooms', () => {
       expect(ok(await svc.handle('h', { action: 'start', code: v.code })).phase, game).toBe('playing');
     }
   }, 60_000);
+
+  it('keeps the Imposter word and role on the server: each seat sees only its own secret', async () => {
+    const { svc } = setup();
+    const v = ok(await svc.handle('a', { action: 'create', config: config('imposter', ['remote', 'remote', 'remote']), name: 'A' }));
+    ok(await svc.handle('b', { action: 'join', code: v.code, name: 'B' }));
+    ok(await svc.handle('c', { action: 'join', code: v.code, name: 'C' }));
+    let s = ok(await svc.handle('a', { action: 'start', code: v.code }));
+    const who = ['a', 'b', 'c'];
+    const chars = ['cubist', 'splatter', 'dots'];
+    for (let seat = 0; seat < 3; seat++) {
+      s = ok(await svc.handle(who[seat]!, { action: 'move', code: v.code, version: s.version, move: { kind: 'pick', character: chars[seat] } }));
+    }
+    const views = await Promise.all(who.map(async (id) => ok(await svc.handle(id, { action: 'join', code: v.code, name: id }))));
+    const games = views.map((x) => x.game as ImposterState);
+    expect(games.every((g) => g.phase === 'clue' && g.plan.length === 0)).toBe(true);
+    const imposters = games.filter((g) => g.mine?.imposter);
+    expect(imposters).toHaveLength(1);
+    expect(imposters[0]!.mine!.word).toBeNull();
+    const words = new Set(games.filter((g) => !g.mine?.imposter).map((g) => g.mine!.word));
+    expect(words.size).toBe(1);
+    expect([...words][0]).toBeTruthy();
+    // Nothing in another seat's view names the word.
+    const word = [...words][0]!;
+    const imposterView = JSON.stringify(views[games.indexOf(imposters[0]!)]);
+    expect(imposterView.includes(word)).toBe(false);
+
+    // A clue that gives the word away is refused for the crew.
+    const crewSeat = games.findIndex((g) => !g.mine?.imposter);
+    let cur = views[0]!;
+    let guard = 0;
+    while (cur.turnSeat !== crewSeat && guard++ < 10) {
+      const seat = cur.turnSeat!;
+      cur = ok(await svc.handle(who[seat]!, { action: 'move', code: v.code, version: cur.version, move: { kind: 'clue', text: 'hmm' } }));
+    }
+    const bad = await svc.handle(who[crewSeat]!, { action: 'move', code: v.code, version: cur.version, move: { kind: 'clue', text: `a ${word}` } });
+    expect(bad.ok).toBe(false);
+
+    // Give the rest of the clues, then check votes stay hidden from others.
+    for (let i = 0; i < 20 && (cur.game as ImposterState).phase === 'clue'; i++) {
+      cur = ok(await svc.handle(who[cur.turnSeat!]!, { action: 'move', code: v.code, version: cur.version, move: { kind: 'clue', text: 'hmm' } }));
+    }
+    const voter = cur.turnSeat!;
+    const target = (voter + 1) % 3;
+    cur = ok(await svc.handle(who[voter]!, { action: 'move', code: v.code, version: cur.version, move: { kind: 'vote', target } }));
+    const other = (voter + 1) % 3;
+    const seen = ok(await svc.handle(who[other]!, { action: 'join', code: v.code, name: 'x' })).game as ImposterState;
+    expect(seen.votes[voter]).toBe(VOTE_HIDDEN);
+    expect(seen.votes[other]).toBe(NOT_VOTED);
+    expect((ok(await svc.handle(who[voter]!, { action: 'join', code: v.code, name: 'x' })).game as ImposterState).votes[voter]).toBe(target);
+  });
 });

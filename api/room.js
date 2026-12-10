@@ -116,7 +116,7 @@ function randomInt(rng, maxExclusive) {
 	return Math.floor(rng() * maxExclusive);
 }
 /** Fisher–Yates; returns a new array. */
-function shuffle(items, rng) {
+function shuffle$1(items, rng) {
 	const out = items.slice();
 	for (let i = out.length - 1; i > 0; i--) {
 		const j = randomInt(rng, i + 1);
@@ -139,7 +139,7 @@ function placeBalancedMines(regions, perRegion, rng) {
 			if (seen.has(cell)) throw new Error(`cell ${cell} appears in more than one region`);
 			seen.add(cell);
 		}
-		cells.push(...shuffle(region, rng).slice(0, perRegion));
+		cells.push(...shuffle$1(region, rng).slice(0, perRegion));
 	}
 	return { cells: cells.sort((a, b) => a - b) };
 }
@@ -440,7 +440,7 @@ function clone$1(s) {
 		mines: s.mines.slice()
 	};
 }
-function applyMove$5(state, seat, cell, rng) {
+function applyMove$6(state, seat, cell, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!legalMoves$4(state).includes(cell)) throw new Error(`illegal move ${cell}`);
@@ -585,7 +585,7 @@ function scoreMove(s, cell, seat) {
 	score += local === 4 ? 15 : local % 2 === 0 ? 8 : 0;
 	return score;
 }
-function chooseMove$5(s, seat, level, rng) {
+function chooseMove$6(s, seat, level, rng) {
 	const moves = legalMoves$4(s);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") return moves.find((m) => wouldWinGame(s, m, seat)) ?? moves[randomInt(rng, moves.length)];
@@ -610,10 +610,10 @@ var utttRules = {
 	},
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
 	legalMoves: (s, seat) => seat === s.turn ? legalMoves$4(s) : [],
-	applyMove: applyMove$5,
+	applyMove: applyMove$6,
 	onTimeout: onTimeout$5,
 	status: (s) => s.result,
-	chooseMove: chooseMove$5
+	chooseMove: chooseMove$6
 };
 // src/games/checkers/rules.ts
 var TRAPS = [
@@ -835,7 +835,7 @@ function moveCore(state, seat, move) {
 		crowned
 	};
 }
-function applyMove$4(state, seat, move, rng) {
+function applyMove$5(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	const legal = legalMoves$3(state).find((m) => sameMove$1(m, move));
@@ -925,7 +925,7 @@ function search$1(s, depth, alpha, beta, me) {
 	}
 	return best;
 }
-function chooseMove$4(s, seat, level, rng) {
+function chooseMove$5(s, seat, level, rng) {
 	const moves = legalMoves$3(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") {
@@ -959,10 +959,10 @@ var checkersRules = {
 	setup: (_players, options, rng) => createState$4(options.variant, options.variant === "modern" ? placeBalancedMines(trapRegions(), 1, rng).cells : []),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
 	legalMoves: (s, seat) => legalMoves$3(s, seat),
-	applyMove: applyMove$4,
+	applyMove: applyMove$5,
 	onTimeout: onTimeout$4,
 	status: (s) => s.result,
-	chooseMove: chooseMove$4
+	chooseMove: chooseMove$5
 };
 var MILLS = (() => {
 	const m = [];
@@ -1110,7 +1110,7 @@ function settle(s, mover) {
 	};
 	else if (s.pliesSinceRemoval >= 100) s.result = { kind: "draw" };
 }
-function applyMove$3(state, seat, move) {
+function applyMove$4(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!legalMoves$2(state).some((m) => sameMove(m, move))) throw new Error("illegal move");
@@ -1199,7 +1199,7 @@ function search(s, depth, alpha, beta, me) {
 	}
 	return best;
 }
-function chooseMove$3(s, seat, level, rng) {
+function chooseMove$4(s, seat, level, rng) {
 	const moves = legalMoves$2(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") {
@@ -1228,10 +1228,10 @@ var morrisRules = {
 	setup: () => createState$3(),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
 	legalMoves: (s, seat) => legalMoves$2(s, seat),
-	applyMove: (s, seat, m) => applyMove$3(s, seat, m),
+	applyMove: (s, seat, m) => applyMove$4(s, seat, m),
 	onTimeout: onTimeout$3,
 	status: (s) => s.result,
-	chooseMove: chooseMove$3
+	chooseMove: chooseMove$4
 };
 // src/games/go/rules.ts
 var KOMI = 7.5;
@@ -1360,7 +1360,7 @@ function finish(s) {
 		winners: [b > w ? 0 : 1]
 	};
 }
-function applyMove$2(state, seat, move) {
+function applyMove$3(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	const s = {
@@ -1470,7 +1470,7 @@ function moveValue(s, seat, p) {
 	v += near === 1 ? 2 : near >= 3 ? -2 : 0;
 	return v;
 }
-function chooseMove$2(s, seat, level, rng) {
+function chooseMove$3(s, seat, level, rng) {
 	const points = legalPlacements(s, seat).filter((p) => !isOwnEye(s.board, s.size, p, seat));
 	if (points.length === 0) return { kind: "pass" };
 	if (s.moveCount > s.size * s.size * 2) return { kind: "pass" };
@@ -1509,10 +1509,10 @@ var goRules = {
 	setup: (_players, options) => createState$2(options.size),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
 	legalMoves: (s, seat) => legalMoves$1(s, seat),
-	applyMove: (s, seat, m) => applyMove$2(s, seat, m),
+	applyMove: (s, seat, m) => applyMove$3(s, seat, m),
 	onTimeout: onTimeout$2,
 	status: (s) => s.result,
-	chooseMove: chooseMove$2
+	chooseMove: chooseMove$3
 };
 /** The 21 pieces, smallest first. */
 var PIECES = [
@@ -1812,7 +1812,7 @@ function legalMoves(s, seat) {
 	if (s.result.kind !== "playing" || s.seatOf[s.turn] !== seat) return [];
 	return placements(s, s.turn);
 }
-function applyMove$1(s, seat, m) {
+function applyMove$2(s, seat, m) {
 	if (s.result.kind !== "playing" || s.seatOf[s.turn] !== seat) throw new Error("Not your turn");
 	const why = whyIllegal(s, s.turn, m);
 	if (why) throw new Error(why);
@@ -1873,7 +1873,7 @@ function evaluate(s, colour, m) {
 	const early = s.moves < s.colours * 6 ? 1 : .2;
 	return cells.length * 4 + mine * 1.5 + blocked * 3 - dist * early;
 }
-function chooseMove$1(s, seat, level, rng) {
+function chooseMove$2(s, seat, level, rng) {
 	const colour = s.turn;
 	if (level === "simple") {
 		for (const size of [
@@ -1914,10 +1914,10 @@ var corneredRules = {
 	setup: (players) => createState$1(players),
 	currentSeat: (s) => s.result.kind === "playing" ? s.seatOf[s.turn] : null,
 	legalMoves,
-	applyMove: applyMove$1,
+	applyMove: applyMove$2,
 	onTimeout: onTimeout$1,
 	status: (s) => s.result,
-	chooseMove: chooseMove$1
+	chooseMove: chooseMove$2
 };
 // src/games/spades/rules.ts
 var DEFAULT_SETTINGS = {
@@ -1995,7 +1995,7 @@ function sortHand(cards) {
 	return cards.slice().sort((a, b) => order.indexOf(suitOf(a)) - order.indexOf(suitOf(b)) || power(b) - power(a));
 }
 function deal(seed, handNo, settings) {
-	const deck = shuffle(makeDeck(settings.removed), seededRng(seed + handNo * 7919));
+	const deck = shuffle$1(makeDeck(settings.removed), seededRng(seed + handNo * 7919));
 	return [
 		0,
 		1,
@@ -2180,7 +2180,7 @@ function gameResult(scores, target) {
 	}
 	return { kind: "playing" };
 }
-function applyMove(s, seat, m) {
+function applyMove$1(s, seat, m) {
 	if (s.result.kind !== "playing" || s.turn !== seat) throw new Error("Not your turn");
 	const events = [];
 	if (m.kind === "bid") {
@@ -2311,12 +2311,12 @@ function onTimeout(s) {
 	};
 	if (s.phase === "bidding") {
 		const ok = allowedBids(s, s.turn);
-		return applyMove(s, s.turn, {
+		return applyMove$1(s, s.turn, {
 			kind: "bid",
 			n: ok.numbers[0] ?? 0
 		});
 	}
-	return applyMove(s, s.turn, {
+	return applyMove$1(s, s.turn, {
 		kind: "play",
 		card: lowestFirst(legalCards(s, s.turn))[0]
 	});
@@ -2533,7 +2533,7 @@ function planCard(s, seat) {
 		why: following ? `You can’t win this one — follow suit with your lowest ${SUIT_NAME[led].toLowerCase().slice(0, -1)}.` : `You can’t win this one — throw away your lowest card (${cardName(low[0])}).`
 	};
 }
-function chooseMove(s, seat, level, rng) {
+function chooseMove$1(s, seat, level, rng) {
 	if (s.phase === "bidding") return chooseBid(s, seat, level, rng);
 	if (level === "challenging") return {
 		kind: "play",
@@ -2572,11 +2572,787 @@ var spadesRules = {
 			card
 		}));
 	},
-	applyMove: (s, seat, m) => applyMove(s, seat, m),
+	applyMove: (s, seat, m) => applyMove$1(s, seat, m),
 	onTimeout: (s) => onTimeout(s),
 	status: (s) => s.result,
+	chooseMove: chooseMove$1
+};
+// src/games/sketch/words.ts
+var PACKS = [
+	{
+		id: "90s",
+		label: "90s nostalgia",
+		words: [
+			"Game Boy",
+			"Tamagotchi",
+			"pager",
+			"Walkman",
+			"Blockbuster",
+			"dial-up internet",
+			"Super Soaker",
+			"flip phone",
+			"boombox",
+			"cassette tape",
+			"VHS tape",
+			"floppy disk",
+			"Discman",
+			"Furby",
+			"Beanie Baby",
+			"slap bracelet",
+			"scrunchie",
+			"overalls",
+			"Pokémon cards",
+			"Nintendo 64",
+			"Polaroid camera",
+			"lava lamp",
+			"pogs",
+			"Etch A Sketch",
+			"Rubik's Cube",
+			"rollerblades",
+			"Trapper Keeper",
+			"cordless phone",
+			"answering machine",
+			"mixtape",
+			"bucket hat",
+			"windbreaker",
+			"Lite-Brite",
+			"Bop It",
+			"Easy-Bake Oven",
+			"phone booth",
+			"butterfly clips",
+			"jelly sandals",
+			"TV on a cart",
+			"Gak",
+			"yo-yo",
+			"Hacky Sack",
+			"Moon Shoes",
+			"beeper code",
+			"Tickle Me Elmo",
+			"frosted tips"
+		]
+	},
+	{
+		id: "cookout",
+		label: "Cookout and family",
+		words: [
+			"grandma",
+			"the uncle on the grill",
+			"the potato salad nobody trusts",
+			"folding chairs",
+			"the kids' table",
+			"cooler full of drinks",
+			"paper plates",
+			"foil pan",
+			"hot dog",
+			"burger",
+			"ribs",
+			"corn on the cob",
+			"watermelon",
+			"baked beans",
+			"mac and cheese",
+			"sweet tea",
+			"lemonade",
+			"cornhole",
+			"water balloons",
+			"sprinkler",
+			"bug spray",
+			"citronella candle",
+			"Bluetooth speaker",
+			"the DJ cousin",
+			"auntie with the camera",
+			"plate to go wrapped in foil",
+			"lawn chair",
+			"charcoal bag",
+			"grill smoke",
+			"dominoes",
+			"red cup",
+			"napkins blowing away",
+			"fly swatter",
+			"picnic table",
+			"pop-up tent",
+			"kiddie pool",
+			"sparklers",
+			"long line for food",
+			"spatula",
+			"ketchup bottle",
+			"ice bag",
+			"bag of chips",
+			"family photo",
+			"baby in a stroller"
+		]
+	},
+	{
+		id: "modern",
+		label: "Modern life",
+		words: [
+			"Ozempic",
+			"Ring doorbell",
+			"air fryer",
+			"group chat",
+			"Uber",
+			"self-checkout",
+			"selfie stick",
+			"smartwatch",
+			"AirPods",
+			"video call",
+			"phone charger",
+			"low battery",
+			"QR code",
+			"Wi-Fi",
+			"binge-watching",
+			"food delivery",
+			"robot vacuum",
+			"e-scooter",
+			"electric car",
+			"standing desk",
+			"working from home",
+			"face mask",
+			"hand sanitizer",
+			"password",
+			"emoji",
+			"hashtag",
+			"influencer",
+			"podcast",
+			"ring light",
+			"smart speaker",
+			"drone",
+			"tablet",
+			"package on the porch",
+			"oat milk latte",
+			"avocado toast",
+			"fitness tracker",
+			"pickleball",
+			"dance trend",
+			"voice note",
+			"screenshot",
+			"security code text",
+			"reusable water bottle",
+			"charging cable tangle",
+			"muted on Zoom"
+		]
+	},
+	{
+		id: "crew",
+		label: "Our crew",
+		words: [
+			"blow dryer",
+			"salon chair",
+			"lace front",
+			"college dorm",
+			"slam dunk",
+			"flat iron",
+			"hair rollers",
+			"edge control",
+			"bonnet",
+			"box braids",
+			"wig stand",
+			"nail salon",
+			"false eyelashes",
+			"lipstick",
+			"curling iron",
+			"shampoo bowl",
+			"scissors",
+			"barber clippers",
+			"basketball hoop",
+			"jump shot",
+			"sneakers",
+			"jersey",
+			"scoreboard",
+			"referee whistle",
+			"crossover",
+			"free throw",
+			"graduation cap",
+			"diploma",
+			"textbook",
+			"backpack",
+			"dining hall",
+			"roommate",
+			"bunk bed",
+			"mini fridge",
+			"ramen noodles",
+			"all-nighter",
+			"library",
+			"lecture hall",
+			"spring break",
+			"hair appointment",
+			"mirror selfie",
+			"hair bonnet dryer",
+			"press-on nails",
+			"buzzer beater"
+		]
+	},
+	{
+		id: "jamaica",
+		label: "Jamaican yard",
+		words: [
+			"jerk chicken on a drum grill",
+			"ackee and saltfish",
+			"beef patty",
+			"bun and cheese",
+			"slamming a domino",
+			"dutch pot",
+			"sorrel at Christmas",
+			"packed route taxi",
+			"Red Stripe",
+			"cricket",
+			"rice and peas",
+			"fried dumpling",
+			"festival",
+			"bammy",
+			"oxtail",
+			"curry goat",
+			"escovitch fish",
+			"fried plantain",
+			"breadfruit",
+			"coconut water",
+			"sugar cane",
+			"mango tree",
+			"hammock",
+			"sound system",
+			"Jamaican flag",
+			"Blue Mountains",
+			"waterfall",
+			"beach",
+			"zinc fence",
+			"verandah",
+			"tamarind ball",
+			"grater cake",
+			"Scotch bonnet pepper",
+			"coconut tree",
+			"callaloo",
+			"black cake",
+			"peanut porridge",
+			"sprinter pose",
+			"bobsled",
+			"market stall",
+			"church hat",
+			"June plum",
+			"goat in the road",
+			"rum cake"
+		]
+	},
+	{
+		id: "classics",
+		label: "Black American classics",
+		words: [
+			"Soul Train line",
+			"family reunion T-shirts",
+			"durag",
+			"hot comb on the stove",
+			"Sunday dinner",
+			"HBCU marching band",
+			"Electric Slide",
+			"step show",
+			"church fan",
+			"church hat",
+			"choir robe",
+			"gospel choir",
+			"collard greens",
+			"cornbread",
+			"sweet potato pie",
+			"peach cobbler",
+			"fried chicken",
+			"red velvet cake",
+			"Double Dutch",
+			"block party",
+			"fire hydrant spray",
+			"ice cream truck",
+			"barbershop",
+			"record player",
+			"afro pick",
+			"high-top fade",
+			"Juneteenth",
+			"kente stole",
+			"Cupid Shuffle",
+			"praise dance",
+			"potluck",
+			"plastic-covered couch",
+			"candy dish",
+			"Easter speech",
+			"cocoa butter",
+			"satin pillowcase",
+			"deviled eggs",
+			"drumline",
+			"graduation party",
+			"cookout spades game",
+			"grandma’s good china",
+			"pressed Sunday suit",
+			"big family photo",
+			"bowl of grits"
+		]
+	}
+];
+// src/games/imposter/rules.ts
+var CHARACTERS = [
+	{
+		id: "cubist",
+		name: "The Cubist"
+	},
+	{
+		id: "splatter",
+		name: "Splatter"
+	},
+	{
+		id: "dots",
+		name: "Pop Dot"
+	},
+	{
+		id: "squiggle",
+		name: "Neon Squiggle"
+	},
+	{
+		id: "blocks",
+		name: "Block Party"
+	},
+	{
+		id: "drip",
+		name: "Drip"
+	},
+	{
+		id: "moon",
+		name: "Half Moon"
+	},
+	{
+		id: "zigzag",
+		name: "Zigzag"
+	}
+];
+/** Gallery-themed words for the default pack; drawn and described easily. */
+var ART_WORDS = [
+	"paintbrush",
+	"easel",
+	"museum guard",
+	"sculpture",
+	"paint splatter",
+	"picture frame",
+	"selfie with a statue",
+	"gift shop",
+	"velvet rope",
+	"spray paint",
+	"mural",
+	"clay pot",
+	"self-portrait",
+	"gold frame",
+	"art class",
+	"crayon",
+	"sketchbook",
+	"paint palette",
+	"giant banana sculpture",
+	"neon sign",
+	"stained glass",
+	"mosaic",
+	"graffiti wall",
+	"finger painting",
+	"watercolour",
+	"statue",
+	"gallery opening",
+	"price tag",
+	"beret",
+	"smock",
+	"abstract painting",
+	"pottery wheel",
+	"chalk drawing",
+	"comic strip",
+	"photo booth",
+	"tattoo",
+	"origami",
+	"glitter",
+	"disco ball",
+	"balloon animal"
+];
+var PACK_OPTIONS = [
+	{
+		id: "art",
+		label: "Art gallery"
+	},
+	...PACKS.map((p) => ({
+		id: p.id,
+		label: p.label
+	})),
+	{
+		id: "mix",
+		label: "Mix of everything"
+	}
+];
+function wordPool(packId) {
+	if (packId === "art") return ART_WORDS;
+	if (packId === "mix") return [.../* @__PURE__ */ new Set([...ART_WORDS, ...PACKS.flatMap((p) => p.words)])];
+	return PACKS.find((p) => p.id === packId)?.words ?? ART_WORDS;
+}
+function shuffle(xs, rng) {
+	const a = xs.slice();
+	for (let i = a.length - 1; i > 0; i--) {
+		const j = Math.floor(rng() * (i + 1));
+		[a[i], a[j]] = [a[j], a[i]];
+	}
+	return a;
+}
+/** Lower-case letters and digits only, for comparing words and clues. */
+function normalise(text) {
+	return text.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, " ").trim();
+}
+/** A clue as stored: trimmed, single spaces, no control characters, at most MAX_CLUE characters. */
+function cleanClue(text) {
+	if (typeof text !== "string") return "";
+	return text.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 30);
+}
+/** True if the clue gives the word away (contains it, or one of its main words). */
+function givesAway(clue, word) {
+	const c = ` ${normalise(clue)} `;
+	const w = normalise(word);
+	if (c.includes(` ${w} `)) return true;
+	return w.split(" ").filter((x) => x.length >= 4 && ![
+		"with",
+		"nobody",
+		"trusts",
+		"full"
+	].includes(x)).some((k) => c.includes(` ${k} `) || c.includes(` ${k}s `));
+}
+/** This seat's secret: from the plan on one screen or the server, from `mine` in a remote view. */
+function secretFor(s, seat) {
+	const r = s.plan[s.round];
+	if (r) return {
+		word: r.imposter === seat ? null : r.word,
+		imposter: r.imposter === seat
+	};
+	return s.mine ?? {
+		word: null,
+		imposter: false
+	};
+}
+function makePlan(players, options, rng) {
+	const pool = wordPool(options.pack ?? "art");
+	const total = options.rounds === "3" ? 3 : players;
+	const imposters = shuffle(Array.from({ length: players }, (_, i) => i), rng);
+	while (imposters.length < total) imposters.push(Math.floor(rng() * players));
+	const words = shuffle(pool, rng);
+	return Array.from({ length: total }, (_, i) => {
+		const word = words[i % words.length];
+		const decoys = shuffle(pool.filter((w) => w !== word), rng).slice(0, 5);
+		return {
+			word,
+			imposter: imposters[i],
+			choices: shuffle([word, ...decoys], rng)
+		};
+	});
+}
+function freshRound(s, round) {
+	return {
+		...s,
+		round,
+		phase: "clue",
+		turn: round % s.players,
+		clues: [],
+		votes: Array(s.players).fill(-2),
+		accused: null,
+		revealedImposter: null,
+		choices: [],
+		revealedWord: null,
+		guess: null,
+		outcome: null
+	};
+}
+function setup(players, options, rng) {
+	const plan = makePlan(players, options, rng);
+	return {
+		players,
+		plan,
+		totalRounds: plan.length,
+		round: 0,
+		phase: "pick",
+		turn: 0,
+		characters: Array(players).fill(null),
+		clues: [],
+		cluesPerPlayer: players >= 6 ? 1 : 2,
+		votes: Array(players).fill(-2),
+		accused: null,
+		revealedImposter: null,
+		choices: [],
+		revealedWord: null,
+		guess: null,
+		outcome: null,
+		scores: Array(players).fill(0),
+		history: []
+	};
+}
+function freeCharacters(s) {
+	return CHARACTERS.map((c) => c.id).filter((id) => !s.characters.includes(id));
+}
+function tally(votes) {
+	const counts = /* @__PURE__ */ new Map();
+	for (const v of votes) if (v >= 0) counts.set(v, (counts.get(v) ?? 0) + 1);
+	let best = null;
+	let top = 0;
+	let tie = false;
+	for (const [seat, n] of counts) if (n > top) [best, top, tie] = [
+		seat,
+		n,
+		false
+	];
+	else if (n === top) tie = true;
+	return tie ? null : best;
+}
+/** Finishes the round with an outcome: reveals word and imposter, scores it. */
+function endRound(s, outcome, guess) {
+	const plan = s.plan[s.round];
+	const scores = s.scores.slice();
+	if (outcome === "caught") scores.forEach((_, i) => i !== plan.imposter && (scores[i] = scores[i] + 1));
+	else scores[plan.imposter] = scores[plan.imposter] + 2;
+	return {
+		state: {
+			...s,
+			phase: "reveal",
+			turn: 0,
+			guess,
+			outcome,
+			scores,
+			revealedImposter: plan.imposter,
+			revealedWord: plan.word,
+			choices: plan.choices,
+			history: [...s.history, {
+				word: plan.word,
+				imposter: plan.imposter,
+				outcome
+			}]
+		},
+		events: [{
+			kind: outcome,
+			seat: plan.imposter
+		}]
+	};
+}
+function applyMove(s, seat, move) {
+	if (s.phase === "over") throw new Error("match is over");
+	if (seat !== s.turn) throw new Error("not your turn");
+	const m = move;
+	if (s.phase === "pick") {
+		const character = m.character;
+		if (m.kind !== "pick" || !freeCharacters(s).includes(character)) throw new Error("pick a free character");
+		const characters = s.characters.slice();
+		characters[seat] = character;
+		const done = seat === s.players - 1;
+		const next = {
+			...s,
+			characters,
+			turn: seat + 1
+		};
+		return {
+			state: done ? freshRound(next, 0) : next,
+			events: [{
+				kind: done ? "round" : "pick",
+				seat
+			}]
+		};
+	}
+	if (s.phase === "clue") {
+		if (m.kind !== "clue") throw new Error("give a clue");
+		const text = cleanClue(m.text);
+		if (!text) throw new Error("clue is empty");
+		const plan = s.plan[s.round];
+		if (plan && plan.imposter !== seat && givesAway(text, plan.word)) throw new Error("clue gives the word away");
+		return addClue(s, seat, text, false);
+	}
+	if (s.phase === "vote") {
+		const target = m.target;
+		if (m.kind !== "vote" || typeof target !== "number" || !Number.isInteger(target) || target < 0 || target >= s.players || target === seat) throw new Error("vote for another player");
+		return castVote(s, seat, target);
+	}
+	if (s.phase === "guess") {
+		const word = m.word;
+		if (m.kind !== "guess" || typeof word !== "string" || !s.choices.includes(word)) throw new Error("pick one of the choices");
+		return endRound(s, word === s.plan[s.round].word ? "stole" : "caught", word);
+	}
+	if (m.kind !== "next") throw new Error("tap Next");
+	return nextRound(s);
+}
+function addClue(s, seat, text, skipped) {
+	const clues = [...s.clues, skipped ? {
+		seat,
+		text,
+		skipped
+	} : {
+		seat,
+		text
+	}];
+	return {
+		state: clues.length >= s.players * s.cluesPerPlayer ? {
+			...s,
+			clues,
+			phase: "vote",
+			turn: s.round % s.players
+		} : {
+			...s,
+			clues,
+			turn: (seat + 1) % s.players
+		},
+		events: [{
+			kind: skipped ? "skip" : "clue",
+			seat
+		}]
+	};
+}
+function castVote(s, seat, target) {
+	const votes = s.votes.slice();
+	votes[seat] = target;
+	if (votes.filter((v) => v === -2).length > 0) return {
+		state: {
+			...s,
+			votes,
+			turn: (seat + 1) % s.players
+		},
+		events: [{
+			kind: "vote",
+			seat
+		}]
+	};
+	const accused = tally(votes);
+	const plan = s.plan[s.round];
+	const counted = {
+		...s,
+		votes,
+		accused
+	};
+	if (accused !== plan.imposter) return endRound(counted, "escaped", null);
+	return {
+		state: {
+			...counted,
+			phase: "guess",
+			turn: plan.imposter,
+			revealedImposter: plan.imposter,
+			choices: plan.choices
+		},
+		events: [{
+			kind: "unmasked",
+			seat: plan.imposter
+		}]
+	};
+}
+function nextRound(s) {
+	if (s.round + 1 >= s.totalRounds) {
+		const winners = winnersOf(s.scores);
+		return {
+			state: {
+				...s,
+				phase: "over"
+			},
+			events: [{
+				kind: "win",
+				winners
+			}]
+		};
+	}
+	return {
+		state: freshRound(s, s.round + 1),
+		events: [{ kind: "round" }]
+	};
+}
+function winnersOf(scores) {
+	const top = Math.max(...scores);
+	return scores.flatMap((x, i) => x === top ? [i] : []);
+}
+/** A clue the computer can give: generic, and never the word itself. */
+var SAFE_CLUES = [
+	"fun",
+	"colourful",
+	"everyday",
+	"classic",
+	"family",
+	"outside",
+	"small",
+	"loud"
+];
+function chooseMove(s, seat, _level, rng) {
+	switch (s.phase) {
+		case "pick": return {
+			kind: "pick",
+			character: freeCharacters(s)[0]
+		};
+		case "clue": {
+			const plan = s.plan[s.round];
+			const ok = SAFE_CLUES.filter((c) => !plan || !givesAway(c, plan.word));
+			return {
+				kind: "clue",
+				text: ok[Math.floor(rng() * ok.length)] ?? "hmm"
+			};
+		}
+		case "vote": {
+			const others = Array.from({ length: s.players }, (_, i) => i).filter((i) => i !== seat);
+			return {
+				kind: "vote",
+				target: others[Math.floor(rng() * others.length)]
+			};
+		}
+		case "guess": return {
+			kind: "guess",
+			word: s.choices[Math.floor(rng() * s.choices.length)]
+		};
+		default: return { kind: "next" };
+	}
+}
+var imposterRules = {
+	id: "imposter",
+	minPlayers: 3,
+	maxPlayers: 8,
+	setup,
+	currentSeat: (s) => s.phase === "over" ? null : s.turn,
+	legalMoves(s, seat) {
+		if (s.phase === "over" || seat !== s.turn) return [];
+		if (s.phase === "pick") return freeCharacters(s).map((character) => ({
+			kind: "pick",
+			character
+		}));
+		if (s.phase === "vote") return Array.from({ length: s.players }, (_, i) => i).filter((i) => i !== seat).map((target) => ({
+			kind: "vote",
+			target
+		}));
+		if (s.phase === "guess") return s.choices.map((word) => ({
+			kind: "guess",
+			word
+		}));
+		if (s.phase === "reveal") return [{ kind: "next" }];
+		return [{
+			kind: "clue",
+			text: "pass"
+		}];
+	},
+	applyMove: (s, seat, move) => applyMove(s, seat, move),
+	onTimeout(s, seat) {
+		switch (s.phase) {
+			case "pick": return applyMove(s, seat, {
+				kind: "pick",
+				character: freeCharacters(s)[0]
+			});
+			case "clue": return addClue(s, seat, "ran out of time", true);
+			case "vote": return castVote(s, seat, -1);
+			case "guess": return endRound(s, "caught", null);
+			case "reveal": return nextRound(s);
+			default: return {
+				state: s,
+				events: []
+			};
+		}
+	},
+	status(s) {
+		return s.phase === "over" ? {
+			kind: "won",
+			winners: winnersOf(s.scores)
+		} : { kind: "playing" };
+	},
 	chooseMove
 };
+/** What one seat may see in a remote room. */
+function redactImposter(s, seat) {
+	const over = s.phase === "over";
+	return {
+		...s,
+		plan: over ? s.plan : [],
+		mine: seat === null ? {
+			word: null,
+			imposter: false
+		} : secretFor(s, seat),
+		votes: s.phase === "vote" ? s.votes.map((v, i) => i === seat || v === -2 ? v : -3) : s.votes
+	};
+}
 // src/online/registry.ts
 function spadesSettings(raw = {}) {
 	return {
@@ -2657,8 +3433,22 @@ var ONLINE_GAMES = {
 		turnSeconds: 15,
 		options: (c) => ({ players: c.seats.length }),
 		redact: same
+	},
+	imposter: {
+		rules: imposterRules,
+		turnSeconds: 40,
+		options: (c) => imposterOptions(c.variant, c.settings),
+		redact: (state, seat) => redactImposter(state, seat),
+		pauseAfter: (events) => events.some((e) => e.kind === "unmasked") ? 2500 : 0
 	}
 };
+/** Imposter options from the host's setup; unknown values fall back to the defaults. */
+function imposterOptions(variant, settings = {}) {
+	return {
+		pack: PACK_OPTIONS.some((p) => p.id === variant) ? variant : "art",
+		rounds: settings.rounds === "3" ? "3" : "each"
+	};
+}
 function isOnlineGame(id) {
 	return Object.prototype.hasOwnProperty.call(ONLINE_GAMES, id);
 }

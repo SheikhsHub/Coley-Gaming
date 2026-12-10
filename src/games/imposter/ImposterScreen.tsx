@@ -431,7 +431,7 @@ export function ImposterScreen({
                   {s.round + 1 >= s.totalRounds ? 'See final scores' : 'Next round'}
                 </button>
               ) : (
-                <p className="im-lead">Next round starts soon…</p>
+                <p className="im-lead">Waiting for {name(s.turn)} to start the next round…</p>
               )}
             </div>
           )}

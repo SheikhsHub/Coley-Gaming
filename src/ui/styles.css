@@ -483,6 +483,7 @@ fieldset.variants { flex-wrap: wrap; }
 
 /* ---- Imposter: a modern-art gallery ---- */
 .theme-imposter {
+  min-height: 100dvh; box-sizing: border-box;
   background:
     radial-gradient(circle at 8% 12%, rgba(250, 204, 21, 0.18) 0 70px, transparent 71px),
     radial-gradient(circle at 92% 30%, rgba(225, 29, 72, 0.14) 0 90px, transparent 91px),

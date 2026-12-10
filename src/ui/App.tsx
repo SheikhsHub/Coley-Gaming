@@ -5,6 +5,9 @@ import { UtttTutorial } from '../games/uttt/Tutorial';
 import { CheckersScreen } from '../games/checkers/CheckersScreen';
 import { CheckersTutorial } from '../games/checkers/Tutorial';
 import type { Variant } from '../games/checkers/rules';
+import { MorrisScreen } from '../games/morris/MorrisScreen';
+import { MorrisTutorial } from '../games/morris/Tutorial';
+import { defaultProfile } from './players';
 import { Lobby } from './Lobby';
 import { Setup, type SetupResult } from './Setup';
 import { isMuted, play, setMuted } from './sound';
@@ -13,6 +16,7 @@ type Screen =
   | { name: 'lobby' }
   | { name: 'setup'; game: GameInfo }
   | { name: 'tutorial'; game: GameInfo }
+  | { name: 'practice'; game: GameInfo }
   | { name: 'play'; game: GameInfo; setup: SetupResult; round: number };
 
 export function App() {
@@ -44,18 +48,25 @@ export function App() {
           onTutorial={tutorialFor(screen.game) ? () => setScreen({ name: 'tutorial', game: screen.game }) : undefined}
         />
       )}
-      {screen.name === 'tutorial' && tutorialFor(screen.game)?.(() => toSetup(screen.game))}
+      {screen.name === 'tutorial' &&
+        tutorialFor(screen.game)?.(
+          () => toSetup(screen.game),
+          () => setScreen({ name: 'practice', game: screen.game }),
+        )}
+      {screen.name === 'practice' && practiceFor(screen.game, () => toSetup(screen.game))}
       {screen.name === 'play' && playFor(screen.game, screen.setup, () => toSetup(screen.game))}
     </>
   );
 }
 
-function tutorialFor(game: GameInfo): ((onDone: () => void) => JSX.Element) | null {
+function tutorialFor(game: GameInfo): ((onDone: () => void, onPractice: () => void) => JSX.Element) | null {
   switch (game.id) {
     case 'ultimate-ttt':
       return (onDone) => <UtttTutorial onDone={onDone} />;
     case 'checkers':
       return (onDone) => <CheckersTutorial onDone={onDone} />;
+    case 'morris':
+      return (onDone, onPractice) => <MorrisTutorial onDone={onDone} onPractice={onPractice} />;
     default:
       return null;
   }
@@ -66,8 +77,22 @@ function playFor(game: GameInfo, setup: SetupResult, onExit: () => void) {
   switch (game.id) {
     case 'ultimate-ttt':
       return <UtttScreen {...common} />;
+    case 'morris':
+      return <MorrisScreen {...common} />;
     case 'checkers':
       return <CheckersScreen {...common} variant={(setup.variant ?? 'classic') as Variant} />;
+    default:
+      return null;
+  }
+}
+
+/** Guided practice: you against the Simple computer, with a coach and no timer. */
+function practiceFor(game: GameInfo, onExit: () => void) {
+  const profiles = [{ ...defaultProfile(0), name: 'You' }, { ...defaultProfile(1), name: 'Computer' }];
+  const seats = [{ kind: 'human' as const }, { kind: 'computer' as const, level: 'simple' as const }];
+  switch (game.id) {
+    case 'morris':
+      return <MorrisScreen profiles={profiles} seats={seats} timerOn={false} turnSeconds={turnSeconds(game)} onExit={onExit} coach />;
     default:
       return null;
   }

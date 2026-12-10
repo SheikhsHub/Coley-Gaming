@@ -76,10 +76,13 @@ export function LockBadge({
   lock,
   mineMap,
   revealed,
+  noun = 'mine',
 }: {
   lock: { secret: string; commitment: Commitment } | null;
   mineMap: number[];
   revealed: boolean;
+  /** What is hidden: 'mine' or 'trap'. */
+  noun?: 'mine' | 'trap';
 }) {
   const [ok, setOk] = useState<boolean | null>(null);
   useEffect(() => {
@@ -90,14 +93,14 @@ export function LockBadge({
   return (
     <details className="lock">
       <summary>
-        <span aria-hidden>🔒</span> Mine lock <code>{lock.commitment.short}</code>
+        <span aria-hidden>🔒</span> {noun === 'trap' ? 'Trap' : 'Mine'} lock <code>{lock.commitment.short}</code>
         {revealed && ok !== null && <span className={ok ? 'lock-ok' : 'lock-bad'}>{ok ? ' ✓ verified' : ' ✗ mismatch'}</span>}
       </summary>
       {revealed ? (
         <div className="lock-body">
-          <p>The mine map and secret, revealed:</p>
+          <p>The {noun} map and secret, revealed:</p>
           <p>
-            Mines: <code>{[...mineMap].sort((a, b) => a - b).join(', ')}</code>
+            {noun === 'trap' ? 'Traps' : 'Mines'} (square numbers): <code>{[...mineMap].sort((a, b) => a - b).join(', ')}</code>
           </p>
           <p>
             Secret: <code>{lock.secret}</code>
@@ -105,12 +108,12 @@ export function LockBadge({
           <p>
             Recomputed lock: <code>{lock.commitment.hash}</code>
           </p>
-          <p>{ok ? 'They reproduce the lock code shown at the start, so the mines never moved.' : 'Checking…'}</p>
+          <p>{ok ? `They reproduce the lock code shown at the start, so the ${noun}s never moved.` : 'Checking…'}</p>
         </div>
       ) : (
         <div className="lock-body">
           <p>
-            The mines were placed before the first move, spread equally across the board. This code locks the map: at the end the map
+            The {noun}s were placed before the first move, spread equally across the board. This code locks the map: at the end the map
             and a secret are revealed, and anyone can check they produce this exact code.
           </p>
         </div>

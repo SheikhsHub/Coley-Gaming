@@ -12,6 +12,8 @@ export interface GameInfo {
   /** CSS class carrying the game's own colour theme. */
   theme: string;
   featured?: boolean;
+  /** Rule variants offered at setup; the first is the default. */
+  variants?: { id: string; label: string; hint: string }[];
   /** Seconds per turn when the timer is on. Default 15 (brief §3); Go uses 30 (owner decision 2026-12-10). */
   turnSeconds?: number;
   ready: boolean;
@@ -20,7 +22,10 @@ export interface GameInfo {
 export const GAMES: readonly GameInfo[] = [
   { id: 'spades', name: 'Spades', tagline: 'Cookout rules. Partners across.', minPlayers: 4, maxPlayers: 4, theme: 'theme-spades', featured: true, ready: false },
   { id: 'ultimate-ttt', name: 'Ultimate Tic Tac Toe', tagline: 'Nine boards, hidden mines.', minPlayers: 2, maxPlayers: 4, theme: 'theme-uttt', ready: true },
-  { id: 'checkers', name: 'Checkers', tagline: 'Classic or Modern with traps.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', ready: false },
+  { id: 'checkers', name: 'Checkers', tagline: 'Classic or Modern with traps.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', ready: true, variants: [
+    { id: 'classic', label: 'Classic', hint: 'Standard American rules.' },
+    { id: 'modern', label: 'Modern', hint: 'Classic plus four hidden traps, one per quarter of the board.' },
+  ] },
   { id: 'morris', name: "Nine Men's Morris", tagline: 'Make a mill, take a piece.', minPlayers: 2, maxPlayers: 2, theme: 'theme-morris', ready: false },
   { id: 'go', name: 'Go', tagline: 'Surround to capture.', minPlayers: 2, maxPlayers: 2, theme: 'theme-go', turnSeconds: 30, ready: false },
   { id: 'sketch', name: 'Sketch It', tagline: 'Draw it. Guess it. Fast.', minPlayers: 2, maxPlayers: 4, theme: 'theme-sketch', ready: false },

@@ -15,6 +15,7 @@ export interface SetupResult {
   profiles: PlayerProfile[];
   seats: SeatController[];
   timerOn: boolean;
+  variant?: string;
 }
 
 type ControllerChoice = 'human' | 'simple' | 'challenging';
@@ -42,6 +43,7 @@ export function Setup({
     Array.from({ length: game.maxPlayers }, (_, i) => (i === 0 ? 'human' : 'simple')),
   );
   const [timerOn, setTimerOn] = useState(true);
+  const [variant, setVariant] = useState(game.variants?.[0]?.id);
 
   const active = profiles.slice(0, count);
   const clash = hasColourClash(active);
@@ -63,6 +65,18 @@ export function Setup({
         <button className="howto" onClick={onTutorial}>
           <span aria-hidden>🎓</span> How to play <span className="howto-sub">Short guided practice</span>
         </button>
+      )}
+
+      {game.variants && (
+        <fieldset className="row variants">
+          <legend>Rules</legend>
+          {game.variants.map((v) => (
+            <button key={v.id} className={`chip wide ${v.id === variant ? 'on' : ''}`} aria-pressed={v.id === variant} onClick={() => setVariant(v.id)}>
+              {v.label}
+            </button>
+          ))}
+          <p className="variant-hint">{game.variants.find((v) => v.id === variant)?.hint}</p>
+        </fieldset>
       )}
 
       {counts.length > 1 && (
@@ -140,7 +154,7 @@ export function Setup({
           className="primary"
           disabled={!game.ready || clash}
           onClick={() =>
-            onStart({ profiles: active, seats: controllers.slice(0, count).map(toController), timerOn })
+            onStart({ profiles: active, seats: controllers.slice(0, count).map(toController), timerOn, variant })
           }
         >
           Play on this screen

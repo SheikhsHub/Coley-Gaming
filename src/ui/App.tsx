@@ -2,6 +2,9 @@ import { useState, type JSX } from 'react';
 import { turnSeconds, type GameInfo } from '../games/catalog';
 import { UtttScreen } from '../games/uttt/UtttScreen';
 import { UtttTutorial } from '../games/uttt/Tutorial';
+import { CheckersScreen } from '../games/checkers/CheckersScreen';
+import { CheckersTutorial } from '../games/checkers/Tutorial';
+import type { Variant } from '../games/checkers/rules';
 import { Lobby } from './Lobby';
 import { Setup, type SetupResult } from './Setup';
 import { isMuted, play, setMuted } from './sound';
@@ -51,6 +54,8 @@ function tutorialFor(game: GameInfo): ((onDone: () => void) => JSX.Element) | nu
   switch (game.id) {
     case 'ultimate-ttt':
       return (onDone) => <UtttTutorial onDone={onDone} />;
+    case 'checkers':
+      return (onDone) => <CheckersTutorial onDone={onDone} />;
     default:
       return null;
   }
@@ -61,6 +66,8 @@ function playFor(game: GameInfo, setup: SetupResult, onExit: () => void) {
   switch (game.id) {
     case 'ultimate-ttt':
       return <UtttScreen {...common} />;
+    case 'checkers':
+      return <CheckersScreen {...common} variant={(setup.variant ?? 'classic') as Variant} />;
     default:
       return null;
   }

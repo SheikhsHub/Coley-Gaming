@@ -152,14 +152,23 @@ export function JoinRoom({
 }
 
 /** A created or joined room: the waiting room, then the game. */
-export function RoomScreen({ initial, onExit: leave }: { initial: SeatView; onExit: () => void }) {
+export function RoomScreen({
+  initial,
+  onExit: leave,
+  confirmLeave,
+}: {
+  initial: SeatView;
+  onExit: () => void;
+  confirmLeave?: (message: string, then: () => void) => () => void;
+}) {
   useEffect(() => rememberRoom(initial.code), [initial.code]);
   const onExit = useCallback(() => {
     rememberRoom(null);
     leave();
   }, [leave]);
   const [started, setStarted] = useState<SeatView | null>(initial.phase === 'lobby' ? null : initial);
-  if (started) return <RoomGame view={started} onExit={onExit} />;
+  const leaveGame = confirmLeave ? confirmLeave('Leave this room? You can rejoin with the same code.', onExit) : onExit;
+  if (started) return <RoomGame view={started} onExit={leaveGame} />;
   return <WaitingRoom initial={initial} onStarted={setStarted} onExit={onExit} />;
 }
 

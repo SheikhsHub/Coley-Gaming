@@ -1,5 +1,5 @@
 import { useState, type JSX } from 'react';
-import { turnSeconds, type GameInfo } from '../games/catalog';
+import { gameById, turnSeconds, type GameInfo } from '../games/catalog';
 import { UtttScreen } from '../games/uttt/UtttScreen';
 import { UtttTutorial } from '../games/uttt/Tutorial';
 import { CheckersScreen } from '../games/checkers/CheckersScreen';
@@ -24,6 +24,7 @@ import { isOnlineGame, spadesSettings } from '../online/registry';
 import { defaultProfile } from './players';
 import { Lobby } from './Lobby';
 import { Setup, type SetupResult } from './Setup';
+import { RulesSheet } from './RulesSheet';
 import { JoinRoom, RoomScreen, normaliseCode, roomConfig, savedRoom } from './RoomScreen';
 import { isMuted, play, setMuted } from './sound';
 
@@ -50,8 +51,20 @@ function firstScreen(): Screen {
 export function App() {
   const [screen, setScreen] = useState<Screen>(firstScreen);
   const [muted, setMutedState] = useState(isMuted);
+  const [rulesOpen, setRulesOpen] = useState(false);
+  // The game whose rules the "?" button shows, on screens where a game is in play.
+  const rulesGame =
+    screen.name === 'play' || screen.name === 'practice' || screen.name === 'setup'
+      ? screen.game
+      : screen.name === 'room'
+        ? gameById(screen.view.config.game)
+        : undefined;
   const toSetup = (game: GameInfo) => setScreen({ name: 'setup', game });
   const toLobby = () => setScreen({ name: 'lobby' });
+  // Leaving mid-game loses it, so ask first; no question once the result is showing.
+  const confirmLeave = (message: string, then: () => void) => () => {
+    if (document.querySelector('.result') || window.confirm(message)) then();
+  };
 
   return (
     <>
@@ -67,9 +80,15 @@ export function App() {
       >
         {muted ? '🔇' : '🔊'}
       </button>
+      {rulesGame && (
+        <button className="mute rules-btn" aria-label={`${rulesGame.name} rules and tips`} onClick={() => setRulesOpen(true)}>
+          ?
+        </button>
+      )}
+      {rulesOpen && rulesGame && <RulesSheet gameId={rulesGame.id} title={rulesGame.name} onClose={() => setRulesOpen(false)} />}
       {screen.name === 'lobby' && <Lobby onPick={toSetup} onJoin={onlineAvailable ? () => setScreen({ name: 'join' }) : undefined} />}
       {screen.name === 'join' && <JoinRoom code={screen.code} resume={screen.resume} onBack={toLobby} onJoined={(view) => setScreen({ name: 'room', view })} />}
-      {screen.name === 'room' && <RoomScreen key={screen.view.code} initial={screen.view} onExit={toLobby} />}
+      {screen.name === 'room' && <RoomScreen key={screen.view.code} initial={screen.view} onExit={toLobby} confirmLeave={confirmLeave} />}
       {screen.name === 'setup' && (
         <Setup
           game={screen.game}
@@ -97,7 +116,7 @@ export function App() {
           () => setScreen({ name: 'practice', game: screen.game }),
         )}
       {screen.name === 'practice' && practiceFor(screen.game, () => toSetup(screen.game))}
-      {screen.name === 'play' && playFor(screen.game, screen.setup, () => toSetup(screen.game))}
+      {screen.name === 'play' && playFor(screen.game, screen.setup, confirmLeave('Leave this game? It will end for everyone on this screen.', () => toSetup(screen.game)))}
     </>
   );
 }

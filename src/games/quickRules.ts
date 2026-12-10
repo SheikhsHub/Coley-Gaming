@@ -1,0 +1,173 @@
+/**
+ * Short rules and tips shown from the "?" button during any game. Each line
+ * matches the rules module of that game; change both together.
+ */
+export interface RuleSection {
+  title: string;
+  items: string[];
+}
+
+export const QUICK_RULES: Record<string, RuleSection[]> = {
+  spades: [
+    {
+      title: 'The basics',
+      items: [
+        'Four players. Your partner sits across from you; you win and lose as a team.',
+        'Each round of four cards is a book. Highest card of the suit led wins it — unless someone plays a spade, then the highest spade wins.',
+        'You must follow the suit that was led if you can. If you can’t, you may cut with a spade or throw any card.',
+        'Spades can’t be led until someone has cut with one (spades are broken), unless you hold only spades.',
+      ],
+    },
+    {
+      title: 'Card order (cookout rules)',
+      items: [
+        'Strongest trumps: Big Joker, Little Joker, 2♠, then A♠, K♠, Q♠ … 3♠.',
+        'The Jokers and the 2♠ count as spades.',
+        'Two 2s leave the deck to make room for the Jokers (chosen at setup).',
+      ],
+    },
+    {
+      title: 'Bidding',
+      items: [
+        'Bid how many books you expect to win. Your team’s bid is both bids added.',
+        'Your team must bid at least 4 between you (the board).',
+        'Nil: you promise to win no books. Made +100, broken −100. Your partner’s bid still counts on its own.',
+        'Blind Nil: bid nil before looking at your cards. Made +200, broken −200.',
+      ],
+    },
+    {
+      title: 'Scoring',
+      items: [
+        'Make your team’s bid: 10 points per book bid, plus 1 for each extra book (a bag).',
+        'Miss it (set): minus 10 per book bid.',
+        'Every 10 bags costs 100 points (unless turned off at setup).',
+        'First team to the target (500 or 300) wins. A team at −200 or below loses.',
+      ],
+    },
+    {
+      title: 'Tips for new players',
+      items: [
+        'Counting books: count 1 for each top trump (Jokers, 2♠, A♠) and each side Ace; about 1 for a protected K♠; about ¾ for a King with another card of its suit; 1 for each spade beyond four; and 1 for a missing suit when you hold 3+ spades (you can cut it). Round to get your bid.',
+        'Bid a little low rather than high: being set costs far more than a few bags.',
+        'When your partner is already winning the book, play low and save your strong cards.',
+        'Once your team has made its bid, try to lose books to avoid bags.',
+        'If your partner bid Nil, win books for them — cover their low cards.',
+        'Keep 💡 Tips on during a game to see the rule that applies right now, a book count while bidding, and Suggest a card.',
+      ],
+    },
+  ],
+  'ultimate-ttt': [
+    {
+      title: 'Two players',
+      items: [
+        'Nine small boards make one big board. Win a small board with three in a row.',
+        'The square you pick sends your opponent to the matching small board. If that board is finished, they can play anywhere.',
+        'Win three small boards in a row to win. If nobody does, the most boards won wins.',
+      ],
+    },
+    {
+      title: 'Three or four players',
+      items: ['One 10×10 grid. Four in a row wins.'],
+    },
+    {
+      title: 'Hidden mines',
+      items: [
+        'Mines are hidden: one per small board (two per quarter on the big grid).',
+        'A mine fires once, on the mark placed on it: the mark flips to the next player, the player skips their next turn, or the mark is wiped off.',
+        'The lock code shown at the start proves the mines were set before play. The map is revealed at the end.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: ['Think about where your square sends your opponent — avoid sending them to a board they can win.'],
+    },
+  ],
+  checkers: [
+    {
+      title: 'Rules',
+      items: [
+        'Move diagonally forward one square. Kings move one square diagonally either way.',
+        'Captures are compulsory. If you can keep jumping, you must.',
+        'Reach the far row to be crowned; that ends your turn.',
+        'You lose with no pieces or no legal move. 80 moves in a row with no capture is a draw.',
+      ],
+    },
+    {
+      title: 'Modern rules: hidden traps',
+      items: [
+        'One hidden trap per board quarter (four in all). A trap fires once, when a piece ends its move on it.',
+        'It either removes the piece, freezes it for its owner’s next turn, or sends it back to its home row.',
+        'The lock code proves the traps were set before play. The map is revealed at the end.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: ['Keep your back row filled as long as you can — it stops the other side getting kings.'],
+    },
+  ],
+  morris: [
+    {
+      title: 'Rules',
+      items: [
+        'Each player has nine pieces. First take turns placing them on empty points.',
+        'Then move one step along a line to an empty point.',
+        'Down to three pieces? You may fly to any empty point.',
+        'Three in a row on a line (a mill) lets you take one of their pieces. Pieces in a mill are safe unless all their pieces are in mills.',
+        'You lose with fewer than three pieces or no legal move. 100 moves with nothing taken is a draw.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: ['A piece that can slide in and out of a mill every turn takes a piece every other move.'],
+    },
+  ],
+  go: [
+    {
+      title: 'Rules',
+      items: [
+        'Black plays first. Take turns placing a stone on an empty point.',
+        'A stone or group with no empty neighbouring point is captured.',
+        'You may not play a move that leaves your own group with no space (suicide), or that repeats the board from before your opponent’s last move (ko).',
+        'The game ends when both players pass in a row.',
+        'Score: your stones on the board plus empty areas only you surround. White gets 7.5 extra points (komi), so there are no draws.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: [
+        'Capture dead stones before passing — stones are not removed automatically at the end.',
+        'Corners are easiest to claim, then sides, then the centre.',
+      ],
+    },
+  ],
+  cornered: [
+    {
+      title: 'Rules',
+      items: [
+        'Each colour has 21 pieces. A colour’s first piece covers its corner.',
+        'Every later piece must touch a piece of the same colour at a corner — never along a side.',
+        'A colour that can’t fit any piece is out.',
+        'When nobody can play, count the squares on your unplaced pieces. Lowest wins.',
+        'Two players control two colours each; three players use three colours.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: ['Play your big, awkward pieces early while there is room.', 'Head for the centre to keep your options open.'],
+    },
+  ],
+  sketch: [
+    {
+      title: 'Rules',
+      items: [
+        'Each round one player draws a secret word; everyone else guesses.',
+        'Faster correct guesses score more. The drawer scores for every correct guesser.',
+        'Everyone draws twice.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: ['Draw the big shape first, then details. No letters or numbers.'],
+    },
+  ],
+};

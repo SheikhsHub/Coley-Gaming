@@ -68,6 +68,15 @@ export function HandSummary({ r, profiles }: { r: HandResult; profiles: PlayerPr
   );
 }
 
+const TIPS_KEY = 'coley-gaming.spades-tips';
+function readTips(): boolean {
+  try {
+    return localStorage.getItem(TIPS_KEY) !== '0';
+  } catch {
+    return true;
+  }
+}
+
 export function SpadesScreen({
   profiles,
   seats,
@@ -144,6 +153,18 @@ export function SpadesScreen({
     }
   }, [game.session.lastEvents, s.history.length, over]);
 
+  // Tips: the coach panel in any game, per device; on until the player turns it off.
+  const [tips, setTipsState] = useState(() => readTips());
+  const setTips = (on: boolean) => {
+    setTipsState(on);
+    try {
+      localStorage.setItem(TIPS_KEY, on ? '1' : '0');
+    } catch {
+      /* private mode */
+    }
+  };
+  const showCoach = coach || !!guided || tips;
+
   const [selected, setSelected] = useState<Card | null>(null);
   const [why, setWhy] = useState<string | null>(null);
   const [showHand, setShowHand] = useState(true);
@@ -199,6 +220,11 @@ export function SpadesScreen({
           ← {coach ? 'Back' : 'Games'}
         </button>
         <h1>{coach ? 'Practice game' : 'Spades'}</h1>
+        {!coach && !guided && (
+          <button className={`chip tips-toggle ${tips ? 'on' : ''}`} aria-pressed={tips} aria-label={tips ? 'Tips on' : 'Tips off'} onClick={() => setTips(!tips)}>
+            💡 Tips
+          </button>
+        )}
       </div>
 
       <div className="sp-scoreboard">
@@ -290,31 +316,28 @@ export function SpadesScreen({
                   : `${profiles[game.seat]!.name} is ${s.phase === 'bidding' ? 'bidding' : 'playing'}…`}
           </p>
 
-          {(coach || guided) && myTurn && (
+          {showCoach && myTurn && showHand && (
             <section className="coach small" aria-live="polite">
-              <h2>Coach</h2>
+              <h2>{coach || guided ? 'Coach' : 'Tip'}</h2>
               <p>{ruleNow(s, viewer)}</p>
-              {guided && s.phase === 'bidding' && (
+              {s.phase === 'bidding' && (
                 <p className="sp-why">
                   Count your books: {countBooks(hand).lines.join('; ')}. That is about {Math.round(countBooks(hand).estimate)}. Bid what you expect to win — your partner adds theirs.
                 </p>
               )}
               {why && <p className="sp-why">{why}</p>}
-              <button
-                className="sk-btn"
-                onClick={() => {
-                  if (s.phase === 'bidding') {
-                    const a = countBooks(hand);
-                    setWhy(`About ${Math.round(a.estimate)} books: ${a.lines.join('; ')}.`);
-                  } else {
+              {s.phase === 'playing' && (
+                <button
+                  className="sk-btn"
+                  onClick={() => {
                     const p = planCard(s, viewer);
                     setSelected(p.card);
                     setWhy(`Try ${cardName(p.card)}. ${p.why}`);
-                  }
-                }}
-              >
-                Why? / Hint
-              </button>
+                  }}
+                >
+                  Suggest a card
+                </button>
+              )}
             </section>
           )}
 

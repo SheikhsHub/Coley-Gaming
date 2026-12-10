@@ -2433,7 +2433,7 @@ function beats(card, current, led) {
 		card
 	}]).seat === 1 && (isTrump(card) || suitOf(card) === led || isTrump(current));
 }
-/** The Challenging computer's choice, with a plain-English reason (used by the "Why?" button). */
+/** The Challenging computer's choice, with a plain-English reason (used by the "Suggest a card" button). */
 function planCard(s, seat) {
 	const legal = legalCards(s, seat);
 	const low = lowestFirst(legal);

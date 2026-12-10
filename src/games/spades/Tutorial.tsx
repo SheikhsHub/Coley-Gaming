@@ -172,7 +172,7 @@ export function SpadesTutorial({ onDone, onPractice }: { onDone: () => void; onP
           ) : (
             <p>A recommended video will appear here once the host picks one.</p>
           )}
-          <p>Ready? Play a practice game against the computer. Tap <b>Why? / Hint</b> any time for advice and the reason behind it.</p>
+          <p>Ready? Play a practice game against the computer. While bidding, the coach counts your books for you. While playing, tap <b>Suggest a card</b> for advice and the reason behind it.</p>
         </section>
       )}
 

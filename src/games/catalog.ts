@@ -23,17 +23,20 @@ export interface GameInfo {
   /** Variant ids that need a typed word list before starting. */
   wordsInputVariant?: string;
   /** House-rule settings shown at setup; the first option of each is the default. */
-  settings?: { id: string; label: string; options: { id: string; label: string }[] }[];
+  settings?: { id: string; label: string; hint?: string; options: { id: string; label: string }[] }[];
+  /** Seat captions at setup, e.g. which seats are partners. */
+  seatLabels?: string[];
   ready: boolean;
 }
 
 export const GAMES: readonly GameInfo[] = [
   { id: 'spades', name: 'Spades', tagline: 'Cookout rules. Partners across.', minPlayers: 4, maxPlayers: 4, theme: 'theme-spades', featured: true, ready: true,
     settings: [
-      { id: 'removed', label: '2s taken out for the Jokers', options: [{ id: 'CH', label: '2♣ & 2♥' }, { id: 'CD', label: '2♣ & 2♦' }, { id: 'HD', label: '2♥ & 2♦' }] },
-      { id: 'bagPenalty', label: 'Bags', options: [{ id: '100', label: '10 bags = −100' }, { id: '0', label: 'No bag penalty' }] },
-      { id: 'target', label: 'Play to', options: [{ id: '500', label: '500' }, { id: '300', label: '300' }] },
-    ] },
+      { id: 'removed', label: '2s taken out for the Jokers', hint: 'Two Jokers join the deck as the strongest spades, so two 2s come out.', options: [{ id: 'CH', label: '2♣ & 2♥' }, { id: 'CD', label: '2♣ & 2♦' }, { id: 'HD', label: '2♥ & 2♦' }] },
+      { id: 'bagPenalty', label: 'Bags', hint: 'A bag is a book won beyond your team’s bid.', options: [{ id: '100', label: '10 bags = −100' }, { id: '0', label: 'No bag penalty' }] },
+      { id: 'target', label: 'Play to', hint: '300 is a shorter game.', options: [{ id: '500', label: '500' }, { id: '300', label: '300' }] },
+    ],
+    seatLabels: ['Team 1 · partners with the 3rd seat', 'Team 2 · partners with the 4th seat', 'Team 1 · partners with the 1st seat', 'Team 2 · partners with the 2nd seat'] },
   { id: 'ultimate-ttt', name: 'Ultimate Tic Tac Toe', tagline: 'Nine boards, hidden mines.', minPlayers: 2, maxPlayers: 4, theme: 'theme-uttt', ready: true },
   { id: 'checkers', name: 'Checkers', tagline: 'Classic or Modern with traps.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', ready: true, variants: [
     { id: 'classic', label: 'Classic', hint: 'Standard American rules.' },

@@ -126,6 +126,7 @@ export function Setup({
               {o.label}
             </button>
           ))}
+          {st.hint && <p className="variant-hint">{st.hint}</p>}
         </fieldset>
       ))}
 
@@ -160,6 +161,9 @@ export function Setup({
                 <option value="challenging">Computer · Challenging</option>
               </select>}
             </div>
+            {game.seatLabels?.[i] && <p className="seat-label">{game.seatLabels[i]}</p>}
+            <details className="seat-style">
+              <summary>Change icon &amp; colour</summary>
             <div className="pickers">
               <div className="icon-pick" role="radiogroup" aria-label="Icon">
                 {PLAYER_ICONS.map((ic) => (
@@ -188,6 +192,7 @@ export function Setup({
                 ))}
               </div>
             </div>
+            </details>
           </li>
         ))}
       </ol>

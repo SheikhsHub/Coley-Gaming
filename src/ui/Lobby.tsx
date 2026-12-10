@@ -7,7 +7,7 @@ export function Lobby({ onPick, onJoin }: { onPick: (game: GameInfo) => void; on
     <main className="lobby">
       <header className="lobby-head">
         <h1>Game Night</h1>
-        <p>Pick a game. Play on this screen or send the room code.</p>
+        <p>Pick a game. Play together on one screen, or create a room so family can join from their own phones. New to a game? Open it and tap How to play.</p>
         {onJoin && (
           <button className="secondary join-button" onClick={onJoin}>
             Join a room with a code

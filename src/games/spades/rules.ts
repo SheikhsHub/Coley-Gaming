@@ -451,7 +451,7 @@ export interface Plan {
   why: string;
 }
 
-/** The Challenging computer's choice, with a plain-English reason (used by the "Why?" button). */
+/** The Challenging computer's choice, with a plain-English reason (used by the "Suggest a card" button). */
 export function planCard(s: SpadesState, seat: Seat): Plan {
   const legal = legalCards(s, seat);
   const low = lowestFirst(legal);

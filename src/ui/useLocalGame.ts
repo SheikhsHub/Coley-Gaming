@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { GameEvent, GameRules, Rng, Seat } from '../engine/types';
 import { playComputerTurn, playMove, startSession, tick, type SeatController, type SessionState } from '../engine/session';
-import { createTimer, remainingMs } from '../engine/timer';
+import { createTimer, remainingMs, startTurn } from '../engine/timer';
 import { cryptoRng } from '../engine/rng';
 import { play, type SoundName } from './sound';
 
@@ -17,7 +17,12 @@ export interface LocalGameConfig<O> {
 }
 
 /** Runs a one-screen game: clock, computer turns, sounds. */
-export function useLocalGame<S, M, O>(rules: GameRules<S, M, O>, config: LocalGameConfig<O>) {
+/**
+ * `hold` pauses the game (no computer moves, no timeouts), e.g. while a
+ * finished trick or a score summary is on screen. The turn timer restarts
+ * when the hold ends.
+ */
+export function useLocalGame<S, M, O>(rules: GameRules<S, M, O>, config: LocalGameConfig<O>, hold = false) {
   const rng = useRef<Rng>(cryptoRng()).current;
   const make = useCallback(
     () =>
@@ -45,28 +50,40 @@ export function useLocalGame<S, M, O>(rules: GameRules<S, M, O>, config: LocalGa
 
   // Clock.
   useEffect(() => {
-    if (session.status.kind !== 'playing') return;
+    if (session.status.kind !== 'playing' || hold) return;
     const id = setInterval(() => {
       const t = Date.now();
       setNow(t);
       setSession((s) => tick(rules, s, t));
     }, 200);
     return () => clearInterval(id);
-  }, [rules, session.status.kind]);
+  }, [rules, session.status.kind, hold]);
+
+  // A hold ends: give the player a fresh turn timer.
+  const wasHeld = useRef(hold);
+  useEffect(() => {
+    if (wasHeld.current && !hold) setSession((s) => (s.timedSeat === null ? s : { ...s, timer: startTurn(s.timer, Date.now()) }));
+    wasHeld.current = hold;
+  }, [hold]);
 
   // Computer turns.
   const seat = session.status.kind === 'playing' ? rules.currentSeat(session.game) : null;
   useEffect(() => {
-    if (seat === null || session.seats[seat]?.kind !== 'computer') return;
+    if (hold || seat === null || session.seats[seat]?.kind !== 'computer') return;
     const id = setTimeout(() => setSession((s) => playComputerTurn(rules, s, rng, Date.now())), COMPUTER_DELAY_MS);
     return () => clearTimeout(id);
-  }, [rules, rng, seat, session.game, session.seats]);
+  }, [rules, rng, seat, session.game, session.seats, hold]);
 
   const humanMove = useCallback(
     (by: Seat, move: M) => {
       setSession((s) => {
         if (s.status.kind !== 'playing' || rules.currentSeat(s.game) !== by || s.seats[by]?.kind !== 'human') return s;
-        return playMove(rules, s, by, move, rng, Date.now());
+        // Ignore a move the rules reject (e.g. a stale tap) instead of crashing.
+        try {
+          return playMove(rules, s, by, move, rng, Date.now());
+        } catch {
+          return s;
+        }
       });
     },
     [rules, rng],

@@ -19,6 +19,8 @@ export interface SetupResult {
   variant?: string;
   /** Typed words for a custom word list (Sketch It). */
   words?: string[];
+  /** House-rule choices, by setting id. */
+  settings?: Record<string, string>;
 }
 
 
@@ -49,6 +51,9 @@ export function Setup({
   const [timerOn, setTimerOn] = useState(true);
   const [variant, setVariant] = useState(game.variants?.[0]?.id);
   const [wordText, setWordText] = useState('');
+  const [settings, setSettings] = useState<Record<string, string>>(() =>
+    Object.fromEntries((game.settings ?? []).map((st) => [st.id, st.options[0]!.id])),
+  );
   const needWords = !!game.wordsInputVariant && variant === game.wordsInputVariant;
   const typed = parseCustomWords(wordText);
   const minWords = count * 2 + 1;
@@ -92,6 +97,22 @@ export function Setup({
           )}
         </fieldset>
       )}
+
+      {game.settings?.map((st) => (
+        <fieldset key={st.id} className="row variants">
+          <legend>{st.label}</legend>
+          {st.options.map((o) => (
+            <button
+              key={o.id}
+              className={`chip wide ${settings[st.id] === o.id ? 'on' : ''}`}
+              aria-pressed={settings[st.id] === o.id}
+              onClick={() => setSettings((cur) => ({ ...cur, [st.id]: o.id }))}
+            >
+              {o.label}
+            </button>
+          ))}
+        </fieldset>
+      ))}
 
       {counts.length > 1 && (
         <fieldset className="row">
@@ -174,6 +195,7 @@ export function Setup({
               timerOn,
               variant,
               words: needWords ? typed : undefined,
+              settings: game.settings ? settings : undefined,
             })
           }
         >

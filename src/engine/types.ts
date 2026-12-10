@@ -1,0 +1,57 @@
+/**
+ * Shared contract every game's rules module implements.
+ *
+ * Rules modules are pure: no React, no DOM, no network. The same module runs
+ * for one-screen play, remote play (server side) and the computer opponent.
+ */
+
+export type Seat = number;
+
+export type AiLevel = 'simple' | 'challenging';
+
+/** A random source returning a float in [0, 1). Injected so tests are deterministic. */
+export type Rng = () => number;
+
+/** Something worth animating or playing a sound for. */
+export interface GameEvent {
+  kind: string;
+  seat?: Seat;
+  [detail: string]: unknown;
+}
+
+export type GameStatus =
+  | { kind: 'playing' }
+  | { kind: 'won'; winners: Seat[] }
+  | { kind: 'draw' };
+
+export interface Transition<S> {
+  state: S;
+  events: GameEvent[];
+}
+
+export interface GameRules<S, M, O = Record<string, never>> {
+  id: string;
+  minPlayers: number;
+  maxPlayers: number;
+
+  setup(playerCount: number, options: O, rng: Rng): S;
+
+  /** Seat whose turn it is, or null when the game is over. */
+  currentSeat(state: S): Seat | null;
+
+  legalMoves(state: S, seat: Seat): M[];
+
+  /** Applies a legal move. Throws on an illegal move. */
+  applyMove(state: S, seat: Seat, move: M, rng: Rng): Transition<S>;
+
+  /**
+   * Called when the turn timer runs out. The brief's default is "the player
+   * loses that turn"; a game where skipping is impossible must say what
+   * happens instead.
+   */
+  onTimeout(state: S, seat: Seat): Transition<S>;
+
+  status(state: S): GameStatus;
+
+  chooseMove(state: S, seat: Seat, level: AiLevel, rng: Rng): M;
+}

@@ -1,0 +1,38 @@
+import { GAMES, type GameInfo } from '../games/catalog';
+
+export function Lobby({ onPick }: { onPick: (game: GameInfo) => void }) {
+  const featured = GAMES.find((g) => g.featured)!;
+  const rest = GAMES.filter((g) => !g.featured);
+  return (
+    <main className="lobby">
+      <header className="lobby-head">
+        <h1>Game Night</h1>
+        <p>Pick a game. Play on this screen or send the room code.</p>
+      </header>
+
+      <button className={`game-card featured ${featured.theme}`} onClick={() => onPick(featured)}>
+        <span className="suit" aria-hidden>♠</span>
+        <span className="game-name">{featured.name}</span>
+        <span className="game-tag">{featured.tagline}</span>
+        <Players game={featured} />
+        {!featured.ready && <span className="soon">Coming soon</span>}
+      </button>
+
+      <section className="game-grid" aria-label="More games">
+        {rest.map((g) => (
+          <button key={g.id} className={`game-card ${g.theme}`} onClick={() => onPick(g)}>
+            <span className="game-name">{g.name}</span>
+            <span className="game-tag">{g.tagline}</span>
+            <Players game={g} />
+            {!g.ready && <span className="soon">Coming soon</span>}
+          </button>
+        ))}
+      </section>
+    </main>
+  );
+}
+
+function Players({ game }: { game: GameInfo }) {
+  const text = game.minPlayers === game.maxPlayers ? `${game.minPlayers} players` : `${game.minPlayers}–${game.maxPlayers} players`;
+  return <span className="game-players">{text}</span>;
+}

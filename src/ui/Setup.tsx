@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import { turnSeconds, type GameInfo } from '../games/catalog';
 import type { SeatController } from '../engine/session';
 import { Icon } from './Icon';
+import { parseCustomWords } from '../games/sketch/words';
 import {
   PLAYER_COLOURS,
   PLAYER_ICONS,
@@ -16,7 +17,10 @@ export interface SetupResult {
   seats: SeatController[];
   timerOn: boolean;
   variant?: string;
+  /** Typed words for a custom word list (Sketch It). */
+  words?: string[];
 }
+
 
 type ControllerChoice = 'human' | 'simple' | 'challenging';
 
@@ -44,6 +48,10 @@ export function Setup({
   );
   const [timerOn, setTimerOn] = useState(true);
   const [variant, setVariant] = useState(game.variants?.[0]?.id);
+  const [wordText, setWordText] = useState('');
+  const needWords = !!game.wordsInputVariant && variant === game.wordsInputVariant;
+  const typed = parseCustomWords(wordText);
+  const minWords = count * 2 + 1;
 
   const active = profiles.slice(0, count);
   const clash = hasColourClash(active);
@@ -76,6 +84,12 @@ export function Setup({
             </button>
           ))}
           <p className="variant-hint">{game.variants.find((v) => v.id === variant)?.hint}</p>
+          {needWords && (
+            <label className="words-input">
+              Your words — one per line or separated by commas ({typed.length} of at least {minWords})
+              <textarea rows={5} value={wordText} onChange={(e) => setWordText(e.target.value)} placeholder={'Aunt Pat\nthe family van\nGrandpa’s recliner'} />
+            </label>
+          )}
         </fieldset>
       )}
 
@@ -98,7 +112,7 @@ export function Setup({
                 <Icon id={p.icon} title={p.name} />
               </span>
               <input aria-label={`Seat ${i + 1} name`} value={p.name} maxLength={16} onChange={(e) => update(i, { name: e.target.value })} />
-              <select
+              {!game.humansOnly && <select
                 aria-label={`Seat ${i + 1} player`}
                 value={controllers[i]}
                 onChange={(e) =>
@@ -108,7 +122,7 @@ export function Setup({
                 <option value="human">Person</option>
                 <option value="simple">Computer · Simple</option>
                 <option value="challenging">Computer · Challenging</option>
-              </select>
+              </select>}
             </div>
             <div className="pickers">
               <div className="icon-pick" role="radiogroup" aria-label="Icon">
@@ -144,7 +158,7 @@ export function Setup({
 
       <label className="toggle">
         <input type="checkbox" checked={timerOn} onChange={(e) => setTimerOn(e.target.checked)} />
-        {turnSeconds(game)}-second turn timer
+        {game.timerLabel ?? `${turnSeconds(game)}-second turn timer`}
       </label>
 
       {clash && <p className="warn">Two players share a colour. Pick a different colour for each player.</p>}
@@ -152,9 +166,15 @@ export function Setup({
       <div className="actions">
         <button
           className="primary"
-          disabled={!game.ready || clash}
+          disabled={!game.ready || clash || (needWords && typed.length < minWords)}
           onClick={() =>
-            onStart({ profiles: active, seats: controllers.slice(0, count).map(toController), timerOn, variant })
+            onStart({
+              profiles: active,
+              seats: game.humansOnly ? active.map(() => ({ kind: 'human' as const })) : controllers.slice(0, count).map(toController),
+              timerOn,
+              variant,
+              words: needWords ? typed : undefined,
+            })
           }
         >
           Play on this screen

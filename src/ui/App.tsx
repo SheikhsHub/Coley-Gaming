@@ -10,6 +10,9 @@ import { MorrisTutorial } from '../games/morris/Tutorial';
 import { GoScreen } from '../games/go/GoScreen';
 import { GoTutorial } from '../games/go/Tutorial';
 import type { BoardSize } from '../games/go/rules';
+import { SketchScreen } from '../games/sketch/SketchScreen';
+import { SketchTutorial } from '../games/sketch/Tutorial';
+import { wordsFor } from '../games/sketch/words';
 import { defaultProfile } from './players';
 import { Lobby } from './Lobby';
 import { Setup, type SetupResult } from './Setup';
@@ -72,6 +75,8 @@ function tutorialFor(game: GameInfo): ((onDone: () => void, onPractice: () => vo
       return (onDone, onPractice) => <MorrisTutorial onDone={onDone} onPractice={onPractice} />;
     case 'go':
       return (onDone, onPractice) => <GoTutorial onDone={onDone} onPractice={onPractice} />;
+    case 'sketch':
+      return (onDone) => <SketchTutorial onDone={onDone} />;
     default:
       return null;
   }
@@ -86,6 +91,8 @@ function playFor(game: GameInfo, setup: SetupResult, onExit: () => void) {
       return <MorrisScreen {...common} />;
     case 'go':
       return <GoScreen {...common} size={Number(setup.variant ?? 9) as BoardSize} />;
+    case 'sketch':
+      return <SketchScreen profiles={setup.profiles} seats={setup.seats} timerOn={setup.timerOn} words={wordsFor(setup.variant ?? 'mix', setup.words)} onExit={onExit} />;
     case 'checkers':
       return <CheckersScreen {...common} variant={(setup.variant ?? 'classic') as Variant} />;
     default:

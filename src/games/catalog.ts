@@ -16,6 +16,12 @@ export interface GameInfo {
   variants?: { id: string; label: string; hint: string }[];
   /** Seconds per turn when the timer is on. Default 15 (brief §3); Go uses 30 (owner decision 2026-12-10). */
   turnSeconds?: number;
+  /** Text for the timer switch at setup; default "N-second turn timer". */
+  timerLabel?: string;
+  /** No computer players (a computer cannot draw or read drawings). */
+  humansOnly?: boolean;
+  /** Variant ids that need a typed word list before starting. */
+  wordsInputVariant?: string;
   ready: boolean;
 }
 
@@ -32,7 +38,17 @@ export const GAMES: readonly GameInfo[] = [
     { id: '13', label: '13×13', hint: 'Medium game.' },
     { id: '19', label: '19×19', hint: 'Full-size board. Long game; best on a big screen.' },
   ] },
-  { id: 'sketch', name: 'Sketch It', tagline: 'Draw it. Guess it. Fast.', minPlayers: 2, maxPlayers: 4, theme: 'theme-sketch', ready: false },
+  { id: 'sketch', name: 'Sketch It', tagline: 'Draw it. Guess it. Fast.', minPlayers: 2, maxPlayers: 4, theme: 'theme-sketch', ready: true,
+    humansOnly: true, timerLabel: '60-second drawing timer', wordsInputVariant: 'custom', variants: [
+    { id: 'mix', label: 'Mix of all', hint: 'Words from every pack.' },
+    { id: '90s', label: '90s nostalgia', hint: 'Game Boy, Tamagotchi, pager, Walkman…' },
+    { id: 'cookout', label: 'Cookout and family', hint: 'Grandma, the uncle on the grill, folding chairs…' },
+    { id: 'modern', label: 'Modern life', hint: 'Ozempic, Ring doorbell, air fryer, group chat…' },
+    { id: 'crew', label: 'Our crew', hint: 'Blow dryer, salon chair, lace front, slam dunk…' },
+    { id: 'jamaica', label: 'Jamaican yard', hint: 'Jerk chicken on a drum grill, ackee and saltfish, dutch pot…' },
+    { id: 'classics', label: 'Black American classics', hint: 'Soul Train line, durag, Sunday dinner, step show…' },
+    { id: 'custom', label: 'Custom', hint: 'Type your own words below.' },
+  ] },
   { id: 'cornered', name: 'Cornered', tagline: 'Corners only. Never sides.', minPlayers: 2, maxPlayers: 4, theme: 'theme-cornered', ready: false },
 ];
 

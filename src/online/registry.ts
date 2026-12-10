@@ -13,6 +13,8 @@ import { goRules, type BoardSize } from '../games/go/rules';
 import { corneredRules } from '../games/cornered/rules';
 import { spadesRules, type SpadesSettings, type SpadesState } from '../games/spades/rules';
 import { ART_ID, PACK_OPTIONS, imposterRules, redactImposter, type ImposterOptions, type ImposterState } from '../games/imposter/rules';
+import { mysteryRules, redactMystery, type MysteryOptions, type MysteryState } from '../games/mystery/rules';
+import { CASE_OPTIONS } from '../games/mystery/cases';
 import type { OnlineGameId, RoomConfig } from './protocol';
 
 export interface OnlineGame {
@@ -98,7 +100,20 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
     // Give everyone time to read the reveal before the next round's timer starts.
     pauseAfter: (events) => (events.some((e) => e.kind === 'unmasked') ? 2500 : 0),
   },
+  mystery: {
+    rules: mysteryRules,
+    turnSeconds: 60,
+    options: (c) => mysteryOptions(c.variant),
+    redact: (state, seat) => redactMystery(state as MysteryState, seat),
+    // Let everyone read the morning news and the verdict before the clock runs.
+    pauseAfter: (events) => (events.some((e) => e.kind === 'dawn') ? 3000 : 0),
+  },
 };
+
+/** Murder Mystery options from the host's setup; unknown cases become a random one. */
+export function mysteryOptions(variant: string | undefined): MysteryOptions {
+  return { caseId: CASE_OPTIONS.some((c) => c.id === variant) ? variant : 'random' };
+}
 
 /** Imposter options from the host's setup; unknown values fall back to the defaults. */
 export function imposterOptions(variant: string | undefined, settings: Record<string, string> = {}): ImposterOptions {

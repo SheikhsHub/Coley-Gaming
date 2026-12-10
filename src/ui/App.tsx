@@ -17,11 +17,12 @@ import { CorneredScreen } from '../games/cornered/CorneredScreen';
 import { CorneredTutorial } from '../games/cornered/Tutorial';
 import { SpadesScreen } from '../games/spades/SpadesScreen';
 import { ImposterScreen } from '../games/imposter/ImposterScreen';
+import { MysteryScreen } from '../games/mystery/MysteryScreen';
 import { SpadesTutorial } from '../games/spades/Tutorial';
 import type { SpadesSettings } from '../games/spades/rules';
 import { onlineAvailable, roomCall } from '../online/client';
 import type { SeatView } from '../online/protocol';
-import { imposterOptions, isOnlineGame, spadesSettings } from '../online/registry';
+import { imposterOptions, isOnlineGame, mysteryOptions, spadesSettings } from '../online/registry';
 import { defaultProfile } from './players';
 import { Lobby } from './Lobby';
 import { Setup, type SetupResult } from './Setup';
@@ -162,6 +163,8 @@ function playFor(game: GameInfo, setup: SetupResult, onExit: () => void) {
       return <CheckersScreen {...common} variant={(setup.variant ?? 'classic') as Variant} />;
     case 'imposter':
       return <ImposterScreen {...common} options={imposterOptions(setup.variant, setup.settings)} />;
+    case 'mystery':
+      return <MysteryScreen {...common} options={mysteryOptions(setup.variant)} />;
     default:
       return null;
   }

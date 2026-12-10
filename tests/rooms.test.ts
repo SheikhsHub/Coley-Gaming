@@ -7,6 +7,7 @@ import type { SpadesState } from '../src/games/spades/rules';
 import type { UtttState } from '../src/games/uttt/rules';
 import type { CheckersState } from '../src/games/checkers/rules';
 import { NOT_VOTED, VOTE_HIDDEN, type ImposterState } from '../src/games/imposter/rules';
+import type { MysteryState } from '../src/games/mystery/rules';
 
 function setup() {
   let t = 1_000_000;
@@ -177,7 +178,7 @@ describe('online rooms', () => {
     for (const game of Object.keys(ONLINE_GAMES) as RoomConfig['game'][]) {
       const { svc, clock } = setup();
       const rules = ONLINE_GAMES[game].rules;
-      const n = game === 'spades' ? 4 : game === 'imposter' ? 3 : 2;
+      const n = game === 'spades' ? 4 : game === 'imposter' ? 3 : game === 'mystery' ? 4 : 2;
       const seats: RoomConfig['seats'] = ['remote', ...Array.from({ length: n - 1 }, () => 'simple' as const)];
       const v = ok(await svc.handle('h', { action: 'create', config: config(game, seats, { settings: { target: '300' } }), name: 'A' }));
       let s = ok(await svc.handle('h', { action: 'start', code: v.code }));
@@ -243,5 +244,29 @@ describe('online rooms', () => {
     expect(seen.votes[voter]).toBe(VOTE_HIDDEN);
     expect(seen.votes[other]).toBe(NOT_VOTED);
     expect((ok(await svc.handle(who[voter]!, { action: 'join', code: v.code, name: 'x' })).game as ImposterState).votes[voter]).toBe(target);
+  });
+
+  it('keeps Murder Mystery roles, unsearched evidence, other hands and planted clues on the server', async () => {
+    const { svc } = setup();
+    const ids = ['a', 'b', 'c', 'd'];
+    const v = ok(await svc.handle('a', { action: 'create', config: config('mystery', ['remote', 'remote', 'remote', 'remote']), name: 'A' }));
+    for (const id of ids.slice(1)) ok(await svc.handle(id, { action: 'join', code: v.code, name: id }));
+    let cur = ok(await svc.handle('a', { action: 'start', code: v.code }));
+    // Whoever moves first searches the crime scene.
+    const first = cur.turnSeat!;
+    const scene = (cur.game as MysteryState).scene;
+    cur = ok(await svc.handle(ids[first]!, { action: 'move', code: v.code, version: cur.version, move: { kind: 'search', place: scene } }));
+    for (const [seat, id] of ids.entries()) {
+      const g = ok(await svc.handle(id, { action: 'join', code: v.code, name: id })).game as MysteryState;
+      expect(g.piles.every((p) => p.length === 0)).toBe(true);
+      expect(g.pileSizes!.reduce((a, b) => a + b, 0)).toBeGreaterThan(10);
+      expect(g.hands.every((h, i) => i === seat || h.length === 0)).toBe(true);
+      expect(g.handSizes![first]).toBe(1);
+      expect(g.weapon).toBe(-1);
+      const visible = g.roles.filter((r) => r !== null);
+      expect(visible).toHaveLength(1);
+      expect(g.roles[seat]).not.toBeNull();
+      expect(JSON.stringify(g).includes('"planted"')).toBe(false);
+    }
   });
 });

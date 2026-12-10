@@ -14,6 +14,8 @@ const IMPOSTER_PACKS: { id: string; label: string; hint: string }[] = [
   { id: 'classics', label: 'Black American classics', hint: 'The Sketch It classics pack.' },
 ];
 
+import { CASE_OPTIONS } from './mystery/cases';
+
 export interface GameInfo {
   id: string;
   name: string;
@@ -75,6 +77,8 @@ export const GAMES: readonly GameInfo[] = [
     settings: [
       { id: 'rounds', label: 'Rounds', hint: 'Everyone gets a turn as the imposter, or play a quick three.', options: [{ id: 'each', label: 'One each' }, { id: '3', label: 'Quick 3' }] },
     ] },
+  { id: 'mystery', name: 'Murder Mystery', tagline: 'Someone here did it. Find out who.', minPlayers: 4, maxPlayers: 8, theme: 'theme-mystery', ready: true,
+    humansOnly: true, turnSeconds: 60, timerLabel: '60-second turn timer', variants: CASE_OPTIONS },
   { id: 'cornered', name: 'Cornered', tagline: 'Corners only. Never sides.', minPlayers: 2, maxPlayers: 4, theme: 'theme-cornered', ready: true },
 ];
 

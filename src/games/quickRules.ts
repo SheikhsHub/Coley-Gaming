@@ -190,4 +190,25 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       ],
     },
   ],
+  mystery: [
+    {
+      title: 'Rules',
+      items: [
+        'Everyone is a suspect with public traits: shoes, something they wear, and which hand they use.',
+        'Secret roles: one Killer, one Detective, everyone else a Witness. With 7 or more players the Killer has an Accomplice.',
+        'Night: search a place for evidence. The Killer can plant fake clues, and later silence a player (from round 2, or round 3 with fewer than 6 players). The Detective can lab-test a card.',
+        'Day: share a card and say something. Then vote. The most votes (no tie, more than the abstentions) sends someone to jail and reveals their role.',
+        'Jail the Killer to win. The Killer wins if the case is open after round 5, or if the town shrinks to the size of the Killer’s team.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: [
+        'Genuine evidence describes the Killer’s traits. Match the clues to the suspects’ icons.',
+        'Alibis clear people. Red herrings are real, but have nothing to do with the murder.',
+        'Planted evidence looks real. Two clues that disagree? One of them is fake — ask the Detective.',
+        'Killer: frame someone whose traits match your fake clue, and don’t be the one who never shares.',
+      ],
+    },
+  ],
 };

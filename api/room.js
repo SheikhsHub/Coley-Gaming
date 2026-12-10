@@ -116,7 +116,7 @@ function randomInt(rng, maxExclusive) {
 	return Math.floor(rng() * maxExclusive);
 }
 /** Fisher–Yates; returns a new array. */
-function shuffle$1(items, rng) {
+function shuffle$2(items, rng) {
 	const out = items.slice();
 	for (let i = out.length - 1; i > 0; i--) {
 		const j = randomInt(rng, i + 1);
@@ -139,7 +139,7 @@ function placeBalancedMines(regions, perRegion, rng) {
 			if (seen.has(cell)) throw new Error(`cell ${cell} appears in more than one region`);
 			seen.add(cell);
 		}
-		cells.push(...shuffle$1(region, rng).slice(0, perRegion));
+		cells.push(...shuffle$2(region, rng).slice(0, perRegion));
 	}
 	return { cells: cells.sort((a, b) => a - b) };
 }
@@ -440,7 +440,7 @@ function clone$1(s) {
 		mines: s.mines.slice()
 	};
 }
-function applyMove$6(state, seat, cell, rng) {
+function applyMove$7(state, seat, cell, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!legalMoves$4(state).includes(cell)) throw new Error(`illegal move ${cell}`);
@@ -585,7 +585,7 @@ function scoreMove(s, cell, seat) {
 	score += local === 4 ? 15 : local % 2 === 0 ? 8 : 0;
 	return score;
 }
-function chooseMove$6(s, seat, level, rng) {
+function chooseMove$7(s, seat, level, rng) {
 	const moves = legalMoves$4(s);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") return moves.find((m) => wouldWinGame(s, m, seat)) ?? moves[randomInt(rng, moves.length)];
@@ -610,10 +610,10 @@ var utttRules = {
 	},
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
 	legalMoves: (s, seat) => seat === s.turn ? legalMoves$4(s) : [],
-	applyMove: applyMove$6,
+	applyMove: applyMove$7,
 	onTimeout: onTimeout$5,
 	status: (s) => s.result,
-	chooseMove: chooseMove$6
+	chooseMove: chooseMove$7
 };
 // src/games/checkers/rules.ts
 var TRAPS = [
@@ -835,7 +835,7 @@ function moveCore(state, seat, move) {
 		crowned
 	};
 }
-function applyMove$5(state, seat, move, rng) {
+function applyMove$6(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	const legal = legalMoves$3(state).find((m) => sameMove$1(m, move));
@@ -925,7 +925,7 @@ function search$1(s, depth, alpha, beta, me) {
 	}
 	return best;
 }
-function chooseMove$5(s, seat, level, rng) {
+function chooseMove$6(s, seat, level, rng) {
 	const moves = legalMoves$3(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") {
@@ -959,10 +959,10 @@ var checkersRules = {
 	setup: (_players, options, rng) => createState$4(options.variant, options.variant === "modern" ? placeBalancedMines(trapRegions(), 1, rng).cells : []),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
 	legalMoves: (s, seat) => legalMoves$3(s, seat),
-	applyMove: applyMove$5,
+	applyMove: applyMove$6,
 	onTimeout: onTimeout$4,
 	status: (s) => s.result,
-	chooseMove: chooseMove$5
+	chooseMove: chooseMove$6
 };
 var MILLS = (() => {
 	const m = [];
@@ -1110,7 +1110,7 @@ function settle(s, mover) {
 	};
 	else if (s.pliesSinceRemoval >= 100) s.result = { kind: "draw" };
 }
-function applyMove$4(state, seat, move) {
+function applyMove$5(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!legalMoves$2(state).some((m) => sameMove(m, move))) throw new Error("illegal move");
@@ -1199,7 +1199,7 @@ function search(s, depth, alpha, beta, me) {
 	}
 	return best;
 }
-function chooseMove$4(s, seat, level, rng) {
+function chooseMove$5(s, seat, level, rng) {
 	const moves = legalMoves$2(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") {
@@ -1228,10 +1228,10 @@ var morrisRules = {
 	setup: () => createState$3(),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
 	legalMoves: (s, seat) => legalMoves$2(s, seat),
-	applyMove: (s, seat, m) => applyMove$4(s, seat, m),
+	applyMove: (s, seat, m) => applyMove$5(s, seat, m),
 	onTimeout: onTimeout$3,
 	status: (s) => s.result,
-	chooseMove: chooseMove$4
+	chooseMove: chooseMove$5
 };
 // src/games/go/rules.ts
 var KOMI = 7.5;
@@ -1360,7 +1360,7 @@ function finish(s) {
 		winners: [b > w ? 0 : 1]
 	};
 }
-function applyMove$3(state, seat, move) {
+function applyMove$4(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	const s = {
@@ -1470,7 +1470,7 @@ function moveValue(s, seat, p) {
 	v += near === 1 ? 2 : near >= 3 ? -2 : 0;
 	return v;
 }
-function chooseMove$3(s, seat, level, rng) {
+function chooseMove$4(s, seat, level, rng) {
 	const points = legalPlacements(s, seat).filter((p) => !isOwnEye(s.board, s.size, p, seat));
 	if (points.length === 0) return { kind: "pass" };
 	if (s.moveCount > s.size * s.size * 2) return { kind: "pass" };
@@ -1509,10 +1509,10 @@ var goRules = {
 	setup: (_players, options) => createState$2(options.size),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
 	legalMoves: (s, seat) => legalMoves$1(s, seat),
-	applyMove: (s, seat, m) => applyMove$3(s, seat, m),
+	applyMove: (s, seat, m) => applyMove$4(s, seat, m),
 	onTimeout: onTimeout$2,
 	status: (s) => s.result,
-	chooseMove: chooseMove$3
+	chooseMove: chooseMove$4
 };
 /** The 21 pieces, smallest first. */
 var PIECES = [
@@ -1812,7 +1812,7 @@ function legalMoves(s, seat) {
 	if (s.result.kind !== "playing" || s.seatOf[s.turn] !== seat) return [];
 	return placements(s, s.turn);
 }
-function applyMove$2(s, seat, m) {
+function applyMove$3(s, seat, m) {
 	if (s.result.kind !== "playing" || s.seatOf[s.turn] !== seat) throw new Error("Not your turn");
 	const why = whyIllegal(s, s.turn, m);
 	if (why) throw new Error(why);
@@ -1873,7 +1873,7 @@ function evaluate(s, colour, m) {
 	const early = s.moves < s.colours * 6 ? 1 : .2;
 	return cells.length * 4 + mine * 1.5 + blocked * 3 - dist * early;
 }
-function chooseMove$2(s, seat, level, rng) {
+function chooseMove$3(s, seat, level, rng) {
 	const colour = s.turn;
 	if (level === "simple") {
 		for (const size of [
@@ -1914,10 +1914,10 @@ var corneredRules = {
 	setup: (players) => createState$1(players),
 	currentSeat: (s) => s.result.kind === "playing" ? s.seatOf[s.turn] : null,
 	legalMoves,
-	applyMove: applyMove$2,
+	applyMove: applyMove$3,
 	onTimeout: onTimeout$1,
 	status: (s) => s.result,
-	chooseMove: chooseMove$2
+	chooseMove: chooseMove$3
 };
 // src/games/spades/rules.ts
 var DEFAULT_SETTINGS = {
@@ -1995,7 +1995,7 @@ function sortHand(cards) {
 	return cards.slice().sort((a, b) => order.indexOf(suitOf(a)) - order.indexOf(suitOf(b)) || power(b) - power(a));
 }
 function deal(seed, handNo, settings) {
-	const deck = shuffle$1(makeDeck(settings.removed), seededRng(seed + handNo * 7919));
+	const deck = shuffle$2(makeDeck(settings.removed), seededRng(seed + handNo * 7919));
 	return [
 		0,
 		1,
@@ -2180,7 +2180,7 @@ function gameResult(scores, target) {
 	}
 	return { kind: "playing" };
 }
-function applyMove$1(s, seat, m) {
+function applyMove$2(s, seat, m) {
 	if (s.result.kind !== "playing" || s.turn !== seat) throw new Error("Not your turn");
 	const events = [];
 	if (m.kind === "bid") {
@@ -2311,12 +2311,12 @@ function onTimeout(s) {
 	};
 	if (s.phase === "bidding") {
 		const ok = allowedBids(s, s.turn);
-		return applyMove$1(s, s.turn, {
+		return applyMove$2(s, s.turn, {
 			kind: "bid",
 			n: ok.numbers[0] ?? 0
 		});
 	}
-	return applyMove$1(s, s.turn, {
+	return applyMove$2(s, s.turn, {
 		kind: "play",
 		card: lowestFirst(legalCards(s, s.turn))[0]
 	});
@@ -2533,7 +2533,7 @@ function planCard(s, seat) {
 		why: following ? `You can’t win this one — follow suit with your lowest ${SUIT_NAME[led].toLowerCase().slice(0, -1)}.` : `You can’t win this one — throw away your lowest card (${cardName(low[0])}).`
 	};
 }
-function chooseMove$1(s, seat, level, rng) {
+function chooseMove$2(s, seat, level, rng) {
 	if (s.phase === "bidding") return chooseBid(s, seat, level, rng);
 	if (level === "challenging") return {
 		kind: "play",
@@ -2572,10 +2572,10 @@ var spadesRules = {
 			card
 		}));
 	},
-	applyMove: (s, seat, m) => applyMove$1(s, seat, m),
+	applyMove: (s, seat, m) => applyMove$2(s, seat, m),
 	onTimeout: (s) => onTimeout(s),
 	status: (s) => s.result,
-	chooseMove: chooseMove$1
+	chooseMove: chooseMove$2
 };
 // src/games/sketch/words.ts
 var PACKS = [
@@ -2979,7 +2979,7 @@ function wordPool(packId) {
 	if (packId === "mix") return [.../* @__PURE__ */ new Set([...ART_WORDS, ...PACKS.flatMap((p) => p.words)])];
 	return PACKS.find((p) => p.id === packId)?.words ?? ART_WORDS;
 }
-function shuffle(xs, rng) {
+function shuffle$1(xs, rng) {
 	const a = xs.slice();
 	for (let i = a.length - 1; i > 0; i--) {
 		const j = Math.floor(rng() * (i + 1));
@@ -3023,16 +3023,16 @@ function secretFor(s, seat) {
 function makePlan(players, options, rng) {
 	const pool = wordPool(options.pack ?? "art");
 	const total = options.rounds === "3" ? 3 : players;
-	const imposters = shuffle(Array.from({ length: players }, (_, i) => i), rng);
+	const imposters = shuffle$1(Array.from({ length: players }, (_, i) => i), rng);
 	while (imposters.length < total) imposters.push(Math.floor(rng() * players));
-	const words = shuffle(pool, rng);
+	const words = shuffle$1(pool, rng);
 	return Array.from({ length: total }, (_, i) => {
 		const word = words[i % words.length];
-		const decoys = shuffle(pool.filter((w) => w !== word), rng).slice(0, 5);
+		const decoys = shuffle$1(pool.filter((w) => w !== word), rng).slice(0, 5);
 		return {
 			word,
 			imposter: imposters[i],
-			choices: shuffle([word, ...decoys], rng)
+			choices: shuffle$1([word, ...decoys], rng)
 		};
 	});
 }
@@ -3052,7 +3052,7 @@ function freshRound(s, round) {
 		outcome: null
 	};
 }
-function setup(players, options, rng) {
+function setup$1(players, options, rng) {
 	const plan = makePlan(players, options, rng);
 	return {
 		players,
@@ -3121,7 +3121,7 @@ function endRound(s, outcome, guess) {
 		}]
 	};
 }
-function applyMove(s, seat, move) {
+function applyMove$1(s, seat, move) {
 	if (s.phase === "over") throw new Error("match is over");
 	if (seat !== s.turn) throw new Error("not your turn");
 	const m = move;
@@ -3261,7 +3261,7 @@ var SAFE_CLUES = [
 	"small",
 	"loud"
 ];
-function chooseMove(s, seat, _level, rng) {
+function chooseMove$1(s, seat, _level, rng) {
 	switch (s.phase) {
 		case "pick": return {
 			kind: "pick",
@@ -3293,7 +3293,7 @@ var imposterRules = {
 	id: "imposter",
 	minPlayers: 3,
 	maxPlayers: 8,
-	setup,
+	setup: setup$1,
 	currentSeat: (s) => s.phase === "over" ? null : s.turn,
 	legalMoves(s, seat) {
 		if (s.phase === "over" || seat !== s.turn) return [];
@@ -3315,10 +3315,10 @@ var imposterRules = {
 			text: "pass"
 		}];
 	},
-	applyMove: (s, seat, move) => applyMove(s, seat, move),
+	applyMove: (s, seat, move) => applyMove$1(s, seat, move),
 	onTimeout(s, seat) {
 		switch (s.phase) {
-			case "pick": return applyMove(s, seat, {
+			case "pick": return applyMove$1(s, seat, {
 				kind: "pick",
 				character: freeCharacters(s)[0]
 			});
@@ -3338,7 +3338,7 @@ var imposterRules = {
 			winners: winnersOf(s.scores)
 		} : { kind: "playing" };
 	},
-	chooseMove
+	chooseMove: chooseMove$1
 };
 /** What one seat may see in a remote room. */
 function redactImposter(s, seat) {
@@ -3351,6 +3351,888 @@ function redactImposter(s, seat) {
 			imposter: false
 		} : secretFor(s, seat),
 		votes: s.phase === "vote" ? s.votes.map((v, i) => i === seat || v === -2 ? v : -3) : s.votes
+	};
+}
+// src/games/mystery/cases.ts
+var CASES = [
+	{
+		id: "cookout",
+		title: "The Last Cookout",
+		tagline: "The grill was hot. The family was hotter.",
+		intro: "The whole family came out for the summer reunion: music in the yard, cards on the table, smoke from the grill. Just after the fireworks, Uncle Reggie — grill master, loan shark, keeper of the secret sauce recipe — was found dead. Nobody has left. Somebody here did it.",
+		victim: "Uncle Reggie",
+		victimNote: "Grill master for thirty years. Lent everybody money. Wrote it all down in a little red book that is now missing.",
+		timeOfDeath: "around 9:40 pm, right after the fireworks",
+		found: "Uncle Reggie was found face-down by the cooler, apron still on, tongs still in his hand.",
+		places: [
+			{
+				name: "Grill",
+				look: "Coals still glowing. A tray of half-done ribs nobody wants to touch now.",
+				herrings: ["A burned hot dog bun with one bite out of it.", "An empty bottle of hot sauce, wiped clean of fingerprints — but it was always like that."]
+			},
+			{
+				name: "Spades Table",
+				look: "Cards scattered mid-hand. Somebody was about to win a book.",
+				herrings: ["A scorecard where someone clearly cheated in round two.", "A sticky cup of red punch with lipstick on the rim."]
+			},
+			{
+				name: "Kitchen",
+				look: "Pots everywhere, foil on everything, a fan buzzing in the window.",
+				herrings: ["A pan of mac and cheese with a suspicious crater in the middle.", "A recipe card in Grandma’s handwriting, torn in half."]
+			},
+			{
+				name: "Garage",
+				look: "Folding chairs, a deep freezer, and the smell of motor oil.",
+				herrings: ["An open toolbox with one wrench missing — it has been missing since Easter.", "A cooler full of melted ice and one lonely soda."]
+			},
+			{
+				name: "Front Porch",
+				look: "A swing creaking in the breeze. Mosquito coils burning down.",
+				herrings: ["A pair of sunglasses left on the swing.", "A phone face-down on the step, buzzing with a group chat."]
+			},
+			{
+				name: "Pool",
+				look: "The water is still. A pool noodle floats in a slow circle.",
+				herrings: ["Wet footprints from a kid who was told to stay out of the pool.", "A towel with the price tag still on."]
+			}
+		],
+		personas: [
+			{
+				name: "Cousin Dre",
+				note: "DJ for the day. Owes Reggie for the speakers."
+			},
+			{
+				name: "Auntie Pat",
+				note: "Brought the potato salad. Wants the sauce recipe."
+			},
+			{
+				name: "Big Mike",
+				note: "Reggie’s brother-in-law. Lost the grill job to him in ’98."
+			},
+			{
+				name: "Lil Tasha",
+				note: "Just back from college. Asked Reggie for a loan last week."
+			},
+			{
+				name: "Deacon Earl",
+				note: "Says grace at every cookout. Knows everybody’s business."
+			},
+			{
+				name: "Cousin Kev",
+				note: "Showed up late, uninvited, with a new girlfriend."
+			},
+			{
+				name: "Grandma Lou",
+				note: "Matriarch. Sees all. Says nothing. Until now."
+			},
+			{
+				name: "Neighbor Ray",
+				note: "Not family. Came for the food. Has complained about the noise for years."
+			}
+		],
+		weapons: [
+			"cast-iron skillet",
+			"grill tongs",
+			"extension cord",
+			"bag of charcoal",
+			"folding chair",
+			"cooler lid"
+		],
+		motives: [
+			"Reggie’s little red book showed they owed him more than they could ever pay back.",
+			"Reggie was going to give the secret sauce recipe to someone else.",
+			"Reggie knew a family secret and threatened to tell it at dinner.",
+			"Reggie was selling the family house, and they would have lost everything."
+		]
+	},
+	{
+		id: "gallery",
+		title: "Death at the Gallery Opening",
+		tagline: "The art was priceless. The collector, less so.",
+		intro: "Opening night at the Ashford Gallery: champagne, a string quartet, and a new painting worth more than the building. During the toast the lights flickered. When they came back on, the collector Victor Lane was dead behind the velvet rope — and the painting was still on the wall. So why did he die?",
+		victim: "Victor Lane",
+		victimNote: "Famous collector. Made artists rich, then ruined them. Carried a ledger of fakes he planned to expose tonight.",
+		timeOfDeath: "around 8:15 pm, during the toast",
+		found: "Victor Lane lay behind the velvet rope, champagne flute shattered beside him, eyes on the painting.",
+		places: [
+			{
+				name: "Main Hall",
+				look: "White walls, one enormous canvas, a velvet rope that is now crooked.",
+				herrings: ["A guest book where someone signed “Picasso”.", "A spilled tray of tiny crab cakes."]
+			},
+			{
+				name: "Sculpture Garden",
+				look: "Lanterns, marble figures, and a fountain with coins in it.",
+				herrings: ["A coin in the fountain from a country that no longer exists.", "A broken statue finger — it broke years ago, the label says so."]
+			},
+			{
+				name: "Artist Studio",
+				look: "Turpentine smell, half-finished canvases, a radio playing jazz.",
+				herrings: ["A sketch of the victim, with devil horns drawn on.", "A paint palette, still wet, in every colour but red."]
+			},
+			{
+				name: "Gift Shop",
+				look: "Postcards, tote bags, and a till left open.",
+				herrings: ["A receipt for forty postcards of the same painting.", "A snow globe of the gallery, cracked."]
+			},
+			{
+				name: "Rooftop Bar",
+				look: "City lights and an abandoned DJ booth.",
+				herrings: ["A business card for a private detective.", "Two glasses, one with ice still melting."]
+			},
+			{
+				name: "Storage Vault",
+				look: "Crates, bubble wrap, and a security camera that was unplugged.",
+				herrings: ["A crate labelled FRAGILE that is completely empty.", "A forged certificate — for a painting nobody here owns."]
+			}
+		],
+		personas: [
+			{
+				name: "Sienna Cruz",
+				note: "The artist. Victor called her work “wallpaper” in print."
+			},
+			{
+				name: "Marcus Hale",
+				note: "Gallery owner. Deep in debt to Victor."
+			},
+			{
+				name: "Professor Ode",
+				note: "Art historian. Says the painting is a fake."
+			},
+			{
+				name: "Jules Park",
+				note: "Victor’s assistant. Knows where every secret is filed."
+			},
+			{
+				name: "Countess Mira",
+				note: "Rival collector. Outbid by Victor three times this year."
+			},
+			{
+				name: "Dex Romero",
+				note: "Security guard. Was not at his post during the toast."
+			},
+			{
+				name: "Nina Bright",
+				note: "Critic. Writes the reviews that make or break careers."
+			},
+			{
+				name: "Theo Grant",
+				note: "Young painter. Victor bought his first piece — and then sold it at a loss to embarrass him."
+			}
+		],
+		weapons: [
+			"marble bust",
+			"poisoned champagne",
+			"palette knife",
+			"picture wire",
+			"bronze award",
+			"heavy frame"
+		],
+		motives: [
+			"Victor’s ledger proved they had sold a forgery.",
+			"Victor was about to ruin their career in tomorrow’s paper.",
+			"Victor had cut them out of a fortune in his will.",
+			"Victor was blackmailing them over an old scandal."
+		]
+	},
+	{
+		id: "lounge",
+		title: "Blackout at the Blue Note Lounge",
+		tagline: "The band played on. One guest didn’t.",
+		intro: "Friday night at the Blue Note Lounge: candles, a smoky trumpet, and a packed room. At the end of the second set the power cut out for ninety seconds. When the lights came back, club owner Lionel “Sugar” Banks was slumped at his own corner table. The doors were locked. The killer is still in the room.",
+		victim: "Sugar Banks",
+		victimNote: "Owned the club for twenty years. Sold it secretly last week. Told no one — or so he thought.",
+		timeOfDeath: "around 11:30 pm, during the blackout",
+		found: "Sugar Banks was slumped at his corner table, a lit cigar still burning in the ashtray.",
+		places: [
+			{
+				name: "Stage",
+				look: "Instruments abandoned mid-song. A spotlight stuck on an empty mic.",
+				herrings: ["A set list with one song crossed out three times.", "A trumpet mute with gum stuck inside."]
+			},
+			{
+				name: "Bar",
+				look: "Rows of bottles, a register drawer hanging open.",
+				herrings: ["A cocktail napkin with a phone number and a heart.", "A tip jar that is suddenly very full."]
+			},
+			{
+				name: "Dressing Room",
+				look: "Mirror lights, sequins, flowers from an admirer.",
+				herrings: ["A bouquet with no card, just a pressed petal.", "Stage makeup in a shade nobody here wears."]
+			},
+			{
+				name: "Back Office",
+				look: "A safe, a ledger, and a photo of Sugar with a famous singer.",
+				herrings: ["A bill from the electric company, three months overdue.", "A framed gold record — the frame is real, the record is not."]
+			},
+			{
+				name: "Coat Check",
+				look: "Racks of coats, a bell, and a ticket book.",
+				herrings: ["A coat with a pocket full of sunflower seeds.", "A lost umbrella with initials that match no one."]
+			},
+			{
+				name: "Alley Door",
+				look: "Rain, a flickering bulb, and a fire exit propped open with a brick.",
+				herrings: ["Cigarette butts — dozens, from many nights.", "A cat that refuses to explain itself."]
+			}
+		],
+		personas: [
+			{
+				name: "Smooth Calvin",
+				note: "Trumpet player. Sugar fired him tonight, then rehired him an hour later."
+			},
+			{
+				name: "Miss Velvet",
+				note: "Headline singer. Her contract ends Sunday."
+			},
+			{
+				name: "Benny Ice",
+				note: "Bartender. The register is short and he knows it."
+			},
+			{
+				name: "Detective (Ret.) Moss",
+				note: "Regular customer. Retired cop. Still carries a notebook."
+			},
+			{
+				name: "Lola Grace",
+				note: "Coat check. Hears every whisper in the room."
+			},
+			{
+				name: "Mr. Kingston",
+				note: "The quiet buyer who signed the papers last week."
+			},
+			{
+				name: "Ruby Fox",
+				note: "Sugar’s ex-wife. Here “just for the music”."
+			},
+			{
+				name: "Junior Banks",
+				note: "Sugar’s son. Thought the club would be his one day."
+			}
+		],
+		weapons: [
+			"candlestick lamp",
+			"microphone cord",
+			"champagne bottle",
+			"letter opener",
+			"pool cue",
+			"brass ashtray"
+		],
+		motives: [
+			"Sugar had sold the club out from under them.",
+			"Sugar found out they had been stealing from the register for years.",
+			"Sugar was about to reveal who really wrote the club’s biggest hit.",
+			"Sugar had changed his will that very morning."
+		]
+	}
+];
+/** Physical traits every suspect has, in public. The killer’s traits leave evidence. */
+var TRAIT_CATS = [
+	{
+		id: "shoes",
+		label: "Shoes",
+		values: [
+			"boots",
+			"sneakers",
+			"dress shoes",
+			"sandals"
+		]
+	},
+	{
+		id: "extra",
+		label: "Wearing",
+		values: [
+			"glasses",
+			"a hat",
+			"a watch",
+			"a gold chain"
+		]
+	},
+	{
+		id: "hand",
+		label: "Hand",
+		values: ["left-handed", "right-handed"]
+	}
+];
+/** Two wordings for each trait clue, so repeated clues read differently. */
+var TRAIT_CLUES = {
+	boots: ["Heavy boot prints at the {place}, heading for the door.", "A clump of mud from a boot tread, still wet, by the {place}."],
+	sneakers: ["A sneaker scuff on the {place} floor — someone left in a hurry.", "A sneaker lace, snapped, caught on a nail at the {place}."],
+	"dress shoes": ["A hard-soled dress-shoe print, sharp and clean, at the {place}.", "A shoe-shine smear on the {place} floorboards."],
+	sandals: ["A sandal strap, torn off, left at the {place}.", "Bare toe prints next to a sandal sole at the {place}."],
+	glasses: ["A cracked lens from a pair of glasses at the {place}.", "A tiny glasses screw on the {place} floor."],
+	"a hat": ["A hat lying upside down at the {place}, brim bent.", "Hat-band fibres snagged on a hook at the {place}."],
+	"a watch": ["A broken watch strap — not the victim’s — at the {place}.", "A watch face, stopped at the time of death, at the {place}."],
+	"a gold chain": ["A gold chain link caught on the victim’s sleeve — found at the {place}.", "A gold clasp, freshly snapped, at the {place}."],
+	"left-handed": ["A note at the {place} written by a left hand — the ink smeared to the right.", "The bruise pattern found at the {place} shows a left-handed blow."],
+	"right-handed": ["A note at the {place} written by a right hand, slanting hard.", "The bruise pattern found at the {place} shows a right-handed blow."]
+};
+function caseById(id) {
+	return CASES.find((c) => c.id === id) ?? CASES[0];
+}
+var CASE_OPTIONS = [{
+	id: "random",
+	label: "Surprise me",
+	hint: "A random case file."
+}, ...CASES.map((c) => ({
+	id: c.id,
+	label: c.title,
+	hint: c.tagline
+}))];
+/** First round the Killer may silence: later in small games, so they don’t end too fast. */
+var silenceFrom = (players) => players < 6 ? 3 : 2;
+var shuffle = (xs, rng) => {
+	const a = xs.slice();
+	for (let i = a.length - 1; i > 0; i--) {
+		const j = Math.floor(rng() * (i + 1));
+		[a[i], a[j]] = [a[j], a[i]];
+	}
+	return a;
+};
+var pick = (xs, rng) => xs[Math.floor(rng() * xs.length)];
+var cardId = (rng) => Math.floor(rng() * 36 ** 8).toString(36).padStart(8, "0");
+var isBad = (r) => r === "killer" || r === "accomplice";
+var traitKey = (t) => TRAIT_CATS.map((c) => t[c.id]).join("|");
+function traitClue(value, variant, placeName) {
+	return (TRAIT_CLUES[value] ?? ["Something strange in the {place}.", "Something strange in the {place}."])[variant % 2].replace("{place}", placeName.toLowerCase());
+}
+function setup(players, options, rng) {
+	const file = options.caseId && options.caseId !== "random" ? caseById(options.caseId) : pick(CASES, rng);
+	const seats = shuffle(Array.from({ length: players }, (_, i) => i), rng);
+	const roles = Array(players).fill("witness");
+	roles[seats[0]] = "killer";
+	roles[seats[1]] = "detective";
+	if (players >= 7) roles[seats[2]] = "accomplice";
+	const killer = seats[0];
+	const randomTraits = () => Object.fromEntries(TRAIT_CATS.map((c) => [c.id, pick(c.values, rng)]));
+	const traits = Array.from({ length: players }, randomTraits);
+	for (let i = 0; i < players; i++) while (i !== killer && traitKey(traits[i]) === traitKey(traits[killer])) traits[i] = randomTraits();
+	const scene = Math.floor(rng() * 6);
+	const weapon = Math.floor(rng() * file.weapons.length);
+	const motive = Math.floor(rng() * file.motives.length);
+	const others = Array.from({ length: 6 }, (_, i) => i).filter((i) => i !== scene);
+	const piles = Array.from({ length: 6 }, () => []);
+	const add = (place, c) => piles[place].push({
+		...c,
+		id: cardId(rng),
+		place
+	});
+	for (const c of TRAIT_CATS) {
+		const value = traits[killer][c.id];
+		[scene, pick(others, rng)].forEach((place, v) => add(place, {
+			kind: "trait",
+			cat: c.id,
+			value,
+			text: traitClue(value, v, file.places[place].name)
+		}));
+	}
+	const personas = shuffle(file.personas.map((_, i) => i), rng).slice(0, players);
+	for (let s = 0; s < players; s++) {
+		if (s === killer) continue;
+		const where = file.places[pick(others, rng)].name;
+		add(pick(others, rng), {
+			kind: "alibi",
+			text: `${file.personas[personas[s]].name} was seen at the ${where.toLowerCase()} at the time of death.`
+		});
+	}
+	file.places.forEach((p, place) => p.herrings.forEach((text) => add(place, {
+		kind: "herring",
+		text
+	})));
+	add(scene, {
+		kind: "weapon",
+		text: `The ${file.weapons[weapon]} — wiped down, but out of place.`
+	});
+	return {
+		players,
+		caseId: file.id,
+		scene,
+		round: 1,
+		maxRounds: 5,
+		phase: "night",
+		turn: 0,
+		personas,
+		traits,
+		standing: Array(players).fill("in"),
+		roles,
+		piles: piles.map((p) => shuffle(p, rng)),
+		hands: Array.from({ length: players }, () => []),
+		board: [],
+		pendingSilence: null,
+		dawn: null,
+		votes: Array(players).fill(-2),
+		verdicts: [],
+		weapon,
+		motive,
+		winner: null
+	};
+}
+var alive = (s) => s.standing.flatMap((st, i) => st === "in" ? [i] : []);
+/** First seat still in, starting from the round's rotating first seat. */
+function firstIn(s) {
+	const order = alive(s);
+	return order[(s.round - 1) % order.length];
+}
+/** Turn order this round: alive seats, rotated so a different player goes first each round. */
+function order(s) {
+	const a = alive(s);
+	const k = (s.round - 1) % a.length;
+	return [...a.slice(k), ...a.slice(0, k)];
+}
+function after(s, seat) {
+	const o = order(s);
+	const i = o.indexOf(seat);
+	return i >= 0 && i + 1 < o.length ? o[i + 1] : null;
+}
+/** Killer wins when the town still in is no bigger than the Killer's team still in. */
+function killerAhead(s) {
+	const a = alive(s);
+	const bad = a.filter((i) => isBad(s.roles[i])).length;
+	return s.roles.some((r, i) => r === "killer" && s.standing[i] === "in") && a.length - bad <= bad;
+}
+function cleanText(text) {
+	if (typeof text !== "string") return "";
+	return text.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+}
+function endNight(s) {
+	let next = s;
+	const silenced = s.pendingSilence;
+	if (silenced !== null && s.standing[silenced] === "in") {
+		const standing = s.standing.slice();
+		standing[silenced] = "silenced";
+		const lastWords = s.hands[silenced].filter((c) => c.kind !== "lab").map((card) => ({
+			seat: silenced,
+			round: s.round,
+			card,
+			lastWords: true
+		}));
+		const hands = s.hands.slice();
+		hands[silenced] = [];
+		next = {
+			...s,
+			standing,
+			hands,
+			board: [...s.board, ...lastWords]
+		};
+	}
+	next = {
+		...next,
+		pendingSilence: null,
+		dawn: {
+			round: s.round,
+			silenced: silenced ?? null
+		}
+	};
+	if (killerAhead(next)) return {
+		state: {
+			...next,
+			phase: "over",
+			winner: "killer"
+		},
+		events: [{
+			kind: "dawn",
+			seat: silenced ?? void 0
+		}, {
+			kind: "win",
+			team: "killer"
+		}]
+	};
+	const talk = {
+		...next,
+		phase: "talk"
+	};
+	return {
+		state: {
+			...talk,
+			turn: firstIn(talk)
+		},
+		events: [{
+			kind: "dawn",
+			seat: silenced ?? void 0
+		}]
+	};
+}
+function afterNightAction(s, seat, events) {
+	const n = after(s, seat);
+	if (n !== null) return {
+		state: {
+			...s,
+			turn: n
+		},
+		events
+	};
+	const t = endNight(s);
+	return {
+		state: t.state,
+		events: [...events, ...t.events]
+	};
+}
+function count(s) {
+	const tally = /* @__PURE__ */ new Map();
+	let abstain = 0;
+	for (const v of s.votes) if (v >= 0) tally.set(v, (tally.get(v) ?? 0) + 1);
+	else if (v === -1) abstain++;
+	let accused = null;
+	let top = 0;
+	let tie = false;
+	for (const [seat, n] of tally) if (n > top) [accused, top, tie] = [
+		seat,
+		n,
+		false
+	];
+	else if (n === top) tie = true;
+	if (tie || top <= abstain) accused = null;
+	const standing = s.standing.slice();
+	if (accused !== null) standing[accused] = "jailed";
+	const role = accused === null ? null : s.roles[accused];
+	let next = {
+		...s,
+		standing,
+		phase: "verdict",
+		verdicts: [...s.verdicts, {
+			round: s.round,
+			accused,
+			role
+		}]
+	};
+	if (role === "killer") next = {
+		...next,
+		winner: "town"
+	};
+	else if (killerAhead(next) || s.round >= s.maxRounds) next = {
+		...next,
+		winner: "killer"
+	};
+	return {
+		state: {
+			...next,
+			turn: alive(next)[0] ?? 0
+		},
+		events: [{
+			kind: accused === null ? "hung" : "jailed",
+			seat: accused ?? void 0,
+			role
+		}]
+	};
+}
+function applyMove(s, seat, move, rng) {
+	if (s.phase === "over") throw new Error("case closed");
+	if (seat !== s.turn) throw new Error("not your turn");
+	const m = move ?? {};
+	const role = s.roles[seat];
+	if (s.phase === "night") {
+		if (m.kind === "pass") return afterNightAction(s, seat, [{
+			kind: "act",
+			seat
+		}]);
+		if (m.kind === "search") {
+			const place = m.place;
+			if (typeof place !== "number" || !Number.isInteger(place) || place < 0 || place >= 6) throw new Error("search a place");
+			const piles = s.piles.slice();
+			const pile = piles[place].slice();
+			const card = pile.shift();
+			piles[place] = pile;
+			const hands = s.hands.slice();
+			if (card) hands[seat] = [...hands[seat], card];
+			return afterNightAction({
+				...s,
+				piles,
+				hands
+			}, seat, [{
+				kind: "act",
+				seat
+			}]);
+		}
+		if (m.kind === "plant") {
+			if (!isBad(role)) throw new Error("only the killer’s team can plant");
+			const { place, cat, value } = m;
+			const c = TRAIT_CATS.find((x) => x.id === cat);
+			const killer = s.roles.indexOf("killer");
+			if (typeof place !== "number" || !Number.isInteger(place) || place < 0 || place >= 6) throw new Error("plant in a place");
+			if (!c || !c.values.includes(value) || s.traits[killer][c.id] === value) throw new Error("plant a false trait");
+			const file = caseById(s.caseId);
+			const card = {
+				id: cardId(rng),
+				kind: "trait",
+				cat: c.id,
+				value,
+				place,
+				planted: true,
+				by: seat,
+				text: traitClue(value, Math.floor(rng() * 2), file.places[place].name)
+			};
+			const piles = s.piles.slice();
+			const pile = piles[place].slice();
+			pile.splice(Math.floor(rng() * (pile.length + 1)), 0, card);
+			piles[place] = pile;
+			return afterNightAction({
+				...s,
+				piles
+			}, seat, [{
+				kind: "act",
+				seat
+			}]);
+		}
+		if (m.kind === "silence") {
+			const target = m.target;
+			if (role !== "killer" || s.round < silenceFrom(s.players)) throw new Error("the killer cannot silence yet");
+			if (typeof target !== "number" || s.standing[target] !== "in" || target === seat || isBad(s.roles[target])) throw new Error("silence another player");
+			return afterNightAction({
+				...s,
+				pendingSilence: target
+			}, seat, [{
+				kind: "act",
+				seat
+			}]);
+		}
+		if (m.kind === "analyze") {
+			if (role !== "detective") throw new Error("only the detective");
+			const id = m.cardId;
+			const card = [...s.hands[seat], ...s.board.flatMap((b) => b.card ? [b.card] : [])].find((c) => c.id === id && c.kind !== "lab");
+			if (!card) throw new Error("analyze one of your cards or one on the board");
+			const genuine = !card.planted;
+			const short = card.text.length > 60 ? `${card.text.slice(0, 57)}…` : card.text;
+			const lab = {
+				id: cardId(rng),
+				kind: "lab",
+				place: null,
+				labOf: card.id,
+				genuine,
+				text: `Lab result: “${short}” is ${genuine ? "GENUINE" : "PLANTED — fake evidence"}.`
+			};
+			const hands = s.hands.slice();
+			hands[seat] = [...hands[seat], lab];
+			return afterNightAction({
+				...s,
+				hands
+			}, seat, [{
+				kind: "act",
+				seat
+			}]);
+		}
+		throw new Error("choose a night action");
+	}
+	if (s.phase === "talk") {
+		if (m.kind !== "talk") throw new Error("share or speak");
+		const text = cleanText(m.text);
+		const hands = s.hands.slice();
+		let card;
+		if (m.cardId !== void 0) {
+			card = hands[seat].find((c) => c.id === m.cardId);
+			if (!card) throw new Error("share a card from your hand");
+			hands[seat] = hands[seat].filter((c) => c.id !== m.cardId);
+		}
+		const board = card || text ? [...s.board, {
+			seat,
+			round: s.round,
+			...card ? { card } : {},
+			...text ? { text } : {}
+		}] : s.board;
+		const next = {
+			...s,
+			hands,
+			board
+		};
+		const n = after(s, seat);
+		if (n !== null) return {
+			state: {
+				...next,
+				turn: n
+			},
+			events: [{
+				kind: card ? "share" : "talk",
+				seat
+			}]
+		};
+		return {
+			state: {
+				...next,
+				phase: "vote",
+				turn: order(s)[0],
+				votes: Array(s.players).fill(-2)
+			},
+			events: [{
+				kind: card ? "share" : "talk",
+				seat
+			}, { kind: "vote-open" }]
+		};
+	}
+	if (s.phase === "vote") {
+		const target = m.target;
+		if (m.kind !== "vote" || typeof target !== "number" || !(target === -1 || s.standing[target] === "in" && target !== seat)) throw new Error("accuse a player or abstain");
+		const votes = s.votes.slice();
+		votes[seat] = target;
+		const next = {
+			...s,
+			votes
+		};
+		const n = after(s, seat);
+		if (n !== null) return {
+			state: {
+				...next,
+				turn: n
+			},
+			events: [{
+				kind: "vote",
+				seat
+			}]
+		};
+		return count(next);
+	}
+	if (m.kind !== "next") throw new Error("tap Next");
+	if (s.winner) return {
+		state: {
+			...s,
+			phase: "over"
+		},
+		events: [{
+			kind: "win",
+			team: s.winner
+		}]
+	};
+	const night = {
+		...s,
+		phase: "night",
+		round: s.round + 1,
+		dawn: null,
+		votes: Array(s.players).fill(-2)
+	};
+	return {
+		state: {
+			...night,
+			turn: firstIn(night)
+		},
+		events: [{ kind: "night" }]
+	};
+}
+function team(s, winner) {
+	return s.roles.flatMap((r, i) => winner === "killer" === isBad(r) ? [i] : []);
+}
+function chooseMove(s, seat, _level, rng) {
+	const role = s.roles[seat];
+	switch (s.phase) {
+		case "night": {
+			if (role === "killer" && s.round >= silenceFrom(s.players)) {
+				const targets = alive(s).filter((i) => i !== seat && !isBad(s.roles[i]));
+				if (targets.length) return {
+					kind: "silence",
+					target: pick(targets, rng)
+				};
+			}
+			if (role === "detective") {
+				const tested = new Set(s.hands[seat].map((c) => c.labOf));
+				const cards = [...s.hands[seat], ...s.board.flatMap((b) => b.card ? [b.card] : [])].filter((c) => c.kind === "trait" && !tested.has(c.id));
+				if (cards.length && rng() < .5) return {
+					kind: "analyze",
+					cardId: pick(cards, rng).id
+				};
+			}
+			const places = s.piles.flatMap((p, i) => p.length ? [i] : []);
+			return places.length ? {
+				kind: "search",
+				place: pick(places, rng)
+			} : { kind: "pass" };
+		}
+		case "talk": {
+			const share = s.hands[seat].find((c) => isBad(role) ? c.kind === "herring" : c.kind === "trait" || c.kind === "alibi");
+			return share ? {
+				kind: "talk",
+				cardId: share.id
+			} : { kind: "talk" };
+		}
+		case "vote": {
+			const others = alive(s).filter((i) => i !== seat);
+			return {
+				kind: "vote",
+				target: rng() < .3 ? -1 : pick(others, rng)
+			};
+		}
+		default: return { kind: "next" };
+	}
+}
+var mysteryRules = {
+	id: "mystery",
+	minPlayers: 4,
+	maxPlayers: 8,
+	setup,
+	currentSeat: (s) => s.phase === "over" ? null : s.turn,
+	legalMoves(s, seat) {
+		if (s.phase === "over" || seat !== s.turn) return [];
+		if (s.phase === "night") return [...s.piles.flatMap((p, place) => p.length ? [{
+			kind: "search",
+			place
+		}] : []), { kind: "pass" }];
+		if (s.phase === "talk") return [{ kind: "talk" }];
+		if (s.phase === "vote") return [...alive(s).filter((i) => i !== seat).map((target) => ({
+			kind: "vote",
+			target
+		})), {
+			kind: "vote",
+			target: -1
+		}];
+		return [{ kind: "next" }];
+	},
+	applyMove,
+	onTimeout(s, seat) {
+		switch (s.phase) {
+			case "night": return afterNightAction(s, seat, [{
+				kind: "timeout-act",
+				seat
+			}]);
+			case "talk": return applyMove(s, seat, { kind: "talk" }, () => 0);
+			case "vote": return applyMove(s, seat, {
+				kind: "vote",
+				target: -1
+			}, () => 0);
+			case "verdict": return applyMove(s, seat, { kind: "next" }, () => 0);
+			default: return {
+				state: s,
+				events: []
+			};
+		}
+	},
+	status(s) {
+		return s.phase === "over" && s.winner ? {
+			kind: "won",
+			winners: team(s, s.winner)
+		} : { kind: "playing" };
+	},
+	chooseMove
+};
+/** Strips server-only details from a card for a view. */
+function hideCard(c, keepBy) {
+	const { planted, by, ...rest } = c;
+	return keepBy(by) ? {
+		...rest,
+		planted,
+		by
+	} : rest;
+}
+/** What one seat may see in a remote room. */
+function redactMystery(s, seat) {
+	if (s.phase === "over") return {
+		...s,
+		viewer: seat
+	};
+	const myRole = seat === null ? null : s.roles[seat];
+	const roles = s.roles.map((r, i) => i === seat || s.standing[i] !== "in" || isBad(myRole) && isBad(r) ? r : null);
+	const keepBy = (by) => by !== void 0 && seat !== null && (by === seat || isBad(myRole) && isBad(s.roles[by]));
+	return {
+		...s,
+		roles,
+		piles: s.piles.map(() => []),
+		pileSizes: s.piles.map((p) => p.length),
+		hands: s.hands.map((h, i) => i === seat ? h.map((c) => hideCard(c, keepBy)) : []),
+		handSizes: s.hands.map((h) => h.length),
+		board: s.board.map((b) => b.card ? {
+			...b,
+			card: hideCard(b.card, keepBy)
+		} : b),
+		pendingSilence: null,
+		votes: s.phase === "vote" ? s.votes.map((v, i) => i === seat || v === -2 ? v : -3) : s.votes,
+		weapon: -1,
+		motive: -1,
+		viewer: seat
 	};
 }
 // src/online/registry.ts
@@ -3440,8 +4322,19 @@ var ONLINE_GAMES = {
 		options: (c) => imposterOptions(c.variant, c.settings),
 		redact: (state, seat) => redactImposter(state, seat),
 		pauseAfter: (events) => events.some((e) => e.kind === "unmasked") ? 2500 : 0
+	},
+	mystery: {
+		rules: mysteryRules,
+		turnSeconds: 60,
+		options: (c) => mysteryOptions(c.variant),
+		redact: (state, seat) => redactMystery(state, seat),
+		pauseAfter: (events) => events.some((e) => e.kind === "dawn") ? 3e3 : 0
 	}
 };
+/** Murder Mystery options from the host's setup; unknown cases become a random one. */
+function mysteryOptions(variant) {
+	return { caseId: CASE_OPTIONS.some((c) => c.id === variant) ? variant : "random" };
+}
 /** Imposter options from the host's setup; unknown values fall back to the defaults. */
 function imposterOptions(variant, settings = {}) {
 	return {

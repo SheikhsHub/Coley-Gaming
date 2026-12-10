@@ -19,12 +19,12 @@ describe('player identity', () => {
 });
 
 describe('game catalogue', () => {
-  it('lists the eight games with Spades featured, all within 1–4 players except Imposter (3–8)', () => {
-    expect(GAMES).toHaveLength(8);
+  it('lists the nine games with Spades featured, all within 1–4 players except the party games (up to 8)', () => {
+    expect(GAMES).toHaveLength(9);
     expect(GAMES.filter((g) => g.featured).map((g) => g.id)).toEqual(['spades']);
     for (const g of GAMES) {
       expect(g.minPlayers).toBeGreaterThanOrEqual(1);
-      expect(g.maxPlayers).toBeLessThanOrEqual(g.id === 'imposter' ? 8 : 4);
+      expect(g.maxPlayers).toBeLessThanOrEqual(['imposter', 'mystery'].includes(g.id) ? 8 : 4);
       expect(g.minPlayers).toBeLessThanOrEqual(g.maxPlayers);
     }
   });

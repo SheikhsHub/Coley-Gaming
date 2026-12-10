@@ -271,3 +271,34 @@ fieldset.variants { flex-wrap: wrap; }
 .mm-hand-empty { font-size: 0.75rem; color: var(--grey); }
 .coach.small { padding: 10px 14px; }
 .coach.small h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* ---------- Go ---------- */
+.go-board { width: 100%; height: auto; display: block; touch-action: manipulation; }
+.go-wood { fill: #e8b96a; stroke: #92400e; stroke-width: 6; }
+.go-line { stroke: #5b3a12; stroke-width: 1.6; }
+.go-star { fill: #5b3a12; }
+.go-hit { fill: transparent; }
+.go-pt.can { cursor: pointer; }
+.go-pt:focus { outline: none; }
+.go-preview { opacity: 0; transition: opacity 120ms; }
+.go-preview.b { fill: #111827; }
+.go-preview.w { fill: #fff; }
+@media (hover: hover) { .go-pt.can:hover .go-preview { opacity: 0.45; } }
+.go-pt:focus-visible .go-preview { opacity: 0.45; }
+.go-stone.b { fill: #1f2328; stroke: #000; stroke-width: 1; filter: drop-shadow(1px 3px 2px rgba(0, 0, 0, 0.45)); }
+.go-stone.w { fill: #fbfaf7; stroke: #9ca3af; stroke-width: 1.2; filter: drop-shadow(1px 3px 2px rgba(0, 0, 0, 0.35)); }
+.go-stone.drop { animation: go-drop 220ms cubic-bezier(0.3, 1.5, 0.6, 1); transform-box: fill-box; transform-origin: center; }
+@keyframes go-drop { from { transform: scale(1.4); opacity: 0; } to { transform: none; opacity: 1; } }
+.go-last.on-b { fill: #fbfaf7; }
+.go-last.on-w { fill: #1f2328; }
+.go-ghost { animation: ghost 500ms ease forwards; transform-box: fill-box; transform-origin: center; }
+.go-ghost.b { fill: #1f2328; }
+.go-ghost.w { fill: #fbfaf7; }
+.go-pt.hint .go-hit { fill: rgba(247, 201, 72, 0.6); stroke: #b45309; stroke-width: 3; rx: 8; animation: mm-pulse 1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.go-terr.b { fill: #1f2328; opacity: 0.75; }
+.go-terr.w { fill: #fbfaf7; stroke: #6b7280; stroke-width: 1; }
+.go-board.size-19 .go-stone { r: 18.5; }
+.go-score { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.95rem; background: var(--white); border-radius: 12px; overflow: hidden; }
+.go-score th, .go-score td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--grey-soft); }
+.go-score th:first-child, .go-score td:first-child { text-align: left; }
+.go-score tr.total td { font-weight: 800; border-bottom: 0; }

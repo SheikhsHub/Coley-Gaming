@@ -7,6 +7,9 @@ import { CheckersTutorial } from '../games/checkers/Tutorial';
 import type { Variant } from '../games/checkers/rules';
 import { MorrisScreen } from '../games/morris/MorrisScreen';
 import { MorrisTutorial } from '../games/morris/Tutorial';
+import { GoScreen } from '../games/go/GoScreen';
+import { GoTutorial } from '../games/go/Tutorial';
+import type { BoardSize } from '../games/go/rules';
 import { defaultProfile } from './players';
 import { Lobby } from './Lobby';
 import { Setup, type SetupResult } from './Setup';
@@ -67,6 +70,8 @@ function tutorialFor(game: GameInfo): ((onDone: () => void, onPractice: () => vo
       return (onDone) => <CheckersTutorial onDone={onDone} />;
     case 'morris':
       return (onDone, onPractice) => <MorrisTutorial onDone={onDone} onPractice={onPractice} />;
+    case 'go':
+      return (onDone, onPractice) => <GoTutorial onDone={onDone} onPractice={onPractice} />;
     default:
       return null;
   }
@@ -79,6 +84,8 @@ function playFor(game: GameInfo, setup: SetupResult, onExit: () => void) {
       return <UtttScreen {...common} />;
     case 'morris':
       return <MorrisScreen {...common} />;
+    case 'go':
+      return <GoScreen {...common} size={Number(setup.variant ?? 9) as BoardSize} />;
     case 'checkers':
       return <CheckersScreen {...common} variant={(setup.variant ?? 'classic') as Variant} />;
     default:
@@ -93,6 +100,8 @@ function practiceFor(game: GameInfo, onExit: () => void) {
   switch (game.id) {
     case 'morris':
       return <MorrisScreen profiles={profiles} seats={seats} timerOn={false} turnSeconds={turnSeconds(game)} onExit={onExit} coach />;
+    case 'go':
+      return <GoScreen profiles={profiles} seats={seats} timerOn={false} turnSeconds={turnSeconds(game)} size={9} onExit={onExit} coach />;
     default:
       return null;
   }

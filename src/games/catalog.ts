@@ -27,7 +27,11 @@ export const GAMES: readonly GameInfo[] = [
     { id: 'modern', label: 'Modern', hint: 'Classic plus four hidden traps, one per quarter of the board.' },
   ] },
   { id: 'morris', name: "Nine Men's Morris", tagline: 'Make a mill, take a piece.', minPlayers: 2, maxPlayers: 2, theme: 'theme-morris', ready: true },
-  { id: 'go', name: 'Go', tagline: 'Surround to capture.', minPlayers: 2, maxPlayers: 2, theme: 'theme-go', turnSeconds: 30, ready: false },
+  { id: 'go', name: 'Go', tagline: 'Surround to capture.', minPlayers: 2, maxPlayers: 2, theme: 'theme-go', turnSeconds: 30, ready: true, variants: [
+    { id: '9', label: '9×9', hint: 'Quick game, about 15 minutes. Best for learning.' },
+    { id: '13', label: '13×13', hint: 'Medium game.' },
+    { id: '19', label: '19×19', hint: 'Full-size board. Long game; best on a big screen.' },
+  ] },
   { id: 'sketch', name: 'Sketch It', tagline: 'Draw it. Guess it. Fast.', minPlayers: 2, maxPlayers: 4, theme: 'theme-sketch', ready: false },
   { id: 'cornered', name: 'Cornered', tagline: 'Corners only. Never sides.', minPlayers: 2, maxPlayers: 4, theme: 'theme-cornered', ready: false },
 ];

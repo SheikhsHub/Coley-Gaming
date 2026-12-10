@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { GameEvent } from '../../engine/types';
 import type { SeatController } from '../../engine/session';
-import { LockBadge, PlayerBar, ResultPanel, TurnTimer, useMineLock } from '../../ui/GameChrome';
+import { LockBadge, PlayerBar, ResultPanel, TurnTimer } from '../../ui/GameChrome';
 import type { PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
-import { useLocalGame } from '../../ui/useLocalGame';
+import { useFairLock, useGame, type OnlineHandle } from '../../online/useGame';
 import { CheckersBoard } from './Board';
 import { checkersRules, legalMoves, type Trap, type Variant } from './rules';
 
@@ -37,6 +37,7 @@ export function CheckersScreen({
   turnSeconds,
   variant,
   onExit,
+  online,
 }: {
   profiles: PlayerProfile[];
   seats: SeatController[];
@@ -44,12 +45,15 @@ export function CheckersScreen({
   turnSeconds: number;
   variant: Variant;
   onExit: () => void;
+  /** Remote room: the server referees and this device is one seat. */
+  online?: OnlineHandle;
 }) {
   const config = useMemo(() => ({ seats, options: { variant }, timerOn, turnSeconds, soundFor }), [seats, variant, timerOn, turnSeconds]);
-  const game = useLocalGame(checkersRules, config);
+  const game = useGame(checkersRules, config, false, online);
   const s = game.session.game;
   const over = game.session.status.kind !== 'playing';
-  const lock = useMineLock(s.trapMap);
+  const fair = useFairLock(s.trapMap, game);
+  const lock = fair.lock;
   const bottomSeat = seats[0]?.kind === 'computer' && seats[1]?.kind === 'human' ? 1 : 0;
 
   const [banner, setBanner] = useState<{ text: string; key: number } | null>(null);
@@ -108,7 +112,7 @@ export function CheckersScreen({
           </div>
         )}
       </div>
-      {variant === 'modern' && <LockBadge lock={lock} mineMap={s.trapMap} revealed={over} noun="trap" />}
+      {variant === 'modern' && <LockBadge lock={lock} mineMap={fair.map} revealed={over} noun="trap" />}
     </main>
   );
 }

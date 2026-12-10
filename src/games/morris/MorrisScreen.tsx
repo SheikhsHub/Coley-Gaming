@@ -4,7 +4,7 @@ import type { SeatController } from '../../engine/session';
 import { PlayerBar, ResultPanel, TurnTimer } from '../../ui/GameChrome';
 import type { PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
-import { useLocalGame } from '../../ui/useLocalGame';
+import { useGame, type OnlineHandle } from '../../online/useGame';
 import { MorrisBoard } from './Board';
 import { coachTip, legalMoves, morrisRules, onBoard, phaseOf } from './rules';
 
@@ -30,6 +30,7 @@ export function MorrisScreen({
   timerOn,
   turnSeconds,
   onExit,
+  online,
   coach = false,
 }: {
   profiles: PlayerProfile[];
@@ -37,11 +38,13 @@ export function MorrisScreen({
   timerOn: boolean;
   turnSeconds: number;
   onExit: () => void;
+  /** Remote room: the server referees and this device is one seat. */
+  online?: OnlineHandle;
   /** Practice mode: plain-language tips and highlighted points every turn. */
   coach?: boolean;
 }) {
   const config = useMemo(() => ({ seats, options: {}, timerOn, turnSeconds, soundFor }), [seats, timerOn, turnSeconds]);
-  const game = useLocalGame(morrisRules, config);
+  const game = useGame(morrisRules, config, false, online);
   const s = game.session.game;
   const over = game.session.status.kind !== 'playing';
   const moves = game.isHumanTurn ? legalMoves(s) : [];

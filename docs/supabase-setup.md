@@ -1,19 +1,44 @@
-# Connecting Supabase (online rooms)
+# Turning on online rooms
 
-Free tier is enough. Takes about 5 minutes.
+The site is live and the public Supabase values are already in Vercel. Three
+owner steps remain. Together they take about 5 minutes.
 
-1. Go to https://supabase.com and sign in (or create a free account).
-2. Click **New project**. Name it `game-night`. Choose the region closest to
-   your family. Set a database password and save it somewhere private (you
-   will not need to share it).
-3. Wait for the project to finish setting up (about 2 minutes).
-4. Open **Project Settings → API** (may be labelled **API Keys**).
-5. Copy two values and send them to Claude:
-   - **Project URL** (looks like `https://abcdxyz.supabase.co`)
-   - **Publishable key** (or **anon public** key)
-6. **Do not send** the `service_role` / secret key, the database password, or
-   anything marked secret. They are never needed in chat.
+## 1. Create the database tables (Supabase)
 
-Claude then writes the database tables and security rules (Row Level Security
-on every table) as a single SQL file, and gives you one paste-and-run step in
-the Supabase **SQL Editor**.
+1. Open the Supabase project `coley-gaming` → **SQL Editor** → **New query**.
+2. Paste the whole of `supabase/setup.sql` from this repository and click **Run**.
+3. It should say "Success. No rows returned". Running it again is safe.
+
+This creates four tables, each with Row Level Security on. Browsers can read
+only their own seat's view of a game. The full game, including card hands
+and mine maps, sits in a table no browser can read.
+
+## 2. Add the server key (Vercel, not chat)
+
+1. Supabase → **Project Settings → API Keys** → copy the **secret** key
+   (starts `sb_secret_`). Do not paste it into chat, email or GitHub.
+2. Vercel → project `coley-gaming` → **Settings → Environment Variables** →
+   **Add**:
+   - Key: `SUPABASE_SECRET_KEY`
+   - Value: the secret key
+   - Environments: Production and Preview
+   - Tick **Sensitive**
+3. Vercel → **Deployments** → newest production deployment → **⋯ → Redeploy**.
+
+Only the room server (`/api/room`) uses this key. It is never sent to a browser.
+
+## 3. Allow guest sign-in (Supabase)
+
+Supabase → **Authentication → Sign In / Providers** → turn on
+**Allow anonymous sign-ins** → **Save**.
+
+Players join without an email address. Each browser gets a private guest ID,
+and the database uses it to show each player only their own seat.
+
+## Check it works
+
+Open https://coley-gaming.vercel.app on two phones. On the first: pick a
+game → **Create room**. On the second: **Join a room with a code** (or open
+the shared link).
+
+Sketch It stays one-screen only. Online play covers the other six games.

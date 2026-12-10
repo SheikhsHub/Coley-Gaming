@@ -18,9 +18,13 @@ import { CorneredTutorial } from '../games/cornered/Tutorial';
 import { SpadesScreen } from '../games/spades/SpadesScreen';
 import { SpadesTutorial } from '../games/spades/Tutorial';
 import type { SpadesSettings } from '../games/spades/rules';
+import { onlineAvailable, roomCall } from '../online/client';
+import type { SeatView } from '../online/protocol';
+import { isOnlineGame, spadesSettings } from '../online/registry';
 import { defaultProfile } from './players';
 import { Lobby } from './Lobby';
 import { Setup, type SetupResult } from './Setup';
+import { JoinRoom, RoomScreen, normaliseCode, roomConfig } from './RoomScreen';
 import { isMuted, play, setMuted } from './sound';
 
 type Screen =
@@ -28,10 +32,20 @@ type Screen =
   | { name: 'setup'; game: GameInfo }
   | { name: 'tutorial'; game: GameInfo }
   | { name: 'practice'; game: GameInfo }
-  | { name: 'play'; game: GameInfo; setup: SetupResult; round: number };
+  | { name: 'play'; game: GameInfo; setup: SetupResult; round: number }
+  | { name: 'join'; code?: string }
+  | { name: 'room'; view: SeatView };
+
+/** A shared link (`/?room=CODE`) opens the join screen with the code filled in. */
+function firstScreen(): Screen {
+  const code = new URLSearchParams(window.location.search).get('room');
+  if (!code) return { name: 'lobby' };
+  window.history.replaceState(null, '', window.location.pathname);
+  return { name: 'join', code: normaliseCode(code) };
+}
 
 export function App() {
-  const [screen, setScreen] = useState<Screen>({ name: 'lobby' });
+  const [screen, setScreen] = useState<Screen>(firstScreen);
   const [muted, setMutedState] = useState(isMuted);
   const toSetup = (game: GameInfo) => setScreen({ name: 'setup', game });
   const toLobby = () => setScreen({ name: 'lobby' });
@@ -50,13 +64,28 @@ export function App() {
       >
         {muted ? '🔇' : '🔊'}
       </button>
-      {screen.name === 'lobby' && <Lobby onPick={toSetup} />}
+      {screen.name === 'lobby' && <Lobby onPick={toSetup} onJoin={onlineAvailable ? () => setScreen({ name: 'join' }) : undefined} />}
+      {screen.name === 'join' && <JoinRoom code={screen.code} onBack={toLobby} onJoined={(view) => setScreen({ name: 'room', view })} />}
+      {screen.name === 'room' && <RoomScreen key={screen.view.code} initial={screen.view} onExit={toLobby} />}
       {screen.name === 'setup' && (
         <Setup
           game={screen.game}
           onBack={toLobby}
           onStart={(setup) => setScreen({ name: 'play', game: screen.game, setup, round: Date.now() })}
           onTutorial={tutorialFor(screen.game) ? () => setScreen({ name: 'tutorial', game: screen.game }) : undefined}
+          onCreateRoom={
+            onlineAvailable && isOnlineGame(screen.game.id)
+              ? async (setup) => {
+                  const id = screen.game.id;
+                  if (!isOnlineGame(id)) return null;
+                  const host = setup.seats.findIndex((s) => s.kind === 'human');
+                  const r = await roomCall({ action: 'create', config: roomConfig(id, setup), name: setup.profiles[host]?.name ?? 'Host' });
+                  if (!r.ok) return r.error;
+                  setScreen({ name: 'room', view: r.view });
+                  return null;
+                }
+              : undefined
+          }
         />
       )}
       {screen.name === 'tutorial' &&
@@ -129,14 +158,6 @@ function practiceFor(game: GameInfo, onExit: () => void) {
     default:
       return null;
   }
-}
-
-function spadesSettings(raw: Record<string, string> = {}): Partial<SpadesSettings> {
-  return {
-    removed: (raw.removed as SpadesSettings['removed']) ?? 'CH',
-    bagPenalty: Number(raw.bagPenalty ?? 100),
-    target: Number(raw.target ?? 500),
-  };
 }
 
 const PRACTICE_SETTINGS: Partial<SpadesSettings> = {};

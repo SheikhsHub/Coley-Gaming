@@ -31,6 +31,8 @@ export type RoomPhase = 'lobby' | 'playing' | 'over';
 /** Everything one seat's device needs to draw the game. */
 export interface SeatView<S = unknown> {
   code: string;
+  /** The seat this view belongs to (the device's own seat). */
+  seat: Seat;
   version: number;
   phase: RoomPhase;
   config: RoomConfig;

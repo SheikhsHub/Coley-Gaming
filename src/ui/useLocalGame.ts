@@ -7,6 +7,21 @@ import { play, type SoundName } from './sound';
 
 const COMPUTER_DELAY_MS = 700;
 
+/** One sound per update; the most dramatic wins. */
+export function playEventSounds(events: GameEvent[], soundFor: (e: GameEvent) => SoundName | null) {
+  const sounds = new Set<SoundName>();
+  for (const e of events) {
+    const s = e.kind === 'timeout' ? 'timeout' : soundFor(e);
+    if (s) sounds.add(s);
+  }
+  for (const s of ['win', 'explosion', 'capture', 'timeout', 'move'] as SoundName[]) {
+    if (sounds.has(s)) {
+      play(s);
+      break;
+    }
+  }
+}
+
 export interface LocalGameConfig<O> {
   seats: SeatController[];
   options: O;
@@ -33,20 +48,7 @@ export function useLocalGame<S, M, O>(rules: GameRules<S, M, O>, config: LocalGa
   const [now, setNow] = useState(Date.now);
 
   // Sounds for whatever just happened.
-  useEffect(() => {
-    const sounds = new Set<SoundName>();
-    for (const e of session.lastEvents) {
-      const s = e.kind === 'timeout' ? 'timeout' : config.soundFor(e);
-      if (s) sounds.add(s);
-    }
-    // One sound per update; the most dramatic wins.
-    for (const s of ['win', 'explosion', 'capture', 'timeout', 'move'] as SoundName[]) {
-      if (sounds.has(s)) {
-        play(s);
-        break;
-      }
-    }
-  }, [session.lastEvents]);
+  useEffect(() => playEventSounds(session.lastEvents, config.soundFor), [session.lastEvents]);
 
   // Clock.
   useEffect(() => {

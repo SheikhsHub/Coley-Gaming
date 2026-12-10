@@ -1,6 +1,6 @@
 import { GAMES, type GameInfo } from '../games/catalog';
 
-export function Lobby({ onPick }: { onPick: (game: GameInfo) => void }) {
+export function Lobby({ onPick, onJoin }: { onPick: (game: GameInfo) => void; onJoin?: () => void }) {
   const featured = GAMES.find((g) => g.featured)!;
   const rest = GAMES.filter((g) => !g.featured);
   return (
@@ -8,6 +8,11 @@ export function Lobby({ onPick }: { onPick: (game: GameInfo) => void }) {
       <header className="lobby-head">
         <h1>Game Night</h1>
         <p>Pick a game. Play on this screen or send the room code.</p>
+        {onJoin && (
+          <button className="secondary join-button" onClick={onJoin}>
+            Join a room with a code
+          </button>
+        )}
       </header>
 
       <button className={`game-card featured ${featured.theme}`} onClick={() => onPick(featured)}>

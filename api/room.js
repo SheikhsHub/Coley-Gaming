@@ -2716,6 +2716,7 @@ function viewFor(room, seat, now) {
 	const s = room.session;
 	return {
 		code: room.code,
+		seat,
 		version: room.version,
 		phase: room.phase,
 		config: room.config,

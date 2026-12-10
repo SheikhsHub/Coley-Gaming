@@ -4,7 +4,7 @@ import type { SeatController } from '../../engine/session';
 import { PlayerBar, ResultPanel, TurnTimer } from '../../ui/GameChrome';
 import type { PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
-import { useLocalGame } from '../../ui/useLocalGame';
+import { useGame, type OnlineHandle } from '../../online/useGame';
 import { GoBoard } from './Board';
 import { coachTip, goRules, legalPlacements, type BoardSize, type GoState } from './rules';
 
@@ -68,6 +68,7 @@ export function GoScreen({
   turnSeconds,
   size,
   onExit,
+  online,
   coach = false,
 }: {
   profiles: PlayerProfile[];
@@ -76,10 +77,12 @@ export function GoScreen({
   turnSeconds: number;
   size: BoardSize;
   onExit: () => void;
+  /** Remote room: the server referees and this device is one seat. */
+  online?: OnlineHandle;
   coach?: boolean;
 }) {
   const config = useMemo(() => ({ seats, options: { size }, timerOn, turnSeconds, soundFor }), [seats, size, timerOn, turnSeconds]);
-  const game = useLocalGame(goRules, config);
+  const game = useGame(goRules, config, false, online);
   const s = game.session.game;
   const over = game.session.status.kind !== 'playing';
   const legal = game.isHumanTurn ? legalPlacements(s) : [];

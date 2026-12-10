@@ -35,11 +35,14 @@ export function Setup({
   onBack,
   onStart,
   onTutorial,
+  onCreateRoom,
 }: {
   game: GameInfo;
   onBack: () => void;
   onStart: (r: SetupResult) => void;
   onTutorial?: () => void;
+  /** Present when online rooms are available for this game; resolves to an error message or null. */
+  onCreateRoom?: (r: SetupResult) => Promise<string | null>;
 }) {
   const [count, setCount] = useState(game.minPlayers);
   const [profiles, setProfiles] = useState<PlayerProfile[]>(() =>
@@ -54,6 +57,8 @@ export function Setup({
   const [settings, setSettings] = useState<Record<string, string>>(() =>
     Object.fromEntries((game.settings ?? []).map((st) => [st.id, st.options[0]!.id])),
   );
+  const [creating, setCreating] = useState(false);
+  const [roomError, setRoomError] = useState<string | null>(null);
   const needWords = !!game.wordsInputVariant && variant === game.wordsInputVariant;
   const typed = parseCustomWords(wordText);
   const minWords = count * 2 + 1;
@@ -61,6 +66,16 @@ export function Setup({
   const active = profiles.slice(0, count);
   const clash = hasColourClash(active);
   const counts = Array.from({ length: game.maxPlayers - game.minPlayers + 1 }, (_, i) => game.minPlayers + i);
+
+  const result = (): SetupResult => ({
+    profiles: active,
+    seats: game.humansOnly ? active.map(() => ({ kind: 'human' as const })) : controllers.slice(0, count).map(toController),
+    timerOn,
+    variant,
+    words: needWords ? typed : undefined,
+    settings: game.settings ? settings : undefined,
+  });
+  const people = controllers.slice(0, count).filter((c) => c === 'human').length;
 
   const update = (i: number, patch: Partial<PlayerProfile>) =>
     setProfiles((ps) => ps.map((p, j) => (j === i ? { ...p, ...patch } : p)));
@@ -188,23 +203,28 @@ export function Setup({
         <button
           className="primary"
           disabled={!game.ready || clash || (needWords && typed.length < minWords)}
-          onClick={() =>
-            onStart({
-              profiles: active,
-              seats: game.humansOnly ? active.map(() => ({ kind: 'human' as const })) : controllers.slice(0, count).map(toController),
-              timerOn,
-              variant,
-              words: needWords ? typed : undefined,
-              settings: game.settings ? settings : undefined,
-            })
-          }
+          onClick={() => onStart(result())}
         >
           Play on this screen
         </button>
-        <button className="secondary" disabled title="Online rooms need the Supabase project connected">
-          Create room
+        <button
+          className="secondary"
+          disabled={!onCreateRoom || !game.ready || clash || people === 0 || creating}
+          title={onCreateRoom ? 'Family join from their own phones with a code' : 'Online rooms are not available for this game yet'}
+          onClick={async () => {
+            if (!onCreateRoom) return;
+            setCreating(true);
+            setRoomError(null);
+            const err = await onCreateRoom(result());
+            setCreating(false);
+            setRoomError(err);
+          }}
+        >
+          {creating ? 'Creating room…' : 'Create room'}
         </button>
       </div>
+      {onCreateRoom && <p className="note">Create room: each “Person” seat is filled by someone joining on their own phone. You take the first one.</p>}
+      {roomError && <p className="warn">{roomError}</p>}
       {!game.ready && <p className="note">{game.name} is still being built. Setup is shown so you can try the controls.</p>}
     </main>
   );

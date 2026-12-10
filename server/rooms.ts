@@ -103,12 +103,13 @@ function controllers(config: RoomConfig): SeatController[] {
 }
 
 /** A seat's view of the room. The only path by which game data leaves the server. */
-export function viewFor(room: RoomRecord, seat: Seat | null, now: number): SeatView {
+export function viewFor(room: RoomRecord, seat: Seat, now: number): SeatView {
   const game = ONLINE_GAMES[room.config.game];
   const over = room.phase === 'over';
   const s = room.session;
   return {
     code: room.code,
+    seat,
     version: room.version,
     phase: room.phase,
     config: room.config,

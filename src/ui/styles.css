@@ -441,3 +441,19 @@ fieldset.variants { flex-wrap: wrap; }
 .sp-lesson-card.done .sp-card { box-shadow: 0 0 0 3px var(--pink); }
 .sp-rank-no { position: absolute; top: -10px; right: -8px; width: 26px; height: 26px; border-radius: 50%; background: var(--pink); color: var(--white); font-weight: 800; display: grid; place-items: center; }
 @media (min-width: 760px) { .sp-table { min-height: 340px; } .sp-hand { grid-template-columns: repeat(var(--n, 13), minmax(0, 50px)); } }
+
+/* Online rooms */
+.room:not([class*="theme-"]) { --accent: var(--pink); --surface: var(--grey); }
+.join-button { flex: none; width: auto; padding: 0 22px; margin-bottom: 24px; }
+.join-form { display: grid; gap: 16px; }
+.join-form label { display: grid; gap: 6px; font-weight: 650; }
+.join-form input { width: 100%; box-sizing: border-box; min-width: 0; min-height: 52px; border-radius: 12px; border: 2px solid #d0d4da; padding: 0 14px; font-size: 1.1rem; }
+.join-form .code-input { font-size: 1.8rem; letter-spacing: 0.3em; text-transform: uppercase; font-weight: 750; }
+.room-code { display: grid; justify-items: center; gap: 10px; padding: 22px; margin-bottom: 16px; border-radius: 18px; background: var(--white); box-shadow: var(--shadow); text-align: center; }
+.room-code p { margin: 0; color: var(--grey); font-weight: 650; }
+.room-code strong { font-size: clamp(2.6rem, 12vw, 3.6rem); letter-spacing: 0.25em; padding-left: 0.25em; color: var(--accent); }
+.room-code .secondary { flex: none; width: min(100%, 320px); }
+.live { font-size: 0.85rem; font-weight: 650; color: var(--grey); }
+.live.on { color: #15803d; }
+.room-seat.empty { opacity: 0.6; }
+.room-who { font-weight: 650; font-size: 1.05rem; }

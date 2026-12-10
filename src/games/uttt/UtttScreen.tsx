@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { GameEvent } from '../../engine/types';
 import type { SeatController } from '../../engine/session';
-import { LockBadge, PlayerBar, ResultPanel, TurnTimer, useMineLock } from '../../ui/GameChrome';
+import { LockBadge, PlayerBar, ResultPanel, TurnTimer } from '../../ui/GameChrome';
 import type { PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
-import { useLocalGame } from '../../ui/useLocalGame';
+import { useFairLock, useGame, type OnlineHandle } from '../../online/useGame';
 import { Board } from './Board';
 import { utttRules, winningLine, type Trap, type UtttState } from './rules';
 
@@ -35,17 +35,21 @@ export function UtttScreen({
   timerOn,
   turnSeconds,
   onExit,
+  online,
 }: {
   profiles: PlayerProfile[];
   seats: SeatController[];
   timerOn: boolean;
   turnSeconds: number;
   onExit: () => void;
+  /** Remote room: the server referees and this device is one seat. */
+  online?: OnlineHandle;
 }) {
   const config = useMemo(() => ({ seats, options: {}, timerOn, turnSeconds, soundFor }), [seats, timerOn, turnSeconds]);
-  const game = useLocalGame(utttRules, config);
+  const game = useGame(utttRules, config, false, online);
   const s: UtttState = game.session.game;
-  const lock = useMineLock(s.mineMap);
+  const fair = useFairLock(s.mineMap, game);
+  const lock = fair.lock;
   const over = game.session.status.kind !== 'playing';
 
   // Banner for traps and lost turns, shown for a few seconds.
@@ -120,7 +124,7 @@ export function UtttScreen({
           </div>
         )}
       </div>
-      <LockBadge lock={lock} mineMap={s.mineMap} revealed={over} />
+      <LockBadge lock={lock} mineMap={fair.map} revealed={over} />
     </main>
   );
 }

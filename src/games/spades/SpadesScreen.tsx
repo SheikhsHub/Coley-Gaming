@@ -5,7 +5,7 @@ import { ResultPanel, TurnTimer, seatStyle } from '../../ui/GameChrome';
 import { Icon } from '../../ui/Icon';
 import type { PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
-import { useLocalGame } from '../../ui/useLocalGame';
+import { useGame, type OnlineHandle } from '../../online/useGame';
 import { CardBack, CardFace } from './Cards';
 import {
   allowedBids,
@@ -75,6 +75,7 @@ export function SpadesScreen({
   turnSeconds,
   settings,
   onExit,
+  online,
   coach = false,
   seed,
   guided,
@@ -85,6 +86,8 @@ export function SpadesScreen({
   turnSeconds: number;
   settings: Partial<SpadesSettings>;
   onExit: () => void;
+  /** Remote room: the server referees and this device is one seat. */
+  online?: OnlineHandle;
   coach?: boolean;
   seed?: number;
   /** Tutorial mode: every trick waits for Next with an explanation; the first hand's score goes to `onHandDone`. */
@@ -94,18 +97,19 @@ export function SpadesScreen({
   const [curtainFor, setCurtainFor] = useState<Seat | null>(null);
   // The guided hand is dealt by East so you bid first.
   const config = useMemo(() => ({ seats, options: { settings, seed, dealer: guided ? 3 : undefined }, timerOn, turnSeconds, soundFor }), [seats, settings, seed, guided, timerOn, turnSeconds]);
-  const game = useLocalGame(spadesRules, config, pause !== null || curtainFor !== null);
+  const game = useGame(spadesRules, config, pause !== null || curtainFor !== null, online);
   const s = game.session.game;
   const over = game.session.status.kind !== 'playing';
   const humans = seats.flatMap((c, i) => (c.kind === 'human' ? [i] : []));
-  const shared = humans.length > 1;
+  // Online, each device is one seat and only ever shows its own hand.
+  const shared = !online && humans.length > 1;
 
   // Whose hand is shown. With one person, always theirs. With several on one
   // screen, the person whose turn it is — behind a pass-the-device curtain.
-  const [viewer, setViewer] = useState<Seat>(humans[0] ?? 0);
+  const [viewer, setViewer] = useState<Seat>(online ? online.mySeat : (humans[0] ?? 0));
   const lastViewer = useRef<Seat | null>(shared ? null : viewer);
   useEffect(() => {
-    if (!game.isHumanTurn || game.seat === null || pause) return;
+    if (online || !game.isHumanTurn || game.seat === null || pause) return;
     if (game.seat !== lastViewer.current) {
       if (shared) setCurtainFor(game.seat);
       else setViewer(game.seat);
@@ -119,7 +123,14 @@ export function SpadesScreen({
     if (ev.some((e) => e.kind === 'hand') && s.history.length > handsSeen.current) {
       handsSeen.current = s.history.length;
       if (guided) guided.onHandDone(s.history[s.history.length - 1]!);
-      else if (!over) setPause('hand');
+      else if (!over) {
+        setPause('hand');
+        // Online the next hand starts on the server's schedule; the summary closes itself.
+        if (online) {
+          const id = setTimeout(() => setPause((p) => (p === 'hand' ? null : p)), 7500);
+          return () => clearTimeout(id);
+        }
+      }
       return;
     }
     if (ev.some((e) => e.kind === 'trick') && guided) {

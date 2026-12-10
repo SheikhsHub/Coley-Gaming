@@ -463,7 +463,7 @@ fieldset.variants { flex-wrap: wrap; }
 .rules-btn { right: 68px; font-weight: 800; color: var(--accent, var(--ink)); }
 .play-bar, .setup-bar { padding-right: 120px; }
 .sheet-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(15, 18, 22, 0.45); display: flex; align-items: flex-end; justify-content: center; }
-.sheet { width: min(100%, 640px); max-height: 85vh; overflow-y: auto; background: var(--white); border-radius: 20px 20px 0 0; padding: 18px 18px 28px; box-shadow: var(--shadow); animation: toast-in 200ms ease; }
+.sheet { width: min(100%, 640px); max-height: 85vh; overflow-y: auto; background: var(--white); border-radius: 20px 20px 0 0; padding: 18px 18px 28px; box-shadow: var(--shadow); animation: pop 200ms ease; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: -18px; background: var(--white); padding: 4px 0 8px; }
 .sheet-head h2 { margin: 0; font-size: 1.3rem; }
 .sheet-section h3 { margin: 14px 0 6px; font-size: 1.05rem; color: var(--accent, var(--ink)); }

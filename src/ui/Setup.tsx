@@ -23,7 +23,17 @@ function toController(c: ControllerChoice): SeatController {
   return c === 'human' ? { kind: 'human' } : { kind: 'computer', level: c };
 }
 
-export function Setup({ game, onBack, onStart }: { game: GameInfo; onBack: () => void; onStart: (r: SetupResult) => void }) {
+export function Setup({
+  game,
+  onBack,
+  onStart,
+  onTutorial,
+}: {
+  game: GameInfo;
+  onBack: () => void;
+  onStart: (r: SetupResult) => void;
+  onTutorial?: () => void;
+}) {
   const [count, setCount] = useState(game.minPlayers);
   const [profiles, setProfiles] = useState<PlayerProfile[]>(() =>
     Array.from({ length: game.maxPlayers }, (_, i) => defaultProfile(i)),
@@ -48,6 +58,12 @@ export function Setup({ game, onBack, onStart }: { game: GameInfo; onBack: () =>
         </button>
         <h1>{game.name}</h1>
       </div>
+
+      {onTutorial && (
+        <button className="howto" onClick={onTutorial}>
+          <span aria-hidden>🎓</span> How to play <span className="howto-sub">Short guided practice</span>
+        </button>
+      )}
 
       {counts.length > 1 && (
         <fieldset className="row">

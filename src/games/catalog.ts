@@ -19,7 +19,7 @@ export interface GameInfo {
 
 export const GAMES: readonly GameInfo[] = [
   { id: 'spades', name: 'Spades', tagline: 'Cookout rules. Partners across.', minPlayers: 4, maxPlayers: 4, theme: 'theme-spades', featured: true, ready: false },
-  { id: 'ultimate-ttt', name: 'Ultimate Tic Tac Toe', tagline: 'Nine boards, hidden mines.', minPlayers: 2, maxPlayers: 4, theme: 'theme-uttt', ready: false },
+  { id: 'ultimate-ttt', name: 'Ultimate Tic Tac Toe', tagline: 'Nine boards, hidden mines.', minPlayers: 2, maxPlayers: 4, theme: 'theme-uttt', ready: true },
   { id: 'checkers', name: 'Checkers', tagline: 'Classic or Modern with traps.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', ready: false },
   { id: 'morris', name: "Nine Men's Morris", tagline: 'Make a mill, take a piece.', minPlayers: 2, maxPlayers: 2, theme: 'theme-morris', ready: false },
   { id: 'go', name: 'Go', tagline: 'Surround to capture.', minPlayers: 2, maxPlayers: 2, theme: 'theme-go', turnSeconds: 30, ready: false },

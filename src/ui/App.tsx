@@ -1,14 +1,22 @@
-import { useState } from 'react';
-import type { GameInfo } from '../games/catalog';
+import { useState, type JSX } from 'react';
+import { turnSeconds, type GameInfo } from '../games/catalog';
+import { UtttScreen } from '../games/uttt/UtttScreen';
+import { UtttTutorial } from '../games/uttt/Tutorial';
 import { Lobby } from './Lobby';
-import { Setup } from './Setup';
+import { Setup, type SetupResult } from './Setup';
 import { isMuted, play, setMuted } from './sound';
 
-type Screen = { name: 'lobby' } | { name: 'setup'; game: GameInfo };
+type Screen =
+  | { name: 'lobby' }
+  | { name: 'setup'; game: GameInfo }
+  | { name: 'tutorial'; game: GameInfo }
+  | { name: 'play'; game: GameInfo; setup: SetupResult; round: number };
 
 export function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'lobby' });
   const [muted, setMutedState] = useState(isMuted);
+  const toSetup = (game: GameInfo) => setScreen({ name: 'setup', game });
+  const toLobby = () => setScreen({ name: 'lobby' });
 
   return (
     <>
@@ -24,10 +32,36 @@ export function App() {
       >
         {muted ? '🔇' : '🔊'}
       </button>
-      {screen.name === 'lobby' && <Lobby onPick={(game) => setScreen({ name: 'setup', game })} />}
+      {screen.name === 'lobby' && <Lobby onPick={toSetup} />}
       {screen.name === 'setup' && (
-        <Setup game={screen.game} onBack={() => setScreen({ name: 'lobby' })} onStart={() => undefined} />
+        <Setup
+          game={screen.game}
+          onBack={toLobby}
+          onStart={(setup) => setScreen({ name: 'play', game: screen.game, setup, round: Date.now() })}
+          onTutorial={tutorialFor(screen.game) ? () => setScreen({ name: 'tutorial', game: screen.game }) : undefined}
+        />
       )}
+      {screen.name === 'tutorial' && tutorialFor(screen.game)?.(() => toSetup(screen.game))}
+      {screen.name === 'play' && playFor(screen.game, screen.setup, () => toSetup(screen.game))}
     </>
   );
+}
+
+function tutorialFor(game: GameInfo): ((onDone: () => void) => JSX.Element) | null {
+  switch (game.id) {
+    case 'ultimate-ttt':
+      return (onDone) => <UtttTutorial onDone={onDone} />;
+    default:
+      return null;
+  }
+}
+
+function playFor(game: GameInfo, setup: SetupResult, onExit: () => void) {
+  const common = { profiles: setup.profiles, seats: setup.seats, timerOn: setup.timerOn, turnSeconds: turnSeconds(game), onExit };
+  switch (game.id) {
+    case 'ultimate-ttt':
+      return <UtttScreen {...common} />;
+    default:
+      return null;
+  }
 }

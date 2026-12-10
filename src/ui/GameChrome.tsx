@@ -1,0 +1,164 @@
+/** Pieces every game screen shares: player bar, turn timer, lock code, result panel. */
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import type { GameStatus, Seat } from '../engine/types';
+import type { SeatController } from '../engine/session';
+import { commit, generateSecret, verify, type Commitment } from '../engine/fairplay';
+import { Icon } from './Icon';
+import { colourHex, type PlayerProfile } from './players';
+
+export function seatStyle(p: PlayerProfile): CSSProperties {
+  return { '--seat': colourHex(p.colour) } as CSSProperties;
+}
+
+export function PlayerBar({
+  profiles,
+  seats,
+  active,
+  badges = {},
+}: {
+  profiles: PlayerProfile[];
+  seats: SeatController[];
+  active: Seat | null;
+  badges?: Record<number, string>;
+}) {
+  return (
+    <ul className="player-bar">
+      {profiles.map((p, i) => (
+        <li key={i} className={`player-chip ${active === i ? 'active' : ''}`} style={seatStyle(p)} aria-current={active === i}>
+          <span className="seat-badge small">
+            <Icon id={p.icon} size={20} />
+          </span>
+          <span className="chip-text">
+            <span className="chip-name">{p.name}</span>
+            <span className="chip-sub">
+              {seats[i]?.kind === 'computer' ? (seats[i].level === 'simple' ? 'Computer · Simple' : 'Computer · Challenging') : 'Person'}
+            </span>
+            {badges[i] && <span className="chip-badge">{badges[i]}</span>}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function TurnTimer({ remaining, total }: { remaining: number | null; total: number }) {
+  if (remaining === null) return <div className="turn-timer off" aria-hidden />;
+  const frac = Math.max(0, Math.min(1, remaining / total));
+  const secs = Math.ceil(remaining / 1000);
+  return (
+    <div className={`turn-timer ${secs <= 5 ? 'low' : ''}`} role="timer" aria-label={`${secs} seconds left`}>
+      <div className="turn-fill" style={{ transform: `scaleX(${frac})` }} />
+      <span className="turn-secs">{secs}s</span>
+    </div>
+  );
+}
+
+/**
+ * Commits to a mine map when the game starts and verifies it when it ends.
+ * In remote play the server does this; on one screen it runs on this device.
+ */
+export function useMineLock(mineMap: number[]) {
+  const key = mineMap.join(',');
+  const [lock, setLock] = useState<{ secret: string; commitment: Commitment } | null>(null);
+  useEffect(() => {
+    let live = true;
+    const secret = generateSecret();
+    void commit({ cells: mineMap }, secret).then((commitment) => live && setLock({ secret, commitment }));
+    return () => {
+      live = false;
+    };
+    // The map is fixed for a game; `key` changes only on a new game.
+  }, [key]);
+  return lock;
+}
+
+export function LockBadge({
+  lock,
+  mineMap,
+  revealed,
+}: {
+  lock: { secret: string; commitment: Commitment } | null;
+  mineMap: number[];
+  revealed: boolean;
+}) {
+  const [ok, setOk] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!revealed || !lock) return;
+    void verify({ map: { cells: mineMap }, secret: lock.secret }, lock.commitment.hash).then(setOk);
+  }, [revealed, lock, mineMap]);
+  if (!lock) return null;
+  return (
+    <details className="lock">
+      <summary>
+        <span aria-hidden>🔒</span> Mine lock <code>{lock.commitment.short}</code>
+        {revealed && ok !== null && <span className={ok ? 'lock-ok' : 'lock-bad'}>{ok ? ' ✓ verified' : ' ✗ mismatch'}</span>}
+      </summary>
+      {revealed ? (
+        <div className="lock-body">
+          <p>The mine map and secret, revealed:</p>
+          <p>
+            Mines: <code>{[...mineMap].sort((a, b) => a - b).join(', ')}</code>
+          </p>
+          <p>
+            Secret: <code>{lock.secret}</code>
+          </p>
+          <p>
+            Recomputed lock: <code>{lock.commitment.hash}</code>
+          </p>
+          <p>{ok ? 'They reproduce the lock code shown at the start, so the mines never moved.' : 'Checking…'}</p>
+        </div>
+      ) : (
+        <div className="lock-body">
+          <p>
+            The mines were placed before the first move, spread equally across the board. This code locks the map: at the end the map
+            and a secret are revealed, and anyone can check they produce this exact code.
+          </p>
+        </div>
+      )}
+    </details>
+  );
+}
+
+export function ResultPanel({
+  status,
+  profiles,
+  onAgain,
+  onExit,
+  children,
+}: {
+  status: GameStatus;
+  profiles: PlayerProfile[];
+  onAgain: () => void;
+  onExit: () => void;
+  children?: ReactNode;
+}) {
+  if (status.kind === 'playing') return null;
+  const title =
+    status.kind === 'draw'
+      ? "It's a draw"
+      : status.winners.length === 1
+        ? `${profiles[status.winners[0]!]?.name ?? 'Someone'} wins!`
+        : `${status.winners.map((w) => profiles[w]?.name).join(' & ')} win!`;
+  const winner = status.kind === 'won' && status.winners.length === 1 ? profiles[status.winners[0]!] : undefined;
+  return (
+    <div className="result" role="status">
+      <div className="result-card" style={winner ? seatStyle(winner) : undefined}>
+        {winner && (
+          <span className="seat-badge big">
+            <Icon id={winner.icon} size={40} />
+          </span>
+        )}
+        <h2>{title}</h2>
+        {children}
+        <div className="actions">
+          <button className="primary" onClick={onAgain}>
+            Play again
+          </button>
+          <button className="secondary" onClick={onExit}>
+            Games
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

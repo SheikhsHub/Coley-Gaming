@@ -3590,7 +3590,7 @@ var CASES = [
 				note: "Bartender. The register is short and he knows it."
 			},
 			{
-				name: "Detective (Ret.) Moss",
+				name: "Mr. Moss",
 				note: "Regular customer. Retired cop. Still carries a notebook."
 			},
 			{

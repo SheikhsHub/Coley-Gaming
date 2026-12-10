@@ -124,7 +124,7 @@ export const CASES: CaseFile[] = [
       { name: 'Smooth Calvin', note: 'Trumpet player. Sugar fired him tonight, then rehired him an hour later.' },
       { name: 'Miss Velvet', note: 'Headline singer. Her contract ends Sunday.' },
       { name: 'Benny Ice', note: 'Bartender. The register is short and he knows it.' },
-      { name: 'Detective (Ret.) Moss', note: 'Regular customer. Retired cop. Still carries a notebook.' },
+      { name: 'Mr. Moss', note: 'Regular customer. Retired cop. Still carries a notebook.' },
       { name: 'Lola Grace', note: 'Coat check. Hears every whisper in the room.' },
       { name: 'Mr. Kingston', note: 'The quiet buyer who signed the papers last week.' },
       { name: 'Ruby Fox', note: 'Sugar’s ex-wife. Here “just for the music”.' },

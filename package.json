@@ -8,7 +8,8 @@
     "build": "vite build && vite build -c vite.server.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "verify": "tsc --noEmit && vitest run && npm run build"
+    "verify": "tsc --noEmit && vitest run && npm run build",
+    "test:live": "NODE_USE_ENV_PROXY=1 vitest run -c vitest.live.config.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

@@ -65,6 +65,15 @@ describe('spades bidding', () => {
     expect(allowedBids(s, 3).nil).toBe(false);
     expect(() => applyMove(s, 2, { kind: 'bid', n: 2 })).toThrow();
   });
+  it('leaves only nil when a partner bids 13, for the computer and for a timeout', () => {
+    let s = createState({}, 1, 3);
+    s = applyMove(s, 0, { kind: 'bid', n: 13 }).state;
+    s = applyMove(s, 1, { kind: 'bid', n: 3 }).state;
+    expect(allowedBids(s, 2).numbers).toEqual([]);
+    expect(allowedBids(s, 2).nil).toBe(true);
+    for (const level of ['simple', 'challenging'] as const) expect(chooseMove(s, 2, level, seededRng(1))).toEqual({ kind: 'bid', n: 0 });
+    expect(onTimeout(s).state.bids[2]).toMatchObject({ nil: true });
+  });
   it('allows nil beside a partner who bid four or more', () => {
     let s = createState({}, 1, 3);
     s = applyMove(s, 0, { kind: 'bid', n: 5 }).state;

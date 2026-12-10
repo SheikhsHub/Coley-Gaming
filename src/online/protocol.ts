@@ -1,0 +1,67 @@
+/**
+ * Shapes shared by the browser and the room server (`api/room.ts`).
+ *
+ * The server keeps the full game in a table no browser can read. Each seated
+ * player receives a view of the game with other players' secrets removed
+ * (card hands, mine and trap maps, the deal seed).
+ */
+import type { GameEvent, GameStatus, Seat } from '../engine/types';
+import type { PlayerProfile } from '../ui/players';
+
+export type OnlineGameId = 'spades' | 'ultimate-ttt' | 'checkers' | 'morris' | 'go' | 'cornered';
+
+/** What the host chose at setup. Seats of kind 'remote' are filled by people joining. */
+export interface RoomConfig {
+  game: OnlineGameId;
+  profiles: PlayerProfile[];
+  seats: ('remote' | 'simple' | 'challenging')[];
+  timerOn: boolean;
+  variant?: string;
+  settings?: Record<string, string>;
+}
+
+export interface Member {
+  userId: string;
+  seat: Seat;
+  name: string;
+}
+
+export type RoomPhase = 'lobby' | 'playing' | 'over';
+
+/** Everything one seat's device needs to draw the game. */
+export interface SeatView<S = unknown> {
+  code: string;
+  version: number;
+  phase: RoomPhase;
+  config: RoomConfig;
+  members: Member[];
+  host: string;
+  /** Null in the lobby. */
+  game: S | null;
+  status: GameStatus;
+  turnSeat: Seat | null;
+  /** Epoch ms when the current turn ends (server clock), or null. */
+  deadline: number | null;
+  /** Computers and timeouts wait until this time (pauses after a trick or hand). */
+  resumeAt: number;
+  lastEvents: GameEvent[];
+  /** Fair-play lock for hidden mines/traps; the secret appears only when the game is over. */
+  lock: { hash: string; secret: string | null; map: number[] | null } | null;
+  /** Server clock when this view was made; lets the browser correct its own clock. */
+  serverNow: number;
+}
+
+export type RoomRequest =
+  | { action: 'create'; config: RoomConfig; name: string }
+  | { action: 'join'; code: string; name: string }
+  | { action: 'view'; code: string }
+  | { action: 'start'; code: string }
+  | { action: 'move'; code: string; version: number; move: unknown }
+  | { action: 'tick'; code: string }
+  | { action: 'step'; code: string };
+
+export type RoomResponse = { ok: true; view: SeatView } | { ok: false; error: string };
+
+/** Unambiguous letters and digits (no 0/O, 1/I/L). */
+export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export const CODE_RE = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{5}$/;

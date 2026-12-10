@@ -1,0 +1,312 @@
+/**
+ * Online rooms: the referee for remote play.
+ *
+ * Runs only on the server (Vercel function). It holds the full game, applies
+ * moves with the same rules modules as one-screen play, runs the turn timer
+ * and computer players, and writes each seat a view with other players'
+ * secrets removed. Browsers never receive another player's hand, the mine or
+ * trap map before the game ends, or the Spades deal seed.
+ *
+ * Storage is injected (`RoomStore`) so this file is tested without a database.
+ */
+import { playComputerTurn, playMove, startSession, tick, type SeatController, type SessionState } from '../src/engine/session';
+import { createTimer } from '../src/engine/timer';
+import { commit, generateSecret } from '../src/engine/fairplay';
+import { cryptoRng } from '../src/engine/rng';
+import type { Rng, Seat } from '../src/engine/types';
+import { PLAYER_COLOURS, PLAYER_ICONS, type PlayerProfile } from '../src/ui/players';
+import { ONLINE_GAMES, isOnlineGame } from '../src/online/registry';
+import {
+  CODE_ALPHABET,
+  CODE_RE,
+  type Member,
+  type RoomConfig,
+  type RoomPhase,
+  type RoomRequest,
+  type RoomResponse,
+  type SeatView,
+} from '../src/online/protocol';
+
+export interface RoomRecord {
+  code: string;
+  host: string;
+  config: RoomConfig;
+  phase: RoomPhase;
+  version: number;
+  members: Member[];
+  session: SessionState<unknown> | null;
+  lock: { hash: string; secret: string; map: number[] } | null;
+  /** Computers and timeouts wait until this time. */
+  resumeAt: number;
+  updatedAt: number;
+}
+
+export interface RoomStore {
+  load(code: string): Promise<RoomRecord | null>;
+  /**
+   * Saves the room and every seat's view. `expectedVersion` null means create
+   * (fails if the code is taken). Returns false if someone else saved first.
+   */
+  save(room: RoomRecord, expectedVersion: number | null, views: { seat: Seat; view: SeatView }[]): Promise<boolean>;
+}
+
+export interface RoomDeps {
+  now: () => number;
+  rng: Rng;
+}
+
+export const COMPUTER_DELAY_MS = 700;
+const MAX_NAME = 24;
+const MAX_MOVE_BYTES = 2000;
+
+class RoomError extends Error {}
+const fail = (msg: string): never => {
+  throw new RoomError(msg);
+};
+
+function cleanName(raw: unknown): string {
+  const name = typeof raw === 'string' ? raw.replace(/\s+/g, ' ').trim().slice(0, MAX_NAME) : '';
+  return name || fail('Please type a name.');
+}
+
+function cleanConfig(raw: unknown): RoomConfig {
+  const c = (raw ?? {}) as Partial<RoomConfig>;
+  if (typeof c.game !== 'string' || !isOnlineGame(c.game)) fail('That game cannot be played online.');
+  const game = ONLINE_GAMES[c.game as RoomConfig['game']];
+  const seats = Array.isArray(c.seats) ? c.seats : [];
+  if (seats.length < game.rules.minPlayers || seats.length > game.rules.maxPlayers) fail('Wrong number of players for this game.');
+  if (!seats.every((s) => s === 'remote' || s === 'simple' || s === 'challenging')) fail('Unknown player type.');
+  if (!seats.includes('remote')) fail('At least one seat must be for a person.');
+  const profiles = Array.isArray(c.profiles) ? c.profiles : [];
+  if (profiles.length !== seats.length) fail('Each seat needs a player.');
+  const icons = PLAYER_ICONS.map((i) => i.id as string);
+  const colours = PLAYER_COLOURS.map((x) => x.id as string);
+  const clean: PlayerProfile[] = profiles.map((p, i) => ({
+    name: (typeof p?.name === 'string' && p.name.trim().slice(0, MAX_NAME)) || `Player ${i + 1}`,
+    icon: (icons.includes(p?.icon) ? p.icon : icons[i % icons.length]) as PlayerProfile['icon'],
+    colour: (colours.includes(p?.colour) ? p.colour : colours[i % colours.length]) as PlayerProfile['colour'],
+  }));
+  const settings: Record<string, string> = {};
+  for (const [k, v] of Object.entries(c.settings ?? {})) if (typeof v === 'string' && k.length < 20 && v.length < 20) settings[k] = v;
+  return {
+    game: c.game as RoomConfig['game'],
+    profiles: clean,
+    seats: seats as RoomConfig['seats'],
+    timerOn: c.timerOn !== false,
+    variant: typeof c.variant === 'string' ? c.variant.slice(0, 20) : undefined,
+    settings,
+  };
+}
+
+function controllers(config: RoomConfig): SeatController[] {
+  return config.seats.map((s) => (s === 'remote' ? { kind: 'human' } : { kind: 'computer', level: s }));
+}
+
+/** A seat's view of the room. The only path by which game data leaves the server. */
+export function viewFor(room: RoomRecord, seat: Seat | null, now: number): SeatView {
+  const game = ONLINE_GAMES[room.config.game];
+  const over = room.phase === 'over';
+  const s = room.session;
+  return {
+    code: room.code,
+    version: room.version,
+    phase: room.phase,
+    config: room.config,
+    members: room.members,
+    host: room.host,
+    game: s ? game.redact(s.game, seat, over) : null,
+    status: s ? s.status : { kind: 'playing' },
+    turnSeat: s && s.status.kind === 'playing' ? game.rules.currentSeat(s.game) : null,
+    deadline: s ? s.timer.deadline : null,
+    resumeAt: room.resumeAt,
+    lastEvents: s ? s.lastEvents : [],
+    lock: room.lock ? { hash: room.lock.hash, secret: over ? room.lock.secret : null, map: over ? room.lock.map : null } : null,
+    serverNow: now,
+  };
+}
+
+function allViews(room: RoomRecord, now: number) {
+  return room.config.seats.map((_, seat) => ({ seat, view: viewFor(room, seat, now) }));
+}
+
+export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date.now, rng: cryptoRng() }) {
+  const newCode = () => Array.from({ length: 5 }, () => CODE_ALPHABET[Math.floor(deps.rng() * CODE_ALPHABET.length)]).join('');
+
+  async function load(code: unknown): Promise<RoomRecord> {
+    if (typeof code !== 'string' || !CODE_RE.test(code.toUpperCase())) fail('Room codes are 5 letters or numbers.');
+    const room = await store.load((code as string).toUpperCase());
+    return room ?? fail('No room with that code. Check the code and try again.');
+  }
+
+  const memberOf = (room: RoomRecord, userId: string) => room.members.find((m) => m.userId === userId);
+
+  /** Load, change, save; retried if another request saved in between. */
+  async function mutate(code: unknown, userId: string, change: (room: RoomRecord, now: number) => RoomRecord | null | Promise<RoomRecord | null>) {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const room = await load(code);
+      const now = deps.now();
+      const next = await change(room, now);
+      if (!next) return respond(room, userId, now);
+      const saved: RoomRecord = { ...next, version: room.version + 1, updatedAt: now };
+      if (await store.save(saved, room.version, allViews(saved, now))) return respond(saved, userId, now);
+    }
+    return fail('The room is busy. Try again.');
+  }
+
+  function respond(room: RoomRecord, userId: string, now: number): RoomResponse {
+    const me = memberOf(room, userId) ?? fail('You are not in this room.');
+    return { ok: true, view: viewFor(room, me.seat, now) };
+  }
+
+  /** Applies a finished session step: game-over phase and pauses after tricks/hands. */
+  function advance(room: RoomRecord, session: SessionState<unknown>, now: number): RoomRecord {
+    const game = ONLINE_GAMES[room.config.game];
+    const pause = game.pauseAfter?.(session.lastEvents) ?? 0;
+    const timer = pause && session.timer.deadline !== null ? { ...session.timer, deadline: session.timer.deadline + pause } : session.timer;
+    return {
+      ...room,
+      session: { ...session, timer },
+      phase: session.status.kind === 'playing' ? 'playing' : 'over',
+      resumeAt: pause ? now + pause : now,
+    };
+  }
+
+  async function create(userId: string, rawConfig: unknown, rawName: unknown): Promise<RoomResponse> {
+    const config = cleanConfig(rawConfig);
+    const name = cleanName(rawName);
+    const seat = config.seats.indexOf('remote');
+    config.profiles[seat] = { ...config.profiles[seat]!, name };
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const now = deps.now();
+      const room: RoomRecord = {
+        code: newCode(),
+        host: userId,
+        config,
+        phase: 'lobby',
+        version: 1,
+        members: [{ userId, seat, name }],
+        session: null,
+        lock: null,
+        resumeAt: now,
+        updatedAt: now,
+      };
+      if (await store.save(room, null, allViews(room, now))) return respond(room, userId, now);
+    }
+    return fail('Could not make a room code. Try again.');
+  }
+
+  async function handle(userId: string, req: RoomRequest): Promise<RoomResponse> {
+    try {
+      switch (req?.action) {
+        case 'create':
+          return await create(userId, req.config, req.name);
+
+        case 'view': {
+          const room = await load(req.code);
+          return respond(room, userId, deps.now());
+        }
+
+        case 'join': {
+          const name = cleanName(req.name);
+          return await mutate(req.code, userId, (room) => {
+            const me = memberOf(room, userId);
+            // Rejoining (reconnect, new tab): same seat, nothing to change.
+            if (me) return null;
+            if (room.phase !== 'lobby') fail('This game has already started.');
+            const taken = new Set(room.members.map((m) => m.seat));
+            const seat = room.config.seats.findIndex((s, i) => s === 'remote' && !taken.has(i));
+            if (seat < 0) fail('This room is full.');
+            const profiles = room.config.profiles.map((p, i) => (i === seat ? { ...p, name } : p));
+            return { ...room, config: { ...room.config, profiles }, members: [...room.members, { userId, seat, name }] };
+          });
+        }
+
+        case 'start':
+          return await mutate(req.code, userId, async (room, now) => {
+            if (room.host !== userId) fail('Only the host can start the game.');
+            if (room.phase === 'playing') fail('The game is already running.');
+            const remote = room.config.seats.filter((s) => s === 'remote').length;
+            if (room.members.length < remote) fail('Waiting for everyone to join.');
+            const game = ONLINE_GAMES[room.config.game];
+            const timer = createTimer(room.config.timerOn, game.turnSeconds * 1000);
+            const session = startSession(game.rules, controllers(room.config), game.options(room.config), timer, deps.rng, now);
+            const map = game.hiddenMap?.(session.game) ?? [];
+            let lock: RoomRecord['lock'] = null;
+            if (map.length) {
+              const secret = generateSecret();
+              lock = { hash: (await commit({ cells: map }, secret)).hash, secret, map: [...map].sort((a, b) => a - b) };
+            }
+            return { ...room, session, lock, phase: 'playing', resumeAt: now };
+          });
+
+        case 'move': {
+          if (JSON.stringify(req.move ?? null).length > MAX_MOVE_BYTES) fail('Move too large.');
+          return await mutate(req.code, userId, (room, now) => {
+            const me = memberOf(room, userId) ?? fail('You are not in this room.');
+            if (room.phase !== 'playing' || !room.session) fail('The game is not running.');
+            if (req.version !== room.version) fail('stale');
+            const game = ONLINE_GAMES[room.config.game];
+            if (game.rules.currentSeat(room.session!.game) !== me.seat) fail('It is not your turn.');
+            let session: SessionState<unknown>;
+            try {
+              session = playMove(game.rules, room.session!, me.seat, req.move, deps.rng, now);
+            } catch {
+              return fail('That move is not allowed.');
+            }
+            return advance(room, session, now);
+          });
+        }
+
+        case 'tick':
+          return await mutate(req.code, userId, (room, now) => {
+            memberOf(room, userId) ?? fail('You are not in this room.');
+            if (room.phase !== 'playing' || !room.session || now < room.resumeAt) return null;
+            const game = ONLINE_GAMES[room.config.game];
+            const session = tick(game.rules, room.session, now);
+            return session === room.session ? null : advance(room, session, now);
+          });
+
+        case 'step':
+          return await mutate(req.code, userId, (room, now) => {
+            memberOf(room, userId) ?? fail('You are not in this room.');
+            if (room.phase !== 'playing' || !room.session) return null;
+            if (now < room.resumeAt || now < room.updatedAt + COMPUTER_DELAY_MS) return null;
+            const game = ONLINE_GAMES[room.config.game];
+            const session = playComputerTurn(game.rules, room.session, deps.rng, now);
+            return session === room.session ? null : advance(room, session, now);
+          });
+
+        default:
+          return fail('Unknown request.');
+      }
+    } catch (e) {
+      if (e instanceof RoomError) return { ok: false, error: e.message };
+      throw e;
+    }
+  }
+
+  return { handle };
+}
+
+/** In-memory store for tests and local development. */
+export function memoryStore(): RoomStore & { rooms: Map<string, RoomRecord>; views: Map<string, SeatView> } {
+  const rooms = new Map<string, RoomRecord>();
+  const views = new Map<string, SeatView>();
+  const copy = <T>(x: T): T => structuredClone(x);
+  return {
+    rooms,
+    views,
+    async load(code) {
+      const r = rooms.get(code);
+      return r ? copy(r) : null;
+    },
+    async save(room, expected, seatViews) {
+      const cur = rooms.get(room.code);
+      if (expected === null ? cur : cur?.version !== expected) return false;
+      // Round-trip through JSON, as the database does.
+      rooms.set(room.code, JSON.parse(JSON.stringify(room)));
+      for (const v of seatViews) views.set(`${room.code}:${v.seat}`, JSON.parse(JSON.stringify(v.view)));
+      return true;
+    },
+  };
+}

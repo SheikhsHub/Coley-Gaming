@@ -1,0 +1,96 @@
+/**
+ * Per-game facts the room server needs: the rules, how to build options from
+ * the host's setup, and what each seat may see.
+ *
+ * `redact` is the security boundary for hidden information. Anything it
+ * leaves in a view reaches that player's browser.
+ */
+import type { GameEvent, GameRules, Seat } from '../engine/types';
+import { utttRules, type UtttState } from '../games/uttt/rules';
+import { checkersRules, type CheckersState, type Variant } from '../games/checkers/rules';
+import { morrisRules } from '../games/morris/rules';
+import { goRules, type BoardSize } from '../games/go/rules';
+import { corneredRules } from '../games/cornered/rules';
+import { spadesRules, type SpadesSettings, type SpadesState } from '../games/spades/rules';
+import type { OnlineGameId, RoomConfig } from './protocol';
+
+export interface OnlineGame {
+  // The registry holds every game's rules; the state type differs per game.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  rules: GameRules<any, any, any>;
+  turnSeconds: number;
+  options(config: RoomConfig): unknown;
+  /** The game as `seat` may see it (null = someone not seated). Must not mutate. */
+  redact(state: unknown, seat: Seat | null, over: boolean): unknown;
+  /** Hidden map to lock with the fair-play code, if the game has one. */
+  hiddenMap?(state: unknown): number[];
+  /** Milliseconds to wait (no computer moves, timer paused) after these events. */
+  pauseAfter?(events: GameEvent[]): number;
+}
+
+export function spadesSettings(raw: Record<string, string> = {}): Partial<SpadesSettings> {
+  const removed = ['CH', 'CD', 'HD'].includes(raw.removed ?? '') ? (raw.removed as SpadesSettings['removed']) : 'CH';
+  return {
+    removed,
+    bagPenalty: raw.bagPenalty === '0' ? 0 : 100,
+    target: raw.target === '300' ? 300 : 500,
+  };
+}
+
+export const HIDDEN_CARD = '??';
+
+const same = (state: unknown) => state;
+
+export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
+  spades: {
+    rules: spadesRules,
+    turnSeconds: 15,
+    // The server never takes a seed or dealer from a browser.
+    options: (c) => ({ settings: spadesSettings(c.settings) }),
+    redact: (state, seat) => {
+      const s = state as SpadesState;
+      return {
+        ...s,
+        seed: 0,
+        hands: s.hands.map((h, i) => (i === seat ? h : h.map(() => HIDDEN_CARD))),
+      } satisfies SpadesState;
+    },
+    pauseAfter: (events) => (events.some((e) => e.kind === 'hand') ? 8000 : events.some((e) => e.kind === 'trick') ? 1500 : 0),
+  },
+  'ultimate-ttt': {
+    rules: utttRules,
+    turnSeconds: 15,
+    options: () => ({}),
+    redact: (state, _seat, over) => {
+      const s = state as UtttState;
+      // Keep only mines already set off (public knowledge); untriggered ones stay on the server.
+      return over ? s : ({ ...s, mines: [], mineMap: s.mineMap.filter((c) => !s.mines.includes(c)) } satisfies UtttState);
+    },
+    hiddenMap: (state) => (state as UtttState).mineMap,
+  },
+  checkers: {
+    rules: checkersRules,
+    turnSeconds: 15,
+    options: (c) => ({ variant: (c.variant === 'modern' ? 'modern' : 'classic') as Variant }),
+    redact: (state, _seat, over) => {
+      const s = state as CheckersState;
+      return over ? s : ({ ...s, traps: [], trapMap: s.trapMap.filter((c) => !s.traps.includes(c)) } satisfies CheckersState);
+    },
+    hiddenMap: (state) => {
+      const s = state as CheckersState;
+      return s.variant === 'modern' ? s.trapMap : [];
+    },
+  },
+  morris: { rules: morrisRules, turnSeconds: 15, options: () => ({}), redact: same },
+  go: {
+    rules: goRules,
+    turnSeconds: 30,
+    options: (c) => ({ size: ([9, 13, 19].includes(Number(c.variant)) ? Number(c.variant) : 9) as BoardSize }),
+    redact: same,
+  },
+  cornered: { rules: corneredRules, turnSeconds: 15, options: (c) => ({ players: c.seats.length }), redact: same },
+};
+
+export function isOnlineGame(id: string): id is OnlineGameId {
+  return Object.prototype.hasOwnProperty.call(ONLINE_GAMES, id);
+}

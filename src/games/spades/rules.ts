@@ -349,8 +349,9 @@ export function lowestFirst(cards: Card[]): Card[] {
 export function onTimeout(s: SpadesState): Transition<SpadesState> {
   if (s.result.kind !== 'playing') return { state: s, events: [] };
   if (s.phase === 'bidding') {
+    // Partner bid 13: no number fits under the 13-book cap, so the only bid left is nil.
     const ok = allowedBids(s, s.turn);
-    return applyMove(s, s.turn, { kind: 'bid', n: ok.numbers[0]! });
+    return applyMove(s, s.turn, { kind: 'bid', n: ok.numbers[0] ?? 0 });
   }
   return applyMove(s, s.turn, { kind: 'play', card: lowestFirst(legalCards(s, s.turn))[0]! });
 }
@@ -421,6 +422,7 @@ function nilSafe(hand: Card[]): boolean {
 export function chooseBid(s: SpadesState, seat: Seat, level: AiLevel, rng: Rng): SpadesMove {
   const ok = allowedBids(s, seat);
   const hand = s.hands[seat]!;
+  if (!ok.numbers.length) return { kind: 'bid', n: 0 };
   if (level === 'challenging' && ok.nil && nilSafe(hand)) return { kind: 'bid', n: 0 };
   let n = Math.round(countBooks(hand).estimate);
   if (level === 'simple') n += randomInt(rng, 3) - 1;

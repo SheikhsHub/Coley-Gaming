@@ -1,0 +1,196 @@
+import { createRoomService, memoryStore, COMPUTER_DELAY_MS } from '../server/rooms';
+import { seededRng } from '../src/engine/rng';
+import { ONLINE_GAMES, HIDDEN_CARD } from '../src/online/registry';
+import type { RoomConfig, RoomResponse, SeatView } from '../src/online/protocol';
+import { defaultProfile } from '../src/ui/players';
+import type { SpadesState } from '../src/games/spades/rules';
+import type { UtttState } from '../src/games/uttt/rules';
+import type { CheckersState } from '../src/games/checkers/rules';
+
+function setup() {
+  let t = 1_000_000;
+  const store = memoryStore();
+  const clock = { advance: (ms: number) => (t += ms) };
+  const svc = createRoomService(store, { now: () => t, rng: seededRng(7) });
+  return { store, svc, clock };
+}
+
+const ok = (r: RoomResponse): SeatView => {
+  if (!r.ok) throw new Error(r.error);
+  return r.view;
+};
+
+function config(game: RoomConfig['game'], seats: RoomConfig['seats'], extra: Partial<RoomConfig> = {}): RoomConfig {
+  return { game, seats, profiles: seats.map((_, i) => defaultProfile(i)), timerOn: true, ...extra };
+}
+
+describe('online rooms', () => {
+  it('creates a room, lets people join by code, and rejoins the same seat', async () => {
+    const { svc } = setup();
+    const v = ok(await svc.handle('host', { action: 'create', config: config('morris', ['remote', 'remote']), name: 'Omar' }));
+    expect(v.code).toMatch(/^[A-Z2-9]{5}$/);
+    expect(v.phase).toBe('lobby');
+    const j = ok(await svc.handle('guest', { action: 'join', code: v.code.toLowerCase(), name: '  Aunt  Bev ' }));
+    expect(j.members.map((m) => [m.seat, m.name])).toEqual([[0, 'Omar'], [1, 'Aunt Bev']]);
+    expect(j.config.profiles[1]!.name).toBe('Aunt Bev');
+    const again = ok(await svc.handle('guest', { action: 'join', code: v.code, name: 'Other name' }));
+    expect(again.members).toHaveLength(2);
+    const full = await svc.handle('stranger', { action: 'join', code: v.code, name: 'X' });
+    expect(full).toEqual({ ok: false, error: 'This room is full.' });
+  });
+
+  it('rejects bad input with plain messages', async () => {
+    const { svc } = setup();
+    expect(await svc.handle('a', { action: 'join', code: 'NOPE!', name: 'x' })).toMatchObject({ ok: false });
+    expect(await svc.handle('a', { action: 'join', code: 'ABCDE', name: 'x' })).toMatchObject({ ok: false, error: expect.stringContaining('No room') });
+    expect(await svc.handle('a', { action: 'create', config: config('morris', ['remote', 'remote']), name: '   ' })).toMatchObject({ ok: false });
+    expect(await svc.handle('a', { action: 'create', config: { ...config('morris', ['remote', 'remote']), game: 'sketch' as never }, name: 'A' })).toMatchObject({ ok: false });
+    expect(await svc.handle('a', { action: 'create', config: config('morris', ['simple', 'simple']), name: 'A' })).toMatchObject({ ok: false });
+    expect(await svc.handle('a', { action: 'create', config: config('morris', ['remote', 'remote', 'remote']), name: 'A' })).toMatchObject({ ok: false });
+  });
+
+  it('only the host starts, and only once everyone has joined', async () => {
+    const { svc } = setup();
+    const v = ok(await svc.handle('host', { action: 'create', config: config('go', ['remote', 'remote'], { variant: '9' }), name: 'A' }));
+    expect(await svc.handle('host', { action: 'start', code: v.code })).toMatchObject({ ok: false, error: expect.stringContaining('Waiting') });
+    ok(await svc.handle('g', { action: 'join', code: v.code, name: 'B' }));
+    expect(await svc.handle('g', { action: 'start', code: v.code })).toMatchObject({ ok: false, error: expect.stringContaining('host') });
+    const s = ok(await svc.handle('host', { action: 'start', code: v.code }));
+    expect(s.phase).toBe('playing');
+    expect(s.turnSeat).toBe(0);
+    expect(s.deadline).toBe(s.serverNow + 30_000);
+    expect(await svc.handle('late', { action: 'join', code: v.code, name: 'C' })).toMatchObject({ ok: false, error: expect.stringContaining('started') });
+  });
+
+  it('applies moves only for the seat whose turn it is, with version checks', async () => {
+    const { svc } = setup();
+    const v = ok(await svc.handle('h', { action: 'create', config: config('ultimate-ttt', ['remote', 'remote']), name: 'A' }));
+    ok(await svc.handle('g', { action: 'join', code: v.code, name: 'B' }));
+    let s = ok(await svc.handle('h', { action: 'start', code: v.code }));
+    expect(await svc.handle('g', { action: 'move', code: v.code, version: s.version, move: 0 })).toMatchObject({ ok: false, error: expect.stringContaining('not your turn') });
+    expect(await svc.handle('h', { action: 'move', code: v.code, version: s.version - 1, move: 0 })).toEqual({ ok: false, error: 'stale' });
+    expect(await svc.handle('h', { action: 'move', code: v.code, version: s.version, move: 9999 })).toMatchObject({ ok: false, error: expect.stringContaining('not allowed') });
+    expect(await svc.handle('outsider', { action: 'move', code: v.code, version: s.version, move: 0 })).toMatchObject({ ok: false, error: expect.stringContaining('not in this room') });
+    s = ok(await svc.handle('h', { action: 'move', code: v.code, version: s.version, move: 0 }));
+    expect(s.turnSeat).toBe(1);
+  });
+
+  it('never sends hidden mines, traps, other hands or the deal seed to a browser', async () => {
+    const { svc, store } = setup();
+    // Ultimate Tic Tac Toe mines.
+    const u = ok(await svc.handle('h', { action: 'create', config: config('ultimate-ttt', ['remote', 'simple']), name: 'A' }));
+    const us = ok(await svc.handle('h', { action: 'start', code: u.code }));
+    const full = store.rooms.get(u.code)!.session!.game as UtttState;
+    expect(full.mines.length).toBeGreaterThan(0);
+    const g = us.game as UtttState;
+    expect(g.mines).toEqual([]);
+    expect(g.mineMap).toEqual([]);
+    expect(us.lock).toMatchObject({ secret: null, map: null });
+    expect(JSON.stringify(store.views.get(`${u.code}:0`))).not.toContain(full.mineMap.join(','));
+
+    // Modern Checkers traps.
+    const c = ok(await svc.handle('h', { action: 'create', config: config('checkers', ['remote', 'remote'], { variant: 'modern' }), name: 'A' }));
+    ok(await svc.handle('g', { action: 'join', code: c.code, name: 'B' }));
+    const cs = ok(await svc.handle('h', { action: 'start', code: c.code }));
+    expect((store.rooms.get(c.code)!.session!.game as CheckersState).traps).toHaveLength(4);
+    expect((cs.game as CheckersState).traps).toEqual([]);
+    expect((cs.game as CheckersState).trapMap).toEqual([]);
+    expect(cs.lock?.hash).toMatch(/^[0-9a-f]{64}$/);
+
+    // Spades hands and seed.
+    const sp = ok(await svc.handle('h', { action: 'create', config: config('spades', ['remote', 'remote', 'simple', 'simple']), name: 'A' }));
+    ok(await svc.handle('g', { action: 'join', code: sp.code, name: 'B' }));
+    ok(await svc.handle('h', { action: 'start', code: sp.code }));
+    const real = store.rooms.get(sp.code)!.session!.game as SpadesState;
+    for (const seat of [0, 1, 2, 3]) {
+      const view = store.views.get(`${sp.code}:${seat}`)!;
+      const s = view.game as SpadesState;
+      expect(s.seed).toBe(0);
+      expect(s.hands[seat]).toEqual(real.hands[seat]);
+      for (const other of [0, 1, 2, 3].filter((o) => o !== seat)) {
+        expect(s.hands[other]!.every((card) => card === HIDDEN_CARD)).toBe(true);
+        expect(s.hands[other]).toHaveLength(real.hands[other]!.length);
+      }
+      const text = JSON.stringify(view);
+      expect(text).not.toContain(String(real.seed));
+      for (const other of [0, 1, 2, 3].filter((o) => o !== seat)) for (const card of real.hands[other]!) {
+        if (!real.hands[seat]!.includes(card)) expect(s.hands.flat()).not.toContain(card);
+      }
+    }
+  });
+
+  it('reveals the mine map and secret only when the game is over', async () => {
+    const { svc, clock } = setup();
+    const v = ok(await svc.handle('h', { action: 'create', config: config('ultimate-ttt', ['remote', 'challenging']), name: 'A' }));
+    let s = ok(await svc.handle('h', { action: 'start', code: v.code }));
+    const ttt = ONLINE_GAMES['ultimate-ttt'].rules;
+    for (let n = 0; n < 400 && s.phase === 'playing'; n++) {
+      clock.advance(COMPUTER_DELAY_MS);
+      if (s.turnSeat === 0) {
+        const move = ttt.legalMoves(s.game, 0)[0];
+        s = ok(await svc.handle('h', { action: 'move', code: v.code, version: s.version, move }));
+      } else s = ok(await svc.handle('h', { action: 'step', code: v.code }));
+    }
+    expect(s.phase).toBe('over');
+    expect(s.lock?.secret).toMatch(/^[0-9a-f]{32}$/);
+    expect(s.lock?.map?.length).toBe(9);
+    expect((s.game as UtttState).mineMap).toEqual(s.lock!.map);
+  });
+
+  it('times out a player only after the deadline, and pauses after a Spades trick', async () => {
+    const { svc, clock } = setup();
+    const v = ok(await svc.handle('h', { action: 'create', config: config('morris', ['remote', 'remote']), name: 'A' }));
+    ok(await svc.handle('g', { action: 'join', code: v.code, name: 'B' }));
+    const s = ok(await svc.handle('h', { action: 'start', code: v.code }));
+    clock.advance(10_000);
+    expect(ok(await svc.handle('g', { action: 'tick', code: v.code })).version).toBe(s.version);
+    clock.advance(5_001);
+    const t = ok(await svc.handle('g', { action: 'tick', code: v.code }));
+    expect(t.turnSeat).toBe(1);
+    expect(t.lastEvents[0]).toMatchObject({ kind: 'timeout', seat: 0 });
+
+    // Spades: everyone remote except one computer; play until a trick ends.
+    const sp = ok(await svc.handle('h', { action: 'create', config: config('spades', ['remote', 'simple', 'simple', 'simple']), name: 'A' }));
+    let x = ok(await svc.handle('h', { action: 'start', code: sp.code }));
+    const rules = ONLINE_GAMES.spades.rules;
+    for (let n = 0; n < 60; n++) {
+      clock.advance(COMPUTER_DELAY_MS);
+      if (x.turnSeat === 0) x = ok(await svc.handle('h', { action: 'move', code: sp.code, version: x.version, move: rules.legalMoves(x.game, 0)[0] }));
+      else x = ok(await svc.handle('h', { action: 'step', code: sp.code }));
+      if (x.lastEvents.some((e) => e.kind === 'trick')) break;
+    }
+    expect(x.lastEvents.some((e) => e.kind === 'trick')).toBe(true);
+    expect(x.resumeAt).toBe(x.serverNow + 1500);
+    if (x.turnSeat !== 0) {
+      // Computer waits for the pause.
+      clock.advance(COMPUTER_DELAY_MS);
+      expect(ok(await svc.handle('h', { action: 'step', code: sp.code })).version).toBe(x.version);
+      clock.advance(1500);
+      expect(ok(await svc.handle('h', { action: 'step', code: sp.code })).version).toBe(x.version + 1);
+    } else {
+      expect(x.deadline).toBe(x.serverNow + 15_000 + 1500);
+    }
+  });
+
+  it('plays a full game of every online game with computers through JSON storage', async () => {
+    for (const game of Object.keys(ONLINE_GAMES) as RoomConfig['game'][]) {
+      const { svc, clock } = setup();
+      const rules = ONLINE_GAMES[game].rules;
+      const n = game === 'spades' ? 4 : 2;
+      const seats: RoomConfig['seats'] = ['remote', ...Array.from({ length: n - 1 }, () => 'simple' as const)];
+      const v = ok(await svc.handle('h', { action: 'create', config: config(game, seats, { settings: { target: '300' } }), name: 'A' }));
+      let s = ok(await svc.handle('h', { action: 'start', code: v.code }));
+      for (let i = 0; i < 20000 && s.phase === 'playing'; i++) {
+        clock.advance(10_000);
+        if (s.turnSeat === 0) {
+          const moves = rules.legalMoves(s.game, 0);
+          s = ok(await svc.handle('h', { action: 'move', code: v.code, version: s.version, move: moves[moves.length - 1] }));
+        } else s = ok(await svc.handle('h', { action: 'step', code: v.code }));
+      }
+      expect(s.phase, game).toBe('over');
+      expect(s.status.kind, game).not.toBe('playing');
+      // Host can start a new game in the same room.
+      expect(ok(await svc.handle('h', { action: 'start', code: v.code })).phase, game).toBe('playing');
+    }
+  }, 60_000);
+});

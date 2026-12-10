@@ -1,5 +1,5 @@
 /** Live end-to-end test against the deployed site and real Supabase. Run with vitest.live.config.ts. */
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
 import { ONLINE_GAMES } from '../../src/online/registry';
 import type { RoomConfig, RoomRequest, SeatView } from '../../src/online/protocol';

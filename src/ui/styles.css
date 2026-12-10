@@ -457,13 +457,13 @@ fieldset.variants { flex-wrap: wrap; }
 .live.on { color: #15803d; }
 .room-seat.empty { opacity: 0.6; }
 .room-who { font-weight: 650; font-size: 1.05rem; }
-.room-toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 50; max-width: min(92vw, 480px); margin: 0; padding: 12px 18px; border-radius: 12px; background: var(--ink, #1f2328); color: var(--white); font-weight: 650; box-shadow: var(--shadow); animation: pop 200ms ease; }
+.room-toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 50; max-width: min(92vw, 480px); margin: 0; padding: 12px 18px; border-radius: 12px; background: var(--ink, #1f2328); color: var(--white); font-weight: 650; box-shadow: var(--shadow); animation: toast-in 200ms ease; }
 
 /* Rules sheet */
 .rules-btn { right: 68px; font-weight: 800; color: var(--accent, var(--ink)); }
 .play-bar, .setup-bar { padding-right: 120px; }
 .sheet-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(15, 18, 22, 0.45); display: flex; align-items: flex-end; justify-content: center; }
-.sheet { width: min(100%, 640px); max-height: 85vh; overflow-y: auto; background: var(--white); border-radius: 20px 20px 0 0; padding: 18px 18px 28px; box-shadow: var(--shadow); animation: pop 200ms ease; }
+.sheet { width: min(100%, 640px); max-height: 85vh; overflow-y: auto; background: var(--white); border-radius: 20px 20px 0 0; padding: 18px 18px 28px; box-shadow: var(--shadow); animation: toast-in 200ms ease; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: -18px; background: var(--white); padding: 4px 0 8px; }
 .sheet-head h2 { margin: 0; font-size: 1.3rem; }
 .sheet-section h3 { margin: 14px 0 6px; font-size: 1.05rem; color: var(--accent, var(--ink)); }
@@ -478,3 +478,4 @@ fieldset.variants { flex-wrap: wrap; }
 .setup > .actions { position: sticky; bottom: 0; z-index: 5; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--paper) 75%, transparent); }
 .play-bar .ghost, .setup-bar .ghost { white-space: nowrap; }
 .tips-toggle:not(.on) { opacity: 0.75; text-decoration: line-through; }
+@keyframes toast-in { from { transform: translate(-50%, 8px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }

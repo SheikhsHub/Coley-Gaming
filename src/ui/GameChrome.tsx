@@ -131,7 +131,8 @@ export function ResultPanel({
 }: {
   status: GameStatus;
   profiles: PlayerProfile[];
-  onAgain: () => void;
+  /** Absent in an online room for everyone but the host. */
+  onAgain?: () => void;
   onExit: () => void;
   children?: ReactNode;
 }) {
@@ -154,9 +155,13 @@ export function ResultPanel({
         <h2>{title}</h2>
         {children}
         <div className="actions">
-          <button className="primary" onClick={onAgain}>
-            Play again
-          </button>
+          {onAgain ? (
+            <button className="primary" onClick={onAgain}>
+              Play again
+            </button>
+          ) : (
+            <p className="note">Waiting for the host to play again.</p>
+          )}
           <button className="secondary" onClick={onExit}>
             Games
           </button>

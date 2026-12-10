@@ -24,7 +24,7 @@ import { isOnlineGame, spadesSettings } from '../online/registry';
 import { defaultProfile } from './players';
 import { Lobby } from './Lobby';
 import { Setup, type SetupResult } from './Setup';
-import { JoinRoom, RoomScreen, normaliseCode, roomConfig } from './RoomScreen';
+import { JoinRoom, RoomScreen, normaliseCode, roomConfig, savedRoom } from './RoomScreen';
 import { isMuted, play, setMuted } from './sound';
 
 type Screen =
@@ -33,13 +33,16 @@ type Screen =
   | { name: 'tutorial'; game: GameInfo }
   | { name: 'practice'; game: GameInfo }
   | { name: 'play'; game: GameInfo; setup: SetupResult; round: number }
-  | { name: 'join'; code?: string }
+  | { name: 'join'; code?: string; resume?: boolean }
   | { name: 'room'; view: SeatView };
 
 /** A shared link (`/?room=CODE`) opens the join screen with the code filled in. */
 function firstScreen(): Screen {
   const code = new URLSearchParams(window.location.search).get('room');
-  if (!code) return { name: 'lobby' };
+  if (!code) {
+    const saved = onlineAvailable ? savedRoom() : null;
+    return saved ? { name: 'join', code: saved, resume: true } : { name: 'lobby' };
+  }
   window.history.replaceState(null, '', window.location.pathname);
   return { name: 'join', code: normaliseCode(code) };
 }
@@ -65,7 +68,7 @@ export function App() {
         {muted ? '🔇' : '🔊'}
       </button>
       {screen.name === 'lobby' && <Lobby onPick={toSetup} onJoin={onlineAvailable ? () => setScreen({ name: 'join' }) : undefined} />}
-      {screen.name === 'join' && <JoinRoom code={screen.code} onBack={toLobby} onJoined={(view) => setScreen({ name: 'room', view })} />}
+      {screen.name === 'join' && <JoinRoom code={screen.code} resume={screen.resume} onBack={toLobby} onJoined={(view) => setScreen({ name: 'room', view })} />}
       {screen.name === 'room' && <RoomScreen key={screen.view.code} initial={screen.view} onExit={toLobby} />}
       {screen.name === 'setup' && (
         <Setup

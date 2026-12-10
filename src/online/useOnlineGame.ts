@@ -23,6 +23,8 @@ export interface OnlineHandle {
   initial: SeatView;
   /** Called with every newer view (the room screen uses it for the lobby and exit). */
   onView?: (v: SeatView) => void;
+  /** Called when the server turns down something this device asked for. */
+  onError?: (message: string) => void;
 }
 
 export function seatControllers(config: RoomConfig): SeatController[] {
@@ -93,7 +95,15 @@ export function useOnlineGame<S, M>(handle: OnlineHandle, soundFor: (e: GameEven
   const { code, mySeat } = handle;
   const { view, live, accept, refresh, serverNow } = useRoomView(code, mySeat, handle.initial, handle.onView);
   const [now, setNow] = useState(serverNow);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setErrorState] = useState<string | null>(null);
+  const onError = handle.onError;
+  const setError = useCallback(
+    (e: string | null) => {
+      setErrorState(e);
+      if (e) onError?.(e);
+    },
+    [onError],
+  );
   const seats = useMemo(() => seatControllers(view.config), [view.config]);
   const playing = view.phase === 'playing';
 
@@ -135,18 +145,20 @@ export function useOnlineGame<S, M>(handle: OnlineHandle, soundFor: (e: GameEven
     (by: Seat, move: M) => {
       if (by !== mySeat) return;
       setError(null);
-      void roomCall({ action: 'move', code, version: latestVersion(view), move }).then((r) => {
+      void roomCall({ action: 'move', code, version: view.version, move }).then((r) => {
         if (r.ok) accept(r.view);
         else if (r.error === 'stale') void refresh();
         else setError(r.error);
       });
     },
-    [code, mySeat, view, accept, refresh],
+    [code, mySeat, view, accept, refresh, setError],
   );
 
-  const restart = useCallback(() => {
+  const startAgain = useCallback(() => {
     void roomCall({ action: 'start', code }).then((r) => (r.ok ? accept(r.view) : setError(r.error)));
-  }, [code, accept]);
+  }, [code, accept, setError]);
+  // Only the host can start the next game; others see a waiting note instead.
+  const restart = iAmHost ? startAgain : undefined;
 
   const session: SessionState<S> = useMemo(
     () => ({
@@ -175,4 +187,3 @@ export function useOnlineGame<S, M>(handle: OnlineHandle, soundFor: (e: GameEven
   };
 }
 
-const latestVersion = (v: SeatView) => v.version;

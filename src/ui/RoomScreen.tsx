@@ -2,7 +2,7 @@
  * Online rooms: create a room from setup, join with a code or link, wait in
  * the room until the host starts, then play with this device as one seat.
  */
-import { useCallback, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { gameById, turnSeconds } from '../games/catalog';
 import type { SeatController } from '../engine/session';
 import { UtttScreen } from '../games/uttt/UtttScreen';
@@ -16,7 +16,7 @@ import { SpadesScreen } from '../games/spades/SpadesScreen';
 import { roomCall } from '../online/client';
 import { CODE_RE, type RoomConfig, type SeatView } from '../online/protocol';
 import { spadesSettings } from '../online/registry';
-import { seatControllers, useRoomView } from '../online/useOnlineGame';
+import { seatControllers, useRoomView, type OnlineHandle } from '../online/useOnlineGame';
 import { Icon } from './Icon';
 import { colourHex } from './players';
 
@@ -38,6 +38,26 @@ function rememberName(name: string) {
   }
 }
 
+const ROOM_KEY = 'coley-gaming.room';
+
+/** The room this browser is in, so a reload or reopened tab goes straight back. */
+export function savedRoom(): string | null {
+  try {
+    return localStorage.getItem(ROOM_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function rememberRoom(code: string | null) {
+  try {
+    if (code) localStorage.setItem(ROOM_KEY, code);
+    else localStorage.removeItem(ROOM_KEY);
+  } catch {
+    /* private mode */
+  }
+}
+
 /** The link family members open to join. */
 export function roomLink(code: string): string {
   return `${window.location.origin}/?room=${code}`;
@@ -49,7 +69,18 @@ export function normaliseCode(raw: string): string {
 }
 
 /** Join screen: a code (pre-filled from a link) and the player's name. */
-export function JoinRoom({ code: given, onJoined, onBack }: { code?: string; onJoined: (v: SeatView) => void; onBack: () => void }) {
+export function JoinRoom({
+  code: given,
+  resume = false,
+  onJoined,
+  onBack,
+}: {
+  code?: string;
+  /** Rejoin automatically (a reload mid-game): the server gives back the same seat. */
+  resume?: boolean;
+  onJoined: (v: SeatView) => void;
+  onBack: () => void;
+}) {
   const [code, setCode] = useState(given ?? '');
   const [name, setName] = useState(savedName);
   const [busy, setBusy] = useState(false);
@@ -61,11 +92,21 @@ export function JoinRoom({ code: given, onJoined, onBack }: { code?: string; onJ
     setBusy(true);
     setError(null);
     rememberName(name.trim());
-    const r = await roomCall({ action: 'join', code: clean, name: name.trim() });
+    const r = await roomCall({ action: 'join', code: clean, name: name.trim() || 'Player' });
     setBusy(false);
     if (r.ok) onJoined(r.view);
-    else setError(r.error);
+    else {
+      if (resume) rememberRoom(null);
+      setError(resume ? `Could not get back into room ${clean}: ${r.error}` : r.error);
+    }
   };
+
+  const tried = useRef(false);
+  useEffect(() => {
+    if (!resume || tried.current) return;
+    tried.current = true;
+    void join();
+  });
 
   return (
     <main className="setup room">
@@ -111,7 +152,12 @@ export function JoinRoom({ code: given, onJoined, onBack }: { code?: string; onJ
 }
 
 /** A created or joined room: the waiting room, then the game. */
-export function RoomScreen({ initial, onExit }: { initial: SeatView; onExit: () => void }) {
+export function RoomScreen({ initial, onExit: leave }: { initial: SeatView; onExit: () => void }) {
+  useEffect(() => rememberRoom(initial.code), [initial.code]);
+  const onExit = useCallback(() => {
+    rememberRoom(null);
+    leave();
+  }, [leave]);
   const [started, setStarted] = useState<SeatView | null>(initial.phase === 'lobby' ? null : initial);
   if (started) return <RoomGame view={started} onExit={onExit} />;
   return <WaitingRoom initial={initial} onStarted={setStarted} onExit={onExit} />;
@@ -206,9 +252,28 @@ function WaitingRoom({ initial, onStarted, onExit }: { initial: SeatView; onStar
 }
 
 function RoomGame({ view, onExit }: { view: SeatView; onExit: () => void }) {
+  const [toast, setToast] = useState<{ text: string; key: number } | null>(null);
+  const onError = useCallback((text: string) => {
+    const key = Date.now();
+    setToast({ text, key });
+    setTimeout(() => setToast((t) => (t?.key === key ? null : t)), 4000);
+  }, []);
+  const [online] = useState(() => ({ code: view.code, mySeat: view.seat, initial: view, onError }));
+  return (
+    <>
+      <GameFor view={view} online={online} onExit={onExit} />
+      {toast && (
+        <p className="room-toast" role="alert">
+          {toast.text}
+        </p>
+      )}
+    </>
+  );
+}
+
+function GameFor({ view, online, onExit }: { view: SeatView; online: OnlineHandle; onExit: () => void }) {
   const info = gameById(view.config.game);
   const config = view.config;
-  const online = { code: view.code, mySeat: view.seat, initial: view };
   const common = {
     profiles: config.profiles,
     seats: seatControllers(config),

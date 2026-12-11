@@ -1,19 +1,33 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { CATEGORIES, GAMES, type GameCategory, type GameInfo } from '../games/catalog';
 
 type Shelf = 'all' | GameCategory;
 
+const labelOf = (c: GameCategory) => CATEGORIES.find((x) => x.id === c)!.label;
+const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ');
+
+/** Matches every word of the search against a game's name, tagline and category. */
+export function searchGames(query: string): readonly GameInfo[] {
+  const words = norm(query).split(/\s+/).filter(Boolean);
+  if (!words.length) return GAMES;
+  return GAMES.filter((g) => {
+    const hay = norm(`${g.name} ${g.tagline} ${labelOf(g.category)}`);
+    return words.every((w) => hay.includes(w));
+  });
+}
+
 export function Lobby({ onPick, onJoin, onStats }: { onPick: (game: GameInfo) => void; onJoin?: () => void; onStats?: () => void }) {
   const [shelf, setShelf] = useState<Shelf>('all');
+  const [query, setQuery] = useState('');
+  const results = useMemo(() => searchGames(query), [query]);
+  const searching = query.trim().length > 0;
   const featured = GAMES.find((g) => g.featured)!;
-  const showFeatured = shelf === 'all' || shelf === featured.category;
-  const shelves = shelf === 'all' ? CATEGORIES : CATEGORIES.filter((c) => c.id === shelf);
-  // Tiles count up across the page so they fan out in reading order.
-  let n = 0;
+  const [stack, setStack] = useState<GameCategory | null>(null);
+
   return (
     <main className="lobby">
       <header className="lobby-head">
-        <h1>Game Night</h1>
+        <h1>All Here</h1>
         <p>Play together on one screen, or create a room so family can join from their own phones.</p>
         <div className="lobby-actions">
           {onJoin && (
@@ -29,19 +43,41 @@ export function Lobby({ onPick, onJoin, onStats }: { onPick: (game: GameInfo) =>
         </div>
       </header>
 
-      <nav className="shelf-tabs" aria-label="Game categories">
-        {[{ id: 'all' as Shelf, label: 'All games' }, ...CATEGORIES].map((c) => (
-          <button key={c.id} className={`shelf-tab ${shelf === c.id ? 'on' : ''}`} aria-pressed={shelf === c.id} onClick={() => setShelf(c.id)}>
-            {c.label}
-            <span className="shelf-count">{c.id === 'all' ? GAMES.length : GAMES.filter((g) => g.category === c.id).length}</span>
+      <div className="lobby-search">
+        <svg aria-hidden viewBox="0 0 24 24" width="18" height="18">
+          <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
+          <path d="M20 20l-4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="What are you in the mood for?" aria-label="Search games" autoComplete="off" />
+        {searching && (
+          <button className="search-clear" aria-label="Clear search" onClick={() => setQuery('')}>
+            ✕
           </button>
-        ))}
-      </nav>
+        )}
+      </div>
 
-      {/* The key re-mounts the tiles on every switch, so they fan out again. */}
-      <div key={shelf} className="shelves">
-        {showFeatured && (
-          <button className={`tile featured ${featured.theme}`} style={{ '--i': n++ } as CSSProperties} onClick={() => onPick(featured)}>
+      {!searching && (
+        <nav className="shelf-tabs" aria-label="Game categories">
+          {[{ id: 'all' as Shelf, label: 'See all' }, ...CATEGORIES].map((c) => (
+            <button key={c.id} className={`shelf-tab ${shelf === c.id ? 'on' : ''}`} aria-pressed={shelf === c.id} onClick={() => setShelf(c.id)}>
+              {c.label}
+              <span className="shelf-count">{c.id === 'all' ? GAMES.length : GAMES.filter((g) => g.category === c.id).length}</span>
+            </button>
+          ))}
+        </nav>
+      )}
+
+      {searching ? (
+        <section className="shelf" aria-live="polite">
+          <div className="shelf-head">
+            <h2>{results.length ? `${results.length} ${results.length === 1 ? 'game' : 'games'}` : 'Nothing yet'}</h2>
+            <p>{results.length ? `for “${query.trim()}”` : 'Try a game name, or words like cards, trivia, drawing or mystery.'}</p>
+          </div>
+          <Covers games={results} onPick={onPick} />
+        </section>
+      ) : shelf === 'all' ? (
+        <div className="shelves">
+          <button className={`tile featured ${featured.theme}`} onClick={() => onPick(featured)}>
             <span className="suit" aria-hidden>
               ♠
             </span>
@@ -50,31 +86,151 @@ export function Lobby({ onPick, onJoin, onStats }: { onPick: (game: GameInfo) =>
             <span className="tile-tag">{featured.tagline}</span>
             <Players game={featured} />
           </button>
-        )}
-        {shelves.map((c) => {
-          const games = GAMES.filter((g) => g.category === c.id && !(g.featured && showFeatured));
-          return (
-            <section key={c.id} className="shelf" aria-labelledby={`shelf-${c.id}`}>
-              <div className="shelf-head">
-                <h2 id={`shelf-${c.id}`}>{c.label}</h2>
-                <p>{c.blurb}</p>
-              </div>
-              <div className="tile-grid">
-                {games.map((g) => (
-                  <button key={g.id} className={`tile ${g.theme}`} style={{ '--i': n++ } as CSSProperties} onClick={() => onPick(g)}>
-                    <span className="tile-dot" aria-hidden />
-                    <span className="tile-name">{g.name}</span>
-                    <span className="tile-tag">{g.tagline}</span>
-                    <Players game={g} />
-                    {!g.ready && <span className="soon">Coming soon</span>}
-                  </button>
-                ))}
-              </div>
-            </section>
-          );
-        })}
-      </div>
+          <div className="fans">
+            {CATEGORIES.map((c, i) => {
+              const games = GAMES.filter((g) => g.category === c.id);
+              const top = games.slice(0, 4);
+              return (
+                <button key={c.id} className="fan" style={{ '--i': i } as CSSProperties} onClick={() => setStack(c.id)} aria-label={`${c.label}: ${games.length} ${games.length === 1 ? 'game' : 'games'}`}>
+                  <span className="fan-deck" aria-hidden>
+                    {top.map((g, k) => (
+                      <span key={g.id} className={`fan-cover ${g.theme}`} style={{ '--k': k, '--n': top.length } as CSSProperties}>
+                        <span className="fan-mark">{markOf(g)}</span>
+                        <span className="fan-name">{g.name}</span>
+                      </span>
+                    ))}
+                    <Folder cat={c.id} className={`fan-folder ${themeOf(c.id)}`} />
+                  </span>
+                  <span className="fan-label">
+                    <span className="fan-title">
+                      <span className="fan-sym" aria-hidden>
+                        {c.mark}
+                      </span>
+                      {c.label}
+                    </span>
+                    <span className="fan-count">
+                      {games.length} {games.length === 1 ? 'game' : 'games'}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : (
+        // The key re-mounts the covers on every switch, so they fan out again.
+        <section key={shelf} className="shelf" aria-labelledby="shelf-head">
+          <div className="shelf-head">
+            <h2 id="shelf-head">{labelOf(shelf)}</h2>
+            <p>{CATEGORIES.find((c) => c.id === shelf)!.blurb}</p>
+          </div>
+          <Covers games={GAMES.filter((g) => g.category === shelf)} onPick={onPick} />
+        </section>
+      )}
+      {stack && <FolderStack cat={stack} onPick={onPick} onClose={() => setStack(null)} />}
     </main>
+  );
+}
+
+/** A folder takes the colour of its first game. */
+const themeOf = (c: GameCategory) => GAMES.find((g) => g.category === c)?.theme ?? '';
+
+function Folder({ cat, className }: { cat: GameCategory; className: string }) {
+  const c = CATEGORIES.find((x) => x.id === cat)!;
+  return (
+    <span className={`folder ${className}`} aria-hidden>
+      <svg viewBox="0 0 120 92">
+        <path className="folder-back" d="M6 16a8 8 0 0 1 8-8h30c3 0 5 1 7 3l7 7h48a8 8 0 0 1 8 8v8H6z" />
+        <rect className="folder-front" x="2" y="26" width="116" height="64" rx="11" />
+        <rect className="folder-shine" x="2" y="26" width="116" height="20" rx="11" />
+      </svg>
+      <span className="folder-mark">{c.mark}</span>
+    </span>
+  );
+}
+
+/**
+ * A Dock-style stack: the games spring out of the folder. Up to five fan out
+ * in an arc; more rise in a gently curving, labelled column that scrolls.
+ */
+function FolderStack({ cat, onPick, onClose }: { cat: GameCategory; onPick: (g: GameInfo) => void; onClose: () => void }) {
+  const c = CATEGORIES.find((x) => x.id === cat)!;
+  const games = GAMES.filter((g) => g.category === cat);
+  const arc = games.length <= 5;
+  const first = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    addEventListener('keydown', key);
+    first.current?.focus({ preventScroll: true });
+    return () => removeEventListener('keydown', key);
+  }, [onClose]);
+  const place = (i: number): CSSProperties => {
+    if (!arc) return { '--x': `${Math.round(-14 * Math.sin(Math.min(i, 12) * 0.13))}px`, '--d': i } as CSSProperties;
+    const t = games.length === 1 ? 0 : -1 + (2 * i) / (games.length - 1);
+    const a = (t * 50 * Math.PI) / 180;
+    const r = games.length === 1 ? 120 : 150;
+    return { '--x': `${Math.round(r * Math.sin(a))}px`, '--y': `${Math.round(-r * Math.cos(a))}px`, '--rot': `${Math.round(t * 22)}deg`, '--d': i } as CSSProperties;
+  };
+  return (
+    <div className="stack-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label={`${c.label} games`}>
+      <div className={`stack ${arc ? 'arc' : 'list'}`}>
+        {arc ? (
+          <div className="stack-arc">
+            {games.map((g, i) => (
+              <button key={g.id} ref={i === 0 ? first : undefined} className={`stack-item ${g.theme}`} style={place(i)} onClick={() => onPick(g)}>
+                <span className="stack-cover">
+                  <span className="fan-mark">{markOf(g)}</span>
+                </span>
+                <span className="stack-pill">{g.name}</span>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <ul className="stack-list">
+            {games.map((g, i) => (
+              <li key={g.id} style={place(i)}>
+                <button ref={i === 0 ? first : undefined} className={`stack-row ${g.theme}`} onClick={() => onPick(g)}>
+                  <span className="stack-pill">{g.name}</span>
+                  <span className="stack-cover small">
+                    <span className="fan-mark">{markOf(g)}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <button className="stack-folder" onClick={onClose} aria-label={`Close ${c.label}`}>
+          <Folder cat={cat} className={themeOf(cat)} />
+          <span className="stack-folder-name">{c.label}</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** A monogram for a game cover: first letters of the first two words, or the first letter. */
+function markOf(g: GameInfo): string {
+  const all = g.name.replace(/[^A-Za-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+  const words = all.filter((w) => !['or', 'of', 'a', 'the', 'and', 'in', 'me'].includes(w.toLowerCase()));
+  if (!words.length) words.push(...all);
+  return (words.length > 1 ? words[0]![0]! + words[1]![0]! : words[0]![0]!).toUpperCase();
+}
+
+function Covers({ games, onPick }: { games: readonly GameInfo[]; onPick: (g: GameInfo) => void }) {
+  return (
+    <div className="tile-grid">
+      {games.map((g, i) => (
+        <button key={g.id} className={`tile ${g.theme}`} style={{ '--i': i, '--r': `${((i % 3) - 1) * 9}deg` } as CSSProperties} onClick={() => onPick(g)}>
+          <span className="tile-mark" aria-hidden>
+            {markOf(g)}
+          </span>
+          <span className="tile-name">{g.name}</span>
+          <span className="tile-tag">{g.tagline}</span>
+          <Players game={g} />
+          {!g.ready && <span className="soon">Coming soon</span>}
+        </button>
+      ))}
+    </div>
   );
 }
 

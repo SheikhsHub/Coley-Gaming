@@ -79567,7 +79567,7 @@ var GAMES = [
 	},
 	{
 		id: "ludi",
-		category: "board",
+		category: "dice",
 		name: "Ludi",
 		tagline: "Roll a six to come out. Send them home.",
 		minPlayers: 2,
@@ -79577,7 +79577,7 @@ var GAMES = [
 	},
 	{
 		id: "dominoes",
-		category: "cards",
+		category: "domino",
 		name: "Dominoes",
 		tagline: "Match the ends. Domino!",
 		minPlayers: 2,
@@ -79618,7 +79618,7 @@ var GAMES = [
 	},
 	{
 		id: "factfib",
-		category: "trivia",
+		category: "expression",
 		name: "Fact or Fib",
 		tagline: "'80s, '90s and 2000s claims. Call it on your phone, in secret.",
 		minPlayers: 2,
@@ -79641,7 +79641,7 @@ var GAMES = [
 	},
 	{
 		id: "timecapsule",
-		category: "trivia",
+		category: "expression",
 		name: "Time Capsule",
 		tagline: "Guess the year it happened. Closest wins, exact pays double.",
 		minPlayers: 2,
@@ -79682,7 +79682,7 @@ var GAMES = [
 	},
 	{
 		id: "timeline",
-		category: "trivia",
+		category: "expression",
 		name: "Timeline Wars",
 		tagline: "Put each event in its place. Bank it or push your luck.",
 		minPlayers: 2,
@@ -79723,7 +79723,7 @@ var GAMES = [
 	},
 	{
 		id: "auction",
-		category: "trivia",
+		category: "expression",
 		name: "Auction House",
 		tagline: "Bid on the category before you see the question.",
 		minPlayers: 2,
@@ -79790,7 +79790,7 @@ var GAMES = [
 	},
 	{
 		id: "feud",
-		category: "trivia",
+		category: "expression",
 		name: "Era Feud",
 		tagline: "Millennials, Gen Z, Gen Alpha: name the top answers.",
 		minPlayers: 2,
@@ -79857,7 +79857,7 @@ var GAMES = [
 	},
 	{
 		id: "bluff",
-		category: "trivia",
+		category: "expression",
 		name: "Bluff Master",
 		tagline: "Write a fake answer. Fool your family. Spot the truth.",
 		minPlayers: 2,
@@ -79898,7 +79898,7 @@ var GAMES = [
 	},
 	{
 		id: "hiddenlink",
-		category: "trivia",
+		category: "expression",
 		name: "Hidden Link",
 		tagline: "Nine tiles, three hidden groups, one red herring.",
 		minPlayers: 2,
@@ -79921,7 +79921,7 @@ var GAMES = [
 	},
 	{
 		id: "bidprove",
-		category: "trivia",
+		category: "expression",
 		name: "Bid & Prove",
 		tagline: "How many can you name? Bid high, then prove it.",
 		minPlayers: 2,
@@ -79944,7 +79944,7 @@ var GAMES = [
 	},
 	{
 		id: "clockclash",
-		category: "trivia",
+		category: "expression",
 		name: "Clock Clash",
 		tagline: "A chess clock for trivia. Answer right to pass the clock.",
 		minPlayers: 2,
@@ -80006,7 +80006,7 @@ var GAMES = [
 	},
 	{
 		id: "pixel",
-		category: "trivia",
+		category: "expression",
 		name: "Pixel Rewind",
 		tagline: "Name the picture as it sharpens. Early guesses score big.",
 		minPlayers: 2,
@@ -80041,7 +80041,7 @@ var GAMES = [
 	},
 	{
 		id: "tug",
-		category: "trivia",
+		category: "expression",
 		name: "Tug of War",
 		tagline: "Two players, one puzzle. Answer first to pull the rope your way.",
 		minPlayers: 2,
@@ -80109,7 +80109,7 @@ var GAMES = [
 	},
 	{
 		id: "riddles",
-		category: "trivia",
+		category: "expression",
 		name: "Riddle Me This",
 		tagline: "One line at a time. Answer early for double.",
 		minPlayers: 2,
@@ -80154,7 +80154,7 @@ var GAMES = [
 	},
 	{
 		id: "hangman",
-		category: "trivia",
+		category: "expression",
 		name: "Hangman",
 		tagline: "Call letters. Solve the word before the gallows fills.",
 		minPlayers: 2,
@@ -80311,7 +80311,7 @@ var GAMES = [
 	},
 	{
 		id: "sketch",
-		category: "party",
+		category: "expression",
 		name: "Sketch It",
 		tagline: "Draw it. Guess it. Fast.",
 		minPlayers: 2,
@@ -80366,7 +80366,7 @@ var GAMES = [
 	},
 	{
 		id: "imposter",
-		category: "party",
+		category: "expression",
 		name: "Imposter",
 		tagline: "One of you is faking it. Find them.",
 		minPlayers: 3,
@@ -80392,7 +80392,7 @@ var GAMES = [
 	},
 	{
 		id: "mystery",
-		category: "party",
+		category: "expression",
 		name: "Murder Mystery",
 		tagline: "Someone here did it. Find out who.",
 		minPlayers: 4,

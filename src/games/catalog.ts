@@ -18,12 +18,13 @@ import { CASE_OPTIONS } from './mystery/cases';
 import { PACKS, PACK_IDS } from './clockclash/packs';
 import { PIXEL_CATS } from './pixel/pictures';
 
-export type GameCategory = 'cards' | 'board' | 'trivia' | 'party';
-export const CATEGORIES: { id: GameCategory; label: string; blurb: string }[] = [
-  { id: 'cards', label: 'Cards & tiles', blurb: 'Spades, dominoes and other table classics.' },
-  { id: 'board', label: 'Board games', blurb: 'Strategy for two to four.' },
-  { id: 'trivia', label: 'Trivia & words', blurb: 'Answer on your own phone, in secret.' },
-  { id: 'party', label: 'Party games', blurb: 'Drawing, bluffing and mysteries for big groups.' },
+export type GameCategory = 'board' | 'cards' | 'dice' | 'domino' | 'expression';
+export const CATEGORIES: { id: GameCategory; label: string; blurb: string; mark: string }[] = [
+  { id: 'board', label: 'Board', blurb: 'Strategy for two to four.', mark: '♟' },
+  { id: 'cards', label: 'Cards', blurb: 'Spades and other table classics.', mark: '♠' },
+  { id: 'dice', label: 'Dice', blurb: 'Roll it and race home.', mark: '⚄' },
+  { id: 'domino', label: 'Domino', blurb: 'Match the ends.', mark: '⁘' },
+  { id: 'expression', label: 'Expression', blurb: 'Trivia, words, drawing and bluffing. Say it, draw it, guess it.', mark: '✦' },
 ];
 
 export interface GameInfo {
@@ -78,77 +79,77 @@ export const GAMES: readonly GameInfo[] = [
     { id: 'classic', label: 'Classic', hint: '3×3, three in a row. Two players.', maxPlayers: 2 },
     { id: 'modern', label: 'Modern', hint: '6×6, four in a row. Two to four players.' },
   ] },
-  { id: 'ludi', category: 'board', name: 'Ludi', tagline: 'Roll a six to come out. Send them home.', minPlayers: 2, maxPlayers: 4, theme: 'theme-ludi', ready: true },
-  { id: 'dominoes', category: 'cards', name: 'Dominoes', tagline: 'Match the ends. Domino!', minPlayers: 2, maxPlayers: 4, theme: 'theme-dominoes', turnSeconds: 20, ready: true,
+  { id: 'ludi', category: 'dice', name: 'Ludi', tagline: 'Roll a six to come out. Send them home.', minPlayers: 2, maxPlayers: 4, theme: 'theme-ludi', ready: true },
+  { id: 'dominoes', category: 'domino', name: 'Dominoes', tagline: 'Match the ends. Domino!', minPlayers: 2, maxPlayers: 4, theme: 'theme-dominoes', turnSeconds: 20, ready: true,
     settings: [
       { id: 'target', label: 'Play to', hint: 'First to win this many hands wins the game.', options: [{ id: '6', label: 'Six love · 6 hands' }, { id: '3', label: '3 hands' }, { id: '1', label: '1 hand' }] },
       { id: 'partners', label: 'Partners', hint: 'Four players only. Partners sit across: Players 1 & 3 against Players 2 & 4, and a hand won by either counts for both.', options: [{ id: 'off', label: 'Every player for themselves' }, { id: 'on', label: 'Partners (4 players)' }] },
     ] },
-  { id: 'factfib', category: 'trivia', name: 'Fact or Fib', tagline: "'80s, '90s and 2000s claims. Call it on your phone, in secret.", minPlayers: 2, maxPlayers: 4, theme: 'theme-factfib', turnSeconds: 20, ready: true,
+  { id: 'factfib', category: 'expression', name: 'Fact or Fib', tagline: "'80s, '90s and 2000s claims. Call it on your phone, in secret.", minPlayers: 2, maxPlayers: 4, theme: 'theme-factfib', turnSeconds: 20, ready: true,
     settings: [
       { id: 'cards', label: 'Cards', hint: 'Highest score after the last card wins. Ties go to sudden death.', options: [{ id: '10', label: '10 cards' }, { id: '20', label: '20 cards' }] },
     ] },
-  { id: 'timecapsule', category: 'trivia', name: 'Time Capsule', tagline: 'Guess the year it happened. Closest wins, exact pays double.', minPlayers: 2, maxPlayers: 4, theme: 'theme-timecapsule', turnSeconds: 25, ready: true,
+  { id: 'timecapsule', category: 'expression', name: 'Time Capsule', tagline: 'Guess the year it happened. Closest wins, exact pays double.', minPlayers: 2, maxPlayers: 4, theme: 'theme-timecapsule', turnSeconds: 25, ready: true,
     settings: [
       { id: 'events', label: 'Events', hint: 'Highest score after the last event wins. The last one is worth double; ties go to sudden death.', options: [{ id: '12', label: '12 events' }, { id: '8', label: '8 events' }] },
       { id: 'era', label: 'Years', hint: 'Classic is the 1980s to early 2010s. Now is 2010 to 2025, for the kids.', options: [{ id: 'all', label: 'All years' }, { id: 'classic', label: 'Classic (1984–2014)' }, { id: 'now', label: 'Now (2010–2025)' }] },
     ] },
-  { id: 'timeline', category: 'trivia', name: 'Timeline Wars', tagline: 'Put each event in its place. Bank it or push your luck.', minPlayers: 2, maxPlayers: 4, theme: 'theme-timeline', turnSeconds: 30, ready: true,
+  { id: 'timeline', category: 'expression', name: 'Timeline Wars', tagline: 'Put each event in its place. Bank it or push your luck.', minPlayers: 2, maxPlayers: 4, theme: 'theme-timeline', turnSeconds: 30, ready: true,
     settings: [
       { id: 'turns', label: 'Turns each', hint: 'Every player gets the same number of turns. Highest score wins.', options: [{ id: '4', label: '4 turns each' }, { id: '6', label: '6 turns each' }] },
       { id: 'era', label: 'Years', hint: 'Classic is the 1980s to early 2010s. Now is 2010 to 2025, for the kids.', options: [{ id: 'all', label: 'All years' }, { id: 'classic', label: 'Classic (1984–2014)' }, { id: 'now', label: 'Now (2010–2025)' }] },
     ] },
-  { id: 'auction', category: 'trivia', name: 'Auction House', tagline: 'Bid on the category before you see the question.', minPlayers: 2, maxPlayers: 4, theme: 'theme-auction', turnSeconds: 20, ready: true,
+  { id: 'auction', category: 'expression', name: 'Auction House', tagline: 'Bid on the category before you see the question.', minPlayers: 2, maxPlayers: 4, theme: 'theme-auction', turnSeconds: 20, ready: true,
     settings: [
       { id: 'pack', label: 'Questions', hint: 'Brain is quick math and punctuation.', options: [{ id: 'all', label: 'Everything' }, { id: 'nostalgia', label: '’90s & 2000s' }, { id: 'now', label: 'Gen Z & now' }, { id: 'brain', label: 'Brain' }] },
       { id: 'level', label: 'Difficulty', hint: 'Medium opens at 200 (+100 a raise). Challenging opens at 400 (+200). Hard opens at 600 (+300) with the hardest questions.', options: [{ id: 'medium', label: 'Medium' }, { id: 'challenging', label: 'Challenging' }, { id: 'hard', label: 'Hard' }] },
       { id: 'lots', label: 'Lots', hint: 'Every 4th lot is a Mystery Lot; the last is the Grand Lot and pays double.', options: [{ id: '8', label: '8 lots' }, { id: '12', label: '12 lots' }] },
     ] },
-  { id: 'feud', category: 'trivia', name: 'Era Feud', tagline: 'Millennials, Gen Z, Gen Alpha: name the top answers.', minPlayers: 2, maxPlayers: 4, theme: 'theme-feud', turnSeconds: 25, ready: true,
+  { id: 'feud', category: 'expression', name: 'Era Feud', tagline: 'Millennials, Gen Z, Gen Alpha: name the top answers.', minPlayers: 2, maxPlayers: 4, theme: 'theme-feud', turnSeconds: 25, ready: true,
     settings: [
       { id: 'era', label: 'Generation', hint: 'Rotate gives every round a different generation.', options: [{ id: 'rotate', label: 'Rotate' }, { id: 'mil', label: 'Millennials' }, { id: 'genz', label: 'Gen Z' }, { id: 'alpha', label: 'Gen Alpha' }] },
       { id: 'level', label: 'Difficulty', hint: 'Medium: top 6 answers, 3 strikes. Challenging: top 7, 3 strikes. Hard: all 8, 2 strikes.', options: [{ id: 'medium', label: 'Medium' }, { id: 'challenging', label: 'Challenging' }, { id: 'hard', label: 'Hard' }] },
       { id: 'rounds', label: 'Rounds', hint: 'The second-to-last round pays double, the last pays triple.', options: [{ id: '4', label: '4 rounds' }, { id: '6', label: '6 rounds' }] },
     ] },
-  { id: 'bluff', category: 'trivia', name: 'Bluff Master', tagline: 'Write a fake answer. Fool your family. Spot the truth.', minPlayers: 2, maxPlayers: 4, theme: 'theme-bluff', turnSeconds: 45, ready: true,
+  { id: 'bluff', category: 'expression', name: 'Bluff Master', tagline: 'Write a fake answer. Fool your family. Spot the truth.', minPlayers: 2, maxPlayers: 4, theme: 'theme-bluff', turnSeconds: 45, ready: true,
     settings: [
       { id: 'rounds', label: 'Facts', hint: 'Highest score after the last fact wins. The last one is worth double.', options: [{ id: '5', label: '5 facts' }, { id: '8', label: '8 facts' }] },
       { id: 'level', label: 'Difficulty', hint: 'Easier keeps to 200 and 400 facts. Harder keeps to 400 and 600.', options: [{ id: 'all', label: 'Mixed' }, { id: 'easier', label: 'Easier' }, { id: 'harder', label: 'Harder' }] },
     ] },
-  { id: 'hiddenlink', category: 'trivia', name: 'Hidden Link', tagline: 'Nine tiles, three hidden groups, one red herring.', minPlayers: 2, maxPlayers: 4, theme: 'theme-hiddenlink', turnSeconds: 90, ready: true,
+  { id: 'hiddenlink', category: 'expression', name: 'Hidden Link', tagline: 'Nine tiles, three hidden groups, one red herring.', minPlayers: 2, maxPlayers: 4, theme: 'theme-hiddenlink', turnSeconds: 90, ready: true,
     settings: [
       { id: 'puzzles', label: 'Puzzles', hint: 'They climb from medium to hard. Ties go to sudden death.', options: [{ id: '6', label: '6 puzzles' }, { id: '4', label: '4 puzzles' }] },
     ] },
-  { id: 'bidprove', category: 'trivia', name: 'Bid & Prove', tagline: 'How many can you name? Bid high, then prove it.', minPlayers: 2, maxPlayers: 4, theme: 'theme-bidprove', turnSeconds: 45, ready: true,
+  { id: 'bidprove', category: 'expression', name: 'Bid & Prove', tagline: 'How many can you name? Bid high, then prove it.', minPlayers: 2, maxPlayers: 4, theme: 'theme-bidprove', turnSeconds: 45, ready: true,
     settings: [
       { id: 'rounds', label: 'Topics', hint: 'Most points after the last topic wins.', options: [{ id: '5', label: '5 topics' }, { id: '8', label: '8 topics' }] },
     ] },
-  { id: 'clockclash', category: 'trivia', name: 'Clock Clash', tagline: 'A chess clock for trivia. Answer right to pass the clock.', minPlayers: 2, maxPlayers: 4, theme: 'theme-clockclash', turnSeconds: 30, ready: true,
+  { id: 'clockclash', category: 'expression', name: 'Clock Clash', tagline: 'A chess clock for trivia. Answer right to pass the clock.', minPlayers: 2, maxPlayers: 4, theme: 'theme-clockclash', turnSeconds: 30, ready: true,
     alwaysTimed: true, timerLabel: 'Each player gets a time bank per round. It only runs on your turn.',
     settings: [
       { id: 'pack', label: 'Cards', hint: 'Mixed plays a different pack each round.', options: [{ id: 'mixed', label: 'Mixed: everything' }, { id: 'mixed-pictures', label: 'Mixed pictures' }, { id: 'mixed-words', label: 'Mixed words' }, ...PACK_IDS.map((id) => ({ id, label: PACKS[id].label }))] },
       { id: 'clock', label: 'Time bank', hint: 'Per player, per round. A wrong answer costs 3 seconds.', options: [{ id: '30', label: '30 seconds' }, { id: '60', label: '60 seconds' }] },
       { id: 'rounds', label: 'Rounds', hint: 'Most rounds won takes the match.', options: [{ id: '3', label: '3 rounds' }, { id: '5', label: '5 rounds' }] },
     ] },
-  { id: 'pixel', category: 'trivia', name: 'Pixel Rewind', tagline: 'Name the picture as it sharpens. Early guesses score big.', minPlayers: 2, maxPlayers: 4, theme: 'theme-pixel', turnSeconds: 8, ready: true,
+  { id: 'pixel', category: 'expression', name: 'Pixel Rewind', tagline: 'Name the picture as it sharpens. Early guesses score big.', minPlayers: 2, maxPlayers: 4, theme: 'theme-pixel', turnSeconds: 8, ready: true,
     timerLabel: '8 seconds per step, then it sharpens',
     settings: [
       { id: 'cat', label: 'Pictures', hint: 'Mixed takes from every category.', options: [{ id: 'mixed', label: 'Mixed' }, ...PIXEL_CATS.map(([id, title]) => ({ id, label: title }))] },
       { id: 'pictures', label: 'Length', hint: 'Highest score after the last picture wins.', options: [{ id: '8', label: '8 pictures' }, { id: '12', label: '12 pictures' }] },
     ] },
-  { id: 'tug', category: 'trivia', name: 'Tug of War', tagline: 'Two players, one puzzle. Answer first to pull the rope your way.', minPlayers: 2, maxPlayers: 2, theme: 'theme-tug', turnSeconds: 20, ready: true,
+  { id: 'tug', category: 'expression', name: 'Tug of War', tagline: 'Two players, one puzzle. Answer first to pull the rope your way.', minPlayers: 2, maxPlayers: 2, theme: 'theme-tug', turnSeconds: 20, ready: true,
     timerLabel: '20 seconds per puzzle',
     settings: [
       { id: 'kinds', label: 'Puzzles', hint: 'Pictures are photos and picture rebuses. Words are spelling, emoji, scrambles, missing vowels and patterns.', options: [{ id: 'all', label: 'All' }, { id: 'words', label: 'Words' }, { id: 'pictures', label: 'Pictures' }] },
       { id: 'level', label: 'Level', hint: 'Mixed takes from every level.', options: [{ id: 'mixed', label: 'Mixed' }, { id: '1', label: 'Medium' }, { id: '2', label: 'Challenging' }, { id: '3', label: 'Hard' }] },
       { id: 'limit', label: 'Length', hint: 'After the last puzzle, whoever has the knot on their side wins.', options: [{ id: '15', label: '15 puzzles' }, { id: '25', label: '25 puzzles' }] },
     ] },
-  { id: 'riddles', category: 'trivia', name: 'Riddle Me This', tagline: 'One line at a time. Answer early for double.', minPlayers: 2, maxPlayers: 4, theme: 'theme-riddles', turnSeconds: 15, ready: true,
+  { id: 'riddles', category: 'expression', name: 'Riddle Me This', tagline: 'One line at a time. Answer early for double.', minPlayers: 2, maxPlayers: 4, theme: 'theme-riddles', turnSeconds: 15, ready: true,
     settings: [
       { id: 'riddles', label: 'Riddles', hint: 'The last riddle, the Sphinx, is worth double. Ties go to sudden death.', options: [{ id: '8', label: '8 riddles' }, { id: '12', label: '12 riddles' }] },
       { id: 'level', label: 'Difficulty', hint: 'The Climb starts medium and ends hard.', options: [{ id: 'climb', label: 'The Climb' }, { id: '200', label: 'Medium' }, { id: '400', label: 'Challenging' }, { id: '600', label: 'Hard' }] },
     ] },
-  { id: 'hangman', category: 'trivia', name: 'Hangman', tagline: 'Call letters. Solve the word before the gallows fills.', minPlayers: 2, maxPlayers: 4, theme: 'theme-hangman', turnSeconds: 30, ready: true,
+  { id: 'hangman', category: 'expression', name: 'Hangman', tagline: 'Call letters. Solve the word before the gallows fills.', minPlayers: 2, maxPlayers: 4, theme: 'theme-hangman', turnSeconds: 30, ready: true,
     settings: [
       { id: 'rounds', label: 'Words', hint: 'Most points after this many words wins.', options: [{ id: '3', label: '3 words' }, { id: '5', label: '5 words' }] },
     ] },
@@ -169,7 +170,7 @@ export const GAMES: readonly GameInfo[] = [
     { id: '13', label: '13×13', hint: 'Medium game.' },
     { id: '19', label: '19×19', hint: 'Full-size board. Long game; best on a big screen.' },
   ] },
-  { id: 'sketch', category: 'party', name: 'Sketch It', tagline: 'Draw it. Guess it. Fast.', minPlayers: 2, maxPlayers: 4, theme: 'theme-sketch', ready: true,
+  { id: 'sketch', category: 'expression', name: 'Sketch It', tagline: 'Draw it. Guess it. Fast.', minPlayers: 2, maxPlayers: 4, theme: 'theme-sketch', ready: true,
     humansOnly: true, timerLabel: '60-second drawing timer', wordsInputVariant: 'custom', variants: [
     { id: 'mix', label: 'Mix of all', hint: 'Words from every pack.' },
     { id: '90s', label: '90s nostalgia', hint: 'Game Boy, Tamagotchi, pager, Walkman…' },
@@ -180,12 +181,12 @@ export const GAMES: readonly GameInfo[] = [
     { id: 'classics', label: 'Black American classics', hint: 'Soul Train line, durag, Sunday dinner, step show…' },
     { id: 'custom', label: 'Custom', hint: 'Type your own words below.' },
   ] },
-  { id: 'imposter', category: 'party', name: 'Imposter', tagline: 'One of you is faking it. Find them.', minPlayers: 3, maxPlayers: 8, theme: 'theme-imposter', ready: true,
+  { id: 'imposter', category: 'expression', name: 'Imposter', tagline: 'One of you is faking it. Find them.', minPlayers: 3, maxPlayers: 8, theme: 'theme-imposter', ready: true,
     humansOnly: true, turnSeconds: 40, timerLabel: '40-second turn timer', variants: IMPOSTER_PACKS,
     settings: [
       { id: 'rounds', label: 'Rounds', hint: 'Everyone gets a turn as the imposter, or play a quick three.', options: [{ id: 'each', label: 'One each' }, { id: '3', label: 'Quick 3' }] },
     ] },
-  { id: 'mystery', category: 'party', name: 'Murder Mystery', tagline: 'Someone here did it. Find out who.', minPlayers: 4, maxPlayers: 8, theme: 'theme-mystery', ready: true,
+  { id: 'mystery', category: 'expression', name: 'Murder Mystery', tagline: 'Someone here did it. Find out who.', minPlayers: 4, maxPlayers: 8, theme: 'theme-mystery', ready: true,
     humansOnly: true, turnSeconds: 60, timerLabel: '60-second turn timer', variants: CASE_OPTIONS },
   { id: 'cornered', category: 'board', name: 'Cornered', tagline: 'Corners only. Never sides.', minPlayers: 2, maxPlayers: 4, theme: 'theme-cornered', ready: true },
 ];

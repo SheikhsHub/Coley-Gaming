@@ -256,6 +256,22 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: ['Small typos are forgiven, and short names work ("Krabs" for Mr. Krabs).'],
     },
   ],
+  tug: [
+    {
+      title: 'Rules',
+      items: [
+        'Two players see the same puzzle and race to type the answer.',
+        'Right: the knot moves one step toward you. Wrong: it moves one step toward the other player, and you are out of that puzzle.',
+        'Skip if you are stuck. When both players are out or skipped, or time runs out, the next puzzle comes up.',
+        'Pull the knot five steps to your side to win straight away.',
+        'After the last puzzle, whoever has the knot on their side wins. Dead level goes to sudden death.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: ['Spelling, scrambles and patterns must be exact. Names and sayings forgive a small typo.'],
+    },
+  ],
   riddles: [
     {
       title: 'Rules',

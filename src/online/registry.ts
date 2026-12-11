@@ -19,6 +19,7 @@ import { LEVELS as BLUFF_LEVELS, ROUND_OPTIONS as BLUFF_ROUNDS, bluffRules, reda
 import { PUZZLE_COUNTS, hiddenLinkRules } from '../games/hiddenlink/rules';
 import { ROUND_OPTIONS as BID_ROUNDS, bidProveRules, redactBidProve, type BidProveState } from '../games/bidprove/rules';
 import { LEVELS, RIDDLE_COUNTS, riddleRules, type RiddleLevel } from '../games/riddles/rules';
+import { KINDS as TUG_KINDS, LEVELS as TUG_LEVELS, LIMIT_OPTIONS as TUG_LIMITS, tugRules, type TugKinds, type TugLevel } from '../games/tug/rules';
 import { CAT_CHOICES as PIXEL_CHOICES, PICTURE_COUNTS, pixelRules, type PixelCat } from '../games/pixel/rules';
 import { CLOCK_OPTIONS, PACK_CHOICES, ROUND_OPTIONS as CLOCK_ROUNDS, clockRules, type PackChoice } from '../games/clockclash/rules';
 import { ERAS, EVENT_OPTIONS, redactTimeCapsule, timeCapsuleRules, type Era, type TimeCapsuleState } from '../games/timecapsule/rules';
@@ -179,6 +180,15 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
     concurrent: true,
     pauseAfter: (events) => (events.some((e) => e.kind === 'settled') ? 5000 : 0),
   },
+  tug: {
+    rules: tugRules,
+    turnSeconds: 20,
+    options: (c) => ({ limit: tugLimit(c.settings?.limit), level: tugLevel(c.settings?.level), kinds: tugKinds(c.settings?.kinds) }),
+    redact: same,
+    // Both players race on the same puzzle.
+    concurrent: true,
+    pauseAfter: (events) => (events.some((e) => e.kind === 'solved') ? 2500 : 0),
+  },
   pixel: {
     rules: pixelRules,
     turnSeconds: 8,
@@ -327,6 +337,22 @@ export function bidRounds(raw: unknown): number {
 export function riddleCount(raw: unknown): number {
   const n = Number(raw);
   return (RIDDLE_COUNTS as readonly number[]).includes(n) ? n : 8;
+}
+
+/** Tug of War puzzle limit; unknown values become 15. */
+export function tugLimit(raw: unknown): number {
+  const n = Number(raw);
+  return (TUG_LIMITS as readonly number[]).includes(n) ? n : 15;
+}
+
+/** Tug of War level; unknown values become Mixed. */
+export function tugLevel(raw: unknown): TugLevel {
+  return (TUG_LEVELS as readonly unknown[]).includes(raw) ? (raw as TugLevel) : 'mixed';
+}
+
+/** Tug of War puzzle kinds; unknown values become All. */
+export function tugKinds(raw: unknown): TugKinds {
+  return (TUG_KINDS as readonly unknown[]).includes(raw) ? (raw as TugKinds) : 'all';
 }
 
 /** Pixel Rewind pictures per game; unknown values become 8. */

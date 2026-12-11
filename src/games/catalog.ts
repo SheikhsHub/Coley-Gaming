@@ -136,6 +136,13 @@ export const GAMES: readonly GameInfo[] = [
       { id: 'cat', label: 'Pictures', hint: 'Mixed takes from every category.', options: [{ id: 'mixed', label: 'Mixed' }, ...PIXEL_CATS.map(([id, title]) => ({ id, label: title }))] },
       { id: 'pictures', label: 'Length', hint: 'Highest score after the last picture wins.', options: [{ id: '8', label: '8 pictures' }, { id: '12', label: '12 pictures' }] },
     ] },
+  { id: 'tug', category: 'trivia', name: 'Tug of War', tagline: 'Two players, one puzzle. Answer first to pull the rope your way.', minPlayers: 2, maxPlayers: 2, theme: 'theme-tug', turnSeconds: 20, ready: true,
+    timerLabel: '20 seconds per puzzle',
+    settings: [
+      { id: 'kinds', label: 'Puzzles', hint: 'Pictures are photos and picture rebuses. Words are spelling, emoji, scrambles, missing vowels and patterns.', options: [{ id: 'all', label: 'All' }, { id: 'words', label: 'Words' }, { id: 'pictures', label: 'Pictures' }] },
+      { id: 'level', label: 'Level', hint: 'Mixed takes from every level.', options: [{ id: 'mixed', label: 'Mixed' }, { id: '1', label: 'Medium' }, { id: '2', label: 'Challenging' }, { id: '3', label: 'Hard' }] },
+      { id: 'limit', label: 'Length', hint: 'After the last puzzle, whoever has the knot on their side wins.', options: [{ id: '15', label: '15 puzzles' }, { id: '25', label: '25 puzzles' }] },
+    ] },
   { id: 'riddles', category: 'trivia', name: 'Riddle Me This', tagline: 'One line at a time. Answer early for double.', minPlayers: 2, maxPlayers: 4, theme: 'theme-riddles', turnSeconds: 15, ready: true,
     settings: [
       { id: 'riddles', label: 'Riddles', hint: 'The last riddle, the Sphinx, is worth double. Ties go to sudden death.', options: [{ id: '8', label: '8 riddles' }, { id: '12', label: '12 riddles' }] },

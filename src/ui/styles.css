@@ -37,6 +37,7 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .theme-gofish   { --accent: #0284c7; --accent-2: #fb923c; --surface: #0c4a6e; }
 .theme-ludi     { --accent: #15803d; --accent-2: #facc15; --surface: #14532d; }
 .theme-dominoes { --accent: #0f766e; --accent-2: #f59e0b; --surface: #1c1917; }
+.theme-auction { --accent: #a16207; --accent-2: #b91c1c; --surface: #422006; }
 .theme-feud { --accent: #c2410c; --accent-2: #0891b2; --surface: #431407; }
 .theme-bluff { --accent: #7c3aed; --accent-2: #f59e0b; --surface: #2e1065; }
 .theme-timeline { --accent: #1d4ed8; --accent-2: #ea580c; --surface: #172554; }
@@ -957,3 +958,14 @@ button.small { min-height: 36px; padding: 0 12px; font-size: 0.85rem; margin-lef
 .ef-headline { margin: 6px 0 0; font-size: 1.15rem; font-weight: 900; color: var(--accent); }
 .ef-note { margin: 10px 0; font-size: .75rem; opacity: .65; }
 @media (prefers-reduced-motion: reduce) { .ef-slot.open, .ef-strikes b.on { animation: none; } }
+
+/* Auction House */
+.ah-card.grand { box-shadow: 0 0 0 3px #f59e0b, 0 10px 30px rgba(245,158,11,.25); }
+.ah-cat { margin: 4px 0; font-size: 1.35rem; font-weight: 900; color: var(--accent); }
+.ah-bid { margin: 6px 0; font-size: 1.6rem; font-weight: 900; font-variant-numeric: tabular-nums; animation: rm-in .25s ease-out; }
+.ah-actions { display: grid; gap: 8px; margin-top: 12px; }
+.ah-actions .primary { min-height: 56px; font-size: 1.1rem; }
+.ah-actions .rm-pass { min-height: 48px; }
+.ah-note { margin: 0; text-align: center; font-size: .85rem; opacity: .75; }
+.ah-answer { font-size: 1.6rem; }
+@media (prefers-reduced-motion: reduce) { .ah-bid { animation: none; } }

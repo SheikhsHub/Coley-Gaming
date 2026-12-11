@@ -213,7 +213,7 @@ export function FeudScreen({
 function RoundCard({ r, names, profiles, onNext, online }: { r: FeudRound; names: string[]; profiles: PlayerProfile[]; onNext?: () => void; online: boolean }) {
   const sv = SURVEYS[r.survey]!;
   const headline =
-    r.winner === null
+    r.winner === null || r.bank === 0
       ? 'Nobody banked this one'
       : r.how === 'steal'
         ? `${names[r.winner]} steals ${r.bank}!`

@@ -139,6 +139,22 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: ['The timeline gets crowded fast. Push early while the gaps are wide; bank once they are a year or two apart.'],
     },
   ],
+  auction: [
+    {
+      title: 'Rules',
+      items: [
+        'Each lot is a trivia category. You bid on it before you see the question.',
+        'Bidding goes round from the hot seat 🔥, which moves every lot. Raise or pass; passing drops you out of this lot. When everyone else has passed, it’s sold.',
+        'Nobody bids? The hot seat is stuck with it at the opening bid. You can’t bid more than your score plus twice the opening bid.',
+        'The buyer answers. Right: win the bid. Wrong or out of time: lose it, and the others may secretly steal for half (a wrong steal costs half).',
+        'Every 4th lot is a Mystery Lot with its category hidden. The last lot is the Grand Lot and pays double. Highest score wins; a tie is shared.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: ['Bid big on categories you own and pass on the rest. Watch the hot seat: if you’re in it, opening is no worse than being stuck.'],
+    },
+  ],
   feud: [
     {
       title: 'Rules',

@@ -84,6 +84,12 @@ export const GAMES: readonly GameInfo[] = [
       { id: 'turns', label: 'Turns each', hint: 'Every player gets the same number of turns. Highest score wins.', options: [{ id: '4', label: '4 turns each' }, { id: '6', label: '6 turns each' }] },
       { id: 'era', label: 'Years', hint: 'Classic is the 1980s to early 2010s. Now is 2010 to 2025, for the kids.', options: [{ id: 'all', label: 'All years' }, { id: 'classic', label: 'Classic (1984–2014)' }, { id: 'now', label: 'Now (2010–2025)' }] },
     ] },
+  { id: 'auction', name: 'Auction House', tagline: 'Bid on the category before you see the question.', minPlayers: 2, maxPlayers: 4, theme: 'theme-auction', turnSeconds: 20, ready: true,
+    settings: [
+      { id: 'pack', label: 'Questions', hint: 'Brain is quick math and punctuation.', options: [{ id: 'all', label: 'Everything' }, { id: 'nostalgia', label: '’90s & 2000s' }, { id: 'now', label: 'Gen Z & now' }, { id: 'brain', label: 'Brain' }] },
+      { id: 'level', label: 'Difficulty', hint: 'Medium opens at 200 (+100 a raise). Challenging opens at 400 (+200). Hard opens at 600 (+300) with the hardest questions.', options: [{ id: 'medium', label: 'Medium' }, { id: 'challenging', label: 'Challenging' }, { id: 'hard', label: 'Hard' }] },
+      { id: 'lots', label: 'Lots', hint: 'Every 4th lot is a Mystery Lot; the last is the Grand Lot and pays double.', options: [{ id: '8', label: '8 lots' }, { id: '12', label: '12 lots' }] },
+    ] },
   { id: 'feud', name: 'Era Feud', tagline: 'Millennials, Gen Z, Gen Alpha: name the top answers.', minPlayers: 2, maxPlayers: 4, theme: 'theme-feud', turnSeconds: 25, ready: true,
     settings: [
       { id: 'era', label: 'Generation', hint: 'Rotate gives every round a different generation.', options: [{ id: 'rotate', label: 'Rotate' }, { id: 'mil', label: 'Millennials' }, { id: 'genz', label: 'Gen Z' }, { id: 'alpha', label: 'Gen Alpha' }] },

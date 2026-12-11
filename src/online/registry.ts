@@ -13,6 +13,7 @@ import { fourRules } from '../games/four/rules';
 import { tttRules } from '../games/ttt/rules';
 import { ludiRules } from '../games/ludi/rules';
 import { TURN_OPTIONS as TIMELINE_TURNS, timelineRules } from '../games/timeline/rules';
+import { LEVELS as AUCTION_LEVELS, LOT_OPTIONS, PACKS as AUCTION_PACKS, auctionRules, redactAuction, type AuctionLevel, type AuctionState, type PackOption } from '../games/auction/rules';
 import { ERA_OPTIONS as FEUD_ERAS, LEVELS as FEUD_LEVELS, ROUND_OPTIONS as FEUD_ROUNDS, feudRules, redactFeud, type EraOption, type FeudLevel, type FeudState } from '../games/feud/rules';
 import { LEVELS as BLUFF_LEVELS, ROUND_OPTIONS as BLUFF_ROUNDS, bluffRules, redactBluff, type BluffLevel, type BluffState } from '../games/bluff/rules';
 import { PUZZLE_COUNTS, hiddenLinkRules } from '../games/hiddenlink/rules';
@@ -118,6 +119,16 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
     concurrent: true,
     // Time to read the answer before the next card's clock starts.
     pauseAfter: (events) => (events.some((e) => e.kind === 'reveal') ? 4500 : 0),
+  },
+  auction: {
+    rules: auctionRules,
+    turnSeconds: 20,
+    options: (c) => ({ lots: auctionLots(c.settings?.lots), pack: auctionPack(c.settings?.pack), level: auctionLevel(c.settings?.level) }),
+    redact: (s, seat, over) => redactAuction(s as AuctionState, seat, over),
+    // Steals are answered by everyone at once.
+    concurrent: true,
+    // Time to read the answer before the next lot's clock starts.
+    pauseAfter: (events) => (events.some((e) => e.kind === 'lot') ? 5000 : 0),
   },
   feud: {
     rules: feudRules,
@@ -292,6 +303,22 @@ export function riddleCount(raw: unknown): number {
 /** Riddle difficulty; unknown values become The Climb. */
 export function riddleLevel(raw: unknown): RiddleLevel {
   return (LEVELS as readonly unknown[]).includes(raw) ? (raw as RiddleLevel) : 'climb';
+}
+
+/** Lots in an Auction House game; unknown values become 8. */
+export function auctionLots(raw: unknown): number {
+  const n = Number(raw);
+  return (LOT_OPTIONS as readonly number[]).includes(n) ? n : 8;
+}
+
+/** Auction House question pack; unknown values become everything. */
+export function auctionPack(raw: unknown): PackOption {
+  return (AUCTION_PACKS as readonly unknown[]).includes(raw) ? (raw as PackOption) : 'all';
+}
+
+/** Auction House difficulty; unknown values become medium. */
+export function auctionLevel(raw: unknown): AuctionLevel {
+  return (AUCTION_LEVELS as readonly unknown[]).includes(raw) ? (raw as AuctionLevel) : 'medium';
 }
 
 /** Rounds in an Era Feud game; unknown values become 4. */

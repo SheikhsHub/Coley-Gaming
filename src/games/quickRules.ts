@@ -134,7 +134,7 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
         'Nine tiles hide three groups of three. Every puzzle has a red herring: a tile that looks like it belongs somewhere it doesn’t.',
         'Pick three tiles that belong together: +200, 400 or 600. Wrong: lose half and sit out until a group falls or everyone has tried.',
         'When two groups are found, the last three stand alone. First to pick what links them wins half.',
-        'If the clock runs out, groups still standing score nothing. In a room everyone hunts at once; on one screen you take turns, and you may pass.',
+        'If the clock runs out, groups still standing score nothing. In a room everyone hunts at once; on one screen you take turns. You may pass; when everyone still in passes, the puzzle ends and the groups left score nothing.',
         'Highest score after the last puzzle wins; a tie goes to sudden-death puzzles.',
       ],
     },

@@ -52,6 +52,8 @@ export interface HiddenLinkState {
   phase: 'groups' | 'link';
   solved: Found[];
   locked: Seat[];
+  /** Players who passed since the last group or link was tried; when all still in have passed, the puzzle ends. */
+  passed?: Seat[];
   /** Whose turn it is on one screen (in a room anyone may play). */
   turn: Seat;
   options: string[];
@@ -108,7 +110,7 @@ function finish(s: HiddenLinkState, linker: Seat | null, events: GameEvent[]): H
   const last: PuzzleResult = { board: boardOf(s), solved: s.solved, linker, sudden: isSudden(s) };
   events.push({ kind: 'done', seat: linker ?? undefined });
   const idx = s.idx + 1;
-  const base: HiddenLinkState = { ...s, last, idx, phase: 'groups', solved: [], locked: [], options: [] };
+  const base: HiddenLinkState = { ...s, last, idx, phase: 'groups', solved: [], locked: [], passed: [], options: [] };
   if (idx >= s.total) {
     const pool = idx > s.total ? s.inPlay : s.inPlay.map((_, i) => i);
     const top = leaders(s.scores, pool);
@@ -135,6 +137,12 @@ export function legalMoves(s: HiddenLinkState, seat: Seat): HiddenLinkMove[] {
 }
 
 export function applyMove(state: HiddenLinkState, seat: Seat, move: HiddenLinkMove, rng: Rng): Transition<HiddenLinkState> {
+  const t = play(state, seat, move, rng);
+  // Any real try clears the passes; the puzzle ends only when everyone passes in a row.
+  return move?.kind === 'pass' ? t : { ...t, state: { ...t.state, passed: [] } };
+}
+
+function play(state: HiddenLinkState, seat: Seat, move: HiddenLinkMove, rng: Rng): Transition<HiddenLinkState> {
   if (state.result.kind !== 'playing') throw new Error('game over');
   if (!canMove(state, seat)) throw new Error('You sit this one out.');
   if (move?.at !== undefined && move.at !== atOf(state)) throw new Error('Too late: the board has changed.');
@@ -144,7 +152,11 @@ export function applyMove(state: HiddenLinkState, seat: Seat, move: HiddenLinkMo
 
   if (move?.kind === 'pass') {
     events.push({ kind: 'pass', seat });
-    return { state: { ...state, turn: nextTurn(state, seat) }, events };
+    const passed = [...new Set([...(state.passed ?? []), seat])];
+    const s = { ...state, passed };
+    // Everyone still in has passed: nobody can find the rest, so move on (groups left score nothing).
+    if (eligible(s).every((i) => passed.includes(i))) return { state: finish(s, null, events), events };
+    return { state: { ...s, turn: nextTurn(s, seat) }, events };
   }
 
   if (state.phase === 'link') {

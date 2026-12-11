@@ -37,6 +37,26 @@ describe('Hidden Link', () => {
     expect(() => applyMove(s, 0, grp(1), r())).toThrow();
   });
 
+  it('moves on when everyone still in passes in a row; a real try in between resets the passes', () => {
+    let s = createState(3, {}, r());
+    s = applyMove(s, 0, { kind: 'pass' }, r()).state;
+    s = applyMove(s, 1, { kind: 'pass' }, r()).state;
+    expect(s.idx).toBe(0);
+    s = applyMove(s, 2, grp(0), r()).state; // found a group: passes start over
+    s = applyMove(s, 0, { kind: 'pass' }, r()).state;
+    s = applyMove(s, 1, { kind: 'pass' }, r()).state;
+    expect(s.idx).toBe(0);
+    s = applyMove(s, 2, { kind: 'pass' }, r()).state;
+    expect(s.idx).toBe(1);
+    expect(s.last).toMatchObject({ linker: null, solved: [{ g: 0, seat: 2 }] });
+    expect(s.passed).toEqual([]);
+    // A player who is sat out does not need to pass: the others passing is enough.
+    s = applyMove(s, 0, { kind: 'group', tiles: [0, 1, 3] }, r()).state;
+    s = applyMove(s, 1, { kind: 'pass' }, r()).state;
+    s = applyMove(s, 2, { kind: 'pass' }, r()).state;
+    expect(s.idx).toBe(2);
+  });
+
   it('asks for the last link after two groups and pays half', () => {
     let s = createState(2, {}, r());
     const v = puzzleOf(s).v;

@@ -4534,6 +4534,7 @@ function finish$5(s, linker, events) {
 		phase: "groups",
 		solved: [],
 		locked: [],
+		passed: [],
 		options: []
 	};
 	if (idx >= s.total) {
@@ -4598,6 +4599,16 @@ function legalMoves$11(s, seat) {
 	}))];
 }
 function applyMove$14(state, seat, move, rng) {
+	const t = play(state, seat, move, rng);
+	return move?.kind === "pass" ? t : {
+		...t,
+		state: {
+			...t.state,
+			passed: []
+		}
+	};
+}
+function play(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (!canMove$4(state, seat)) throw new Error("You sit this one out.");
 	if (move?.at !== void 0 && move.at !== atOf$3(state)) throw new Error("Too late: the board has changed.");
@@ -4609,10 +4620,19 @@ function applyMove$14(state, seat, move, rng) {
 			kind: "pass",
 			seat
 		});
+		const passed = [.../* @__PURE__ */ new Set([...state.passed ?? [], seat])];
+		const s = {
+			...state,
+			passed
+		};
+		if (eligible(s).every((i) => passed.includes(i))) return {
+			state: finish$5(s, null, events),
+			events
+		};
 		return {
 			state: {
-				...state,
-				turn: nextTurn(state, seat)
+				...s,
+				turn: nextTurn(s, seat)
 			},
 			events
 		};

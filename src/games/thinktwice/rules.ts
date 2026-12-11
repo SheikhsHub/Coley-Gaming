@@ -15,7 +15,16 @@ import { shuffle } from '../../engine/rng';
 import { bank, type Puzzle } from './bank.js';
 import { editDistance, norm } from '../answers';
 
-export const PUZZLES = bank;
+/** Numbers under each tile of the split-word puzzles, so the answer buttons can name a tile without showing its letters. */
+const TILE_RECT = /<rect x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)"/g;
+function numberTiles(svg: string): string {
+  if (!svg) return svg;
+  const labels = [...svg.matchAll(TILE_RECT)]
+    .map(([, x, y, w, h], i) => `<text x="${Number(x) + Number(w) / 2}" y="${Number(y) + Number(h) + 42}" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="34" fill="#475569">${i + 1}</text>`)
+    .join('');
+  return svg.replace(/<\/svg>$/, `${labels}</svg>`);
+}
+export const PUZZLES: Puzzle[] = bank.map((p) => (p.mechanic.startsWith('split word') ? { ...p, art: numberTiles(p.art), reveal: numberTiles(p.reveal) } : p));
 export const PUZZLE_COUNTS = [8, 12] as const;
 export const VALUE = [0, 100, 200, 300] as const;
 
@@ -95,10 +104,10 @@ const WHATS_WRONG: Record<string, string[]> = {
   'museum exhibit': ['Finger touches exhibit', 'The exhibit is missing', 'Nothing is wrong'],
 };
 
-/** The text on each tile of a split-word puzzle, top line then bottom. */
+/** One button per tile, named by the number printed under it (never by its letters). */
 function tiles(p: Puzzle): Choice[] {
-  const t = [...p.art.matchAll(/>([^<]+)<\/text>/g)].map((m) => m[1]!);
-  return Array.from({ length: Math.floor(t.length / 2) }, (_, i) => ({ label: `${t[2 * i]} / ${t[2 * i + 1]}`, value: `Tile ${i + 1}` }));
+  const n = [...p.art.matchAll(TILE_RECT)].length;
+  return Array.from({ length: n }, (_, i) => ({ label: `Tile ${i + 1}`, value: `Tile ${i + 1}` }));
 }
 
 /**

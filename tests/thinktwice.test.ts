@@ -89,4 +89,19 @@ describe('Think Twice', () => {
     }
     expect(thinkRules.status(s).kind).toBe('won');
   });
+  it('names fruit tiles by number, never by the letters being solved', () => {
+    const split = PUZZLES.filter((p) => p.mechanic.startsWith('split word'));
+    expect(split).toHaveLength(5);
+    for (const p of split) {
+      const c = choicesOf(p)!;
+      expect(c.map((x) => x.label)).toEqual(['Tile 1', 'Tile 2', 'Tile 3', 'Tile 4', 'Tile 5', 'Tile 6', 'Tile 7']);
+      expect(c.filter((x) => isRight(p, x.value))).toHaveLength(1);
+      const letters = [...p.art.matchAll(/>([A-Z]{1,4})<\/text>/g)].map((m) => m[1]!);
+      expect(letters.length).toBeGreaterThan(0);
+      for (const x of c) for (const word of x.label.split(' ')) expect(letters).not.toContain(word.toUpperCase());
+      // The picture prints the same numbers under the tiles, 1 to 7 from the left.
+      for (let n = 1; n <= 7; n++) expect(p.art).toContain(`>${n}</text>`);
+      expect(p.reveal).toContain('>7</text>');
+    }
+  });
 });

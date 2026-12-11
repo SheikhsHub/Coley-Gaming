@@ -23,6 +23,12 @@ export function Lobby({ onPick, onJoin, onStats }: { onPick: (game: GameInfo) =>
   const searching = query.trim().length > 0;
   const featured = GAMES.find((g) => g.featured)!;
   const [stack, setStack] = useState<GameCategory | null>(null);
+  // The folder button that opened the stack gets focus back when it closes.
+  const launcher = useRef<HTMLElement | null>(null);
+  const closeStack = () => {
+    setStack(null);
+    requestAnimationFrame(() => launcher.current?.focus({ preventScroll: true }));
+  };
 
   return (
     <main className="lobby">
@@ -91,7 +97,12 @@ export function Lobby({ onPick, onJoin, onStats }: { onPick: (game: GameInfo) =>
               const games = GAMES.filter((g) => g.category === c.id);
               const top = games.slice(0, 4);
               return (
-                <button key={c.id} className="fan" style={{ '--i': i } as CSSProperties} onClick={() => setStack(c.id)} aria-label={`${c.label}: ${games.length} ${games.length === 1 ? 'game' : 'games'}`}>
+                <button key={c.id} className="fan" style={{ '--i': i } as CSSProperties} onClick={(e) => {
+                    launcher.current = e.currentTarget;
+                    setStack(c.id);
+                  }}
+                  aria-haspopup="dialog"
+                  aria-label={`${c.label}: ${games.length} ${games.length === 1 ? 'game' : 'games'}`}>
                   <span className="fan-deck" aria-hidden>
                     {top.map((g, k) => (
                       <span key={g.id} className={`fan-cover ${g.theme}`} style={{ '--k': k, '--n': top.length } as CSSProperties}>
@@ -128,7 +139,7 @@ export function Lobby({ onPick, onJoin, onStats }: { onPick: (game: GameInfo) =>
           <Covers games={GAMES.filter((g) => g.category === shelf)} onPick={onPick} />
         </section>
       )}
-      {stack && <FolderStack cat={stack} onPick={onPick} onClose={() => setStack(null)} />}
+      {stack && <FolderStack cat={stack} onPick={onPick} onClose={closeStack} />}
     </main>
   );
 }
@@ -161,12 +172,29 @@ function FolderStack({ cat, onPick, onClose }: { cat: GameCategory; onPick: (g: 
   // The arc suits a few short names; long names read better in the labelled column.
   const arc = games.length <= 5 && games.every((g) => g.name.length <= 10);
   const first = useRef<HTMLButtonElement>(null);
+  const dialog = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
   useEffect(() => {
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    // Escape closes; Tab and Shift+Tab stay inside the stack (it is a modal dialog).
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        close.current();
+        return;
+      }
+      if (e.key !== 'Tab' || !dialog.current) return;
+      const items = [...dialog.current.querySelectorAll<HTMLElement>('button:not([disabled])')];
+      if (!items.length) return;
+      const at = items.indexOf(document.activeElement as HTMLElement);
+      const next = e.shiftKey ? (at <= 0 ? items.length - 1 : at - 1) : at === -1 || at === items.length - 1 ? 0 : at + 1;
+      e.preventDefault();
+      items[next]!.focus({ preventScroll: true });
+    };
     addEventListener('keydown', key);
     first.current?.focus({ preventScroll: true });
     return () => removeEventListener('keydown', key);
-  }, [onClose]);
+  }, []);
   const place = (i: number): CSSProperties => {
     if (!arc) return { '--x': `${Math.round(-14 * Math.sin(Math.min(i, 12) * 0.13))}px`, '--d': i } as CSSProperties;
     const t = games.length === 1 ? 0 : -1 + (2 * i) / (games.length - 1);
@@ -176,7 +204,7 @@ function FolderStack({ cat, onPick, onClose }: { cat: GameCategory; onPick: (g: 
     return { '--x': `${Math.round(r * Math.sin(a))}px`, '--y': `${Math.round(-r * Math.cos(a))}px`, '--rot': `${Math.round(t * 22)}deg`, '--d': i } as CSSProperties;
   };
   return (
-    <div className="stack-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label={`${c.label} games`}>
+    <div ref={dialog} className="stack-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label={`${c.label} games`}>
       <div className={`stack ${arc ? 'arc' : 'list'}`}>
         {arc ? (
           <div className="stack-arc">

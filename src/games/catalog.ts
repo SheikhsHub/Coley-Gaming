@@ -41,6 +41,8 @@ export interface GameInfo {
   turnSeconds?: number;
   /** Text for the timer switch at setup; default "N-second turn timer". */
   timerLabel?: string;
+  /** The clock is the game: no timer switch at setup. */
+  alwaysTimed?: boolean;
   /** No computer players (a computer cannot draw or read drawings). */
   humansOnly?: boolean;
   /** Variant ids that need a typed word list before starting. */
@@ -118,6 +120,13 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'bidprove', category: 'trivia', name: 'Bid & Prove', tagline: 'How many can you name? Bid high, then prove it.', minPlayers: 2, maxPlayers: 4, theme: 'theme-bidprove', turnSeconds: 45, ready: true,
     settings: [
       { id: 'rounds', label: 'Topics', hint: 'Most points after the last topic wins.', options: [{ id: '5', label: '5 topics' }, { id: '8', label: '8 topics' }] },
+    ] },
+  { id: 'clockclash', category: 'trivia', name: 'Clock Clash', tagline: 'A chess clock for trivia. Answer right to pass the clock.', minPlayers: 2, maxPlayers: 4, theme: 'theme-clockclash', turnSeconds: 30, ready: true,
+    alwaysTimed: true, timerLabel: 'Each player gets a time bank per round. It only runs on your turn.',
+    settings: [
+      { id: 'pack', label: 'Cards', hint: 'Mixed plays a different pack each round.', options: [{ id: 'mixed', label: 'Mixed' }, { id: 'phrase', label: 'Finish the Phrase' }, { id: 'acronyms', label: 'Acronyms' }, { id: 'symbols', label: 'Symbols & Units' }, { id: 'times', label: 'Times Tables' }, { id: 'roman', label: 'Roman Numerals' }, { id: 'games', label: 'Playground & Board Games' }, { id: 'names', label: 'Famous Names' }] },
+      { id: 'clock', label: 'Time bank', hint: 'Per player, per round. A wrong answer costs 3 seconds.', options: [{ id: '30', label: '30 seconds' }, { id: '60', label: '60 seconds' }] },
+      { id: 'rounds', label: 'Rounds', hint: 'Most rounds won takes the match.', options: [{ id: '3', label: '3 rounds' }, { id: '5', label: '5 rounds' }] },
     ] },
   { id: 'riddles', category: 'trivia', name: 'Riddle Me This', tagline: 'One line at a time. Answer early for double.', minPlayers: 2, maxPlayers: 4, theme: 'theme-riddles', turnSeconds: 15, ready: true,
     settings: [

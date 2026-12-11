@@ -223,6 +223,23 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: ['Bid one more than you are sure of only when you are leading. Everyone sees the full list afterwards.'],
     },
   ],
+  clockclash: [
+    {
+      title: 'Rules',
+      items: [
+        'Everyone starts each round with the same time bank. Your clock only runs on your turn.',
+        'A card shows with four choices. Only the player on the clock can answer.',
+        'Right: one point, and the clock passes to the next player.',
+        'Wrong: three seconds off your bank and a new card. It is still your turn.',
+        'When your bank hits zero you are out of the round. The last player left wins the round.',
+        'Each round is one pack. Most rounds won takes the match; a tie goes to total right answers.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: ['Symbols show a hint (element, unit, physics) because some letters mean more than one thing.', 'A fast right answer saves your time for later turns.'],
+    },
+  ],
   riddles: [
     {
       title: 'Rules',

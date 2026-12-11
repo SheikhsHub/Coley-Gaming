@@ -45,7 +45,9 @@ function resync<S, M, O>(rules: GameRules<S, M, O>, s: SessionState<S>, now: num
   if (key !== undefined && key === s.timedKey && seat === s.timedSeat && s.timer.deadline !== null) return { ...s, status };
   // Computer seats are not timed.
   const timed = s.seats[seat]?.kind === 'human';
-  const timer = timed ? startTurn(s.timer, now) : stopTurn(s.timer);
+  const bank = rules.turnMs?.(s.game);
+  const clock = bank === undefined ? s.timer : { ...s.timer, enabled: true, durationMs: Math.max(0, bank) };
+  const timer = timed ? startTurn(clock, now) : stopTurn(clock);
   return { ...s, status, timedSeat: seat, timedKey: key, timer };
 }
 
@@ -59,7 +61,8 @@ export function playMove<S, M, O>(
 ): SessionState<S> {
   if (s.status.kind !== 'playing') throw new Error('game is over');
   if (!mayMove(rules, s.game, seat)) throw new Error(`not seat ${seat}'s turn`);
-  const t = rules.applyMove(s.game, seat, move, rng);
+  const remainingMs = s.timedSeat === seat && s.timer.deadline !== null ? Math.max(0, s.timer.deadline - now) : undefined;
+  const t = rules.applyMove(s.game, seat, move, rng, { remainingMs });
   return resync(rules, { ...s, game: t.state, lastEvents: t.events }, now);
 }
 

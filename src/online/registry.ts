@@ -19,6 +19,7 @@ import { LEVELS as BLUFF_LEVELS, ROUND_OPTIONS as BLUFF_ROUNDS, bluffRules, reda
 import { PUZZLE_COUNTS, hiddenLinkRules } from '../games/hiddenlink/rules';
 import { ROUND_OPTIONS as BID_ROUNDS, bidProveRules, redactBidProve, type BidProveState } from '../games/bidprove/rules';
 import { LEVELS, RIDDLE_COUNTS, riddleRules, type RiddleLevel } from '../games/riddles/rules';
+import { CLOCK_OPTIONS, PACK_CHOICES, ROUND_OPTIONS as CLOCK_ROUNDS, clockRules, type PackChoice } from '../games/clockclash/rules';
 import { ERAS, EVENT_OPTIONS, redactTimeCapsule, timeCapsuleRules, type Era, type TimeCapsuleState } from '../games/timecapsule/rules';
 import { CARD_OPTIONS, factFibRules, redactFactFib, type FactFibState } from '../games/factfib/rules';
 import { hangmanRules, redactHangman, ROUND_OPTIONS, type HangmanState } from '../games/hangman/rules';
@@ -177,6 +178,14 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
     concurrent: true,
     pauseAfter: (events) => (events.some((e) => e.kind === 'settled') ? 5000 : 0),
   },
+  clockclash: {
+    rules: clockRules,
+    // The game's own time bank sets each turn's length.
+    turnSeconds: 30,
+    options: (c) => ({ rounds: clockRounds(c.settings?.rounds), clock: clockBank(c.settings?.clock), pack: clockPack(c.settings?.pack) }),
+    redact: same,
+    pauseAfter: (events) => (events.some((e) => e.kind === 'round') ? 3500 : 0),
+  },
   riddles: {
     rules: riddleRules,
     turnSeconds: 15,
@@ -308,6 +317,23 @@ export function bidRounds(raw: unknown): number {
 export function riddleCount(raw: unknown): number {
   const n = Number(raw);
   return (RIDDLE_COUNTS as readonly number[]).includes(n) ? n : 8;
+}
+
+/** Clock Clash rounds; unknown values become 3. */
+export function clockRounds(raw: unknown): number {
+  const n = Number(raw);
+  return (CLOCK_ROUNDS as readonly number[]).includes(n) ? n : 3;
+}
+
+/** Clock Clash seconds per bank; unknown values become 30. */
+export function clockBank(raw: unknown): number {
+  const n = Number(raw);
+  return (CLOCK_OPTIONS as readonly number[]).includes(n) ? n : 30;
+}
+
+/** Clock Clash pack; unknown values become Mixed. */
+export function clockPack(raw: unknown): PackChoice {
+  return (PACK_CHOICES as readonly unknown[]).includes(raw) ? (raw as PackChoice) : 'mixed';
 }
 
 /** Riddle difficulty; unknown values become The Climb. */

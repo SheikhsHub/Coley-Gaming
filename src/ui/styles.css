@@ -43,6 +43,7 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .theme-timeline { --accent: #1d4ed8; --accent-2: #ea580c; --surface: #172554; }
 .theme-hiddenlink { --accent: #be185d; --accent-2: #0891b2; --surface: #500724; }
 .theme-bidprove { --accent: #047857; --accent-2: #ca8a04; --surface: #022c22; }
+.theme-clockclash { --accent: #0f766e; --accent-2: #f97316; --surface: #042f2e; }
 .theme-riddles { --accent: #4338ca; --accent-2: #db2777; --surface: #1e1b4b; }
 .theme-timecapsule { --accent: #b45309; --accent-2: #7c3aed; --surface: #451a03; }
 .theme-factfib  { --accent: #0e7490; --accent-2: #f43f5e; --surface: #083344; }
@@ -997,3 +998,25 @@ button.bg-sq { border: 0; font: inherit; font-weight: 800; font-size: 1.15rem; c
 button.bg-sq.on { color: #fff; }
 .bg-bingo { width: 100%; margin-top: 10px; min-height: 58px; font-size: 1.4rem; letter-spacing: .08em; }
 .bg-hint { margin: 8px 0 0; text-align: center; font-size: .8rem; opacity: .7; }
+
+/* Clock Clash */
+.cc-seat { position: relative; }
+.cc-seat.out { opacity: .45; }
+@media (max-width: 480px) { .cc-seat .seat-badge { display: none; } .cc-seat { padding: 8px; } }
+.cc-clock { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 900; font-size: 1.25rem; min-width: 3.2ch; text-align: right; }
+.cc-clock.low { color: #dc2626; }
+.cc-seat.active .cc-clock { color: var(--accent); }
+.cc-seat.active .cc-clock.low { color: #dc2626; animation: cc-pulse 1s ease-in-out infinite; }
+.cc-ask { margin: 10px 0 0; font-weight: 700; opacity: .7; }
+.cc-prompt { margin: 8px 0 14px; font-size: 2.2rem; font-weight: 900; line-height: 1.15; word-break: break-word; animation: rm-in .25s ease-out; }
+.cc-prompt.long { font-size: 1.2rem; font-weight: 800; }
+.cc-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cc-choice { min-height: 64px; padding: 8px 10px; border: 2px solid var(--accent); border-radius: 14px; background: #fff; color: inherit; font-size: 1rem; font-weight: 800; line-height: 1.2; }
+.cc-choice:not(:disabled):active { background: var(--accent); color: #fff; }
+.cc-choice:disabled { opacity: .55; }
+.cc-flash { margin: 12px 0 0; font-size: .9rem; font-weight: 700; }
+.cc-flash.ok { color: #047857; }
+.cc-flash.no { color: #b91c1c; }
+.cc-sub { margin: 4px 0; font-weight: 600; }
+@keyframes cc-pulse { 50% { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .cc-prompt, .cc-seat.active .cc-clock.low { animation: none; } }

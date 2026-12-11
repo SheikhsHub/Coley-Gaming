@@ -29,6 +29,12 @@ export interface Transition<S> {
   events: GameEvent[];
 }
 
+/** What the session knows when a move lands. */
+export interface MoveContext {
+  /** Time left on the mover's clock, or undefined when their turn is untimed (computer seats). */
+  remainingMs?: number;
+}
+
 export interface GameRules<S, M, O = Record<string, never>> {
   id: string;
   minPlayers: number;
@@ -42,7 +48,7 @@ export interface GameRules<S, M, O = Record<string, never>> {
   legalMoves(state: S, seat: Seat): M[];
 
   /** Applies a legal move. Throws on an illegal move. */
-  applyMove(state: S, seat: Seat, move: M, rng: Rng): Transition<S>;
+  applyMove(state: S, seat: Seat, move: M, rng: Rng, ctx?: MoveContext): Transition<S>;
 
   /**
    * Called when the turn timer runs out. The brief's default is "the player
@@ -64,6 +70,13 @@ export interface GameRules<S, M, O = Record<string, never>> {
    * timer restarts after every move.
    */
   turnKey?(state: S): string;
+
+  /**
+   * Optional: a chess clock. The length of the turn that is starting, taken
+   * from the game's own time bank. When given, the turn is always timed,
+   * whatever the timer switch says.
+   */
+  turnMs?(state: S): number;
 
   chooseMove(state: S, seat: Seat, level: AiLevel, rng: Rng): M;
 }

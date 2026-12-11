@@ -58,7 +58,14 @@ function resync(rules, s, now) {
 		...s,
 		status
 	};
-	const timer = s.seats[seat]?.kind === "human" ? startTurn$1(s.timer, now) : stopTurn(s.timer);
+	const timed = s.seats[seat]?.kind === "human";
+	const bank = rules.turnMs?.(s.game);
+	const clock = bank === void 0 ? s.timer : {
+		...s.timer,
+		enabled: true,
+		durationMs: Math.max(0, bank)
+	};
+	const timer = timed ? startTurn$1(clock, now) : stopTurn(clock);
 	return {
 		...s,
 		status,
@@ -70,7 +77,8 @@ function resync(rules, s, now) {
 function playMove(rules, s, seat, move, rng, now) {
 	if (s.status.kind !== "playing") throw new Error("game is over");
 	if (!mayMove(rules, s.game, seat)) throw new Error(`not seat ${seat}'s turn`);
-	const t = rules.applyMove(s.game, seat, move, rng);
+	const remainingMs = s.timedSeat === seat && s.timer.deadline !== null ? Math.max(0, s.timer.deadline - now) : void 0;
+	const t = rules.applyMove(s.game, seat, move, rng, { remainingMs });
 	return resync(rules, {
 		...s,
 		game: t.state,
@@ -327,7 +335,7 @@ var MINES_PER_REGION = {
 	nine: 1,
 	grid: 2
 };
-function createState$22(players, mineMap) {
+function createState$23(players, mineMap) {
 	const mode = players === 2 ? "nine" : "grid";
 	return {
 		mode,
@@ -382,7 +390,7 @@ function gridFourAt(cells, cell) {
 	}
 	return null;
 }
-function legalMoves$21(s) {
+function legalMoves$22(s) {
 	if (s.result.kind !== "playing") return [];
 	const out = [];
 	if (s.mode === "grid") {
@@ -412,7 +420,7 @@ function advanceTurn(s, events) {
 	}
 	s.turn = seat;
 }
-function settle$3(s) {
+function settle$4(s) {
 	if (s.mode === "grid") {
 		if (s.cells.every((c) => c !== null)) s.result = { kind: "draw" };
 		return;
@@ -453,10 +461,10 @@ function clone$1(s) {
 		mines: s.mines.slice()
 	};
 }
-function applyMove$24(state, seat, cell, rng) {
+function applyMove$25(state, seat, cell, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	if (!legalMoves$21(state).includes(cell)) throw new Error(`illegal move ${cell}`);
+	if (!legalMoves$22(state).includes(cell)) throw new Error(`illegal move ${cell}`);
 	const s = clone$1(state);
 	const events = [{
 		kind: "place",
@@ -490,21 +498,21 @@ function applyMove$24(state, seat, cell, rng) {
 				board: b
 			});
 		}
-		settle$3(s);
+		settle$4(s);
 	} else {
 		const w = gridFourAt(s.cells, cell);
 		if (w !== null) s.result = {
 			kind: "won",
 			winners: [w]
 		};
-		else settle$3(s);
+		else settle$4(s);
 	}
 	if (s.result.kind === "playing") {
 		setForced(s, cell);
 		advanceTurn(s, events);
-		if (legalMoves$21(s).length === 0) {
+		if (legalMoves$22(s).length === 0) {
 			s.forced = null;
-			if (legalMoves$21(s).length === 0) s.result = { kind: "draw" };
+			if (legalMoves$22(s).length === 0) s.result = { kind: "draw" };
 		}
 	}
 	if (s.result.kind === "won") events.push({
@@ -516,7 +524,7 @@ function applyMove$24(state, seat, cell, rng) {
 		events
 	};
 }
-function onTimeout$21(state, seat) {
+function onTimeout$22(state, seat) {
 	if (seat !== state.turn) return {
 		state,
 		events: []
@@ -598,8 +606,8 @@ function scoreMove(s, cell, seat) {
 	score += local === 4 ? 15 : local % 2 === 0 ? 8 : 0;
 	return score;
 }
-function chooseMove$22(s, seat, level, rng) {
-	const moves = legalMoves$21(s);
+function chooseMove$23(s, seat, level, rng) {
+	const moves = legalMoves$22(s);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") return moves.find((m) => wouldWinGame(s, m, seat)) ?? moves[randomInt(rng, moves.length)];
 	let best = -1e400;
@@ -619,14 +627,14 @@ var utttRules = {
 	maxPlayers: 4,
 	setup: (players, _options, rng) => {
 		const mode = players === 2 ? "nine" : "grid";
-		return createState$22(players, placeBalancedMines(mineRegions(mode), MINES_PER_REGION[mode], rng).cells);
+		return createState$23(players, placeBalancedMines(mineRegions(mode), MINES_PER_REGION[mode], rng).cells);
 	},
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => seat === s.turn ? legalMoves$21(s) : [],
-	applyMove: applyMove$24,
-	onTimeout: onTimeout$21,
+	legalMoves: (s, seat) => seat === s.turn ? legalMoves$22(s) : [],
+	applyMove: applyMove$25,
+	onTimeout: onTimeout$22,
 	status: (s) => s.result,
-	chooseMove: chooseMove$22
+	chooseMove: chooseMove$23
 };
 var isPlant = (m) => m.kind === "plant";
 var rowOf = (sq) => Math.floor(sq / 8);
@@ -656,7 +664,7 @@ function randomPlant(seat, rng) {
 }
 /** Seats still to plant. */
 var toPlant = (s) => s.phase === "plant" ? [0, 1].filter((seat) => s.planted[seat].length < 2) : [];
-function createState$21(variant) {
+function createState$22(variant) {
 	const board = Array(64).fill(null);
 	for (let sq = 0; sq < 64; sq++) {
 		if (!isDark(sq)) continue;
@@ -784,7 +792,7 @@ function stepsFrom(board, from, flying = false) {
 	}
 	return out;
 }
-function legalMoves$20(s, seat = s.turn) {
+function legalMoves$21(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || s.phase !== "play" || seat !== s.turn) return [];
 	const mine = [];
 	for (let sq = 0; sq < 64; sq++) if (s.board[sq]?.seat === seat) mine.push(sq);
@@ -825,7 +833,7 @@ function finishTurn(s, mover, events) {
 		winners: [mover]
 	};
 	else if (s.pliesSinceCapture >= 80) s.result = { kind: "draw" };
-	else if (legalMoves$20(s).length === 0) s.result = {
+	else if (legalMoves$21(s).length === 0) s.result = {
 		kind: "won",
 		winners: [mover]
 	};
@@ -892,12 +900,12 @@ function plant(state, seat, move) {
 		events
 	};
 }
-function applyMove$23(state, seat, move, _rng) {
+function applyMove$24(state, seat, move, _rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (isPlant(move)) return plant(state, seat, move);
 	if (state.phase !== "play") throw new Error("Plant your mines first.");
 	if (seat !== state.turn) throw new Error("not your turn");
-	const legal = legalMoves$20(state).find((m) => sameMove$1(m, move));
+	const legal = legalMoves$21(state).find((m) => sameMove$1(m, move));
 	if (!legal) throw new Error("illegal move");
 	const { s, events } = moveCore(state, seat, legal);
 	const to = legal.path[legal.path.length - 1];
@@ -936,7 +944,7 @@ function applyMove$23(state, seat, move, _rng) {
 		events
 	};
 }
-function onTimeout$20(state, seat) {
+function onTimeout$21(state, seat) {
 	if (state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -972,7 +980,7 @@ function evaluate$2(board, seat) {
 	return score;
 }
 function search$2(s, depth, alpha, beta, me) {
-	const moves = legalMoves$20(s);
+	const moves = legalMoves$21(s);
 	if (moves.length === 0) return s.turn === me ? -1e5 - depth : 1e5 + depth;
 	if (depth === 0) return evaluate$2(s.board, me);
 	const maximizing = s.turn === me;
@@ -999,11 +1007,11 @@ function exposed(s, seat, m) {
 	next.turn = (seat + 1) % 2;
 	next.shielded = [null, null];
 	const to = m.path[m.path.length - 1];
-	return legalMoves$20(next).some((r) => r.captures.includes(to));
+	return legalMoves$21(next).some((r) => r.captures.includes(to));
 }
-function chooseMove$21(s, seat, level, rng) {
+function chooseMove$22(s, seat, level, rng) {
 	if (s.phase === "plant") return randomPlant(seat, rng);
-	const moves = legalMoves$20(s, seat);
+	const moves = legalMoves$21(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	let pick;
 	if (level === "simple") {
@@ -1034,17 +1042,17 @@ var checkersRules = {
 	id: "checkers",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: (_players, options) => createState$21(options.variant),
+	setup: (_players, options) => createState$22(options.variant),
 	currentSeat: (s) => s.result.kind !== "playing" ? null : s.phase === "plant" ? toPlant(s)[0] ?? null : s.turn,
 	canMove: (s, seat) => s.result.kind === "playing" && (s.phase === "plant" ? toPlant(s).includes(seat) : s.turn === seat),
 	legalMoves: (s, seat) => s.phase === "plant" ? toPlant(s).includes(seat) ? [{
 		kind: "plant",
 		squares: plantSquares(seat).slice(0, 2)
-	}] : [] : legalMoves$20(s, seat),
-	applyMove: applyMove$23,
-	onTimeout: onTimeout$20,
+	}] : [] : legalMoves$21(s, seat),
+	applyMove: applyMove$24,
+	onTimeout: onTimeout$21,
 	status: (s) => s.result,
-	chooseMove: chooseMove$21
+	chooseMove: chooseMove$22
 };
 var MILLS = (() => {
 	const m = [];
@@ -1086,7 +1094,7 @@ var ADJ = (() => {
 	}
 	return adj;
 })();
-function createState$20() {
+function createState$21() {
 	return {
 		points: Array(24).fill(null),
 		inHand: [9, 9],
@@ -1133,7 +1141,7 @@ function makesMill(points, seat, from, to) {
 	next[to] = seat;
 	return inMill(next, to);
 }
-function legalMoves$19(s, seat = s.turn) {
+function legalMoves$20(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	const out = [];
 	for (const [from, to] of baseMoves(s, seat)) {
@@ -1180,22 +1188,22 @@ function rawApply(state, seat, move) {
 	s.turn = 1 - seat;
 	return s;
 }
-function settle$2(s, mover) {
+function settle$3(s, mover) {
 	const opp = 1 - mover;
 	if (onBoard(s, opp) + s.inHand[opp] < 3) s.result = {
 		kind: "won",
 		winners: [mover]
 	};
-	else if (legalMoves$19(s, opp).length === 0) s.result = {
+	else if (legalMoves$20(s, opp).length === 0) s.result = {
 		kind: "won",
 		winners: [mover]
 	};
 	else if (s.pliesSinceRemoval >= 100) s.result = { kind: "draw" };
 }
-function applyMove$22(state, seat, move) {
+function applyMove$23(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	if (!legalMoves$19(state).some((m) => sameMove(m, move))) throw new Error("illegal move");
+	if (!legalMoves$20(state).some((m) => sameMove(m, move))) throw new Error("illegal move");
 	const s = rawApply(state, seat, move);
 	const events = [{
 		kind: move.from === null ? "place" : "move",
@@ -1212,7 +1220,7 @@ function applyMove$22(state, seat, move) {
 		seat,
 		point: move.remove
 	});
-	settle$2(s, seat);
+	settle$3(s, seat);
 	if (s.result.kind === "won") events.push({
 		kind: "win",
 		winners: s.result.winners
@@ -1222,7 +1230,7 @@ function applyMove$22(state, seat, move) {
 		events
 	};
 }
-function onTimeout$19(state, seat) {
+function onTimeout$20(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1232,7 +1240,7 @@ function onTimeout$19(state, seat) {
 		turn: 1 - seat,
 		pliesSinceRemoval: state.pliesSinceRemoval + 1
 	};
-	if (legalMoves$19(s).length === 0) s.result = {
+	if (legalMoves$20(s).length === 0) s.result = {
 		kind: "won",
 		winners: [seat]
 	};
@@ -1243,7 +1251,7 @@ function onTimeout$19(state, seat) {
 }
 /** Moves that make a mill right now. */
 function millMoves(s, seat) {
-	return legalMoves$19(s, seat).filter((m) => makesMill(s.points, seat, m.from, m.to));
+	return legalMoves$20(s, seat).filter((m) => makesMill(s.points, seat, m.from, m.to));
 }
 function evaluate$1(s, me) {
 	if (s.result.kind === "won") return s.result.winners[0] === me ? 1e5 : -1e5;
@@ -1263,12 +1271,12 @@ function evaluate$1(s, me) {
 }
 function search$1(s, depth, alpha, beta, me) {
 	if (depth === 0 || s.result.kind !== "playing") return evaluate$1(s, me);
-	const moves = legalMoves$19(s);
+	const moves = legalMoves$20(s);
 	const maximizing = s.turn === me;
 	let best = maximizing ? -1e400 : 1e400;
 	for (const m of moves) {
 		const next = rawApply(s, s.turn, m);
-		settle$2(next, s.turn);
+		settle$3(next, s.turn);
 		const v = search$1(next, depth - 1, alpha, beta, me);
 		if (maximizing) {
 			best = Math.max(best, v);
@@ -1281,8 +1289,8 @@ function search$1(s, depth, alpha, beta, me) {
 	}
 	return best;
 }
-function chooseMove$20(s, seat, level, rng) {
-	const moves = legalMoves$19(s, seat);
+function chooseMove$21(s, seat, level, rng) {
+	const moves = legalMoves$20(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") {
 		const mills = millMoves(s, seat);
@@ -1294,7 +1302,7 @@ function chooseMove$20(s, seat, level, rng) {
 	const depth = phaseOf(s, seat) === "flying" || phaseOf(s, 1 - seat) === "flying" ? 2 : 3;
 	for (const m of moves) {
 		const next = rawApply(s, seat, m);
-		settle$2(next, seat);
+		settle$3(next, seat);
 		const v = search$1(next, depth - 1, -1e400, 1e400, seat) + (m.remove !== null ? 5 : 0);
 		if (v > best) {
 			best = v;
@@ -1307,15 +1315,15 @@ var morrisRules = {
 	id: "morris",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: () => createState$20(),
+	setup: () => createState$21(),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$19(s, seat),
-	applyMove: (s, seat, m) => applyMove$22(s, seat, m),
-	onTimeout: onTimeout$19,
+	legalMoves: (s, seat) => legalMoves$20(s, seat),
+	applyMove: (s, seat, m) => applyMove$23(s, seat, m),
+	onTimeout: onTimeout$20,
 	status: (s) => s.result,
-	chooseMove: chooseMove$20
+	chooseMove: chooseMove$21
 };
-function createState$19() {
+function createState$20() {
 	return {
 		cells: Array(42).fill(null),
 		turn: 0,
@@ -1329,7 +1337,7 @@ function dropCell(cells, col) {
 	for (let r = 5; r >= 0; r--) if (cells[r * 7 + col] === null) return r * 7 + col;
 	return -1;
 }
-function legalMoves$18(s, seat = s.turn) {
+function legalMoves$19(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	return Array.from({ length: 7 }, (_, c) => c).filter((c) => s.cells[c] === null);
 }
@@ -1360,7 +1368,7 @@ function lineThrough(cells, cell) {
 	}
 	return [];
 }
-function applyMove$21(state, seat, col) {
+function applyMove$22(state, seat, col) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!Number.isInteger(col) || col < 0 || col >= 7) throw new Error("bad column");
@@ -1400,7 +1408,7 @@ function applyMove$21(state, seat, col) {
 	};
 }
 /** Time ran out: the player loses that turn (brief default). */
-function onTimeout$18(state, seat) {
+function onTimeout$19(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1467,8 +1475,8 @@ function search(cells, turn, me, depth, alpha, beta) {
 	}
 	return best;
 }
-function chooseMove$19(s, seat, level, rng) {
-	const moves = legalMoves$18(s, seat);
+function chooseMove$20(s, seat, level, rng) {
+	const moves = legalMoves$19(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	const cells = s.cells.slice();
 	const wins = (col, who) => {
@@ -1501,16 +1509,16 @@ var fourRules = {
 	id: "four",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: () => createState$19(),
+	setup: () => createState$20(),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$18(s, seat),
-	applyMove: (s, seat, move) => applyMove$21(s, seat, move),
-	onTimeout: onTimeout$18,
+	legalMoves: (s, seat) => legalMoves$19(s, seat),
+	applyMove: (s, seat, move) => applyMove$22(s, seat, move),
+	onTimeout: onTimeout$19,
 	status: (s) => s.result,
-	chooseMove: chooseMove$19
+	chooseMove: chooseMove$20
 };
 // src/games/ttt/rules.ts
-function createState$18(players, variant = "classic") {
+function createState$19(players, variant = "classic") {
 	const v = players > 2 ? "modern" : variant;
 	const size = v === "classic" ? 3 : 6;
 	return {
@@ -1551,11 +1559,11 @@ function winLine(s, cells, cell) {
 	if (who === null || who === void 0) return [];
 	return lines(s.size, s.need).find((l) => l.includes(cell) && l.every((i) => cells[i] === who)) ?? [];
 }
-function legalMoves$17(s, seat = s.turn) {
+function legalMoves$18(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	return s.cells.flatMap((c, i) => c === null ? [i] : []);
 }
-function applyMove$20(state, seat, cell) {
+function applyMove$21(state, seat, cell) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!Number.isInteger(cell) || cell < 0 || cell >= state.cells.length || state.cells[cell] !== null) throw new Error("That square is taken.");
@@ -1594,7 +1602,7 @@ function applyMove$20(state, seat, cell) {
 	};
 }
 /** Time ran out: the player loses that turn. */
-function onTimeout$17(state, seat) {
+function onTimeout$18(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1645,8 +1653,8 @@ function cellValue(s, cell, me) {
 	}
 	return v;
 }
-function chooseMove$18(s, seat, level, rng) {
-	const moves = legalMoves$17(s, seat);
+function chooseMove$19(s, seat, level, rng) {
+	const moves = legalMoves$18(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	const pick = (xs) => xs[randomInt(rng, xs.length)];
 	const win = moves.filter((c) => wins(s, c, seat));
@@ -1680,13 +1688,13 @@ var tttRules = {
 	id: "ttt",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, o) => createState$18(players, o?.variant ?? "classic"),
+	setup: (players, o) => createState$19(players, o?.variant ?? "classic"),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$17(s, seat),
-	applyMove: (s, seat, move) => applyMove$20(s, seat, move),
-	onTimeout: onTimeout$17,
+	legalMoves: (s, seat) => legalMoves$18(s, seat),
+	applyMove: (s, seat, move) => applyMove$21(s, seat, move),
+	onTimeout: onTimeout$18,
 	status: (s) => s.result,
-	chooseMove: chooseMove$18
+	chooseMove: chooseMove$19
 };
 /** Absolute squares where pieces cannot be captured: starts and stars. */
 var SAFE = /* @__PURE__ */ new Set([
@@ -1703,7 +1711,7 @@ var SAFE = /* @__PURE__ */ new Set([
 function armsFor(players) {
 	return players === 2 ? [0, 2] : Array.from({ length: players }, (_, i) => i);
 }
-function createState$17(players) {
+function createState$18(players) {
 	if (players < 2 || players > 4) throw new Error("Ludi needs 2–4 players");
 	return {
 		players,
@@ -1736,7 +1744,7 @@ function movable(s, seat) {
 	if (s.phase !== "move" || s.die === null || seat !== s.turn) return [];
 	return s.pieces[seat].flatMap((p, i) => target(p, s.die) !== null ? [i] : []);
 }
-function legalMoves$16(s, seat) {
+function legalMoves$17(s, seat) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	if (s.phase === "roll") return [{ kind: "roll" }];
 	return movable(s, seat).map((piece) => ({
@@ -1745,7 +1753,7 @@ function legalMoves$16(s, seat) {
 	}));
 }
 var next$1 = (s, seat) => (seat + 1) % s.players;
-function applyMove$19(state, seat, move, rng) {
+function applyMove$20(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	const events = [];
@@ -1873,7 +1881,7 @@ function applyMove$19(state, seat, move, rng) {
 	};
 }
 /** Time ran out: the player loses the turn. */
-function onTimeout$16(state, seat) {
+function onTimeout$17(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1904,8 +1912,8 @@ function threatened(s, seat, sq, pieces) {
 		});
 	});
 }
-function chooseMove$17(s, seat, level, rng) {
-	const moves = legalMoves$16(s, seat);
+function chooseMove$18(s, seat, level, rng) {
+	const moves = legalMoves$17(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (moves[0].kind === "roll" || level === "simple") return moves[randomInt(rng, moves.length)];
 	const arm = s.arms[seat];
@@ -1935,13 +1943,13 @@ var ludiRules = {
 	id: "ludi",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players) => createState$17(players),
+	setup: (players) => createState$18(players),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: legalMoves$16,
-	applyMove: applyMove$19,
-	onTimeout: onTimeout$16,
+	legalMoves: legalMoves$17,
+	applyMove: applyMove$20,
+	onTimeout: onTimeout$17,
 	status: (s) => s.result,
-	chooseMove: chooseMove$17
+	chooseMove: chooseMove$18
 };
 // src/games/timecapsule/events.ts
 var EVENTS = [
@@ -4690,7 +4698,7 @@ function yearRange(era) {
 	const ys = EVENTS.filter((e) => era === "all" || e.era === era).map((e) => e.y);
 	return [Math.min(...ys), Math.max(...ys)];
 }
-function createState$16(players, options, rng) {
+function createState$17(players, options, rng) {
 	if (players < 2 || players > 4) throw new Error("Time Capsule needs 2–4 players");
 	const total = EVENT_OPTIONS.includes(options.events) ? options.events : 12;
 	const era = ERAS.includes(options.era) ? options.era : "all";
@@ -4776,7 +4784,7 @@ function reveal$3(s, events) {
 function canMove$8(s, seat) {
 	return s.result.kind === "playing" && s.inPlay.includes(seat) && !s.order.includes(seat);
 }
-function legalMoves$15(s, seat) {
+function legalMoves$16(s, seat) {
 	if (!canMove$8(s, seat)) return [];
 	const [lo, hi] = yearRange(s.era);
 	return Array.from({ length: hi - lo + 1 }, (_, i) => ({
@@ -4784,7 +4792,7 @@ function legalMoves$15(s, seat) {
 		year: lo + i
 	}));
 }
-function applyMove$18(state, seat, move) {
+function applyMove$19(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (!canMove$8(state, seat)) throw new Error("You already locked in.");
 	const y = move?.year;
@@ -4805,7 +4813,7 @@ function applyMove$18(state, seat, move) {
 	};
 }
 /** Time is up: anyone who has not locked in gets nothing, and the year is revealed. */
-function onTimeout$15(state) {
+function onTimeout$16(state) {
 	if (state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -4817,7 +4825,7 @@ function onTimeout$15(state) {
 	};
 }
 /** The computer remembers roughly when it happened. */
-function chooseMove$16(s, _seat, level, rng) {
+function chooseMove$17(s, _seat, level, rng) {
 	const spread = level === "simple" ? 6 : 2;
 	const off = Math.round((rng() * 2 - 1) * spread);
 	const [lo, hi] = yearRange(s.era);
@@ -4830,15 +4838,15 @@ var timeCapsuleRules = {
 	id: "timecapsule",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, options, rng) => createState$16(players, options ?? {}, rng),
+	setup: (players, options, rng) => createState$17(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind === "playing" ? waiting$5(s)[0] ?? null : null,
 	canMove: canMove$8,
 	turnKey: (s) => `${s.idx}`,
-	legalMoves: legalMoves$15,
-	applyMove: (s, seat, move) => applyMove$18(s, seat, move),
-	onTimeout: (s) => onTimeout$15(s),
+	legalMoves: legalMoves$16,
+	applyMove: (s, seat, move) => applyMove$19(s, seat, move),
+	onTimeout: (s) => onTimeout$16(s),
 	status: (s) => s.result,
-	chooseMove: chooseMove$16
+	chooseMove: chooseMove$17
 };
 /** Hide other players' years until the reveal. */
 function redactTimeCapsule(s, seat, over) {
@@ -4851,7 +4859,7 @@ function redactTimeCapsule(s, seat, over) {
 // src/games/timeline/rules.ts
 var TURN_OPTIONS = [4, 6];
 var yearOf = (i) => EVENTS[i].y;
-var atOf$5 = (s) => `${s.turnsTaken}:${s.streak}:${s.phase}`;
+var atOf$6 = (s) => `${s.turnsTaken}:${s.streak}:${s.phase}`;
 /** Gap g sits between line[g - 1] and line[g]. Equal years fit on either side. */
 function fits$1(line, gap, card) {
 	const y = yearOf(card);
@@ -4868,7 +4876,7 @@ function insert(line, card) {
 		...line.slice(at)
 	];
 }
-function createState$15(players, options, rng) {
+function createState$16(players, options, rng) {
 	if (players < 2 || players > 4) throw new Error("Timeline Wars needs 2–4 players");
 	const turnsEach = TURN_OPTIONS.includes(options.turns) ? options.turns : 4;
 	const era = ERAS.includes(options.era) ? options.era : "all";
@@ -4927,9 +4935,9 @@ function endTurn(s, events) {
 	}
 	return base;
 }
-function legalMoves$14(s, seat) {
+function legalMoves$15(s, seat) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
-	const at = atOf$5(s);
+	const at = atOf$6(s);
 	if (s.phase === "decide") return [{
 		kind: "bank",
 		at
@@ -4943,10 +4951,10 @@ function legalMoves$14(s, seat) {
 		at
 	}));
 }
-function applyMove$17(state, seat, move) {
+function applyMove$18(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("Not your turn.");
-	if (move?.at !== void 0 && move.at !== atOf$5(state)) throw new Error("Too late: that card has moved on.");
+	if (move?.at !== void 0 && move.at !== atOf$6(state)) throw new Error("Too late: that card has moved on.");
 	const events = [];
 	if (state.phase === "decide") {
 		if (move?.kind === "push") {
@@ -5044,16 +5052,16 @@ function place(state, seat, gap, events) {
 	};
 }
 /** Out of time: an unplaced card counts as wrong; an undecided pot is banked. */
-function onTimeout$14(state) {
+function onTimeout$15(state) {
 	if (state.result.kind !== "playing") return {
 		state,
 		events: []
 	};
-	if (state.phase === "decide") return applyMove$17(state, state.turn, { kind: "bank" });
+	if (state.phase === "decide") return applyMove$18(state, state.turn, { kind: "bank" });
 	return place(state, state.turn, -1, []);
 }
-function chooseMove$15(s, _seat, level, rng) {
-	const at = atOf$5(s);
+function chooseMove$16(s, _seat, level, rng) {
+	const at = atOf$6(s);
 	if (s.phase === "decide") return {
 		kind: rng() < (level === "simple" ? .35 : .55) && s.pot < 1e3 ? "push" : "bank",
 		at
@@ -5069,13 +5077,13 @@ var timelineRules = {
 	id: "timeline",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, options, rng) => createState$15(players, options ?? {}, rng),
+	setup: (players, options, rng) => createState$16(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: legalMoves$14,
-	applyMove: (s, seat, move) => applyMove$17(s, seat, move),
-	onTimeout: (s) => onTimeout$14(s),
+	legalMoves: legalMoves$15,
+	applyMove: (s, seat, move) => applyMove$18(s, seat, move),
+	onTimeout: (s) => onTimeout$15(s),
 	status: (s) => s.result,
-	chooseMove: chooseMove$15
+	chooseMove: chooseMove$16
 };
 // src/games/answers.ts
 /** Shared helpers for games where players type answers. */
@@ -21644,7 +21652,7 @@ var QUESTIONS = [
 ];
 // src/games/auction/rules.ts
 var LOT_OPTIONS = [8, 12];
-var PACKS$1 = [
+var PACKS$2 = [
 	"all",
 	"nostalgia",
 	"now",
@@ -21673,7 +21681,7 @@ var raiseBy = (s) => OPENING[s.level] / 2;
 var capOf = (s, seat) => Math.max(0, s.scores[seat]) + 2 * OPENING[s.level];
 /** The bid a raise would make. */
 var nextBid = (s) => s.top === null ? OPENING[s.level] : s.bid + raiseBy(s);
-var atOf$4 = (s) => `${s.idx}:${s.phase}:${s.bid}:${s.turn}:${s.top}`;
+var atOf$5 = (s) => `${s.idx}:${s.phase}:${s.bid}:${s.turn}:${s.top}`;
 function buildDeck$3(pack, level, total, rng) {
 	const deck = [];
 	const used = /* @__PURE__ */ new Set();
@@ -21689,10 +21697,10 @@ function buildDeck$3(pack, level, total, rng) {
 	}
 	return deck;
 }
-function createState$14(players, options, rng) {
+function createState$15(players, options, rng) {
 	if (players < 2 || players > 4) throw new Error("Auction House needs 2–4 players");
 	const total = LOT_OPTIONS.includes(options.lots) ? options.lots : 8;
-	const pack = PACKS$1.includes(options.pack) ? options.pack : "all";
+	const pack = PACKS$2.includes(options.pack) ? options.pack : "all";
 	const level = LEVELS$3.includes(options.level) ? options.level : "medium";
 	return {
 		players,
@@ -21850,7 +21858,7 @@ function wrong(s, text, events) {
 function canMove$7(s, seat) {
 	return waiting$4(s).includes(seat);
 }
-function legalMoves$13(s, seat) {
+function legalMoves$14(s, seat) {
 	if (!canMove$7(s, seat)) return [];
 	if (s.phase === "bid") return nextBid(s) <= capOf(s, seat) ? [{ kind: "pass" }, { kind: "raise" }] : [{ kind: "pass" }];
 	const q = questionOf(s);
@@ -21863,9 +21871,9 @@ function legalMoves$13(s, seat) {
 		text: q.a
 	}];
 }
-function applyMove$16(state, seat, move) {
+function applyMove$17(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
-	if (move?.at !== void 0 && move.at !== atOf$4(state)) throw new Error("Too late, the auction moved on.");
+	if (move?.at !== void 0 && move.at !== atOf$5(state)) throw new Error("Too late, the auction moved on.");
 	if (!canMove$7(state, seat)) throw new Error(state.phase === "steal" ? "You already locked in." : "It’s not your turn.");
 	const events = [];
 	const clean = (t) => typeof t === "string" ? t.replace(/\s+/g, " ").trim().slice(0, 60) : "";
@@ -21945,13 +21953,13 @@ function applyMove$16(state, seat, move) {
 	};
 }
 /** Time is up: a bidder passes, a buyer is wrong, a steal goes with the answers that are in. */
-function onTimeout$13(state) {
+function onTimeout$14(state) {
 	if (state.result.kind !== "playing") return {
 		state,
 		events: []
 	};
 	const events = [];
-	if (state.phase === "bid") return applyMove$16(state, state.turn, { kind: "pass" });
+	if (state.phase === "bid") return applyMove$17(state, state.turn, { kind: "pass" });
 	if (state.phase === "answer") return {
 		state: wrong(state, null, events),
 		events
@@ -21962,8 +21970,8 @@ function onTimeout$13(state) {
 	};
 }
 /** The computer bids when it is ahead or the bid is cheap, and knows answers some of the time. */
-function chooseMove$14(s, seat, level, rng) {
-	const at = atOf$4(s);
+function chooseMove$15(s, seat, level, rng) {
+	const at = atOf$5(s);
 	const q = questionOf(s);
 	const knows = rng() < (level === "simple" ? .5 : .75) - (q.v - 200) / 2e3;
 	if (s.phase === "bid") {
@@ -21995,15 +22003,15 @@ var auctionRules = {
 	id: "auction",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, options, rng) => createState$14(players, options ?? {}, rng),
+	setup: (players, options, rng) => createState$15(players, options ?? {}, rng),
 	currentSeat: (s) => waiting$4(s)[0] ?? null,
 	canMove: canMove$7,
-	turnKey: (s) => atOf$4(s),
-	legalMoves: legalMoves$13,
-	applyMove: (s, seat, move) => applyMove$16(s, seat, move),
-	onTimeout: (s) => onTimeout$13(s),
+	turnKey: (s) => atOf$5(s),
+	legalMoves: legalMoves$14,
+	applyMove: (s, seat, move) => applyMove$17(s, seat, move),
+	onTimeout: (s) => onTimeout$14(s),
 	status: (s) => s.result,
-	chooseMove: chooseMove$14
+	chooseMove: chooseMove$15
 };
 /** Hide other players' steal answers until they are scored. */
 function redactAuction(s, seat, over) {
@@ -25157,7 +25165,7 @@ var SURVEYS = [
 	}
 ];
 // src/games/feud/rules.ts
-var ROUND_OPTIONS$3 = [4, 6];
+var ROUND_OPTIONS$4 = [4, 6];
 var ERA_OPTIONS = [
 	"rotate",
 	"mil",
@@ -25193,7 +25201,7 @@ function multOf(s) {
 	if (s.total >= 3 && s.idx === s.total - 2) return 2;
 	return 1;
 }
-var atOf$3 = (s) => `${s.idx}:${s.phase}:${s.found.filter((f) => f !== null).length}:${s.strikes}`;
+var atOf$4 = (s) => `${s.idx}:${s.phase}:${s.found.filter((f) => f !== null).length}:${s.strikes}`;
 function buildDeck$2(era, total, rng) {
 	const byEra = (e) => shuffle$2(SURVEYS.flatMap((x, i) => x.era === e ? [i] : []), rng);
 	if (era !== "rotate") return byEra(era).slice(0, total);
@@ -25204,9 +25212,9 @@ function buildDeck$2(era, total, rng) {
 	], rng).map(byEra);
 	return Array.from({ length: total }, (_, i) => piles[i % 3][Math.floor(i / 3)]);
 }
-function createState$13(players, options, rng) {
+function createState$14(players, options, rng) {
 	if (players < 2 || players > 4) throw new Error("Era Feud needs 2–4 players");
-	const total = ROUND_OPTIONS$3.includes(options.rounds) ? options.rounds : 4;
+	const total = ROUND_OPTIONS$4.includes(options.rounds) ? options.rounds : 4;
 	const era = ERA_OPTIONS.includes(options.era) ? options.era : "rotate";
 	const s = {
 		players,
@@ -25415,16 +25423,16 @@ function strike(s, miss, events) {
 function canMove$6(s, seat) {
 	return waiting$3(s).includes(seat);
 }
-function legalMoves$12(s, seat) {
+function legalMoves$13(s, seat) {
 	if (!canMove$6(s, seat)) return [];
 	return surveyOf(s).ans.slice(0, boardSize(s)).filter((_, i) => s.found[i] === null).map((a) => ({
 		kind: "guess",
 		text: a.t
 	}));
 }
-function applyMove$15(state, seat, move) {
+function applyMove$16(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
-	if (move?.at !== void 0 && move.at !== atOf$3(state)) throw new Error("Too late, the board moved on.");
+	if (move?.at !== void 0 && move.at !== atOf$4(state)) throw new Error("Too late, the board moved on.");
 	if (!canMove$6(state, seat)) throw new Error(state.phase === "play" ? "It’s not your turn." : "You already locked in.");
 	if (move?.kind !== "guess" || typeof move.text !== "string") throw new Error("Type an answer.");
 	const text = move.text.replace(/\s+/g, " ").trim().slice(0, 60);
@@ -25467,7 +25475,7 @@ function applyMove$15(state, seat, move) {
 	};
 }
 /** Time is up: a face-off or steal goes with the answers that are in; in play it is a strike. */
-function onTimeout$12(state) {
+function onTimeout$13(state) {
 	if (state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -25487,9 +25495,9 @@ function onTimeout$12(state) {
 	};
 }
 /** The computer knows the popular answers some of the time. */
-function chooseMove$13(s, _seat, level, rng) {
-	const at = atOf$3(s);
-	const open = legalMoves$12(s, _seat);
+function chooseMove$14(s, _seat, level, rng) {
+	const at = atOf$4(s);
+	const open = legalMoves$13(s, _seat);
 	const odds = level === "simple" ? .45 : .7;
 	if (open.length && rng() < odds) return {
 		...open[Math.min(open.length - 1, Math.floor(rng() * rng() * open.length))],
@@ -25507,15 +25515,15 @@ var feudRules = {
 	id: "feud",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, options, rng) => createState$13(players, options ?? {}, rng),
+	setup: (players, options, rng) => createState$14(players, options ?? {}, rng),
 	currentSeat: (s) => waiting$3(s)[0] ?? null,
 	canMove: canMove$6,
-	turnKey: (s) => atOf$3(s),
-	legalMoves: legalMoves$12,
-	applyMove: (s, seat, move) => applyMove$15(s, seat, move),
-	onTimeout: (s) => onTimeout$12(s),
+	turnKey: (s) => atOf$4(s),
+	legalMoves: legalMoves$13,
+	applyMove: (s, seat, move) => applyMove$16(s, seat, move),
+	onTimeout: (s) => onTimeout$13(s),
 	status: (s) => s.result,
-	chooseMove: chooseMove$13
+	chooseMove: chooseMove$14
 };
 /** Hide other players' face-off and steal answers until they are scored. */
 function redactFeud(s, seat, over) {
@@ -26453,7 +26461,7 @@ var PROMPTS = [
 	}
 ];
 // src/games/bluff/rules.ts
-var ROUND_OPTIONS$2 = [5, 8];
+var ROUND_OPTIONS$3 = [5, 8];
 var LEVELS$1 = [
 	"all",
 	"easier",
@@ -26463,11 +26471,11 @@ var promptOf = (s) => PROMPTS[s.deck[s.idx]];
 var isDouble$1 = (s) => s.idx === s.total - 1;
 var valueOf = (s) => promptOf(s).v * (isDouble$1(s) ? 2 : 1);
 /** Which round and phase a move was made for, so a late one is refused. */
-var atOf$2 = (s) => `${s.idx}:${s.phase}`;
+var atOf$3 = (s) => `${s.idx}:${s.phase}`;
 var inLevel = (level, v) => level === "all" || (level === "easier" ? v <= 400 : v >= 400);
-function createState$12(players, options, rng) {
+function createState$13(players, options, rng) {
 	if (players < 2 || players > 4) throw new Error("Bluff Master needs 2–4 players");
-	const total = ROUND_OPTIONS$2.includes(options.rounds) ? options.rounds : 5;
+	const total = ROUND_OPTIONS$3.includes(options.rounds) ? options.rounds : 5;
 	const level = LEVELS$1.includes(options.level) ? options.level : "all";
 	const ids = PROMPTS.flatMap((p, i) => inLevel(level, p.v) ? [i] : []);
 	const seats = Array.from({ length: players }, () => 0);
@@ -26597,7 +26605,7 @@ function reveal$1(s, events) {
 function canMove$5(s, seat) {
 	return s.result.kind === "playing" && waiting$2(s).includes(seat);
 }
-function legalMoves$11(s, seat) {
+function legalMoves$12(s, seat) {
 	if (!canMove$5(s, seat)) return [];
 	if (s.phase === "write") return borrowed(s).slice(0, 3).map((text) => ({
 		kind: "fake",
@@ -26609,9 +26617,9 @@ function legalMoves$11(s, seat) {
 		pick: i
 	}]);
 }
-function applyMove$14(state, seat, move, rng) {
+function applyMove$15(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
-	if (move?.at !== void 0 && move.at !== atOf$2(state)) throw new Error("Too late, the round moved on.");
+	if (move?.at !== void 0 && move.at !== atOf$3(state)) throw new Error("Too late, the round moved on.");
 	if (!canMove$5(state, seat)) throw new Error("You already locked in.");
 	const events = [{
 		kind: "locked",
@@ -26646,7 +26654,7 @@ function applyMove$14(state, seat, move, rng) {
 	};
 }
 /** Time is up: writing ends with the fakes that are in; voting ends with the votes that are in. */
-function onTimeout$11(state) {
+function onTimeout$12(state) {
 	if (state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -26665,36 +26673,36 @@ function borrowed(s) {
 	return (same.length ? same : pool).map((q) => q.a.slice(0, 60));
 }
 /** The computer borrows a real answer from another fact as its fake, and sometimes spots the truth. */
-function chooseMove$12(s, seat, level, rng) {
+function chooseMove$13(s, seat, level, rng) {
 	if (s.phase === "write") {
 		const pool = borrowed(s);
 		return {
 			kind: "fake",
 			text: pool[randomInt(rng, pool.length)],
-			at: atOf$2(s)
+			at: atOf$3(s)
 		};
 	}
-	const moves = legalMoves$11(s, seat);
+	const moves = legalMoves$12(s, seat);
 	const truth = moves.find((m) => s.owners[m.pick]?.includes(-1));
 	const odds = level === "simple" ? .35 : .6;
 	return {
 		...truth && rng() < odds ? truth : moves[randomInt(rng, moves.length)],
-		at: atOf$2(s)
+		at: atOf$3(s)
 	};
 }
 var bluffRules = {
 	id: "bluff",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, options, rng) => createState$12(players, options ?? {}, rng),
+	setup: (players, options, rng) => createState$13(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind === "playing" ? waiting$2(s)[0] ?? null : null,
 	canMove: canMove$5,
-	turnKey: (s) => atOf$2(s),
-	legalMoves: legalMoves$11,
-	applyMove: applyMove$14,
-	onTimeout: (s) => onTimeout$11(s),
+	turnKey: (s) => atOf$3(s),
+	legalMoves: legalMoves$12,
+	applyMove: applyMove$15,
+	onTimeout: (s) => onTimeout$12(s),
 	status: (s) => s.result,
-	chooseMove: chooseMove$12
+	chooseMove: chooseMove$13
 };
 /** Hide other players' fakes, who wrote what, and votes until the reveal. */
 function redactBluff(s, seat, over) {
@@ -27914,7 +27922,7 @@ var PUZZLE_COUNTS = [4, 6];
 var boardOf = (s) => s.boards[s.idx];
 var puzzleOf = (s) => PUZZLES[boardOf(s).p];
 var isSudden$1 = (s) => s.idx >= s.total;
-var atOf$1 = (s) => `${s.idx}:${s.phase}:${s.solved.length}`;
+var atOf$2 = (s) => `${s.idx}:${s.phase}:${s.solved.length}`;
 /** The group not yet found. */
 var lastGroup = (s) => [
 	0,
@@ -27939,7 +27947,7 @@ function makeBoard(p, rng) {
 		decoys: others.slice(0, 2)
 	};
 }
-function createState$11(players, options, rng) {
+function createState$12(players, options, rng) {
 	if (players < 2 || players > 4) throw new Error("Hidden Link needs 2–4 players");
 	const total = PUZZLE_COUNTS.includes(options.puzzles) ? options.puzzles : 6;
 	const ids = shuffle$2(PUZZLES.map((_, i) => i), rng);
@@ -28028,9 +28036,9 @@ function finish$4(s, linker, events) {
 function canMove$4(s, seat) {
 	return s.result.kind === "playing" && eligible(s).includes(seat);
 }
-function legalMoves$10(s, seat) {
+function legalMoves$11(s, seat) {
 	if (!canMove$4(s, seat)) return [];
-	const at = atOf$1(s);
+	const at = atOf$2(s);
 	if (s.phase === "link") return s.options.map((pick) => ({
 		kind: "link",
 		pick,
@@ -28054,10 +28062,10 @@ function legalMoves$10(s, seat) {
 		at
 	}))];
 }
-function applyMove$13(state, seat, move, rng) {
+function applyMove$14(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (!canMove$4(state, seat)) throw new Error("You sit this one out.");
-	if (move?.at !== void 0 && move.at !== atOf$1(state)) throw new Error("Too late: the board has changed.");
+	if (move?.at !== void 0 && move.at !== atOf$2(state)) throw new Error("Too late: the board has changed.");
 	const events = [];
 	const v = puzzleOf(state).v;
 	const score = (n) => state.scores.map((x, i) => i === seat ? x + n : x);
@@ -28168,7 +28176,7 @@ function applyMove$13(state, seat, move, rng) {
 	};
 }
 /** Time is up: groups still standing score nothing. */
-function onTimeout$10(state) {
+function onTimeout$11(state) {
 	if (state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -28180,9 +28188,9 @@ function onTimeout$10(state) {
 	};
 }
 /** The computer spots a group some of the time. */
-function chooseMove$11(s, _seat, level, rng) {
+function chooseMove$12(s, _seat, level, rng) {
 	const sharp = level === "simple" ? .3 : .55;
-	const at = atOf$1(s);
+	const at = atOf$2(s);
 	if (s.phase === "link") {
 		const real = puzzleOf(s).groups[lastGroup(s)].link;
 		const wrong = s.options.filter((o) => o !== real);
@@ -28228,15 +28236,15 @@ var hiddenLinkRules = {
 	id: "hiddenlink",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, options, rng) => createState$11(players, options ?? {}, rng),
+	setup: (players, options, rng) => createState$12(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind !== "playing" ? null : eligible(s).includes(s.turn) ? s.turn : eligible(s)[0] ?? null,
 	canMove: canMove$4,
 	turnKey: (s) => `${s.idx}:${s.phase}`,
-	legalMoves: legalMoves$10,
-	applyMove: applyMove$13,
-	onTimeout: (s) => onTimeout$10(s),
+	legalMoves: legalMoves$11,
+	applyMove: applyMove$14,
+	onTimeout: (s) => onTimeout$11(s),
 	status: (s) => s.result,
-	chooseMove: chooseMove$11
+	chooseMove: chooseMove$12
 };
 // src/games/bidprove/lists.ts
 var LISTS = [
@@ -29906,7 +29914,7 @@ var LISTS = [
 	}
 ];
 // src/games/bidprove/rules.ts
-var ROUND_OPTIONS$1 = [5, 8];
+var ROUND_OPTIONS$2 = [5, 8];
 /** Categories whose answers are people or characters: a first or last name alone counts. */
 var NAME_CATS = /* @__PURE__ */ new Set([
 	"TV",
@@ -29940,9 +29948,9 @@ function matchAnswer(l, text, found) {
 	}
 	return -1;
 }
-function createState$10(players, options, rng) {
+function createState$11(players, options, rng) {
 	if (players < 2 || players > 4) throw new Error("Bid & Prove needs 2–4 players");
-	const rounds = ROUND_OPTIONS$1.includes(options.rounds) ? options.rounds : 5;
+	const rounds = ROUND_OPTIONS$2.includes(options.rounds) ? options.rounds : 5;
 	const seats = Array.from({ length: players }, (_, i) => i);
 	return {
 		players,
@@ -29984,7 +29992,7 @@ function startProve(s, events) {
 		bid
 	};
 }
-function settle$1(s, ok, events) {
+function settle$2(s, ok, events) {
 	const holder = s.holder;
 	const gains = s.scores.map(() => 0);
 	if (ok) gains[holder] = s.bid * 100;
@@ -30044,7 +30052,7 @@ function canMove$3(s, seat) {
 	if (s.result.kind !== "playing") return false;
 	return s.phase === "bid" ? waitingBids(s).includes(seat) : s.holder === seat;
 }
-function legalMoves$9(s, seat) {
+function legalMoves$10(s, seat) {
 	if (!canMove$3(s, seat)) return [];
 	if (s.phase === "prove") return [{ kind: "stop" }];
 	return Array.from({ length: maxBid(listOf(s)) - 2 + 1 }, (_, i) => ({
@@ -30052,7 +30060,7 @@ function legalMoves$9(s, seat) {
 		n: 2 + i
 	}));
 }
-function applyMove$12(state, seat, move) {
+function applyMove$13(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (!canMove$3(state, seat)) throw new Error(state.phase === "bid" ? "You already bid." : "Only the high bidder names answers.");
 	const events = [];
@@ -30074,7 +30082,7 @@ function applyMove$12(state, seat, move) {
 		};
 	}
 	if (move?.kind === "stop") return {
-		state: settle$1(state, false, events),
+		state: settle$2(state, false, events),
 		events
 	};
 	if (move?.kind !== "name" || typeof move.text !== "string" || !move.text.trim()) throw new Error("Type an answer.");
@@ -30105,24 +30113,24 @@ function applyMove$12(state, seat, move) {
 		answer: listOf(state).answers[i]
 	});
 	return {
-		state: s.found.length >= s.bid ? settle$1(s, true, events) : s,
+		state: s.found.length >= s.bid ? settle$2(s, true, events) : s,
 		events
 	};
 }
 /** Bidding time is up: bid as it stands. Proving time is up: fell short. */
-function onTimeout$9(state) {
+function onTimeout$10(state) {
 	if (state.result.kind !== "playing") return {
 		state,
 		events: []
 	};
 	const events = [];
 	return {
-		state: state.phase === "bid" ? startProve(state, events) : settle$1(state, false, events),
+		state: state.phase === "bid" ? startProve(state, events) : settle$2(state, false, events),
 		events
 	};
 }
 /** The computer bids what it thinks it knows, then names answers it knows. */
-function chooseMove$10(s, _seat, level, rng) {
+function chooseMove$11(s, _seat, level, rng) {
 	const l = listOf(s);
 	const know = level === "simple" ? .35 : .6;
 	if (s.phase === "bid") {
@@ -30144,15 +30152,15 @@ var bidProveRules = {
 	id: "bidprove",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, options, rng) => createState$10(players, options ?? {}, rng),
+	setup: (players, options, rng) => createState$11(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind !== "playing" ? null : s.phase === "bid" ? waitingBids(s)[0] ?? null : s.holder,
 	canMove: canMove$3,
 	turnKey: (s) => `${s.round}:${s.phase}`,
-	legalMoves: legalMoves$9,
-	applyMove: (s, seat, move) => applyMove$12(s, seat, move),
-	onTimeout: (s) => onTimeout$9(s),
+	legalMoves: legalMoves$10,
+	applyMove: (s, seat, move) => applyMove$13(s, seat, move),
+	onTimeout: (s) => onTimeout$10(s),
 	status: (s) => s.result,
-	chooseMove: chooseMove$10
+	chooseMove: chooseMove$11
 };
 /** Hide other players' bids until everyone has bid. */
 function redactBidProve(s, seat, over) {
@@ -31735,7 +31743,7 @@ var LINE_MULT = [
 	1.5,
 	1
 ];
-var atOf = (s) => `${s.idx}:${s.line}`;
+var atOf$1 = (s) => `${s.idx}:${s.line}`;
 var riddleOf = (s) => RIDDLES[s.deck[s.idx]];
 var isSudden = (s) => s.idx >= s.total;
 var isSphinx = (s) => s.idx === s.total - 1;
@@ -31775,7 +31783,7 @@ function buildDeck$1(total, level, rng) {
 	const spare = shuffle$2(ids.filter((i) => !match.includes(i)), rng);
 	return [...match, ...spare];
 }
-function createState$9(players, options, rng) {
+function createState$10(players, options, rng) {
 	if (players < 2 || players > 4) throw new Error("Riddle Me This needs 2–4 players");
 	const total = RIDDLE_COUNTS.includes(options.riddles) ? options.riddles : 8;
 	const level = LEVELS.includes(options.level) ? options.level : "climb";
@@ -31875,20 +31883,20 @@ function advance(s, events) {
 function canMove$2(s, seat) {
 	return s.result.kind === "playing" && waiting$1(s).includes(seat);
 }
-function legalMoves$8(s, seat) {
+function legalMoves$9(s, seat) {
 	return canMove$2(s, seat) ? [{
 		kind: "pass",
-		at: atOf(s)
+		at: atOf$1(s)
 	}, {
 		kind: "answer",
 		text: riddleOf(s).a,
-		at: atOf(s)
+		at: atOf$1(s)
 	}] : [];
 }
-function applyMove$11(state, seat, move) {
+function applyMove$12(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (!canMove$2(state, seat)) throw new Error(state.out.includes(seat) ? "You are out for this riddle." : "Wait for the next line.");
-	if (move?.at !== void 0 && move.at !== atOf(state)) {
+	if (move?.at !== void 0 && move.at !== atOf$1(state)) {
 		if (move.kind === "pass" || move.at.split(":")[0] !== String(state.idx)) throw new Error("Too late: that one has moved on.");
 	}
 	const events = [];
@@ -31933,7 +31941,7 @@ function applyMove$11(state, seat, move) {
 	};
 }
 /** Time is up on this line: the next line shows (or the riddle ends after line 3). */
-function onTimeout$8(state) {
+function onTimeout$9(state) {
 	if (state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -31945,7 +31953,7 @@ function onTimeout$8(state) {
 	};
 }
 /** The computer works it out sometimes, more often as more lines show. */
-function chooseMove$9(s, _seat, level, rng) {
+function chooseMove$10(s, _seat, level, rng) {
 	const odds = level === "simple" ? [
 		.08,
 		.2,
@@ -31958,23 +31966,2253 @@ function chooseMove$9(s, _seat, level, rng) {
 	return rng() < odds[s.line] ? {
 		kind: "answer",
 		text: riddleOf(s).a,
-		at: atOf(s)
+		at: atOf$1(s)
 	} : {
 		kind: "pass",
-		at: atOf(s)
+		at: atOf$1(s)
 	};
 }
 var riddleRules = {
 	id: "riddles",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, options, rng) => createState$9(players, options ?? {}, rng),
+	setup: (players, options, rng) => createState$10(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind === "playing" ? waiting$1(s)[0] ?? null : null,
 	canMove: canMove$2,
-	turnKey: atOf,
+	turnKey: atOf$1,
+	legalMoves: legalMoves$9,
+	applyMove: (s, seat, move) => applyMove$12(s, seat, move),
+	onTimeout: (s) => onTimeout$9(s),
+	status: (s) => s.result,
+	chooseMove: chooseMove$10
+};
+// src/games/clockclash/packs.ts
+var PACK_IDS = [
+	"phrase",
+	"acronyms",
+	"symbols",
+	"times",
+	"roman",
+	"games",
+	"names"
+];
+var rows = (list, hint) => list.map(([q, a, alt = [], h]) => ({
+	q,
+	a,
+	alt,
+	hint: h || hint
+}));
+var PHRASE = [
+	["A blessing in _____", "disguise"],
+	["The ball is in your _____", "court"],
+	["Hit the nail on the _____", "head"],
+	["A picture is worth a thousand _____", "words"],
+	["When it rains, it _____", "pours"],
+	["Break the _____", "ice"],
+	["Let the cat out of the _____", "bag"],
+	["Don't count your chickens before they _____", "hatch"],
+	["The early bird catches the _____", "worm"],
+	["Actions speak louder than _____", "words"],
+	["Better late than _____", "never"],
+	["Don't judge a book by its _____", "cover"],
+	["Every cloud has a silver _____", "lining"],
+	["Once in a blue _____", "moon"],
+	["An apple a day keeps the doctor _____", "away"],
+	["Kill two birds with one _____", "stone"],
+	["Birds of a feather flock _____", "together"],
+	["The grass is always greener on the other _____", "side"],
+	["It takes two to _____", "tango"],
+	["No pain, no _____", "gain"],
+	["Practice makes _____", "perfect"],
+	["Time flies when you're having _____", "fun"],
+	["A watched pot never _____", "boils"],
+	["Keep your friends close and your enemies _____", "closer"],
+	["Don't put all your eggs in one _____", "basket"],
+	["Don't cry over spilled _____", "milk"],
+	["There's no place like _____", "home"],
+	["Two wrongs don't make a _____", "right"],
+	["What goes around comes _____", "around"],
+	["The squeaky wheel gets the _____", "grease"],
+	["You can lead a horse to water, but you can't make it _____", "drink"],
+	["All that glitters is not _____", "gold"],
+	["Slow and steady wins the _____", "race"],
+	["Bite the _____", "bullet"],
+	["Beat around the _____", "bush"],
+	["Spill the _____", "beans"],
+	["Under the _____", "weather"],
+	["Piece of _____", "cake"],
+	["Cost an arm and a _____", "leg"],
+	["Pull someone's _____", "leg"],
+	[
+		"On cloud _____",
+		"nine",
+		["9"]
+	],
+	["Out of the _____", "blue"],
+	["Cold _____", "shoulder"],
+	["Burn the midnight _____", "oil"],
+	["Through thick and _____", "thin"],
+	["Go the extra _____", "mile"],
+	["Get cold _____", "feet"],
+	["Put your best foot _____", "forward"],
+	["Back to the drawing _____", "board"],
+	["The last _____", "straw"],
+	["Put a sock in _____", "it"],
+	["Face the _____", "music"],
+	["Speak of the _____", "devil"],
+	["When pigs _____", "fly"],
+	["Raining cats and _____", "dogs"],
+	["Get your ducks in a _____", "row"],
+	["Hold your _____", "horses"],
+	["Take it with a grain of _____", "salt"],
+	["Cut to the _____", "chase"],
+	["In the blink of an _____", "eye"],
+	["Don't bite the hand that _____ you", "feeds"],
+	["Keep your eyes on the _____", "prize"],
+	["Read between the _____", "lines"],
+	["At the drop of a _____", "hat"],
+	["On the tip of my _____", "tongue"],
+	["Put your money where your mouth _____", "is"],
+	["The elephant in the _____", "room"],
+	["A fish out of _____", "water"],
+	["Like a bull in a china _____", "shop"],
+	["Go out on a _____", "limb"],
+	["By the skin of your _____", "teeth"],
+	["Take the bull by the _____", "horns"],
+	["Pull yourself up by your _____", "bootstraps"],
+	["Make a mountain out of a _____", "molehill"],
+	["Don't rock the _____", "boat"],
+	["Cross that bridge when we come to _____", "it"],
+	["Too many cooks spoil the _____", "broth"],
+	["The pen is mightier than the _____", "sword"],
+	["There's a method to the _____", "madness"],
+	["Rome wasn't built in a _____", "day"],
+	["Where there's smoke, there's _____", "fire"],
+	["A penny saved is a penny _____", "earned"],
+	["Absence makes the heart grow _____", "fonder"],
+	["Haste makes _____", "waste"],
+	["Honesty is the best _____", "policy"],
+	["Necessity is the mother of _____", "invention"],
+	["Don't look a gift horse in the _____", "mouth"],
+	["You can't make an omelet without breaking _____", "eggs"],
+	["Beauty is in the eye of the _____", "beholder"],
+	["Look before you _____", "leap"],
+	["Hope for the best, prepare for the _____", "worst"],
+	["If it ain't broke, don't _____ it", "fix"],
+	["Let sleeping dogs _____", "lie"],
+	["Blood is thicker than _____", "water"],
+	["Good things come to those who _____", "wait"],
+	["If the shoe fits, _____ it", "wear"],
+	["You reap what you _____", "sow"],
+	["Nothing ventured, nothing _____", "gained"],
+	["The proof is in the _____", "pudding"],
+	[
+		"Fortune favors the _____",
+		"bold",
+		["brave"]
+	],
+	["Money doesn't grow on _____", "trees"],
+	["Knowledge is _____", "power"],
+	["Keep your chin _____", "up"],
+	["Break a _____", "leg"],
+	["Caught red-_____", "handed"],
+	["Barking up the wrong _____", "tree"],
+	["That's the way the cookie _____", "crumbles"],
+	["Don't throw the baby out with the _____", "bathwater"],
+	["The devil is in the _____", "details"],
+	["The best of both _____", "worlds"],
+	["Ignorance is _____", "bliss"],
+	["Let bygones be _____", "bygones"],
+	["Time heals all _____", "wounds"],
+	["Out of sight, out of _____", "mind"],
+	["Easy come, easy _____", "go"],
+	["Live and let _____", "live"],
+	["All good things must come to an _____", "end"],
+	["Great minds think _____", "alike"]
+];
+var ACRONYMS = [
+	[
+		"NYPD",
+		"New York City Police Department",
+		["New York Police Department"]
+	],
+	[
+		"FDNY",
+		"Fire Department of the City of New York",
+		["New York City Fire Department"]
+	],
+	["EPA", "Environmental Protection Agency"],
+	["DOE", "Department of Energy"],
+	["DOJ", "Department of Justice"],
+	["DOD", "Department of Defense"],
+	["DHS", "Department of Homeland Security"],
+	["SEC", "Securities and Exchange Commission"],
+	["FTC", "Federal Trade Commission"],
+	["FCC", "Federal Communications Commission"],
+	["DEA", "Drug Enforcement Administration"],
+	["ICE", "Immigration and Customs Enforcement"],
+	["CBP", "Customs and Border Protection"],
+	["VA", "Veterans Affairs"],
+	["SSA", "Social Security Administration"],
+	["HUD", "Housing and Urban Development"],
+	["OSHA", "Occupational Safety and Health Administration"],
+	["OPEC", "Organization of the Petroleum Exporting Countries"],
+	["IMF", "International Monetary Fund"],
+	["WTO", "World Trade Organization"],
+	["UN", "United Nations"],
+	["EU", "European Union"],
+	["AU", "African Union"],
+	["CARICOM", "Caribbean Community"],
+	["NAACP", "National Association for the Advancement of Colored People"],
+	["ACLU", "American Civil Liberties Union"],
+	["YMCA", "Young Men's Christian Association"],
+	["AARP", "American Association of Retired Persons"],
+	["PETA", "People for the Ethical Treatment of Animals"],
+	["ASPCA", "American Society for the Prevention of Cruelty to Animals"],
+	["AAA", "American Automobile Association"],
+	["MLK", "Martin Luther King"],
+	[
+		"JFK",
+		"John Fitzgerald Kennedy",
+		["John F Kennedy"]
+	],
+	[
+		"FDR",
+		"Franklin Delano Roosevelt",
+		["Franklin D Roosevelt"]
+	],
+	["LAX", "Los Angeles International Airport"],
+	["MTA", "Metropolitan Transportation Authority"],
+	["PATH", "Port Authority Trans-Hudson"],
+	["LIRR", "Long Island Rail Road"],
+	["NJ", "New Jersey"],
+	["NYC", "New York City"],
+	["USA", "United States of America"],
+	["UK", "United Kingdom"],
+	["UAE", "United Arab Emirates"],
+	["PTO", "Paid Time Off"],
+	["PTA", "Parent Teacher Association"],
+	["PPE", "Personal Protective Equipment"],
+	["P&L", "Profit and Loss"],
+	["S&P", "Standard and Poor's"],
+	["EBITDA", "Earnings Before Interest, Taxes, Depreciation and Amortization"],
+	["COGS", "Cost of Goods Sold"],
+	["AR", "Accounts Receivable"],
+	["AP", "Accounts Payable"],
+	["CPA", "Certified Public Accountant"],
+	["CFP", "Certified Financial Planner"],
+	["ACH", "Automated Clearing House"],
+	["EFT", "Electronic Funds Transfer"],
+	["HELOC", "Home Equity Line of Credit"],
+	["LTV", "Loan to Value"],
+	["ARM", "Adjustable Rate Mortgage"],
+	["DTI", "Debt to Income"],
+	["M&A", "Mergers and Acquisitions"],
+	["CRM", "Customer Relationship Management"],
+	["B2B", "Business to Business"],
+	["B2C", "Business to Consumer"],
+	["POS", "Point of Sale"],
+	["SKU", "Stock Keeping Unit"],
+	["UPC", "Universal Product Code"],
+	["BOGO", "Buy One Get One"],
+	["MSRP", "Manufacturer's Suggested Retail Price"],
+	["R&D", "Research and Development"],
+	["SOP", "Standard Operating Procedure"],
+	["NDA", "Non Disclosure Agreement"],
+	["QA", "Quality Assurance"],
+	["QC", "Quality Control"],
+	["IT", "Information Technology"],
+	["OS", "Operating System"],
+	["GUI", "Graphical User Interface"],
+	["UX", "User Experience"],
+	["UI", "User Interface"],
+	["CSS", "Cascading Style Sheets"],
+	["SQL", "Structured Query Language"],
+	["XML", "Extensible Markup Language"],
+	["JSON", "JavaScript Object Notation"],
+	["DNS", "Domain Name System"],
+	["IP", "Internet Protocol"],
+	["ISP", "Internet Service Provider"],
+	["LAN", "Local Area Network"],
+	["WAN", "Wide Area Network"],
+	["NFC", "Near Field Communication"],
+	["RFID", "Radio Frequency Identification"],
+	["MFA", "Multi-Factor Authentication"],
+	["2FA", "Two-Factor Authentication"],
+	["OTP", "One-Time Password"],
+	["JPEG", "Joint Photographic Experts Group"],
+	["TIFF", "Tagged Image File Format"],
+	["SVG", "Scalable Vector Graphics"],
+	["OCR", "Optical Character Recognition"],
+	["SaaS", "Software as a Service"],
+	["GPT", "Generative Pre-trained Transformer"],
+	["LLM", "Large Language Model"],
+	["ML", "Machine Learning"],
+	["NLP", "Natural Language Processing"],
+	["IoT", "Internet of Things"],
+	["FPS", "Frames Per Second"],
+	["RPG", "Role Playing Game"],
+	["MMO", "Massively Multiplayer Online"],
+	["NPC", "Non Player Character"],
+	["AFK", "Away From Keyboard"],
+	["GG", "Good Game"],
+	["MVP", "Most Valuable Player"],
+	["NBA", "National Basketball Association"],
+	["PGA", "Professional Golfers' Association"],
+	["NASCAR", "National Association for Stock Car Auto Racing"],
+	["IOC", "International Olympic Committee"],
+	["WWE", "World Wrestling Entertainment"],
+	["WBC", "World Boxing Council"],
+	["F1", "Formula One"],
+	["VAR", "Video Assistant Referee"],
+	["ENT", "Ear Nose and Throat"],
+	["ER", "Emergency Room"],
+	["RN", "Registered Nurse"],
+	["CNA", "Certified Nursing Assistant"],
+	["NP", "Nurse Practitioner"],
+	[
+		"MD",
+		"Doctor of Medicine",
+		["Medical Doctor"]
+	],
+	["OTC", "Over the Counter"],
+	["Rx", "Prescription"],
+	["BP", "Blood Pressure"],
+	["BPM", "Beats Per Minute"],
+	["EKG", "Electrocardiogram"],
+	["EEG", "Electroencephalogram"],
+	["CT", "Computed Tomography"],
+	["BMI", "Body Mass Index"],
+	["COPD", "Chronic Obstructive Pulmonary Disease"],
+	["RSV", "Respiratory Syncytial Virus"],
+	["ALS", "Amyotrophic Lateral Sclerosis"],
+	["MS", "Multiple Sclerosis"],
+	["OT", "Occupational Therapy"],
+	["PT", "Physical Therapy"],
+	["GI", "Gastrointestinal"],
+	["GPA", "Grade Point Average"],
+	["GED", "General Educational Development"],
+	[
+		"SAT",
+		"Scholastic Assessment Test",
+		["Scholastic Aptitude Test"]
+	],
+	["ACT", "American College Testing"],
+	["STEM", "Science Technology Engineering and Mathematics"],
+	["STEAM", "Science Technology Engineering Arts and Mathematics"],
+	["IEP", "Individualized Education Program"],
+	["ESL", "English as a Second Language"],
+	["ELA", "English Language Arts"],
+	["PE", "Physical Education"],
+	["IB", "International Baccalaureate"],
+	["BS", "Bachelor of Science"],
+	["BA", "Bachelor of Arts"],
+	["MBA", "Master of Business Administration"],
+	["PhD", "Doctor of Philosophy"],
+	["G.O.A.T.", "Greatest of All Time"],
+	["RIP", "Rest in Peace"],
+	["PS", "Postscript"],
+	["PSA", "Public Service Announcement"],
+	["OOTD", "Outfit of the Day"],
+	["DM", "Direct Message"],
+	[
+		"AM",
+		"Ante Meridiem",
+		["Before noon"]
+	],
+	["DND", "Do Not Disturb"],
+	["T&C", "Terms and Conditions"],
+	["CC", "Carbon Copy"],
+	["BCC", "Blind Carbon Copy"],
+	["TL;DR", "Too Long Didn't Read"],
+	["ROFL", "Rolling On the Floor Laughing"],
+	["JK", "Just Kidding"],
+	["OMW", "On My Way"],
+	["HBU", "How About You"],
+	["NBD", "No Big Deal"],
+	["IMO", "In My Opinion"],
+	["TIA", "Thanks In Advance"],
+	["TBT", "Throwback Thursday"],
+	["WFH", "Work From Home"],
+	["OOO", "Out of Office"],
+	["EOD", "End of Day"],
+	["COB", "Close of Business"],
+	["EST", "Eastern Standard Time"],
+	["PST", "Pacific Standard Time"],
+	["GMT", "Greenwich Mean Time"],
+	["UTC", "Coordinated Universal Time"],
+	["NASA", "National Aeronautics and Space Administration"],
+	["FBI", "Federal Bureau of Investigation"],
+	["CIA", "Central Intelligence Agency"],
+	["NFL", "National Football League"],
+	["MLB", "Major League Baseball"],
+	["NHL", "National Hockey League"],
+	["WNBA", "Women's National Basketball Association"],
+	["UFC", "Ultimate Fighting Championship"],
+	[
+		"FIFA",
+		"International Federation of Association Football",
+		["Fédération Internationale de Football Association"]
+	],
+	["NCAA", "National Collegiate Athletic Association"],
+	["UNESCO", "United Nations Educational, Scientific and Cultural Organization"],
+	[
+		"UNICEF",
+		"United Nations International Children's Emergency Fund",
+		["United Nations Children's Fund"]
+	],
+	["NATO", "North Atlantic Treaty Organization"],
+	["WHO", "World Health Organization"],
+	["CDC", "Centers for Disease Control and Prevention"],
+	["FDA", "Food and Drug Administration"],
+	["USDA", "United States Department of Agriculture"],
+	["IRS", "Internal Revenue Service"],
+	["DMV", "Department of Motor Vehicles"],
+	["TSA", "Transportation Security Administration"],
+	["FAA", "Federal Aviation Administration"],
+	["USPS", "United States Postal Service"],
+	["FEMA", "Federal Emergency Management Agency"],
+	["NOAA", "National Oceanic and Atmospheric Administration"],
+	["CPR", "Cardiopulmonary Resuscitation"],
+	["MRI", "Magnetic Resonance Imaging"],
+	["DNA", "Deoxyribonucleic Acid"],
+	["RNA", "Ribonucleic Acid"],
+	["ADHD", "Attention Deficit Hyperactivity Disorder"],
+	["ICU", "Intensive Care Unit"],
+	["CEO", "Chief Executive Officer"],
+	["CFO", "Chief Financial Officer"],
+	["COO", "Chief Operating Officer"],
+	["CTO", "Chief Technology Officer"],
+	["HR", "Human Resources"],
+	["LLC", "Limited Liability Company"],
+	["ROI", "Return on Investment"],
+	["KPI", "Key Performance Indicator"],
+	["GDP", "Gross Domestic Product"],
+	["IPO", "Initial Public Offering"],
+	[
+		"ATM",
+		"Automated Teller Machine",
+		["Automatic Teller Machine"]
+	],
+	["PIN", "Personal Identification Number"],
+	["APR", "Annual Percentage Rate"],
+	["APY", "Annual Percentage Yield"],
+	["FDIC", "Federal Deposit Insurance Corporation"],
+	["SBA", "Small Business Administration"],
+	["USB", "Universal Serial Bus"],
+	["HDMI", "High-Definition Multimedia Interface"],
+	["CPU", "Central Processing Unit"],
+	["GPU", "Graphics Processing Unit"],
+	["RAM", "Random Access Memory"],
+	["ROM", "Read-Only Memory"],
+	["SSD", "Solid-State Drive"],
+	["HDD", "Hard Disk Drive"],
+	["PDF", "Portable Document Format"],
+	["PNG", "Portable Network Graphics"],
+	["GIF", "Graphics Interchange Format"],
+	["HTML", "Hypertext Markup Language"],
+	["HTTP", "Hypertext Transfer Protocol"],
+	["URL", "Uniform Resource Locator"],
+	["GPS", "Global Positioning System"],
+	["VPN", "Virtual Private Network"],
+	["API", "Application Programming Interface"],
+	["AI", "Artificial Intelligence"],
+	["VR", "Virtual Reality"],
+	["SMS", "Short Message Service"],
+	["SIM", "Subscriber Identity Module"],
+	["QR", "Quick Response"],
+	["LED", "Light-Emitting Diode"],
+	["LCD", "Liquid Crystal Display"],
+	[
+		"DVD",
+		"Digital Versatile Disc",
+		["Digital Video Disc"]
+	],
+	["CD", "Compact Disc"],
+	["FAQ", "Frequently Asked Questions"],
+	["ASAP", "As Soon As Possible"],
+	["FYI", "For Your Information"],
+	["DIY", "Do It Yourself"],
+	[
+		"RSVP",
+		"Please respond",
+		["Répondez s'il vous plaît"]
+	],
+	["ETA", "Estimated Time of Arrival"],
+	["AKA", "Also Known As"],
+	[
+		"TBD",
+		"To Be Determined",
+		["To Be Decided"]
+	],
+	["TBA", "To Be Announced"],
+	[
+		"LOL",
+		"Laugh Out Loud",
+		["Laughing Out Loud"]
+	],
+	["BRB", "Be Right Back"],
+	["BTW", "By The Way"],
+	["IDK", "I Don't Know"],
+	["TMI", "Too Much Information"],
+	["SMH", "Shaking My Head"],
+	["TBH", "To Be Honest"],
+	["ICYMI", "In Case You Missed It"],
+	["FOMO", "Fear Of Missing Out"],
+	["YOLO", "You Only Live Once"],
+	["TGIF", "Thank Goodness It's Friday"],
+	["TTYL", "Talk To You Later"],
+	["NVM", "Never Mind"],
+	["IRL", "In Real Life"],
+	["POV", "Point Of View"],
+	["LMK", "Let Me Know"],
+	["NGL", "Not Gonna Lie"],
+	["BFF", "Best Friends Forever"],
+	["VIP", "Very Important Person"],
+	["TLC", "Tender Loving Care"],
+	["OMG", "Oh My Gosh"],
+	["PR", "Public Relations"],
+	["TV", "Television"],
+	["DJ", "Disc Jockey"],
+	["UFO", "Unidentified Flying Object"]
+];
+var M = "Math";
+var EL = "Chemical element";
+var SYMBOLS = [
+	[
+		"+",
+		"Plus",
+		[],
+		M
+	],
+	[
+		"−",
+		"Minus",
+		[],
+		M
+	],
+	[
+		"×",
+		"Multiplication",
+		["Times"],
+		M
+	],
+	[
+		"÷",
+		"Division",
+		[],
+		M
+	],
+	[
+		"≠",
+		"Not equal to",
+		[],
+		M
+	],
+	[
+		"≈",
+		"Approximately equal to",
+		[],
+		M
+	],
+	[
+		"<",
+		"Less than",
+		[],
+		M
+	],
+	[
+		">",
+		"Greater than",
+		[],
+		M
+	],
+	[
+		"≤",
+		"Less than or equal to",
+		[],
+		M
+	],
+	[
+		"≥",
+		"Greater than or equal to",
+		[],
+		M
+	],
+	[
+		"±",
+		"Plus or minus",
+		[],
+		M
+	],
+	[
+		"%",
+		"Percent",
+		[],
+		M
+	],
+	[
+		"√",
+		"Square root",
+		[],
+		M
+	],
+	[
+		"∛",
+		"Cube root",
+		[],
+		M
+	],
+	[
+		"π",
+		"Pi",
+		[],
+		M
+	],
+	[
+		"∞",
+		"Infinity",
+		[],
+		M
+	],
+	[
+		"∑",
+		"Summation",
+		["Sigma", "Sum"],
+		M
+	],
+	[
+		"∫",
+		"Integral",
+		[],
+		M
+	],
+	[
+		"∂",
+		"Partial derivative",
+		[],
+		M
+	],
+	[
+		"∇",
+		"Nabla",
+		["Del"],
+		M
+	],
+	[
+		"Δ",
+		"Delta",
+		["Change"],
+		M
+	],
+	[
+		"∈",
+		"Element of",
+		["Member of"],
+		M
+	],
+	[
+		"∉",
+		"Not an element of",
+		[],
+		M
+	],
+	[
+		"⊂",
+		"Subset of",
+		[],
+		M
+	],
+	[
+		"⊃",
+		"Superset of",
+		[],
+		M
+	],
+	[
+		"∪",
+		"Union",
+		[],
+		M
+	],
+	[
+		"∩",
+		"Intersection",
+		[],
+		M
+	],
+	[
+		"∅",
+		"Empty set",
+		[],
+		M
+	],
+	[
+		"∀",
+		"For all",
+		[],
+		M
+	],
+	[
+		"∃",
+		"There exists",
+		[],
+		M
+	],
+	[
+		"¬",
+		"Logical not",
+		[],
+		M
+	],
+	[
+		"∧",
+		"Logical and",
+		[],
+		M
+	],
+	[
+		"∨",
+		"Logical or",
+		[],
+		M
+	],
+	[
+		"⇒",
+		"Implies",
+		[],
+		M
+	],
+	[
+		"⇔",
+		"If and only if",
+		[],
+		M
+	],
+	[
+		"∴",
+		"Therefore",
+		[],
+		M
+	],
+	[
+		"∵",
+		"Because",
+		[],
+		M
+	],
+	[
+		"⊥",
+		"Perpendicular",
+		[],
+		M
+	],
+	[
+		"∥",
+		"Parallel",
+		[],
+		M
+	],
+	[
+		"∠",
+		"Angle",
+		[],
+		M
+	],
+	[
+		"°",
+		"Degree",
+		[],
+		M
+	],
+	[
+		"ℕ",
+		"Natural numbers",
+		[],
+		M
+	],
+	[
+		"ℤ",
+		"Integers",
+		[],
+		M
+	],
+	[
+		"ℚ",
+		"Rational numbers",
+		[],
+		M
+	],
+	[
+		"ℝ",
+		"Real numbers",
+		[],
+		M
+	],
+	[
+		"ℂ",
+		"Complex numbers",
+		[],
+		M
+	],
+	[
+		"|x|",
+		"Absolute value",
+		[],
+		M
+	],
+	[
+		"n!",
+		"Factorial",
+		[],
+		M
+	],
+	[
+		"x²",
+		"X squared",
+		[],
+		M
+	],
+	[
+		"x³",
+		"X cubed",
+		[],
+		M
+	],
+	[
+		"log",
+		"Logarithm",
+		[],
+		M
+	],
+	[
+		"ln",
+		"Natural logarithm",
+		[],
+		M
+	],
+	[
+		"sin",
+		"Sine",
+		[],
+		M
+	],
+	[
+		"cos",
+		"Cosine",
+		[],
+		M
+	],
+	[
+		"tan",
+		"Tangent",
+		[],
+		M
+	],
+	[
+		"∝",
+		"Proportional to",
+		[],
+		M
+	],
+	[
+		"lim",
+		"Limit",
+		[],
+		M
+	],
+	[
+		"gcd",
+		"Greatest common divisor",
+		["Greatest common factor"],
+		M
+	],
+	[
+		"lcm",
+		"Least common multiple",
+		[],
+		M
+	],
+	[
+		"≅",
+		"Congruent to",
+		[],
+		M
+	],
+	[
+		"θ",
+		"Theta",
+		[],
+		"Greek letter"
+	],
+	[
+		"α",
+		"Alpha",
+		[],
+		"Greek letter"
+	],
+	[
+		"β",
+		"Beta",
+		[],
+		"Greek letter"
+	],
+	[
+		"γ",
+		"Gamma",
+		[],
+		"Greek letter"
+	],
+	[
+		"λ",
+		"Lambda",
+		[],
+		"Greek letter"
+	],
+	[
+		"μ",
+		"Mu",
+		[],
+		"Greek letter"
+	],
+	[
+		"σ",
+		"Sigma",
+		[],
+		"Greek letter"
+	],
+	[
+		"φ",
+		"Phi",
+		[],
+		"Greek letter"
+	],
+	[
+		"ω",
+		"Omega",
+		[],
+		"Greek letter"
+	],
+	[
+		"ε",
+		"Epsilon",
+		[],
+		"Greek letter"
+	],
+	[
+		"ρ",
+		"Rho",
+		[],
+		"Greek letter"
+	],
+	[
+		"τ",
+		"Tau",
+		[],
+		"Greek letter"
+	],
+	[
+		"H",
+		"Hydrogen",
+		[],
+		EL
+	],
+	[
+		"He",
+		"Helium",
+		[],
+		EL
+	],
+	[
+		"Li",
+		"Lithium",
+		[],
+		EL
+	],
+	[
+		"Be",
+		"Beryllium",
+		[],
+		EL
+	],
+	[
+		"B",
+		"Boron",
+		[],
+		EL
+	],
+	[
+		"C",
+		"Carbon",
+		[],
+		EL
+	],
+	[
+		"N",
+		"Nitrogen",
+		[],
+		EL
+	],
+	[
+		"O",
+		"Oxygen",
+		[],
+		EL
+	],
+	[
+		"F",
+		"Fluorine",
+		[],
+		EL
+	],
+	[
+		"Ne",
+		"Neon",
+		[],
+		EL
+	],
+	[
+		"Na",
+		"Sodium",
+		[],
+		EL
+	],
+	[
+		"Mg",
+		"Magnesium",
+		[],
+		EL
+	],
+	[
+		"Al",
+		"Aluminum",
+		[],
+		EL
+	],
+	[
+		"Si",
+		"Silicon",
+		[],
+		EL
+	],
+	[
+		"P",
+		"Phosphorus",
+		[],
+		EL
+	],
+	[
+		"S",
+		"Sulfur",
+		[],
+		EL
+	],
+	[
+		"Cl",
+		"Chlorine",
+		[],
+		EL
+	],
+	[
+		"Ar",
+		"Argon",
+		[],
+		EL
+	],
+	[
+		"K",
+		"Potassium",
+		[],
+		EL
+	],
+	[
+		"Ca",
+		"Calcium",
+		[],
+		EL
+	],
+	[
+		"Ti",
+		"Titanium",
+		[],
+		EL
+	],
+	[
+		"Cr",
+		"Chromium",
+		[],
+		EL
+	],
+	[
+		"Mn",
+		"Manganese",
+		[],
+		EL
+	],
+	[
+		"Fe",
+		"Iron",
+		[],
+		EL
+	],
+	[
+		"Co",
+		"Cobalt",
+		[],
+		EL
+	],
+	[
+		"Ni",
+		"Nickel",
+		[],
+		EL
+	],
+	[
+		"Cu",
+		"Copper",
+		[],
+		EL
+	],
+	[
+		"Zn",
+		"Zinc",
+		[],
+		EL
+	],
+	[
+		"As",
+		"Arsenic",
+		[],
+		EL
+	],
+	[
+		"Br",
+		"Bromine",
+		[],
+		EL
+	],
+	[
+		"Kr",
+		"Krypton",
+		[],
+		EL
+	],
+	[
+		"Ag",
+		"Silver",
+		[],
+		EL
+	],
+	[
+		"Sn",
+		"Tin",
+		[],
+		EL
+	],
+	[
+		"I",
+		"Iodine",
+		[],
+		EL
+	],
+	[
+		"Xe",
+		"Xenon",
+		[],
+		EL
+	],
+	[
+		"Ba",
+		"Barium",
+		[],
+		EL
+	],
+	[
+		"W",
+		"Tungsten",
+		[],
+		EL
+	],
+	[
+		"Pt",
+		"Platinum",
+		[],
+		EL
+	],
+	[
+		"Au",
+		"Gold",
+		[],
+		EL
+	],
+	[
+		"Hg",
+		"Mercury",
+		[],
+		EL
+	],
+	[
+		"Pb",
+		"Lead",
+		[],
+		EL
+	],
+	[
+		"Rn",
+		"Radon",
+		[],
+		EL
+	],
+	[
+		"Ra",
+		"Radium",
+		[],
+		EL
+	],
+	[
+		"U",
+		"Uranium",
+		[],
+		EL
+	],
+	[
+		"Pu",
+		"Plutonium",
+		[],
+		EL
+	],
+	[
+		"Sb",
+		"Antimony",
+		[],
+		EL
+	],
+	[
+		"Pd",
+		"Palladium",
+		[],
+		EL
+	],
+	[
+		"Bi",
+		"Bismuth",
+		[],
+		EL
+	],
+	[
+		"H₂O",
+		"Water",
+		[],
+		"Chemical formula"
+	],
+	[
+		"CO₂",
+		"Carbon dioxide",
+		[],
+		"Chemical formula"
+	],
+	[
+		"NaCl",
+		"Table salt",
+		["Sodium chloride"],
+		"Chemical formula"
+	],
+	[
+		"CH₄",
+		"Methane",
+		[],
+		"Chemical formula"
+	],
+	[
+		"NH₃",
+		"Ammonia",
+		[],
+		"Chemical formula"
+	],
+	[
+		"NaHCO₃",
+		"Baking soda",
+		["Sodium bicarbonate"],
+		"Chemical formula"
+	],
+	[
+		"C₆H₁₂O₆",
+		"Glucose",
+		[],
+		"Chemical formula"
+	],
+	[
+		"O₃",
+		"Ozone",
+		[],
+		"Chemical formula"
+	],
+	[
+		"CaCO₃",
+		"Calcium carbonate",
+		[],
+		"Chemical formula"
+	],
+	[
+		"km",
+		"Kilometer",
+		[],
+		"Unit"
+	],
+	[
+		"m",
+		"Meter",
+		[],
+		"Unit"
+	],
+	[
+		"cm",
+		"Centimeter",
+		[],
+		"Unit"
+	],
+	[
+		"mm",
+		"Millimeter",
+		[],
+		"Unit"
+	],
+	[
+		"kg",
+		"Kilogram",
+		[],
+		"Unit"
+	],
+	[
+		"g",
+		"Gram",
+		[],
+		"Unit"
+	],
+	[
+		"mg",
+		"Milligram",
+		[],
+		"Unit"
+	],
+	[
+		"L",
+		"Liter",
+		[],
+		"Unit"
+	],
+	[
+		"mL",
+		"Milliliter",
+		[],
+		"Unit"
+	],
+	[
+		"s",
+		"Second",
+		[],
+		"Unit"
+	],
+	[
+		"h",
+		"Hour",
+		[],
+		"Unit"
+	],
+	[
+		"Hz",
+		"Hertz",
+		[],
+		"Unit"
+	],
+	[
+		"GHz",
+		"Gigahertz",
+		[],
+		"Unit"
+	],
+	[
+		"N",
+		"Newton",
+		[],
+		"Unit"
+	],
+	[
+		"J",
+		"Joule",
+		[],
+		"Unit"
+	],
+	[
+		"W",
+		"Watt",
+		[],
+		"Unit"
+	],
+	[
+		"kW",
+		"Kilowatt",
+		[],
+		"Unit"
+	],
+	[
+		"V",
+		"Volt",
+		[],
+		"Unit"
+	],
+	[
+		"A",
+		"Ampere",
+		["Amp"],
+		"Unit"
+	],
+	[
+		"Ω",
+		"Ohm",
+		[],
+		"Unit"
+	],
+	[
+		"F",
+		"Farad",
+		[],
+		"Unit"
+	],
+	[
+		"T",
+		"Tesla",
+		[],
+		"Unit"
+	],
+	[
+		"Pa",
+		"Pascal",
+		[],
+		"Unit"
+	],
+	[
+		"K",
+		"Kelvin",
+		[],
+		"Unit"
+	],
+	[
+		"°C",
+		"Degrees Celsius",
+		[],
+		"Unit"
+	],
+	[
+		"°F",
+		"Degrees Fahrenheit",
+		[],
+		"Unit"
+	],
+	[
+		"mph",
+		"Miles per hour",
+		[],
+		"Unit"
+	],
+	[
+		"km/h",
+		"Kilometers per hour",
+		[],
+		"Unit"
+	],
+	[
+		"rpm",
+		"Revolutions per minute",
+		[],
+		"Unit"
+	],
+	[
+		"dB",
+		"Decibel",
+		[],
+		"Unit"
+	],
+	[
+		"mol",
+		"Mole",
+		[],
+		"Unit"
+	],
+	[
+		"in",
+		"Inch",
+		[],
+		"Unit"
+	],
+	[
+		"ft",
+		"Foot",
+		[],
+		"Unit"
+	],
+	[
+		"yd",
+		"Yard",
+		[],
+		"Unit"
+	],
+	[
+		"mi",
+		"Mile",
+		[],
+		"Unit"
+	],
+	[
+		"lb",
+		"Pound",
+		[],
+		"Unit"
+	],
+	[
+		"oz",
+		"Ounce",
+		[],
+		"Unit"
+	],
+	[
+		"gal",
+		"Gallon",
+		[],
+		"Unit"
+	],
+	[
+		"qt",
+		"Quart",
+		[],
+		"Unit"
+	],
+	[
+		"pt",
+		"Pint",
+		[],
+		"Unit"
+	],
+	[
+		"kcal",
+		"Kilocalorie",
+		[],
+		"Unit"
+	],
+	[
+		"kWh",
+		"Kilowatt-hour",
+		[],
+		"Unit"
+	],
+	[
+		"m²",
+		"Square meter",
+		[],
+		"Unit"
+	],
+	[
+		"m³",
+		"Cubic meter",
+		[],
+		"Unit"
+	],
+	[
+		"rad",
+		"Radian",
+		[],
+		"Unit"
+	],
+	[
+		"F = ma",
+		"Newton's second law",
+		[],
+		"Physics equation"
+	],
+	[
+		"E = mc²",
+		"Mass–energy equivalence",
+		[],
+		"Physics equation"
+	],
+	[
+		"V = IR",
+		"Ohm's law",
+		[],
+		"Physics equation"
+	],
+	[
+		"P = IV",
+		"Electrical power",
+		[],
+		"Physics equation"
+	],
+	[
+		"v = d/t",
+		"Speed",
+		[],
+		"Physics equation"
+	],
+	[
+		"ρ = m/V",
+		"Density",
+		[],
+		"Physics equation"
+	],
+	[
+		"KE = ½mv²",
+		"Kinetic energy",
+		[],
+		"Physics equation"
+	],
+	[
+		"PE = mgh",
+		"Potential energy",
+		[],
+		"Physics equation"
+	],
+	[
+		"F",
+		"Force",
+		[],
+		"Physics quantity"
+	],
+	[
+		"m",
+		"Mass",
+		[],
+		"Physics quantity"
+	],
+	[
+		"a",
+		"Acceleration",
+		[],
+		"Physics quantity"
+	],
+	[
+		"v",
+		"Velocity",
+		[],
+		"Physics quantity"
+	],
+	[
+		"t",
+		"Time",
+		[],
+		"Physics quantity"
+	],
+	[
+		"λ",
+		"Wavelength",
+		[],
+		"Physics quantity"
+	],
+	[
+		"f",
+		"Frequency",
+		[],
+		"Physics quantity"
+	],
+	[
+		"p",
+		"Momentum",
+		[],
+		"Physics quantity"
+	],
+	[
+		"E",
+		"Energy",
+		[],
+		"Physics quantity"
+	],
+	[
+		"Q",
+		"Electric charge",
+		[],
+		"Physics quantity"
+	],
+	[
+		"I",
+		"Electric current",
+		[],
+		"Physics quantity"
+	],
+	[
+		"R",
+		"Resistance",
+		[],
+		"Physics quantity"
+	],
+	[
+		"V",
+		"Voltage",
+		[],
+		"Physics quantity"
+	],
+	[
+		"c",
+		"Speed of light",
+		[],
+		"Physics quantity"
+	],
+	[
+		"♂",
+		"Male",
+		[],
+		"Symbol"
+	],
+	[
+		"♀",
+		"Female",
+		[],
+		"Symbol"
+	],
+	[
+		"☉",
+		"Sun",
+		[],
+		"Astronomy"
+	],
+	[
+		"☽",
+		"Moon",
+		[],
+		"Astronomy"
+	],
+	[
+		"⊕",
+		"Earth",
+		[],
+		"Astronomy"
+	],
+	[
+		"♃",
+		"Jupiter",
+		[],
+		"Astronomy"
+	],
+	[
+		"♄",
+		"Saturn",
+		[],
+		"Astronomy"
+	],
+	[
+		"♆",
+		"Neptune",
+		[],
+		"Astronomy"
+	]
+];
+var GAMES$1 = [
+	["One person hides; everyone who finds them squeezes into the same hiding spot.", "Sardines"],
+	["Ask permission to take steps toward the person at the finish line.", "Mother May I?"],
+	["Copy the movements of the person at the front of the line.", "Follow the leader"],
+	["Hold hands in a circle, sing, and fall down at the end.", "Ring Around the Rosie"],
+	["Two players make an arch with their arms while others pass underneath and sing.", "London Bridge"],
+	["Pass an object around quickly so you aren't holding it when the music stops.", "Hot potato"],
+	["Pass a wrapped package while music plays; remove a layer when it stops.", "Pass the parcel"],
+	["A blindfolded player tries to find and identify the others.", "Blind man's bluff"],
+	["A seeker guards a metal container that hidden players try to knock away.", "Kick the can"],
+	["Search for and collect items from a list.", "Scavenger hunt"],
+	["Follow clues leading to a hidden prize.", "Treasure hunt"],
+	["Say you see something beginning with a letter; the others guess it.", "I spy"],
+	["Identify a hidden object by asking up to twenty yes-or-no questions.", "Twenty questions"],
+	["A clapping pattern with a partner while reciting a baking rhyme.", "Pat-a-cake"],
+	["Use tweezers to remove pieces from a patient without setting off a buzzer.", "Operation"],
+	["Follow a winding colorful path past sweet-themed places using color cards.", "Candy Land"],
+	[
+		"Climb up ladders and slide down chutes on a numbered board.",
+		"Chutes and Ladders",
+		["Snakes and Ladders"]
+	],
+	["Buy properties, collect rent, and send other players to jail.", "Monopoly"],
+	["Move four pawns from start to home and send opponents back using cards.", "Sorry!"],
+	["Press a clear bubble to roll a die and move pieces around a track.", "Trouble"],
+	["Spin a wheel through jobs, marriage, and retirement.", "The Game of Life"],
+	[
+		"Find who did it, where it happened, and with which object.",
+		"Clue",
+		["Cluedo"]
+	],
+	[
+		"Jump diagonally over opposing pieces on a checkered board.",
+		"Checkers",
+		["Draughts"]
+	],
+	["Protect your king while moving rooks, bishops, knights, and pawns.", "Chess"],
+	["Roll dice and move fifteen pieces around twenty-four triangular points.", "Backgammon"],
+	["Match rectangular tiles by the number of dots at their ends.", "Dominoes"],
+	["Match cards by color or number; say a special word when one card remains.", "Uno"],
+	["Ask opponents for cards of a rank; draw from the pile if they have none.", "Go Fish"],
+	["Match pairs and try not to be left holding the unmatched card.", "Old Maid"],
+	["Match suit or rank; one particular rank is wild.", "Crazy Eights"],
+	["Race to put your hand on a jack when it appears.", "Slapjack"],
+	[
+		"Turn over two face-down cards at a time to collect matching pairs.",
+		"Memory",
+		["Concentration"]
+	],
+	["Place letter tiles on a crossword-style board and score points for words.", "Scrabble"],
+	["Shake letter dice into a grid and find connected words.", "Boggle"],
+	["Move small stones around a board with rows of shallow cups.", "Mancala"],
+	["Mark numbers as a caller draws them until you complete a pattern.", "Bingo"],
+	["Roll five dice to make scoring combinations, including five of a kind.", "Yahtzee"],
+	["Move marbles across a star-shaped board to the opposite point.", "Chinese checkers"],
+	["Build a chain-reaction contraption to catch the other players’ mice.", "Mouse Trap"],
+	["Fit shapes into matching holes before a timer pops them out.", "Perfection"],
+	["Repeat longer and longer sequences of flashing colored buttons.", "Simon"],
+	["Roll balls up a ramp into rings worth different points.", "Skee-ball"],
+	["Slide a puck across a table on a cushion of air.", "Air hockey"],
+	[
+		"Spin rods holding little soccer players to kick a tiny ball.",
+		"Foosball",
+		["Table football"]
+	],
+	["Swing hand over hand across overhead bars on a playground.", "Monkey bars"],
+	[
+		"Two children sit at opposite ends of a board balanced on a pivot.",
+		"Seesaw",
+		["Teeter-totter"]
+	],
+	["Fold a sheet into wings and see how far it glides.", "Paper airplane"],
+	["Hop through numbered squares drawn in chalk.", "Hopscotch"],
+	["One player is \"it\" and chases the others until they touch someone.", "Tag"],
+	["Freeze when the caller turns around; move when their back is turned.", "Red light, green light"]
+];
+var NAMES = [
+	["The dark wizard whose name students are afraid to say.", "Lord Voldemort"],
+	["The Dark Lord who forged the One Ring.", "Sauron"],
+	["A white-robed wizard who betrays the fellowship in Middle-earth.", "Saruman"],
+	["The blue-flamed ruler of the underworld in an animated Hercules film.", "Hades"],
+	["A tiger who hunts Mowgli in The Jungle Book.", "Shere Khan"],
+	["The pirate captain who seeks revenge against Peter Pan.", "Captain Hook"],
+	["The grasshopper who bullies the ants in A Bug’s Life.", "Hopper"],
+	["A former fan of Mr. Incredible turned villain.", "Syndrome"],
+	["The royal adviser who turns an emperor into a llama.", "Yzma"],
+	["The Shadow Man in The Princess and the Frog.", "Dr. Facilier"],
+	["The Hun leader who invades China in Mulan.", "Shan Yu"],
+	["The wealthy owner of Springfield’s nuclear power plant.", "Mr. Burns"],
+	["A tiny restaurant owner who tries to steal a secret burger recipe.", "Plankton"],
+	["The Koopa king who keeps kidnapping Princess Peach.", "Bowser"],
+	["The mustached scientist who fights Sonic the Hedgehog.", "Dr. Eggman"],
+	["Jessie and James belong to this Pokémon crime gang.", "Team Rocket"],
+	["The wizard who hunts the Smurfs.", "Gargamel"],
+	["The skull-faced enemy of He-Man.", "Skeletor"],
+	["South Africa’s first Black president, imprisoned for 27 years before leading the country.", "Nelson Mandela"],
+	["Grandson of Kim Il Sung and leader of North Korea.", "Kim Jong Un"],
+	["Founder of North Korea and grandfather of Kim Jong Un.", "Kim Il Sung"],
+	["Iraq’s president from 1979 until his overthrow in 2003.", "Saddam Hussein"],
+	["Libyan ruler from 1969 until 2011.", "Muammar Gaddafi"],
+	["Ugandan military ruler from 1971 to 1979.", "Idi Amin"],
+	["Ethiopian emperor associated with the Rastafari movement.", "Haile Selassie"],
+	["Zimbabwe’s longtime president who left office in 2017.", "Robert Mugabe"],
+	["The first president of independent Kenya.", "Jomo Kenyatta"],
+	["Jamaican Pan-African leader who founded the UNIA.", "Marcus Garvey"],
+	["Jamaican prime minister and son of Norman Manley.", "Michael Manley"],
+	["The first prime minister of independent Jamaica.", "Alexander Bustamante"],
+	["National heroine of Jamaica and leader of the Windward Maroons.", "Queen Nanny"],
+	["South American independence leader known as El Libertador.", "Simón Bolívar"],
+	["British king during World War II and father of Elizabeth II.", "George VI"],
+	["Last active ruler of the Ptolemaic Kingdom of Egypt.", "Cleopatra"],
+	["Roman general assassinated on the Ides of March.", "Julius Caesar"],
+	["First Roman emperor, previously known as Octavian.", "Augustus"],
+	["Founder of the Mongol Empire.", "Genghis Khan"]
+];
+/** Wrong answers near the right number, all positive and different from it. */
+function nearNumbers(n, steps) {
+	const out = [];
+	for (const d of steps) {
+		const v = n + d;
+		if (v > 0 && v !== n && !out.includes(v)) out.push(v);
+	}
+	return out.map(String);
+}
+function timesTables() {
+	const cards = [];
+	for (let a = 2; a <= 12; a++) for (let b = 2; b <= 12; b++) {
+		const n = a * b;
+		const near = [.../* @__PURE__ */ new Set([
+			(a + 1) * b,
+			(a - 1) * b,
+			a * (b + 1),
+			a * (b - 1),
+			n + 10,
+			n - 10,
+			n + 2,
+			n - 2
+		])].filter((v) => v > 0 && v !== n);
+		cards.push({
+			q: `${a} × ${b}`,
+			a: String(n),
+			alt: [],
+			wrong: near.map(String)
+		});
+	}
+	return cards;
+}
+function toRoman(n) {
+	const table = [
+		[1e3, "M"],
+		[900, "CM"],
+		[500, "D"],
+		[400, "CD"],
+		[100, "C"],
+		[90, "XC"],
+		[50, "L"],
+		[40, "XL"],
+		[10, "X"],
+		[9, "IX"],
+		[5, "V"],
+		[4, "IV"],
+		[1, "I"]
+	];
+	let out = "";
+	for (const [v, s] of table) while (n >= v) {
+		out += s;
+		n -= v;
+	}
+	return out;
+}
+function romanNumerals() {
+	const cards = [];
+	const steps = [
+		1,
+		-1,
+		10,
+		-10,
+		5,
+		-5,
+		4,
+		-4,
+		9,
+		-9
+	];
+	for (let n = 1; n <= 100; n++) {
+		cards.push({
+			q: toRoman(n),
+			a: String(n),
+			alt: [],
+			hint: "Roman to number",
+			wrong: nearNumbers(n, steps)
+		});
+		cards.push({
+			q: String(n),
+			a: toRoman(n),
+			alt: [],
+			hint: "Number to Roman",
+			wrong: nearNumbers(n, steps).map((v) => toRoman(Number(v)))
+		});
+	}
+	for (const year of [
+		1492,
+		1776,
+		1865,
+		1914,
+		1945,
+		1969,
+		1999,
+		2e3,
+		2010,
+		2024
+	]) cards.push({
+		q: toRoman(year),
+		a: String(year),
+		alt: [],
+		hint: "Roman to number",
+		wrong: nearNumbers(year, [
+			1,
+			-1,
+			10,
+			-10,
+			100,
+			-100,
+			50,
+			-50
+		])
+	});
+	return cards;
+}
+var PACKS$1 = {
+	phrase: {
+		id: "phrase",
+		label: "Finish the Phrase",
+		ask: "Finish the saying",
+		cards: rows(PHRASE)
+	},
+	acronyms: {
+		id: "acronyms",
+		label: "Acronyms",
+		ask: "What does it stand for?",
+		cards: rows(ACRONYMS)
+	},
+	symbols: {
+		id: "symbols",
+		label: "Symbols & Units",
+		ask: "What does this symbol mean?",
+		cards: rows(SYMBOLS)
+	},
+	times: {
+		id: "times",
+		label: "Times Tables",
+		ask: "Quick, what is",
+		cards: timesTables()
+	},
+	roman: {
+		id: "roman",
+		label: "Roman Numerals",
+		ask: "Convert it",
+		cards: romanNumerals()
+	},
+	games: {
+		id: "games",
+		label: "Playground & Board Games",
+		ask: "Name the game",
+		cards: rows(GAMES$1)
+	},
+	names: {
+		id: "names",
+		label: "Famous Names",
+		ask: "Who is it?",
+		cards: rows(NAMES)
+	}
+};
+// src/games/clockclash/rules.ts
+var ROUND_OPTIONS$1 = [3, 5];
+var CLOCK_OPTIONS = [30, 60];
+var PACK_CHOICES = ["mixed", ...PACK_IDS];
+var WRONG_MS = 3e3;
+var atOf = (s) => `${s.round}:${s.pos}`;
+var packOf = (s) => PACKS$1[s.packs[s.round]];
+var cardOf$1 = (s) => packOf(s).cards[s.deck[s.pos % s.deck.length]];
+/** Four choices: the answer plus three wrong ones that are not also right. */
+function choicesFor(card, pool, rng) {
+	const right = new Set([card.a, ...card.alt].map(norm));
+	const taken = new Set(right);
+	const wrong = [];
+	const add = (w) => {
+		const k = norm(w);
+		if (!k || taken.has(k) || wrong.length >= 3) return;
+		taken.add(k);
+		wrong.push(w);
+	};
+	for (const w of shuffle$2(card.wrong ?? [], rng)) add(w);
+	const kin = pool.filter((c) => c !== card && c.hint === card.hint);
+	for (const c of shuffle$2(kin, rng)) add(c.a);
+	for (const c of shuffle$2(pool, rng)) add(c.a);
+	const choices = shuffle$2([card.a, ...wrong], rng);
+	return {
+		choices,
+		correct: choices.indexOf(card.a)
+	};
+}
+function deal$2(s, rng) {
+	const pack = packOf(s);
+	const { choices, correct } = choicesFor(cardOf$1(s), pack.cards, rng);
+	return {
+		...s,
+		choices,
+		correct
+	};
+}
+function startRound(s, round, rng) {
+	const pack = PACKS$1[s.packs[round]];
+	const seats = Array.from({ length: s.players }, (_, i) => i);
+	return deal$2({
+		...s,
+		round,
+		deck: shuffle$2(pack.cards.map((_, i) => i), rng),
+		pos: 0,
+		turn: round % s.players,
+		clocks: seats.map(() => s.clockMs),
+		alive: seats.map(() => true),
+		roundRight: seats.map(() => 0)
+	}, rng);
+}
+function createState$9(players, options, rng) {
+	if (players < 2 || players > 4) throw new Error("Clock Clash needs 2–4 players");
+	const total = ROUND_OPTIONS$1.includes(options.rounds ?? 0) ? options.rounds : 3;
+	const clockMs = (CLOCK_OPTIONS.includes(options.clock ?? 0) ? options.clock : 30) * 1e3;
+	const choice = PACK_CHOICES.includes(options.pack) ? options.pack : "mixed";
+	const order = shuffle$2([...PACK_IDS], rng);
+	const packs = Array.from({ length: total }, (_, i) => choice === "mixed" ? order[i % order.length] : choice);
+	const seats = Array.from({ length: players }, (_, i) => i);
+	return startRound({
+		players,
+		total,
+		clockMs,
+		packs,
+		round: 0,
+		deck: [],
+		pos: 0,
+		choices: [],
+		correct: 0,
+		turn: 0,
+		clocks: [],
+		alive: [],
+		roundWins: seats.map(() => 0),
+		right: seats.map(() => 0),
+		roundRight: [],
+		flash: null,
+		last: null,
+		result: { kind: "playing" }
+	}, 0, rng);
+}
+function nextAlive(s, from) {
+	for (let k = 1; k <= s.players; k++) {
+		const i = (from + k) % s.players;
+		if (s.alive[i]) return i;
+	}
+	return from;
+}
+/** One player left: they take the round. Start the next one, or end the match. */
+function settle$1(s, rng, events) {
+	const left = s.alive.flatMap((a, i) => a ? [i] : []);
+	if (left.length > 1) return s;
+	const winner = left[0];
+	const roundWins = s.roundWins.map((n, i) => i === winner ? n + 1 : n);
+	const last = {
+		round: s.round,
+		pack: s.packs[s.round],
+		winner,
+		right: s.roundRight
+	};
+	events.push({
+		kind: "round",
+		seat: winner,
+		round: s.round
+	});
+	const done = {
+		...s,
+		roundWins,
+		last
+	};
+	if (s.round + 1 < s.total) return startRound(done, s.round + 1, rng);
+	const best = Math.max(...roundWins);
+	let top = roundWins.flatMap((n, i) => n === best ? [i] : []);
+	const most = Math.max(...top.map((i) => s.right[i]));
+	top = top.filter((i) => s.right[i] === most);
+	events.push({
+		kind: "win",
+		winners: top
+	});
+	return {
+		...done,
+		result: {
+			kind: "won",
+			winners: top
+		}
+	};
+}
+function knockOut(s, seat, rng, events) {
+	events.push({
+		kind: "out",
+		seat
+	});
+	const out = {
+		...s,
+		clocks: s.clocks.map((c, i) => i === seat ? 0 : c),
+		alive: s.alive.map((a, i) => i === seat ? false : a)
+	};
+	const settled = settle$1(out, rng, events);
+	if (settled !== out) return settled;
+	return deal$2({
+		...out,
+		pos: out.pos + 1,
+		turn: nextAlive(out, seat)
+	}, rng);
+}
+function legalMoves$8(s, seat) {
+	if (s.result.kind !== "playing" || seat !== s.turn) return [];
+	return s.choices.map((_, choice) => ({
+		kind: "pick",
+		choice,
+		at: atOf(s)
+	}));
+}
+function applyMove$11(state, seat, move, rng, ctx) {
+	if (state.result.kind !== "playing") throw new Error("game over");
+	if (seat !== state.turn) throw new Error("Not your clock.");
+	if (move?.kind !== "pick" || !Number.isInteger(move.choice) || move.choice < 0 || move.choice >= state.choices.length) throw new Error("Pick an answer.");
+	if (move.at !== void 0 && move.at !== atOf(state)) throw new Error("Too late: that card has moved on.");
+	const left = ctx?.remainingMs ?? state.clocks[seat] - (1500 + Math.floor(rng() * 3e3));
+	const ok = move.choice === state.correct;
+	const card = cardOf$1(state);
+	const events = [{
+		kind: ok ? "right" : "wrong",
+		seat
+	}];
+	const flash = {
+		seat,
+		ok,
+		q: card.q,
+		answer: card.a
+	};
+	const bank = Math.max(0, left - (ok ? 0 : WRONG_MS));
+	let s = {
+		...state,
+		flash,
+		clocks: state.clocks.map((c, i) => i === seat ? bank : c)
+	};
+	if (ok) s = {
+		...s,
+		right: s.right.map((n, i) => i === seat ? n + 1 : n),
+		roundRight: s.roundRight.map((n, i) => i === seat ? n + 1 : n)
+	};
+	if (bank <= 0) return {
+		state: knockOut(s, seat, rng, events),
+		events
+	};
+	return {
+		state: deal$2({
+			...s,
+			pos: s.pos + 1,
+			turn: ok ? nextAlive(s, seat) : seat
+		}, rng),
+		events
+	};
+}
+/** The bank ran out mid-card. */
+function onTimeout$8(state, seat) {
+	if (state.result.kind !== "playing" || seat !== state.turn) return {
+		state,
+		events: []
+	};
+	const events = [];
+	return {
+		state: knockOut({
+			...state,
+			flash: null
+		}, seat, cryptoRng(), events),
+		events
+	};
+}
+/** The computer knows most of them, and the challenging one more. */
+function chooseMove$9(s, _seat, level, rng) {
+	const odds = level === "simple" ? .6 : .82;
+	if (rng() < odds) return {
+		kind: "pick",
+		choice: s.correct,
+		at: atOf(s)
+	};
+	const wrong = s.choices.map((_, i) => i).filter((i) => i !== s.correct);
+	return {
+		kind: "pick",
+		choice: wrong[Math.floor(rng() * wrong.length)] ?? s.correct,
+		at: atOf(s)
+	};
+}
+var clockRules = {
+	id: "clockclash",
+	minPlayers: 2,
+	maxPlayers: 4,
+	setup: (players, options, rng) => createState$9(players, options ?? {}, rng),
+	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
+	turnKey: (s) => `${atOf(s)}:${s.turn}`,
+	turnMs: (s) => s.clocks[s.turn] ?? 0,
 	legalMoves: legalMoves$8,
-	applyMove: (s, seat, move) => applyMove$11(s, seat, move),
-	onTimeout: (s) => onTimeout$8(s),
+	applyMove: applyMove$11,
+	onTimeout: onTimeout$8,
 	status: (s) => s.result,
 	chooseMove: chooseMove$9
 };
@@ -38764,6 +41002,17 @@ var ONLINE_GAMES = {
 		concurrent: true,
 		pauseAfter: (events) => events.some((e) => e.kind === "settled") ? 5e3 : 0
 	},
+	clockclash: {
+		rules: clockRules,
+		turnSeconds: 30,
+		options: (c) => ({
+			rounds: clockRounds(c.settings?.rounds),
+			clock: clockBank(c.settings?.clock),
+			pack: clockPack(c.settings?.pack)
+		}),
+		redact: same,
+		pauseAfter: (events) => events.some((e) => e.kind === "round") ? 3500 : 0
+	},
 	riddles: {
 		rules: riddleRules,
 		turnSeconds: 15,
@@ -38904,12 +41153,26 @@ function linkPuzzles(raw) {
 /** Topics in a Bid & Prove game; unknown values become 5. */
 function bidRounds(raw) {
 	const n = Number(raw);
-	return ROUND_OPTIONS$1.includes(n) ? n : 5;
+	return ROUND_OPTIONS$2.includes(n) ? n : 5;
 }
 /** Riddles in a Riddle Me This game; unknown values become 8. */
 function riddleCount(raw) {
 	const n = Number(raw);
 	return RIDDLE_COUNTS.includes(n) ? n : 8;
+}
+/** Clock Clash rounds; unknown values become 3. */
+function clockRounds(raw) {
+	const n = Number(raw);
+	return ROUND_OPTIONS$1.includes(n) ? n : 3;
+}
+/** Clock Clash seconds per bank; unknown values become 30. */
+function clockBank(raw) {
+	const n = Number(raw);
+	return CLOCK_OPTIONS.includes(n) ? n : 30;
+}
+/** Clock Clash pack; unknown values become Mixed. */
+function clockPack(raw) {
+	return PACK_CHOICES.includes(raw) ? raw : "mixed";
 }
 /** Riddle difficulty; unknown values become The Climb. */
 function riddleLevel(raw) {
@@ -38922,7 +41185,7 @@ function auctionLots(raw) {
 }
 /** Auction House question pack; unknown values become everything. */
 function auctionPack(raw) {
-	return PACKS$1.includes(raw) ? raw : "all";
+	return PACKS$2.includes(raw) ? raw : "all";
 }
 /** Auction House difficulty; unknown values become medium. */
 function auctionLevel(raw) {
@@ -38931,7 +41194,7 @@ function auctionLevel(raw) {
 /** Rounds in an Era Feud game; unknown values become 4. */
 function feudRounds(raw) {
 	const n = Number(raw);
-	return ROUND_OPTIONS$3.includes(n) ? n : 4;
+	return ROUND_OPTIONS$4.includes(n) ? n : 4;
 }
 /** Era Feud generation; unknown values rotate. */
 function feudEra(raw) {
@@ -38944,7 +41207,7 @@ function feudLevel(raw) {
 /** Facts in a Bluff Master game; unknown values become 5. */
 function bluffRounds(raw) {
 	const n = Number(raw);
-	return ROUND_OPTIONS$2.includes(n) ? n : 5;
+	return ROUND_OPTIONS$3.includes(n) ? n : 5;
 }
 /** Bluff Master difficulty; unknown values become all. */
 function bluffLevel(raw) {
@@ -39468,6 +41731,84 @@ var GAMES = [
 				label: "8 topics"
 			}]
 		}]
+	},
+	{
+		id: "clockclash",
+		category: "trivia",
+		name: "Clock Clash",
+		tagline: "A chess clock for trivia. Answer right to pass the clock.",
+		minPlayers: 2,
+		maxPlayers: 4,
+		theme: "theme-clockclash",
+		turnSeconds: 30,
+		ready: true,
+		alwaysTimed: true,
+		timerLabel: "Each player gets a time bank per round. It only runs on your turn.",
+		settings: [
+			{
+				id: "pack",
+				label: "Cards",
+				hint: "Mixed plays a different pack each round.",
+				options: [
+					{
+						id: "mixed",
+						label: "Mixed"
+					},
+					{
+						id: "phrase",
+						label: "Finish the Phrase"
+					},
+					{
+						id: "acronyms",
+						label: "Acronyms"
+					},
+					{
+						id: "symbols",
+						label: "Symbols & Units"
+					},
+					{
+						id: "times",
+						label: "Times Tables"
+					},
+					{
+						id: "roman",
+						label: "Roman Numerals"
+					},
+					{
+						id: "games",
+						label: "Playground & Board Games"
+					},
+					{
+						id: "names",
+						label: "Famous Names"
+					}
+				]
+			},
+			{
+				id: "clock",
+				label: "Time bank",
+				hint: "Per player, per round. A wrong answer costs 3 seconds.",
+				options: [{
+					id: "30",
+					label: "30 seconds"
+				}, {
+					id: "60",
+					label: "60 seconds"
+				}]
+			},
+			{
+				id: "rounds",
+				label: "Rounds",
+				hint: "Most rounds won takes the match.",
+				options: [{
+					id: "3",
+					label: "3 rounds"
+				}, {
+					id: "5",
+					label: "5 rounds"
+				}]
+			}
+		]
 	},
 	{
 		id: "riddles",

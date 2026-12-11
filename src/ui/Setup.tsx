@@ -199,10 +199,14 @@ export function Setup({
         ))}
       </ol>
 
-      <label className="toggle">
-        <input type="checkbox" checked={timerOn} onChange={(e) => setTimerOn(e.target.checked)} />
-        {game.timerLabel ?? `${turnSeconds(game)}-second turn timer`}
-      </label>
+      {game.alwaysTimed ? (
+        <p className="variant-hint">{game.timerLabel}</p>
+      ) : (
+        <label className="toggle">
+          <input type="checkbox" checked={timerOn} onChange={(e) => setTimerOn(e.target.checked)} />
+          {game.timerLabel ?? `${turnSeconds(game)}-second turn timer`}
+        </label>
+      )}
 
       {clash && <p className="warn">Two players share a colour. Pick a different colour for each player.</p>}
 

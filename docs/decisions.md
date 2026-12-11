@@ -28,3 +28,11 @@ Decisions that change or fill in the build brief (`docs/build-brief.md`).
 10. **Think Twice** added from the supplied files. Puzzles with only a few
     possible answers are answered by tapping, not typing.
 11. **Murder Mystery family names:** leave for now.
+12. **Spades privacy (owner decision).** Hands live only on each player's
+    own phone. A shared TV or tablet joins the room as the table screen and
+    sees every hand face down. On one device Spades is solo practice only;
+    two or more people must create a room. (Review branch `claude/porchlight-quality`.)
+13. **Hidden Link passing (proposed in review, awaiting owner sign-off).**
+    When everyone still in passes in a row, the puzzle ends and the groups
+    left score nothing. Before, passing restarted the clock and the puzzle
+    could never end.

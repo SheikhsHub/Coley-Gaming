@@ -123,6 +123,39 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: ['Don’t park a piece just in front of someone else’s. Six squares ahead of them is the danger zone.'],
     },
   ],
+  hangman: [
+    {
+      title: 'Rules',
+      items: [
+        'Everyone shares one hidden word. The category is shown.',
+        'On your turn, call a letter. If it is in the word you get a point for each time it appears, and you go again.',
+        'A wrong letter adds a part to the gallows and the turn passes. Six misses and the word is lost.',
+        'Whoever fills in the last letter gets 3 bonus points.',
+        'Solve it outright for 5 points plus 1 for every letter still hidden. A wrong solve counts as a miss.',
+        'Most points after the chosen number of words wins.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: ['Start with common letters like E, A and R. Solving early pays more, but a wrong guess helps fill the gallows.'],
+    },
+  ],
+  bingo: [
+    {
+      title: 'Rules',
+      items: [
+        'Everyone gets a 5×5 card: B 1–15, I 16–30, N 31–45 with a free centre, G 46–60, O 61–75.',
+        'Players take turns as the caller. Tap Call to draw a ball.',
+        'Cards are daubed for you, so nobody misses a number.',
+        'First card to complete the pattern (a line, four corners or the full card) wins. Two cards finishing together share the win.',
+        'Tap a player to look at their card and see how many squares they still need.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: ['It is all luck, so it is great for little ones. Watch the "needs" count to see who is close.'],
+    },
+  ],
   dominoes: [
     {
       title: 'Rules',

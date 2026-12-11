@@ -8,7 +8,9 @@ import type { Variant } from '../games/checkers/rules';
 import { MorrisScreen } from '../games/morris/MorrisScreen';
 import { LudiScreen } from '../games/ludi/LudiScreen';
 import { DominoScreen } from '../games/dominoes/DominoScreen';
-import { dominoTarget } from '../online/registry';
+import { HangmanScreen } from '../games/hangman/HangmanScreen';
+import { BingoScreen } from '../games/bingo/BingoScreen';
+import { bingoPattern, dominoTarget, hangmanRounds } from '../online/registry';
 import { WarScreen } from '../games/war/WarScreen';
 import { warLength } from '../games/war/rules';
 import { TttScreen } from '../games/ttt/TttScreen';
@@ -169,6 +171,10 @@ function playFor(game: GameInfo, setup: SetupResult, onExit: () => void) {
       return <FourScreen {...common} />;
     case 'ludi':
       return <LudiScreen {...common} />;
+    case 'hangman':
+      return <HangmanScreen {...common} rounds={hangmanRounds(setup.settings?.rounds)} />;
+    case 'bingo':
+      return <BingoScreen {...common} pattern={bingoPattern(setup.settings?.pattern)} />;
     case 'dominoes':
       return <DominoScreen {...common} target={dominoTarget(setup.settings?.target)} partners={setup.settings?.partners === 'on'} />;
     case 'war':

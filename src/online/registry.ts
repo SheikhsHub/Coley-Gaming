@@ -12,6 +12,8 @@ import { morrisRules } from '../games/morris/rules';
 import { fourRules } from '../games/four/rules';
 import { tttRules } from '../games/ttt/rules';
 import { ludiRules } from '../games/ludi/rules';
+import { hangmanRules, redactHangman, ROUND_OPTIONS, type HangmanState } from '../games/hangman/rules';
+import { bingoRules, PATTERNS, type BingoPattern } from '../games/bingo/rules';
 import { TARGETS, dominoRules, redactDominoes, type DominoState } from '../games/dominoes/rules';
 import { redactWar, warLength, warRules, type WarState } from '../games/war/rules';
 import { goFishRules, redactGoFish, type GoFishState } from '../games/gofish/rules';
@@ -98,6 +100,15 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
   morris: { rules: morrisRules, turnSeconds: 15, options: () => ({}), redact: same },
   four: { rules: fourRules, turnSeconds: 15, options: () => ({}), redact: same },
   ludi: { rules: ludiRules, turnSeconds: 15, options: () => ({}), redact: same },
+  hangman: {
+    rules: hangmanRules,
+    turnSeconds: 30,
+    options: (c) => ({ rounds: hangmanRounds(c.settings?.rounds) }),
+    // The word stays blank to everyone until its round ends.
+    redact: (state, _seat, over) => redactHangman(state as HangmanState, over),
+    pauseAfter: (events) => (events.some((e) => e.kind === 'round') ? 2500 : 0),
+  },
+  bingo: { rules: bingoRules, turnSeconds: 10, options: (c) => ({ pattern: bingoPattern(c.settings?.pattern) }), redact: same },
   dominoes: {
     rules: dominoRules,
     turnSeconds: 20,
@@ -165,6 +176,17 @@ export function mysteryOptions(variant: string | undefined, names: string[] = []
 /** Imposter options from the host's setup; unknown values fall back to the defaults. */
 export function imposterOptions(variant: string | undefined, settings: Record<string, string> = {}): ImposterOptions {
   return { pack: PACK_OPTIONS.some((p) => p.id === variant) ? variant : ART_ID, rounds: settings.rounds === '3' ? '3' : 'each' };
+}
+
+/** Words in a Hangman game; unknown values become 3. */
+export function hangmanRounds(raw: unknown): number {
+  const n = Number(raw);
+  return (ROUND_OPTIONS as readonly number[]).includes(n) ? n : 3;
+}
+
+/** Bingo winning pattern; unknown values become a line. */
+export function bingoPattern(raw: unknown): BingoPattern {
+  return PATTERNS.includes(raw as BingoPattern) ? (raw as BingoPattern) : 'line';
 }
 
 /** Hands to win a Dominoes game; unknown values become 6 (six love). */

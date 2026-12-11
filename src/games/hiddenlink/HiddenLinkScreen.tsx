@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameEvent, Seat } from '../../engine/types';
 import type { SeatController } from '../../engine/session';
-import { ResultPanel, TurnTimer, seatStyle } from '../../ui/GameChrome';
+import { ResultPanel, TurnTimer, seatStyle, useNewMatch } from '../../ui/GameChrome';
 import { Icon } from '../../ui/Icon';
 import type { PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
@@ -40,6 +40,12 @@ export function HiddenLinkScreen({
 
   const lastKey = s.last ? `${s.last.board.p}:${s.idx}:${s.result.kind}` : null;
   const seen = useRef<string | null>(null);
+  /** Clears everything that belongs to one match. */
+  const newMatch = () => {
+    setShown(null);
+    seen.current = null; setPicked([]);
+  };
+  useNewMatch(over, newMatch);
   useEffect(() => {
     if (s.last && lastKey !== seen.current) {
       seen.current = lastKey;
@@ -109,7 +115,7 @@ export function HiddenLinkScreen({
       <p className="turn-line" aria-live="polite">
         {line}
       </p>
-      <ResultPanel status={game.session.status} profiles={profiles} onAgain={game.restart} onExit={onExit}>
+      <ResultPanel status={game.session.status} profiles={profiles} onAgain={game.restart ? () => { newMatch(); game.restart?.(); } : undefined} onExit={onExit}>
         <p className="result-sub">{profiles.map((pr, i) => `${pr.name} ${s.scores[i]}`).join(' · ')}</p>
       </ResultPanel>
 

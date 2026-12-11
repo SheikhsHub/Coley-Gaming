@@ -1,5 +1,5 @@
 /** Pieces every game screen shares: player bar, turn timer, lock code, result panel. */
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { GameStatus, Seat } from '../engine/types';
 import type { SeatController } from '../engine/session';
 import { commit, generateSecret, verify, type Commitment } from '../engine/fairplay';
@@ -169,4 +169,19 @@ export function ResultPanel({
       </div>
     </div>
   );
+}
+
+/**
+ * Calls `reset` when a finished match gives way to a new one (Play again, here
+ * or from the room host), so answer cards, picks and typed text from the old
+ * match never cover the new one.
+ */
+export function useNewMatch(over: boolean, reset: () => void) {
+  const wasOver = useRef(over);
+  const latest = useRef(reset);
+  latest.current = reset;
+  useEffect(() => {
+    if (wasOver.current && !over) latest.current();
+    wasOver.current = over;
+  }, [over]);
 }

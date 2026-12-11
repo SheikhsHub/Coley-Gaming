@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameEvent } from '../../engine/types';
 import type { SeatController } from '../../engine/session';
-import { ResultPanel, seatStyle } from '../../ui/GameChrome';
+import { ResultPanel, seatStyle, useNewMatch } from '../../ui/GameChrome';
 import { Icon } from '../../ui/Icon';
 import type { PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
@@ -46,6 +46,12 @@ export function ClockClashScreen({
   // Show each round's result once.
   const lastKey = s.last ? `${s.last.round}:${s.result.kind}` : null;
   const seen = useRef<string | null>(null);
+  /** Clears everything that belongs to one match. */
+  const newMatch = () => {
+    setShown(null);
+    seen.current = null;
+  };
+  useNewMatch(over, newMatch);
   useEffect(() => {
     if (s.last && lastKey !== seen.current) {
       seen.current = lastKey;
@@ -114,7 +120,7 @@ export function ClockClashScreen({
       <p className="turn-line" aria-live="polite">
         {line}
       </p>
-      <ResultPanel status={game.session.status} profiles={profiles} onAgain={game.restart} onExit={onExit}>
+      <ResultPanel status={game.session.status} profiles={profiles} onAgain={game.restart ? () => { newMatch(); game.restart?.(); } : undefined} onExit={onExit}>
         <p className="result-sub">{profiles.map((pr, i) => `${pr.name}: ${s.roundWins[i]} rounds, ${s.right[i]} right`).join(' · ')}</p>
       </ResultPanel>
 

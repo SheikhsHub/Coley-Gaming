@@ -16,7 +16,6 @@ import { PUZZLE_COUNTS, hiddenLinkRules } from '../games/hiddenlink/rules';
 import { LEVELS, RIDDLE_COUNTS, riddleRules, type RiddleLevel } from '../games/riddles/rules';
 import { PUZZLE_COUNTS as THINK_COUNTS, thinkRules } from '../games/thinktwice/rules';
 import { KINDS as TUG_KINDS, LEVELS as TUG_LEVELS, LIMIT_OPTIONS as TUG_LIMITS, tugRules, type TugKinds, type TugLevel } from '../games/tug/rules';
-import { CAT_CHOICES as PIXEL_CHOICES, PICTURE_COUNTS, pixelRules, type PixelCat } from '../games/pixel/rules';
 import { CLOCK_OPTIONS, PACK_CHOICES, ROUND_OPTIONS as CLOCK_ROUNDS, clockRules, type PackChoice } from '../games/clockclash/rules';
 import { hangmanRules, redactHangman, ROUND_OPTIONS, type HangmanState } from '../games/hangman/rules';
 import { bingoRules, DAUBS, PATTERNS, type BingoPattern, type Daub } from '../games/bingo/rules';
@@ -126,15 +125,6 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
     // Both players race on the same puzzle.
     concurrent: true,
     pauseAfter: (events) => (events.some((e) => e.kind === 'solved') ? 2500 : 0),
-  },
-  pixel: {
-    rules: pixelRules,
-    turnSeconds: 8,
-    options: (c) => ({ pictures: pixelCount(c.settings?.pictures), cat: pixelCat(c.settings?.cat) }),
-    redact: same,
-    // Anyone can answer at any time.
-    concurrent: true,
-    pauseAfter: (events) => (events.some((e) => e.kind === 'solved') ? 3500 : 0),
   },
   clockclash: {
     rules: clockRules,
@@ -284,16 +274,6 @@ export function tugKinds(raw: unknown): TugKinds {
   return (TUG_KINDS as readonly unknown[]).includes(raw) ? (raw as TugKinds) : 'all';
 }
 
-/** Pixel Rewind pictures per game; unknown values become 8. */
-export function pixelCount(raw: unknown): number {
-  const n = Number(raw);
-  return (PICTURE_COUNTS as readonly number[]).includes(n) ? n : 8;
-}
-
-/** Pixel Rewind category; unknown values become Mixed. */
-export function pixelCat(raw: unknown): PixelCat {
-  return (PIXEL_CHOICES as readonly unknown[]).includes(raw) ? (raw as PixelCat) : 'mixed';
-}
 
 /** Clock Clash rounds; unknown values become 3. */
 export function clockRounds(raw: unknown): number {

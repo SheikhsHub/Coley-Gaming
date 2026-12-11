@@ -160,22 +160,6 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: ['Symbols show a hint (element, unit, physics) because some letters mean more than one thing.', 'A fast right answer saves your time for later turns.'],
     },
   ],
-  pixel: [
-    {
-      title: 'Rules',
-      items: [
-        'A picture starts as big blocks and sharpens in five steps. Anyone can type what it is at any time.',
-        'Right on the blurriest step scores 500, then 400, 300, 200 and 100 on the sharpest.',
-        'A wrong answer sits you out for the rest of that picture.',
-        'Tap Sharper for the next step. When everyone still in has asked, or time runs out, it sharpens. A hint shows on the last two steps.',
-        'Highest score after the last picture wins.',
-      ],
-    },
-    {
-      title: 'Tips',
-      items: ['Small typos are forgiven, and short names work ("Krabs" for Mr. Krabs).'],
-    },
-  ],
   tug: [
     {
       title: 'Rules',

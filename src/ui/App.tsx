@@ -13,10 +13,9 @@ import { HiddenLinkScreen } from '../games/hiddenlink/HiddenLinkScreen';
 import { RiddleScreen } from '../games/riddles/RiddleScreen';
 import { ThinkScreen } from '../games/thinktwice/ThinkScreen';
 import { ClockClashScreen } from '../games/clockclash/ClockClashScreen';
-import { PixelScreen } from '../games/pixel/PixelScreen';
 import { TugScreen } from '../games/tug/TugScreen';
 import { BingoScreen } from '../games/bingo/BingoScreen';
-import { bingoDaub, bingoPattern, linkPuzzles, riddleCount, riddleLevel, thinkCount, dominoTarget, hangmanRounds, clockRounds, clockBank, clockPack, pixelCount, pixelCat, tugLimit, tugLevel, tugKinds } from '../online/registry';
+import { bingoDaub, bingoPattern, linkPuzzles, riddleCount, riddleLevel, thinkCount, dominoTarget, hangmanRounds, clockRounds, clockBank, clockPack, tugLimit, tugLevel, tugKinds } from '../online/registry';
 import { WarScreen } from '../games/war/WarScreen';
 import { warLength } from '../games/war/rules';
 import { TttScreen } from '../games/ttt/TttScreen';
@@ -181,8 +180,6 @@ function playFor(game: GameInfo, setup: SetupResult, onExit: () => void) {
       return <HiddenLinkScreen {...common} puzzles={linkPuzzles(setup.settings?.puzzles)} />;
     case 'tug':
       return <TugScreen {...common} limit={tugLimit(setup.settings?.limit)} level={tugLevel(setup.settings?.level)} kinds={tugKinds(setup.settings?.kinds)} />;
-    case 'pixel':
-      return <PixelScreen {...common} pictures={pixelCount(setup.settings?.pictures)} cat={pixelCat(setup.settings?.cat)} />;
     case 'clockclash':
       return <ClockClashScreen {...common} rounds={clockRounds(setup.settings?.rounds)} clock={clockBank(setup.settings?.clock)} pack={clockPack(setup.settings?.pack)} />;
     case 'thinktwice':

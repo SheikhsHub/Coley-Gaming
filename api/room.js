@@ -335,7 +335,7 @@ var MINES_PER_REGION = {
 	nine: 1,
 	grid: 2
 };
-function createState$19(players, mineMap) {
+function createState$18(players, mineMap) {
 	const mode = players === 2 ? "nine" : "grid";
 	return {
 		mode,
@@ -390,7 +390,7 @@ function gridFourAt(cells, cell) {
 	}
 	return null;
 }
-function legalMoves$18(s) {
+function legalMoves$17(s) {
 	if (s.result.kind !== "playing") return [];
 	const out = [];
 	if (s.mode === "grid") {
@@ -461,10 +461,10 @@ function clone$1(s) {
 		mines: s.mines.slice()
 	};
 }
-function applyMove$21(state, seat, cell, rng) {
+function applyMove$20(state, seat, cell, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	if (!legalMoves$18(state).includes(cell)) throw new Error(`illegal move ${cell}`);
+	if (!legalMoves$17(state).includes(cell)) throw new Error(`illegal move ${cell}`);
 	const s = clone$1(state);
 	const events = [{
 		kind: "place",
@@ -510,9 +510,9 @@ function applyMove$21(state, seat, cell, rng) {
 	if (s.result.kind === "playing") {
 		setForced(s, cell);
 		advanceTurn(s, events);
-		if (legalMoves$18(s).length === 0) {
+		if (legalMoves$17(s).length === 0) {
 			s.forced = null;
-			if (legalMoves$18(s).length === 0) s.result = { kind: "draw" };
+			if (legalMoves$17(s).length === 0) s.result = { kind: "draw" };
 		}
 	}
 	if (s.result.kind === "won") events.push({
@@ -524,7 +524,7 @@ function applyMove$21(state, seat, cell, rng) {
 		events
 	};
 }
-function onTimeout$18(state, seat) {
+function onTimeout$17(state, seat) {
 	if (seat !== state.turn) return {
 		state,
 		events: []
@@ -606,8 +606,8 @@ function scoreMove(s, cell, seat) {
 	score += local === 4 ? 15 : local % 2 === 0 ? 8 : 0;
 	return score;
 }
-function chooseMove$19(s, seat, level, rng) {
-	const moves = legalMoves$18(s);
+function chooseMove$18(s, seat, level, rng) {
+	const moves = legalMoves$17(s);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") return moves.find((m) => wouldWinGame(s, m, seat)) ?? moves[randomInt(rng, moves.length)];
 	let best = -1e400;
@@ -627,14 +627,14 @@ var utttRules = {
 	maxPlayers: 4,
 	setup: (players, _options, rng) => {
 		const mode = players === 2 ? "nine" : "grid";
-		return createState$19(players, placeBalancedMines(mineRegions(mode), MINES_PER_REGION[mode], rng).cells);
+		return createState$18(players, placeBalancedMines(mineRegions(mode), MINES_PER_REGION[mode], rng).cells);
 	},
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => seat === s.turn ? legalMoves$18(s) : [],
-	applyMove: applyMove$21,
-	onTimeout: onTimeout$18,
+	legalMoves: (s, seat) => seat === s.turn ? legalMoves$17(s) : [],
+	applyMove: applyMove$20,
+	onTimeout: onTimeout$17,
 	status: (s) => s.result,
-	chooseMove: chooseMove$19
+	chooseMove: chooseMove$18
 };
 var isPlant = (m) => m.kind === "plant";
 var rowOf = (sq) => Math.floor(sq / 8);
@@ -664,7 +664,7 @@ function randomPlant(seat, rng) {
 }
 /** Seats still to plant. */
 var toPlant = (s) => s.phase === "plant" ? [0, 1].filter((seat) => s.planted[seat].length < 2) : [];
-function createState$18(variant) {
+function createState$17(variant) {
 	const board = Array(64).fill(null);
 	for (let sq = 0; sq < 64; sq++) {
 		if (!isDark(sq)) continue;
@@ -792,7 +792,7 @@ function stepsFrom(board, from, flying = false) {
 	}
 	return out;
 }
-function legalMoves$17(s, seat = s.turn) {
+function legalMoves$16(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || s.phase !== "play" || seat !== s.turn) return [];
 	const mine = [];
 	for (let sq = 0; sq < 64; sq++) if (s.board[sq]?.seat === seat) mine.push(sq);
@@ -833,7 +833,7 @@ function finishTurn(s, mover, events) {
 		winners: [mover]
 	};
 	else if (s.pliesSinceCapture >= 80) s.result = { kind: "draw" };
-	else if (legalMoves$17(s).length === 0) s.result = {
+	else if (legalMoves$16(s).length === 0) s.result = {
 		kind: "won",
 		winners: [mover]
 	};
@@ -900,12 +900,12 @@ function plant(state, seat, move) {
 		events
 	};
 }
-function applyMove$20(state, seat, move, _rng) {
+function applyMove$19(state, seat, move, _rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (isPlant(move)) return plant(state, seat, move);
 	if (state.phase !== "play") throw new Error("Plant your mines first.");
 	if (seat !== state.turn) throw new Error("not your turn");
-	const legal = legalMoves$17(state).find((m) => sameMove$1(m, move));
+	const legal = legalMoves$16(state).find((m) => sameMove$1(m, move));
 	if (!legal) throw new Error("illegal move");
 	const { s, events } = moveCore(state, seat, legal);
 	const to = legal.path[legal.path.length - 1];
@@ -944,7 +944,7 @@ function applyMove$20(state, seat, move, _rng) {
 		events
 	};
 }
-function onTimeout$17(state, seat) {
+function onTimeout$16(state, seat) {
 	if (state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -980,7 +980,7 @@ function evaluate$2(board, seat) {
 	return score;
 }
 function search$2(s, depth, alpha, beta, me) {
-	const moves = legalMoves$17(s);
+	const moves = legalMoves$16(s);
 	if (moves.length === 0) return s.turn === me ? -1e5 - depth : 1e5 + depth;
 	if (depth === 0) return evaluate$2(s.board, me);
 	const maximizing = s.turn === me;
@@ -1007,11 +1007,11 @@ function exposed(s, seat, m) {
 	next.turn = (seat + 1) % 2;
 	next.shielded = [null, null];
 	const to = m.path[m.path.length - 1];
-	return legalMoves$17(next).some((r) => r.captures.includes(to));
+	return legalMoves$16(next).some((r) => r.captures.includes(to));
 }
-function chooseMove$18(s, seat, level, rng) {
+function chooseMove$17(s, seat, level, rng) {
 	if (s.phase === "plant") return randomPlant(seat, rng);
-	const moves = legalMoves$17(s, seat);
+	const moves = legalMoves$16(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	let pick;
 	if (level === "simple") {
@@ -1042,17 +1042,17 @@ var checkersRules = {
 	id: "checkers",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: (_players, options) => createState$18(options.variant),
+	setup: (_players, options) => createState$17(options.variant),
 	currentSeat: (s) => s.result.kind !== "playing" ? null : s.phase === "plant" ? toPlant(s)[0] ?? null : s.turn,
 	canMove: (s, seat) => s.result.kind === "playing" && (s.phase === "plant" ? toPlant(s).includes(seat) : s.turn === seat),
 	legalMoves: (s, seat) => s.phase === "plant" ? toPlant(s).includes(seat) ? [{
 		kind: "plant",
 		squares: plantSquares(seat).slice(0, 2)
-	}] : [] : legalMoves$17(s, seat),
-	applyMove: applyMove$20,
-	onTimeout: onTimeout$17,
+	}] : [] : legalMoves$16(s, seat),
+	applyMove: applyMove$19,
+	onTimeout: onTimeout$16,
 	status: (s) => s.result,
-	chooseMove: chooseMove$18
+	chooseMove: chooseMove$17
 };
 var MILLS = (() => {
 	const m = [];
@@ -1094,7 +1094,7 @@ var ADJ = (() => {
 	}
 	return adj;
 })();
-function createState$17() {
+function createState$16() {
 	return {
 		points: Array(24).fill(null),
 		inHand: [9, 9],
@@ -1141,7 +1141,7 @@ function makesMill(points, seat, from, to) {
 	next[to] = seat;
 	return inMill(next, to);
 }
-function legalMoves$16(s, seat = s.turn) {
+function legalMoves$15(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	const out = [];
 	for (const [from, to] of baseMoves(s, seat)) {
@@ -1194,16 +1194,16 @@ function settle$2(s, mover) {
 		kind: "won",
 		winners: [mover]
 	};
-	else if (legalMoves$16(s, opp).length === 0) s.result = {
+	else if (legalMoves$15(s, opp).length === 0) s.result = {
 		kind: "won",
 		winners: [mover]
 	};
 	else if (s.pliesSinceRemoval >= 100) s.result = { kind: "draw" };
 }
-function applyMove$19(state, seat, move) {
+function applyMove$18(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	if (!legalMoves$16(state).some((m) => sameMove(m, move))) throw new Error("illegal move");
+	if (!legalMoves$15(state).some((m) => sameMove(m, move))) throw new Error("illegal move");
 	const s = rawApply(state, seat, move);
 	const events = [{
 		kind: move.from === null ? "place" : "move",
@@ -1230,7 +1230,7 @@ function applyMove$19(state, seat, move) {
 		events
 	};
 }
-function onTimeout$16(state, seat) {
+function onTimeout$15(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1240,7 +1240,7 @@ function onTimeout$16(state, seat) {
 		turn: 1 - seat,
 		pliesSinceRemoval: state.pliesSinceRemoval + 1
 	};
-	if (legalMoves$16(s).length === 0) s.result = {
+	if (legalMoves$15(s).length === 0) s.result = {
 		kind: "won",
 		winners: [seat]
 	};
@@ -1251,7 +1251,7 @@ function onTimeout$16(state, seat) {
 }
 /** Moves that make a mill right now. */
 function millMoves(s, seat) {
-	return legalMoves$16(s, seat).filter((m) => makesMill(s.points, seat, m.from, m.to));
+	return legalMoves$15(s, seat).filter((m) => makesMill(s.points, seat, m.from, m.to));
 }
 function evaluate$1(s, me) {
 	if (s.result.kind === "won") return s.result.winners[0] === me ? 1e5 : -1e5;
@@ -1271,7 +1271,7 @@ function evaluate$1(s, me) {
 }
 function search$1(s, depth, alpha, beta, me) {
 	if (depth === 0 || s.result.kind !== "playing") return evaluate$1(s, me);
-	const moves = legalMoves$16(s);
+	const moves = legalMoves$15(s);
 	const maximizing = s.turn === me;
 	let best = maximizing ? -1e400 : 1e400;
 	for (const m of moves) {
@@ -1289,8 +1289,8 @@ function search$1(s, depth, alpha, beta, me) {
 	}
 	return best;
 }
-function chooseMove$17(s, seat, level, rng) {
-	const moves = legalMoves$16(s, seat);
+function chooseMove$16(s, seat, level, rng) {
+	const moves = legalMoves$15(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") {
 		const mills = millMoves(s, seat);
@@ -1315,15 +1315,15 @@ var morrisRules = {
 	id: "morris",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: () => createState$17(),
+	setup: () => createState$16(),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$16(s, seat),
-	applyMove: (s, seat, m) => applyMove$19(s, seat, m),
-	onTimeout: onTimeout$16,
+	legalMoves: (s, seat) => legalMoves$15(s, seat),
+	applyMove: (s, seat, m) => applyMove$18(s, seat, m),
+	onTimeout: onTimeout$15,
 	status: (s) => s.result,
-	chooseMove: chooseMove$17
+	chooseMove: chooseMove$16
 };
-function createState$16() {
+function createState$15() {
 	return {
 		cells: Array(42).fill(null),
 		turn: 0,
@@ -1337,7 +1337,7 @@ function dropCell(cells, col) {
 	for (let r = 5; r >= 0; r--) if (cells[r * 7 + col] === null) return r * 7 + col;
 	return -1;
 }
-function legalMoves$15(s, seat = s.turn) {
+function legalMoves$14(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	return Array.from({ length: 7 }, (_, c) => c).filter((c) => s.cells[c] === null);
 }
@@ -1368,7 +1368,7 @@ function lineThrough(cells, cell) {
 	}
 	return [];
 }
-function applyMove$18(state, seat, col) {
+function applyMove$17(state, seat, col) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!Number.isInteger(col) || col < 0 || col >= 7) throw new Error("bad column");
@@ -1408,7 +1408,7 @@ function applyMove$18(state, seat, col) {
 	};
 }
 /** Time ran out: the player loses that turn (brief default). */
-function onTimeout$15(state, seat) {
+function onTimeout$14(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1475,8 +1475,8 @@ function search(cells, turn, me, depth, alpha, beta) {
 	}
 	return best;
 }
-function chooseMove$16(s, seat, level, rng) {
-	const moves = legalMoves$15(s, seat);
+function chooseMove$15(s, seat, level, rng) {
+	const moves = legalMoves$14(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	const cells = s.cells.slice();
 	const wins = (col, who) => {
@@ -1509,16 +1509,16 @@ var fourRules = {
 	id: "four",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: () => createState$16(),
+	setup: () => createState$15(),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$15(s, seat),
-	applyMove: (s, seat, move) => applyMove$18(s, seat, move),
-	onTimeout: onTimeout$15,
+	legalMoves: (s, seat) => legalMoves$14(s, seat),
+	applyMove: (s, seat, move) => applyMove$17(s, seat, move),
+	onTimeout: onTimeout$14,
 	status: (s) => s.result,
-	chooseMove: chooseMove$16
+	chooseMove: chooseMove$15
 };
 // src/games/ttt/rules.ts
-function createState$15(players, variant = "classic") {
+function createState$14(players, variant = "classic") {
 	const v = players > 2 ? "modern" : variant;
 	const size = v === "classic" ? 3 : 6;
 	return {
@@ -1559,11 +1559,11 @@ function winLine(s, cells, cell) {
 	if (who === null || who === void 0) return [];
 	return lines(s.size, s.need).find((l) => l.includes(cell) && l.every((i) => cells[i] === who)) ?? [];
 }
-function legalMoves$14(s, seat = s.turn) {
+function legalMoves$13(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	return s.cells.flatMap((c, i) => c === null ? [i] : []);
 }
-function applyMove$17(state, seat, cell) {
+function applyMove$16(state, seat, cell) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!Number.isInteger(cell) || cell < 0 || cell >= state.cells.length || state.cells[cell] !== null) throw new Error("That square is taken.");
@@ -1602,7 +1602,7 @@ function applyMove$17(state, seat, cell) {
 	};
 }
 /** Time ran out: the player loses that turn. */
-function onTimeout$14(state, seat) {
+function onTimeout$13(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1653,8 +1653,8 @@ function cellValue(s, cell, me) {
 	}
 	return v;
 }
-function chooseMove$15(s, seat, level, rng) {
-	const moves = legalMoves$14(s, seat);
+function chooseMove$14(s, seat, level, rng) {
+	const moves = legalMoves$13(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	const pick = (xs) => xs[randomInt(rng, xs.length)];
 	const win = moves.filter((c) => wins(s, c, seat));
@@ -1688,13 +1688,13 @@ var tttRules = {
 	id: "ttt",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, o) => createState$15(players, o?.variant ?? "classic"),
+	setup: (players, o) => createState$14(players, o?.variant ?? "classic"),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$14(s, seat),
-	applyMove: (s, seat, move) => applyMove$17(s, seat, move),
-	onTimeout: onTimeout$14,
+	legalMoves: (s, seat) => legalMoves$13(s, seat),
+	applyMove: (s, seat, move) => applyMove$16(s, seat, move),
+	onTimeout: onTimeout$13,
 	status: (s) => s.result,
-	chooseMove: chooseMove$15
+	chooseMove: chooseMove$14
 };
 /** Absolute squares where pieces cannot be captured: starts and stars. */
 var SAFE = /* @__PURE__ */ new Set([
@@ -1711,7 +1711,7 @@ var SAFE = /* @__PURE__ */ new Set([
 function armsFor(players) {
 	return players === 2 ? [0, 2] : Array.from({ length: players }, (_, i) => i);
 }
-function createState$14(players) {
+function createState$13(players) {
 	if (players < 2 || players > 4) throw new Error("Ludi needs 2–4 players");
 	return {
 		players,
@@ -1744,7 +1744,7 @@ function movable(s, seat) {
 	if (s.phase !== "move" || s.die === null || seat !== s.turn) return [];
 	return s.pieces[seat].flatMap((p, i) => target(p, s.die) !== null ? [i] : []);
 }
-function legalMoves$13(s, seat) {
+function legalMoves$12(s, seat) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	if (s.phase === "roll") return [{ kind: "roll" }];
 	return movable(s, seat).map((piece) => ({
@@ -1753,7 +1753,7 @@ function legalMoves$13(s, seat) {
 	}));
 }
 var next$2 = (s, seat) => (seat + 1) % s.players;
-function applyMove$16(state, seat, move, rng) {
+function applyMove$15(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	const events = [];
@@ -1881,7 +1881,7 @@ function applyMove$16(state, seat, move, rng) {
 	};
 }
 /** Time ran out: the player loses the turn. */
-function onTimeout$13(state, seat) {
+function onTimeout$12(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1912,8 +1912,8 @@ function threatened(s, seat, sq, pieces) {
 		});
 	});
 }
-function chooseMove$14(s, seat, level, rng) {
-	const moves = legalMoves$13(s, seat);
+function chooseMove$13(s, seat, level, rng) {
+	const moves = legalMoves$12(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (moves[0].kind === "roll" || level === "simple") return moves[randomInt(rng, moves.length)];
 	const arm = s.arms[seat];
@@ -1943,13 +1943,13 @@ var ludiRules = {
 	id: "ludi",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players) => createState$14(players),
+	setup: (players) => createState$13(players),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: legalMoves$13,
-	applyMove: applyMove$16,
-	onTimeout: onTimeout$13,
+	legalMoves: legalMoves$12,
+	applyMove: applyMove$15,
+	onTimeout: onTimeout$12,
 	status: (s) => s.result,
-	chooseMove: chooseMove$14
+	chooseMove: chooseMove$13
 };
 // src/games/hiddenlink/puzzles.ts
 var PUZZLES$2 = [
@@ -3159,7 +3159,7 @@ var PUZZLE_COUNTS$1 = [4, 6];
 var boardOf = (s) => s.boards[s.idx];
 var puzzleOf$2 = (s) => PUZZLES$2[boardOf(s).p];
 var isSudden$2 = (s) => s.idx >= s.total;
-var atOf$4 = (s) => `${s.idx}:${s.phase}:${s.solved.length}`;
+var atOf$3 = (s) => `${s.idx}:${s.phase}:${s.solved.length}`;
 /** The group not yet found. */
 var lastGroup = (s) => [
 	0,
@@ -3184,7 +3184,7 @@ function makeBoard(p, rng) {
 		decoys: others.slice(0, 2)
 	};
 }
-function createState$13(players, options, rng) {
+function createState$12(players, options, rng) {
 	if (players < 2 || players > 4) throw new Error("Hidden Link needs 2–4 players");
 	const total = PUZZLE_COUNTS$1.includes(options.puzzles) ? options.puzzles : 6;
 	const ids = shuffle$2(PUZZLES$2.map((_, i) => i), rng);
@@ -3217,7 +3217,7 @@ function leaders$2(scores, among) {
 	const best = Math.max(...among.map((i) => scores[i]));
 	return among.filter((i) => scores[i] === best);
 }
-function finish$6(s, linker, events) {
+function finish$5(s, linker, events) {
 	const last = {
 		board: boardOf(s),
 		solved: s.solved,
@@ -3270,12 +3270,12 @@ function finish$6(s, linker, events) {
 		turn: idx % s.players
 	};
 }
-function canMove$5(s, seat) {
+function canMove$4(s, seat) {
 	return s.result.kind === "playing" && eligible(s).includes(seat);
 }
-function legalMoves$12(s, seat) {
-	if (!canMove$5(s, seat)) return [];
-	const at = atOf$4(s);
+function legalMoves$11(s, seat) {
+	if (!canMove$4(s, seat)) return [];
+	const at = atOf$3(s);
 	if (s.phase === "link") return s.options.map((pick) => ({
 		kind: "link",
 		pick,
@@ -3299,10 +3299,10 @@ function legalMoves$12(s, seat) {
 		at
 	}))];
 }
-function applyMove$15(state, seat, move, rng) {
+function applyMove$14(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
-	if (!canMove$5(state, seat)) throw new Error("You sit this one out.");
-	if (move?.at !== void 0 && move.at !== atOf$4(state)) throw new Error("Too late: the board has changed.");
+	if (!canMove$4(state, seat)) throw new Error("You sit this one out.");
+	if (move?.at !== void 0 && move.at !== atOf$3(state)) throw new Error("Too late: the board has changed.");
 	const events = [];
 	const v = puzzleOf$2(state).v;
 	const score = (n) => state.scores.map((x, i) => i === seat ? x + n : x);
@@ -3335,7 +3335,7 @@ function applyMove$15(state, seat, move, rng) {
 				seat
 			});
 			return {
-				state: finish$6(s, seat, events),
+				state: finish$5(s, seat, events),
 				events
 			};
 		}
@@ -3351,7 +3351,7 @@ function applyMove$15(state, seat, move, rng) {
 			state: eligible(s).length ? {
 				...s,
 				turn: nextTurn(s, seat)
-			} : finish$6(s, null, events),
+			} : finish$5(s, null, events),
 			events
 		};
 	}
@@ -3413,21 +3413,21 @@ function applyMove$15(state, seat, move, rng) {
 	};
 }
 /** Time is up: groups still standing score nothing. */
-function onTimeout$12(state) {
+function onTimeout$11(state) {
 	if (state.result.kind !== "playing") return {
 		state,
 		events: []
 	};
 	const events = [];
 	return {
-		state: finish$6(state, null, events),
+		state: finish$5(state, null, events),
 		events
 	};
 }
 /** The computer spots a group some of the time. */
-function chooseMove$13(s, _seat, level, rng) {
+function chooseMove$12(s, _seat, level, rng) {
 	const sharp = level === "simple" ? .3 : .55;
-	const at = atOf$4(s);
+	const at = atOf$3(s);
 	if (s.phase === "link") {
 		const real = puzzleOf$2(s).groups[lastGroup(s)].link;
 		const wrong = s.options.filter((o) => o !== real);
@@ -3473,15 +3473,15 @@ var hiddenLinkRules = {
 	id: "hiddenlink",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, options, rng) => createState$13(players, options ?? {}, rng),
+	setup: (players, options, rng) => createState$12(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind !== "playing" ? null : eligible(s).includes(s.turn) ? s.turn : eligible(s)[0] ?? null,
-	canMove: canMove$5,
+	canMove: canMove$4,
 	turnKey: (s) => `${s.idx}:${s.phase}`,
-	legalMoves: legalMoves$12,
-	applyMove: applyMove$15,
-	onTimeout: (s) => onTimeout$12(s),
+	legalMoves: legalMoves$11,
+	applyMove: applyMove$14,
+	onTimeout: (s) => onTimeout$11(s),
 	status: (s) => s.result,
-	chooseMove: chooseMove$13
+	chooseMove: chooseMove$12
 };
 // src/games/riddles/riddles.ts
 var RIDDLES = [
@@ -5078,7 +5078,7 @@ var LINE_MULT = [
 	1.5,
 	1
 ];
-var atOf$3 = (s) => `${s.idx}:${s.line}`;
+var atOf$2 = (s) => `${s.idx}:${s.line}`;
 var riddleOf = (s) => RIDDLES[s.deck[s.idx]];
 var isSudden$1 = (s) => s.idx >= s.total;
 var isSphinx = (s) => s.idx === s.total - 1;
@@ -5094,7 +5094,7 @@ function accepted$1(r) {
 	].map(norm).filter(Boolean))];
 }
 /** Forgiving check: exact, a small typo on longer answers, or a key phrase inside the guess. */
-function isRight$3(r, text) {
+function isRight$2(r, text) {
 	const g = norm(text);
 	if (!g) return false;
 	return accepted$1(r).some((a) => {
@@ -5118,7 +5118,7 @@ function buildDeck$1(total, level, rng) {
 	const spare = shuffle$2(ids.filter((i) => !match.includes(i)), rng);
 	return [...match, ...spare];
 }
-function createState$12(players, options, rng) {
+function createState$11(players, options, rng) {
 	if (players < 2 || players > 4) throw new Error("Riddle Me This needs 2–4 players");
 	const total = RIDDLE_COUNTS.includes(options.riddles) ? options.riddles : 8;
 	const level = LEVELS$1.includes(options.level) ? options.level : "climb";
@@ -5139,13 +5139,13 @@ function createState$12(players, options, rng) {
 	};
 }
 /** Seats still to act on this line. */
-var waiting$3 = (s) => s.inPlay.filter((i) => !s.out.includes(i) && !s.passed.includes(i));
+var waiting$2 = (s) => s.inPlay.filter((i) => !s.out.includes(i) && !s.passed.includes(i));
 function leaders$1(scores, among) {
 	const best = Math.max(...among.map((i) => scores[i]));
 	return among.filter((i) => scores[i] === best);
 }
 /** The riddle is over: solved by `winner`, or nobody got it. Move on, or end the match. */
-function finish$5(s, winner, gain, events) {
+function finish$4(s, winner, gain, events) {
 	const r = riddleOf(s);
 	const scores = s.scores.map((n, i) => i === winner ? n + gain : n);
 	const last = {
@@ -5204,7 +5204,7 @@ function finish$5(s, winner, gain, events) {
 /** Everyone has acted on this line: show the next one, or end the riddle after line 3. */
 function advance(s, events) {
 	const anyoneLeft = s.inPlay.some((i) => !s.out.includes(i));
-	if (s.line >= 2 || !anyoneLeft) return finish$5(s, null, 0, events);
+	if (s.line >= 2 || !anyoneLeft) return finish$4(s, null, 0, events);
 	events.push({
 		kind: "line",
 		line: s.line + 1
@@ -5215,23 +5215,23 @@ function advance(s, events) {
 		passed: []
 	};
 }
-function canMove$4(s, seat) {
-	return s.result.kind === "playing" && waiting$3(s).includes(seat);
+function canMove$3(s, seat) {
+	return s.result.kind === "playing" && waiting$2(s).includes(seat);
 }
-function legalMoves$11(s, seat) {
-	return canMove$4(s, seat) ? [{
+function legalMoves$10(s, seat) {
+	return canMove$3(s, seat) ? [{
 		kind: "pass",
-		at: atOf$3(s)
+		at: atOf$2(s)
 	}, {
 		kind: "answer",
 		text: riddleOf(s).a,
-		at: atOf$3(s)
+		at: atOf$2(s)
 	}] : [];
 }
-function applyMove$14(state, seat, move) {
+function applyMove$13(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
-	if (!canMove$4(state, seat)) throw new Error(state.out.includes(seat) ? "You are out for this riddle." : "Wait for the next line.");
-	if (move?.at !== void 0 && move.at !== atOf$3(state)) {
+	if (!canMove$3(state, seat)) throw new Error(state.out.includes(seat) ? "You are out for this riddle." : "Wait for the next line.");
+	if (move?.at !== void 0 && move.at !== atOf$2(state)) {
 		if (move.kind === "pass" || move.at.split(":")[0] !== String(state.idx)) throw new Error("Too late: that one has moved on.");
 	}
 	const events = [];
@@ -5245,15 +5245,15 @@ function applyMove$14(state, seat, move) {
 			seat
 		});
 		return {
-			state: waiting$3(s).length === 0 ? advance(s, events) : s,
+			state: waiting$2(s).length === 0 ? advance(s, events) : s,
 			events
 		};
 	}
 	if (move?.kind !== "answer" || typeof move.text !== "string" || !move.text.trim()) throw new Error("Type an answer.");
 	const text = move.text.trim().slice(0, 80);
 	const base = baseOf(state);
-	if (isRight$3(riddleOf(state), text)) return {
-		state: finish$5(state, seat, base * LINE_MULT[state.line], events),
+	if (isRight$2(riddleOf(state), text)) return {
+		state: finish$4(state, seat, base * LINE_MULT[state.line], events),
 		events
 	};
 	const s = {
@@ -5271,12 +5271,12 @@ function applyMove$14(state, seat, move) {
 		guess: text
 	});
 	return {
-		state: waiting$3(s).length === 0 ? advance(s, events) : s,
+		state: waiting$2(s).length === 0 ? advance(s, events) : s,
 		events
 	};
 }
 /** Time is up on this line: the next line shows (or the riddle ends after line 3). */
-function onTimeout$11(state) {
+function onTimeout$10(state) {
 	if (state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -5288,7 +5288,7 @@ function onTimeout$11(state) {
 	};
 }
 /** The computer works it out sometimes, more often as more lines show. */
-function chooseMove$12(s, _seat, level, rng) {
+function chooseMove$11(s, _seat, level, rng) {
 	const odds = level === "simple" ? [
 		.08,
 		.2,
@@ -5301,25 +5301,25 @@ function chooseMove$12(s, _seat, level, rng) {
 	return rng() < odds[s.line] ? {
 		kind: "answer",
 		text: riddleOf(s).a,
-		at: atOf$3(s)
+		at: atOf$2(s)
 	} : {
 		kind: "pass",
-		at: atOf$3(s)
+		at: atOf$2(s)
 	};
 }
 var riddleRules = {
 	id: "riddles",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, options, rng) => createState$12(players, options ?? {}, rng),
-	currentSeat: (s) => s.result.kind === "playing" ? waiting$3(s)[0] ?? null : null,
-	canMove: canMove$4,
-	turnKey: atOf$3,
-	legalMoves: legalMoves$11,
-	applyMove: (s, seat, move) => applyMove$14(s, seat, move),
-	onTimeout: (s) => onTimeout$11(s),
+	setup: (players, options, rng) => createState$11(players, options ?? {}, rng),
+	currentSeat: (s) => s.result.kind === "playing" ? waiting$2(s)[0] ?? null : null,
+	canMove: canMove$3,
+	turnKey: atOf$2,
+	legalMoves: legalMoves$10,
+	applyMove: (s, seat, move) => applyMove$13(s, seat, move),
+	onTimeout: (s) => onTimeout$10(s),
 	status: (s) => s.result,
-	chooseMove: chooseMove$12
+	chooseMove: chooseMove$11
 };
 // src/games/thinktwice/bank.js
 var W = 1e3;
@@ -6889,7 +6889,7 @@ function accepted(p) {
 	return [...new Set([p.answer, ...p.aliases].map(clean).filter(Boolean))];
 }
 /** Forgiving check: exact, a small typo on longer answers, a bare number for "75 cents", or a key phrase. */
-function isRight$2(p, text) {
+function isRight$1(p, text) {
 	const g = clean(text);
 	if (!g || / or /.test(` ${g} `)) return false;
 	return accepted(p).some((a) => {
@@ -6925,7 +6925,7 @@ function buildDeck(total, rng) {
 	const sudden = shuffle$2(PUZZLES$1.map((_, i) => i).filter((i) => PUZZLES$1[i].sudden), rng);
 	return [...match, ...sudden];
 }
-function createState$11(players, options, rng) {
+function createState$10(players, options, rng) {
 	if (players < 2 || players > 4) throw new Error("Think Twice needs 2–4 players");
 	const total = PUZZLE_COUNTS.includes(options.puzzles) ? options.puzzles : 8;
 	const seats = Array.from({ length: players }, (_, i) => i);
@@ -6943,12 +6943,12 @@ function createState$11(players, options, rng) {
 		result: { kind: "playing" }
 	};
 }
-var waiting$2 = (s) => s.inPlay.filter((i) => !s.out.includes(i) && !s.passed.includes(i));
+var waiting$1 = (s) => s.inPlay.filter((i) => !s.out.includes(i) && !s.passed.includes(i));
 function leaders(scores, among) {
 	const best = Math.max(...among.map((i) => scores[i]));
 	return among.filter((i) => scores[i] === best);
 }
-function finish$4(s, winner, gain, events) {
+function finish$3(s, winner, gain, events) {
 	const p = puzzleOf$1(s);
 	const scores = s.scores.map((n, i) => i === winner ? n + gain : n);
 	const last = {
@@ -7002,11 +7002,11 @@ function finish$4(s, winner, gain, events) {
 	}
 	return base;
 }
-function canMove$3(s, seat) {
-	return s.result.kind === "playing" && waiting$2(s).includes(seat);
+function canMove$2(s, seat) {
+	return s.result.kind === "playing" && waiting$1(s).includes(seat);
 }
-function legalMoves$10(s, seat) {
-	return canMove$3(s, seat) ? [{
+function legalMoves$9(s, seat) {
+	return canMove$2(s, seat) ? [{
 		kind: "pass",
 		at: s.idx
 	}, {
@@ -7015,9 +7015,9 @@ function legalMoves$10(s, seat) {
 		at: s.idx
 	}] : [];
 }
-function applyMove$13(state, seat, move) {
+function applyMove$12(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
-	if (!canMove$3(state, seat)) throw new Error(state.out.includes(seat) ? "You are out for this puzzle." : "Wait for the next puzzle.");
+	if (!canMove$2(state, seat)) throw new Error(state.out.includes(seat) ? "You are out for this puzzle." : "Wait for the next puzzle.");
 	if (move?.at !== void 0 && move.at !== state.idx) throw new Error("Too late: that one has moved on.");
 	const events = [];
 	if (move?.kind === "pass") {
@@ -7030,15 +7030,15 @@ function applyMove$13(state, seat, move) {
 			seat
 		});
 		return {
-			state: waiting$2(s).length === 0 ? finish$4(s, null, 0, events) : s,
+			state: waiting$1(s).length === 0 ? finish$3(s, null, 0, events) : s,
 			events
 		};
 	}
 	if (move?.kind !== "answer" || typeof move.text !== "string" || !move.text.trim()) throw new Error("Type an answer.");
 	const text = move.text.trim().slice(0, 80);
 	const value = valueOf(state);
-	if (isRight$2(puzzleOf$1(state), text)) return {
-		state: finish$4(state, seat, value, events),
+	if (isRight$1(puzzleOf$1(state), text)) return {
+		state: finish$3(state, seat, value, events),
 		events
 	};
 	const s = {
@@ -7056,24 +7056,24 @@ function applyMove$13(state, seat, move) {
 		guess: text
 	});
 	return {
-		state: waiting$2(s).length === 0 ? finish$4(s, null, 0, events) : s,
+		state: waiting$1(s).length === 0 ? finish$3(s, null, 0, events) : s,
 		events
 	};
 }
 /** Time is up: show the answer, nobody scores. */
-function onTimeout$10(state) {
+function onTimeout$9(state) {
 	if (state.result.kind !== "playing") return {
 		state,
 		events: []
 	};
 	const events = [];
 	return {
-		state: finish$4(state, null, 0, events),
+		state: finish$3(state, null, 0, events),
 		events
 	};
 }
 /** The computer spots it sometimes, less often on harder puzzles. */
-function chooseMove$11(s, _seat, level, rng) {
+function chooseMove$10(s, _seat, level, rng) {
 	const d = puzzleOf$1(s).difficulty;
 	const odds = (level === "simple" ? .35 : .6) - (d - 1) * .12;
 	return rng() < odds ? {
@@ -7089,15 +7089,15 @@ var thinkRules = {
 	id: "thinktwice",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, options, rng) => createState$11(players, options ?? {}, rng),
-	currentSeat: (s) => s.result.kind === "playing" ? waiting$2(s)[0] ?? null : null,
-	canMove: canMove$3,
+	setup: (players, options, rng) => createState$10(players, options ?? {}, rng),
+	currentSeat: (s) => s.result.kind === "playing" ? waiting$1(s)[0] ?? null : null,
+	canMove: canMove$2,
 	turnKey: (s) => String(s.idx),
-	legalMoves: legalMoves$10,
-	applyMove: (s, seat, move) => applyMove$13(s, seat, move),
-	onTimeout: (s) => onTimeout$10(s),
+	legalMoves: legalMoves$9,
+	applyMove: (s, seat, move) => applyMove$12(s, seat, move),
+	onTimeout: (s) => onTimeout$9(s),
 	status: (s) => s.result,
-	chooseMove: chooseMove$11
+	chooseMove: chooseMove$10
 };
 // src/games/tug/puzzles.ts
 /** Tug of War puzzles, generated from the family puzzle bank. A picture n of pack p is /pics/p/n.webp. */
@@ -36882,18 +36882,18 @@ var PUZZLES = TUG_PUZZLES.map(([t, lvl, a, alt, show, img, cat]) => ({
 	img: img ? `/pics/${img}.webp` : "",
 	cat
 }));
-var atOf$2 = (s) => String(s.idx);
+var atOf$1 = (s) => String(s.idx);
 var puzzleOf = (s) => PUZZLES[s.deck[s.idx % s.deck.length]];
 var toward = (seat) => seat === 0 ? -1 : 1;
 /** Spelling, patterns and anagrams must be exact; names allow a small typo. */
-function isRight$1(p, text) {
+function isRight(p, text) {
 	const g = norm(text);
 	if (!g) return false;
 	const targets = [p.a, ...p.alt].map(norm).filter(Boolean);
 	const exact = p.t === "spell" || p.t === "pattern" || p.t === "scramble";
 	return targets.some((t) => exact ? g === t || g.replace(/ /g, "") === t.replace(/ /g, "") : closeEnough(g, t));
 }
-function createState$10(players, options, rng) {
+function createState$9(players, options, rng) {
 	if (players !== 2) throw new Error("Tug of War is for 2 players");
 	const limit = LIMIT_OPTIONS.includes(options.limit ?? 0) ? options.limit : 15;
 	const level = LEVELS.includes(options.level) ? options.level : "mixed";
@@ -36916,7 +36916,7 @@ function createState$10(players, options, rng) {
 		result: { kind: "playing" }
 	};
 }
-var waiting$1 = (s) => [0, 1].filter((i) => !s.out.includes(i) && !s.passed.includes(i));
+var waiting = (s) => [0, 1].filter((i) => !s.out.includes(i) && !s.passed.includes(i));
 /** The puzzle is over. Check for a winner, then move on. */
 function next$1(s, winner, events) {
 	const last = {
@@ -36968,23 +36968,23 @@ function next$1(s, winner, events) {
 		misses: []
 	};
 }
-function canMove$2(s, seat) {
-	return s.result.kind === "playing" && waiting$1(s).includes(seat);
+function canMove$1(s, seat) {
+	return s.result.kind === "playing" && waiting(s).includes(seat);
 }
-function legalMoves$9(s, seat) {
-	return canMove$2(s, seat) ? [{
+function legalMoves$8(s, seat) {
+	return canMove$1(s, seat) ? [{
 		kind: "pass",
-		at: atOf$2(s)
+		at: atOf$1(s)
 	}, {
 		kind: "answer",
 		text: puzzleOf(s).a,
-		at: atOf$2(s)
+		at: atOf$1(s)
 	}] : [];
 }
-function applyMove$12(state, seat, move) {
+function applyMove$11(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
-	if (!canMove$2(state, seat)) throw new Error("You are out of this puzzle.");
-	if (move?.at !== void 0 && move.at !== atOf$2(state)) throw new Error("Too late: that one has moved on.");
+	if (!canMove$1(state, seat)) throw new Error("You are out of this puzzle.");
+	if (move?.at !== void 0 && move.at !== atOf$1(state)) throw new Error("Too late: that one has moved on.");
 	const events = [];
 	if (move?.kind === "pass") {
 		const s = {
@@ -36996,13 +36996,13 @@ function applyMove$12(state, seat, move) {
 			seat
 		});
 		return {
-			state: waiting$1(s).length === 0 ? next$1(s, null, events) : s,
+			state: waiting(s).length === 0 ? next$1(s, null, events) : s,
 			events
 		};
 	}
 	if (move?.kind !== "answer" || typeof move.text !== "string" || !move.text.trim()) throw new Error("Type an answer.");
 	const text = move.text.trim().slice(0, 60);
-	if (isRight$1(puzzleOf(state), text)) {
+	if (isRight(puzzleOf(state), text)) {
 		events.push({
 			kind: "pull",
 			seat
@@ -37031,5432 +37031,12 @@ function applyMove$12(state, seat, move) {
 			guess: text
 		}]
 	};
-	if (s.knot <= -5 || s.knot >= 5 || waiting$1(s).length === 0) return {
+	if (s.knot <= -5 || s.knot >= 5 || waiting(s).length === 0) return {
 		state: next$1(s, null, events),
 		events
 	};
 	return {
 		state: s,
-		events
-	};
-}
-function onTimeout$9(state) {
-	if (state.result.kind !== "playing") return {
-		state,
-		events: []
-	};
-	const events = [];
-	return {
-		state: next$1(state, null, events),
-		events
-	};
-}
-function chooseMove$10(s, _seat, level, rng) {
-	const odds = level === "simple" ? .4 : .65;
-	const r = rng();
-	if (r < odds) return {
-		kind: "answer",
-		text: puzzleOf(s).a,
-		at: atOf$2(s)
-	};
-	if (r < odds + .1) return {
-		kind: "answer",
-		text: "not sure",
-		at: atOf$2(s)
-	};
-	return {
-		kind: "pass",
-		at: atOf$2(s)
-	};
-}
-var tugRules = {
-	id: "tug",
-	minPlayers: 2,
-	maxPlayers: 2,
-	setup: (players, options, rng) => createState$10(players, options ?? {}, rng),
-	currentSeat: (s) => s.result.kind === "playing" ? waiting$1(s)[0] ?? null : null,
-	canMove: canMove$2,
-	turnKey: atOf$2,
-	legalMoves: legalMoves$9,
-	applyMove: (s, seat, move) => applyMove$12(s, seat, move),
-	onTimeout: (s) => onTimeout$9(s),
-	status: (s) => s.result,
-	chooseMove: chooseMove$10
-};
-// src/games/pixel/pictures.ts
-/** Pixel Rewind pictures, generated from the family picture library. Image n of pack p is /pics/p/n.webp. */
-var PIXEL_CATS = [
-	["cartoons", "Cartoon Characters"],
-	["videogames", "Video Games"],
-	["toys", "Toys"],
-	["gadgets", "Gadgets"],
-	["candy", "Candy & Snacks"],
-	["fashion", "Fashion"],
-	["logos", "Logos"],
-	["marvel", "Marvel"],
-	["flags", "Flags of the World"]
-];
-/** [category, answer, also right, hint, image] */
-var PIXEL_CARDS = [
-	[
-		"cartoons",
-		"SpongeBob SquarePants",
-		["SpongeBob"],
-		"Bikini Bottom fry cook (1999)",
-		"p-toons/89"
-	],
-	[
-		"cartoons",
-		"Patrick Star",
-		["Patrick"],
-		"SpongeBob's starfish best friend",
-		"p-toons/67"
-	],
-	[
-		"cartoons",
-		"Mr. Krabs",
-		[],
-		"Cheapskate crab who owns the Krusty Krab",
-		"p-toons/63"
-	],
-	[
-		"cartoons",
-		"Sandy Cheeks",
-		["Sandy"],
-		"Squirrel from Texas living underwater",
-		"p-toons/81"
-	],
-	[
-		"cartoons",
-		"Squidward Tentacles",
-		["Squidward"],
-		"Grumpy clarinet-playing cashier",
-		"p-toons/90"
-	],
-	[
-		"cartoons",
-		"Mrs. Puff",
-		[],
-		"SpongeBob's pufferfish boating teacher",
-		"p-toons/64"
-	],
-	[
-		"cartoons",
-		"Pearl Krabs",
-		["Pearl"],
-		"Mr. Krabs' whale daughter",
-		"p-toons/68"
-	],
-	[
-		"cartoons",
-		"Stitch",
-		[],
-		"Experiment 626 (2002)",
-		"p-toons/93"
-	],
-	[
-		"cartoons",
-		"Olaf",
-		[],
-		"Snowman who likes warm hugs",
-		"p-toons/66"
-	],
-	[
-		"cartoons",
-		"Simba",
-		[],
-		"Lion cub who just can't wait to be king (1994)",
-		"p-toons/86"
-	],
-	[
-		"cartoons",
-		"Aladdin",
-		[],
-		"Street rat with a magic lamp (1992)",
-		"p-toons/1"
-	],
-	[
-		"cartoons",
-		"Genie",
-		[],
-		"Phenomenal cosmic powers, itty-bitty living space",
-		"p-toons/34"
-	],
-	[
-		"cartoons",
-		"Rapunzel",
-		[],
-		"Princess with 70 feet of magic hair (2010)",
-		"p-toons/79"
-	],
-	[
-		"cartoons",
-		"Moana",
-		[],
-		"Wayfinder of Motunui (2016)",
-		"p-toons/60"
-	],
-	[
-		"cartoons",
-		"Shrek",
-		[],
-		"Ogre with layers like an onion (2001)",
-		"p-toons/85"
-	],
-	[
-		"cartoons",
-		"Donkey",
-		[],
-		"Talking sidekick who loves waffles",
-		"p-toons/22"
-	],
-	[
-		"cartoons",
-		"Puss in Boots",
-		["Puss"],
-		"Swashbuckling cat with big eyes",
-		"p-toons/78"
-	],
-	[
-		"cartoons",
-		"Princess Fiona",
-		["Princess"],
-		"Princess by day, ogre by night",
-		"p-toons/77"
-	],
-	[
-		"cartoons",
-		"Po",
-		[],
-		"Dragon Warrior panda (2008)",
-		"p-toons/75"
-	],
-	[
-		"cartoons",
-		"Gru",
-		[],
-		"Supervillain dad of the Minions (2010)",
-		"p-toons/36"
-	],
-	[
-		"cartoons",
-		"Sonic the Hedgehog",
-		["Sonic"],
-		"Sega's blue speedster (1991)",
-		"p-toons/88"
-	],
-	[
-		"cartoons",
-		"Miles \"Tails\" Prower",
-		["Miles"],
-		"Two-tailed fox sidekick (1992)",
-		"p-toons/57"
-	],
-	[
-		"cartoons",
-		"Bob Belcher",
-		["Bob"],
-		"Burger-shop dad (2011)",
-		"p-toons/11"
-	],
-	[
-		"cartoons",
-		"Finn the Human",
-		["Finn"],
-		"Adventure Time hero (2010)",
-		"p-toons/29"
-	],
-	[
-		"cartoons",
-		"Jake the Dog",
-		["Jake"],
-		"Shape-shifting magical dog",
-		"p-toons/41"
-	],
-	[
-		"cartoons",
-		"Steven Universe",
-		["Steven"],
-		"Half-Gem boy (2013)",
-		"p-toons/91"
-	],
-	[
-		"cartoons",
-		"Garnet",
-		[],
-		"Fusion leader of the Crystal Gems",
-		"p-toons/33"
-	],
-	[
-		"cartoons",
-		"Pearl",
-		[],
-		"Elegant Crystal Gem",
-		"p-toons/69"
-	],
-	[
-		"cartoons",
-		"Amethyst",
-		[],
-		"Purple Crystal Gem",
-		"p-toons/2"
-	],
-	[
-		"cartoons",
-		"Ice King",
-		["Ice"],
-		"Crown-wearing wizard who kidnaps princesses",
-		"p-toons/40"
-	],
-	[
-		"cartoons",
-		"Lightning McQueen",
-		["Lightning"],
-		"Race car: 'Ka-chow!' (2006)",
-		"p-toons/46"
-	],
-	[
-		"cartoons",
-		"Mater",
-		[],
-		"Rusty tow truck",
-		"p-toons/54"
-	],
-	[
-		"cartoons",
-		"Mike Wazowski",
-		["Mike"],
-		"One-eyed green monster (2001)",
-		"p-toons/56"
-	],
-	[
-		"cartoons",
-		"Dory",
-		[],
-		"Fish who just keeps swimming (2003)",
-		"p-toons/23"
-	],
-	[
-		"cartoons",
-		"Ben Tennyson",
-		["Ben"],
-		"Boy with the Omnitrix (2005)",
-		"p-toons/10"
-	],
-	[
-		"cartoons",
-		"Lincoln Loud",
-		["Lincoln"],
-		"Only boy among 10 sisters (2016)",
-		"p-toons/47"
-	],
-	[
-		"cartoons",
-		"Luna Loud",
-		["Luna"],
-		"Rock-loving Loud sister",
-		"p-toons/49"
-	],
-	[
-		"cartoons",
-		"Dipper Pines",
-		["Dipper"],
-		"Gravity Falls twin with the journal (2012)",
-		"p-toons/20"
-	],
-	[
-		"cartoons",
-		"Mabel Pines",
-		["Mabel"],
-		"Sweater-loving Gravity Falls twin",
-		"p-toons/51"
-	],
-	[
-		"cartoons",
-		"Grunkle Stan",
-		["Grunkle"],
-		"Mystery Shack owner",
-		"p-toons/37"
-	],
-	[
-		"cartoons",
-		"Luz Noceda",
-		["Luz"],
-		"Human girl at a witch school (2020)",
-		"p-toons/50"
-	],
-	[
-		"cartoons",
-		"Amity Blight",
-		["Amity"],
-		"Rival witch at Hexside (2020)",
-		"p-toons/3"
-	],
-	[
-		"cartoons",
-		"Anne Boonchuy",
-		["Anne"],
-		"Girl stranded in Amphibia (2019)",
-		"p-toons/5"
-	],
-	[
-		"cartoons",
-		"Perry the Platypus",
-		["Perry"],
-		"Secret agent pet (2007)",
-		"p-toons/71"
-	],
-	[
-		"cartoons",
-		"Phineas Flynn",
-		["Phineas"],
-		"Triangle-headed summer inventor",
-		"p-toons/72"
-	],
-	[
-		"cartoons",
-		"Dr. Heinz Doofenshmirtz",
-		[],
-		"Evil scientist of Danville",
-		"p-toons/24"
-	],
-	[
-		"cartoons",
-		"Kim Possible",
-		["Kim"],
-		"Teen hero: 'Call me, beep me' (2002)",
-		"p-toons/44"
-	],
-	[
-		"cartoons",
-		"Tommy Pickles",
-		["Tommy"],
-		"Bald baby with a screwdriver in 'Rugrats'",
-		"p-toons/98"
-	],
-	[
-		"cartoons",
-		"Angelica Pickles",
-		["Angelica"],
-		"Spoiled 3-year-old Rugrats bully",
-		"p-toons/4"
-	],
-	[
-		"cartoons",
-		"Daria",
-		["Daria Morgendorffer"],
-		"Deadpan MTV teen in Lawndale",
-		"p-toons/19"
-	],
-	[
-		"cartoons",
-		"Stewie Griffin",
-		["Stewie"],
-		"Football-shaped evil baby with a British accent (1999)",
-		"p-toons/92"
-	],
-	[
-		"cartoons",
-		"Eric Cartman",
-		["Cartman"],
-		"South Park's 'Respect my authoritah!' kid",
-		"p-toons/28"
-	],
-	[
-		"cartoons",
-		"Hank Hill",
-		[],
-		"Propane salesman from Arlen, Texas",
-		"p-toons/38"
-	],
-	[
-		"cartoons",
-		"Jimmy Neutron",
-		[],
-		"Boy genius with a huge swirl of hair and robot dog Goddard",
-		"p-toons/43"
-	],
-	[
-		"cartoons",
-		"Aang",
-		[],
-		"Last airbender with an arrow tattoo",
-		"p-toons/0"
-	],
-	[
-		"cartoons",
-		"Zuko",
-		[],
-		"Banished Fire Nation prince",
-		"p-toons/102"
-	],
-	[
-		"cartoons",
-		"Arthur",
-		["Arthur Read"],
-		"Aardvark in glasses from Elwood City",
-		"p-toons/7"
-	],
-	[
-		"cartoons",
-		"Rick Sanchez",
-		["Rick"],
-		"Mad scientist grandpa: 'Wubba lubba dub dub!' (2013)",
-		"p-toons/80"
-	],
-	[
-		"cartoons",
-		"Peppa Pig",
-		["Peppa"],
-		"British piglet who loves muddy puddles",
-		"p-toons/70"
-	],
-	[
-		"cartoons",
-		"WALL-E",
-		[],
-		"Trash-compacting robot (2008)",
-		"p-toons/100"
-	],
-	[
-		"cartoons",
-		"Carl Fredricksen",
-		["Carl"],
-		"Balloon-flying widower (2009)",
-		"p-toons/13"
-	],
-	[
-		"cartoons",
-		"Mr. Incredible",
-		[],
-		"Superhero dad Bob Parr",
-		"p-toons/62"
-	],
-	[
-		"cartoons",
-		"Edna Mode",
-		["Edna"],
-		"Tiny costume designer: 'No capes!'",
-		"p-toons/25"
-	],
-	[
-		"cartoons",
-		"Belle",
-		[],
-		"Princess who loves the Beast (1991)",
-		"p-toons/9"
-	],
-	[
-		"cartoons",
-		"Tiana",
-		["Princess Tiana"],
-		"New Orleans waitress turned frog (2009)",
-		"p-toons/96"
-	],
-	[
-		"cartoons",
-		"Pikachu",
-		[],
-		"Electric mouse: 'Pika pika!'",
-		"p-toons/73"
-	],
-	[
-		"videogames",
-		"Super Mario 64",
-		[],
-		"Mario's 1996 jump into 3D",
-		"p-toons/219"
-	],
-	[
-		"videogames",
-		"Sonic the Hedgehog",
-		["Sonic"],
-		"Blue hedgehog who collects rings",
-		"p-toons/88"
-	],
-	[
-		"videogames",
-		"Mortal Kombat",
-		[],
-		"Fighting game with 'Finish him!' and Fatalities",
-		"p-toons/210"
-	],
-	[
-		"videogames",
-		"Street Fighter II",
-		["Street Fighter"],
-		"1991 fighter where Ryu yells 'Hadouken!'",
-		"p-toons/218"
-	],
-	[
-		"videogames",
-		"The Legend of Zelda: Ocarina of Time",
-		["Ocarina of Time", "Zelda"],
-		"Link plays a magical instrument to travel through time (1998)",
-		"p-toons/228"
-	],
-	[
-		"videogames",
-		"Pokémon Red and Blue",
-		[
-			"Pokémon Red",
-			"Pokémon Blue",
-			"Pokémon"
-		],
-		"Gotta catch 'em all on Game Boy (1998 U.S.)",
-		"p-toons/211"
-	],
-	[
-		"videogames",
-		"Donkey Kong Country",
-		[],
-		"1994 SNES game with Diddy and a necktie-wearing ape",
-		"p-toons/195"
-	],
-	[
-		"videogames",
-		"Tomb Raider",
-		[],
-		"Lara Croft raids ancient ruins",
-		"p-toons/225"
-	],
-	[
-		"videogames",
-		"Spyro the Dragon",
-		["Spyro"],
-		"Purple dragon who frees his frozen elders",
-		"p-toons/216"
-	],
-	[
-		"videogames",
-		"The Sims",
-		[],
-		"Life simulator where people speak Simlish (2000)",
-		"p-toons/224"
-	],
-	[
-		"videogames",
-		"Tony Hawk's Pro Skater",
-		["Tony Hawk"],
-		"Skateboarding series with 'Superman' by Goldfinger",
-		"p-toons/226"
-	],
-	[
-		"videogames",
-		"Halo: Combat Evolved",
-		["Halo"],
-		"Master Chief's 2001 debut",
-		"p-toons/205"
-	],
-	[
-		"videogames",
-		"Grand Theft Auto",
-		["GTA"],
-		"Crime series set in Liberty City and Vice City",
-		"p-toons/229"
-	],
-	[
-		"videogames",
-		"Guitar Hero",
-		[],
-		"2005 game with a plastic guitar controller",
-		"p-toons/204"
-	],
-	[
-		"videogames",
-		"Dance Dance Revolution",
-		["DDR"],
-		"Arcade game where you stomp arrows on a dance pad",
-		"p-toons/230"
-	],
-	[
-		"videogames",
-		"Minecraft",
-		[],
-		"Block-building survival game with Creepers",
-		"p-toons/209"
-	],
-	[
-		"videogames",
-		"Fortnite",
-		["Fortnite Battle Royale"],
-		"2017 battle royale famous for its dances",
-		"p-toons/201"
-	],
-	[
-		"videogames",
-		"Angry Birds",
-		[],
-		"Slingshot birds at green pigs",
-		"p-toons/189"
-	],
-	[
-		"videogames",
-		"Fruit Ninja",
-		[],
-		"Swipe to slice flying fruit",
-		"p-toons/202"
-	],
-	[
-		"videogames",
-		"Mario Kart",
-		["Mario Kart 64"],
-		"Nintendo racer with the dreaded blue shell",
-		"p-toons/207"
-	],
-	[
-		"videogames",
-		"Super Smash Bros.",
-		[],
-		"Nintendo stars knock each other off the stage",
-		"p-toons/221"
-	],
-	[
-		"videogames",
-		"Resident Evil",
-		[],
-		"Zombies in Raccoon City",
-		"p-toons/231"
-	],
-	[
-		"videogames",
-		"Wii Sports",
-		[],
-		"2006 Wii launch title with bowling and tennis",
-		"p-toons/232"
-	],
-	[
-		"videogames",
-		"Final Fantasy VII",
-		["FF7"],
-		"Cloud Strife battles Sephiroth (1997)",
-		"p-toons/199"
-	],
-	[
-		"videogames",
-		"Metal Gear Solid",
-		[],
-		"Solid Snake hides in a cardboard box",
-		"p-toons/233"
-	],
-	[
-		"videogames",
-		"Doom",
-		[],
-		"1993 shooter: space marine versus demons on Mars",
-		"p-toons/196"
-	],
-	[
-		"videogames",
-		"Banjo-Kazooie",
-		[],
-		"A bear with a bird in his backpack",
-		"p-toons/191"
-	],
-	[
-		"videogames",
-		"Animal Crossing",
-		[],
-		"Pay off your house loan to Tom Nook",
-		"p-toons/190"
-	],
-	[
-		"videogames",
-		"Earthworm Jim",
-		[],
-		"An earthworm in a super-suit (1994)",
-		"p-toons/197"
-	],
-	[
-		"videogames",
-		"Kirby",
-		["Kirby's Dream Land"],
-		"Pink puffball who inhales enemies",
-		"p-toons/206"
-	],
-	[
-		"videogames",
-		"Star Fox 64",
-		["Star Fox"],
-		"'Do a barrel roll!'",
-		"p-toons/217"
-	],
-	[
-		"videogames",
-		"Mario Party",
-		[],
-		"Board game party with minigames and stars",
-		"p-toons/208"
-	],
-	[
-		"videogames",
-		"RollerCoaster Tycoon",
-		[],
-		"Build parks and rides until guests get sick",
-		"p-toons/215"
-	],
-	[
-		"videogames",
-		"Uncharted",
-		["Uncharted: Drake's Fortune"],
-		"Nathan Drake, treasure hunter",
-		"p-toons/227"
-	],
-	[
-		"videogames",
-		"Red Dead Redemption",
-		[],
-		"Outlaw John Marston",
-		"p-toons/214"
-	],
-	[
-		"videogames",
-		"Portal",
-		[],
-		"'The cake is a lie'",
-		"p-toons/212"
-	],
-	[
-		"videogames",
-		"The Elder Scrolls V: Skyrim",
-		["Skyrim"],
-		"'I used to be an adventurer like you, then I took an arrow in the knee'",
-		"p-toons/222"
-	],
-	[
-		"videogames",
-		"Pokémon Go",
-		[],
-		"2016 app that sent people walking to catch creatures",
-		"p-toons/234"
-	],
-	[
-		"videogames",
-		"Candy Crush Saga",
-		["Candy Crush"],
-		"Match-three candy game that took over Facebook",
-		"p-toons/193"
-	],
-	[
-		"videogames",
-		"FarmVille",
-		[],
-		"Facebook farming game everyone sent you requests for",
-		"p-toons/198"
-	],
-	[
-		"videogames",
-		"Brain Age",
-		[],
-		"Dr. Kawashima trains your brain on Nintendo DS",
-		"p-toons/192"
-	],
-	[
-		"videogames",
-		"Super Mario Galaxy",
-		[],
-		"Mario hops between tiny planets (2007)",
-		"p-toons/220"
-	],
-	[
-		"videogames",
-		"Ratchet & Clank",
-		[],
-		"Lombax mechanic and his robot buddy",
-		"p-toons/213"
-	],
-	[
-		"videogames",
-		"Overwatch",
-		[],
-		"Hero shooter starring Tracer (2016)",
-		"p-toons/235"
-	],
-	[
-		"videogames",
-		"Flappy Bird",
-		[],
-		"Tap to flap through green pipes (2013)",
-		"p-toons/200"
-	],
-	[
-		"videogames",
-		"The Legend of Zelda: Breath of the Wild",
-		["Breath of the Wild", "BOTW"],
-		"Link wakes up after 100 years (2017)",
-		"p-toons/223"
-	],
-	[
-		"toys",
-		"Furby",
-		[],
-		"Talking owl-like robot that 'learned' English (1998)",
-		"p-stuff/6"
-	],
-	[
-		"toys",
-		"Tamagotchi",
-		[],
-		"Bandai's egg-shaped digital pet",
-		"p-stuff/30"
-	],
-	[
-		"toys",
-		"Tickle Me Elmo",
-		[],
-		"Plush Muppet that giggled when squeezed; 1996 shopping riots",
-		"p-stuff/33"
-	],
-	[
-		"toys",
-		"Beanie Babies",
-		[],
-		"Ty's bean-filled collectible plush with heart tags",
-		"p-stuff/2"
-	],
-	[
-		"toys",
-		"Pogs",
-		["Milk caps"],
-		"Milk caps you flipped with a heavy slammer",
-		"p-stuff/19"
-	],
-	[
-		"toys",
-		"Super Soaker",
-		[],
-		"Pump-action water blaster (1990)",
-		"p-stuff/29"
-	],
-	[
-		"toys",
-		"Bop It",
-		[],
-		"Pass-it game that yelled 'Twist it! Pull it!'",
-		"p-stuff/4"
-	],
-	[
-		"toys",
-		"Skip-It",
-		[],
-		"Ankle hoop you skipped over while it spun",
-		"p-stuff/25"
-	],
-	[
-		"toys",
-		"Nerf",
-		["Nerf blaster"],
-		"Foam dart and ball blaster brand",
-		"p-stuff/17"
-	],
-	[
-		"toys",
-		"Koosh ball",
-		["Koosh"],
-		"Rubbery ball made of hundreds of floppy strands",
-		"p-stuff/12"
-	],
-	[
-		"toys",
-		"Treasure Trolls",
-		["Troll dolls", "Trolls"],
-		"Wild-haired dolls with a jewel in the belly",
-		"p-stuff/34"
-	],
-	[
-		"toys",
-		"Tech Deck",
-		["Fingerboard"],
-		"Tiny finger skateboards (1999)",
-		"p-stuff/31"
-	],
-	[
-		"toys",
-		"Yomega",
-		["Yomega Brain"],
-		"The 'Brain' was this brand's yo-yo of the 1998 craze",
-		"p-stuff/36"
-	],
-	[
-		"toys",
-		"Micro Machines",
-		[],
-		"Tiny cars sold with ads by the world's fastest talker",
-		"p-stuff/15"
-	],
-	[
-		"toys",
-		"Mall Madness",
-		[],
-		"Board game with a talking cash register and mall",
-		"p-stuff/14"
-	],
-	[
-		"toys",
-		"Giga Pets",
-		[],
-		"Tiger Electronics' digital pets rivaling Tamagotchi",
-		"p-stuff/7"
-	],
-	[
-		"toys",
-		"K'NEX",
-		[],
-		"Rods-and-connectors building set (1992)",
-		"p-stuff/11"
-	],
-	[
-		"toys",
-		"Buzz Lightyear",
-		[],
-		"Space ranger toy that sold out after 1995's 'Toy Story'",
-		"p-stuff/5"
-	],
-	[
-		"toys",
-		"Crazy Bones",
-		[],
-		"Tiny plastic figures you flicked across the table (1998)",
-		"p-stuff/37"
-	],
-	[
-		"toys",
-		"Street Sharks",
-		[],
-		"Half-shark, half-man action figures (1994)",
-		"p-stuff/27"
-	],
-	[
-		"toys",
-		"Hacky sack",
-		["Footbag"],
-		"Footbag you kept in the air without hands",
-		"p-stuff/9"
-	],
-	[
-		"toys",
-		"Digimon",
-		["Digivice", "Digital Monster"],
-		"Bandai's 1997 'boys' virtual pet' that battled",
-		"p-stuff/38"
-	],
-	[
-		"toys",
-		"Barney",
-		["Barney the Dinosaur"],
-		"Big purple dinosaur plush",
-		"p-stuff/1"
-	],
-	[
-		"toys",
-		"Rollerblades",
-		["Inline skates"],
-		"Inline skates brand name everyone used",
-		"p-stuff/23"
-	],
-	[
-		"toys",
-		"Razor scooter",
-		["Razor"],
-		"Folding aluminum kick scooter craze (2000)",
-		"p-stuff/22"
-	],
-	[
-		"toys",
-		"Mr. Bucket",
-		[],
-		"Bucket game that spits balls out and sings 'I'm ___!'",
-		"p-stuff/16"
-	],
-	[
-		"toys",
-		"Woody doll",
-		["Sheriff Woody", "Woody"],
-		"Pull-string cowboy: 'There's a snake in my boot!'",
-		"p-stuff/35"
-	],
-	[
-		"toys",
-		"Spice Girls dolls",
-		[],
-		"1997 dolls of Posh, Scary, Sporty, Baby and Ginger",
-		"p-stuff/26"
-	],
-	[
-		"toys",
-		"Air Hogs",
-		[],
-		"Foam planes you pumped full of air and flew (1998)",
-		"p-stuff/0"
-	],
-	[
-		"toys",
-		"Pokémon Pikachu",
-		["Pocket Pikachu"],
-		"Pikachu virtual pet that counted your steps (1998)",
-		"p-stuff/20"
-	],
-	[
-		"toys",
-		"Groovy Girls",
-		[],
-		"Soft fabric dolls with yarn hair (1998)",
-		"p-stuff/8"
-	],
-	[
-		"toys",
-		"Poo-Chi",
-		[],
-		"Sega's 2000 robot puppy",
-		"p-stuff/21"
-	],
-	[
-		"toys",
-		"Beyblade",
-		[],
-		"Battle tops you launched with a ripcord (2000)",
-		"p-stuff/3"
-	],
-	[
-		"toys",
-		"LEGO Star Wars",
-		[],
-		"Lego's 1999 'galaxy far, far away' sets",
-		"p-stuff/13"
-	],
-	[
-		"toys",
-		"Super Scope",
-		[],
-		"Super Nintendo light-gun bazooka",
-		"p-stuff/28"
-	],
-	[
-		"toys",
-		"Hoppity Hop",
-		["Space hopper"],
-		"Bouncy rubber ball with a handle you sat on and hopped",
-		"p-stuff/10"
-	],
-	[
-		"toys",
-		"Rubik's Cube",
-		["Rubik's"],
-		"Twisting 3×3 color puzzle",
-		"p-stuff/24"
-	],
-	[
-		"gadgets",
-		"iPod (Classic)",
-		["iPod"],
-		"Apple's 2001 music player: '1,000 songs in your pocket'",
-		"p-stuff/122"
-	],
-	[
-		"gadgets",
-		"Nokia 3310",
-		["3310"],
-		"Nearly indestructible Nokia phone that came with Snake II (2000)",
-		"p-stuff/136"
-	],
-	[
-		"gadgets",
-		"Motorola Razr",
-		["Razr", "RAZR V3"],
-		"Razor-thin Motorola flip phone of 2004",
-		"p-stuff/130"
-	],
-	[
-		"gadgets",
-		"BlackBerry",
-		["CrackBerry"],
-		"Keyboard smartphone so addictive it was nicknamed 'Crack' this",
-		"p-stuff/107"
-	],
-	[
-		"gadgets",
-		"PalmPilot",
-		["Palm Pilot", "Palm"],
-		"Handheld organizer you wrote on with a stylus in 'Graffiti'",
-		"p-stuff/140"
-	],
-	[
-		"gadgets",
-		"Game Boy Color",
-		["GBC"],
-		"Nintendo's 1998 handheld that finally added color",
-		"p-stuff/115"
-	],
-	[
-		"gadgets",
-		"Nintendo DS",
-		[],
-		"Nintendo's 2004 handheld with two screens",
-		"p-stuff/134"
-	],
-	[
-		"gadgets",
-		"PlayStation Portable",
-		["PSP"],
-		"Sony's first handheld console (2004)",
-		"p-stuff/142"
-	],
-	[
-		"gadgets",
-		"Pager",
-		["Beeper"],
-		"Clip-on device that beeped with a callback number",
-		"p-stuff/139"
-	],
-	[
-		"gadgets",
-		"Discman",
-		["Sony Discman", "CD Walkman"],
-		"Sony's portable CD player",
-		"p-stuff/110"
-	],
-	[
-		"gadgets",
-		"iMac G3",
-		["iMac"],
-		"Apple's 1998 translucent 'Bondi Blue' all-in-one computer",
-		"p-stuff/119"
-	],
-	[
-		"gadgets",
-		"Zune",
-		["Microsoft Zune"],
-		"Microsoft's 2006 iPod rival",
-		"p-stuff/157"
-	],
-	[
-		"gadgets",
-		"iPhone (original)",
-		["iPhone"],
-		"2007 device Steve Jobs called 'an iPod, a phone and an internet communicator'",
-		"p-stuff/121"
-	],
-	[
-		"gadgets",
-		"Kindle",
-		["Amazon Kindle"],
-		"Amazon's 2007 e-reader",
-		"p-stuff/126"
-	],
-	[
-		"gadgets",
-		"iPad",
-		["iPad (1st gen)"],
-		"Apple's 2010 tablet",
-		"p-stuff/120"
-	],
-	[
-		"gadgets",
-		"Wii",
-		["Nintendo Wii"],
-		"Nintendo's 2006 console with a motion-sensing remote",
-		"p-stuff/154"
-	],
-	[
-		"gadgets",
-		"Kinect",
-		["Xbox Kinect"],
-		"Microsoft's 2010 controller-free camera for Xbox 360",
-		"p-stuff/127"
-	],
-	[
-		"gadgets",
-		"Zip drive",
-		["Zip disk", "Iomega Zip"],
-		"Iomega's 100 MB 'super floppy' disk",
-		"p-stuff/156"
-	],
-	[
-		"gadgets",
-		"TiVo",
-		["DVR"],
-		"1999 box that let you pause live TV",
-		"p-stuff/158"
-	],
-	[
-		"gadgets",
-		"Flip Video",
-		["Flip camera", "Flip"],
-		"2007 pocket camcorder with a USB arm that flipped out",
-		"p-stuff/113"
-	],
-	[
-		"gadgets",
-		"Fitbit",
-		[],
-		"Clip-on step tracker brand founded in 2007",
-		"p-stuff/112"
-	],
-	[
-		"gadgets",
-		"Apple Watch",
-		[],
-		"Apple's first wearable (2015)",
-		"p-stuff/105"
-	],
-	[
-		"gadgets",
-		"Amazon Echo",
-		["Echo", "Alexa"],
-		"Amazon's 2014 smart speaker that answers to 'Alexa'",
-		"p-stuff/103"
-	],
-	[
-		"gadgets",
-		"Google Glass",
-		[],
-		"Google's 2013 smart glasses",
-		"p-stuff/116"
-	],
-	[
-		"gadgets",
-		"PlayStation",
-		["PS1", "PSX"],
-		"Sony's 1994 home console that launched in the U.S. in 1995",
-		"p-stuff/159"
-	],
-	[
-		"gadgets",
-		"Dial-up modem",
-		["Modem", "56K modem"],
-		"Screeching box that connected you to the internet over the phone line",
-		"p-stuff/160"
-	],
-	[
-		"gadgets",
-		"USB flash drive",
-		["Thumb drive", "Jump drive"],
-		"Pocket storage stick that killed the floppy disk",
-		"p-stuff/151"
-	],
-	[
-		"gadgets",
-		"GPS navigator",
-		[
-			"GPS",
-			"Garmin",
-			"TomTom"
-		],
-		"Suction-cupped windshield navigator from Garmin or TomTom",
-		"p-stuff/118"
-	],
-	[
-		"gadgets",
-		"Bluetooth headset",
-		["Bluetooth earpiece"],
-		"Earpiece that made people look like they were talking to themselves",
-		"p-stuff/108"
-	],
-	[
-		"gadgets",
-		"MacBook Air",
-		[],
-		"Apple's 2008 laptop pulled out of a manila envelope",
-		"p-stuff/128"
-	],
-	[
-		"gadgets",
-		"Netbook",
-		["Eee PC"],
-		"Cheap mini-laptops like the 2007 Asus Eee PC",
-		"p-stuff/132"
-	],
-	[
-		"gadgets",
-		"T-Mobile Sidekick",
-		["Sidekick", "Hiptop"],
-		"T-Mobile phone whose screen spun around to reveal a keyboard",
-		"p-stuff/149"
-	],
-	[
-		"gadgets",
-		"iPod Shuffle",
-		["Shuffle"],
-		"Screenless 2005 iPod you clipped to your shirt",
-		"p-stuff/125"
-	],
-	[
-		"gadgets",
-		"iPod Mini",
-		["Mini"],
-		"2004 iPod in colored aluminum, before the nano",
-		"p-stuff/123"
-	],
-	[
-		"gadgets",
-		"iPod Nano",
-		["Nano"],
-		"Pencil-thin iPod that replaced the Mini in 2005",
-		"p-stuff/124"
-	],
-	[
-		"gadgets",
-		"Nintendo Switch",
-		["Switch"],
-		"Nintendo's 2017 console you can dock or carry",
-		"p-stuff/135"
-	],
-	[
-		"gadgets",
-		"Xbox (original)",
-		["Xbox"],
-		"Microsoft's first game console (2001)",
-		"p-stuff/155"
-	],
-	[
-		"gadgets",
-		"Dreamcast",
-		["Sega Dreamcast"],
-		"Sega's last console (1999 in the U.S.)",
-		"p-stuff/111"
-	],
-	[
-		"gadgets",
-		"Nintendo 64",
-		["N64"],
-		"Nintendo console with a three-handled controller (1996)",
-		"p-stuff/133"
-	],
-	[
-		"gadgets",
-		"Oculus Rift",
-		["Oculus"],
-		"VR headset that started on Kickstarter and was bought by Facebook",
-		"p-stuff/138"
-	],
-	[
-		"gadgets",
-		"Segway",
-		["Segway PT"],
-		"Two-wheeled self-balancing scooter unveiled in 2001",
-		"p-stuff/146"
-	],
-	[
-		"gadgets",
-		"Self-balancing scooter",
-		["Hoverboard"],
-		"Wheel-less 'hoverboard' craze of 2015",
-		"p-stuff/147"
-	],
-	[
-		"gadgets",
-		"Nokia 8110",
-		["Matrix phone", "Banana phone"],
-		"Banana-curved slider phone from 'The Matrix' era",
-		"p-stuff/137"
-	],
-	[
-		"gadgets",
-		"Talkboy",
-		["Tiger Talkboy"],
-		"Cassette recorder Kevin used in 'Home Alone 2'",
-		"p-stuff/150"
-	],
-	[
-		"gadgets",
-		"GoPro",
-		[],
-		"Wearable action-camera brand",
-		"p-stuff/117"
-	],
-	[
-		"gadgets",
-		"Roomba",
-		[],
-		"iRobot's 2002 robot vacuum",
-		"p-stuff/144"
-	],
-	[
-		"gadgets",
-		"Nest Thermostat",
-		["Nest"],
-		"2011 'learning' thermostat",
-		"p-stuff/131"
-	],
-	[
-		"gadgets",
-		"Chromecast",
-		[],
-		"Google's 2013 HDMI streaming stick",
-		"p-stuff/109"
-	],
-	[
-		"gadgets",
-		"Wii Balance Board",
-		["Balance Board"],
-		"The board you stood on for Wii Fit",
-		"p-stuff/153"
-	],
-	[
-		"gadgets",
-		"Rio PMP300",
-		["Rio", "Diamond Rio"],
-		"One of the first portable MP3 players (1998): the Diamond ___",
-		"p-stuff/143"
-	],
-	[
-		"gadgets",
-		"AIBO",
-		["Sony Aibo"],
-		"Sony's 1999 robot dog",
-		"p-stuff/101"
-	],
-	[
-		"gadgets",
-		"Apple Newton",
-		["Newton", "MessagePad"],
-		"Apple's 1993 handheld PDA that flopped",
-		"p-stuff/104"
-	],
-	[
-		"gadgets",
-		"MiniDisc",
-		[],
-		"Sony's recordable mini disc format",
-		"p-stuff/129"
-	],
-	[
-		"gadgets",
-		"Game Boy Advance",
-		["GBA"],
-		"Nintendo's 2001 widescreen handheld",
-		"p-stuff/114"
-	],
-	[
-		"gadgets",
-		"PlayStation 2",
-		["PS2"],
-		"Sony's 2000 console, the best-selling of its generation",
-		"p-stuff/141"
-	],
-	[
-		"gadgets",
-		"Galaxy Note 7",
-		["Note 7"],
-		"Samsung phone recalled in 2016 for catching fire",
-		"p-stuff/161"
-	],
-	[
-		"gadgets",
-		"AirPods",
-		[],
-		"Apple's 2016 wireless earbuds",
-		"p-stuff/102"
-	],
-	[
-		"gadgets",
-		"Beats",
-		["Beats by Dre"],
-		"Headphone brand Dr. Dre launched in 2008",
-		"p-stuff/106"
-	],
-	[
-		"gadgets",
-		"Spectacles",
-		["Snap Spectacles"],
-		"Snap's 2016 camera sunglasses",
-		"p-stuff/148"
-	],
-	[
-		"gadgets",
-		"Virtual Boy",
-		[],
-		"Nintendo's red 3D console flop of 1995",
-		"p-stuff/152"
-	],
-	[
-		"gadgets",
-		"Sega Genesis",
-		["Genesis", "Mega Drive"],
-		"Sega's 16-bit console that battled the Super Nintendo",
-		"p-stuff/145"
-	],
-	[
-		"candy",
-		"Fun Dip",
-		["Lik-M-Aid"],
-		"Flavored powder you licked off a candy stick",
-		"p-food/136"
-	],
-	[
-		"candy",
-		"Big League Chew",
-		[],
-		"Shredded bubble gum in a pouch for ballplayers",
-		"p-food/125"
-	],
-	[
-		"candy",
-		"Ring Pop",
-		[],
-		"Jewel-shaped lollipop you wore on your finger",
-		"p-food/153"
-	],
-	[
-		"candy",
-		"Dunkaroos",
-		[],
-		"Kangaroo cookies with a tub of frosting",
-		"p-food/131"
-	],
-	[
-		"candy",
-		"Gushers",
-		["Fruit Gushers"],
-		"Fruit snacks that burst with juice",
-		"p-food/137"
-	],
-	[
-		"candy",
-		"Fruit by the Foot",
-		[],
-		"Three feet of fruit leather rolled around paper",
-		"p-food/133"
-	],
-	[
-		"candy",
-		"Kinder Surprise",
-		["Kinder Egg"],
-		"Chocolate egg with a toy capsule inside",
-		"p-food/140"
-	],
-	[
-		"candy",
-		"Airheads",
-		[],
-		"Taffy bars famous for the 'mystery' white flavor",
-		"p-food/123"
-	],
-	[
-		"candy",
-		"Laffy Taffy",
-		[],
-		"Taffy with jokes printed on the wrapper",
-		"p-food/141"
-	],
-	[
-		"candy",
-		"Sour Patch Kids",
-		[],
-		"Gummies that are sour, then sweet",
-		"p-food/156"
-	],
-	[
-		"candy",
-		"Butterfinger",
-		[],
-		"Candy bar Bart Simpson said 'nobody better lay a finger on'",
-		"p-food/127"
-	],
-	[
-		"candy",
-		"Skittles",
-		[],
-		"Fruit chews that told you to 'Taste the rainbow'",
-		"p-food/161"
-	],
-	[
-		"candy",
-		"Everlasting Gobstopper",
-		["Gobstopper"],
-		"Jawbreaker from Willy Wonka that 'never' ends",
-		"p-food/132"
-	],
-	[
-		"candy",
-		"Pop Rocks",
-		[],
-		"Candy that crackled and popped on your tongue",
-		"p-food/150"
-	],
-	[
-		"candy",
-		"Candy necklace",
-		[],
-		"Stretchy string of hard candy beads you wore",
-		"p-food/162"
-	],
-	[
-		"candy",
-		"Candy Buttons",
-		["Candy dots"],
-		"Colored sugar dots stuck on paper strips",
-		"p-food/128"
-	],
-	[
-		"candy",
-		"Nik-L-Nip",
-		["Wax bottles"],
-		"Wax bottles filled with sugary juice",
-		"p-food/146"
-	],
-	[
-		"candy",
-		"Pixy Stix",
-		[],
-		"Flavored sugar powder in paper straws",
-		"p-food/149"
-	],
-	[
-		"candy",
-		"Mike and Ike",
-		[],
-		"Chewy fruit capsules sold in a box with two names",
-		"p-food/145"
-	],
-	[
-		"candy",
-		"Swedish Fish",
-		[],
-		"Red, fish-shaped gummy",
-		"p-food/158"
-	],
-	[
-		"candy",
-		"Bottle Caps",
-		[],
-		"Candy shaped like soda-bottle caps",
-		"p-food/126"
-	],
-	[
-		"candy",
-		"Starburst",
-		[],
-		"Fruit chews that were 'unexplainably juicy'",
-		"p-food/157"
-	],
-	[
-		"candy",
-		"Tootsie Pop",
-		[],
-		"Lollipop with a chewy chocolate center: 'How many licks?'",
-		"p-food/159"
-	],
-	[
-		"candy",
-		"Blow Pop",
-		["Charms Blow Pop"],
-		"Lollipop with a bubble gum center",
-		"p-food/163"
-	],
-	[
-		"candy",
-		"Fruit Roll-Ups",
-		[],
-		"Fruit snack sheets you peeled off cellophane",
-		"p-food/134"
-	],
-	[
-		"candy",
-		"Candy cigarettes",
-		[],
-		"Candy sticks that looked like cigarettes",
-		"p-food/164"
-	],
-	[
-		"candy",
-		"Cookies 'n' Creme",
-		["Hershey's Cookies 'n' Creme"],
-		"White chocolate bar with cookie bits Hershey's launched in 1994",
-		"p-food/130"
-	],
-	[
-		"candy",
-		"Twix",
-		[],
-		"Two cookie bars, 'Left' and 'Right' factories",
-		"p-food/160"
-	],
-	[
-		"candy",
-		"Kit Kat",
-		[],
-		"'Gimme a Break' chocolate wafer",
-		"p-food/165"
-	],
-	[
-		"candy",
-		"M&M's",
-		[],
-		"Candy whose 1995 color vote added blue",
-		"p-food/144"
-	],
-	[
-		"candy",
-		"Snickers",
-		[],
-		"'You're not you when you're hungry'",
-		"p-food/155"
-	],
-	[
-		"candy",
-		"100 Grand",
-		["100 Grand Bar"],
-		"Candy bar named after a large sum of money",
-		"p-food/122"
-	],
-	[
-		"candy",
-		"Jolly Rancher",
-		[],
-		"Hard candy in Watermelon, Green Apple and Blue Raspberry",
-		"p-food/139"
-	],
-	[
-		"candy",
-		"Now and Later",
-		[],
-		"Taffy squares you could save 'for later'",
-		"p-food/147"
-	],
-	[
-		"candy",
-		"Lemonheads",
-		[],
-		"Sour-coated lemon balls",
-		"p-food/142"
-	],
-	[
-		"candy",
-		"Chupa Chups",
-		[],
-		"Spanish lollipop whose logo Salvador Dalí designed",
-		"p-food/129"
-	],
-	[
-		"candy",
-		"Runts",
-		[],
-		"Fruit-shaped hard candies including a banana",
-		"p-food/154"
-	],
-	[
-		"candy",
-		"Bazooka",
-		["Bazooka Joe"],
-		"Gum with a comic strip inside the wrapper",
-		"p-food/124"
-	],
-	[
-		"candy",
-		"Fruit Stripe",
-		[],
-		"Striped gum with a zebra mascot",
-		"p-food/135"
-	],
-	[
-		"candy",
-		"Life Savers",
-		[],
-		"Ring-shaped candies with a hole in the middle",
-		"p-food/143"
-	],
-	[
-		"candy",
-		"Pez",
-		[],
-		"Candy you clicked out of a cartoon-head dispenser",
-		"p-food/148"
-	],
-	[
-		"candy",
-		"Razzles",
-		[],
-		"Candy that turns into gum as you chew it",
-		"p-food/151"
-	],
-	[
-		"candy",
-		"Hershey's Kisses",
-		["Kisses"],
-		"Chocolate kiss wrapped in foil with a paper plume",
-		"p-food/138"
-	],
-	[
-		"candy",
-		"Reese's Peanut Butter Cups",
-		["Reese's"],
-		"Peanut butter cups in orange packaging",
-		"p-food/152"
-	],
-	[
-		"fashion",
-		"Overalls",
-		["Dungarees"],
-		"Denim worn with one strap hanging down",
-		"p-style/251"
-	],
-	[
-		"fashion",
-		"Tear-away pants",
-		["Tearaways", "Snap pants"],
-		"Snap-button track pants you could rip off",
-		"p-style/260"
-	],
-	[
-		"fashion",
-		"JNCO jeans",
-		["JNCO"],
-		"Ultra-wide-leg jeans brand of ravers and skaters",
-		"p-style/247"
-	],
-	[
-		"fashion",
-		"Silly Bandz",
-		[],
-		"Animal-shaped rubber bands worn on the wrist (2008–2010)",
-		"p-style/257"
-	],
-	[
-		"fashion",
-		"Heelys",
-		[],
-		"Sneakers with a wheel in the heel",
-		"p-style/244"
-	],
-	[
-		"fashion",
-		"Crocs",
-		[],
-		"Foam clogs with holes, launched 2002",
-		"p-style/235"
-	],
-	[
-		"fashion",
-		"UGG boots",
-		["Uggs"],
-		"Sheepskin boots worn with miniskirts",
-		"p-style/263"
-	],
-	[
-		"fashion",
-		"Butterfly clips",
-		["Butterfly hair clips"],
-		"Tiny clips that covered every '90s hairdo",
-		"p-style/232"
-	],
-	[
-		"fashion",
-		"The Rachel",
-		["Rachel haircut"],
-		"Jennifer Aniston's layered 'Friends' haircut",
-		"p-style/261"
-	],
-	[
-		"fashion",
-		"Frosted tips",
-		[],
-		"Boy-band hairstyle with bleached spikes",
-		"p-style/241"
-	],
-	[
-		"fashion",
-		"Dr. Martens",
-		["Doc Martens", "Docs"],
-		"Chunky British boots with yellow stitching",
-		"p-style/265"
-	],
-	[
-		"fashion",
-		"Platform sneakers",
-		["Buffalo platforms", "Platforms"],
-		"Towering sneakers the Spice Girls wore",
-		"p-style/266"
-	],
-	[
-		"fashion",
-		"Bucket hat",
-		[],
-		"Floppy brimmed hat of '90s rap and 2020s revival",
-		"p-style/231"
-	],
-	[
-		"fashion",
-		"Jelly shoes",
-		["Jellies"],
-		"See-through plastic sandals",
-		"p-style/246"
-	],
-	[
-		"fashion",
-		"Fanny pack",
-		["Bum bag", "Belt bag"],
-		"Zip pouch worn around the waist",
-		"p-style/239"
-	],
-	[
-		"fashion",
-		"Hypercolor",
-		["Generra Hypercolor"],
-		"T-shirts that changed color with body heat (1991)",
-		"p-style/245"
-	],
-	[
-		"fashion",
-		"Starter jacket",
-		["Starter"],
-		"Shiny satin team jacket with a huge logo",
-		"p-style/267"
-	],
-	[
-		"fashion",
-		"Body glitter",
-		["Glitter"],
-		"Roll-on sparkle for your face and shoulders",
-		"p-style/230"
-	],
-	[
-		"fashion",
-		"Slip dress",
-		[],
-		"Spaghetti-strap silky dress of the '90s",
-		"p-style/259"
-	],
-	[
-		"fashion",
-		"Bandana",
-		[],
-		"Cloth tied as a headband, Tupac style",
-		"p-style/229"
-	],
-	[
-		"fashion",
-		"Scrunchie",
-		[],
-		"Fabric-covered hair tie",
-		"p-style/254"
-	],
-	[
-		"fashion",
-		"Sean John",
-		[],
-		"Diddy's clothing line",
-		"p-style/255"
-	],
-	[
-		"fashion",
-		"Reebok Pump",
-		["The Pump"],
-		"Sneaker you pumped up with a basketball button",
-		"p-style/253"
-	],
-	[
-		"fashion",
-		"Nike Shox",
-		["Shox"],
-		"Nike sneaker with spring columns in the heel (2000)",
-		"p-style/250"
-	],
-	[
-		"fashion",
-		"Cargo shorts",
-		[],
-		"Knee-length shorts with big side pockets",
-		"p-style/234"
-	],
-	[
-		"fashion",
-		"Shutter shades",
-		[],
-		"Slatted 'blinds' glasses Kanye wore in 2007",
-		"p-style/256"
-	],
-	[
-		"fashion",
-		"Hammer pants",
-		[],
-		"Baggy harem pants MC Hammer danced in",
-		"p-style/243"
-	],
-	[
-		"fashion",
-		"Backwards clothes",
-		["Backwards jeans"],
-		"Clothes worn backwards, made famous by Kris Kross",
-		"p-style/228"
-	],
-	[
-		"fashion",
-		"Canadian tuxedo",
-		["Double denim", "All denim"],
-		"Britney & Justin's matching all-denim outfits (2001)",
-		"p-style/233"
-	],
-	[
-		"fashion",
-		"Curtains",
-		["Curtain bangs", "Middle part"],
-		"Boy hairstyle parted down the middle",
-		"p-style/237"
-	],
-	[
-		"fashion",
-		"Gauchos",
-		["Gaucho pants"],
-		"Wide cropped pants of 2005",
-		"p-style/242"
-	],
-	[
-		"fashion",
-		"Pashmina",
-		[],
-		"Big soft shawl every 2000s girl owned",
-		"p-style/252"
-	],
-	[
-		"fashion",
-		"Timberland boots",
-		["Timbs", "Timberland"],
-		"Wheat-colored work boots, aka 'Timbs'",
-		"p-style/262"
-	],
-	[
-		"fashion",
-		"Air Force 1",
-		["Air Force Ones", "AF1"],
-		"Nike sneaker Nelly rapped about in 2002",
-		"p-style/227"
-	],
-	[
-		"fashion",
-		"Low-rise jeans",
-		["Hip-huggers"],
-		"Flared low-rise jeans of the early 2000s",
-		"p-style/248"
-	],
-	[
-		"fashion",
-		"Flannel shirt",
-		["Flannel"],
-		"Grunge staple tied around the waist",
-		"p-style/240"
-	],
-	[
-		"fashion",
-		"Slap bracelet",
-		["Snap bracelet"],
-		"Wrist band that 'snapped' and curled around your arm",
-		"p-style/258"
-	],
-	[
-		"fashion",
-		"Mood ring",
-		[],
-		"Color-changing ring that 'read your mood'",
-		"p-style/249"
-	],
-	[
-		"fashion",
-		"Crop top",
-		[],
-		"Belly-baring shirt of Britney and the Spice Girls",
-		"p-style/236"
-	],
-	[
-		"fashion",
-		"WWJD bracelet",
-		["WWJD"],
-		"Bracelet asking 'What Would Jesus Do?'",
-		"p-style/264"
-	],
-	[
-		"fashion",
-		"DC Shoes",
-		[],
-		"Skate brand with a puffy-shoe and star logo",
-		"p-style/238"
-	],
-	[
-		"fashion",
-		"Adidas",
-		[],
-		"Three-stripe brand behind tearaway pants and Superstars",
-		"p-style/226"
-	],
-	[
-		"logos",
-		"Warner Bros.",
-		["Warner Brothers"],
-		"Movie studio",
-		"p-logos/125"
-	],
-	[
-		"logos",
-		"Target",
-		[],
-		"Store",
-		"p-logos/101"
-	],
-	[
-		"logos",
-		"Adidas",
-		[],
-		"Sportswear",
-		"p-logos/126"
-	],
-	[
-		"logos",
-		"Mastercard",
-		[],
-		"Payments",
-		"p-logos/60"
-	],
-	[
-		"logos",
-		"Barclays",
-		[],
-		"Bank",
-		"p-logos/127"
-	],
-	[
-		"logos",
-		"Mitsubishi",
-		[],
-		"Car maker",
-		"p-logos/128"
-	],
-	[
-		"logos",
-		"Ericsson",
-		[],
-		"Telecom",
-		"p-logos/129"
-	],
-	[
-		"logos",
-		"T-Mobile",
-		[],
-		"Phone carrier",
-		"p-logos/99"
-	],
-	[
-		"logos",
-		"Wikipedia",
-		[],
-		"Website",
-		"p-logos/130"
-	],
-	[
-		"logos",
-		"Bank of America",
-		["BofA"],
-		"Bank",
-		"p-logos/8"
-	],
-	[
-		"logos",
-		"NVIDIA",
-		[],
-		"Tech",
-		"p-logos/71"
-	],
-	[
-		"logos",
-		"HSBC",
-		[],
-		"Bank",
-		"p-logos/131"
-	],
-	[
-		"logos",
-		"Puma",
-		[],
-		"Sportswear",
-		"p-logos/132"
-	],
-	[
-		"logos",
-		"Shell",
-		[],
-		"Gas station",
-		"p-logos/89"
-	],
-	[
-		"logos",
-		"Apple",
-		[],
-		"Tech",
-		"p-logos/5"
-	],
-	[
-		"logos",
-		"Taco Bell",
-		[],
-		"Fast food",
-		"p-logos/100"
-	],
-	[
-		"logos",
-		"Pepsi",
-		[],
-		"Soda",
-		"p-logos/133"
-	],
-	[
-		"logos",
-		"Atari",
-		[],
-		"Video games",
-		"p-logos/134"
-	],
-	[
-		"logos",
-		"PlayStation",
-		[],
-		"Video games",
-		"p-logos/135"
-	],
-	[
-		"logos",
-		"Amazon",
-		[],
-		"Online store",
-		"p-logos/3"
-	],
-	[
-		"logos",
-		"Dolby",
-		[],
-		"Sound tech",
-		"p-logos/136"
-	],
-	[
-		"logos",
-		"Nike",
-		[],
-		"Sportswear",
-		"p-logos/69"
-	],
-	[
-		"logos",
-		"Starbucks",
-		[],
-		"Coffee",
-		"p-logos/97"
-	],
-	[
-		"logos",
-		"McDonald's",
-		["McDonalds"],
-		"Fast food",
-		"p-logos/61"
-	],
-	[
-		"logos",
-		"Google",
-		[],
-		"Tech",
-		"p-logos/41"
-	],
-	[
-		"logos",
-		"CBS",
-		[],
-		"TV network",
-		"p-logos/137"
-	],
-	[
-		"logos",
-		"Unilever",
-		[],
-		"Consumer goods",
-		"p-logos/138"
-	],
-	[
-		"logos",
-		"Kodak",
-		[],
-		"Cameras and film",
-		"p-logos/139"
-	],
-	[
-		"logos",
-		"Beats",
-		["Beats by Dre"],
-		"Headphones",
-		"p-logos/140"
-	],
-	[
-		"logos",
-		"YouTube",
-		[],
-		"Website",
-		"p-logos/122"
-	],
-	[
-		"logos",
-		"Adobe",
-		[],
-		"Software",
-		"p-logos/0"
-	],
-	[
-		"logos",
-		"BP",
-		[],
-		"Gas station",
-		"p-logos/11"
-	],
-	[
-		"logos",
-		"PayPal",
-		[],
-		"Payments",
-		"p-logos/76"
-	],
-	[
-		"logos",
-		"Quiksilver",
-		[],
-		"Surf wear",
-		"p-logos/141"
-	],
-	[
-		"logos",
-		"Rolex",
-		[],
-		"Watches",
-		"p-logos/142"
-	],
-	[
-		"logos",
-		"Fruit of the Loom",
-		[],
-		"Underwear and tees",
-		"p-logos/143"
-	],
-	[
-		"logos",
-		"Motorola",
-		[],
-		"Phones",
-		"p-logos/144"
-	],
-	[
-		"logos",
-		"Linux",
-		["Tux"],
-		"Computer mascot",
-		"p-logos/145"
-	],
-	[
-		"logos",
-		"NBC",
-		[],
-		"TV network",
-		"p-logos/146"
-	],
-	[
-		"logos",
-		"Chanel",
-		[],
-		"Fashion house",
-		"p-logos/147"
-	],
-	[
-		"logos",
-		"Wendy's",
-		[],
-		"Fast food",
-		"p-logos/148"
-	],
-	[
-		"logos",
-		"Pringles",
-		[],
-		"Snack mascot",
-		"p-logos/80"
-	],
-	[
-		"logos",
-		"Pizza Hut",
-		[],
-		"Pizza chain",
-		"p-logos/149"
-	],
-	[
-		"logos",
-		"Baskin-Robbins",
-		[],
-		"Ice cream",
-		"p-logos/150"
-	],
-	[
-		"logos",
-		"Chipotle",
-		["Chipotle Mexican Grill"],
-		"Fast casual",
-		"p-logos/151"
-	],
-	[
-		"logos",
-		"In-N-Out Burger",
-		["In-N-Out", "In N Out"],
-		"Burger chain",
-		"p-logos/152"
-	],
-	[
-		"logos",
-		"Quaker Oats",
-		["Quaker"],
-		"Breakfast mascot",
-		"p-logos/153"
-	],
-	[
-		"logos",
-		"Carrefour",
-		[],
-		"Supermarket",
-		"p-logos/154"
-	],
-	[
-		"logos",
-		"Burger King",
-		[],
-		"Fast food",
-		"p-logos/155"
-	],
-	[
-		"logos",
-		"KFC",
-		[],
-		"Fast food",
-		"p-logos/156"
-	],
-	[
-		"logos",
-		"Domino's",
-		[],
-		"Pizza chain",
-		"p-logos/25"
-	],
-	[
-		"logos",
-		"Quiznos",
-		[],
-		"Sub shop",
-		"p-logos/157"
-	],
-	[
-		"logos",
-		"Dunkin'",
-		["Dunkin' Donuts", "Dunkin"],
-		"Coffee and donuts",
-		"p-logos/158"
-	],
-	[
-		"logos",
-		"Krispy Kreme",
-		[],
-		"Doughnuts",
-		"p-logos/159"
-	],
-	[
-		"logos",
-		"Panera Bread",
-		["Panera"],
-		"Bakery cafe",
-		"p-logos/160"
-	],
-	[
-		"logos",
-		"Red Lobster",
-		[],
-		"Seafood restaurant",
-		"p-logos/161"
-	],
-	[
-		"logos",
-		"Little Caesars",
-		[],
-		"Pizza chain",
-		"p-logos/162"
-	],
-	[
-		"logos",
-		"Doritos",
-		[],
-		"Snack chips",
-		"p-logos/163"
-	],
-	[
-		"logos",
-		"Monster Energy",
-		["Monster"],
-		"Energy drink",
-		"p-logos/66"
-	],
-	[
-		"logos",
-		"British Airways",
-		[],
-		"Airline",
-		"p-logos/12"
-	],
-	[
-		"logos",
-		"Chase",
-		["JPMorgan Chase"],
-		"Bank",
-		"p-logos/16"
-	],
-	[
-		"logos",
-		"Chevrolet",
-		[],
-		"Car maker",
-		"p-logos/17"
-	],
-	[
-		"logos",
-		"Chick-fil-A",
-		[],
-		"Fast food",
-		"p-logos/18"
-	],
-	[
-		"logos",
-		"Coca-Cola",
-		[],
-		"Soda",
-		"p-logos/20"
-	],
-	[
-		"logos",
-		"Discord",
-		[],
-		"Chat app",
-		"p-logos/23"
-	],
-	[
-		"logos",
-		"Facebook",
-		[],
-		"Social media",
-		"p-logos/33"
-	],
-	[
-		"logos",
-		"Gucci",
-		[],
-		"Fashion house",
-		"p-logos/42"
-	],
-	[
-		"logos",
-		"Microsoft",
-		[],
-		"Tech",
-		"p-logos/64"
-	],
-	[
-		"logos",
-		"Mobil",
-		[],
-		"Gas station",
-		"p-logos/65"
-	],
-	[
-		"logos",
-		"ChatGPT",
-		["OpenAI"],
-		"AI app",
-		"p-logos/72"
-	],
-	[
-		"logos",
-		"Pampers",
-		[],
-		"Diapers",
-		"p-logos/73"
-	],
-	[
-		"logos",
-		"Red Bull",
-		[],
-		"Energy drink",
-		"p-logos/82"
-	],
-	[
-		"logos",
-		"Reddit",
-		[],
-		"Website",
-		"p-logos/83"
-	],
-	[
-		"logos",
-		"Roblox",
-		[],
-		"Video games",
-		"p-logos/86"
-	],
-	[
-		"logos",
-		"Rockstar Games",
-		[],
-		"Video games",
-		"p-logos/87"
-	],
-	[
-		"logos",
-		"Snapchat",
-		[],
-		"Social media",
-		"p-logos/91"
-	],
-	[
-		"logos",
-		"Steam",
-		[],
-		"Video games",
-		"p-logos/98"
-	],
-	[
-		"logos",
-		"Tripadvisor",
-		[],
-		"Travel reviews",
-		"p-logos/106"
-	],
-	[
-		"logos",
-		"USPS",
-		["Postal Service", "US Postal Service"],
-		"Mail",
-		"p-logos/111"
-	],
-	[
-		"logos",
-		"Applebee's",
-		[],
-		"Restaurant",
-		"p-logos/164"
-	],
-	[
-		"logos",
-		"Arby's",
-		[],
-		"Fast food",
-		"p-logos/165"
-	],
-	[
-		"logos",
-		"Buffalo Wild Wings",
-		[],
-		"Wings",
-		"p-logos/168"
-	],
-	[
-		"logos",
-		"Chili's",
-		[],
-		"Restaurant",
-		"p-logos/170"
-	],
-	[
-		"logos",
-		"Cinnabon",
-		[],
-		"Bakery",
-		"p-logos/171"
-	],
-	[
-		"logos",
-		"Cold Stone Creamery",
-		[],
-		"Ice cream",
-		"p-logos/172"
-	],
-	[
-		"logos",
-		"Carl's Jr.",
-		["Hardee's"],
-		"Fast food",
-		"p-logos/181"
-	],
-	[
-		"logos",
-		"Jack in the Box",
-		[],
-		"Fast food",
-		"p-logos/183"
-	],
-	[
-		"logos",
-		"LongHorn Steakhouse",
-		[],
-		"Steakhouse",
-		"p-logos/186"
-	],
-	[
-		"logos",
-		"Olive Garden",
-		[],
-		"Restaurant",
-		"p-logos/188"
-	],
-	[
-		"logos",
-		"Panda Express",
-		[],
-		"Fast food",
-		"p-logos/191"
-	],
-	[
-		"logos",
-		"Shake Shack",
-		[],
-		"Burger chain",
-		"p-logos/201"
-	],
-	[
-		"logos",
-		"Subway",
-		[],
-		"Sub shop",
-		"p-logos/203"
-	],
-	[
-		"logos",
-		"Texas Roadhouse",
-		[],
-		"Steakhouse",
-		"p-logos/205"
-	],
-	[
-		"logos",
-		"TGI Fridays",
-		[],
-		"Restaurant",
-		"p-logos/206"
-	],
-	[
-		"logos",
-		"Whataburger",
-		[],
-		"Burger chain",
-		"p-logos/210"
-	],
-	[
-		"logos",
-		"ASICS",
-		[],
-		"Sportswear",
-		"p-logos/218"
-	],
-	[
-		"logos",
-		"BAPE",
-		[],
-		"Streetwear",
-		"p-logos/221"
-	],
-	[
-		"logos",
-		"Crocs",
-		[],
-		"Shoes",
-		"p-logos/232"
-	],
-	[
-		"logos",
-		"Guess",
-		[],
-		"Fashion",
-		"p-logos/235"
-	],
-	[
-		"logos",
-		"Hurley",
-		[],
-		"Surf wear",
-		"p-logos/240"
-	],
-	[
-		"logos",
-		"Kate Spade",
-		[],
-		"Fashion",
-		"p-logos/242"
-	],
-	[
-		"logos",
-		"Lacoste",
-		[],
-		"Fashion",
-		"p-logos/243"
-	],
-	[
-		"logos",
-		"Louis Vuitton",
-		[],
-		"Fashion house",
-		"p-logos/245"
-	],
-	[
-		"logos",
-		"Lululemon",
-		[],
-		"Athleisure",
-		"p-logos/246"
-	],
-	[
-		"logos",
-		"Patagonia",
-		[],
-		"Outdoor wear",
-		"p-logos/254"
-	],
-	[
-		"logos",
-		"Rip Curl",
-		[],
-		"Surf wear",
-		"p-logos/258"
-	],
-	[
-		"logos",
-		"Timberland",
-		[],
-		"Boots",
-		"p-logos/266"
-	],
-	[
-		"logos",
-		"Tory Burch",
-		[],
-		"Fashion",
-		"p-logos/268"
-	],
-	[
-		"logos",
-		"Versace",
-		[],
-		"Fashion house",
-		"p-logos/272"
-	],
-	[
-		"logos",
-		"Audi",
-		[],
-		"Car maker",
-		"p-logos/276"
-	],
-	[
-		"logos",
-		"Bentley",
-		[],
-		"Car maker",
-		"p-logos/277"
-	],
-	[
-		"logos",
-		"Buick",
-		[],
-		"Car maker",
-		"p-logos/279"
-	],
-	[
-		"logos",
-		"Cadillac",
-		[],
-		"Car maker",
-		"p-logos/280"
-	],
-	[
-		"logos",
-		"Citroën",
-		["Citroen"],
-		"Car maker",
-		"p-logos/281"
-	],
-	[
-		"logos",
-		"Honda",
-		[],
-		"Car maker",
-		"p-logos/287"
-	],
-	[
-		"logos",
-		"Hyundai",
-		[],
-		"Car maker",
-		"p-logos/47"
-	],
-	[
-		"logos",
-		"Infiniti",
-		[],
-		"Car maker",
-		"p-logos/288"
-	],
-	[
-		"logos",
-		"Jaguar",
-		[],
-		"Car maker",
-		"p-logos/289"
-	],
-	[
-		"logos",
-		"Lexus",
-		[],
-		"Car maker",
-		"p-logos/54"
-	],
-	[
-		"logos",
-		"Maserati",
-		[],
-		"Car maker",
-		"p-logos/293"
-	],
-	[
-		"logos",
-		"Mazda",
-		[],
-		"Car maker",
-		"p-logos/295"
-	],
-	[
-		"logos",
-		"Mercedes-Benz",
-		["Mercedes"],
-		"Car maker",
-		"p-logos/296"
-	],
-	[
-		"logos",
-		"Peugeot",
-		[],
-		"Car maker",
-		"p-logos/302"
-	],
-	[
-		"logos",
-		"Pontiac",
-		[],
-		"Car maker",
-		"p-logos/304"
-	],
-	[
-		"logos",
-		"Ram",
-		[],
-		"Truck maker",
-		"p-logos/306"
-	],
-	[
-		"logos",
-		"Renault",
-		[],
-		"Car maker",
-		"p-logos/307"
-	],
-	[
-		"logos",
-		"Saturn",
-		[],
-		"Car maker",
-		"p-logos/309"
-	],
-	[
-		"logos",
-		"Subaru",
-		[],
-		"Car maker",
-		"p-logos/313"
-	],
-	[
-		"logos",
-		"Suzuki",
-		[],
-		"Car maker",
-		"p-logos/314"
-	],
-	[
-		"logos",
-		"Tesla",
-		[],
-		"Car maker",
-		"p-logos/103"
-	],
-	[
-		"logos",
-		"Toyota",
-		[],
-		"Car maker",
-		"p-logos/316"
-	],
-	[
-		"logos",
-		"Volkswagen",
-		[],
-		"Car maker",
-		"p-logos/115"
-	],
-	[
-		"logos",
-		"Amblin",
-		[],
-		"Movie studio",
-		"p-logos/382"
-	],
-	[
-		"logos",
-		"DreamWorks",
-		[],
-		"Movie studio",
-		"p-logos/390"
-	],
-	[
-		"logos",
-		"MGM",
-		["Metro-Goldwyn-Mayer"],
-		"Movie studio",
-		"p-logos/402"
-	],
-	[
-		"logos",
-		"Touchstone Pictures",
-		[],
-		"Movie studio",
-		"p-logos/415"
-	],
-	[
-		"logos",
-		"TriStar Pictures",
-		[],
-		"Movie studio",
-		"p-logos/416"
-	],
-	[
-		"logos",
-		"Disney",
-		["Walt Disney Pictures"],
-		"Movie studio",
-		"p-logos/421"
-	],
-	[
-		"marvel",
-		"Ant-Man",
-		["Antman"],
-		"Marvel hero",
-		"p-heroes/0"
-	],
-	[
-		"marvel",
-		"Archangel",
-		["Angel"],
-		"Marvel hero",
-		"p-heroes/142"
-	],
-	[
-		"marvel",
-		"Beast",
-		[],
-		"Marvel hero",
-		"p-heroes/2"
-	],
-	[
-		"marvel",
-		"Gambit",
-		[],
-		"Marvel hero",
-		"p-heroes/33"
-	],
-	[
-		"marvel",
-		"Scarlet Witch",
-		[],
-		"Marvel hero",
-		"p-heroes/77"
-	],
-	[
-		"marvel",
-		"Spider-Man",
-		["Spiderman"],
-		"Marvel hero",
-		"p-heroes/86"
-	],
-	[
-		"marvel",
-		"Colossus",
-		[],
-		"Marvel hero",
-		"p-heroes/17"
-	],
-	[
-		"marvel",
-		"War Machine",
-		[],
-		"Marvel hero",
-		"p-heroes/95"
-	],
-	[
-		"marvel",
-		"Captain America",
-		[],
-		"Marvel hero",
-		"p-heroes/13"
-	],
-	[
-		"marvel",
-		"Cyclops",
-		[],
-		"Marvel hero",
-		"p-heroes/18"
-	],
-	[
-		"marvel",
-		"Venom",
-		[],
-		"Marvel villain",
-		"p-heroes/143"
-	],
-	[
-		"marvel",
-		"Hawkeye",
-		[],
-		"Marvel hero",
-		"p-heroes/38"
-	],
-	[
-		"marvel",
-		"Doctor Strange",
-		["Dr. Strange"],
-		"Marvel hero",
-		"p-heroes/25"
-	],
-	[
-		"marvel",
-		"Mysterio",
-		[],
-		"Marvel villain",
-		"p-heroes/126"
-	],
-	[
-		"marvel",
-		"Cable",
-		[],
-		"Marvel hero",
-		"p-heroes/11"
-	],
-	[
-		"marvel",
-		"Wolverine",
-		[],
-		"Marvel hero",
-		"p-heroes/99"
-	],
-	[
-		"marvel",
-		"Jubilee",
-		[],
-		"Marvel hero",
-		"p-heroes/49"
-	],
-	[
-		"marvel",
-		"Hulk",
-		[],
-		"Marvel hero",
-		"p-heroes/42"
-	],
-	[
-		"marvel",
-		"Ghost Rider",
-		[],
-		"Marvel hero",
-		"p-heroes/35"
-	],
-	[
-		"marvel",
-		"Bullseye",
-		[],
-		"Marvel villain",
-		"p-heroes/108"
-	],
-	[
-		"marvel",
-		"Bishop",
-		[],
-		"Marvel hero",
-		"p-heroes/4"
-	],
-	[
-		"marvel",
-		"Nightcrawler",
-		[],
-		"Marvel hero",
-		"p-heroes/66"
-	],
-	[
-		"marvel",
-		"Rogue",
-		[],
-		"Marvel hero",
-		"p-heroes/75"
-	],
-	[
-		"marvel",
-		"Black Panther",
-		[],
-		"Marvel hero",
-		"p-heroes/8"
-	],
-	[
-		"marvel",
-		"Black Cat",
-		[],
-		"Marvel hero",
-		"p-heroes/6"
-	],
-	[
-		"marvel",
-		"Kraven the Hunter",
-		["Kraven"],
-		"Marvel villain",
-		"p-heroes/144"
-	],
-	[
-		"marvel",
-		"Moon Knight",
-		[],
-		"Marvel hero",
-		"p-heroes/59"
-	],
-	[
-		"marvel",
-		"Luke Cage",
-		["Power Man"],
-		"Marvel hero",
-		"p-heroes/52"
-	],
-	[
-		"marvel",
-		"Doctor Octopus",
-		["Doc Ock"],
-		"Marvel villain",
-		"p-heroes/145"
-	],
-	[
-		"marvel",
-		"Loki",
-		[],
-		"Marvel villain",
-		"p-heroes/121"
-	],
-	[
-		"marvel",
-		"Red Skull",
-		[],
-		"Marvel villain",
-		"p-heroes/131"
-	],
-	[
-		"marvel",
-		"Sentinel",
-		[],
-		"Marvel villain",
-		"p-heroes/146"
-	],
-	[
-		"marvel",
-		"Magneto",
-		[],
-		"Marvel villain",
-		"p-heroes/122"
-	],
-	[
-		"marvel",
-		"Green Goblin",
-		[],
-		"Marvel villain",
-		"p-heroes/114"
-	],
-	[
-		"marvel",
-		"Punisher",
-		["The Punisher"],
-		"Marvel hero",
-		"p-heroes/72"
-	],
-	[
-		"marvel",
-		"Weapon X",
-		["Wolverine"],
-		"Marvel hero",
-		"p-heroes/147"
-	],
-	[
-		"marvel",
-		"Iron Man",
-		[],
-		"Marvel hero",
-		"p-heroes/47"
-	],
-	[
-		"marvel",
-		"Daredevil",
-		[],
-		"Marvel hero",
-		"p-heroes/20"
-	],
-	[
-		"marvel",
-		"Storm",
-		[],
-		"Marvel hero",
-		"p-heroes/89"
-	],
-	[
-		"marvel",
-		"Deadpool",
-		[],
-		"Marvel hero",
-		"p-heroes/23"
-	],
-	[
-		"marvel",
-		"Iron Fist",
-		[],
-		"Marvel hero",
-		"p-heroes/46"
-	],
-	[
-		"marvel",
-		"Red Hulk",
-		["Rulk"],
-		"Marvel hero",
-		"p-heroes/130"
-	],
-	[
-		"marvel",
-		"Thor",
-		[],
-		"Marvel hero",
-		"p-heroes/92"
-	],
-	[
-		"marvel",
-		"Mystique",
-		[],
-		"Marvel villain",
-		"p-heroes/127"
-	],
-	[
-		"marvel",
-		"Black Widow",
-		["Natasha Romanoff"],
-		"Marvel character",
-		"p-heroes/9"
-	],
-	[
-		"marvel",
-		"Groot",
-		[],
-		"Marvel character",
-		"p-heroes/36"
-	],
-	[
-		"marvel",
-		"Thanos",
-		[],
-		"Marvel character",
-		"p-heroes/138"
-	],
-	[
-		"marvel",
-		"Rocket Raccoon",
-		["Rocket"],
-		"Marvel character",
-		"p-heroes/74"
-	],
-	[
-		"marvel",
-		"Star-Lord",
-		["Peter Quill"],
-		"Marvel character",
-		"p-heroes/88"
-	],
-	[
-		"marvel",
-		"She-Hulk",
-		[],
-		"Marvel character",
-		"p-heroes/80"
-	],
-	[
-		"marvel",
-		"Thing",
-		["The Thing", "Ben Grimm"],
-		"Marvel character",
-		"p-heroes/139"
-	],
-	[
-		"marvel",
-		"Human Torch",
-		["Johnny Storm"],
-		"Marvel character",
-		"p-heroes/43"
-	],
-	[
-		"marvel",
-		"Silver Surfer",
-		[],
-		"Marvel character",
-		"p-heroes/84"
-	],
-	[
-		"marvel",
-		"Professor X",
-		["Charles Xavier", "Professor Xavier"],
-		"Marvel character",
-		"p-heroes/70"
-	],
-	[
-		"marvel",
-		"Nick Fury",
-		[],
-		"Marvel character",
-		"p-heroes/65"
-	],
-	[
-		"marvel",
-		"Falcon",
-		["Sam Wilson"],
-		"Marvel character",
-		"p-heroes/30"
-	],
-	[
-		"marvel",
-		"Doctor Doom",
-		["Dr. Doom"],
-		"Marvel character",
-		"p-heroes/110"
-	],
-	[
-		"marvel",
-		"Gamora",
-		[],
-		"Marvel character",
-		"p-heroes/34"
-	],
-	[
-		"marvel",
-		"Hela",
-		[],
-		"Marvel character",
-		"p-heroes/115"
-	],
-	[
-		"marvel",
-		"Winter Soldier",
-		["Bucky", "Bucky Barnes"],
-		"Marvel character",
-		"p-heroes/97"
-	],
-	[
-		"marvel",
-		"Ultron",
-		[],
-		"Marvel character",
-		"p-heroes/140"
-	],
-	[
-		"marvel",
-		"Mister Fantastic",
-		["Mr. Fantastic", "Reed Richards"],
-		"Marvel character",
-		"p-heroes/56"
-	],
-	[
-		"marvel",
-		"Invisible Woman",
-		["Sue Storm"],
-		"Marvel character",
-		"p-heroes/45"
-	],
-	[
-		"marvel",
-		"Kingpin",
-		[],
-		"Marvel character",
-		"p-heroes/118"
-	],
-	[
-		"marvel",
-		"Carnage",
-		[],
-		"Marvel character",
-		"p-heroes/109"
-	],
-	[
-		"marvel",
-		"Drax the Destroyer",
-		["Drax"],
-		"Marvel character",
-		"p-heroes/27"
-	],
-	[
-		"marvel",
-		"Galactus",
-		[],
-		"Marvel character",
-		"p-heroes/113"
-	],
-	[
-		"marvel",
-		"Blade",
-		[],
-		"Marvel character",
-		"p-heroes/10"
-	],
-	[
-		"marvel",
-		"Juggernaut",
-		[],
-		"Marvel character",
-		"p-heroes/117"
-	],
-	[
-		"marvel",
-		"Iceman",
-		[],
-		"Marvel character",
-		"p-heroes/44"
-	],
-	[
-		"marvel",
-		"Quicksilver",
-		[],
-		"Marvel character",
-		"p-heroes/73"
-	],
-	[
-		"marvel",
-		"Sabretooth",
-		[],
-		"Marvel character",
-		"p-heroes/133"
-	],
-	[
-		"marvel",
-		"Wasp",
-		["The Wasp", "Janet van Dyne"],
-		"Marvel character",
-		"p-heroes/96"
-	],
-	[
-		"marvel",
-		"Elektra",
-		[],
-		"Marvel character",
-		"p-heroes/28"
-	],
-	[
-		"marvel",
-		"Emma Frost",
-		["White Queen"],
-		"Marvel character",
-		"p-heroes/29"
-	],
-	[
-		"marvel",
-		"Nebula",
-		[],
-		"Marvel character",
-		"p-heroes/63"
-	],
-	[
-		"marvel",
-		"Mantis",
-		[],
-		"Marvel character",
-		"p-heroes/53"
-	],
-	[
-		"marvel",
-		"Odin",
-		[],
-		"Marvel character",
-		"p-heroes/128"
-	],
-	[
-		"marvel",
-		"Shang-Chi",
-		[],
-		"Marvel character",
-		"p-heroes/79"
-	],
-	[
-		"marvel",
-		"Spider-Gwen",
-		["Ghost-Spider", "Gwen Stacy"],
-		"Marvel character",
-		"p-heroes/85"
-	],
-	[
-		"marvel",
-		"Spider-Woman",
-		["Jessica Drew"],
-		"Marvel character",
-		"p-heroes/87"
-	],
-	[
-		"marvel",
-		"Rhino",
-		[],
-		"Marvel character",
-		"p-heroes/132"
-	],
-	[
-		"marvel",
-		"Sandman",
-		[],
-		"Marvel character",
-		"p-heroes/134"
-	],
-	[
-		"marvel",
-		"Electro",
-		[],
-		"Marvel character",
-		"p-heroes/112"
-	],
-	[
-		"marvel",
-		"Vulture",
-		[],
-		"Marvel character",
-		"p-heroes/141"
-	],
-	[
-		"marvel",
-		"Lizard",
-		["The Lizard"],
-		"Marvel character",
-		"p-heroes/120"
-	],
-	[
-		"marvel",
-		"Psylocke",
-		[],
-		"Marvel character",
-		"p-heroes/71"
-	],
-	[
-		"marvel",
-		"Shadowcat",
-		["Kitty Pryde"],
-		"Marvel character",
-		"p-heroes/135"
-	],
-	[
-		"marvel",
-		"Apocalypse",
-		[],
-		"Marvel character",
-		"p-heroes/106"
-	],
-	[
-		"marvel",
-		"Mister Sinister",
-		["Mr. Sinister"],
-		"Marvel character",
-		"p-heroes/124"
-	],
-	[
-		"marvel",
-		"X-23",
-		["Laura Kinney", "Wolverine"],
-		"Marvel character",
-		"p-heroes/101"
-	],
-	[
-		"marvel",
-		"Iron Monger",
-		["Obadiah Stane"],
-		"Marvel character",
-		"p-heroes/116"
-	],
-	[
-		"marvel",
-		"Namor",
-		["Sub-Mariner"],
-		"Marvel character",
-		"p-heroes/62"
-	],
-	[
-		"marvel",
-		"Domino",
-		[],
-		"Marvel character",
-		"p-heroes/26"
-	],
-	[
-		"marvel",
-		"Taskmaster",
-		[],
-		"Marvel character",
-		"p-heroes/137"
-	],
-	[
-		"marvel",
-		"Medusa",
-		[],
-		"Marvel character",
-		"p-heroes/54"
-	],
-	[
-		"marvel",
-		"Black Bolt",
-		[],
-		"Marvel character",
-		"p-heroes/5"
-	],
-	[
-		"marvel",
-		"Havok",
-		[],
-		"Marvel character",
-		"p-heroes/37"
-	],
-	[
-		"marvel",
-		"Pyro",
-		[],
-		"Marvel character",
-		"p-heroes/129"
-	],
-	[
-		"marvel",
-		"Mephisto",
-		[],
-		"Marvel character",
-		"p-heroes/123"
-	],
-	[
-		"marvel",
-		"Dormammu",
-		[],
-		"Marvel character",
-		"p-heroes/111"
-	],
-	[
-		"marvel",
-		"Abomination",
-		[],
-		"Marvel character",
-		"p-heroes/103"
-	],
-	[
-		"marvel",
-		"MODOK",
-		[],
-		"Marvel character",
-		"p-heroes/125"
-	],
-	[
-		"marvel",
-		"Cloak",
-		[],
-		"Marvel character",
-		"p-heroes/16"
-	],
-	[
-		"marvel",
-		"Dagger",
-		[],
-		"Marvel character",
-		"p-heroes/19"
-	],
-	[
-		"marvel",
-		"Shocker",
-		[],
-		"Marvel character",
-		"p-heroes/136"
-	],
-	[
-		"marvel",
-		"Annihilus",
-		[],
-		"Marvel character",
-		"p-heroes/105"
-	],
-	[
-		"marvel",
-		"Azazel",
-		[],
-		"Marvel character",
-		"p-heroes/107"
-	],
-	[
-		"marvel",
-		"Beta Ray Bill",
-		[],
-		"Marvel character",
-		"p-heroes/3"
-	],
-	[
-		"marvel",
-		"Absorbing Man",
-		[],
-		"Marvel character",
-		"p-heroes/104"
-	],
-	[
-		"marvel",
-		"Leader",
-		["The Leader"],
-		"Marvel character",
-		"p-heroes/119"
-	],
-	[
-		"marvel",
-		"Negasonic Teenage Warhead",
-		["Negasonic"],
-		"Marvel character",
-		"p-heroes/64"
-	],
-	[
-		"marvel",
-		"Dazzler",
-		[],
-		"Marvel character",
-		"p-heroes/22"
-	],
-	[
-		"flags",
-		"Afghanistan",
-		[],
-		"Flag · Asia",
-		"p-flags/0"
-	],
-	[
-		"flags",
-		"Albania",
-		[],
-		"Flag · Europe",
-		"p-flags/1"
-	],
-	[
-		"flags",
-		"Algeria",
-		[],
-		"Flag · Africa",
-		"p-flags/2"
-	],
-	[
-		"flags",
-		"Andorra",
-		[],
-		"Flag · Europe",
-		"p-flags/3"
-	],
-	[
-		"flags",
-		"Angola",
-		[],
-		"Flag · Africa",
-		"p-flags/4"
-	],
-	[
-		"flags",
-		"Antigua and Barbuda",
-		[],
-		"Flag · North America & Caribbean",
-		"p-flags/5"
-	],
-	[
-		"flags",
-		"Argentina",
-		[],
-		"Flag · South America",
-		"p-flags/6"
-	],
-	[
-		"flags",
-		"Armenia",
-		[],
-		"Flag · Europe",
-		"p-flags/7"
-	],
-	[
-		"flags",
-		"Australia",
-		[],
-		"Flag · Oceania",
-		"p-flags/8"
-	],
-	[
-		"flags",
-		"Austria",
-		[],
-		"Flag · Europe",
-		"p-flags/9"
-	],
-	[
-		"flags",
-		"Azerbaijan",
-		[],
-		"Flag · Europe",
-		"p-flags/10"
-	],
-	[
-		"flags",
-		"Bahamas",
-		[],
-		"Flag · North America & Caribbean",
-		"p-flags/11"
-	],
-	[
-		"flags",
-		"Bahrain",
-		[],
-		"Flag · Middle East",
-		"p-flags/12"
-	],
-	[
-		"flags",
-		"Bangladesh",
-		[],
-		"Flag · Asia",
-		"p-flags/13"
-	],
-	[
-		"flags",
-		"Barbados",
-		[],
-		"Flag · North America & Caribbean",
-		"p-flags/14"
-	],
-	[
-		"flags",
-		"Belarus",
-		[],
-		"Flag · Europe",
-		"p-flags/15"
-	],
-	[
-		"flags",
-		"Belgium",
-		[],
-		"Flag · Europe",
-		"p-flags/16"
-	],
-	[
-		"flags",
-		"Belize",
-		[],
-		"Flag · North America & Caribbean",
-		"p-flags/17"
-	],
-	[
-		"flags",
-		"Benin",
-		[],
-		"Flag · Africa",
-		"p-flags/18"
-	],
-	[
-		"flags",
-		"Bhutan",
-		[],
-		"Flag · Asia",
-		"p-flags/19"
-	],
-	[
-		"flags",
-		"Bolivia",
-		[],
-		"Flag · South America",
-		"p-flags/20"
-	],
-	[
-		"flags",
-		"Bosnia and Herzegovina",
-		["Bosnia"],
-		"Flag · Europe",
-		"p-flags/21"
-	],
-	[
-		"flags",
-		"Botswana",
-		[],
-		"Flag · Africa",
-		"p-flags/22"
-	],
-	[
-		"flags",
-		"Brazil",
-		[],
-		"Flag · South America",
-		"p-flags/23"
-	],
-	[
-		"flags",
-		"Brunei",
-		[],
-		"Flag · Asia",
-		"p-flags/24"
-	],
-	[
-		"flags",
-		"Bulgaria",
-		[],
-		"Flag · Europe",
-		"p-flags/25"
-	],
-	[
-		"flags",
-		"Burkina Faso",
-		[],
-		"Flag · Africa",
-		"p-flags/26"
-	],
-	[
-		"flags",
-		"Burundi",
-		[],
-		"Flag · Africa",
-		"p-flags/27"
-	],
-	[
-		"flags",
-		"Cambodia",
-		[],
-		"Flag · Asia",
-		"p-flags/28"
-	],
-	[
-		"flags",
-		"Cameroon",
-		[],
-		"Flag · Africa",
-		"p-flags/29"
-	],
-	[
-		"flags",
-		"Canada",
-		[],
-		"Flag · North America & Caribbean",
-		"p-flags/30"
-	],
-	[
-		"flags",
-		"Cape Verde",
-		[],
-		"Flag · Africa",
-		"p-flags/31"
-	],
-	[
-		"flags",
-		"Central African Republic",
-		[],
-		"Flag · Africa",
-		"p-flags/32"
-	],
-	[
-		"flags",
-		"Chile",
-		[],
-		"Flag · South America",
-		"p-flags/34"
-	],
-	[
-		"flags",
-		"China",
-		[],
-		"Flag · Asia",
-		"p-flags/35"
-	],
-	[
-		"flags",
-		"Colombia",
-		[],
-		"Flag · South America",
-		"p-flags/36"
-	],
-	[
-		"flags",
-		"Comoros",
-		[],
-		"Flag · Africa",
-		"p-flags/37"
-	],
-	[
-		"flags",
-		"Costa Rica",
-		[],
-		"Flag · North America & Caribbean",
-		"p-flags/38"
-	],
-	[
-		"flags",
-		"Croatia",
-		[],
-		"Flag · Europe",
-		"p-flags/40"
-	],
-	[
-		"flags",
-		"Cuba",
-		[],
-		"Flag · North America & Caribbean",
-		"p-flags/41"
-	],
-	[
-		"flags",
-		"Cyprus",
-		[],
-		"Flag · Europe",
-		"p-flags/42"
-	],
-	[
-		"flags",
-		"Czechia",
-		["Czech Republic"],
-		"Flag · Europe",
-		"p-flags/43"
-	],
-	[
-		"flags",
-		"Côte d'Ivoire",
-		["Ivory Coast"],
-		"Flag · Africa",
-		"p-flags/39"
-	],
-	[
-		"flags",
-		"DR Congo",
-		["Democratic Republic of the Congo", "Congo-Kinshasa"],
-		"Flag · Africa",
-		"p-flags/48"
-	],
-	[
-		"flags",
-		"Denmark",
-		[],
-		"Flag · Europe",
-		"p-flags/44"
-	],
-	[
-		"flags",
-		"Djibouti",
-		[],
-		"Flag · Africa",
-		"p-flags/45"
-	],
-	[
-		"flags",
-		"Dominica",
-		[],
-		"Flag · North America & Caribbean",
-		"p-flags/46"
-	],
-	[
-		"flags",
-		"Dominican Republic",
-		[],
-		"Flag · North America & Caribbean",
-		"p-flags/47"
-	],
-	[
-		"flags",
-		"Ecuador",
-		[],
-		"Flag · South America",
-		"p-flags/49"
-	],
-	[
-		"flags",
-		"Egypt",
-		[],
-		"Flag · Africa",
-		"p-flags/50"
-	],
-	[
-		"flags",
-		"El Salvador",
-		[],
-		"Flag · North America & Caribbean",
-		"p-flags/51"
-	],
-	[
-		"flags",
-		"Equatorial Guinea",
-		[],
-		"Flag · Africa",
-		"p-flags/52"
-	],
-	[
-		"flags",
-		"Eritrea",
-		[],
-		"Flag · Africa",
-		"p-flags/53"
-	],
-	[
-		"flags",
-		"Estonia",
-		[],
-		"Flag · Europe",
-		"p-flags/54"
-	],
-	[
-		"flags",
-		"Eswatini",
-		["Swaziland"],
-		"Flag · Africa",
-		"p-flags/55"
-	],
-	[
-		"flags",
-		"Ethiopia",
-		[],
-		"Flag · Africa",
-		"p-flags/56"
-	],
-	[
-		"flags",
-		"Fiji",
-		[],
-		"Flag · Oceania",
-		"p-flags/57"
-	],
-	[
-		"flags",
-		"Finland",
-		[],
-		"Flag · Europe",
-		"p-flags/58"
-	],
-	[
-		"flags",
-		"France",
-		[],
-		"Flag · Europe",
-		"p-flags/59"
-	],
-	[
-		"flags",
-		"Gabon",
-		[],
-		"Flag · Africa",
-		"p-flags/60"
-	],
-	[
-		"flags",
-		"Gambia",
-		[],
-		"Flag · Africa",
-		"p-flags/61"
-	],
-	[
-		"flags",
-		"Georgia",
-		[],
-		"Flag · Europe",
-		"p-flags/62"
-	],
-	[
-		"flags",
-		"Germany",
-		[],
-		"Flag · Europe",
-		"p-flags/63"
-	],
-	[
-		"flags",
-		"Ghana",
-		[],
-		"Flag · Africa",
-		"p-flags/64"
-	],
-	[
-		"flags",
-		"Greece",
-		[],
-		"Flag · Europe",
-		"p-flags/65"
-	],
-	[
-		"flags",
-		"Grenada",
-		[],
-		"Flag · North America & Caribbean",
-		"p-flags/66"
-	],
-	[
-		"flags",
-		"Guatemala",
-		[],
-		"Flag · North America & Caribbean",
-		"p-flags/67"
-	],
-	[
-		"flags",
-		"Guinea",
-		[],
-		"Flag · Africa",
-		"p-flags/69"
-	],
-	[
-		"flags",
-		"Guinea-Bissau",
-		[],
-		"Flag · Africa",
-		"p-flags/68"
-	],
-	[
-		"flags",
-		"Guyana",
-		[],
-		"Flag · South America",
-		"p-flags/70"
-	],
-	[
-		"flags",
-		"Haiti",
-		[],
-		"Flag · North America & Caribbean",
-		"p-flags/71"
-	],
-	[
-		"flags",
-		"Honduras",
-		[],
-		"Flag · North America & Caribbean",
-		"p-flags/72"
-	],
-	[
-		"flags",
-		"Hungary",
-		[],
-		"Flag · Europe",
-		"p-flags/73"
-	],
-	[
-		"flags",
-		"Iceland",
-		[],
-		"Flag · Europe",
-		"p-flags/74"
-	],
-	[
-		"flags",
-		"India",
-		[],
-		"Flag · Asia",
-		"p-flags/75"
-	],
-	[
-		"flags",
-		"Indonesia",
-		[],
-		"Flag · Asia",
-		"p-flags/76"
-	],
-	[
-		"flags",
-		"Iran",
-		[],
-		"Flag · Middle East",
-		"p-flags/77"
-	],
-	[
-		"flags",
-		"Iraq",
-		[],
-		"Flag · Middle East",
-		"p-flags/78"
-	],
-	[
-		"flags",
-		"Ireland",
-		[],
-		"Flag · Europe",
-		"p-flags/79"
-	],
-	[
-		"flags",
-		"Israel",
-		[],
-		"Flag · Middle East",
-		"p-flags/80"
-	],
-	[
-		"flags",
-		"Italy",
-		[],
-		"Flag · Europe",
-		"p-flags/81"
-	],
-	[
-		"flags",
-		"Jamaica",
-		[],
-		"Flag · North America & Caribbean",
-		"p-flags/82"
-	],
-	[
-		"flags",
-		"Japan",
-		[],
-		"Flag · Asia",
-		"p-flags/83"
-	],
-	[
-		"flags",
-		"Jordan",
-		[],
-		"Flag · Middle East",
-		"p-flags/84"
-	],
-	[
-		"flags",
-		"Kazakhstan",
-		[],
-		"Flag · Asia",
-		"p-flags/85"
-	],
-	[
-		"flags",
-		"Kenya",
-		[],
-		"Flag · Africa",
-		"p-flags/86"
-	],
-	[
-		"flags",
-		"Kiribati",
-		[],
-		"Flag · Oceania",
-		"p-flags/87"
-	],
-	[
-		"flags",
-		"Kosovo",
-		[],
-		"Flag · Europe",
-		"p-flags/88"
-	],
-	[
-		"flags",
-		"Kuwait",
-		[],
-		"Flag · Middle East",
-		"p-flags/89"
-	],
-	[
-		"flags",
-		"Kyrgyzstan",
-		[],
-		"Flag · Asia",
-		"p-flags/90"
-	],
-	[
-		"flags",
-		"Laos",
-		[],
-		"Flag · Asia",
-		"p-flags/91"
-	],
-	[
-		"flags",
-		"Latvia",
-		[],
-		"Flag · Europe",
-		"p-flags/92"
-	],
-	[
-		"flags",
-		"Lebanon",
-		[],
-		"Flag · Middle East",
-		"p-flags/93"
-	],
-	[
-		"flags",
-		"Lesotho",
-		[],
-		"Flag · Africa",
-		"p-flags/94"
-	],
-	[
-		"flags",
-		"Liberia",
-		[],
-		"Flag · Africa",
-		"p-flags/95"
-	],
-	[
-		"flags",
-		"Libya",
-		[],
-		"Flag · Africa",
-		"p-flags/96"
-	],
-	[
-		"flags",
-		"Liechtenstein",
-		[],
-		"Flag · Europe",
-		"p-flags/97"
-	],
-	[
-		"flags",
-		"Lithuania",
-		[],
-		"Flag · Europe",
-		"p-flags/98"
-	],
-	[
-		"flags",
-		"Luxembourg",
-		[],
-		"Flag · Europe",
-		"p-flags/99"
-	],
-	[
-		"flags",
-		"Madagascar",
-		[],
-		"Flag · Africa",
-		"p-flags/100"
-	],
-	[
-		"flags",
-		"Malawi",
-		[],
-		"Flag · Africa",
-		"p-flags/101"
-	],
-	[
-		"flags",
-		"Malaysia",
-		[],
-		"Flag · Asia",
-		"p-flags/102"
-	],
-	[
-		"flags",
-		"Maldives",
-		[],
-		"Flag · Asia",
-		"p-flags/103"
-	],
-	[
-		"flags",
-		"Mali",
-		[],
-		"Flag · Africa",
-		"p-flags/104"
-	],
-	[
-		"flags",
-		"Malta",
-		[],
-		"Flag · Europe",
-		"p-flags/105"
-	],
-	[
-		"flags",
-		"Marshall Islands",
-		[],
-		"Flag · Oceania",
-		"p-flags/106"
-	],
-	[
-		"flags",
-		"Mauritania",
-		[],
-		"Flag · Africa",
-		"p-flags/107"
-	],
-	[
-		"flags",
-		"Mauritius",
-		[],
-		"Flag · Africa",
-		"p-flags/108"
-	],
-	[
-		"flags",
-		"Mexico",
-		[],
-		"Flag · North America & Caribbean",
-		"p-flags/109"
-	],
-	[
-		"flags",
-		"Micronesia",
-		["Federated States of Micronesia"],
-		"Flag · Oceania",
-		"p-flags/110"
-	],
-	[
-		"flags",
-		"Moldova",
-		[],
-		"Flag · Europe",
-		"p-flags/111"
-	],
-	[
-		"flags",
-		"Mongolia",
-		[],
-		"Flag · Asia",
-		"p-flags/113"
-	],
-	[
-		"flags",
-		"Montenegro",
-		[],
-		"Flag · Europe",
-		"p-flags/114"
-	],
-	[
-		"flags",
-		"Morocco",
-		[],
-		"Flag · Africa",
-		"p-flags/115"
-	],
-	[
-		"flags",
-		"Mozambique",
-		[],
-		"Flag · Africa",
-		"p-flags/116"
-	],
-	[
-		"flags",
-		"Myanmar",
-		["Burma"],
-		"Flag · Asia",
-		"p-flags/117"
-	],
-	[
-		"flags",
-		"Namibia",
-		[],
-		"Flag · Africa",
-		"p-flags/118"
-	],
-	[
-		"flags",
-		"Nauru",
-		[],
-		"Flag · Oceania",
-		"p-flags/119"
-	],
-	[
-		"flags",
-		"Netherlands",
-		[],
-		"Flag · Europe",
-		"p-flags/121"
-	],
-	[
-		"flags",
-		"New Zealand",
-		[],
-		"Flag · Oceania",
-		"p-flags/122"
-	],
-	[
-		"flags",
-		"Nicaragua",
-		[],
-		"Flag · North America & Caribbean",
-		"p-flags/123"
-	],
-	[
-		"flags",
-		"Niger",
-		[],
-		"Flag · Africa",
-		"p-flags/124"
-	],
-	[
-		"flags",
-		"Nigeria",
-		[],
-		"Flag · Africa",
-		"p-flags/125"
-	],
-	[
-		"flags",
-		"North Korea",
-		[],
-		"Flag · Asia",
-		"p-flags/126"
-	],
-	[
-		"flags",
-		"North Macedonia",
-		["Macedonia"],
-		"Flag · Europe",
-		"p-flags/127"
-	],
-	[
-		"flags",
-		"Norway",
-		[],
-		"Flag · Europe",
-		"p-flags/128"
-	],
-	[
-		"flags",
-		"Oman",
-		[],
-		"Flag · Middle East",
-		"p-flags/129"
-	],
-	[
-		"flags",
-		"Pakistan",
-		[],
-		"Flag · Asia",
-		"p-flags/130"
-	],
-	[
-		"flags",
-		"Palau",
-		[],
-		"Flag · Oceania",
-		"p-flags/131"
-	],
-	[
-		"flags",
-		"Palestine",
-		[],
-		"Flag · Middle East",
-		"p-flags/132"
-	],
-	[
-		"flags",
-		"Panama",
-		[],
-		"Flag · North America & Caribbean",
-		"p-flags/133"
-	],
-	[
-		"flags",
-		"Papua New Guinea",
-		[],
-		"Flag · Oceania",
-		"p-flags/134"
-	],
-	[
-		"flags",
-		"Paraguay",
-		[],
-		"Flag · South America",
-		"p-flags/135"
-	],
-	[
-		"flags",
-		"Peru",
-		[],
-		"Flag · South America",
-		"p-flags/136"
-	],
-	[
-		"flags",
-		"Philippines",
-		[],
-		"Flag · Asia",
-		"p-flags/137"
-	],
-	[
-		"flags",
-		"Poland",
-		[],
-		"Flag · Europe",
-		"p-flags/138"
-	],
-	[
-		"flags",
-		"Portugal",
-		[],
-		"Flag · Europe",
-		"p-flags/139"
-	],
-	[
-		"flags",
-		"Qatar",
-		[],
-		"Flag · Middle East",
-		"p-flags/140"
-	],
-	[
-		"flags",
-		"Republic of the Congo",
-		["Congo", "Congo-Brazzaville"],
-		"Flag · Africa",
-		"p-flags/141"
-	],
-	[
-		"flags",
-		"Romania",
-		[],
-		"Flag · Europe",
-		"p-flags/142"
-	],
-	[
-		"flags",
-		"Russia",
-		[],
-		"Flag · Europe",
-		"p-flags/143"
-	],
-	[
-		"flags",
-		"Rwanda",
-		[],
-		"Flag · Africa",
-		"p-flags/144"
-	],
-	[
-		"flags",
-		"Saint Kitts and Nevis",
-		[],
-		"Flag · North America & Caribbean",
-		"p-flags/146"
-	],
-	[
-		"flags",
-		"Saint Lucia",
-		[],
-		"Flag · North America & Caribbean",
-		"p-flags/147"
-	],
-	[
-		"flags",
-		"Saint Vincent and the Grenadines",
-		[],
-		"Flag · North America & Caribbean",
-		"p-flags/148"
-	],
-	[
-		"flags",
-		"Samoa",
-		[],
-		"Flag · Oceania",
-		"p-flags/149"
-	],
-	[
-		"flags",
-		"San Marino",
-		[],
-		"Flag · Europe",
-		"p-flags/150"
-	],
-	[
-		"flags",
-		"Saudi Arabia",
-		[],
-		"Flag · Middle East",
-		"p-flags/152"
-	],
-	[
-		"flags",
-		"Senegal",
-		[],
-		"Flag · Africa",
-		"p-flags/153"
-	],
-	[
-		"flags",
-		"Serbia",
-		[],
-		"Flag · Europe",
-		"p-flags/154"
-	],
-	[
-		"flags",
-		"Seychelles",
-		[],
-		"Flag · Africa",
-		"p-flags/155"
-	],
-	[
-		"flags",
-		"Sierra Leone",
-		[],
-		"Flag · Africa",
-		"p-flags/156"
-	],
-	[
-		"flags",
-		"Singapore",
-		[],
-		"Flag · Asia",
-		"p-flags/157"
-	],
-	[
-		"flags",
-		"Slovakia",
-		[],
-		"Flag · Europe",
-		"p-flags/158"
-	],
-	[
-		"flags",
-		"Slovenia",
-		[],
-		"Flag · Europe",
-		"p-flags/159"
-	],
-	[
-		"flags",
-		"Solomon Islands",
-		[],
-		"Flag · Oceania",
-		"p-flags/160"
-	],
-	[
-		"flags",
-		"Somalia",
-		[],
-		"Flag · Africa",
-		"p-flags/161"
-	],
-	[
-		"flags",
-		"South Africa",
-		[],
-		"Flag · Africa",
-		"p-flags/162"
-	],
-	[
-		"flags",
-		"South Korea",
-		[],
-		"Flag · Asia",
-		"p-flags/163"
-	],
-	[
-		"flags",
-		"South Sudan",
-		[],
-		"Flag · Africa",
-		"p-flags/164"
-	],
-	[
-		"flags",
-		"Spain",
-		[],
-		"Flag · Europe",
-		"p-flags/165"
-	],
-	[
-		"flags",
-		"Sri Lanka",
-		[],
-		"Flag · Asia",
-		"p-flags/166"
-	],
-	[
-		"flags",
-		"Sudan",
-		[],
-		"Flag · Africa",
-		"p-flags/167"
-	],
-	[
-		"flags",
-		"Suriname",
-		[],
-		"Flag · South America",
-		"p-flags/168"
-	],
-	[
-		"flags",
-		"Sweden",
-		[],
-		"Flag · Europe",
-		"p-flags/169"
-	],
-	[
-		"flags",
-		"Switzerland",
-		[],
-		"Flag · Europe",
-		"p-flags/170"
-	],
-	[
-		"flags",
-		"Syria",
-		[],
-		"Flag · Middle East",
-		"p-flags/171"
-	],
-	[
-		"flags",
-		"São Tomé and Príncipe",
-		["Sao Tome and Principe"],
-		"Flag · Africa",
-		"p-flags/151"
-	],
-	[
-		"flags",
-		"Taiwan",
-		[],
-		"Flag · Asia",
-		"p-flags/172"
-	],
-	[
-		"flags",
-		"Tajikistan",
-		[],
-		"Flag · Asia",
-		"p-flags/173"
-	],
-	[
-		"flags",
-		"Tanzania",
-		[],
-		"Flag · Africa",
-		"p-flags/174"
-	],
-	[
-		"flags",
-		"Thailand",
-		[],
-		"Flag · Asia",
-		"p-flags/175"
-	],
-	[
-		"flags",
-		"Timor-Leste",
-		["East Timor"],
-		"Flag · Asia",
-		"p-flags/176"
-	],
-	[
-		"flags",
-		"Togo",
-		[],
-		"Flag · Africa",
-		"p-flags/177"
-	],
-	[
-		"flags",
-		"Tonga",
-		[],
-		"Flag · Oceania",
-		"p-flags/178"
-	],
-	[
-		"flags",
-		"Trinidad and Tobago",
-		[],
-		"Flag · North America & Caribbean",
-		"p-flags/179"
-	],
-	[
-		"flags",
-		"Tunisia",
-		[],
-		"Flag · Africa",
-		"p-flags/180"
-	],
-	[
-		"flags",
-		"Turkey",
-		["Türkiye"],
-		"Flag · Europe",
-		"p-flags/181"
-	],
-	[
-		"flags",
-		"Turkmenistan",
-		[],
-		"Flag · Asia",
-		"p-flags/182"
-	],
-	[
-		"flags",
-		"Tuvalu",
-		[],
-		"Flag · Oceania",
-		"p-flags/183"
-	],
-	[
-		"flags",
-		"Uganda",
-		[],
-		"Flag · Africa",
-		"p-flags/184"
-	],
-	[
-		"flags",
-		"Ukraine",
-		[],
-		"Flag · Europe",
-		"p-flags/185"
-	],
-	[
-		"flags",
-		"United Arab Emirates",
-		["UAE"],
-		"Flag · Middle East",
-		"p-flags/186"
-	],
-	[
-		"flags",
-		"United Kingdom",
-		["Britain", "Great Britain"],
-		"Flag · Europe",
-		"p-flags/187"
-	],
-	[
-		"flags",
-		"United States",
-		["USA", "America"],
-		"Flag · North America & Caribbean",
-		"p-flags/188"
-	],
-	[
-		"flags",
-		"Uruguay",
-		[],
-		"Flag · South America",
-		"p-flags/189"
-	],
-	[
-		"flags",
-		"Uzbekistan",
-		[],
-		"Flag · Asia",
-		"p-flags/190"
-	],
-	[
-		"flags",
-		"Vanuatu",
-		[],
-		"Flag · Oceania",
-		"p-flags/191"
-	],
-	[
-		"flags",
-		"Vatican City",
-		["Holy See", "Vatican"],
-		"Flag · Europe",
-		"p-flags/192"
-	],
-	[
-		"flags",
-		"Venezuela",
-		[],
-		"Flag · South America",
-		"p-flags/193"
-	],
-	[
-		"flags",
-		"Vietnam",
-		[],
-		"Flag · Asia",
-		"p-flags/194"
-	],
-	[
-		"flags",
-		"Yemen",
-		[],
-		"Flag · Middle East",
-		"p-flags/195"
-	],
-	[
-		"flags",
-		"Zambia",
-		[],
-		"Flag · Africa",
-		"p-flags/196"
-	],
-	[
-		"flags",
-		"Zimbabwe",
-		[],
-		"Flag · Africa",
-		"p-flags/197"
-	]
-];
-// src/games/pixel/rules.ts
-var PICTURE_COUNTS = [8, 12];
-var pointsAt = (step) => (5 - step) * 100;
-var CAT_CHOICES = ["mixed", ...PIXEL_CATS.map(([id]) => id)];
-var CARDS = PIXEL_CARDS.map(([cat, a, alt, hint, img]) => ({
-	cat,
-	a,
-	alt,
-	hint,
-	img: `/pics/${img}.webp`
-}));
-var atOf$1 = (s) => `${s.idx}:${s.step}`;
-var cardOf$1 = (s) => CARDS[s.deck[s.idx]];
-/** Exact, a small typo, or the answer without its first word ("Mr. Krabs" → "Krabs") when that is long enough. */
-function isRight(card, text) {
-	const g = norm(text);
-	if (!g) return false;
-	const targets = new Set([card.a, ...card.alt].map(norm).filter(Boolean));
-	for (const t of [...targets]) {
-		const short = t.split(" ").slice(1).join(" ");
-		if (short.length >= 5) targets.add(short);
-	}
-	return [...targets].some((t) => closeEnough(g, t));
-}
-function createState$9(players, options, rng) {
-	if (players < 2 || players > 4) throw new Error("Pixel Rewind needs 2–4 players");
-	const total = PICTURE_COUNTS.includes(options.pictures ?? 0) ? options.pictures : 8;
-	const cat = CAT_CHOICES.includes(options.cat) ? options.cat : "mixed";
-	const ids = CARDS.map((_, i) => i).filter((i) => cat === "mixed" || CARDS[i].cat === cat);
-	let deck;
-	if (cat === "mixed") {
-		const byCat = PIXEL_CATS.map(([id]) => shuffle$2(ids.filter((i) => CARDS[i].cat === id), rng));
-		deck = [];
-		for (let k = 0; deck.length < ids.length; k++) for (const list of shuffle$2(byCat, rng)) if (list[k] !== void 0) deck.push(list[k]);
-	} else deck = shuffle$2(ids, rng);
-	const seats = Array.from({ length: players }, (_, i) => i);
-	return {
-		players,
-		deck,
-		total: Math.min(total, deck.length),
-		idx: 0,
-		step: 0,
-		out: [],
-		passed: [],
-		misses: [],
-		scores: seats.map(() => 0),
-		last: null,
-		result: { kind: "playing" }
-	};
-}
-var seatsOf = (s) => Array.from({ length: s.players }, (_, i) => i);
-var waiting = (s) => seatsOf(s).filter((i) => !s.out.includes(i) && !s.passed.includes(i));
-function finish$3(s, winner, gain, events) {
-	const scores = s.scores.map((n, i) => i === winner ? n + gain : n);
-	const last = {
-		card: s.deck[s.idx],
-		winner,
-		gain,
-		step: s.step,
-		misses: s.misses
-	};
-	events.push({
-		kind: "solved",
-		seat: winner ?? void 0,
-		answer: cardOf$1(s).a
-	});
-	const idx = s.idx + 1;
-	if (idx >= s.total) {
-		const best = Math.max(...scores);
-		const top = seatsOf(s).filter((i) => scores[i] === best);
-		events.push({
-			kind: "win",
-			winners: top
-		});
-		return {
-			...s,
-			scores,
-			last,
-			result: {
-				kind: "won",
-				winners: top
-			}
-		};
-	}
-	return {
-		...s,
-		scores,
-		last,
-		idx,
-		step: 0,
-		out: [],
-		passed: [],
-		misses: []
-	};
-}
-function sharpen(s, events) {
-	const anyoneLeft = seatsOf(s).some((i) => !s.out.includes(i));
-	if (s.step >= 4 || !anyoneLeft) return finish$3(s, null, 0, events);
-	events.push({
-		kind: "sharpen",
-		step: s.step + 1
-	});
-	return {
-		...s,
-		step: s.step + 1,
-		passed: []
-	};
-}
-function canMove$1(s, seat) {
-	return s.result.kind === "playing" && waiting(s).includes(seat);
-}
-function legalMoves$8(s, seat) {
-	return canMove$1(s, seat) ? [{
-		kind: "pass",
-		at: atOf$1(s)
-	}, {
-		kind: "answer",
-		text: cardOf$1(s).a,
-		at: atOf$1(s)
-	}] : [];
-}
-function applyMove$11(state, seat, move) {
-	if (state.result.kind !== "playing") throw new Error("game over");
-	if (!canMove$1(state, seat)) throw new Error(state.out.includes(seat) ? "You are out for this picture." : "Wait for it to sharpen.");
-	if (move?.at !== void 0 && move.at !== atOf$1(state)) {
-		if (move.kind === "pass" || move.at.split(":")[0] !== String(state.idx)) throw new Error("Too late: that one has moved on.");
-	}
-	const events = [];
-	if (move?.kind === "pass") {
-		const s = {
-			...state,
-			passed: [...state.passed, seat]
-		};
-		events.push({
-			kind: "pass",
-			seat
-		});
-		return {
-			state: waiting(s).length === 0 ? sharpen(s, events) : s,
-			events
-		};
-	}
-	if (move?.kind !== "answer" || typeof move.text !== "string" || !move.text.trim()) throw new Error("Type an answer.");
-	const text = move.text.trim().slice(0, 60);
-	if (isRight(cardOf$1(state), text)) return {
-		state: finish$3(state, seat, pointsAt(state.step), events),
-		events
-	};
-	const s = {
-		...state,
-		out: [...state.out, seat],
-		misses: [...state.misses, {
-			seat,
-			guess: text
-		}]
-	};
-	events.push({
-		kind: "miss",
-		seat,
-		guess: text
-	});
-	return {
-		state: waiting(s).length === 0 ? sharpen(s, events) : s,
 		events
 	};
 }
@@ -42467,38 +37047,32 @@ function onTimeout$8(state) {
 	};
 	const events = [];
 	return {
-		state: sharpen(state, events),
+		state: next$1(state, null, events),
 		events
 	};
 }
-/** The computer recognises more as the picture sharpens. */
 function chooseMove$9(s, _seat, level, rng) {
-	const odds = level === "simple" ? [
-		.02,
-		.08,
-		.2,
-		.4,
-		.6
-	] : [
-		.06,
-		.18,
-		.4,
-		.65,
-		.85
-	];
-	return rng() < odds[s.step] ? {
+	const odds = level === "simple" ? .4 : .65;
+	const r = rng();
+	if (r < odds) return {
 		kind: "answer",
-		text: cardOf$1(s).a,
+		text: puzzleOf(s).a,
 		at: atOf$1(s)
-	} : {
+	};
+	if (r < odds + .1) return {
+		kind: "answer",
+		text: "not sure",
+		at: atOf$1(s)
+	};
+	return {
 		kind: "pass",
 		at: atOf$1(s)
 	};
 }
-var pixelRules = {
-	id: "pixel",
+var tugRules = {
+	id: "tug",
 	minPlayers: 2,
-	maxPlayers: 4,
+	maxPlayers: 2,
 	setup: (players, options, rng) => createState$9(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind === "playing" ? waiting(s)[0] ?? null : null,
 	canMove: canMove$1,
@@ -52847,17 +47421,6 @@ var ONLINE_GAMES = {
 		concurrent: true,
 		pauseAfter: (events) => events.some((e) => e.kind === "solved") ? 2500 : 0
 	},
-	pixel: {
-		rules: pixelRules,
-		turnSeconds: 8,
-		options: (c) => ({
-			pictures: pixelCount(c.settings?.pictures),
-			cat: pixelCat(c.settings?.cat)
-		}),
-		redact: same,
-		concurrent: true,
-		pauseAfter: (events) => events.some((e) => e.kind === "solved") ? 3500 : 0
-	},
 	clockclash: {
 		rules: clockRules,
 		turnSeconds: 30,
@@ -53015,15 +47578,6 @@ function tugLevel(raw) {
 /** Tug of War puzzle kinds; unknown values become All. */
 function tugKinds(raw) {
 	return KINDS.includes(raw) ? raw : "all";
-}
-/** Pixel Rewind pictures per game; unknown values become 8. */
-function pixelCount(raw) {
-	const n = Number(raw);
-	return PICTURE_COUNTS.includes(n) ? n : 8;
-}
-/** Pixel Rewind category; unknown values become Mixed. */
-function pixelCat(raw) {
-	return CAT_CHOICES.includes(raw) ? raw : "mixed";
 }
 /** Clock Clash rounds; unknown values become 3. */
 function clockRounds(raw) {
@@ -53358,41 +47912,6 @@ var GAMES = [
 				}]
 			}
 		]
-	},
-	{
-		id: "pixel",
-		category: "expression",
-		name: "Pixel Rewind",
-		tagline: "Name the picture as it sharpens. Early guesses score big.",
-		minPlayers: 2,
-		maxPlayers: 4,
-		theme: "theme-pixel",
-		turnSeconds: 8,
-		ready: true,
-		timerLabel: "8 seconds per step, then it sharpens",
-		settings: [{
-			id: "cat",
-			label: "Pictures",
-			hint: "Mixed takes from every category.",
-			options: [{
-				id: "mixed",
-				label: "Mixed"
-			}, ...PIXEL_CATS.map(([id, title]) => ({
-				id,
-				label: title
-			}))]
-		}, {
-			id: "pictures",
-			label: "Length",
-			hint: "Highest score after the last picture wins.",
-			options: [{
-				id: "8",
-				label: "8 pictures"
-			}, {
-				id: "12",
-				label: "12 pictures"
-			}]
-		}]
 	},
 	{
 		id: "tug",

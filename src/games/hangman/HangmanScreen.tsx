@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import type { GameEvent } from '../../engine/types';
 import type { SeatController } from '../../engine/session';
 import { ResultPanel, TurnTimer, seatStyle } from '../../ui/GameChrome';
@@ -25,24 +25,64 @@ export function soundFor(e: GameEvent): SoundName | null {
 
 const ROWS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
 
-/** A bunch of six balloons on strings; each miss pops one, leaving a faint outline. */
-const BALLOONS: [number, number][] = [
-  [32, 24], [52, 16], [72, 24], [24, 46], [50, 40], [76, 46],
+/**
+ * A bunch of six balloons tied together at the bottom. Each miss pops one: it
+ * bursts, then leaves a scrap of rubber on a limp string.
+ */
+const BALLOONS: { x: number; y: number; color: string }[] = [
+  { x: 40, y: 36, color: '#e8478b' },
+  { x: 62, y: 26, color: '#f7c948' },
+  { x: 84, y: 38, color: '#2bb6a3' },
+  { x: 30, y: 66, color: '#7c5cff' },
+  { x: 58, y: 58, color: '#ff8a3d' },
+  { x: 88, y: 68, color: '#3b82f6' },
 ];
+const TIE = { x: 60, y: 132 };
+/** A balloon body: round on top, narrowing a little to the knot. */
+const body = (x: number, y: number) =>
+  `M${x} ${y - 16} C${x + 12.5} ${y - 16} ${x + 13.5} ${y + 4} ${x} ${y + 15} C${x - 13.5} ${y + 4} ${x - 12.5} ${y - 16} ${x} ${y - 16} Z`;
+
 function Balloons({ misses }: { misses: number }) {
+  const id = useId().replace(/:/g, '');
+  const left = MAX_MISSES - Math.min(misses, MAX_MISSES);
   return (
-    <svg className="hm-balloons" viewBox="0 0 100 104" aria-label={`${MAX_MISSES - Math.min(misses, MAX_MISSES)} of ${MAX_MISSES} balloons left`} role="img">
-      {BALLOONS.map(([x, y], i) => {
-        const popped = i >= MAX_MISSES - misses;
+    <svg className="hm-balloons" viewBox="0 0 120 140" aria-label={`${left} of ${MAX_MISSES} balloons left`} role="img">
+      <defs>
+        {BALLOONS.map((b, i) => (
+          <radialGradient key={i} id={`${id}g${i}`} cx="35%" cy="30%" r="75%">
+            <stop offset="0%" stopColor="#fff" stopOpacity=".55" />
+            <stop offset="35%" stopColor={b.color} />
+            <stop offset="100%" stopColor={b.color} stopOpacity=".78" />
+          </radialGradient>
+        ))}
+      </defs>
+      {BALLOONS.map(({ x, y, color }, i) => {
+        const popped = i >= left;
+        const knot = y + 15;
+        if (popped) {
+          return (
+            <g key={i} className="popped">
+              <path className="string limp" d={`M${x} ${knot + 10} Q${x + (i % 2 ? 6 : -6)} ${(knot + TIE.y) / 2 + 8} ${TIE.x} ${TIE.y}`} />
+              <path className="scrap" fill={color} d={`M${x - 4} ${knot + 3} q2 -4 4 -1 q2 -4 4 1 l-2 7 h-4 Z`} />
+              <g className="burst" stroke={color}>
+                {Array.from({ length: 8 }, (_, k) => {
+                  const a = (k * Math.PI) / 4;
+                  return <line key={k} x1={x + Math.cos(a) * 9} y1={y + Math.sin(a) * 9} x2={x + Math.cos(a) * 17} y2={y + Math.sin(a) * 17} />;
+                })}
+              </g>
+            </g>
+          );
+        }
         return (
-          <g key={i} className={popped ? 'popped' : i % 2 ? 'b2' : 'b1'}>
-            {!popped && <path className="string" d={`M${x} ${y + 12} Q${(x + 50) / 2 + (i % 2 ? 4 : -4)} ${(y + 96) / 2} 50 96`} />}
-            <ellipse cx={x} cy={y} rx="9" ry="11" />
-            {!popped && <path className="knot" d={`M${x - 2} ${y + 13} L${x} ${y + 10} L${x + 2} ${y + 13} Z`} />}
-            {!popped && <ellipse className="shine" cx={x - 3} cy={y - 4} rx="2" ry="3.2" />}
+          <g key={i} className="balloon" style={{ animationDelay: `${-i * 0.7}s` }}>
+            <path className="string" d={`M${x} ${knot + 3} Q${(x + TIE.x) / 2 + (i % 2 ? 5 : -5)} ${(knot + TIE.y) / 2} ${TIE.x} ${TIE.y}`} />
+            <path d={body(x, y)} fill={`url(#${id}g${i})`} />
+            <path d={`M${x - 2.5} ${knot + 3} L${x} ${knot - 0.5} L${x + 2.5} ${knot + 3} Z`} fill={color} />
+            <path className="shine" d={`M${x - 7} ${y - 6} Q${x - 6} ${y - 12} ${x - 1} ${y - 13}`} />
           </g>
         );
       })}
+      <path className="bow" d={`M${TIE.x} ${TIE.y} l-6 -3 v6 Z M${TIE.x} ${TIE.y} l6 -3 v6 Z`} />
     </svg>
   );
 }

@@ -50,7 +50,7 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 /* Per-game themes: each game gets its own bright colours. */
 
 /* Accents: pink and yellow on grey and white. Cards and trivia lead with pink; board and party games with yellow. */
-.theme-spades, .theme-dominoes, .theme-hiddenlink, .theme-clockclash, .theme-pixel, .theme-tug, .theme-riddles, .theme-thinktwice, .theme-hangman, .theme-bingo, .theme-war, .theme-gofish { --accent: #e8478b; --accent-2: #f7c948; --surface: #4b5563; }
+.theme-spades, .theme-dominoes, .theme-hiddenlink, .theme-clockclash, .theme-tug, .theme-riddles, .theme-thinktwice, .theme-hangman, .theme-bingo, .theme-war, .theme-gofish { --accent: #e8478b; --accent-2: #f7c948; --surface: #4b5563; }
 .theme-uttt, .theme-checkers, .theme-ttt, .theme-ludi, .theme-four, .theme-morris, .theme-go, .theme-sketch, .theme-imposter, .theme-mystery, .theme-cornered, .theme-default { --accent: #f2b705; --accent-2: #e8478b; --surface: #4b5563; }
 /* Accent as text: pulled toward the ink so yellow stays readable on white and pink on black. */
 [class*="theme-"] { --accent-text: color-mix(in srgb, var(--accent) 70%, var(--ink)); }
@@ -830,16 +830,19 @@ button.small { min-height: 36px; padding: 0 12px; font-size: 0.85rem; margin-lef
 @media (prefers-reduced-motion: reduce) { .dm-table.slam, .dm-slam.on { animation: none; } }
 /* Hangman */
 .hm-stage { display: flex; align-items: center; gap: 14px; margin: 6px 0; }
-.hm-balloons { width: 110px; height: 114px; flex: none; background: var(--surface); border-radius: 14px; padding: 6px; overflow: visible; }
-.hm-balloons .string { fill: none; stroke: rgba(255, 255, 255, .55); stroke-width: 1; }
-.hm-balloons .b1 ellipse, .hm-balloons .b1 .knot { fill: var(--accent); }
-.hm-balloons .b2 ellipse, .hm-balloons .b2 .knot { fill: var(--accent-2); }
-.hm-balloons .shine { fill: rgba(255, 255, 255, .55) !important; }
-.hm-balloons .popped ellipse { fill: none; stroke: rgba(255, 255, 255, .28); stroke-width: 1; stroke-dasharray: 2 3; }
-.hm-balloons g:not(.popped) { animation: hm-float 3.2s ease-in-out infinite alternate; transform-box: fill-box; }
-.hm-balloons g:nth-child(2n) { animation-delay: -1.6s; }
-@keyframes hm-float { to { transform: translateY(-1.5px); } }
-@media (prefers-reduced-motion: reduce) { .hm-balloons g { animation: none; } }
+.hm-balloons { width: 132px; height: 154px; flex: none; border-radius: 16px; padding: 4px; overflow: visible; background: linear-gradient(180deg, #d9efff 0%, #fdf1f7 100%); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .05); }
+.hm-balloons .string { fill: none; stroke: #8a94a6; stroke-width: .8; }
+.hm-balloons .string.limp { stroke-dasharray: none; opacity: .6; }
+.hm-balloons .shine { fill: none; stroke: rgba(255, 255, 255, .85); stroke-width: 2.2; stroke-linecap: round; }
+.hm-balloons .bow { fill: #e8478b; }
+.hm-balloons .balloon { transform-box: view-box; transform-origin: 60px 132px; animation: hm-sway 3.6s ease-in-out infinite alternate; }
+@keyframes hm-sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+.hm-balloons .burst line { stroke-width: 2; stroke-linecap: round; }
+.hm-balloons .burst { transform-box: fill-box; transform-origin: center; animation: hm-burst .45s ease-out forwards; }
+@keyframes hm-burst { from { opacity: 1; transform: scale(.4); } to { opacity: 0; transform: scale(1.3); } }
+.hm-balloons .scrap { opacity: .85; }
+@media (prefers-color-scheme: dark) { .hm-balloons { background: linear-gradient(180deg, #1d2b4a 0%, #2b2140 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); } .hm-balloons .string { stroke: #b7c0d0; } }
+@media (prefers-reduced-motion: reduce) { .hm-balloons .balloon { animation: none; } .hm-balloons .burst { display: none; } }
 .hm-side { min-width: 0; }
 .hm-cat { margin: 0; font-weight: 800; font-size: 1.05rem; }
 .hm-misses { margin: 2px 0; opacity: .75; }
@@ -966,11 +969,6 @@ button.bg-sq.on { color: #fff; }
 .cc-sub { margin: 4px 0; font-weight: 600; }
 @keyframes cc-pulse { 50% { opacity: .5; } }
 @media (prefers-reduced-motion: reduce) { .cc-prompt, .cc-seat.active .cc-clock.low { animation: none; } }
-
-/* Pixel Rewind */
-.px-canvas { display: block; margin: 10px auto; width: auto; height: auto; max-width: 100%; max-height: 250px; border-radius: 12px; image-rendering: pixelated; background: #fff; }
-.px-full { display: block; margin: 10px auto; width: 100%; max-width: 280px; max-height: 240px; object-fit: contain; border-radius: 12px; }
-.px-hint { margin: 4px 0; font-weight: 700; color: var(--accent-text); }
 
 /* Tug of War */
 .tg-rope { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin: 8px 0; }

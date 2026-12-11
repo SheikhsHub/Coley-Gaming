@@ -17,6 +17,7 @@ import type { BoardSize } from '../games/go/rules';
 import { CorneredScreen } from '../games/cornered/CorneredScreen';
 import { SpadesScreen } from '../games/spades/SpadesScreen';
 import { roomCall } from '../online/client';
+import { LockInSheet, StatsSheet } from './Stats';
 import { CODE_RE, type RoomConfig, type SeatView } from '../online/protocol';
 import { imposterOptions, isOnlineGame, mysteryOptions, spadesSettings } from '../online/registry';
 import { seatControllers, useRoomView, type OnlineHandle } from '../online/useOnlineGame';
@@ -143,6 +144,7 @@ export function JoinRoom({
           Your name
           <input value={name} maxLength={16} autoComplete="nickname" onChange={(e) => setName(e.target.value)} />
         </label>
+        <p className="note">Want your wins and losses saved? Once you are in the room, tap Save my stats to lock in your name. Your stats start from that moment.</p>
         {error && <p className="warn">{error}</p>}
         <div className="actions">
           <button className="primary" type="submit" disabled={!ready}>
@@ -191,9 +193,13 @@ export function RoomScreen({
 function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (v: SeatView) => void; onExit: () => void }) {
   const { view, live, accept } = useRoomView(initial.code, initial.seat, initial, onView);
   const [picking, setPicking] = useState(false);
+  const [locking, setLocking] = useState(false);
+  const [showStats, setShowStats] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const game = gameById(view.config.game);
+  const me = view.members.find((m) => m.seat === view.seat);
   const waitingFor = view.config.seats.filter((s) => s === 'remote').length - view.members.length;
   const link = roomLink(view.code);
 
@@ -254,7 +260,7 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
           const who =
             kind === 'remote'
               ? member
-                ? `${member.name}${i === view.seat ? ' (you)' : ''}${member.userId === view.host ? ' · host' : ''}`
+                ? `${member.name}${i === view.seat ? ' (you)' : ''}${member.userId === view.host ? ' · host' : ''}${member.stats ? ' · stats saved' : ''}`
                 : 'Waiting to join…'
               : `Computer · ${kind === 'simple' ? 'Simple' : 'Challenging'}`;
           return (
@@ -264,19 +270,43 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
                   <Icon id={p.icon} title={p.name} />
                 </span>
                 <span className="room-who">{who}</span>
+                {i === view.seat && member && !member.stats && (
+                  <button className="secondary small" onClick={() => setLocking(true)}>
+                    Save my stats
+                  </button>
+                )}
               </div>
             </li>
           );
         })}
       </ol>
 
+      {notice && <p className="note good">{notice}</p>}
       {error && <p className="warn">{error}</p>}
       <div className="actions">
+        <button className="secondary" onClick={() => setShowStats(true)}>
+          Stats
+        </button>
         <button className="primary" disabled={waitingFor > 0} onClick={() => void start()}>
           {waitingFor > 0 ? `Waiting for ${waitingFor} more` : 'Start game'}
         </button>
       </div>
       <p className="note">Anyone in the room can pick the game or start it. New people can join with the code while you are here.</p>
+      {locking && me && (
+        <LockInSheet
+          name={me.name}
+          onClose={() => setLocking(false)}
+          onLock={async (pin) => {
+            const r = await roomCall({ action: 'lockin', code: view.code, pin });
+            if (!r.ok) return r.error;
+            accept(r.view);
+            setNotice(r.notice ?? null);
+            setLocking(false);
+            return null;
+          }}
+        />
+      )}
+      {showStats && <StatsSheet onClose={() => setShowStats(false)} />}
       {picking && (
         <GamePicker
           people={view.members.length}

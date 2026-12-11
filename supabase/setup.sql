@@ -9,6 +9,9 @@
 --   * The full game lives in room_secrets, which no browser can read.
 --   * Only the room server (Vercel function, using the secret key) writes,
 --     through cg_save_room / cg_load_room, which browsers cannot call.
+--   * Saved player stats (players, player_devices, player_results) are server
+--     only too: browsers cannot read PIN hashes or write results. The room
+--     server records a result when a game ends and serves the stats table.
 
 create table if not exists public.rooms (
   code        text primary key check (code ~ '^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{5}$'),
@@ -46,10 +49,46 @@ create table if not exists public.room_views (
   primary key (room_code, seat)
 );
 
+-- Saved stats: a name locked in with a 4-digit PIN (stored only as a salted hash).
+create table if not exists public.players (
+  id            uuid primary key default gen_random_uuid(),
+  name_key      text not null unique,
+  name          text not null,
+  pin_salt      text not null,
+  pin_hash      text not null,
+  failed_tries  integer not null default 0,
+  locked_until  timestamptz,
+  created_at    timestamptz not null default now()
+);
+
+-- The player each phone last locked in as, so the PIN is asked once per phone.
+create table if not exists public.player_devices (
+  user_id    uuid primary key references auth.users (id) on delete cascade,
+  player_id  uuid not null references public.players (id) on delete cascade,
+  linked_at  timestamptz not null default now()
+);
+
+-- One line per finished online game per locked-in player.
+create table if not exists public.player_results (
+  player_id     uuid not null references public.players (id) on delete cascade,
+  game          text not null,
+  outcome       text not null check (outcome in ('win', 'loss', 'draw')),
+  room_code     text not null,
+  room_version  integer not null,
+  played_at     timestamptz not null default now(),
+  primary key (player_id, room_code, room_version)
+);
+
+alter table public.room_members add column if not exists player_id uuid references public.players (id) on delete set null;
+
 alter table public.rooms        enable row level security;
 alter table public.room_secrets enable row level security;
 alter table public.room_members enable row level security;
 alter table public.room_views   enable row level security;
+alter table public.players        enable row level security;
+alter table public.player_devices enable row level security;
+alter table public.player_results enable row level security;
+revoke all on public.players, public.player_devices, public.player_results from anon, authenticated;
 
 -- Belt and braces on top of RLS: browsers get no table rights except reading views.
 revoke all on public.rooms, public.room_secrets, public.room_members, public.room_views from anon, authenticated;
@@ -89,7 +128,7 @@ as $$
     'code', r.code, 'host', r.host, 'config', r.config, 'phase', r.phase, 'version', r.version,
     'session', s.session, 'lock', s.lock, 'resumeAt', s.resume_at, 'updatedAt', s.updated_at,
     'members', coalesce((
-      select jsonb_agg(jsonb_build_object('userId', m.user_id, 'seat', m.seat, 'name', m.name) order by m.seat)
+      select jsonb_agg(jsonb_build_object('userId', m.user_id, 'seat', m.seat, 'name', m.name, 'playerId', m.player_id) order by m.seat)
       from public.room_members m where m.room_code = r.code
     ), '[]'::jsonb)
   )
@@ -135,10 +174,11 @@ begin
   delete from public.room_members
    where room_code = v_code
      and user_id not in (select (m->>'userId')::uuid from jsonb_array_elements(p_room->'members') m);
-  insert into public.room_members (room_code, user_id, seat, name)
-  select v_code, (m->>'userId')::uuid, (m->>'seat')::integer, m->>'name'
+  insert into public.room_members (room_code, user_id, seat, name, player_id)
+  select v_code, (m->>'userId')::uuid, (m->>'seat')::integer, m->>'name', nullif(m->>'playerId', '')::uuid
     from jsonb_array_elements(p_room->'members') m
-  on conflict (room_code, user_id) do update set seat = excluded.seat, name = excluded.name;
+    order by (m->>'seat')::integer
+  on conflict (room_code, user_id) do update set seat = excluded.seat, name = excluded.name, player_id = excluded.player_id;
 
   insert into public.room_views (room_code, seat, version, view)
   select v_code, (v->>'seat')::integer, (p_room->>'version')::integer, v->'view'
@@ -154,6 +194,7 @@ revoke all on function public.cg_save_room(jsonb, integer, jsonb) from public, a
 grant execute on function public.cg_load_room(text) to service_role;
 grant execute on function public.cg_save_room(jsonb, integer, jsonb) to service_role;
 grant all on public.rooms, public.room_secrets, public.room_members, public.room_views to service_role;
+grant all on public.players, public.player_devices, public.player_results to service_role;
 
 -- Live updates: players' devices hear about changes to their own seat's view.
 do $$

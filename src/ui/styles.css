@@ -643,3 +643,16 @@ fieldset.variants { flex-wrap: wrap; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .room-menu { display: grid; gap: 8px; }
 .room-menu .note { margin: 0 0 8px; }
+
+/* Saved stats */
+button.small { min-height: 36px; padding: 0 12px; font-size: 0.85rem; margin-left: auto; }
+.note.good { color: #17663a; font-weight: 650; }
+.stats-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.stats-list > li { border-radius: 14px; background: var(--paper, #f6f4ef); }
+.stats-list summary { display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; list-style: none; }
+.stats-list summary::-webkit-details-marker { display: none; }
+.stats-rank { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent, var(--ink)); color: var(--white); font-weight: 750; font-size: 0.85rem; flex: none; }
+.stats-name { font-weight: 750; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stats-line { font-variant-numeric: tabular-nums; font-weight: 650; white-space: nowrap; }
+.stats-list ul { list-style: none; margin: 0; padding: 0 14px 12px 50px; display: grid; gap: 4px; }
+.stats-list ul li { display: flex; justify-content: space-between; gap: 12px; font-size: 0.92rem; }

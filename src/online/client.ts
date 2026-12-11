@@ -6,7 +6,7 @@
  * meant to be public; the database rules decide what this browser may read.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { RoomRequest, RoomResponse, SeatView } from './protocol';
+import type { RoomRequest, RoomResponse, SeatView, StatsResponse } from './protocol';
 
 const URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
@@ -38,7 +38,16 @@ export async function ensureSignedIn(): Promise<string> {
   return signed.session.access_token;
 }
 
-export async function roomCall(req: RoomRequest): Promise<RoomResponse> {
+export function roomCall(req: Exclude<RoomRequest, { action: 'stats' }>): Promise<RoomResponse> {
+  return post<RoomResponse>(req);
+}
+
+/** Everyone's saved wins and losses. */
+export function statsCall(): Promise<StatsResponse> {
+  return post<StatsResponse>({ action: 'stats' });
+}
+
+async function post<T extends { ok: boolean }>(req: RoomRequest): Promise<T | { ok: false; error: string }> {
   let token: string;
   try {
     token = await ensureSignedIn();
@@ -51,7 +60,7 @@ export async function roomCall(req: RoomRequest): Promise<RoomResponse> {
       headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
       body: JSON.stringify(req),
     });
-    const body = (await res.json().catch(() => null)) as RoomResponse | null;
+    const body = (await res.json().catch(() => null)) as T | null;
     return body ?? { ok: false, error: `Server error (${res.status}). Try again.` };
   } catch {
     return { ok: false, error: 'No connection. Check your internet and try again.' };

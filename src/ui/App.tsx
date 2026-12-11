@@ -27,6 +27,7 @@ import { defaultProfile } from './players';
 import { Lobby } from './Lobby';
 import { Setup, type SetupResult } from './Setup';
 import { RulesSheet } from './RulesSheet';
+import { StatsSheet } from './Stats';
 import { JoinRoom, RoomScreen, normaliseCode, roomConfig, savedRoom } from './RoomScreen';
 import { isMuted, play, setMuted } from './sound';
 
@@ -54,6 +55,7 @@ export function App() {
   const [screen, setScreen] = useState<Screen>(firstScreen);
   const [muted, setMutedState] = useState(isMuted);
   const [rulesOpen, setRulesOpen] = useState(false);
+  const [statsOpen, setStatsOpen] = useState(false);
   // The game a room is on now (it can change while the room stays open).
   const [roomGame, setRoomGame] = useState<string | null>(null);
   // The game whose rules the "?" button shows, on screens where a game is in play.
@@ -90,7 +92,8 @@ export function App() {
         </button>
       )}
       {rulesOpen && rulesGame && <RulesSheet gameId={rulesGame.id} title={rulesGame.name} onClose={() => setRulesOpen(false)} />}
-      {screen.name === 'lobby' && <Lobby onPick={toSetup} onJoin={onlineAvailable ? () => setScreen({ name: 'join' }) : undefined} />}
+      {screen.name === 'lobby' && <Lobby onPick={toSetup} onJoin={onlineAvailable ? () => setScreen({ name: 'join' }) : undefined} onStats={onlineAvailable ? () => setStatsOpen(true) : undefined} />}
+      {statsOpen && <StatsSheet onClose={() => setStatsOpen(false)} />}
       {screen.name === 'join' && <JoinRoom code={screen.code} resume={screen.resume} onBack={toLobby} onJoined={(view) => setScreen({ name: 'room', view })} />}
       {screen.name === 'room' && <RoomScreen key={screen.view.code} initial={screen.view} onExit={toLobby} onGame={setRoomGame} />}
       {screen.name === 'setup' && (

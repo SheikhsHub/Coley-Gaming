@@ -5553,6 +5553,113 @@ var GAMES = [
 function gameById(id) {
 	return GAMES.find((g) => g.id === id);
 }
+// server/stats.ts
+var StatsError = class extends Error {};
+var LOCK_MS = 9e5;
+var ITERATIONS = 1e5;
+var nameKey = (name) => name.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
+var b64 = (bytes) => btoa(String.fromCharCode(...bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes)));
+var unb64 = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+async function hashPin(pin, salt) {
+	const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveBits"]);
+	return b64(await crypto.subtle.deriveBits({
+		name: "PBKDF2",
+		hash: "SHA-256",
+		salt: unb64(salt),
+		iterations: ITERATIONS
+	}, key, 256));
+}
+function sameText(a, b) {
+	if (a.length !== b.length) return false;
+	let diff = 0;
+	for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+	return diff === 0;
+}
+/** Win/loss/draw for each person seat when a game ends. */
+function outcomes(status, seats) {
+	const out = /* @__PURE__ */ new Map();
+	for (const seat of seats) if (status.kind === "draw") out.set(seat, "draw");
+	else if (status.kind === "won") out.set(seat, status.winners.includes(seat) ? "win" : "loss");
+	return out;
+}
+function createStatsService(store, now = Date.now) {
+	/** Locks in a name with a PIN (new name: starts its record; known name: checks the PIN). */
+	async function lockIn(userId, name, pin) {
+		if (!/^\d{4}$/.test(pin)) throw new StatsError("The PIN is 4 numbers.");
+		const key = nameKey(name);
+		if (!key) throw new StatsError("Please type a name.");
+		let player = await store.findPlayer(key);
+		let created = false;
+		if (!player) {
+			const salt = b64(crypto.getRandomValues(/* @__PURE__ */ new Uint8Array(16)));
+			player = await store.createPlayer({
+				nameKey: key,
+				name,
+				pinSalt: salt,
+				pinHash: await hashPin(pin, salt)
+			});
+			created = Boolean(player);
+			player ??= await store.findPlayer(key);
+			if (!player) throw new StatsError("Could not save that name. Try again.");
+		}
+		if (!created) {
+			const t = now();
+			if (player.lockedUntil && player.lockedUntil > t) throw new StatsError(`Too many wrong PINs for ${player.name}. Try again in ${Math.ceil((player.lockedUntil - t) / 6e4)} minutes.`);
+			if (!sameText(await hashPin(pin, player.pinSalt), player.pinHash)) {
+				const tries = player.failedTries + 1;
+				await store.setTries(player.id, tries >= 5 ? 0 : tries, tries >= 5 ? t + LOCK_MS : null);
+				throw new StatsError(tries >= 5 ? `Too many wrong PINs for ${player.name}. Try again in 15 minutes.` : `Wrong PIN for ${player.name}. ${player.name} is already saved, so use the PIN picked the first time.`);
+			}
+			if (player.failedTries || player.lockedUntil) await store.setTries(player.id, 0, null);
+		}
+		await store.devicePut(userId, player.id);
+		return {
+			playerId: player.id,
+			created,
+			name: player.name
+		};
+	}
+	/** The saved player for this phone, if it locked in under this same name before. */
+	async function linked(userId, name) {
+		try {
+			const d = await store.deviceGet(userId);
+			return d && d.nameKey === nameKey(name) ? d.playerId : null;
+		} catch {
+			return null;
+		}
+	}
+	async function record(rows) {
+		if (rows.length) await store.record(rows);
+	}
+	async function table() {
+		const byPlayer = /* @__PURE__ */ new Map();
+		for (const r of await store.results()) {
+			const p = byPlayer.get(r.playerId) ?? {
+				name: r.name,
+				wins: 0,
+				losses: 0,
+				draws: 0,
+				games: {}
+			};
+			const g = p.games[r.game] ??= {
+				wins: 0,
+				losses: 0,
+				draws: 0
+			};
+			const field = r.outcome === "win" ? "wins" : r.outcome === "loss" ? "losses" : "draws";
+			p[field]++;
+			g[field]++;
+			byPlayer.set(r.playerId, p);
+		}
+		return [...byPlayer.values()].sort((a, b) => b.wins - a.wins || a.losses - b.losses || a.name.localeCompare(b.name));
+	}
+	return {
+		lockIn,
+		linked,
+		record,
+		table
+	};
+}
 // src/online/protocol.ts
 /** Unambiguous letters and digits (no 0/O, 1/I/L). */
 var CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -5656,7 +5763,12 @@ function viewFor(room, seat, now) {
 		version: room.version,
 		phase: room.phase,
 		config: room.config,
-		members: room.members,
+		members: room.members.map(({ userId, seat: s, name, playerId }) => ({
+			userId,
+			seat: s,
+			name,
+			...playerId ? { stats: true } : {}
+		})),
 		host: room.host,
 		game: s ? game.redact(s.game, seat, over) : null,
 		status: s ? s.status : { kind: "playing" },
@@ -5681,7 +5793,24 @@ function allViews(room, now) {
 function createRoomService(store, deps = {
 	now: Date.now,
 	rng: cryptoRng()
-}) {
+}, stats) {
+	/** Saves each locked-in person's result when a game has just ended. Never blocks the game. */
+	async function recordEnd(before, after) {
+		if (!stats || before.phase !== "playing" || after.phase !== "over" || !after.session) return;
+		const result = outcomes(after.session.status, after.members.map((m) => m.seat));
+		const rows = after.members.flatMap((m) => m.playerId && result.has(m.seat) ? [{
+			playerId: m.playerId,
+			game: after.config.game,
+			outcome: result.get(m.seat),
+			roomCode: after.code,
+			roomVersion: after.version
+		}] : []);
+		try {
+			await stats.record(rows);
+		} catch (e) {
+			console.error("stats record failed", e);
+		}
+	}
 	const newCode = () => Array.from({ length: 5 }, () => CODE_ALPHABET[Math.floor(deps.rng() * CODE_ALPHABET.length)]).join("");
 	async function load(code) {
 		if (typeof code !== "string" || !CODE_RE.test(code.toUpperCase())) fail("Room codes are 5 letters or numbers.");
@@ -5700,7 +5829,10 @@ function createRoomService(store, deps = {
 				version: room.version + 1,
 				updatedAt: now
 			};
-			if (await store.save(saved, room.version, allViews(saved, now))) return respond(saved, userId, now);
+			if (await store.save(saved, room.version, allViews(saved, now))) {
+				await recordEnd(room, saved);
+				return respond(saved, userId, now);
+			}
 		}
 		return fail("The room is busy. Try again.");
 	}
@@ -5746,7 +5878,8 @@ function createRoomService(store, deps = {
 				members: [{
 					userId,
 					seat,
-					name
+					name,
+					playerId: await stats?.linked(userId, name) ?? null
 				}],
 				session: null,
 				lock: null,
@@ -5764,6 +5897,7 @@ function createRoomService(store, deps = {
 				case "view": return respond(await load(req.code), userId, deps.now());
 				case "join": {
 					const name = cleanName(req.name);
+					const playerId = await stats?.linked(userId, name) ?? null;
 					return await mutate(req.code, userId, (room) => {
 						if (memberOf(room, userId)) return null;
 						if (room.phase !== "lobby") fail("This game has already started. You can join when they are back in the room lobby.");
@@ -5792,7 +5926,8 @@ function createRoomService(store, deps = {
 							members: [...room.members, {
 								userId,
 								seat,
-								name
+								name,
+								playerId
 							}]
 						};
 					});
@@ -5823,6 +5958,32 @@ function createRoomService(store, deps = {
 						resumeAt: now
 					};
 				});
+				case "lockin": {
+					if (!stats) fail("Saved stats are not set up yet.");
+					const room = await load(req.code);
+					const me = memberOf(room, userId) ?? fail("You are not in this room.");
+					const pin = typeof req.pin === "string" ? req.pin : "";
+					let locked;
+					try {
+						locked = await stats.lockIn(userId, me.name, pin);
+					} catch (e) {
+						if (e instanceof StatsError) throw e;
+						console.error("stats lock-in failed", e);
+						return fail("Saved stats are not switched on yet. Try again later.");
+					}
+					const r = await mutate(req.code, userId, (cur) => ({
+						...cur,
+						members: cur.members.map((m) => m.userId === userId ? {
+							...m,
+							playerId: locked.playerId
+						} : m)
+					}));
+					const notice = locked.created ? `${locked.name} is locked in. Your stats start now, with this game.` : `Welcome back, ${locked.name}. Your record carries on from here.`;
+					return r.ok ? {
+						...r,
+						notice
+					} : r;
+				}
 				case "lobby": return await mutate(req.code, userId, (room, now) => {
 					memberOf(room, userId) ?? fail("You are not in this room.");
 					if (room.phase === "lobby") return null;
@@ -5874,14 +6035,35 @@ function createRoomService(store, deps = {
 				default: return fail("Unknown request.");
 			}
 		} catch (e) {
-			if (e instanceof RoomError) return {
+			if (e instanceof RoomError || e instanceof StatsError) return {
 				ok: false,
 				error: e.message
 			};
 			throw e;
 		}
 	}
-	return { handle };
+	async function table() {
+		if (!stats) return {
+			ok: false,
+			error: "Saved stats are not set up yet."
+		};
+		try {
+			return {
+				ok: true,
+				players: await stats.table()
+			};
+		} catch (e) {
+			console.error("stats read failed", e);
+			return {
+				ok: false,
+				error: "Could not load the stats. Try again."
+			};
+		}
+	}
+	return {
+		handle,
+		table
+	};
 }
 // server/supabaseStore.ts
 function supabaseStore(db) {
@@ -5899,6 +6081,86 @@ function supabaseStore(db) {
 			});
 			if (error) throw new Error(`save failed: ${error.message}`);
 			return data === true;
+		}
+	};
+}
+// server/supabaseStats.ts
+var toRow = (p) => ({
+	id: p.id,
+	nameKey: p.name_key,
+	name: p.name,
+	pinSalt: p.pin_salt,
+	pinHash: p.pin_hash,
+	failedTries: p.failed_tries,
+	lockedUntil: p.locked_until ? Date.parse(p.locked_until) : null
+});
+var check = (what, error) => {
+	if (error) throw new Error(`${what} failed: ${error.message}`);
+};
+function supabaseStats(db) {
+	return {
+		async findPlayer(key) {
+			const { data, error } = await db.from("players").select("*").eq("name_key", key).maybeSingle();
+			check("find player", error);
+			return data ? toRow(data) : null;
+		},
+		async createPlayer(row) {
+			const { data, error } = await db.from("players").insert({
+				name_key: row.nameKey,
+				name: row.name,
+				pin_salt: row.pinSalt,
+				pin_hash: row.pinHash
+			}).select("*").maybeSingle();
+			if (error?.code === "23505") return null;
+			check("create player", error);
+			return data ? toRow(data) : null;
+		},
+		async setTries(id, failedTries, lockedUntil) {
+			const { error } = await db.from("players").update({
+				failed_tries: failedTries,
+				locked_until: lockedUntil ? new Date(lockedUntil).toISOString() : null
+			}).eq("id", id);
+			check("set tries", error);
+		},
+		async deviceGet(userId) {
+			const { data, error } = await db.from("player_devices").select("player_id, players(name_key)").eq("user_id", userId).maybeSingle();
+			check("device get", error);
+			const d = data;
+			return d?.players ? {
+				playerId: d.player_id,
+				nameKey: d.players.name_key
+			} : null;
+		},
+		async devicePut(userId, playerId) {
+			const { error } = await db.from("player_devices").upsert({
+				user_id: userId,
+				player_id: playerId,
+				linked_at: (/* @__PURE__ */ new Date()).toISOString()
+			});
+			check("device put", error);
+		},
+		async record(rows) {
+			const { error } = await db.from("player_results").upsert(rows.map((r) => ({
+				player_id: r.playerId,
+				game: r.game,
+				outcome: r.outcome,
+				room_code: r.roomCode,
+				room_version: r.roomVersion
+			})), {
+				onConflict: "player_id,room_code,room_version",
+				ignoreDuplicates: true
+			});
+			check("record", error);
+		},
+		async results() {
+			const { data, error } = await db.from("player_results").select("player_id, game, outcome, players(name)").limit(2e4);
+			check("results", error);
+			return (data ?? []).map((r) => ({
+				playerId: r.player_id,
+				name: r.players?.name ?? "Player",
+				game: r.game,
+				outcome: r.outcome
+			}));
 		}
 	};
 }
@@ -5929,7 +6191,7 @@ function service() {
 	} });
 	return {
 		db,
-		rooms: createRoomService(supabaseStore(db))
+		rooms: createRoomService(supabaseStore(db), void 0, createStatsService(supabaseStats(db)))
 	};
 }
 var cached = null;
@@ -5970,6 +6232,7 @@ async function POST(request) {
 		}, 400);
 	}
 	try {
+		if (body?.action === "stats") return json(await cached.rooms.table());
 		const result = await cached.rooms.handle(data.user.id, body);
 		return json(result, result.ok ? 200 : 400);
 	} catch (e) {

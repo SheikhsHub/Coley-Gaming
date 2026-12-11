@@ -17,6 +17,7 @@ import type { Rng, Seat } from '../src/engine/types';
 import { PLAYER_COLOURS, PLAYER_ICONS, type PlayerProfile } from '../src/ui/players';
 import { ONLINE_GAMES, isOnlineGame } from '../src/online/registry';
 import { gameById } from '../src/games/catalog';
+import { StatsError, outcomes, type ResultRow, type StatsService } from './stats';
 import {
   CODE_ALPHABET,
   CODE_RE,
@@ -26,7 +27,13 @@ import {
   type RoomRequest,
   type RoomResponse,
   type SeatView,
+  type StatsResponse,
 } from '../src/online/protocol';
+
+/** A member as the server keeps it: the saved-player link never leaves the server. */
+export interface RoomMember extends Member {
+  playerId?: string | null;
+}
 
 export interface RoomRecord {
   code: string;
@@ -34,7 +41,7 @@ export interface RoomRecord {
   config: RoomConfig;
   phase: RoomPhase;
   version: number;
-  members: Member[];
+  members: RoomMember[];
   session: SessionState<unknown> | null;
   lock: { hash: string; secret: string; map: number[] } | null;
   /** Computers and timeouts wait until this time. */
@@ -112,7 +119,7 @@ function freshProfile(taken: PlayerProfile[], name: string): PlayerProfile {
  * their order, name, icon and colour; seats left open by people who never
  * joined are dropped; computers fill up to the new game's minimum.
  */
-function switchConfig(room: RoomRecord, raw: unknown): { config: RoomConfig; members: Member[] } {
+function switchConfig(room: RoomRecord, raw: unknown): { config: RoomConfig; members: RoomMember[] } {
   const c = (raw ?? {}) as Partial<RoomConfig>;
   if (typeof c.game !== 'string' || !isOnlineGame(c.game)) fail('That game cannot be played online.');
   const game = ONLINE_GAMES[c.game as RoomConfig['game']];
@@ -146,7 +153,7 @@ export function viewFor(room: RoomRecord, seat: Seat, now: number): SeatView {
     version: room.version,
     phase: room.phase,
     config: room.config,
-    members: room.members,
+    members: room.members.map(({ userId, seat: s, name, playerId }) => ({ userId, seat: s, name, ...(playerId ? { stats: true } : {}) })),
     host: room.host,
     game: s ? game.redact(s.game, seat, over) : null,
     status: s ? s.status : { kind: 'playing' },
@@ -163,7 +170,21 @@ function allViews(room: RoomRecord, now: number) {
   return room.config.seats.map((_, seat) => ({ seat, view: viewFor(room, seat, now) }));
 }
 
-export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date.now, rng: cryptoRng() }) {
+export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date.now, rng: cryptoRng() }, stats?: StatsService) {
+  /** Saves each locked-in person's result when a game has just ended. Never blocks the game. */
+  async function recordEnd(before: RoomRecord, after: RoomRecord) {
+    if (!stats || before.phase !== 'playing' || after.phase !== 'over' || !after.session) return;
+    const result = outcomes(after.session.status, after.members.map((m) => m.seat));
+    const rows: ResultRow[] = after.members.flatMap((m) =>
+      m.playerId && result.has(m.seat) ? [{ playerId: m.playerId, game: after.config.game, outcome: result.get(m.seat)!, roomCode: after.code, roomVersion: after.version }] : [],
+    );
+    try {
+      await stats.record(rows);
+    } catch (e) {
+      console.error('stats record failed', e);
+    }
+  }
+
   const newCode = () => Array.from({ length: 5 }, () => CODE_ALPHABET[Math.floor(deps.rng() * CODE_ALPHABET.length)]).join('');
 
   async function load(code: unknown): Promise<RoomRecord> {
@@ -182,7 +203,10 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
       const next = await change(room, now);
       if (!next) return respond(room, userId, now);
       const saved: RoomRecord = { ...next, version: room.version + 1, updatedAt: now };
-      if (await store.save(saved, room.version, allViews(saved, now))) return respond(saved, userId, now);
+      if (await store.save(saved, room.version, allViews(saved, now))) {
+        await recordEnd(room, saved);
+        return respond(saved, userId, now);
+      }
     }
     return fail('The room is busy. Try again.');
   }
@@ -218,7 +242,7 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
         config,
         phase: 'lobby',
         version: 1,
-        members: [{ userId, seat, name }],
+        members: [{ userId, seat, name, playerId: (await stats?.linked(userId, name)) ?? null }],
         session: null,
         lock: null,
         resumeAt: now,
@@ -242,6 +266,7 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
 
         case 'join': {
           const name = cleanName(req.name);
+          const playerId = (await stats?.linked(userId, name)) ?? null;
           return await mutate(req.code, userId, (room) => {
             const me = memberOf(room, userId);
             // Rejoining (reconnect, new tab): same seat, nothing to change.
@@ -260,7 +285,7 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
               profiles = [...profiles, freshProfile(profiles, name)];
             } else fail('This room is full.');
             profiles = profiles.map((p, i) => (i === seat ? { ...p, name } : p));
-            return { ...room, config: { ...room.config, seats, profiles }, members: [...room.members, { userId, seat, name }] };
+            return { ...room, config: { ...room.config, seats, profiles }, members: [...room.members, { userId, seat, name, playerId }] };
           });
         }
 
@@ -282,6 +307,29 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
             }
             return { ...room, session, lock, phase: 'playing', resumeAt: now };
           });
+
+        case 'lockin': {
+          if (!stats) fail('Saved stats are not set up yet.');
+          const room = await load(req.code);
+          const me = memberOf(room, userId) ?? fail('You are not in this room.');
+          const pin = typeof req.pin === 'string' ? req.pin : '';
+          let locked: Awaited<ReturnType<StatsService['lockIn']>>;
+          try {
+            locked = await stats!.lockIn(userId, me.name, pin);
+          } catch (e) {
+            if (e instanceof StatsError) throw e;
+            console.error('stats lock-in failed', e);
+            return fail('Saved stats are not switched on yet. Try again later.');
+          }
+          const r = await mutate(req.code, userId, (cur) => ({
+            ...cur,
+            members: cur.members.map((m) => (m.userId === userId ? { ...m, playerId: locked.playerId } : m)),
+          }));
+          const notice = locked.created
+            ? `${locked.name} is locked in. Your stats start now, with this game.`
+            : `Welcome back, ${locked.name}. Your record carries on from here.`;
+          return r.ok ? { ...r, notice } : r;
+        }
 
         case 'lobby':
           return await mutate(req.code, userId, (room, now) => {
@@ -339,12 +387,22 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
           return fail('Unknown request.');
       }
     } catch (e) {
-      if (e instanceof RoomError) return { ok: false, error: e.message };
+      if (e instanceof RoomError || e instanceof StatsError) return { ok: false, error: e.message };
       throw e;
     }
   }
 
-  return { handle };
+  async function table(): Promise<StatsResponse> {
+    if (!stats) return { ok: false, error: 'Saved stats are not set up yet.' };
+    try {
+      return { ok: true, players: await stats.table() };
+    } catch (e) {
+      console.error('stats read failed', e);
+      return { ok: false, error: 'Could not load the stats. Try again.' };
+    }
+  }
+
+  return { handle, table };
 }
 
 /** In-memory store for tests and local development. */

@@ -10,6 +10,8 @@
 import { createClient } from '@supabase/supabase-js';
 import { createRoomService } from './rooms';
 import { supabaseStore } from './supabaseStore';
+import { supabaseStats } from './supabaseStats';
+import { createStatsService } from './stats';
 import type { RoomRequest } from '../src/online/protocol';
 
 declare const process: { env: Record<string, string | undefined> };
@@ -22,7 +24,7 @@ function service() {
   const key = process.env.SUPABASE_SECRET_KEY;
   if (!url || !key) return null;
   const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-  return { db, rooms: createRoomService(supabaseStore(db)) };
+  return { db, rooms: createRoomService(supabaseStore(db), undefined, createStatsService(supabaseStats(db))) };
 }
 
 let cached: ReturnType<typeof service> = null;
@@ -51,6 +53,7 @@ export async function POST(request: Request) {
   }
 
   try {
+    if (body?.action === 'stats') return json(await cached.rooms.table());
     const result = await cached.rooms.handle(data.user.id, body);
     return json(result, result.ok ? 200 : 400);
   } catch (e) {

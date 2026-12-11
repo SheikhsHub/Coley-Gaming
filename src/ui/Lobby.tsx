@@ -1,6 +1,6 @@
 import { GAMES, type GameInfo } from '../games/catalog';
 
-export function Lobby({ onPick, onJoin }: { onPick: (game: GameInfo) => void; onJoin?: () => void }) {
+export function Lobby({ onPick, onJoin, onStats }: { onPick: (game: GameInfo) => void; onJoin?: () => void; onStats?: () => void }) {
   const featured = GAMES.find((g) => g.featured)!;
   const rest = GAMES.filter((g) => !g.featured);
   return (
@@ -11,6 +11,11 @@ export function Lobby({ onPick, onJoin }: { onPick: (game: GameInfo) => void; on
         {onJoin && (
           <button className="secondary join-button" onClick={onJoin}>
             Join a room with a code
+          </button>
+        )}
+        {onStats && (
+          <button className="ghost join-button" onClick={onStats}>
+            Player stats
           </button>
         )}
       </header>

@@ -24,6 +24,18 @@ export interface Member {
   userId: string;
   seat: Seat;
   name: string;
+  /** This person locked in their name: their wins and losses are being saved. */
+  stats?: boolean;
+}
+
+/** One player's saved record across online room games. */
+export interface PlayerStats {
+  name: string;
+  wins: number;
+  losses: number;
+  draws: number;
+  /** By game id. */
+  games: Record<string, { wins: number; losses: number; draws: number }>;
 }
 
 export type RoomPhase = 'lobby' | 'playing' | 'over';
@@ -64,9 +76,14 @@ export type RoomRequest =
   | { action: 'switch'; code: string; config: Pick<RoomConfig, 'game' | 'variant' | 'settings'> & { timerOn?: boolean } }
   | { action: 'move'; code: string; version: number; move: unknown }
   | { action: 'tick'; code: string }
+  /** Lock in this member's name with a 4-digit PIN so their results are saved. */
+  | { action: 'lockin'; code: string; pin: string }
+  /** Everyone's saved record. */
+  | { action: 'stats' }
   | { action: 'step'; code: string };
 
-export type RoomResponse = { ok: true; view: SeatView } | { ok: false; error: string };
+export type RoomResponse = { ok: true; view: SeatView; notice?: string } | { ok: false; error: string };
+export type StatsResponse = { ok: true; players: PlayerStats[] } | { ok: false; error: string };
 
 /** Unambiguous letters and digits (no 0/O, 1/I/L). */
 export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';

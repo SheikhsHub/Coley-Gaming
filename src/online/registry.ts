@@ -12,6 +12,7 @@ import { morrisRules } from '../games/morris/rules';
 import { fourRules } from '../games/four/rules';
 import { tttRules } from '../games/ttt/rules';
 import { ludiRules } from '../games/ludi/rules';
+import { TURN_OPTIONS as TIMELINE_TURNS, timelineRules } from '../games/timeline/rules';
 import { PUZZLE_COUNTS, hiddenLinkRules } from '../games/hiddenlink/rules';
 import { ROUND_OPTIONS as BID_ROUNDS, bidProveRules, redactBidProve, type BidProveState } from '../games/bidprove/rules';
 import { LEVELS, RIDDLE_COUNTS, riddleRules, type RiddleLevel } from '../games/riddles/rules';
@@ -115,6 +116,12 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
     concurrent: true,
     // Time to read the answer before the next card's clock starts.
     pauseAfter: (events) => (events.some((e) => e.kind === 'reveal') ? 4500 : 0),
+  },
+  timeline: {
+    rules: timelineRules,
+    turnSeconds: 30,
+    options: (c) => ({ turns: timelineTurns(c.settings?.turns), era: capsuleEra(c.settings?.era) }),
+    redact: same,
   },
   hiddenlink: {
     rules: hiddenLinkRules,
@@ -234,6 +241,12 @@ export function imposterOptions(variant: string | undefined, settings: Record<st
 export function factFibCards(raw: unknown): number {
   const n = Number(raw);
   return (CARD_OPTIONS as readonly number[]).includes(n) ? n : 10;
+}
+
+/** Turns each in a Timeline Wars game; unknown values become 4. */
+export function timelineTurns(raw: unknown): number {
+  const n = Number(raw);
+  return (TIMELINE_TURNS as readonly number[]).includes(n) ? n : 4;
 }
 
 /** Puzzles in a Hidden Link game; unknown values become 6. */

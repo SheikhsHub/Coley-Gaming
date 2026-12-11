@@ -79,6 +79,11 @@ export const GAMES: readonly GameInfo[] = [
       { id: 'events', label: 'Events', hint: 'Highest score after the last event wins. The last one is worth double; ties go to sudden death.', options: [{ id: '12', label: '12 events' }, { id: '8', label: '8 events' }] },
       { id: 'era', label: 'Years', hint: 'Classic is the 1980s to early 2010s. Now is 2010 to 2025, for the kids.', options: [{ id: 'all', label: 'All years' }, { id: 'classic', label: 'Classic (1984–2014)' }, { id: 'now', label: 'Now (2010–2025)' }] },
     ] },
+  { id: 'timeline', name: 'Timeline Wars', tagline: 'Put each event in its place. Bank it or push your luck.', minPlayers: 2, maxPlayers: 4, theme: 'theme-timeline', turnSeconds: 30, ready: true,
+    settings: [
+      { id: 'turns', label: 'Turns each', hint: 'Every player gets the same number of turns. Highest score wins.', options: [{ id: '4', label: '4 turns each' }, { id: '6', label: '6 turns each' }] },
+      { id: 'era', label: 'Years', hint: 'Classic is the 1980s to early 2010s. Now is 2010 to 2025, for the kids.', options: [{ id: 'all', label: 'All years' }, { id: 'classic', label: 'Classic (1984–2014)' }, { id: 'now', label: 'Now (2010–2025)' }] },
+    ] },
   { id: 'hiddenlink', name: 'Hidden Link', tagline: 'Nine tiles, three hidden groups, one red herring.', minPlayers: 2, maxPlayers: 4, theme: 'theme-hiddenlink', turnSeconds: 90, ready: true,
     settings: [
       { id: 'puzzles', label: 'Puzzles', hint: 'They climb from medium to hard. Ties go to sudden death.', options: [{ id: '6', label: '6 puzzles' }, { id: '4', label: '4 puzzles' }] },

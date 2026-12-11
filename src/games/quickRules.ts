@@ -123,6 +123,22 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: ['Don’t park a piece just in front of someone else’s. Six squares ahead of them is the danger zone.'],
     },
   ],
+  timeline: [
+    {
+      title: 'Rules',
+      items: [
+        'A shared timeline starts with one event and its year.',
+        'On your turn you get an event without its year. Tap the gap where it belongs.',
+        'Right: its 200, 400 or 600 goes in your pot. Then bank the pot, or push your luck with another card.',
+        'Wrong or out of time: your pot is lost, the card is placed where it really goes, and the turn passes.',
+        'Everyone gets the same number of turns. Highest score wins.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: ['The timeline gets crowded fast. Push early while the gaps are wide; bank once they are a year or two apart.'],
+    },
+  ],
   hiddenlink: [
     {
       title: 'Rules',

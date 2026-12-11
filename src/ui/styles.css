@@ -37,6 +37,7 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .theme-gofish   { --accent: #0284c7; --accent-2: #fb923c; --surface: #0c4a6e; }
 .theme-ludi     { --accent: #15803d; --accent-2: #facc15; --surface: #14532d; }
 .theme-dominoes { --accent: #0f766e; --accent-2: #f59e0b; --surface: #1c1917; }
+.theme-riddles { --accent: #4338ca; --accent-2: #db2777; --surface: #1e1b4b; }
 .theme-timecapsule { --accent: #b45309; --accent-2: #7c3aed; --surface: #451a03; }
 .theme-factfib  { --accent: #0e7490; --accent-2: #f43f5e; --surface: #083344; }
 .theme-hangman  { --accent: #b91c1c; --accent-2: #fbbf24; --surface: #2a0a0a; }
@@ -865,3 +866,16 @@ button.small { min-height: 36px; padding: 0 12px; font-size: 0.85rem; margin-lef
 .tc-lock { width: 100%; min-height: 56px; font-size: 1.15rem; }
 .tc-stamp { display: inline-block; margin: 2px 0 8px; padding: 4px 18px; border: 4px solid var(--accent); color: var(--accent); border-radius: 10px; font-size: 2rem; font-weight: 900; letter-spacing: .06em; transform: rotate(-3deg); animation: ff-stamp .25s ease-out; }
 @media (prefers-reduced-motion: reduce) { .tc-stamp { animation: none; } }
+
+.rm-lines { display: grid; gap: 6px; margin: 12px 0; }
+.rm-line { margin: 0; font-size: 1.2rem; font-weight: 800; line-height: 1.3; animation: rm-in .3s ease-out; }
+.rm-line.hidden { font-size: .9rem; font-weight: 700; opacity: .3; border: 2px dashed currentColor; border-radius: 10px; padding: 4px; animation: none; }
+@keyframes rm-in { from { opacity: 0; transform: translateY(6px); } }
+.rm-misses { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 4px; font-size: .9rem; color: #881337; }
+.rm-answer { margin-top: 14px; display: grid; gap: 10px; }
+.rm-answer input { min-height: 54px; border: 2px solid var(--accent); border-radius: 14px; padding: 0 14px; font-size: 1.15rem; background: #fff; }
+.rm-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rm-buttons button { min-height: 54px; font-size: 1.05rem; }
+.rm-pass { border: 2px solid var(--accent); border-radius: 14px; background: #fff; color: var(--accent); font-weight: 800; }
+.rm-stamp { display: inline-block; margin: 2px 0 10px; padding: 4px 16px; border: 4px solid var(--accent); color: var(--accent); border-radius: 10px; font-size: 1.4rem; font-weight: 900; transform: rotate(-2deg); animation: ff-stamp .25s ease-out; }
+@media (prefers-reduced-motion: reduce) { .rm-line, .rm-stamp { animation: none; } }

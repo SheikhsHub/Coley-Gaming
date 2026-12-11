@@ -12,6 +12,7 @@ import { morrisRules } from '../games/morris/rules';
 import { fourRules } from '../games/four/rules';
 import { tttRules } from '../games/ttt/rules';
 import { ludiRules } from '../games/ludi/rules';
+import { LEVELS, RIDDLE_COUNTS, riddleRules, type RiddleLevel } from '../games/riddles/rules';
 import { ERAS, EVENT_OPTIONS, redactTimeCapsule, timeCapsuleRules, type Era, type TimeCapsuleState } from '../games/timecapsule/rules';
 import { CARD_OPTIONS, factFibRules, redactFactFib, type FactFibState } from '../games/factfib/rules';
 import { hangmanRules, redactHangman, ROUND_OPTIONS, type HangmanState } from '../games/hangman/rules';
@@ -113,6 +114,15 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
     // Time to read the answer before the next card's clock starts.
     pauseAfter: (events) => (events.some((e) => e.kind === 'reveal') ? 4500 : 0),
   },
+  riddles: {
+    rules: riddleRules,
+    turnSeconds: 15,
+    options: (c) => ({ riddles: riddleCount(c.settings?.riddles), level: riddleLevel(c.settings?.level) }),
+    redact: same,
+    // Anyone can answer at any time.
+    concurrent: true,
+    pauseAfter: (events) => (events.some((e) => e.kind === 'solved') ? 4000 : 0),
+  },
   timecapsule: {
     rules: timeCapsuleRules,
     turnSeconds: 25,
@@ -204,6 +214,17 @@ export function imposterOptions(variant: string | undefined, settings: Record<st
 export function factFibCards(raw: unknown): number {
   const n = Number(raw);
   return (CARD_OPTIONS as readonly number[]).includes(n) ? n : 10;
+}
+
+/** Riddles in a Riddle Me This game; unknown values become 8. */
+export function riddleCount(raw: unknown): number {
+  const n = Number(raw);
+  return (RIDDLE_COUNTS as readonly number[]).includes(n) ? n : 8;
+}
+
+/** Riddle difficulty; unknown values become The Climb. */
+export function riddleLevel(raw: unknown): RiddleLevel {
+  return (LEVELS as readonly unknown[]).includes(raw) ? (raw as RiddleLevel) : 'climb';
 }
 
 /** Events in a Time Capsule game; unknown values become 12. */

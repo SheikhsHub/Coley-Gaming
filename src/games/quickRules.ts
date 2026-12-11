@@ -123,6 +123,22 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: ['Don’t park a piece just in front of someone else’s. Six squares ahead of them is the danger zone.'],
     },
   ],
+  riddles: [
+    {
+      title: 'Rules',
+      items: [
+        'A riddle shows one line at a time. Anyone can type an answer whenever they think they have it.',
+        'Right on line 1 pays double, line 2 pays one and a half, line 3 pays the riddle’s 200, 400 or 600.',
+        'A wrong answer costs half and sits you out for the rest of that riddle.',
+        'Tap Next line for another clue. When everyone still in has asked, or time runs out, the next line shows. After line 3, nobody scores.',
+        'The last riddle, the Sphinx, is worth double. Highest score wins; a tie goes to sudden-death riddles.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: ['Small typos are forgiven. If you are fairly sure on line 1, answer: the double is worth the risk.'],
+    },
+  ],
   timecapsule: [
     {
       title: 'Rules',

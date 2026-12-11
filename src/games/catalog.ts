@@ -79,6 +79,11 @@ export const GAMES: readonly GameInfo[] = [
       { id: 'events', label: 'Events', hint: 'Highest score after the last event wins. The last one is worth double; ties go to sudden death.', options: [{ id: '12', label: '12 events' }, { id: '8', label: '8 events' }] },
       { id: 'era', label: 'Years', hint: 'Classic is the 1980s to early 2010s. Now is 2010 to 2025, for the kids.', options: [{ id: 'all', label: 'All years' }, { id: 'classic', label: 'Classic (1984–2014)' }, { id: 'now', label: 'Now (2010–2025)' }] },
     ] },
+  { id: 'riddles', name: 'Riddle Me This', tagline: 'One line at a time. Answer early for double.', minPlayers: 2, maxPlayers: 4, theme: 'theme-riddles', turnSeconds: 15, ready: true,
+    settings: [
+      { id: 'riddles', label: 'Riddles', hint: 'The last riddle, the Sphinx, is worth double. Ties go to sudden death.', options: [{ id: '8', label: '8 riddles' }, { id: '12', label: '12 riddles' }] },
+      { id: 'level', label: 'Difficulty', hint: 'The Climb starts medium and ends hard.', options: [{ id: 'climb', label: 'The Climb' }, { id: '200', label: 'Medium' }, { id: '400', label: 'Challenging' }, { id: '600', label: 'Hard' }] },
+    ] },
   { id: 'hangman', name: 'Hangman', tagline: 'Call letters. Solve the word before the gallows fills.', minPlayers: 2, maxPlayers: 4, theme: 'theme-hangman', turnSeconds: 30, ready: true,
     settings: [
       { id: 'rounds', label: 'Words', hint: 'Most points after this many words wins.', options: [{ id: '3', label: '3 words' }, { id: '5', label: '5 words' }] },

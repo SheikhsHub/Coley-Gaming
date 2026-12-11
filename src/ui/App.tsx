@@ -10,9 +10,10 @@ import { LudiScreen } from '../games/ludi/LudiScreen';
 import { DominoScreen } from '../games/dominoes/DominoScreen';
 import { HangmanScreen } from '../games/hangman/HangmanScreen';
 import { FactFibScreen } from '../games/factfib/FactFibScreen';
+import { RiddleScreen } from '../games/riddles/RiddleScreen';
 import { TimeCapsuleScreen } from '../games/timecapsule/TimeCapsuleScreen';
 import { BingoScreen } from '../games/bingo/BingoScreen';
-import { bingoPattern, capsuleEra, capsuleEvents, dominoTarget, factFibCards, hangmanRounds } from '../online/registry';
+import { bingoPattern, capsuleEra, capsuleEvents, riddleCount, riddleLevel, dominoTarget, factFibCards, hangmanRounds } from '../online/registry';
 import { WarScreen } from '../games/war/WarScreen';
 import { warLength } from '../games/war/rules';
 import { TttScreen } from '../games/ttt/TttScreen';
@@ -173,6 +174,8 @@ function playFor(game: GameInfo, setup: SetupResult, onExit: () => void) {
       return <FourScreen {...common} />;
     case 'ludi':
       return <LudiScreen {...common} />;
+    case 'riddles':
+      return <RiddleScreen {...common} riddles={riddleCount(setup.settings?.riddles)} level={riddleLevel(setup.settings?.level)} />;
     case 'timecapsule':
       return <TimeCapsuleScreen {...common} events={capsuleEvents(setup.settings?.events)} era={capsuleEra(setup.settings?.era)} />;
     case 'factfib':

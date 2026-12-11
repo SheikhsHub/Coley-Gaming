@@ -327,7 +327,7 @@ var MINES_PER_REGION = {
 	nine: 1,
 	grid: 2
 };
-function createState$15(players, mineMap) {
+function createState$16(players, mineMap) {
 	const mode = players === 2 ? "nine" : "grid";
 	return {
 		mode,
@@ -382,7 +382,7 @@ function gridFourAt(cells, cell) {
 	}
 	return null;
 }
-function legalMoves$14(s) {
+function legalMoves$15(s) {
 	if (s.result.kind !== "playing") return [];
 	const out = [];
 	if (s.mode === "grid") {
@@ -453,10 +453,10 @@ function clone$1(s) {
 		mines: s.mines.slice()
 	};
 }
-function applyMove$17(state, seat, cell, rng) {
+function applyMove$18(state, seat, cell, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	if (!legalMoves$14(state).includes(cell)) throw new Error(`illegal move ${cell}`);
+	if (!legalMoves$15(state).includes(cell)) throw new Error(`illegal move ${cell}`);
 	const s = clone$1(state);
 	const events = [{
 		kind: "place",
@@ -502,9 +502,9 @@ function applyMove$17(state, seat, cell, rng) {
 	if (s.result.kind === "playing") {
 		setForced(s, cell);
 		advanceTurn(s, events);
-		if (legalMoves$14(s).length === 0) {
+		if (legalMoves$15(s).length === 0) {
 			s.forced = null;
-			if (legalMoves$14(s).length === 0) s.result = { kind: "draw" };
+			if (legalMoves$15(s).length === 0) s.result = { kind: "draw" };
 		}
 	}
 	if (s.result.kind === "won") events.push({
@@ -516,7 +516,7 @@ function applyMove$17(state, seat, cell, rng) {
 		events
 	};
 }
-function onTimeout$14(state, seat) {
+function onTimeout$15(state, seat) {
 	if (seat !== state.turn) return {
 		state,
 		events: []
@@ -598,8 +598,8 @@ function scoreMove(s, cell, seat) {
 	score += local === 4 ? 15 : local % 2 === 0 ? 8 : 0;
 	return score;
 }
-function chooseMove$15(s, seat, level, rng) {
-	const moves = legalMoves$14(s);
+function chooseMove$16(s, seat, level, rng) {
+	const moves = legalMoves$15(s);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") return moves.find((m) => wouldWinGame(s, m, seat)) ?? moves[randomInt(rng, moves.length)];
 	let best = -1e400;
@@ -619,14 +619,14 @@ var utttRules = {
 	maxPlayers: 4,
 	setup: (players, _options, rng) => {
 		const mode = players === 2 ? "nine" : "grid";
-		return createState$15(players, placeBalancedMines(mineRegions(mode), MINES_PER_REGION[mode], rng).cells);
+		return createState$16(players, placeBalancedMines(mineRegions(mode), MINES_PER_REGION[mode], rng).cells);
 	},
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => seat === s.turn ? legalMoves$14(s) : [],
-	applyMove: applyMove$17,
-	onTimeout: onTimeout$14,
+	legalMoves: (s, seat) => seat === s.turn ? legalMoves$15(s) : [],
+	applyMove: applyMove$18,
+	onTimeout: onTimeout$15,
 	status: (s) => s.result,
-	chooseMove: chooseMove$15
+	chooseMove: chooseMove$16
 };
 // src/games/checkers/rules.ts
 var TRAPS = [
@@ -652,7 +652,7 @@ function trapRegions() {
 	for (let sq = 0; sq < 64; sq++) if (isDark(sq)) regions[(rowOf(sq) < 4 ? 0 : 2) + (colOf(sq) < 4 ? 0 : 1)].push(sq);
 	return regions;
 }
-function createState$14(variant, trapMap = []) {
+function createState$15(variant, trapMap = []) {
 	const board = Array(64).fill(null);
 	for (let sq = 0; sq < 64; sq++) {
 		if (!isDark(sq)) continue;
@@ -777,7 +777,7 @@ function stepsFrom(board, from, flying = false) {
 	}
 	return out;
 }
-function legalMoves$13(s, seat = s.turn) {
+function legalMoves$14(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	const mine = [];
 	for (let sq = 0; sq < 64; sq++) if (s.board[sq]?.seat === seat && s.frozen[seat] !== sq) mine.push(sq);
@@ -827,10 +827,10 @@ function finishTurn(s, mover, events) {
 		winners: [mover]
 	};
 	else if (s.pliesSinceCapture >= 80) s.result = { kind: "draw" };
-	else if (legalMoves$13(s).length === 0) {
+	else if (legalMoves$14(s).length === 0) {
 		const frozenSq = s.frozen[next];
 		if (frozenSq !== null && frozenSq !== void 0) {
-			if (legalMoves$13({
+			if (legalMoves$14({
 				...s,
 				frozen: s.frozen.map((f, i) => i === next ? null : f)
 			}).length > 0) {
@@ -840,7 +840,7 @@ function finishTurn(s, mover, events) {
 				});
 				s.frozen[next] = null;
 				s.turn = mover;
-				if (legalMoves$13(s).length === 0) s.result = { kind: "draw" };
+				if (legalMoves$14(s).length === 0) s.result = { kind: "draw" };
 				return;
 			}
 		}
@@ -892,10 +892,10 @@ function moveCore(state, seat, move) {
 		crowned
 	};
 }
-function applyMove$16(state, seat, move, rng) {
+function applyMove$17(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	const legal = legalMoves$13(state).find((m) => sameMove$1(m, move));
+	const legal = legalMoves$14(state).find((m) => sameMove$1(m, move));
 	if (!legal) throw new Error("illegal move");
 	const { s, events } = moveCore(state, seat, legal);
 	const to = legal.path[legal.path.length - 1];
@@ -932,7 +932,7 @@ function applyMove$16(state, seat, move, rng) {
 		events
 	};
 }
-function onTimeout$13(state, seat) {
+function onTimeout$14(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -961,7 +961,7 @@ function evaluate$2(board, seat) {
 	return score;
 }
 function search$2(s, depth, alpha, beta, me) {
-	const moves = legalMoves$13(s);
+	const moves = legalMoves$14(s);
 	if (moves.length === 0) return s.turn === me ? -1e5 - depth : 1e5 + depth;
 	if (depth === 0) return evaluate$2(s.board, me);
 	const maximizing = s.turn === me;
@@ -982,8 +982,8 @@ function search$2(s, depth, alpha, beta, me) {
 	}
 	return best;
 }
-function chooseMove$14(s, seat, level, rng) {
-	const moves = legalMoves$13(s, seat);
+function chooseMove$15(s, seat, level, rng) {
+	const moves = legalMoves$14(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") {
 		const most = Math.max(...moves.map((m) => m.captures.length));
@@ -1013,13 +1013,13 @@ var checkersRules = {
 	id: "checkers",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: (_players, options, rng) => createState$14(options.variant, options.variant === "modern" ? placeBalancedMines(trapRegions(), 1, rng).cells : []),
+	setup: (_players, options, rng) => createState$15(options.variant, options.variant === "modern" ? placeBalancedMines(trapRegions(), 1, rng).cells : []),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$13(s, seat),
-	applyMove: applyMove$16,
-	onTimeout: onTimeout$13,
+	legalMoves: (s, seat) => legalMoves$14(s, seat),
+	applyMove: applyMove$17,
+	onTimeout: onTimeout$14,
 	status: (s) => s.result,
-	chooseMove: chooseMove$14
+	chooseMove: chooseMove$15
 };
 var MILLS = (() => {
 	const m = [];
@@ -1061,7 +1061,7 @@ var ADJ = (() => {
 	}
 	return adj;
 })();
-function createState$13() {
+function createState$14() {
 	return {
 		points: Array(24).fill(null),
 		inHand: [9, 9],
@@ -1108,7 +1108,7 @@ function makesMill(points, seat, from, to) {
 	next[to] = seat;
 	return inMill(next, to);
 }
-function legalMoves$12(s, seat = s.turn) {
+function legalMoves$13(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	const out = [];
 	for (const [from, to] of baseMoves(s, seat)) {
@@ -1161,16 +1161,16 @@ function settle$1(s, mover) {
 		kind: "won",
 		winners: [mover]
 	};
-	else if (legalMoves$12(s, opp).length === 0) s.result = {
+	else if (legalMoves$13(s, opp).length === 0) s.result = {
 		kind: "won",
 		winners: [mover]
 	};
 	else if (s.pliesSinceRemoval >= 100) s.result = { kind: "draw" };
 }
-function applyMove$15(state, seat, move) {
+function applyMove$16(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	if (!legalMoves$12(state).some((m) => sameMove(m, move))) throw new Error("illegal move");
+	if (!legalMoves$13(state).some((m) => sameMove(m, move))) throw new Error("illegal move");
 	const s = rawApply(state, seat, move);
 	const events = [{
 		kind: move.from === null ? "place" : "move",
@@ -1197,7 +1197,7 @@ function applyMove$15(state, seat, move) {
 		events
 	};
 }
-function onTimeout$12(state, seat) {
+function onTimeout$13(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1207,7 +1207,7 @@ function onTimeout$12(state, seat) {
 		turn: 1 - seat,
 		pliesSinceRemoval: state.pliesSinceRemoval + 1
 	};
-	if (legalMoves$12(s).length === 0) s.result = {
+	if (legalMoves$13(s).length === 0) s.result = {
 		kind: "won",
 		winners: [seat]
 	};
@@ -1218,7 +1218,7 @@ function onTimeout$12(state, seat) {
 }
 /** Moves that make a mill right now. */
 function millMoves(s, seat) {
-	return legalMoves$12(s, seat).filter((m) => makesMill(s.points, seat, m.from, m.to));
+	return legalMoves$13(s, seat).filter((m) => makesMill(s.points, seat, m.from, m.to));
 }
 function evaluate$1(s, me) {
 	if (s.result.kind === "won") return s.result.winners[0] === me ? 1e5 : -1e5;
@@ -1238,7 +1238,7 @@ function evaluate$1(s, me) {
 }
 function search$1(s, depth, alpha, beta, me) {
 	if (depth === 0 || s.result.kind !== "playing") return evaluate$1(s, me);
-	const moves = legalMoves$12(s);
+	const moves = legalMoves$13(s);
 	const maximizing = s.turn === me;
 	let best = maximizing ? -1e400 : 1e400;
 	for (const m of moves) {
@@ -1256,8 +1256,8 @@ function search$1(s, depth, alpha, beta, me) {
 	}
 	return best;
 }
-function chooseMove$13(s, seat, level, rng) {
-	const moves = legalMoves$12(s, seat);
+function chooseMove$14(s, seat, level, rng) {
+	const moves = legalMoves$13(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") {
 		const mills = millMoves(s, seat);
@@ -1282,15 +1282,15 @@ var morrisRules = {
 	id: "morris",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: () => createState$13(),
+	setup: () => createState$14(),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$12(s, seat),
-	applyMove: (s, seat, m) => applyMove$15(s, seat, m),
-	onTimeout: onTimeout$12,
+	legalMoves: (s, seat) => legalMoves$13(s, seat),
+	applyMove: (s, seat, m) => applyMove$16(s, seat, m),
+	onTimeout: onTimeout$13,
 	status: (s) => s.result,
-	chooseMove: chooseMove$13
+	chooseMove: chooseMove$14
 };
-function createState$12() {
+function createState$13() {
 	return {
 		cells: Array(42).fill(null),
 		turn: 0,
@@ -1304,7 +1304,7 @@ function dropCell(cells, col) {
 	for (let r = 5; r >= 0; r--) if (cells[r * 7 + col] === null) return r * 7 + col;
 	return -1;
 }
-function legalMoves$11(s, seat = s.turn) {
+function legalMoves$12(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	return Array.from({ length: 7 }, (_, c) => c).filter((c) => s.cells[c] === null);
 }
@@ -1335,7 +1335,7 @@ function lineThrough(cells, cell) {
 	}
 	return [];
 }
-function applyMove$14(state, seat, col) {
+function applyMove$15(state, seat, col) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!Number.isInteger(col) || col < 0 || col >= 7) throw new Error("bad column");
@@ -1375,7 +1375,7 @@ function applyMove$14(state, seat, col) {
 	};
 }
 /** Time ran out: the player loses that turn (brief default). */
-function onTimeout$11(state, seat) {
+function onTimeout$12(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1442,8 +1442,8 @@ function search(cells, turn, me, depth, alpha, beta) {
 	}
 	return best;
 }
-function chooseMove$12(s, seat, level, rng) {
-	const moves = legalMoves$11(s, seat);
+function chooseMove$13(s, seat, level, rng) {
+	const moves = legalMoves$12(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	const cells = s.cells.slice();
 	const wins = (col, who) => {
@@ -1476,16 +1476,16 @@ var fourRules = {
 	id: "four",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: () => createState$12(),
+	setup: () => createState$13(),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$11(s, seat),
-	applyMove: (s, seat, move) => applyMove$14(s, seat, move),
-	onTimeout: onTimeout$11,
+	legalMoves: (s, seat) => legalMoves$12(s, seat),
+	applyMove: (s, seat, move) => applyMove$15(s, seat, move),
+	onTimeout: onTimeout$12,
 	status: (s) => s.result,
-	chooseMove: chooseMove$12
+	chooseMove: chooseMove$13
 };
 // src/games/ttt/rules.ts
-function createState$11(players, variant = "classic") {
+function createState$12(players, variant = "classic") {
 	const v = players > 2 ? "modern" : variant;
 	const size = v === "classic" ? 3 : 6;
 	return {
@@ -1526,11 +1526,11 @@ function winLine(s, cells, cell) {
 	if (who === null || who === void 0) return [];
 	return lines(s.size, s.need).find((l) => l.includes(cell) && l.every((i) => cells[i] === who)) ?? [];
 }
-function legalMoves$10(s, seat = s.turn) {
+function legalMoves$11(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	return s.cells.flatMap((c, i) => c === null ? [i] : []);
 }
-function applyMove$13(state, seat, cell) {
+function applyMove$14(state, seat, cell) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!Number.isInteger(cell) || cell < 0 || cell >= state.cells.length || state.cells[cell] !== null) throw new Error("That square is taken.");
@@ -1569,7 +1569,7 @@ function applyMove$13(state, seat, cell) {
 	};
 }
 /** Time ran out: the player loses that turn. */
-function onTimeout$10(state, seat) {
+function onTimeout$11(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1620,8 +1620,8 @@ function cellValue(s, cell, me) {
 	}
 	return v;
 }
-function chooseMove$11(s, seat, level, rng) {
-	const moves = legalMoves$10(s, seat);
+function chooseMove$12(s, seat, level, rng) {
+	const moves = legalMoves$11(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	const pick = (xs) => xs[randomInt(rng, xs.length)];
 	const win = moves.filter((c) => wins(s, c, seat));
@@ -1655,13 +1655,13 @@ var tttRules = {
 	id: "ttt",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, o) => createState$11(players, o?.variant ?? "classic"),
+	setup: (players, o) => createState$12(players, o?.variant ?? "classic"),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$10(s, seat),
-	applyMove: (s, seat, move) => applyMove$13(s, seat, move),
-	onTimeout: onTimeout$10,
+	legalMoves: (s, seat) => legalMoves$11(s, seat),
+	applyMove: (s, seat, move) => applyMove$14(s, seat, move),
+	onTimeout: onTimeout$11,
 	status: (s) => s.result,
-	chooseMove: chooseMove$11
+	chooseMove: chooseMove$12
 };
 /** Absolute squares where pieces cannot be captured: starts and stars. */
 var SAFE = /* @__PURE__ */ new Set([
@@ -1678,7 +1678,7 @@ var SAFE = /* @__PURE__ */ new Set([
 function armsFor(players) {
 	return players === 2 ? [0, 2] : Array.from({ length: players }, (_, i) => i);
 }
-function createState$10(players) {
+function createState$11(players) {
 	if (players < 2 || players > 4) throw new Error("Ludi needs 2–4 players");
 	return {
 		players,
@@ -1711,7 +1711,7 @@ function movable(s, seat) {
 	if (s.phase !== "move" || s.die === null || seat !== s.turn) return [];
 	return s.pieces[seat].flatMap((p, i) => target(p, s.die) !== null ? [i] : []);
 }
-function legalMoves$9(s, seat) {
+function legalMoves$10(s, seat) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	if (s.phase === "roll") return [{ kind: "roll" }];
 	return movable(s, seat).map((piece) => ({
@@ -1720,7 +1720,7 @@ function legalMoves$9(s, seat) {
 	}));
 }
 var next$1 = (s, seat) => (seat + 1) % s.players;
-function applyMove$12(state, seat, move, rng) {
+function applyMove$13(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	const events = [];
@@ -1848,7 +1848,7 @@ function applyMove$12(state, seat, move, rng) {
 	};
 }
 /** Time ran out: the player loses the turn. */
-function onTimeout$9(state, seat) {
+function onTimeout$10(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1879,8 +1879,8 @@ function threatened(s, seat, sq, pieces) {
 		});
 	});
 }
-function chooseMove$10(s, seat, level, rng) {
-	const moves = legalMoves$9(s, seat);
+function chooseMove$11(s, seat, level, rng) {
+	const moves = legalMoves$10(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (moves[0].kind === "roll" || level === "simple") return moves[randomInt(rng, moves.length)];
 	const arm = s.arms[seat];
@@ -1910,11 +1910,1841 @@ var ludiRules = {
 	id: "ludi",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players) => createState$10(players),
+	setup: (players) => createState$11(players),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
+	legalMoves: legalMoves$10,
+	applyMove: applyMove$13,
+	onTimeout: onTimeout$10,
+	status: (s) => s.result,
+	chooseMove: chooseMove$11
+};
+// src/games/riddles/riddles.ts
+var RIDDLES = [
+	{
+		"v": 200,
+		"cat": "What Am I",
+		"lines": [
+			"I have cities, but no houses.",
+			"I have mountains, but no trees.",
+			"I have water, but no fish."
+		],
+		"a": "A map",
+		"alt": []
+	},
+	{
+		"v": 200,
+		"cat": "What Am I",
+		"lines": [
+			"The more of me you take,",
+			"the more you leave behind.",
+			"Every step proves it."
+		],
+		"a": "Footsteps",
+		"alt": ["steps"]
+	},
+	{
+		"v": 200,
+		"cat": "What Am I",
+		"lines": [
+			"I'm always in front of you",
+			"but can never be seen.",
+			"Tomorrow I'll still be here."
+		],
+		"a": "The future",
+		"alt": []
+	},
+	{
+		"v": 200,
+		"cat": "What Am I",
+		"lines": [
+			"I can be cracked, made, told and played.",
+			"Some people never get me.",
+			"A good one makes you laugh."
+		],
+		"a": "A joke",
+		"alt": []
+	},
+	{
+		"v": 200,
+		"cat": "What Am I",
+		"lines": [
+			"I'm tall when I'm young",
+			"and short when I'm old.",
+			"Light me and I start shrinking."
+		],
+		"a": "A candle",
+		"alt": []
+	},
+	{
+		"v": 200,
+		"cat": "What Am I",
+		"lines": [
+			"I have a neck but no head,",
+			"two arms but no hands.",
+			"Hang me up when you're done."
+		],
+		"a": "A shirt",
+		"alt": ["t-shirt"]
+	},
+	{
+		"v": 200,
+		"cat": "What Am I",
+		"lines": [
+			"I go up and down",
+			"but never move.",
+			"You climb me every day."
+		],
+		"a": "Stairs",
+		"alt": ["staircase"]
+	},
+	{
+		"v": 200,
+		"cat": "What Am I",
+		"lines": [
+			"The more you dry with me,",
+			"the wetter I get.",
+			"I hang in the bathroom."
+		],
+		"a": "A towel",
+		"alt": []
+	},
+	{
+		"v": 200,
+		"cat": "What Am I",
+		"lines": [
+			"Forward I am heavy,",
+			"backward I am not.",
+			"I am a word."
+		],
+		"a": "Ton",
+		"alt": []
+	},
+	{
+		"v": 200,
+		"cat": "What Am I",
+		"lines": [
+			"I have one eye",
+			"but cannot see.",
+			"Thread goes through me."
+		],
+		"a": "A needle",
+		"alt": []
+	},
+	{
+		"v": 200,
+		"cat": "What Am I",
+		"lines": [
+			"I get bigger",
+			"the more you take away from me.",
+			"Dig and see."
+		],
+		"a": "A hole",
+		"alt": []
+	},
+	{
+		"v": 200,
+		"cat": "What Am I",
+		"lines": [
+			"You break me",
+			"without ever touching me.",
+			"Saying my name does it."
+		],
+		"a": "Silence",
+		"alt": []
+	},
+	{
+		"v": 200,
+		"cat": "What Am I",
+		"lines": [
+			"I'm full of holes",
+			"but I still hold water.",
+			"Squeeze me in the kitchen."
+		],
+		"a": "A sponge",
+		"alt": []
+	},
+	{
+		"v": 200,
+		"cat": "What Am I",
+		"lines": [
+			"I have hands",
+			"but cannot clap.",
+			"I tell you when to go home."
+		],
+		"a": "A clock",
+		"alt": ["watch"]
+	},
+	{
+		"v": 200,
+		"cat": "What Am I",
+		"lines": [
+			"I fly without wings",
+			"and cry without eyes.",
+			"Wherever I go, darkness follows."
+		],
+		"a": "A cloud",
+		"alt": ["storm cloud"]
+	},
+	{
+		"v": 200,
+		"cat": "What Am I",
+		"lines": [
+			"I run but never walk,",
+			"have a mouth but never talk,",
+			"have a bed but never sleep."
+		],
+		"a": "A river",
+		"alt": []
+	},
+	{
+		"v": 200,
+		"cat": "What Am I",
+		"lines": [
+			"You buy me to eat",
+			"but never eat me.",
+			"I hold your dinner."
+		],
+		"a": "A plate",
+		"alt": ["plate", "bowl"]
+	},
+	{
+		"v": 200,
+		"cat": "What Am I",
+		"lines": [
+			"I have a thumb and four fingers",
+			"but I'm not alive.",
+			"I keep you warm in winter."
+		],
+		"a": "A glove",
+		"alt": []
+	},
+	{
+		"v": 200,
+		"cat": "What Am I",
+		"lines": [
+			"I go around the world",
+			"while staying in a corner.",
+			"You lick me first."
+		],
+		"a": "A stamp",
+		"alt": ["postage stamp"]
+	},
+	{
+		"v": 200,
+		"cat": "What Am I",
+		"lines": [
+			"What can you catch",
+			"but never throw?",
+			"You get it in winter."
+		],
+		"a": "A cold",
+		"alt": []
+	},
+	{
+		"v": 200,
+		"cat": "Brain Twister",
+		"lines": [
+			"A rooster lays an egg",
+			"on the very top of a slanted barn roof.",
+			"Which side does it roll down?"
+		],
+		"a": "Neither: roosters don't lay eggs",
+		"alt": [
+			"neither",
+			"roosters don't lay eggs",
+			"roosters dont lay eggs"
+		]
+	},
+	{
+		"v": 200,
+		"cat": "Brain Twister",
+		"lines": [
+			"How many months",
+			"have 28 days?",
+			"Think about every month."
+		],
+		"a": "All 12",
+		"alt": [
+			"twelve",
+			"all of them",
+			"12",
+			"all",
+			"every month"
+		]
+	},
+	{
+		"v": 200,
+		"cat": "Brain Twister",
+		"lines": [
+			"A man pushes his car to a hotel",
+			"and tells the owner he's bankrupt.",
+			"Why?"
+		],
+		"a": "He's playing Monopoly",
+		"alt": ["monopoly"]
+	},
+	{
+		"v": 200,
+		"cat": "Brain Twister",
+		"lines": [
+			"What has to be broken",
+			"before you can use it?",
+			"Breakfast needs it."
+		],
+		"a": "An egg",
+		"alt": []
+	},
+	{
+		"v": 200,
+		"cat": "Brain Twister",
+		"lines": [
+			"Mary's father has five daughters:",
+			"Nana, Nene, Nini, Nono.",
+			"What is the fifth daughter's name?"
+		],
+		"a": "Mary",
+		"alt": []
+	},
+	{
+		"v": 200,
+		"cat": "Brain Twister",
+		"lines": [
+			"If you have me, you want to share me.",
+			"If you share me, you don't have me.",
+			"Keep me."
+		],
+		"a": "A secret",
+		"alt": []
+	},
+	{
+		"v": 200,
+		"cat": "Brain Twister",
+		"lines": [
+			"What word is spelled wrong",
+			"in every single dictionary?",
+			"Look closely at the question."
+		],
+		"a": "Wrong",
+		"alt": []
+	},
+	{
+		"v": 200,
+		"cat": "Brain Twister",
+		"lines": [
+			"A plane crashes exactly on the US-Canada border.",
+			"Where do they bury the survivors?",
+			"Read it again."
+		],
+		"a": "You don't bury survivors",
+		"alt": [
+			"nowhere",
+			"survivors",
+			"dont bury survivors"
+		]
+	},
+	{
+		"v": 200,
+		"cat": "Who Am I",
+		"lines": [
+			"I live in a pineapple",
+			"under the sea.",
+			"My best friend is a starfish."
+		],
+		"a": "SpongeBob SquarePants",
+		"alt": ["spongebob"]
+	},
+	{
+		"v": 200,
+		"cat": "Who Am I",
+		"lines": [
+			"I'm a plumber",
+			"but I spend more time saving a princess.",
+			"My brother wears green."
+		],
+		"a": "Mario",
+		"alt": ["super mario"]
+	},
+	{
+		"v": 200,
+		"cat": "Who Am I",
+		"lines": [
+			"I was the original Fresh Prince,",
+			"then I fought aliens in Independence Day.",
+			"I played the Genie in the new Aladdin."
+		],
+		"a": "Will Smith",
+		"alt": []
+	},
+	{
+		"v": 200,
+		"cat": "Who Am I",
+		"lines": [
+			"I'm yellow, I'm a dad,",
+			"I work at a nuclear plant,",
+			"and I say \"D'oh!\""
+		],
+		"a": "Homer Simpson",
+		"alt": ["homer"]
+	},
+	{
+		"v": 200,
+		"cat": "Who Am I",
+		"lines": [
+			"I'm a hedgehog",
+			"who runs really fast.",
+			"I collect gold rings."
+		],
+		"a": "Sonic",
+		"alt": ["sonic the hedgehog"]
+	},
+	{
+		"v": 200,
+		"cat": "Who Am I",
+		"lines": [
+			"I'm a blocky world",
+			"where you mine and craft.",
+			"Watch out for Creepers."
+		],
+		"a": "Minecraft",
+		"alt": []
+	},
+	{
+		"v": 200,
+		"cat": "Who Am I",
+		"lines": [
+			"I'm a battle royale",
+			"where you build walls in seconds.",
+			"The bus drops you off."
+		],
+		"a": "Fortnite",
+		"alt": []
+	},
+	{
+		"v": 200,
+		"cat": "Who Am I",
+		"lines": [
+			"I'm 8 years old, I swear a lot,",
+			"I live in a quiet mountain town,",
+			"and I'm big-boned, not fat."
+		],
+		"a": "Eric Cartman",
+		"alt": ["cartman"]
+	},
+	{
+		"v": 200,
+		"cat": "Wordplay",
+		"lines": [
+			"What starts with T, ends with T,",
+			"and has T in it?",
+			"You pour from it."
+		],
+		"a": "A teapot",
+		"alt": ["teapot"]
+	},
+	{
+		"v": 200,
+		"cat": "Wordplay",
+		"lines": [
+			"What has 13 hearts",
+			"but no other organs?",
+			"Shuffle me."
+		],
+		"a": "A deck of cards",
+		"alt": ["deck of cards", "cards"]
+	},
+	{
+		"v": 200,
+		"cat": "Wordplay",
+		"lines": [
+			"What word becomes shorter",
+			"when you add two letters to it?",
+			"Read it literally."
+		],
+		"a": "Short",
+		"alt": []
+	},
+	{
+		"v": 200,
+		"cat": "Wordplay",
+		"lines": [
+			"What starts with E, ends with E,",
+			"but usually contains only one letter?",
+			"It's in your mailbox."
+		],
+		"a": "An envelope",
+		"alt": ["envelope"]
+	},
+	{
+		"v": 200,
+		"cat": "Pop Culture",
+		"lines": [
+			"I'm a toy you had to feed and clean",
+			"or I'd die on your keychain.",
+			"Kids took me to school in '97."
+		],
+		"a": "Tamagotchi",
+		"alt": []
+	},
+	{
+		"v": 200,
+		"cat": "Pop Culture",
+		"lines": [
+			"I'm a phone that flips open,",
+			"super thin and metal.",
+			"Every celebrity had one in 2005."
+		],
+		"a": "Motorola Razr",
+		"alt": ["razr"]
+	},
+	{
+		"v": 200,
+		"cat": "Pop Culture",
+		"lines": [
+			"I'm a small bird",
+			"that was the logo of a social app",
+			"until a billionaire renamed it X."
+		],
+		"a": "Twitter",
+		"alt": []
+	},
+	{
+		"v": 400,
+		"cat": "What Am I",
+		"lines": [
+			"I have keys but no locks,",
+			"space but no room.",
+			"You can enter, but you can't go inside."
+		],
+		"a": "A keyboard",
+		"alt": ["computer keyboard"]
+	},
+	{
+		"v": 400,
+		"cat": "What Am I",
+		"lines": [
+			"I am taken from a mine",
+			"and shut up in a wooden case,",
+			"from which I am never released, yet I am used by almost everybody."
+		],
+		"a": "Pencil lead",
+		"alt": ["graphite", "pencil"]
+	},
+	{
+		"v": 400,
+		"cat": "What Am I",
+		"lines": [
+			"I have bark but no bite,",
+			"rings but no phone,",
+			"and I get taller every year."
+		],
+		"a": "A tree",
+		"alt": []
+	},
+	{
+		"v": 400,
+		"cat": "What Am I",
+		"lines": [
+			"Feed me and I live,",
+			"give me a drink and I die.",
+			"I spread when you're careless."
+		],
+		"a": "Fire",
+		"alt": []
+	},
+	{
+		"v": 400,
+		"cat": "What Am I",
+		"lines": [
+			"I'm light as a feather,",
+			"yet the strongest person can't hold me",
+			"for more than a few minutes."
+		],
+		"a": "Breath",
+		"alt": ["your breath"]
+	},
+	{
+		"v": 400,
+		"cat": "What Am I",
+		"lines": [
+			"I'm made of water,",
+			"but put me in water and I disappear.",
+			"I clink in your drink."
+		],
+		"a": "An ice cube",
+		"alt": ["ice"]
+	},
+	{
+		"v": 400,
+		"cat": "What Am I",
+		"lines": [
+			"Two in a corner, one in a room,",
+			"zero in a house,",
+			"but one in a shelter."
+		],
+		"a": "The letter R",
+		"alt": ["r"]
+	},
+	{
+		"v": 400,
+		"cat": "What Am I",
+		"lines": [
+			"I have a head and a tail",
+			"that will never meet.",
+			"Having too many of me is always a treat."
+		],
+		"a": "A coin",
+		"alt": ["coins"]
+	},
+	{
+		"v": 400,
+		"cat": "What Am I",
+		"lines": [
+			"What has many teeth",
+			"but can't bite?",
+			"You drag me through your hair."
+		],
+		"a": "A comb",
+		"alt": []
+	},
+	{
+		"v": 400,
+		"cat": "What Am I",
+		"lines": [
+			"The person who makes me sells me.",
+			"The person who buys me never uses me.",
+			"The person who uses me never knows."
+		],
+		"a": "A coffin",
+		"alt": ["casket"]
+	},
+	{
+		"v": 400,
+		"cat": "What Am I",
+		"lines": [
+			"I can be long or short,",
+			"grown or bought,",
+			"painted or left bare. I'm at the end of your fingers."
+		],
+		"a": "Fingernails",
+		"alt": ["nails"]
+	},
+	{
+		"v": 400,
+		"cat": "What Am I",
+		"lines": [
+			"Thirty white horses",
+			"on a red hill:",
+			"first they champ, then they stamp, then they stand still."
+		],
+		"a": "Teeth",
+		"alt": []
+	},
+	{
+		"v": 400,
+		"cat": "What Am I",
+		"lines": [
+			"I have branches",
+			"but no fruit, trunk or leaves.",
+			"Your money is safe with me."
+		],
+		"a": "A bank",
+		"alt": []
+	},
+	{
+		"v": 400,
+		"cat": "What Am I",
+		"lines": [
+			"What comes once in a minute,",
+			"twice in a moment,",
+			"but never in a thousand years?"
+		],
+		"a": "The letter M",
+		"alt": ["m"]
+	},
+	{
+		"v": 400,
+		"cat": "What Am I",
+		"lines": [
+			"I'm found in socks, scarves and mittens,",
+			"and often in the paws of playful kittens.",
+			"Knit me."
+		],
+		"a": "Yarn",
+		"alt": ["wool"]
+	},
+	{
+		"v": 400,
+		"cat": "What Am I",
+		"lines": [
+			"I turn once, what is out will not get in.",
+			"I turn again, what is in will not get out.",
+			"You carry me on a ring."
+		],
+		"a": "A key",
+		"alt": []
+	},
+	{
+		"v": 400,
+		"cat": "Brain Twister",
+		"lines": [
+			"A father and son are in a crash. The father dies.",
+			"The surgeon says, \"I can't operate. That boy is my son.\"",
+			"Who is the surgeon?"
+		],
+		"a": "His mother",
+		"alt": [
+			"the mom",
+			"the boy's mother",
+			"mother",
+			"mom",
+			"his mom"
+		]
+	},
+	{
+		"v": 400,
+		"cat": "Brain Twister",
+		"lines": [
+			"A man lives on the 10th floor.",
+			"Every day he takes the elevator down to the lobby,",
+			"but going home he rides to 7 and walks the rest, unless it's raining."
+		],
+		"a": "He's too short to reach button 10; he uses his umbrella on rainy days",
+		"alt": [
+			"too short",
+			"short",
+			"umbrella"
+		]
+	},
+	{
+		"v": 400,
+		"cat": "Brain Twister",
+		"lines": [
+			"I have a bottom at the top",
+			"and you have two of me.",
+			"You stand on me all day."
+		],
+		"a": "Your legs",
+		"alt": ["legs"]
+	},
+	{
+		"v": 400,
+		"cat": "Brain Twister",
+		"lines": [
+			"Two fathers and two sons go fishing.",
+			"They each catch one fish,",
+			"yet only three fish come home. How?"
+		],
+		"a": "Grandfather, father and son: three people",
+		"alt": [
+			"three people",
+			"grandfather",
+			"3 people"
+		]
+	},
+	{
+		"v": 400,
+		"cat": "Brain Twister",
+		"lines": [
+			"A woman shoots her husband,",
+			"holds him under water for five minutes, then hangs him.",
+			"An hour later they go to dinner together."
+		],
+		"a": "She's a photographer",
+		"alt": [
+			"photographer",
+			"she took his photo",
+			"photo"
+		]
+	},
+	{
+		"v": 400,
+		"cat": "Brain Twister",
+		"lines": [
+			"If two's company and three's a crowd,",
+			"what are four and five?",
+			"Do the math."
+		],
+		"a": "Nine",
+		"alt": ["9"]
+	},
+	{
+		"v": 400,
+		"cat": "Brain Twister",
+		"lines": [
+			"A girl was 10 on her last birthday",
+			"and will be 12 on her next birthday.",
+			"How is that possible?"
+		],
+		"a": "Today is her 11th birthday",
+		"alt": ["it's her birthday today", "birthday"]
+	},
+	{
+		"v": 400,
+		"cat": "Brain Twister",
+		"lines": [
+			"The day before yesterday I was 21,",
+			"and next year I'll be 24.",
+			"When is my birthday?"
+		],
+		"a": "December 31 (said on January 1)",
+		"alt": [
+			"december 31",
+			"dec 31",
+			"december 31st"
+		]
+	},
+	{
+		"v": 400,
+		"cat": "Brain Twister",
+		"lines": [
+			"What has a ring",
+			"but no finger?",
+			"It used to hang on the kitchen wall."
+		],
+		"a": "A telephone",
+		"alt": ["phone"]
+	},
+	{
+		"v": 400,
+		"cat": "Brain Twister",
+		"lines": [
+			"I'm the beginning of eternity,",
+			"the end of time and space,",
+			"the beginning of every end."
+		],
+		"a": "The letter E",
+		"alt": ["e"]
+	},
+	{
+		"v": 400,
+		"cat": "Brain Twister",
+		"lines": [
+			"What room can no one",
+			"ever enter?",
+			"It grows in the woods."
+		],
+		"a": "A mushroom",
+		"alt": ["mushroom"]
+	},
+	{
+		"v": 400,
+		"cat": "Wordplay",
+		"lines": [
+			"What 4-letter word",
+			"reads the same forward and backward,",
+			"and the same in capitals upside down? It's lunchtime."
+		],
+		"a": "NOON",
+		"alt": ["noon"]
+	},
+	{
+		"v": 400,
+		"cat": "Wordplay",
+		"lines": [
+			"Remove my skin and I won't cry,",
+			"but you will.",
+			"I'm in every burger joint."
+		],
+		"a": "An onion",
+		"alt": ["onion"]
+	},
+	{
+		"v": 400,
+		"cat": "Wordplay",
+		"lines": [
+			"Take one letter from me",
+			"and I become even.",
+			"I am odd."
+		],
+		"a": "Seven",
+		"alt": ["7"]
+	},
+	{
+		"v": 400,
+		"cat": "Wordplay",
+		"lines": [
+			"What do you call a bear",
+			"with no teeth?",
+			"Say it out loud."
+		],
+		"a": "A gummy bear",
+		"alt": ["gummy bear"]
+	},
+	{
+		"v": 400,
+		"cat": "Wordplay",
+		"lines": [
+			"I'm a word of 3 letters.",
+			"Add 2 and fewer there will be.",
+			"What am I?"
+		],
+		"a": "Few",
+		"alt": []
+	},
+	{
+		"v": 400,
+		"cat": "Wordplay",
+		"lines": [
+			"What 8-letter word",
+			"still has a word left",
+			"after you remove one letter at a time, all the way down to one letter?"
+		],
+		"a": "Starting",
+		"alt": ["starting"]
+	},
+	{
+		"v": 400,
+		"cat": "Who Am I",
+		"lines": [
+			"I'm a green ogre",
+			"who loves my swamp.",
+			"A talking donkey won't leave me alone."
+		],
+		"a": "Shrek",
+		"alt": []
+	},
+	{
+		"v": 400,
+		"cat": "Who Am I",
+		"lines": [
+			"I'm a beet farmer from Pennsylvania,",
+			"I keep nunchucks in my desk at a paper company,",
+			"and I'm Assistant TO the Regional Manager."
+		],
+		"a": "Dwight Schrute",
+		"alt": ["dwight"]
+	},
+	{
+		"v": 400,
+		"cat": "Who Am I",
+		"lines": [
+			"I was a child star on Disney,",
+			"I swung on a wrecking ball,",
+			"and Miley is my real first name."
+		],
+		"a": "Miley Cyrus",
+		"alt": ["hannah montana"]
+	},
+	{
+		"v": 400,
+		"cat": "Who Am I",
+		"lines": [
+			"I'm pink and round,",
+			"I float by puffing up,",
+			"and I swallow enemies to steal their powers."
+		],
+		"a": "Kirby",
+		"alt": []
+	},
+	{
+		"v": 400,
+		"cat": "Who Am I",
+		"lines": [
+			"I'm a talking cartoon dog",
+			"who solves mysteries in a van",
+			"and will do anything for a snack."
+		],
+		"a": "Scooby-Doo",
+		"alt": ["scooby"]
+	},
+	{
+		"v": 400,
+		"cat": "Who Am I",
+		"lines": [
+			"I sing about bad blood and exes,",
+			"I re-recorded my old albums,",
+			"and my Eras Tour broke every record."
+		],
+		"a": "Taylor Swift",
+		"alt": []
+	},
+	{
+		"v": 400,
+		"cat": "Who Am I",
+		"lines": [
+			"I'm the boy who lived,",
+			"I sleep in a cupboard under the stairs,",
+			"and I have a lightning bolt scar."
+		],
+		"a": "Harry Potter",
+		"alt": []
+	},
+	{
+		"v": 400,
+		"cat": "Pop Culture",
+		"lines": [
+			"I'm a pager-era chat app",
+			"with a yellow running man.",
+			"Your away message said everything."
+		],
+		"a": "AIM",
+		"alt": ["aol instant messenger"]
+	},
+	{
+		"v": 400,
+		"cat": "Pop Culture",
+		"lines": [
+			"I'm a mall store",
+			"where you built your own teddy",
+			"and gave it a heart."
+		],
+		"a": "Build-A-Bear Workshop",
+		"alt": ["build a bear"]
+	},
+	{
+		"v": 400,
+		"cat": "Pop Culture",
+		"lines": [
+			"I'm a toy that talked back,",
+			"blinked my big eyes,",
+			"and parents swore I woke up on my own."
+		],
+		"a": "Furby",
+		"alt": []
+	},
+	{
+		"v": 400,
+		"cat": "Pop Culture",
+		"lines": [
+			"I'm a word game where you guess five letters,",
+			"green means right, yellow means close,",
+			"and everyone posted their squares in 2022."
+		],
+		"a": "Wordle",
+		"alt": []
+	},
+	{
+		"v": 400,
+		"cat": "Pop Culture",
+		"lines": [
+			"I'm a video app",
+			"that was called Musical.ly",
+			"before a big company bought me."
+		],
+		"a": "TikTok",
+		"alt": []
+	},
+	{
+		"v": 600,
+		"cat": "What Am I",
+		"lines": [
+			"What is greater than God,",
+			"more evil than the devil?",
+			"The poor have it, the rich need it, and if you eat it, you die."
+		],
+		"a": "Nothing",
+		"alt": []
+	},
+	{
+		"v": 600,
+		"cat": "What Am I",
+		"lines": [
+			"I have no voice",
+			"yet I speak to you.",
+			"I tell of all things in the world that people do."
+		],
+		"a": "A book",
+		"alt": []
+	},
+	{
+		"v": 600,
+		"cat": "What Am I",
+		"lines": [
+			"I have a heart that never beats,",
+			"leaves I never shed,",
+			"and you peel me petal by petal to eat me."
+		],
+		"a": "An artichoke",
+		"alt": ["artichoke"]
+	},
+	{
+		"v": 600,
+		"cat": "What Am I",
+		"lines": [
+			"I'm black when you buy me,",
+			"red when you use me,",
+			"and gray when you throw me away."
+		],
+		"a": "Charcoal",
+		"alt": ["coal"]
+	},
+	{
+		"v": 600,
+		"cat": "What Am I",
+		"lines": [
+			"What has roots that nobody sees,",
+			"is taller than trees,",
+			"up, up it goes, and yet never grows?"
+		],
+		"a": "A mountain",
+		"alt": []
+	},
+	{
+		"v": 600,
+		"cat": "What Am I",
+		"lines": [
+			"Voiceless it cries,",
+			"wingless it flutters,",
+			"toothless bites, mouthless mutters."
+		],
+		"a": "The wind",
+		"alt": ["wind"]
+	},
+	{
+		"v": 600,
+		"cat": "What Am I",
+		"lines": [
+			"It cannot be seen, cannot be felt,",
+			"cannot be heard, cannot be smelt.",
+			"It lies behind stars and under hills, and empty holes it fills."
+		],
+		"a": "Darkness",
+		"alt": ["dark", "the dark"]
+	},
+	{
+		"v": 600,
+		"cat": "What Am I",
+		"lines": [
+			"This thing all things devours:",
+			"birds, beasts, trees, flowers.",
+			"Gnaws iron, bites steel, grinds hard stones to meal."
+		],
+		"a": "Time",
+		"alt": []
+	},
+	{
+		"v": 600,
+		"cat": "What Am I",
+		"lines": [
+			"What can fill a room",
+			"but takes up no space?",
+			"Flip a switch."
+		],
+		"a": "Light",
+		"alt": []
+	},
+	{
+		"v": 600,
+		"cat": "What Am I",
+		"lines": [
+			"I'm owned by you,",
+			"yet your friends use me",
+			"far more than you do."
+		],
+		"a": "Your name",
+		"alt": ["name"]
+	},
+	{
+		"v": 600,
+		"cat": "What Am I",
+		"lines": [
+			"What English word has",
+			"three consecutive double letters?",
+			"Keepers of books do this."
+		],
+		"a": "Bookkeeper",
+		"alt": ["bookkeeping"]
+	},
+	{
+		"v": 600,
+		"cat": "Brain Twister",
+		"lines": [
+			"A man walks into a bar and asks for a glass of water.",
+			"The bartender pulls out a gun and points it at him.",
+			"The man says \"thank you\" and leaves."
+		],
+		"a": "He had hiccups; the scare cured them",
+		"alt": ["hiccups", "hiccup"]
+	},
+	{
+		"v": 600,
+		"cat": "Brain Twister",
+		"lines": [
+			"Romeo and Juliet lie dead on the floor",
+			"surrounded by water and broken glass.",
+			"The cat sits nearby looking guilty."
+		],
+		"a": "They're goldfish; the cat knocked over the bowl",
+		"alt": ["goldfish", "fish"]
+	},
+	{
+		"v": 600,
+		"cat": "Brain Twister",
+		"lines": [
+			"A cowboy rides into town on Friday,",
+			"stays three nights,",
+			"and rides out on Friday."
+		],
+		"a": "His horse is named Friday",
+		"alt": [
+			"horse named friday",
+			"horse",
+			"friday"
+		]
+	},
+	{
+		"v": 600,
+		"cat": "Brain Twister",
+		"lines": [
+			"A woman has 7 children.",
+			"Half of them are boys.",
+			"How is that possible?"
+		],
+		"a": "All of them are boys; half are boys and so is the other half",
+		"alt": [
+			"they're all boys",
+			"all boys",
+			"all of them are boys"
+		]
+	},
+	{
+		"v": 600,
+		"cat": "Brain Twister",
+		"lines": [
+			"You see a boat full of people.",
+			"It hasn't sunk,",
+			"but when you look again there isn't a single person on it."
+		],
+		"a": "They're all married: no single people",
+		"alt": ["all married", "married"]
+	},
+	{
+		"v": 600,
+		"cat": "Brain Twister",
+		"lines": [
+			"A truck driver goes down a one-way street the wrong way,",
+			"passes at least ten cops,",
+			"and is never stopped. Why?"
+		],
+		"a": "He was walking",
+		"alt": [
+			"he's walking",
+			"on foot",
+			"walking"
+		]
+	},
+	{
+		"v": 600,
+		"cat": "Brain Twister",
+		"lines": [
+			"Which is heavier:",
+			"a ton of feathers",
+			"or a ton of bricks?"
+		],
+		"a": "Same weight: a ton is a ton",
+		"alt": [
+			"neither",
+			"same",
+			"same weight"
+		]
+	},
+	{
+		"v": 600,
+		"cat": "Brain Twister",
+		"lines": [
+			"What comes down",
+			"but never goes up?",
+			"Look outside in a storm."
+		],
+		"a": "Rain",
+		"alt": []
+	},
+	{
+		"v": 600,
+		"cat": "Brain Twister",
+		"lines": [
+			"A man was outside in the rain with no umbrella and no hat.",
+			"His clothes got soaked,",
+			"but not a single hair on his head got wet."
+		],
+		"a": "He's bald",
+		"alt": ["bald"]
+	},
+	{
+		"v": 600,
+		"cat": "Brain Twister",
+		"lines": [
+			"What number do you get",
+			"when you multiply all the numbers",
+			"on a telephone keypad?"
+		],
+		"a": "Zero",
+		"alt": ["0"]
+	},
+	{
+		"v": 600,
+		"cat": "Brain Twister",
+		"lines": [
+			"If an electric train is heading north",
+			"at 100 mph with the wind blowing west,",
+			"which way does the smoke blow?"
+		],
+		"a": "Electric trains have no smoke",
+		"alt": [
+			"no smoke",
+			"none",
+			"electric"
+		]
+	},
+	{
+		"v": 600,
+		"cat": "Wordplay",
+		"lines": [
+			"What word contains all 26 letters?",
+			"Spell it out loud.",
+			"It's two words if you're picky."
+		],
+		"a": "Alphabet",
+		"alt": ["the alphabet"]
+	},
+	{
+		"v": 600,
+		"cat": "Wordplay",
+		"lines": [
+			"What 7-letter word",
+			"has hundreds of letters in it?",
+			"It's on your corner."
+		],
+		"a": "Mailbox",
+		"alt": ["mailbox", "post office"]
+	},
+	{
+		"v": 600,
+		"cat": "Wordplay",
+		"lines": [
+			"What starts with \"P\", ends with \"E\"",
+			"and has thousands of letters?",
+			"It has an office."
+		],
+		"a": "Post office",
+		"alt": ["post office"]
+	},
+	{
+		"v": 600,
+		"cat": "Wordplay",
+		"lines": [
+			"Which word in the dictionary",
+			"is spelled incorrectly?",
+			"It's right there."
+		],
+		"a": "Incorrectly",
+		"alt": []
+	},
+	{
+		"v": 600,
+		"cat": "Wordplay",
+		"lines": [
+			"What is the next letter in this sequence?",
+			"J, F, M, A, M, J, J, A, S, O, N",
+			"..."
+		],
+		"a": "D (December)",
+		"alt": ["d"]
+	},
+	{
+		"v": 600,
+		"cat": "Wordplay",
+		"lines": [
+			"What are the next two letters?",
+			"O, T, T, F, F, S, S, E, N",
+			"..."
+		],
+		"a": "T (ten), E (eleven)",
+		"alt": [
+			"t",
+			"te",
+			"t e",
+			"t and e"
+		]
+	},
+	{
+		"v": 600,
+		"cat": "Who Am I",
+		"lines": [
+			"I was a 6-time NBA champion with the Bulls,",
+			"I came back from baseball,",
+			"and I played basketball with Looney Tunes."
+		],
+		"a": "Michael Jordan",
+		"alt": ["jordan", "mj"]
+	},
+	{
+		"v": 600,
+		"cat": "Who Am I",
+		"lines": [
+			"I founded a company named after a fruit,",
+			"I wore a black turtleneck to every launch,",
+			"and I said \"one more thing.\""
+		],
+		"a": "Steve Jobs",
+		"alt": ["jobs"]
+	},
+	{
+		"v": 600,
+		"cat": "Who Am I",
+		"lines": [
+			"I'm a sitcom about nothing,",
+			"my main character is a stand-up comic,",
+			"and Kramer bursts through my door."
+		],
+		"a": "Seinfeld",
+		"alt": []
+	},
+	{
+		"v": 600,
+		"cat": "Who Am I",
+		"lines": [
+			"I'm a rapper from Compton",
+			"with a Pulitzer Prize,",
+			"and I wrote \"Not Like Us.\""
+		],
+		"a": "Kendrick Lamar",
+		"alt": ["kendrick"]
+	},
+	{
+		"v": 600,
+		"cat": "Who Am I",
+		"lines": [
+			"I'm a YouTuber who gives away millions,",
+			"I put people in a real Squid Game,",
+			"and I sell Feastables chocolate."
+		],
+		"a": "MrBeast",
+		"alt": ["mr beast", "jimmy donaldson"]
+	},
+	{
+		"v": 600,
+		"cat": "Who Am I",
+		"lines": [
+			"I'm a skibidi head",
+			"popping out of a toilet",
+			"and Gen Alpha can't stop watching me."
+		],
+		"a": "Skibidi Toilet",
+		"alt": ["skibidi"]
+	},
+	{
+		"v": 600,
+		"cat": "Who Am I",
+		"lines": [
+			"I'm the main character in \"Bluey\"",
+			"but I'm not Bluey.",
+			"I'm her little sister."
+		],
+		"a": "Bingo",
+		"alt": []
+	},
+	{
+		"v": 600,
+		"cat": "Pop Culture",
+		"lines": [
+			"I'm the year \"Gangnam Style\" broke YouTube's view counter,",
+			"the Mayan calendar \"ended,\"",
+			"and the Avengers first assembled."
+		],
+		"a": "2012",
+		"alt": []
+	},
+	{
+		"v": 600,
+		"cat": "Pop Culture",
+		"lines": [
+			"I'm a phrase that means you're on someone's side",
+			"or flirting smoothly,",
+			"and Gen Z made me the word of the year in 2023."
+		],
+		"a": "Rizz",
+		"alt": []
+	},
+	{
+		"v": 600,
+		"cat": "Pop Culture",
+		"lines": [
+			"I'm a viral dance created by a 14-year-old in 2019,",
+			"set to K Camp's \"Lottery,\"",
+			"and Charli D'Amelio made me famous."
+		],
+		"a": "The Renegade",
+		"alt": ["renegade"]
+	},
+	{
+		"v": 600,
+		"cat": "Pop Culture",
+		"lines": [
+			"Before streaming,",
+			"I was the blue-and-yellow store",
+			"where you paid late fees on Friday night."
+		],
+		"a": "Blockbuster",
+		"alt": ["blockbuster video"]
+	},
+	{
+		"v": 600,
+		"cat": "Pop Culture",
+		"lines": [
+			"I'm an orange cartoon cat",
+			"who hates Mondays",
+			"and loves lasagna."
+		],
+		"a": "Garfield",
+		"alt": []
+	},
+	{
+		"v": 400,
+		"cat": "Wordplay",
+		"lines": [
+			"You can gain me or lose me",
+			"without touching a thing.",
+			"Do something cringe and you're minus a thousand of me."
+		],
+		"a": "Aura",
+		"alt": ["aura points"]
+	},
+	{
+		"v": 400,
+		"cat": "Wordplay",
+		"lines": [
+			"I'm the backstory,",
+			"the whole history of a thing.",
+			"\"You don't know the school ___?\""
+		],
+		"a": "Lore",
+		"alt": []
+	},
+	{
+		"v": 400,
+		"cat": "Wordplay",
+		"lines": [
+			"I'm a video-game extra",
+			"who repeats the same lines.",
+			"Call someone this and you're saying they're robotic."
+		],
+		"a": "NPC",
+		"alt": ["non-player character"]
+	},
+	{
+		"v": 400,
+		"cat": "Wordplay",
+		"lines": [
+			"I'm short for a word that means",
+			"believing something that will never happen.",
+			"\"She thinks the celebrity will reply: ___.\""
+		],
+		"a": "Delulu",
+		"alt": ["delusional"]
+	},
+	{
+		"v": 200,
+		"cat": "Wordplay",
+		"lines": [
+			"I'm two numbers",
+			"that mean absolutely nothing.",
+			"Say me and every kid in the room yells me back."
+		],
+		"a": "6-7",
+		"alt": ["six seven", "67"]
+	},
+	{
+		"v": 600,
+		"cat": "Wordplay",
+		"lines": [
+			"I'm what happens to your brain",
+			"after too many silly videos.",
+			"Oxford named me Word of the Year in 2024."
+		],
+		"a": "Brain rot",
+		"alt": ["brainrot"]
+	},
+	{
+		"v": 200,
+		"cat": "Wordplay",
+		"lines": [
+			"I mean \"I'm not lying.\"",
+			"Put me after something true.",
+			"I'm missing my hat."
+		],
+		"a": "No cap",
+		"alt": []
+	},
+	{
+		"v": 400,
+		"cat": "Wordplay",
+		"lines": [
+			"I'm what you are",
+			"when you didn't study for the test.",
+			"You can also be me in the kitchen."
+		],
+		"a": "Cooked",
+		"alt": []
+	}
+];
+// src/games/riddles/rules.ts
+var RIDDLE_COUNTS = [8, 12];
+var LEVELS = [
+	"climb",
+	"200",
+	"400",
+	"600"
+];
+var LINE_MULT = [
+	2,
+	1.5,
+	1
+];
+var atOf = (s) => `${s.idx}:${s.line}`;
+var riddleOf = (s) => RIDDLES[s.deck[s.idx]];
+var isSudden$1 = (s) => s.idx >= s.total;
+var isSphinx = (s) => s.idx === s.total - 1;
+/** The riddle's base value, doubled for the Sphinx riddle. */
+var baseOf = (s) => riddleOf(s).v * (isSphinx(s) ? 2 : 1);
+/** Lowercase letters and digits only, without a leading "a", "an", "the" or "your". */
+function norm(text) {
+	return String(text).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/&/g, " and ").replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ").trim().replace(/^(a|an|the|your|its|it is|its a|its an|is it|i am|im)\s+/, "").replace(/^(a|an|the)\s+/, "");
+}
+/** Typos: insertions, deletions, swaps of one letter, and two letters typed the wrong way round. */
+function editDistance$1(a, b) {
+	const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => i === 0 ? j : j === 0 ? i : 0));
+	for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+		const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+		d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+		if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+	}
+	return d[a.length][b.length];
+}
+/** Answers we accept: the answer (and its short form before ":" or ";"), plus the alternates. */
+function accepted(r) {
+	const short = r.a.split(/[:;(]/)[0];
+	return [...new Set([
+		r.a,
+		short,
+		...r.alt
+	].map(norm).filter(Boolean))];
+}
+/** Forgiving check: exact, a small typo on longer answers, or a key phrase inside the guess. */
+function isRight(r, text) {
+	const g = norm(text);
+	if (!g) return false;
+	return accepted(r).some((a) => {
+		if (g === a || g.replace(/ /g, "") === a.replace(/ /g, "")) return true;
+		if (a.length >= 5 && editDistance$1(g, a) <= (a.length >= 9 ? 2 : 1)) return true;
+		return a.length >= 4 && g.split(" ").length <= a.split(" ").length + 4 && ` ${g} `.includes(` ${a} `);
+	});
+}
+function buildDeck$1(total, level, rng) {
+	const ids = RIDDLES.map((_, i) => i);
+	const pick = (v) => shuffle$2(ids.filter((i) => RIDDLES[i].v === v), rng);
+	let match;
+	if (level === "climb") {
+		const third = Math.round(total / 3);
+		match = [
+			...pick(200).slice(0, third),
+			...pick(400).slice(0, total - 2 * third),
+			...pick(600).slice(0, third)
+		];
+	} else match = pick(Number(level)).slice(0, total);
+	const spare = shuffle$2(ids.filter((i) => !match.includes(i)), rng);
+	return [...match, ...spare];
+}
+function createState$10(players, options, rng) {
+	if (players < 2 || players > 4) throw new Error("Riddle Me This needs 2–4 players");
+	const total = RIDDLE_COUNTS.includes(options.riddles) ? options.riddles : 8;
+	const level = LEVELS.includes(options.level) ? options.level : "climb";
+	const seats = Array.from({ length: players }, (_, i) => i);
+	return {
+		players,
+		deck: buildDeck$1(total, level, rng),
+		total,
+		idx: 0,
+		line: 0,
+		inPlay: seats,
+		out: [],
+		passed: [],
+		misses: [],
+		scores: seats.map(() => 0),
+		last: null,
+		result: { kind: "playing" }
+	};
+}
+/** Seats still to act on this line. */
+var waiting$2 = (s) => s.inPlay.filter((i) => !s.out.includes(i) && !s.passed.includes(i));
+function leaders$2(scores, among) {
+	const best = Math.max(...among.map((i) => scores[i]));
+	return among.filter((i) => scores[i] === best);
+}
+/** The riddle is over: solved by `winner`, or nobody got it. Move on, or end the match. */
+function finish$3(s, winner, gain, events) {
+	const r = riddleOf(s);
+	const scores = s.scores.map((n, i) => i === winner ? n + gain : n);
+	const last = {
+		riddle: s.deck[s.idx],
+		winner,
+		gain,
+		line: s.line,
+		misses: s.misses,
+		penalty: baseOf(s) / 2,
+		sudden: isSudden$1(s),
+		sphinx: isSphinx(s)
+	};
+	events.push({
+		kind: "solved",
+		seat: winner ?? void 0,
+		answer: r.a
+	});
+	const idx = s.idx + 1;
+	const base = {
+		...s,
+		scores,
+		last,
+		idx,
+		line: 0,
+		out: [],
+		passed: [],
+		misses: []
+	};
+	if (idx >= s.total) {
+		const top = leaders$2(scores, idx > s.total ? s.inPlay : s.inPlay.map((_, i) => i));
+		if (top.length === 1 || idx >= s.deck.length) {
+			events.push({
+				kind: "win",
+				winners: top
+			});
+			return {
+				...base,
+				idx: s.idx,
+				result: {
+					kind: "won",
+					winners: top
+				}
+			};
+		}
+		if (idx === s.total) events.push({
+			kind: "sudden",
+			seats: top
+		});
+		return {
+			...base,
+			inPlay: top
+		};
+	}
+	return base;
+}
+/** Everyone has acted on this line: show the next one, or end the riddle after line 3. */
+function advance(s, events) {
+	const anyoneLeft = s.inPlay.some((i) => !s.out.includes(i));
+	if (s.line >= 2 || !anyoneLeft) return finish$3(s, null, 0, events);
+	events.push({
+		kind: "line",
+		line: s.line + 1
+	});
+	return {
+		...s,
+		line: s.line + 1,
+		passed: []
+	};
+}
+function canMove$2(s, seat) {
+	return s.result.kind === "playing" && waiting$2(s).includes(seat);
+}
+function legalMoves$9(s, seat) {
+	return canMove$2(s, seat) ? [{
+		kind: "pass",
+		at: atOf(s)
+	}, {
+		kind: "answer",
+		text: riddleOf(s).a,
+		at: atOf(s)
+	}] : [];
+}
+function applyMove$12(state, seat, move) {
+	if (state.result.kind !== "playing") throw new Error("game over");
+	if (!canMove$2(state, seat)) throw new Error(state.out.includes(seat) ? "You are out for this riddle." : "Wait for the next line.");
+	if (move?.at !== void 0 && move.at !== atOf(state)) {
+		if (move.kind === "pass" || move.at.split(":")[0] !== String(state.idx)) throw new Error("Too late: that one has moved on.");
+	}
+	const events = [];
+	if (move?.kind === "pass") {
+		const s = {
+			...state,
+			passed: [...state.passed, seat]
+		};
+		events.push({
+			kind: "pass",
+			seat
+		});
+		return {
+			state: waiting$2(s).length === 0 ? advance(s, events) : s,
+			events
+		};
+	}
+	if (move?.kind !== "answer" || typeof move.text !== "string" || !move.text.trim()) throw new Error("Type an answer.");
+	const text = move.text.trim().slice(0, 80);
+	const base = baseOf(state);
+	if (isRight(riddleOf(state), text)) return {
+		state: finish$3(state, seat, base * LINE_MULT[state.line], events),
+		events
+	};
+	const s = {
+		...state,
+		scores: state.scores.map((n, i) => i === seat ? n - base / 2 : n),
+		out: [...state.out, seat],
+		misses: [...state.misses, {
+			seat,
+			guess: text
+		}]
+	};
+	events.push({
+		kind: "miss",
+		seat,
+		guess: text
+	});
+	return {
+		state: waiting$2(s).length === 0 ? advance(s, events) : s,
+		events
+	};
+}
+/** Time is up on this line: the next line shows (or the riddle ends after line 3). */
+function onTimeout$9(state) {
+	if (state.result.kind !== "playing") return {
+		state,
+		events: []
+	};
+	const events = [];
+	return {
+		state: advance(state, events),
+		events
+	};
+}
+/** The computer works it out sometimes, more often as more lines show. */
+function chooseMove$10(s, _seat, level, rng) {
+	const odds = level === "simple" ? [
+		.08,
+		.2,
+		.35
+	] : [
+		.2,
+		.4,
+		.6
+	];
+	return rng() < odds[s.line] ? {
+		kind: "answer",
+		text: riddleOf(s).a,
+		at: atOf(s)
+	} : {
+		kind: "pass",
+		at: atOf(s)
+	};
+}
+var riddleRules = {
+	id: "riddles",
+	minPlayers: 2,
+	maxPlayers: 4,
+	setup: (players, options, rng) => createState$10(players, options ?? {}, rng),
+	currentSeat: (s) => s.result.kind === "playing" ? waiting$2(s)[0] ?? null : null,
+	canMove: canMove$2,
+	turnKey: atOf,
 	legalMoves: legalMoves$9,
-	applyMove: applyMove$12,
-	onTimeout: onTimeout$9,
+	applyMove: (s, seat, move) => applyMove$12(s, seat, move),
+	onTimeout: (s) => onTimeout$9(s),
 	status: (s) => s.result,
 	chooseMove: chooseMove$10
 };
@@ -11484,6 +13314,17 @@ var ONLINE_GAMES = {
 		concurrent: true,
 		pauseAfter: (events) => events.some((e) => e.kind === "reveal") ? 4500 : 0
 	},
+	riddles: {
+		rules: riddleRules,
+		turnSeconds: 15,
+		options: (c) => ({
+			riddles: riddleCount(c.settings?.riddles),
+			level: riddleLevel(c.settings?.level)
+		}),
+		redact: same,
+		concurrent: true,
+		pauseAfter: (events) => events.some((e) => e.kind === "solved") ? 4e3 : 0
+	},
 	timecapsule: {
 		rules: timeCapsuleRules,
 		turnSeconds: 25,
@@ -11595,6 +13436,15 @@ function imposterOptions(variant, settings = {}) {
 function factFibCards(raw) {
 	const n = Number(raw);
 	return CARD_OPTIONS.includes(n) ? n : 10;
+}
+/** Riddles in a Riddle Me This game; unknown values become 8. */
+function riddleCount(raw) {
+	const n = Number(raw);
+	return RIDDLE_COUNTS.includes(n) ? n : 8;
+}
+/** Riddle difficulty; unknown values become The Climb. */
+function riddleLevel(raw) {
+	return LEVELS.includes(raw) ? raw : "climb";
 }
 /** Events in a Time Capsule game; unknown values become 12. */
 function capsuleEvents(raw) {
@@ -11837,6 +13687,50 @@ var GAMES = [
 				{
 					id: "now",
 					label: "Now (2010–2025)"
+				}
+			]
+		}]
+	},
+	{
+		id: "riddles",
+		name: "Riddle Me This",
+		tagline: "One line at a time. Answer early for double.",
+		minPlayers: 2,
+		maxPlayers: 4,
+		theme: "theme-riddles",
+		turnSeconds: 15,
+		ready: true,
+		settings: [{
+			id: "riddles",
+			label: "Riddles",
+			hint: "The last riddle, the Sphinx, is worth double. Ties go to sudden death.",
+			options: [{
+				id: "8",
+				label: "8 riddles"
+			}, {
+				id: "12",
+				label: "12 riddles"
+			}]
+		}, {
+			id: "level",
+			label: "Difficulty",
+			hint: "The Climb starts medium and ends hard.",
+			options: [
+				{
+					id: "climb",
+					label: "The Climb"
+				},
+				{
+					id: "200",
+					label: "Medium"
+				},
+				{
+					id: "400",
+					label: "Challenging"
+				},
+				{
+					id: "600",
+					label: "Hard"
 				}
 			]
 		}]

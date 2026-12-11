@@ -4,14 +4,14 @@ import type { SeatController } from '../../engine/session';
 import { ResultPanel, TurnTimer, seatStyle } from '../../ui/GameChrome';
 import { Icon } from '../../ui/Icon';
 import type { PlayerProfile } from '../../ui/players';
-import type { SoundName } from '../../ui/sound';
+import { isMuted, type SoundName } from '../../ui/sound';
 import { useGame, type OnlineHandle } from '../../online/useGame';
 import { dominoRules, ends, legalMoves, pips, teamOf, type End, type Tile } from './rules';
 
 export function soundFor(e: GameEvent): SoundName | null {
   switch (e.kind) {
     case 'play':
-      return 'move';
+      return e.slam ? 'explosion' : 'move';
     case 'pass':
       return 'timeout';
     case 'hand':
@@ -90,10 +90,15 @@ export function DominoScreen({
   const myTurn = game.isHumanTurn && game.seat === viewer && curtainFor === null;
   const moves = myTurn ? legalMoves(s, viewer) : [];
   const [picked, setPicked] = useState<Tile | null>(null);
-  useEffect(() => setPicked(null), [s.turn, s.line.length, s.handNo, viewer]);
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    setPicked(null);
+    setArmed(false);
+  }, [s.turn, s.line.length, s.handNo, viewer]);
+  const slamsLeft = s.slams?.[viewer] ?? 0;
   const play = (tile: Tile, end: End) => {
     setPicked(null);
-    game.humanMove(viewer, { tile, end });
+    game.humanMove(viewer, armed && slamsLeft > 0 ? { tile, end, slam: true } : { tile, end });
   };
   const choose = (tile: Tile) => {
     const options = moves.filter((m) => m.tile === tile);
@@ -105,6 +110,14 @@ export function DominoScreen({
   const hideHand = curtainFor !== null || (shared && lastViewer.current === null);
 
   const ev = game.session.lastEvents;
+  // A slam shakes the table on every screen, and buzzes phones that can.
+  const slammer = ev.find((e) => e.kind === 'play' && e.slam);
+  const [shakeId, setShakeId] = useState(0);
+  useEffect(() => {
+    if (!slammer) return;
+    setShakeId((n) => n + 1);
+    if (!isMuted()) navigator.vibrate?.([70, 40, 140]);
+  }, [ev, slammer]);
   const passed = ev.filter((e) => e.kind === 'pass').map((e) => names[e.seat as number]);
   const drew = ev.filter((e) => e.kind === 'draw').length;
   const lh = s.lastHand;
@@ -153,6 +166,7 @@ export function DominoScreen({
       <p className="turn-line" aria-live="polite">
         {line}
       </p>
+      {slammer && <p className="dm-slam-note">{names[slammer.seat as number]} slams it down!</p>}
       {(passed.length > 0 || drew > 0) && !over && (
         <p className="dm-note">
           {[passed.length ? `${[...new Set(passed)].join(', ')} passed.` : '', drew ? `${drew} drawn from the boneyard.` : ''].filter(Boolean).join(' ')}
@@ -167,7 +181,7 @@ export function DominoScreen({
         <p className="result-sub">{profiles.map((p, i) => `${p.name} ${s.wins[i]}`).join(' · ')} hands</p>
       </ResultPanel>
 
-      <section className="dm-table" aria-label="The line of play">
+      <section key={shakeId} className={`dm-table ${shakeId ? 'slam' : ''}`} aria-label="The line of play">
         {s.line.length === 0 ? (
           <p className="note">The table is empty.</p>
         ) : (
@@ -192,6 +206,12 @@ export function DominoScreen({
             Right end ({open[1]})
           </button>
         </div>
+      )}
+
+      {myTurn && slamsLeft > 0 && moves.length > 0 && (
+        <button className={`dm-slam ${armed ? 'on' : ''}`} aria-pressed={armed} onClick={() => setArmed(!armed)}>
+          {armed ? 'Slam ready: tap your tile!' : `Slam it · ${slamsLeft} left`}
+        </button>
       )}
 
       {curtainFor !== null && (

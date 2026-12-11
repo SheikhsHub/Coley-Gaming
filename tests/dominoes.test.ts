@@ -4,7 +4,7 @@ import { seededRng } from '../src/engine/rng';
 
 const r = () => seededRng(1);
 const base = (hands: string[][], patch: Partial<DominoState> = {}): DominoState => ({
-  players: hands.length, target: 3, partners: false, hands, boneyard: [], line: [], turn: 0, mustOpen: null, wins: hands.map(() => 0), handNo: 1, passes: 0, lastHand: null, result: { kind: 'playing' }, ...patch,
+  players: hands.length, target: 3, partners: false, hands, boneyard: [], line: [], turn: 0, mustOpen: null, wins: hands.map(() => 0), slams: hands.map(() => 2), handNo: 1, passes: 0, lastHand: null, result: { kind: 'playing' }, ...patch,
 });
 
 describe('Dominoes', () => {
@@ -73,6 +73,23 @@ describe('Dominoes', () => {
     // Seats 1 and 2 (opposite teams) tie at 2 pips.
     const split = base([['5-6', '4-4'], ['1-1'], ['0-2'], ['3-3']], { partners: true, line });
     expect(applyMove(split, 0, { tile: '5-6', end: 'R' }, r()).state.wins).toEqual([0, 0, 0, 0]);
+  });
+
+  it('each player gets two slams a game; a slam plays like any tile and is announced', () => {
+    expect(createState(3, {}, r()).slams).toEqual([2, 2, 2]);
+    const s = base([['1-3', '2-2'], ['5-6', '6-4']], { line: [{ a: 3, b: 5, tile: '3-5' }], turn: 1, slams: [2, 1] });
+    const t = applyMove(s, 1, { tile: '5-6', end: 'R', slam: true }, r());
+    expect(t.state.slams).toEqual([2, 0]);
+    expect(t.events[0]).toMatchObject({ kind: 'play', seat: 1, slam: true });
+    expect(ends(t.state)).toEqual([3, 6]);
+    const back = applyMove(t.state, 0, { tile: '1-3', end: 'L' }, r()).state;
+    expect(() => applyMove(back, 1, { tile: '6-4', end: 'R', slam: true }, r())).toThrow('No slams left.');
+  });
+
+  it('the challenging computer slams its last tile', () => {
+    const s = base([['3-5'], ['1-1', '2-2']], { line: [{ a: 5, b: 5, tile: '5-5' }] });
+    expect(chooseMove(s, 0, 'challenging', r())).toMatchObject({ tile: '3-5', slam: true });
+    expect(chooseMove({ ...s, slams: [0, 2] }, 0, 'challenging', r()).slam).toBeUndefined();
   });
 
   it('with a boneyard you draw until you can play', () => {

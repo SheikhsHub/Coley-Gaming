@@ -2083,6 +2083,7 @@ function createState$5(players, options, rng) {
 		turn: open.seat,
 		mustOpen: open.tile,
 		wins: Array(players).fill(0),
+		slams: Array(players).fill(2),
 		handNo: 1,
 		passes: 0,
 		lastHand: null,
@@ -2104,6 +2105,8 @@ function applyMove$7(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!legalMoves$4(state, seat).some((m) => m.tile === move?.tile && m.end === move.end)) throw new Error("That tile does not fit there.");
+	const slam = move.slam === true;
+	if (slam && !((state.slams?.[seat] ?? 0) > 0)) throw new Error("No slams left.");
 	const [x, y] = pips(move.tile);
 	const e = ends(state);
 	let placed;
@@ -2136,12 +2139,15 @@ function applyMove$7(state, seat, move, rng) {
 		kind: "play",
 		seat,
 		tile: move.tile,
-		end: move.end
+		end: move.end,
+		...slam ? { slam: true } : {}
 	}];
+	const slams = slam ? (state.slams ?? []).map((n, i) => i === seat ? n - 1 : n) : state.slams;
 	const s = {
 		...state,
 		hands,
 		line,
+		slams,
 		mustOpen: null,
 		passes: 0
 	};
@@ -2193,7 +2199,11 @@ function chooseMove$6(s, seat, level, rng) {
 	};
 	const best = Math.max(...moves.map(score));
 	const top = moves.filter((m) => score(m) === best);
-	return top[randomInt(rng, top.length)];
+	const pick = top[randomInt(rng, top.length)];
+	return hand.length === 1 && (s.slams?.[seat] ?? 0) > 0 ? {
+		...pick,
+		slam: true
+	} : pick;
 }
 var dominoRules = {
 	id: "dominoes",

@@ -134,6 +134,7 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
         'First to play every tile wins the hand — domino! If nobody can play, the lowest pip count wins.',
         'First to win the chosen number of hands wins the game. Six love is six hands.',
         'Partners are optional with four players: Players 1 & 3 against 2 & 4. A hand won by either partner counts for both. On a block, the lowest single hand wins it for that side.',
+        'Slam it: everyone gets two slams a game. Tap Slam, then your tile, and the table shakes on every screen (phones that support it vibrate too).',
       ],
     },
     {

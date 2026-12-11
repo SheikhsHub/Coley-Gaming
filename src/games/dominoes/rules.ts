@@ -18,6 +18,9 @@
  * still wins it for the team). First to win the target number of hands
  * wins the game ("six love" = six hands).
  *
+ * Slams: each player may slam a tile down twice a game. It plays exactly like
+ * any other tile; every screen shakes (and phones that can, vibrate).
+ *
  * Hands and the boneyard are hidden information (see the registry).
  */
 import type { AiLevel, GameEvent, GameRules, GameStatus, Rng, Seat, Transition } from '../../engine/types';
@@ -35,6 +38,8 @@ export interface DominoOptions {
 }
 
 export const TARGETS = [1, 3, 6] as const;
+/** Slams each player gets per game. */
+export const SLAMS = 2;
 
 export interface Placed {
   /** Pips as shown left to right. */
@@ -55,6 +60,8 @@ export interface DominoState {
   /** The tile the first hand must open with, until it is played. */
   mustOpen: Tile | null;
   wins: number[];
+  /** Slams each seat has left this game. */
+  slams: number[];
   handNo: number;
   /** Passes in a row (a full round of passes blocks the hand). */
   passes: number;
@@ -62,7 +69,7 @@ export interface DominoState {
   result: GameStatus;
 }
 
-export type DominoMove = { tile: Tile; end: End };
+export type DominoMove = { tile: Tile; end: End; slam?: boolean };
 
 export const pips = (t: Tile): [number, number] => t.split('-').map(Number) as [number, number];
 const total = (h: readonly Tile[]) => h.reduce((n, t) => n + pips(t)[0] + pips(t)[1], 0);
@@ -173,7 +180,7 @@ export function createState(players: number, options: DominoOptions, rng: Rng): 
   const partners = players === 4 && options.partners === true;
   const { hands, boneyard } = deal(players, rng);
   const open = opener(hands);
-  return { players, target, partners, hands, boneyard, line: [], turn: open.seat, mustOpen: open.tile, wins: Array(players).fill(0), handNo: 1, passes: 0, lastHand: null, result: { kind: 'playing' } };
+  return { players, target, partners, hands, boneyard, line: [], turn: open.seat, mustOpen: open.tile, wins: Array(players).fill(0), slams: Array(players).fill(SLAMS), handNo: 1, passes: 0, lastHand: null, result: { kind: 'playing' } };
 }
 
 export function legalMoves(s: DominoState, seat: Seat): DominoMove[] {
@@ -186,6 +193,8 @@ export function applyMove(state: DominoState, seat: Seat, move: DominoMove, rng:
   if (state.result.kind !== 'playing') throw new Error('game over');
   if (seat !== state.turn) throw new Error('not your turn');
   if (!legalMoves(state, seat).some((m) => m.tile === move?.tile && m.end === move.end)) throw new Error('That tile does not fit there.');
+  const slam = move.slam === true;
+  if (slam && !((state.slams?.[seat] ?? 0) > 0)) throw new Error('No slams left.');
   const [x, y] = pips(move.tile);
   const e = ends(state);
   let placed: Placed;
@@ -194,8 +203,9 @@ export function applyMove(state: DominoState, seat: Seat, move: DominoMove, rng:
   else placed = x === e[1] ? { a: x, b: y, tile: move.tile } : { a: y, b: x, tile: move.tile };
   const line = move.end === 'L' ? [placed, ...state.line] : [...state.line, placed];
   const hands = state.hands.map((h, i) => (i === seat ? h.filter((t) => t !== move.tile) : h));
-  const events: GameEvent[] = [{ kind: 'play', seat, tile: move.tile, end: move.end }];
-  const s: DominoState = { ...state, hands, line, mustOpen: null, passes: 0 };
+  const events: GameEvent[] = [{ kind: 'play', seat, tile: move.tile, end: move.end, ...(slam ? { slam: true } : {}) }];
+  const slams = slam ? (state.slams ?? []).map((n, i) => (i === seat ? n - 1 : n)) : state.slams;
+  const s: DominoState = { ...state, hands, line, slams, mustOpen: null, passes: 0 };
   const after = hands[seat]!.length === 0 ? endHand(s, seat, events, rng) : settle(s, (seat + 1) % state.players, events, rng);
   return { state: after, events };
 }
@@ -234,7 +244,9 @@ export function chooseMove(s: DominoState, seat: Seat, level: AiLevel, rng: Rng)
   };
   const best = Math.max(...moves.map(score));
   const top = moves.filter((m) => score(m) === best);
-  return top[randomInt(rng, top.length)]!;
+  const pick = top[randomInt(rng, top.length)]!;
+  // Slam the winning tile: dominoing out.
+  return hand.length === 1 && (s.slams?.[seat] ?? 0) > 0 ? { ...pick, slam: true } : pick;
 }
 
 export const dominoRules: GameRules<DominoState, DominoMove, DominoOptions> = {

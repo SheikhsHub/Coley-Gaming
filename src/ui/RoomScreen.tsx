@@ -13,6 +13,8 @@ import { MysteryScreen } from '../games/mystery/MysteryScreen';
 import { SketchRoomScreen } from '../games/sketch/SketchRoomScreen';
 import type { Variant } from '../games/checkers/rules';
 import { MorrisScreen } from '../games/morris/MorrisScreen';
+import { FourScreen } from '../games/four/FourScreen';
+import { GoFishScreen } from '../games/gofish/GoFishScreen';
 import { GoScreen } from '../games/go/GoScreen';
 import type { BoardSize } from '../games/go/rules';
 import { CorneredScreen } from '../games/cornered/CorneredScreen';
@@ -512,6 +514,10 @@ function GameFor({ view, online, onExit }: { view: SeatView; online: OnlineHandl
       return <UtttScreen {...common} />;
     case 'morris':
       return <MorrisScreen {...common} />;
+    case 'four':
+      return <FourScreen {...common} />;
+    case 'gofish':
+      return <GoFishScreen {...common} />;
     case 'go':
       return <GoScreen {...common} size={Number(config.variant ?? 9) as BoardSize} />;
     case 'cornered':

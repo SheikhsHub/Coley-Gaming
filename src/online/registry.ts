@@ -9,6 +9,8 @@ import type { GameEvent, GameRules, Seat } from '../engine/types';
 import { utttRules, type UtttState } from '../games/uttt/rules';
 import { checkersRules, type CheckersState, type Variant } from '../games/checkers/rules';
 import { morrisRules } from '../games/morris/rules';
+import { fourRules } from '../games/four/rules';
+import { goFishRules, redactGoFish, type GoFishState } from '../games/gofish/rules';
 import { goRules, type BoardSize } from '../games/go/rules';
 import { corneredRules } from '../games/cornered/rules';
 import { spadesRules, type SpadesSettings, type SpadesState } from '../games/spades/rules';
@@ -90,6 +92,15 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
     },
   },
   morris: { rules: morrisRules, turnSeconds: 15, options: () => ({}), redact: same },
+  four: { rules: fourRules, turnSeconds: 15, options: () => ({}), redact: same },
+  gofish: {
+    rules: goFishRules,
+    turnSeconds: 20,
+    options: () => ({}),
+    // Each seat sees only its own hand; other hands and the pond are card backs.
+    redact: (state, seat) => redactGoFish(state as GoFishState, seat, HIDDEN_CARD),
+    pauseAfter: (events) => (events.some((e) => e.kind === 'fish' || e.kind === 'give') ? 1200 : 0),
+  },
   go: {
     rules: goRules,
     turnSeconds: 30,

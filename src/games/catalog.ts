@@ -55,6 +55,8 @@ export const GAMES: readonly GameInfo[] = [
     { id: 'classic', label: 'Classic', hint: 'Standard American rules.' },
     { id: 'modern', label: 'Modern', hint: 'Flying kings that slide the whole diagonal, plus four hidden traps, one per quarter of the board.' },
   ] },
+  { id: 'gofish', name: 'Go Fish', tagline: 'Got any sevens? Collect the most books.', minPlayers: 2, maxPlayers: 4, theme: 'theme-gofish', turnSeconds: 20, ready: true },
+  { id: 'four', name: 'Four in a Row', tagline: 'Drop discs. Line up four.', minPlayers: 2, maxPlayers: 2, theme: 'theme-four', ready: true },
   { id: 'morris', name: "Nine Men's Morris", tagline: 'Make a mill, take a piece.', minPlayers: 2, maxPlayers: 2, theme: 'theme-morris', ready: true },
   { id: 'go', name: 'Go', tagline: 'Surround to capture.', minPlayers: 2, maxPlayers: 2, theme: 'theme-go', turnSeconds: 30, ready: true, variants: [
     { id: '9', label: '9×9', hint: 'Quick game, about 15 minutes. Best for learning.' },

@@ -1,6 +1,7 @@
 import { createRoomService, memoryStore, COMPUTER_DELAY_MS } from '../server/rooms';
 import { seededRng } from '../src/engine/rng';
 import { ONLINE_GAMES, HIDDEN_CARD } from '../src/online/registry';
+import type { GoFishState } from '../src/games/gofish/rules';
 import type { RoomConfig, RoomResponse, SeatView } from '../src/online/protocol';
 import { defaultProfile } from '../src/ui/players';
 import type { SpadesState } from '../src/games/spades/rules';
@@ -219,7 +220,7 @@ describe('online rooms', () => {
       if (ONLINE_GAMES[game].humansOnly) continue;
       const { svc, clock } = setup();
       const rules = ONLINE_GAMES[game].rules;
-      const n = game === 'spades' ? 4 : game === 'imposter' ? 3 : game === 'mystery' ? 4 : 2;
+      const n = game === 'spades' ? 4 : game === 'imposter' ? 3 : game === 'mystery' ? 4 : game === 'gofish' ? 3 : 2;
       const seats: RoomConfig['seats'] = ['remote', ...Array.from({ length: n - 1 }, () => 'simple' as const)];
       const v = ok(await svc.handle('h', { action: 'create', config: config(game, seats, { settings: { target: '300' } }), name: 'A' }));
       let s = ok(await svc.handle('h', { action: 'start', code: v.code }));
@@ -236,6 +237,20 @@ describe('online rooms', () => {
       expect(ok(await svc.handle('h', { action: 'start', code: v.code })).phase, game).toBe('playing');
     }
   }, 60_000);
+
+  it('Go Fish: each phone sees only its own hand; the pond is card backs', async () => {
+    const { svc } = setup();
+    const v = ok(await svc.handle('a', { action: 'create', config: config('gofish', ['remote', 'remote']), name: 'A' }));
+    ok(await svc.handle('b', { action: 'join', code: v.code, name: 'B' }));
+    ok(await svc.handle('a', { action: 'start', code: v.code }));
+    const [va, vb] = await Promise.all(['a', 'b'].map(async (id) => ok(await svc.handle(id, { action: 'join', code: v.code, name: id }))));
+    const ga = va!.game as GoFishState;
+    const gb = vb!.game as GoFishState;
+    expect(ga.hands[0]!.some((c) => c !== HIDDEN_CARD)).toBe(true);
+    expect(ga.hands[1]!.every((c) => c === HIDDEN_CARD)).toBe(true);
+    expect(gb.hands[0]!.every((c) => c === HIDDEN_CARD)).toBe(true);
+    expect([...ga.pond, ...gb.pond].every((c) => c === HIDDEN_CARD)).toBe(true);
+  });
 
   it('keeps the Imposter word and role on the server: each seat sees only its own secret', async () => {
     const { svc } = setup();

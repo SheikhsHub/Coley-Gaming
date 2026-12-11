@@ -107,6 +107,38 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: ['Keep your back row filled as long as you can — it stops the other side getting kings.'],
     },
   ],
+  gofish: [
+    {
+      title: 'Rules',
+      items: [
+        'Two players get 7 cards each; three or four players get 5. The rest is the pond.',
+        'On your turn, ask one player for a rank you already hold (tap your cards, then tap the player).',
+        'If they have any, they hand them all over and you ask again.',
+        'If not, Go fish: draw one card. Draw the rank you asked for and you ask again; otherwise the turn passes.',
+        'Four of a rank make a book, laid down at once.',
+        'Out of cards? You draw one from the pond on your turn. Pond empty too? You sit out.',
+        'When all 13 books are down, the most books wins. A tie shares the win.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: ['Watch what others ask for: whoever asked for Kings still holds at least one King.'],
+    },
+  ],
+  four: [
+    {
+      title: 'Rules',
+      items: [
+        'Two players take turns dropping a disc into one of seven columns. It falls to the lowest empty space.',
+        'Line up four of your discs across, up and down, or on a slant to win.',
+        'A full board with no four in a row is a draw.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: ['The middle column is part of the most lines. Claim it early, and watch for two threats at once.'],
+    },
+  ],
   morris: [
     {
       title: 'Rules',

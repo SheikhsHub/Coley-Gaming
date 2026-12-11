@@ -1127,3 +1127,7 @@ button.bg-sq.on { color: #fff; }
 .stack-list li { padding-right: calc(50% - 52px); padding-left: 8px; }
 .stack-row { min-width: 0; }
 .stack-row .stack-pill { overflow: hidden; text-overflow: ellipsis; }
+/* Arc: covers tilt like a hand of cards; the name labels stay upright and readable. */
+.stack-item { transform: translate(var(--x), var(--y)); }
+.stack-item .stack-cover { place-items: center; transform: rotate(var(--rot)); }
+.stack-item .fan-mark { align-self: center; font-size: 1.5rem; }

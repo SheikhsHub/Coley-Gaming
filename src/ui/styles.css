@@ -50,7 +50,7 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 /* Per-game themes: each game gets its own bright colours. */
 
 /* Accents: pink and yellow on grey and white. Cards and trivia lead with pink; board and party games with yellow. */
-.theme-spades, .theme-dominoes, .theme-hiddenlink, .theme-bidprove, .theme-clockclash, .theme-pixel, .theme-tug, .theme-riddles, .theme-hangman, .theme-bingo, .theme-war, .theme-gofish { --accent: #e8478b; --accent-2: #f7c948; --surface: #4b5563; }
+.theme-spades, .theme-dominoes, .theme-hiddenlink, .theme-clockclash, .theme-pixel, .theme-tug, .theme-riddles, .theme-hangman, .theme-bingo, .theme-war, .theme-gofish { --accent: #e8478b; --accent-2: #f7c948; --surface: #4b5563; }
 .theme-uttt, .theme-checkers, .theme-ttt, .theme-ludi, .theme-four, .theme-morris, .theme-go, .theme-sketch, .theme-imposter, .theme-mystery, .theme-cornered, .theme-default { --accent: #f2b705; --accent-2: #e8478b; --surface: #4b5563; }
 /* Accent as text: pulled toward the ink so yellow stays readable on white and pink on black. */
 [class*="theme-"] { --accent-text: color-mix(in srgb, var(--accent) 70%, var(--ink)); }
@@ -892,11 +892,6 @@ button.small { min-height: 36px; padding: 0 12px; font-size: 0.85rem; margin-lef
 .ff-results li.no { background: color-mix(in srgb, #e11d48 20%, var(--white)); color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .ff-stamp { animation: none; } }
 
-.tc-picker { margin-top: 14px; background: var(--white); border-radius: 20px; padding: 14px 16px 16px; box-shadow: 0 6px 20px rgba(0,0,0,.08); text-align: center; }
-.tc-year { margin: 0; font-size: 3rem; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--accent-text); }
-.tc-nudges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0 12px; }
-.tc-nudges button { min-height: 48px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--white); color: var(--ink); font-size: 1.1rem; font-weight: 800; }
-.tc-lock { width: 100%; min-height: 56px; font-size: 1.15rem; }
 
 .rm-lines { display: grid; gap: 6px; margin: 12px 0; }
 .rm-line { margin: 0; font-size: 1.2rem; font-weight: 800; line-height: 1.3; animation: rm-in .3s ease-out; }

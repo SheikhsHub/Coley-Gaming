@@ -17,13 +17,12 @@ import { LudiScreen } from '../games/ludi/LudiScreen';
 import { DominoScreen } from '../games/dominoes/DominoScreen';
 import { HangmanScreen } from '../games/hangman/HangmanScreen';
 import { HiddenLinkScreen } from '../games/hiddenlink/HiddenLinkScreen';
-import { BidProveScreen } from '../games/bidprove/BidProveScreen';
 import { RiddleScreen } from '../games/riddles/RiddleScreen';
 import { ClockClashScreen } from '../games/clockclash/ClockClashScreen';
 import { PixelScreen } from '../games/pixel/PixelScreen';
 import { TugScreen } from '../games/tug/TugScreen';
 import { BingoScreen } from '../games/bingo/BingoScreen';
-import { bingoDaub, bidRounds, bingoPattern, linkPuzzles, riddleCount, riddleLevel, dominoTarget, hangmanRounds, clockRounds, clockBank, clockPack, pixelCount, pixelCat, tugLimit, tugLevel, tugKinds } from '../online/registry';
+import { bingoDaub, bingoPattern, linkPuzzles, riddleCount, riddleLevel, dominoTarget, hangmanRounds, clockRounds, clockBank, clockPack, pixelCount, pixelCat, tugLimit, tugLevel, tugKinds } from '../online/registry';
 import { WarScreen } from '../games/war/WarScreen';
 import { warLength } from '../games/war/rules';
 import { TttScreen } from '../games/ttt/TttScreen';
@@ -534,8 +533,6 @@ function GameFor({ view, online, onExit }: { view: SeatView; online: OnlineHandl
       return <LudiScreen {...common} />;
     case 'hiddenlink':
       return <HiddenLinkScreen {...common} puzzles={linkPuzzles(config.settings?.puzzles)} />;
-    case 'bidprove':
-      return <BidProveScreen {...common} rounds={bidRounds(config.settings?.rounds)} />;
     case 'tug':
       return <TugScreen {...common} limit={tugLimit(config.settings?.limit)} level={tugLevel(config.settings?.level)} kinds={tugKinds(config.settings?.kinds)} />;
     case 'pixel':

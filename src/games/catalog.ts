@@ -89,10 +89,6 @@ export const GAMES: readonly GameInfo[] = [
     settings: [
       { id: 'puzzles', label: 'Puzzles', hint: 'They climb from medium to hard. Ties go to sudden death.', options: [{ id: '6', label: '6 puzzles' }, { id: '4', label: '4 puzzles' }] },
     ] },
-  { id: 'bidprove', category: 'expression', name: 'Bid & Prove', tagline: 'How many can you name? Bid high, then prove it.', minPlayers: 2, maxPlayers: 4, theme: 'theme-bidprove', turnSeconds: 45, ready: true,
-    settings: [
-      { id: 'rounds', label: 'Topics', hint: 'Most points after the last topic wins.', options: [{ id: '5', label: '5 topics' }, { id: '8', label: '8 topics' }] },
-    ] },
   { id: 'clockclash', category: 'expression', name: 'Clock Clash', tagline: 'A chess clock for trivia. Answer right to pass the clock.', minPlayers: 2, maxPlayers: 4, theme: 'theme-clockclash', turnSeconds: 30, ready: true,
     alwaysTimed: true, timerLabel: 'Each player gets a time bank per round. It only runs on your turn.',
     settings: [

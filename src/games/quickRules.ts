@@ -143,22 +143,6 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: ['Find the herring first: the tile that fits two groups is usually the trap. Lock in the group you are sure of.'],
     },
   ],
-  bidprove: [
-    {
-      title: 'Rules',
-      items: [
-        'A topic appears, like "Name the Seven Dwarfs".',
-        'Everyone secretly bids how many answers they can name. The highest bid has to prove it; if bids tie, whoever locked in first proves it.',
-        'The prover types answers before the clock runs out. Only answers on our list count; small typos and first or last names are fine.',
-        'Prove it: +100 per answer bid. Fall short or get stuck: the other players share 50 per answer bid.',
-        'Most points after the last topic wins.',
-      ],
-    },
-    {
-      title: 'Tips',
-      items: ['Bid one more than you are sure of only when you are leading. Everyone sees the full list afterwards.'],
-    },
-  ],
   clockclash: [
     {
       title: 'Rules',

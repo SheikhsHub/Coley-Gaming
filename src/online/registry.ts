@@ -13,7 +13,6 @@ import { fourRules } from '../games/four/rules';
 import { tttRules } from '../games/ttt/rules';
 import { ludiRules } from '../games/ludi/rules';
 import { PUZZLE_COUNTS, hiddenLinkRules } from '../games/hiddenlink/rules';
-import { ROUND_OPTIONS as BID_ROUNDS, bidProveRules, redactBidProve, type BidProveState } from '../games/bidprove/rules';
 import { LEVELS, RIDDLE_COUNTS, riddleRules, type RiddleLevel } from '../games/riddles/rules';
 import { KINDS as TUG_KINDS, LEVELS as TUG_LEVELS, LIMIT_OPTIONS as TUG_LIMITS, tugRules, type TugKinds, type TugLevel } from '../games/tug/rules';
 import { CAT_CHOICES as PIXEL_CHOICES, PICTURE_COUNTS, pixelRules, type PixelCat } from '../games/pixel/rules';
@@ -117,15 +116,6 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
     // Everyone hunts at once.
     concurrent: true,
     pauseAfter: (events) => (events.some((e) => e.kind === 'done') ? 5000 : 0),
-  },
-  bidprove: {
-    rules: bidProveRules,
-    turnSeconds: 45,
-    options: (c) => ({ rounds: bidRounds(c.settings?.rounds) }),
-    // Bids stay secret until everyone has bid.
-    redact: (state, seat, over) => redactBidProve(state as BidProveState, seat, over),
-    concurrent: true,
-    pauseAfter: (events) => (events.some((e) => e.kind === 'settled') ? 5000 : 0),
   },
   tug: {
     rules: tugRules,
@@ -255,11 +245,6 @@ export function linkPuzzles(raw: unknown): number {
   return (PUZZLE_COUNTS as readonly number[]).includes(n) ? n : 6;
 }
 
-/** Topics in a Bid & Prove game; unknown values become 5. */
-export function bidRounds(raw: unknown): number {
-  const n = Number(raw);
-  return (BID_ROUNDS as readonly number[]).includes(n) ? n : 5;
-}
 
 /** Riddles in a Riddle Me This game; unknown values become 8. */
 export function riddleCount(raw: unknown): number {

@@ -14,6 +14,7 @@ import { tttRules } from '../games/ttt/rules';
 import { ludiRules } from '../games/ludi/rules';
 import { PUZZLE_COUNTS, hiddenLinkRules } from '../games/hiddenlink/rules';
 import { LEVELS, RIDDLE_COUNTS, riddleRules, type RiddleLevel } from '../games/riddles/rules';
+import { PUZZLE_COUNTS as THINK_COUNTS, thinkRules } from '../games/thinktwice/rules';
 import { KINDS as TUG_KINDS, LEVELS as TUG_LEVELS, LIMIT_OPTIONS as TUG_LIMITS, tugRules, type TugKinds, type TugLevel } from '../games/tug/rules';
 import { CAT_CHOICES as PIXEL_CHOICES, PICTURE_COUNTS, pixelRules, type PixelCat } from '../games/pixel/rules';
 import { CLOCK_OPTIONS, PACK_CHOICES, ROUND_OPTIONS as CLOCK_ROUNDS, clockRules, type PackChoice } from '../games/clockclash/rules';
@@ -152,6 +153,15 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
     concurrent: true,
     pauseAfter: (events) => (events.some((e) => e.kind === 'solved') ? 4000 : 0),
   },
+  thinktwice: {
+    rules: thinkRules,
+    turnSeconds: 25,
+    options: (c) => ({ puzzles: thinkCount(c.settings?.puzzles) }),
+    redact: same,
+    // Anyone can answer at any time.
+    concurrent: true,
+    pauseAfter: (events) => (events.some((e) => e.kind === 'solved') ? 5000 : 0),
+  },
   hangman: {
     rules: hangmanRules,
     turnSeconds: 30,
@@ -250,6 +260,12 @@ export function linkPuzzles(raw: unknown): number {
 export function riddleCount(raw: unknown): number {
   const n = Number(raw);
   return (RIDDLE_COUNTS as readonly number[]).includes(n) ? n : 8;
+}
+
+/** Puzzles in a Think Twice game; unknown values become 8. */
+export function thinkCount(raw: unknown): number {
+  const n = Number(raw);
+  return (THINK_COUNTS as readonly number[]).includes(n) ? n : 8;
 }
 
 /** Tug of War puzzle limit; unknown values become 15. */

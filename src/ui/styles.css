@@ -50,7 +50,7 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 /* Per-game themes: each game gets its own bright colours. */
 
 /* Accents: pink and yellow on grey and white. Cards and trivia lead with pink; board and party games with yellow. */
-.theme-spades, .theme-dominoes, .theme-hiddenlink, .theme-clockclash, .theme-pixel, .theme-tug, .theme-riddles, .theme-hangman, .theme-bingo, .theme-war, .theme-gofish { --accent: #e8478b; --accent-2: #f7c948; --surface: #4b5563; }
+.theme-spades, .theme-dominoes, .theme-hiddenlink, .theme-clockclash, .theme-pixel, .theme-tug, .theme-riddles, .theme-thinktwice, .theme-hangman, .theme-bingo, .theme-war, .theme-gofish { --accent: #e8478b; --accent-2: #f7c948; --surface: #4b5563; }
 .theme-uttt, .theme-checkers, .theme-ttt, .theme-ludi, .theme-four, .theme-morris, .theme-go, .theme-sketch, .theme-imposter, .theme-mystery, .theme-cornered, .theme-default { --accent: #f2b705; --accent-2: #e8478b; --surface: #4b5563; }
 /* Accent as text: pulled toward the ink so yellow stays readable on white and pink on black. */
 [class*="theme-"] { --accent-text: color-mix(in srgb, var(--accent) 70%, var(--ink)); }
@@ -905,6 +905,10 @@ button.small { min-height: 36px; padding: 0 12px; font-size: 0.85rem; margin-lef
 .rm-pass { border: 1px solid var(--line-strong); border-radius: 14px; background: var(--white); color: var(--ink); font-weight: 800; }
 .rm-stamp { display: inline-block; margin: 2px 0 10px; padding: 4px 16px; border: 4px solid var(--accent); color: var(--accent-text); border-radius: 10px; font-size: 1.4rem; font-weight: 900; transform: rotate(-2deg); animation: ff-stamp .25s ease-out; }
 @media (prefers-reduced-motion: reduce) { .rm-line, .rm-stamp { animation: none; } }
+/* Think Twice: the puzzle art is dark ink on transparent, so it always sits on white. */
+.tt-art { display: block; width: 100%; max-width: 560px; margin: 4px auto 10px; aspect-ratio: 1000 / 440; background: #fff; border-radius: 12px; border: 1px solid rgba(0,0,0,.08); }
+.tt-question { margin: 0 0 8px; font-size: 1.15rem; font-weight: 800; line-height: 1.3; }
+.tt-why { margin: 0 0 8px; color: var(--ink-soft, inherit); opacity: .85; }
 
 .bp-nudges { grid-template-columns: 1fr 1fr; }
 .bp-meter { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; margin: 12px 0 8px; }

@@ -8,7 +8,7 @@
 import type { GameEvent, GameStatus, Seat } from '../engine/types';
 import type { PlayerProfile } from '../ui/players';
 
-export type OnlineGameId = 'spades' | 'ultimate-ttt' | 'checkers' | 'morris' | 'go' | 'cornered' | 'imposter' | 'mystery' | 'sketch' | 'gofish' | 'four' | 'ttt' | 'war' | 'ludi' | 'dominoes' | 'hangman' | 'bingo' | 'riddles' | 'hiddenlink' | 'clockclash' | 'pixel' | 'tug';
+export type OnlineGameId = 'spades' | 'ultimate-ttt' | 'checkers' | 'morris' | 'go' | 'cornered' | 'imposter' | 'mystery' | 'sketch' | 'gofish' | 'four' | 'ttt' | 'war' | 'ludi' | 'dominoes' | 'hangman' | 'bingo' | 'riddles' | 'thinktwice' | 'hiddenlink' | 'clockclash' | 'pixel' | 'tug';
 
 /** What the host chose at setup. Seats of kind 'remote' are filled by people joining. */
 export interface RoomConfig {

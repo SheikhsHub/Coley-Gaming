@@ -192,6 +192,22 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: ['Spelling, scrambles and patterns must be exact. Names and sayings forgive a small typo.'],
     },
   ],
+  thinktwice: [
+    {
+      title: 'Rules',
+      items: [
+        'A picture or trick question appears. Anyone can type an answer while the clock runs.',
+        'The first right answer scores 100, 200 or 300, depending on how hard the puzzle is.',
+        'A wrong answer costs half and sits you out for the rest of that puzzle. Pass if you are stumped.',
+        'When everyone has passed or missed, or time runs out, the answer and the reason are shown.',
+        'Puzzles get harder as you go. The last one is worth double; a tie goes to sudden-death puzzles.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: ['Read the question twice: many are worded to trip you up.', 'Numbers can be typed as digits or words. Small typos are forgiven on longer answers.'],
+    },
+  ],
   riddles: [
     {
       title: 'Rules',

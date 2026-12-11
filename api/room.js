@@ -335,7 +335,7 @@ var MINES_PER_REGION = {
 	nine: 1,
 	grid: 2
 };
-function createState$18(players, mineMap) {
+function createState$19(players, mineMap) {
 	const mode = players === 2 ? "nine" : "grid";
 	return {
 		mode,
@@ -390,7 +390,7 @@ function gridFourAt(cells, cell) {
 	}
 	return null;
 }
-function legalMoves$17(s) {
+function legalMoves$18(s) {
 	if (s.result.kind !== "playing") return [];
 	const out = [];
 	if (s.mode === "grid") {
@@ -461,10 +461,10 @@ function clone$1(s) {
 		mines: s.mines.slice()
 	};
 }
-function applyMove$20(state, seat, cell, rng) {
+function applyMove$21(state, seat, cell, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	if (!legalMoves$17(state).includes(cell)) throw new Error(`illegal move ${cell}`);
+	if (!legalMoves$18(state).includes(cell)) throw new Error(`illegal move ${cell}`);
 	const s = clone$1(state);
 	const events = [{
 		kind: "place",
@@ -510,9 +510,9 @@ function applyMove$20(state, seat, cell, rng) {
 	if (s.result.kind === "playing") {
 		setForced(s, cell);
 		advanceTurn(s, events);
-		if (legalMoves$17(s).length === 0) {
+		if (legalMoves$18(s).length === 0) {
 			s.forced = null;
-			if (legalMoves$17(s).length === 0) s.result = { kind: "draw" };
+			if (legalMoves$18(s).length === 0) s.result = { kind: "draw" };
 		}
 	}
 	if (s.result.kind === "won") events.push({
@@ -524,7 +524,7 @@ function applyMove$20(state, seat, cell, rng) {
 		events
 	};
 }
-function onTimeout$17(state, seat) {
+function onTimeout$18(state, seat) {
 	if (seat !== state.turn) return {
 		state,
 		events: []
@@ -606,8 +606,8 @@ function scoreMove(s, cell, seat) {
 	score += local === 4 ? 15 : local % 2 === 0 ? 8 : 0;
 	return score;
 }
-function chooseMove$18(s, seat, level, rng) {
-	const moves = legalMoves$17(s);
+function chooseMove$19(s, seat, level, rng) {
+	const moves = legalMoves$18(s);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") return moves.find((m) => wouldWinGame(s, m, seat)) ?? moves[randomInt(rng, moves.length)];
 	let best = -1e400;
@@ -627,14 +627,14 @@ var utttRules = {
 	maxPlayers: 4,
 	setup: (players, _options, rng) => {
 		const mode = players === 2 ? "nine" : "grid";
-		return createState$18(players, placeBalancedMines(mineRegions(mode), MINES_PER_REGION[mode], rng).cells);
+		return createState$19(players, placeBalancedMines(mineRegions(mode), MINES_PER_REGION[mode], rng).cells);
 	},
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => seat === s.turn ? legalMoves$17(s) : [],
-	applyMove: applyMove$20,
-	onTimeout: onTimeout$17,
+	legalMoves: (s, seat) => seat === s.turn ? legalMoves$18(s) : [],
+	applyMove: applyMove$21,
+	onTimeout: onTimeout$18,
 	status: (s) => s.result,
-	chooseMove: chooseMove$18
+	chooseMove: chooseMove$19
 };
 var isPlant = (m) => m.kind === "plant";
 var rowOf = (sq) => Math.floor(sq / 8);
@@ -664,7 +664,7 @@ function randomPlant(seat, rng) {
 }
 /** Seats still to plant. */
 var toPlant = (s) => s.phase === "plant" ? [0, 1].filter((seat) => s.planted[seat].length < 2) : [];
-function createState$17(variant) {
+function createState$18(variant) {
 	const board = Array(64).fill(null);
 	for (let sq = 0; sq < 64; sq++) {
 		if (!isDark(sq)) continue;
@@ -792,7 +792,7 @@ function stepsFrom(board, from, flying = false) {
 	}
 	return out;
 }
-function legalMoves$16(s, seat = s.turn) {
+function legalMoves$17(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || s.phase !== "play" || seat !== s.turn) return [];
 	const mine = [];
 	for (let sq = 0; sq < 64; sq++) if (s.board[sq]?.seat === seat) mine.push(sq);
@@ -833,7 +833,7 @@ function finishTurn(s, mover, events) {
 		winners: [mover]
 	};
 	else if (s.pliesSinceCapture >= 80) s.result = { kind: "draw" };
-	else if (legalMoves$16(s).length === 0) s.result = {
+	else if (legalMoves$17(s).length === 0) s.result = {
 		kind: "won",
 		winners: [mover]
 	};
@@ -900,12 +900,12 @@ function plant(state, seat, move) {
 		events
 	};
 }
-function applyMove$19(state, seat, move, _rng) {
+function applyMove$20(state, seat, move, _rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (isPlant(move)) return plant(state, seat, move);
 	if (state.phase !== "play") throw new Error("Plant your mines first.");
 	if (seat !== state.turn) throw new Error("not your turn");
-	const legal = legalMoves$16(state).find((m) => sameMove$1(m, move));
+	const legal = legalMoves$17(state).find((m) => sameMove$1(m, move));
 	if (!legal) throw new Error("illegal move");
 	const { s, events } = moveCore(state, seat, legal);
 	const to = legal.path[legal.path.length - 1];
@@ -944,7 +944,7 @@ function applyMove$19(state, seat, move, _rng) {
 		events
 	};
 }
-function onTimeout$16(state, seat) {
+function onTimeout$17(state, seat) {
 	if (state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -980,7 +980,7 @@ function evaluate$2(board, seat) {
 	return score;
 }
 function search$2(s, depth, alpha, beta, me) {
-	const moves = legalMoves$16(s);
+	const moves = legalMoves$17(s);
 	if (moves.length === 0) return s.turn === me ? -1e5 - depth : 1e5 + depth;
 	if (depth === 0) return evaluate$2(s.board, me);
 	const maximizing = s.turn === me;
@@ -1007,11 +1007,11 @@ function exposed(s, seat, m) {
 	next.turn = (seat + 1) % 2;
 	next.shielded = [null, null];
 	const to = m.path[m.path.length - 1];
-	return legalMoves$16(next).some((r) => r.captures.includes(to));
+	return legalMoves$17(next).some((r) => r.captures.includes(to));
 }
-function chooseMove$17(s, seat, level, rng) {
+function chooseMove$18(s, seat, level, rng) {
 	if (s.phase === "plant") return randomPlant(seat, rng);
-	const moves = legalMoves$16(s, seat);
+	const moves = legalMoves$17(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	let pick;
 	if (level === "simple") {
@@ -1042,17 +1042,17 @@ var checkersRules = {
 	id: "checkers",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: (_players, options) => createState$17(options.variant),
+	setup: (_players, options) => createState$18(options.variant),
 	currentSeat: (s) => s.result.kind !== "playing" ? null : s.phase === "plant" ? toPlant(s)[0] ?? null : s.turn,
 	canMove: (s, seat) => s.result.kind === "playing" && (s.phase === "plant" ? toPlant(s).includes(seat) : s.turn === seat),
 	legalMoves: (s, seat) => s.phase === "plant" ? toPlant(s).includes(seat) ? [{
 		kind: "plant",
 		squares: plantSquares(seat).slice(0, 2)
-	}] : [] : legalMoves$16(s, seat),
-	applyMove: applyMove$19,
-	onTimeout: onTimeout$16,
+	}] : [] : legalMoves$17(s, seat),
+	applyMove: applyMove$20,
+	onTimeout: onTimeout$17,
 	status: (s) => s.result,
-	chooseMove: chooseMove$17
+	chooseMove: chooseMove$18
 };
 var MILLS = (() => {
 	const m = [];
@@ -1094,7 +1094,7 @@ var ADJ = (() => {
 	}
 	return adj;
 })();
-function createState$16() {
+function createState$17() {
 	return {
 		points: Array(24).fill(null),
 		inHand: [9, 9],
@@ -1141,7 +1141,7 @@ function makesMill(points, seat, from, to) {
 	next[to] = seat;
 	return inMill(next, to);
 }
-function legalMoves$15(s, seat = s.turn) {
+function legalMoves$16(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	const out = [];
 	for (const [from, to] of baseMoves(s, seat)) {
@@ -1194,16 +1194,16 @@ function settle$2(s, mover) {
 		kind: "won",
 		winners: [mover]
 	};
-	else if (legalMoves$15(s, opp).length === 0) s.result = {
+	else if (legalMoves$16(s, opp).length === 0) s.result = {
 		kind: "won",
 		winners: [mover]
 	};
 	else if (s.pliesSinceRemoval >= 100) s.result = { kind: "draw" };
 }
-function applyMove$18(state, seat, move) {
+function applyMove$19(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	if (!legalMoves$15(state).some((m) => sameMove(m, move))) throw new Error("illegal move");
+	if (!legalMoves$16(state).some((m) => sameMove(m, move))) throw new Error("illegal move");
 	const s = rawApply(state, seat, move);
 	const events = [{
 		kind: move.from === null ? "place" : "move",
@@ -1230,7 +1230,7 @@ function applyMove$18(state, seat, move) {
 		events
 	};
 }
-function onTimeout$15(state, seat) {
+function onTimeout$16(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1240,7 +1240,7 @@ function onTimeout$15(state, seat) {
 		turn: 1 - seat,
 		pliesSinceRemoval: state.pliesSinceRemoval + 1
 	};
-	if (legalMoves$15(s).length === 0) s.result = {
+	if (legalMoves$16(s).length === 0) s.result = {
 		kind: "won",
 		winners: [seat]
 	};
@@ -1251,7 +1251,7 @@ function onTimeout$15(state, seat) {
 }
 /** Moves that make a mill right now. */
 function millMoves(s, seat) {
-	return legalMoves$15(s, seat).filter((m) => makesMill(s.points, seat, m.from, m.to));
+	return legalMoves$16(s, seat).filter((m) => makesMill(s.points, seat, m.from, m.to));
 }
 function evaluate$1(s, me) {
 	if (s.result.kind === "won") return s.result.winners[0] === me ? 1e5 : -1e5;
@@ -1271,7 +1271,7 @@ function evaluate$1(s, me) {
 }
 function search$1(s, depth, alpha, beta, me) {
 	if (depth === 0 || s.result.kind !== "playing") return evaluate$1(s, me);
-	const moves = legalMoves$15(s);
+	const moves = legalMoves$16(s);
 	const maximizing = s.turn === me;
 	let best = maximizing ? -1e400 : 1e400;
 	for (const m of moves) {
@@ -1289,8 +1289,8 @@ function search$1(s, depth, alpha, beta, me) {
 	}
 	return best;
 }
-function chooseMove$16(s, seat, level, rng) {
-	const moves = legalMoves$15(s, seat);
+function chooseMove$17(s, seat, level, rng) {
+	const moves = legalMoves$16(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") {
 		const mills = millMoves(s, seat);
@@ -1315,15 +1315,15 @@ var morrisRules = {
 	id: "morris",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: () => createState$16(),
+	setup: () => createState$17(),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$15(s, seat),
-	applyMove: (s, seat, m) => applyMove$18(s, seat, m),
-	onTimeout: onTimeout$15,
+	legalMoves: (s, seat) => legalMoves$16(s, seat),
+	applyMove: (s, seat, m) => applyMove$19(s, seat, m),
+	onTimeout: onTimeout$16,
 	status: (s) => s.result,
-	chooseMove: chooseMove$16
+	chooseMove: chooseMove$17
 };
-function createState$15() {
+function createState$16() {
 	return {
 		cells: Array(42).fill(null),
 		turn: 0,
@@ -1337,7 +1337,7 @@ function dropCell(cells, col) {
 	for (let r = 5; r >= 0; r--) if (cells[r * 7 + col] === null) return r * 7 + col;
 	return -1;
 }
-function legalMoves$14(s, seat = s.turn) {
+function legalMoves$15(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	return Array.from({ length: 7 }, (_, c) => c).filter((c) => s.cells[c] === null);
 }
@@ -1368,7 +1368,7 @@ function lineThrough(cells, cell) {
 	}
 	return [];
 }
-function applyMove$17(state, seat, col) {
+function applyMove$18(state, seat, col) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!Number.isInteger(col) || col < 0 || col >= 7) throw new Error("bad column");
@@ -1408,7 +1408,7 @@ function applyMove$17(state, seat, col) {
 	};
 }
 /** Time ran out: the player loses that turn (brief default). */
-function onTimeout$14(state, seat) {
+function onTimeout$15(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1475,8 +1475,8 @@ function search(cells, turn, me, depth, alpha, beta) {
 	}
 	return best;
 }
-function chooseMove$15(s, seat, level, rng) {
-	const moves = legalMoves$14(s, seat);
+function chooseMove$16(s, seat, level, rng) {
+	const moves = legalMoves$15(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	const cells = s.cells.slice();
 	const wins = (col, who) => {
@@ -1509,16 +1509,16 @@ var fourRules = {
 	id: "four",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: () => createState$15(),
+	setup: () => createState$16(),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$14(s, seat),
-	applyMove: (s, seat, move) => applyMove$17(s, seat, move),
-	onTimeout: onTimeout$14,
+	legalMoves: (s, seat) => legalMoves$15(s, seat),
+	applyMove: (s, seat, move) => applyMove$18(s, seat, move),
+	onTimeout: onTimeout$15,
 	status: (s) => s.result,
-	chooseMove: chooseMove$15
+	chooseMove: chooseMove$16
 };
 // src/games/ttt/rules.ts
-function createState$14(players, variant = "classic") {
+function createState$15(players, variant = "classic") {
 	const v = players > 2 ? "modern" : variant;
 	const size = v === "classic" ? 3 : 6;
 	return {
@@ -1559,11 +1559,11 @@ function winLine(s, cells, cell) {
 	if (who === null || who === void 0) return [];
 	return lines(s.size, s.need).find((l) => l.includes(cell) && l.every((i) => cells[i] === who)) ?? [];
 }
-function legalMoves$13(s, seat = s.turn) {
+function legalMoves$14(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	return s.cells.flatMap((c, i) => c === null ? [i] : []);
 }
-function applyMove$16(state, seat, cell) {
+function applyMove$17(state, seat, cell) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!Number.isInteger(cell) || cell < 0 || cell >= state.cells.length || state.cells[cell] !== null) throw new Error("That square is taken.");
@@ -1602,7 +1602,7 @@ function applyMove$16(state, seat, cell) {
 	};
 }
 /** Time ran out: the player loses that turn. */
-function onTimeout$13(state, seat) {
+function onTimeout$14(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1653,8 +1653,8 @@ function cellValue(s, cell, me) {
 	}
 	return v;
 }
-function chooseMove$14(s, seat, level, rng) {
-	const moves = legalMoves$13(s, seat);
+function chooseMove$15(s, seat, level, rng) {
+	const moves = legalMoves$14(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	const pick = (xs) => xs[randomInt(rng, xs.length)];
 	const win = moves.filter((c) => wins(s, c, seat));
@@ -1688,13 +1688,13 @@ var tttRules = {
 	id: "ttt",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, o) => createState$14(players, o?.variant ?? "classic"),
+	setup: (players, o) => createState$15(players, o?.variant ?? "classic"),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$13(s, seat),
-	applyMove: (s, seat, move) => applyMove$16(s, seat, move),
-	onTimeout: onTimeout$13,
+	legalMoves: (s, seat) => legalMoves$14(s, seat),
+	applyMove: (s, seat, move) => applyMove$17(s, seat, move),
+	onTimeout: onTimeout$14,
 	status: (s) => s.result,
-	chooseMove: chooseMove$14
+	chooseMove: chooseMove$15
 };
 /** Absolute squares where pieces cannot be captured: starts and stars. */
 var SAFE = /* @__PURE__ */ new Set([
@@ -1711,7 +1711,7 @@ var SAFE = /* @__PURE__ */ new Set([
 function armsFor(players) {
 	return players === 2 ? [0, 2] : Array.from({ length: players }, (_, i) => i);
 }
-function createState$13(players) {
+function createState$14(players) {
 	if (players < 2 || players > 4) throw new Error("Ludi needs 2–4 players");
 	return {
 		players,
@@ -1744,7 +1744,7 @@ function movable(s, seat) {
 	if (s.phase !== "move" || s.die === null || seat !== s.turn) return [];
 	return s.pieces[seat].flatMap((p, i) => target(p, s.die) !== null ? [i] : []);
 }
-function legalMoves$12(s, seat) {
+function legalMoves$13(s, seat) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	if (s.phase === "roll") return [{ kind: "roll" }];
 	return movable(s, seat).map((piece) => ({
@@ -1753,7 +1753,7 @@ function legalMoves$12(s, seat) {
 	}));
 }
 var next$2 = (s, seat) => (seat + 1) % s.players;
-function applyMove$15(state, seat, move, rng) {
+function applyMove$16(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	const events = [];
@@ -1881,7 +1881,7 @@ function applyMove$15(state, seat, move, rng) {
 	};
 }
 /** Time ran out: the player loses the turn. */
-function onTimeout$12(state, seat) {
+function onTimeout$13(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1912,8 +1912,8 @@ function threatened(s, seat, sq, pieces) {
 		});
 	});
 }
-function chooseMove$13(s, seat, level, rng) {
-	const moves = legalMoves$12(s, seat);
+function chooseMove$14(s, seat, level, rng) {
+	const moves = legalMoves$13(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (moves[0].kind === "roll" || level === "simple") return moves[randomInt(rng, moves.length)];
 	const arm = s.arms[seat];
@@ -1943,16 +1943,16 @@ var ludiRules = {
 	id: "ludi",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players) => createState$13(players),
+	setup: (players) => createState$14(players),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: legalMoves$12,
-	applyMove: applyMove$15,
-	onTimeout: onTimeout$12,
+	legalMoves: legalMoves$13,
+	applyMove: applyMove$16,
+	onTimeout: onTimeout$13,
 	status: (s) => s.result,
-	chooseMove: chooseMove$13
+	chooseMove: chooseMove$14
 };
 // src/games/hiddenlink/puzzles.ts
-var PUZZLES$1 = [
+var PUZZLES$2 = [
 	{
 		"v": 200,
 		"groups": [
@@ -3155,10 +3155,10 @@ var PUZZLES$1 = [
 	}
 ];
 // src/games/hiddenlink/rules.ts
-var PUZZLE_COUNTS = [4, 6];
+var PUZZLE_COUNTS$1 = [4, 6];
 var boardOf = (s) => s.boards[s.idx];
-var puzzleOf$1 = (s) => PUZZLES$1[boardOf(s).p];
-var isSudden$1 = (s) => s.idx >= s.total;
+var puzzleOf$2 = (s) => PUZZLES$2[boardOf(s).p];
+var isSudden$2 = (s) => s.idx >= s.total;
 var atOf$4 = (s) => `${s.idx}:${s.phase}:${s.solved.length}`;
 /** The group not yet found. */
 var lastGroup = (s) => [
@@ -3167,7 +3167,7 @@ var lastGroup = (s) => [
 	2
 ].find((g) => !s.solved.some((f) => f.g === g));
 function makeBoard(p, rng) {
-	const others = shuffle$2(PUZZLES$1.flatMap((q, i) => i === p ? [] : q.groups.map((g) => g.link)), rng);
+	const others = shuffle$2(PUZZLES$2.flatMap((q, i) => i === p ? [] : q.groups.map((g) => g.link)), rng);
 	return {
 		p,
 		order: shuffle$2([
@@ -3184,11 +3184,11 @@ function makeBoard(p, rng) {
 		decoys: others.slice(0, 2)
 	};
 }
-function createState$12(players, options, rng) {
+function createState$13(players, options, rng) {
 	if (players < 2 || players > 4) throw new Error("Hidden Link needs 2–4 players");
-	const total = PUZZLE_COUNTS.includes(options.puzzles) ? options.puzzles : 6;
-	const ids = shuffle$2(PUZZLES$1.map((_, i) => i), rng);
-	const boards = [...ids.slice(0, total).sort((a, b) => PUZZLES$1[a].v - PUZZLES$1[b].v), ...ids.slice(total)].map((p) => makeBoard(p, rng));
+	const total = PUZZLE_COUNTS$1.includes(options.puzzles) ? options.puzzles : 6;
+	const ids = shuffle$2(PUZZLES$2.map((_, i) => i), rng);
+	const boards = [...ids.slice(0, total).sort((a, b) => PUZZLES$2[a].v - PUZZLES$2[b].v), ...ids.slice(total)].map((p) => makeBoard(p, rng));
 	const seats = Array.from({ length: players }, (_, i) => i);
 	return {
 		players,
@@ -3213,16 +3213,16 @@ function nextTurn(s, from) {
 	if (!el.length) return s.turn;
 	return [...s.inPlay.filter((i) => i > from), ...s.inPlay.filter((i) => i <= from)].find((i) => el.includes(i)) ?? el[0];
 }
-function leaders$1(scores, among) {
+function leaders$2(scores, among) {
 	const best = Math.max(...among.map((i) => scores[i]));
 	return among.filter((i) => scores[i] === best);
 }
-function finish$5(s, linker, events) {
+function finish$6(s, linker, events) {
 	const last = {
 		board: boardOf(s),
 		solved: s.solved,
 		linker,
-		sudden: isSudden$1(s)
+		sudden: isSudden$2(s)
 	};
 	events.push({
 		kind: "done",
@@ -3240,7 +3240,7 @@ function finish$5(s, linker, events) {
 	};
 	if (idx >= s.total) {
 		const pool = idx > s.total ? s.inPlay : s.inPlay.map((_, i) => i);
-		const top = leaders$1(s.scores, pool);
+		const top = leaders$2(s.scores, pool);
 		if (top.length === 1 || idx >= s.boards.length) {
 			events.push({
 				kind: "win",
@@ -3270,11 +3270,11 @@ function finish$5(s, linker, events) {
 		turn: idx % s.players
 	};
 }
-function canMove$4(s, seat) {
+function canMove$5(s, seat) {
 	return s.result.kind === "playing" && eligible(s).includes(seat);
 }
-function legalMoves$11(s, seat) {
-	if (!canMove$4(s, seat)) return [];
+function legalMoves$12(s, seat) {
+	if (!canMove$5(s, seat)) return [];
 	const at = atOf$4(s);
 	if (s.phase === "link") return s.options.map((pick) => ({
 		kind: "link",
@@ -3299,12 +3299,12 @@ function legalMoves$11(s, seat) {
 		at
 	}))];
 }
-function applyMove$14(state, seat, move, rng) {
+function applyMove$15(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
-	if (!canMove$4(state, seat)) throw new Error("You sit this one out.");
+	if (!canMove$5(state, seat)) throw new Error("You sit this one out.");
 	if (move?.at !== void 0 && move.at !== atOf$4(state)) throw new Error("Too late: the board has changed.");
 	const events = [];
-	const v = puzzleOf$1(state).v;
+	const v = puzzleOf$2(state).v;
 	const score = (n) => state.scores.map((x, i) => i === seat ? x + n : x);
 	if (move?.kind === "pass") {
 		events.push({
@@ -3321,7 +3321,7 @@ function applyMove$14(state, seat, move, rng) {
 	}
 	if (state.phase === "link") {
 		if (move?.kind !== "link" || !state.options.includes(move.pick)) throw new Error("Pick a link.");
-		if (move.pick === puzzleOf$1(state).groups[lastGroup(state)].link) {
+		if (move.pick === puzzleOf$2(state).groups[lastGroup(state)].link) {
 			const s = {
 				...state,
 				scores: score(v / 2),
@@ -3335,7 +3335,7 @@ function applyMove$14(state, seat, move, rng) {
 				seat
 			});
 			return {
-				state: finish$5(s, seat, events),
+				state: finish$6(s, seat, events),
 				events
 			};
 		}
@@ -3351,7 +3351,7 @@ function applyMove$14(state, seat, move, rng) {
 			state: eligible(s).length ? {
 				...s,
 				turn: nextTurn(s, seat)
-			} : finish$5(s, null, events),
+			} : finish$6(s, null, events),
 			events
 		};
 	}
@@ -3375,7 +3375,7 @@ function applyMove$14(state, seat, move, rng) {
 			locked: []
 		};
 		if (solved.length === 2) {
-			const real = puzzleOf$1(s).groups[lastGroup(s)].link;
+			const real = puzzleOf$2(s).groups[lastGroup(s)].link;
 			s = {
 				...s,
 				phase: "link",
@@ -3413,23 +3413,23 @@ function applyMove$14(state, seat, move, rng) {
 	};
 }
 /** Time is up: groups still standing score nothing. */
-function onTimeout$11(state) {
+function onTimeout$12(state) {
 	if (state.result.kind !== "playing") return {
 		state,
 		events: []
 	};
 	const events = [];
 	return {
-		state: finish$5(state, null, events),
+		state: finish$6(state, null, events),
 		events
 	};
 }
 /** The computer spots a group some of the time. */
-function chooseMove$12(s, _seat, level, rng) {
+function chooseMove$13(s, _seat, level, rng) {
 	const sharp = level === "simple" ? .3 : .55;
 	const at = atOf$4(s);
 	if (s.phase === "link") {
-		const real = puzzleOf$1(s).groups[lastGroup(s)].link;
+		const real = puzzleOf$2(s).groups[lastGroup(s)].link;
 		const wrong = s.options.filter((o) => o !== real);
 		return {
 			kind: "link",
@@ -3473,15 +3473,15 @@ var hiddenLinkRules = {
 	id: "hiddenlink",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, options, rng) => createState$12(players, options ?? {}, rng),
+	setup: (players, options, rng) => createState$13(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind !== "playing" ? null : eligible(s).includes(s.turn) ? s.turn : eligible(s)[0] ?? null,
-	canMove: canMove$4,
+	canMove: canMove$5,
 	turnKey: (s) => `${s.idx}:${s.phase}`,
-	legalMoves: legalMoves$11,
-	applyMove: applyMove$14,
-	onTimeout: (s) => onTimeout$11(s),
+	legalMoves: legalMoves$12,
+	applyMove: applyMove$15,
+	onTimeout: (s) => onTimeout$12(s),
 	status: (s) => s.result,
-	chooseMove: chooseMove$12
+	chooseMove: chooseMove$13
 };
 // src/games/riddles/riddles.ts
 var RIDDLES = [
@@ -5080,12 +5080,12 @@ var LINE_MULT = [
 ];
 var atOf$3 = (s) => `${s.idx}:${s.line}`;
 var riddleOf = (s) => RIDDLES[s.deck[s.idx]];
-var isSudden = (s) => s.idx >= s.total;
+var isSudden$1 = (s) => s.idx >= s.total;
 var isSphinx = (s) => s.idx === s.total - 1;
 /** The riddle's base value, doubled for the Sphinx riddle. */
 var baseOf = (s) => riddleOf(s).v * (isSphinx(s) ? 2 : 1);
 /** Answers we accept: the answer (and its short form before ":" or ";"), plus the alternates. */
-function accepted(r) {
+function accepted$1(r) {
 	const short = r.a.split(/[:;(]/)[0];
 	return [...new Set([
 		r.a,
@@ -5094,16 +5094,16 @@ function accepted(r) {
 	].map(norm).filter(Boolean))];
 }
 /** Forgiving check: exact, a small typo on longer answers, or a key phrase inside the guess. */
-function isRight$2(r, text) {
+function isRight$3(r, text) {
 	const g = norm(text);
 	if (!g) return false;
-	return accepted(r).some((a) => {
+	return accepted$1(r).some((a) => {
 		if (g === a || g.replace(/ /g, "") === a.replace(/ /g, "")) return true;
 		if (a.length >= 5 && editDistance$1(g, a) <= (a.length >= 9 ? 2 : 1)) return true;
 		return a.length >= 4 && g.split(" ").length <= a.split(" ").length + 4 && ` ${g} `.includes(` ${a} `);
 	});
 }
-function buildDeck(total, level, rng) {
+function buildDeck$1(total, level, rng) {
 	const ids = RIDDLES.map((_, i) => i);
 	const pick = (v) => shuffle$2(ids.filter((i) => RIDDLES[i].v === v), rng);
 	let match;
@@ -5118,14 +5118,14 @@ function buildDeck(total, level, rng) {
 	const spare = shuffle$2(ids.filter((i) => !match.includes(i)), rng);
 	return [...match, ...spare];
 }
-function createState$11(players, options, rng) {
+function createState$12(players, options, rng) {
 	if (players < 2 || players > 4) throw new Error("Riddle Me This needs 2–4 players");
 	const total = RIDDLE_COUNTS.includes(options.riddles) ? options.riddles : 8;
 	const level = LEVELS$1.includes(options.level) ? options.level : "climb";
 	const seats = Array.from({ length: players }, (_, i) => i);
 	return {
 		players,
-		deck: buildDeck(total, level, rng),
+		deck: buildDeck$1(total, level, rng),
 		total,
 		idx: 0,
 		line: 0,
@@ -5139,13 +5139,13 @@ function createState$11(players, options, rng) {
 	};
 }
 /** Seats still to act on this line. */
-var waiting$2 = (s) => s.inPlay.filter((i) => !s.out.includes(i) && !s.passed.includes(i));
-function leaders(scores, among) {
+var waiting$3 = (s) => s.inPlay.filter((i) => !s.out.includes(i) && !s.passed.includes(i));
+function leaders$1(scores, among) {
 	const best = Math.max(...among.map((i) => scores[i]));
 	return among.filter((i) => scores[i] === best);
 }
 /** The riddle is over: solved by `winner`, or nobody got it. Move on, or end the match. */
-function finish$4(s, winner, gain, events) {
+function finish$5(s, winner, gain, events) {
 	const r = riddleOf(s);
 	const scores = s.scores.map((n, i) => i === winner ? n + gain : n);
 	const last = {
@@ -5155,7 +5155,7 @@ function finish$4(s, winner, gain, events) {
 		line: s.line,
 		misses: s.misses,
 		penalty: baseOf(s) / 2,
-		sudden: isSudden(s),
+		sudden: isSudden$1(s),
 		sphinx: isSphinx(s)
 	};
 	events.push({
@@ -5170,6 +5170,1807 @@ function finish$4(s, winner, gain, events) {
 		last,
 		idx,
 		line: 0,
+		out: [],
+		passed: [],
+		misses: []
+	};
+	if (idx >= s.total) {
+		const top = leaders$1(scores, idx > s.total ? s.inPlay : s.inPlay.map((_, i) => i));
+		if (top.length === 1 || idx >= s.deck.length) {
+			events.push({
+				kind: "win",
+				winners: top
+			});
+			return {
+				...base,
+				idx: s.idx,
+				result: {
+					kind: "won",
+					winners: top
+				}
+			};
+		}
+		if (idx === s.total) events.push({
+			kind: "sudden",
+			seats: top
+		});
+		return {
+			...base,
+			inPlay: top
+		};
+	}
+	return base;
+}
+/** Everyone has acted on this line: show the next one, or end the riddle after line 3. */
+function advance(s, events) {
+	const anyoneLeft = s.inPlay.some((i) => !s.out.includes(i));
+	if (s.line >= 2 || !anyoneLeft) return finish$5(s, null, 0, events);
+	events.push({
+		kind: "line",
+		line: s.line + 1
+	});
+	return {
+		...s,
+		line: s.line + 1,
+		passed: []
+	};
+}
+function canMove$4(s, seat) {
+	return s.result.kind === "playing" && waiting$3(s).includes(seat);
+}
+function legalMoves$11(s, seat) {
+	return canMove$4(s, seat) ? [{
+		kind: "pass",
+		at: atOf$3(s)
+	}, {
+		kind: "answer",
+		text: riddleOf(s).a,
+		at: atOf$3(s)
+	}] : [];
+}
+function applyMove$14(state, seat, move) {
+	if (state.result.kind !== "playing") throw new Error("game over");
+	if (!canMove$4(state, seat)) throw new Error(state.out.includes(seat) ? "You are out for this riddle." : "Wait for the next line.");
+	if (move?.at !== void 0 && move.at !== atOf$3(state)) {
+		if (move.kind === "pass" || move.at.split(":")[0] !== String(state.idx)) throw new Error("Too late: that one has moved on.");
+	}
+	const events = [];
+	if (move?.kind === "pass") {
+		const s = {
+			...state,
+			passed: [...state.passed, seat]
+		};
+		events.push({
+			kind: "pass",
+			seat
+		});
+		return {
+			state: waiting$3(s).length === 0 ? advance(s, events) : s,
+			events
+		};
+	}
+	if (move?.kind !== "answer" || typeof move.text !== "string" || !move.text.trim()) throw new Error("Type an answer.");
+	const text = move.text.trim().slice(0, 80);
+	const base = baseOf(state);
+	if (isRight$3(riddleOf(state), text)) return {
+		state: finish$5(state, seat, base * LINE_MULT[state.line], events),
+		events
+	};
+	const s = {
+		...state,
+		scores: state.scores.map((n, i) => i === seat ? n - base / 2 : n),
+		out: [...state.out, seat],
+		misses: [...state.misses, {
+			seat,
+			guess: text
+		}]
+	};
+	events.push({
+		kind: "miss",
+		seat,
+		guess: text
+	});
+	return {
+		state: waiting$3(s).length === 0 ? advance(s, events) : s,
+		events
+	};
+}
+/** Time is up on this line: the next line shows (or the riddle ends after line 3). */
+function onTimeout$11(state) {
+	if (state.result.kind !== "playing") return {
+		state,
+		events: []
+	};
+	const events = [];
+	return {
+		state: advance(state, events),
+		events
+	};
+}
+/** The computer works it out sometimes, more often as more lines show. */
+function chooseMove$12(s, _seat, level, rng) {
+	const odds = level === "simple" ? [
+		.08,
+		.2,
+		.35
+	] : [
+		.2,
+		.4,
+		.6
+	];
+	return rng() < odds[s.line] ? {
+		kind: "answer",
+		text: riddleOf(s).a,
+		at: atOf$3(s)
+	} : {
+		kind: "pass",
+		at: atOf$3(s)
+	};
+}
+var riddleRules = {
+	id: "riddles",
+	minPlayers: 2,
+	maxPlayers: 4,
+	setup: (players, options, rng) => createState$12(players, options ?? {}, rng),
+	currentSeat: (s) => s.result.kind === "playing" ? waiting$3(s)[0] ?? null : null,
+	canMove: canMove$4,
+	turnKey: atOf$3,
+	legalMoves: legalMoves$11,
+	applyMove: (s, seat, move) => applyMove$14(s, seat, move),
+	onTimeout: (s) => onTimeout$11(s),
+	status: (s) => s.result,
+	chooseMove: chooseMove$12
+};
+// src/games/thinktwice/bank.js
+var W = 1e3;
+var H = 440;
+var ink = "#111827";
+var blue = "#2563eb";
+var yellow = "#facc15";
+var red = "#c02636";
+var green = "#087e57";
+var gray = "#64748b";
+var esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({
+	"&": "&amp;",
+	"<": "&lt;",
+	">": "&gt;",
+	"\"": "&quot;",
+	"'": "&#39;"
+})[c]);
+var txt = (x, y, s, size = 38, fill = ink, extra = "") => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-family="Arial,sans-serif" font-weight="700" font-size="${size}" fill="${fill}" ${extra}>${esc(s)}</text>`;
+var rect = (x, y, w, h, fill = "none", stroke = ink, sw = 4, rx = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+var circ = (x, y, r, f = "none", s = ink, sw = 4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="${sw}"/>`;
+var line = (x, y, x2, y2, s = ink, w = 5) => `<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="${s}" stroke-width="${w}" stroke-linecap="round"/>`;
+var poly = (p, f = "none", s = ink, w = 4) => `<polygon points="${p}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linejoin="round"/>`;
+var svg = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Visual puzzle">${body}</svg>`;
+var ring = (x, y, r = 45) => circ(x, y, r, "none", "#dc2626", 8);
+var arrow = (x, y, angle = 0, f = blue) => `<g transform="translate(${x} ${y}) rotate(${angle})">${poly("-55,-16 12,-16 12,-40 60,0 12,40 12,16 -55,16", f, ink, 3)}</g>`;
+var shape = (s, x, y, r = 27, f = blue) => s === "circle" ? circ(x, y, r, f) : s === "square" ? rect(x - r, y - r, r * 2, r * 2, f) : s === "triangle" ? poly(`${x},${y - r} ${x - r},${y + r} ${x + r},${y + r}`, f) : s === "diamond" ? poly(`${x},${y - r} ${x + r},${y} ${x},${y + r} ${x - r},${y}`, f) : s === "star" ? poly(Array.from({ length: 10 }, (_, i) => {
+	const a = -Math.PI / 2 + i * Math.PI / 5, d = i % 2 ? r * .43 : r;
+	return `${x + Math.cos(a) * d},${y + Math.sin(a) * d}`;
+}).join(" "), f) : shape("circle", x, y, r, f);
+var cats = [
+	"Hidden in Plain Sight",
+	"Visual Counting",
+	"Read Carefully",
+	"Don't Trust Your Eyes",
+	"Rebus Puzzles",
+	"Spatial Awareness",
+	"Common Sense Traps",
+	"What's Wrong With This Picture?",
+	"Pattern Recognition",
+	"Family Edition",
+	"Sudden Death Exclusives"
+];
+var bank = [];
+var roundMap = [
+	[
+		1,
+		2,
+		3,
+		5,
+		7
+	],
+	[
+		2,
+		3,
+		4,
+		6,
+		7
+	],
+	[
+		1,
+		3,
+		5,
+		6
+	],
+	[
+		2,
+		3,
+		5,
+		7
+	],
+	[
+		3,
+		4,
+		6,
+		7
+	],
+	[
+		3,
+		4,
+		6,
+		7
+	],
+	[
+		1,
+		5,
+		6
+	],
+	[
+		2,
+		4,
+		5,
+		7
+	],
+	[
+		2,
+		4,
+		6,
+		7
+	],
+	[
+		1,
+		2,
+		4,
+		6
+	],
+	[8]
+];
+var add = (c, mechanic, instructions, answer, explanation, art = "", proof = "", difficulty = 2, aliases = []) => {
+	let n = bank.filter((p) => p.cat === c).length + 1;
+	bank.push({
+		id: `TT-${c + 1}-${String(n).padStart(2, "0")}`,
+		cat: c,
+		category: cats[c],
+		mechanic,
+		difficulty,
+		rounds: roundMap[c],
+		instructions,
+		answer: String(answer),
+		aliases: aliases.map(String),
+		explanation,
+		visual: Boolean(art),
+		art: art ? svg(art) : "",
+		reveal: proof ? svg(proof) : art ? svg(art) : "",
+		duration: difficulty === 1 ? 20 : difficulty === 2 ? 25 : 30,
+		accessibility: "High-contrast large-scale vectors; answer can be spoken aloud.",
+		validation: "Deterministic geometry or authored answer rule",
+		family: c === 9,
+		sudden: c === 10
+	});
+};
+[
+	["O", "0"],
+	["B", "8"],
+	["S", "5"],
+	["Z", "2"],
+	["I", "1"]
+].forEach(([normal, target], i) => {
+	let p = 9 + i * 4, a = "", r = Math.floor(p / 8) + 1, c = p % 8 + 1;
+	for (let j = 0; j < 32; j++) a += txt(110 + j % 8 * 111, 67 + Math.floor(j / 8) * 100, j === p ? target : normal, 64);
+	add(0, "lookalike glyph", "Find the digit among the letters. Give its row and column, counting from the top left.", `Row ${r}, column ${c}`, `The only digit is ${target} at row ${r}, column ${c}.`, a, a + ring(110 + p % 8 * 111, 67 + Math.floor(p / 8) * 100, 40), 1, [`${r}, ${c}`, `R${r} C${c}`]);
+});
+var sh = [
+	"circle",
+	"square",
+	"triangle",
+	"diamond",
+	"star"
+];
+sh.forEach((s, i) => {
+	let p = 3 + i * 5, a = "";
+	for (let j = 0; j < 25; j++) {
+		let x = 120 + j % 5 * 190, y = 60 + Math.floor(j / 5) * 80;
+		a += shape(j === p ? s : sh[(i + 1 + j % 4) % 5] === s ? sh[(i + 1) % 5] : sh[(i + 1 + j % 4) % 5], x, y, 26, j % 2 ? yellow : blue);
+	}
+	let r = Math.floor(p / 5) + 1, c = p % 5 + 1;
+	add(0, "shape search", `One ${s} is hidden among the other shapes. Which row and column?`, `Row ${r}, column ${c}`, `Only this cell has the requested outline.`, a, a + ring(120 + p % 5 * 190, 60 + Math.floor(p / 5) * 80, 36), 1, [`${r}, ${c}`]);
+});
+[
+	"NORTH",
+	"SOUTH",
+	"EAST",
+	"WEST",
+	"UP"
+].forEach((word, i) => {
+	const letters = "QWERTYUIOPASDFGHJKLZXCVBNM";
+	let a = "", start = 2 + i, row = i % 4;
+	for (let j = 0; j < 40; j++) {
+		const x = j % 10, y = Math.floor(j / 10), v = y === row && x >= start && x < start + word.length ? word[x - start] : letters[(j * 7 + i * 3) % 26];
+		a += txt(55 + x * 99, 65 + y * 104, v, 48);
+	}
+	add(0, "embedded direction", "Find the hidden direction word. It reads left to right.", word, `The word ${word} appears in row ${row + 1}.`, a, a + rect(18 + start * 99, 27 + row * 104, word.length * 99, 76, "none", red, 7, 14), 2);
+});
+[
+	"right",
+	"down",
+	"left",
+	"up",
+	"right"
+].forEach((d, i) => {
+	let p = 12 - i * 2, a = "", ang = {
+		right: 0,
+		down: 90,
+		left: 180,
+		up: 270
+	}[d];
+	for (let j = 0; j < 15; j++) a += `<g transform="translate(${112 + j % 5 * 193} ${82 + Math.floor(j / 5) * 137}) scale(.6)">${arrow(0, 0, j === p ? ang : (ang + 180) % 360)}</g>`;
+	add(0, "opposed arrow", `Find the only arrow pointing ${d}. Give its row and column.`, `Row ${Math.floor(p / 5) + 1}, column ${p % 5 + 1}`, `Its point is directed ${d}; every other arrow faces the opposite way.`, a, a + ring(112 + p % 5 * 193, 82 + Math.floor(p / 5) * 137, 53), 1);
+});
+[
+	"APPLE",
+	"LEMON",
+	"GRAPE",
+	"PEACH",
+	"MANGO"
+].forEach((word, i) => {
+	let a = "", p = 2 + i;
+	for (let j = 0; j < 7; j++) {
+		let x = 90 + j * 137;
+		a += rect(x - 57, 122, 114, 190, "#e2e8f0", ink, 4, 12) + txt(x, 190, j === p ? word.slice(0, 2) : [
+			"XX",
+			"AP",
+			"LE",
+			"GR",
+			"PE",
+			"MA",
+			"ZZ"
+		][(j + i) % 7], 30) + txt(x, 245, j === p ? word.slice(2) : [
+			"Q",
+			"X",
+			"T",
+			"V",
+			"B",
+			"Y",
+			"J"
+		][(j + i) % 7], 30);
+	}
+	add(0, "split word", "Read each tile from top to bottom. Which tile contains a complete fruit name?", `Tile ${p + 1}`, `The two halves join to form ${word}.`, a, a + rect(30 + p * 137, 117, 124, 200, "none", red, 7, 14), 2, [word, String(p + 1)]);
+});
+[
+	"circle",
+	"square",
+	"triangle",
+	"diamond",
+	"star"
+].forEach((s, i) => {
+	let a = "", p = 1 + i;
+	for (let j = 0; j < 6; j++) {
+		let x = 100 + j * 160;
+		a += shape(s, x, 170, 56, "#dbeafe") + shape(j === p ? "circle" : "square", x, 170, 20, j === p ? ink : yellow) + txt(x, 285, String(j + 1), 36);
+	}
+	add(0, "nested symbol", "Which numbered symbol contains a small circle inside it?", String(p + 1), `Number ${p + 1} has the circular center.`, a, a + ring(100 + p * 160, 170, 68), 2);
+});
+[
+	"A",
+	"V",
+	"T",
+	"L",
+	"X"
+].forEach((s, i) => {
+	let p = 1 + i * 2, a = "";
+	for (let j = 0; j < 12; j++) {
+		let x = 100 + j % 6 * 160, y = 120 + Math.floor(j / 6) * 200;
+		a += rect(x - 63, y - 66, 126, 132, "#eff6ff", ink, 3, 12) + txt(x, y, j === p ? s : "H", 65, ink, j === p ? "transform=\"rotate(180 " + x + " " + y + ")\"" : "");
+	}
+	add(0, "upside-down letter", "Which letter is NOT an H? Read it after turning it upright.", s, `The different glyph is ${s}; it has been rotated 180 degrees.`, a, txt(500, 210, s, 180, green) + txt(500, 330, "ROTATED UPRIGHT", 30), 2);
+});
+[
+	"key",
+	"fish",
+	"house",
+	"flag",
+	"boat"
+].forEach((name, i) => {
+	const p = i + 1;
+	let a = "";
+	for (let j = 0; j < 7; j++) {
+		let x = 90 + j * 136;
+		a += rect(x - 57, 105, 114, 195, "#f1f5f9", ink, 3, 8);
+		const draw = j === p ? {
+			key: circ(x - 24, 190, 18, "none", ink, 7) + line(x - 5, 190, x + 40, 190) + line(x + 22, 190, x + 22, 210),
+			fish: poly(`${x - 43},190 ${x},163 ${x + 28},190 ${x},217`, blue) + poly(`${x + 28},190 ${x + 45},168 ${x + 45},212`, yellow),
+			house: rect(x - 31, 179, 62, 53, yellow) + poly(`${x - 45},179 ${x},132 ${x + 45},179`, blue),
+			flag: line(x - 30, 135, x - 30, 244) + poly(`${x - 30},135 ${x + 42},155 ${x - 30},178`, red),
+			boat: poly(`${x - 45},200 ${x + 45},200 ${x + 20},230 ${x - 20},230`, blue) + poly(`${x},130 ${x},200 ${x + 40},200`, yellow)
+		}[name] : shape(sh[j % 5], x, 190, 40, blue);
+		a += draw + txt(x, 272, j + 1, 26);
+	}
+	add(0, "object among shapes", `Find the ${name}. Which number?`, String(p + 1), `The recognizable ${name} is in panel ${p + 1}.`, a, a + rect(32 + p * 136, 100, 124, 205, "none", red, 7, 10), 1);
+});
+for (let i = 0; i < 5; i++) {
+	let n = i + 3, step = 300 / n, a = "", r = "";
+	for (let j = 0; j <= n; j++) a += line(350 + j * step, 70, 350 + j * step, 370) + line(350, 70 + j * step, 650, 70 + j * step);
+	let total = 0;
+	for (let k = 1; k <= n; k++) total += (n - k + 1) ** 2;
+	for (let k = 1; k <= n; k++) r += rect(350, 70, step * k, step * k, "none", [
+		red,
+		green,
+		blue,
+		"#7c3aed",
+		"#b45309"
+	][k % 5], 5);
+	add(1, "grid square count", "How many squares of ALL sizes are formed by the grid lines? Do not count rectangles that are not squares.", total, `Add ${Array.from({ length: n }, (_, j) => (n - j) ** 2).join(" + ")} = ${total}.`, a, a + r, 3);
+}
+for (let i = 0; i < 5; i++) {
+	let n = i + 2, a = "", p = "";
+	for (let j = 0; j < n; j++) {
+		a += circ(180 + j * 120, 215, 88, "none", ink, 5);
+		p += txt(180 + j * 120, 215, j + 1, 36, red);
+	}
+	add(1, "overlapping outlines", "How many complete circular outlines are drawn? Ignore the lens-shaped intersections.", n, `There are ${n} complete circles, numbered in the reveal.`, a, a + p, 1);
+}
+for (let i = 0; i < 5; i++) {
+	let rows = 3 + i % 2, cols = 5 + i % 3, a = "", proof = "", n = 0;
+	for (let j = 0; j < rows * cols; j++) {
+		let x = 110 + j % cols * (780 / (cols - 1)), y = 65 + Math.floor(j / cols) * (300 / (rows - 1));
+		let is = (j * 3 + i) % 7 < 3;
+		a += shape(is ? "triangle" : "diamond", x, y, 31, j % 2 ? yellow : blue);
+		if (is) {
+			n++;
+			proof += ring(x, y, 39) + txt(x, y, n, 24, ink);
+		}
+	}
+	add(1, "count target shapes", "Count only the triangles. Diamonds do not count.", n, `The ${n} triangle outlines are marked.`, a, a + proof, 2);
+}
+for (let i = 0; i < 5; i++) {
+	let h = [
+		2,
+		3,
+		4,
+		5,
+		6
+	][i], a = "", p = "", n = 0;
+	for (let row = 0; row < h; row++) for (let col = 0; col <= row; col++) {
+		let x = 500 - row * 32 + col * 64, y = 65 + row * 59;
+		a += rect(x - 28, y - 26, 56, 52, blue, ink, 3, 4);
+		p += txt(x, y, ++n, 24, "white");
+	}
+	add(1, "triangular stack", "How many individual blocks make this stack?", n, `Rows contain ${Array.from({ length: h }, (_, j) => j + 1).join(" + ")} = ${n}.`, a, a + p, 1);
+}
+for (let i = 0; i < 5; i++) {
+	let n = i + 2, a = "", r = "";
+	for (let j = 0; j < n; j++) {
+		let x = 170 + j * 110;
+		a += line(x, 80, x, 355);
+		r += txt(x, 385, j + 1, 25, red);
+	}
+	a += line(115, 105, 875, 105) + line(115, 335, 875, 335);
+	let total = n * (n - 1) / 2;
+	add(1, "rectangle pair count", "How many rectangles are bounded by two of the vertical segments and the two horizontal lines?", total, `Choose any two of ${n} vertical lines: ${n}×${n - 1}÷2 = ${total}.`, a, a + r, 3);
+}
+for (let i = 0; i < 5; i++) {
+	let a = "", p = "", n = 0;
+	for (let j = 0; j < 8 + i; j++) {
+		let x = 125 + j % 6 * 150, y = 105 + Math.floor(j / 6) * 215;
+		let dots = (j * (i + 1) + i * 2 + j * j) % 6 + 1;
+		a += rect(x - 53, y - 53, 106, 106, "white", ink, 4, 12);
+		for (let k = 0; k < dots; k++) {
+			a += circ(x - 30 + k % 3 * 30, y - 21 + Math.floor(k / 3) * 42, 7, ink);
+			n++;
+		}
+		p += txt(x, y + 75, dots, 27, red);
+	}
+	add(1, "dice sum", "How many black pips are visible on all the dice faces combined?", n, `Add the pip counts written under each die: ${n}.`, a, a + p, 2);
+}
+for (let i = 0; i < 5; i++) {
+	let a = "", p = "", n = 0;
+	for (let j = 0; j < 8 + i; j++) {
+		let x = 105 + j % 6 * 150, y = 115 + Math.floor(j / 6) * 205;
+		let w = (j + i) % 3 + 1;
+		for (let k = 0; k < w; k++) {
+			a += rect(x - 48 + k * 29, y - 35, 25, 70, k === 0 ? yellow : blue, ink, 3);
+			n++;
+		}
+		p += txt(x, y + 65, w, 28, red);
+	}
+	add(1, "cluster count", "How many individual rectangular tiles are shown across all groups?", n, `Count each group separately, then add: ${n}.`, a, a + p, 2);
+}
+var read = [
+	[
+		"Say the word “YES” backward, letter by letter.",
+		"SEY",
+		"Reverse Y-E-S."
+	],
+	[
+		"Which word in this instruction is spelled with exactly five letters: “Read the SHORT word.”?",
+		"SHORT",
+		"SHORT has five letters."
+	],
+	[
+		"Write the last letter of the word “first.”",
+		"T",
+		"The word first ends in t."
+	],
+	[
+		"What comes immediately after the second comma: A, B, C, D?",
+		"C",
+		"The second comma is after B."
+	],
+	[
+		"What is the second word in “Please do not say the second word”?",
+		"do",
+		"Count the words: Please, do."
+	],
+	[
+		"Name the digit at the end of 43120.",
+		"0",
+		"The final character is zero."
+	],
+	[
+		"Which is the only plural: chair, table, lamps, door?",
+		"lamps",
+		"The other nouns are singular."
+	],
+	[
+		"How many times does the letter A appear in BANANA?",
+		"3",
+		"B-A-N-A-N-A."
+	],
+	[
+		"Which letter begins and ends the word LEVEL?",
+		"L",
+		"L-E-V-E-L."
+	],
+	[
+		"Name the word exactly between RED and BLUE: RED GREEN BLUE.",
+		"GREEN",
+		"GREEN is physically between them."
+	],
+	[
+		"What is the third character of 9X7Q?",
+		"7",
+		"Count 9, X, 7."
+	],
+	[
+		"Say the number of letters in the word SIX.",
+		"3",
+		"S-I-X has three letters."
+	],
+	[
+		"What is the first letter after the hyphen in blue-green?",
+		"G",
+		"The hyphen precedes g."
+	],
+	[
+		"How many spaces separate the words “ONE TWO THREE”?",
+		"2",
+		"Three words have two separating spaces."
+	],
+	[
+		"Which word is written twice: NOW LATER NOW SOON?",
+		"NOW",
+		"NOW appears twice."
+	],
+	[
+		"Which of these contains an apostrophe: its, it’s, it, is?",
+		"it’s",
+		"The apostrophe is between t and s."
+	],
+	[
+		"How many digits are in the number 1,000, ignoring the comma?",
+		"4",
+		"1 and three zeroes."
+	],
+	[
+		"Say the middle letter of the word CAT.",
+		"A",
+		"C-A-T."
+	],
+	[
+		"Which word has no letter E: TREE, BEE, SKY, SEE?",
+		"SKY",
+		"Only SKY has no E."
+	],
+	[
+		"What letter appears immediately before the final S in GLASS?",
+		"S",
+		"The last two letters are SS."
+	],
+	[
+		"What punctuation ends this question?",
+		"Question mark",
+		"The sentence ends with ?.",
+		"?"
+	],
+	[
+		"Which number is written as a word: 4, 6, eight, 9?",
+		"eight",
+		"The other numbers are digits."
+	],
+	[
+		"Say the fourth letter of “fourth.”",
+		"R",
+		"F-O-U-R."
+	],
+	[
+		"Which is longer in letters, BIG or SMALL?",
+		"SMALL",
+		"SMALL has five; BIG has three."
+	],
+	[
+		"How many uppercase letters are in “aBcdEF”?",
+		"3",
+		"B, E and F."
+	],
+	[
+		"Which of the following contains exactly one vowel: CAT, BOAT, IDEA, EEL?",
+		"CAT",
+		"CAT contains only A."
+	],
+	[
+		"What is directly before the slash in A/B/C?",
+		"A and B",
+		"There are two slashes, preceded by A and B."
+	],
+	[
+		"What letter appears twice consecutively in COFFEE before the E letters?",
+		"F",
+		"The middle letters are FF."
+	],
+	[
+		"Which word would come first alphabetically: Zebra, Apple, Lemon?",
+		"Apple",
+		"A comes before L and Z."
+	],
+	[
+		"How many letters remain if you remove the first and last letter of BOOK?",
+		"2",
+		"OO remains."
+	],
+	[
+		"What is the first digit in the phrase “room 12, floor 3”?",
+		"1",
+		"The number 12 appears first."
+	],
+	[
+		"Name the third word after START: START A B C D.",
+		"C",
+		"The words after START are A, B, C."
+	],
+	[
+		"What is the last word before the period: “Look before you leap.”?",
+		"leap",
+		"The period follows leap."
+	],
+	[
+		"Say the first letter of the word “letter” and the last letter of “word”.",
+		"L and D",
+		"Letter begins L; word ends D."
+	],
+	[
+		"How many separate words are in “do not count me twice”?",
+		"5",
+		"do, not, count, me, twice."
+	]
+];
+[
+	[
+		"Ignore the written directions. What word is physically lowest on the board?",
+		"UP",
+		"UP is positioned lowest.",
+		txt(500, 70, "DOWN", 65) + txt(500, 210, "MIDDLE", 65) + txt(500, 355, "UP", 65)
+	],
+	[
+		"What letter is INSIDE the square but OUTSIDE the circle?",
+		"B",
+		"B lies within the square, outside the circle.",
+		rect(180, 40, 640, 360, "#dbeafe") + circ(500, 220, 118, "white") + txt(500, 220, "A", 65) + txt(245, 110, "B", 60) + txt(925, 220, "C", 60)
+	],
+	[
+		"Say the number printed on the smallest card, not the smallest number.",
+		"9",
+		"The smallest rectangle contains 9.",
+		rect(140, 80, 210, 260, "white") + txt(245, 210, "1", 90) + rect(425, 150, 150, 120, "white") + txt(500, 210, "9", 70) + rect(650, 100, 210, 220, "white") + txt(755, 210, "3", 90)
+	],
+	[
+		"Which word is printed upside down?",
+		"TOP",
+		"TOP is rotated 180 degrees.",
+		txt(230, 200, "BOTTOM", 50) + txt(500, 200, "TOP", 70, ink, "transform=\"rotate(180 500 200)\"") + txt(780, 200, "SIDE", 65)
+	],
+	[
+		"Name the only label that is below a horizontal line.",
+		"B",
+		"B is below its segment; A and C are above theirs.",
+		line(110, 230, 310, 230) + txt(210, 165, "A", 60) + line(400, 180, 600, 180) + txt(500, 270, "B", 60) + line(690, 230, 890, 230) + txt(790, 165, "C", 60)
+	],
+	[
+		"Do not say the digit on the arrow. Say the digit the arrow points to.",
+		"3",
+		"The arrow carries 8 but points at 3.",
+		arrow(500, 200, 0) + txt(480, 200, "8", 30, "white") + txt(620, 200, "3", 70) + txt(380, 200, "6", 70)
+	],
+	[
+		"Which word overlaps the vertical line?",
+		"CENTER",
+		"The vertical line crosses CENTER.",
+		line(500, 40, 500, 400, red, 6) + txt(180, 220, "LEFT", 60) + txt(500, 220, "CENTER", 60) + txt(820, 220, "RIGHT", 60)
+	],
+	[
+		"Which numbered box contains NO letters?",
+		"2",
+		"Box two contains only punctuation.",
+		rect(110, 110, 210, 200, "white") + txt(215, 140, "1", 36) + txt(215, 230, "ABC", 54) + rect(395, 110, 210, 200, "white") + txt(500, 140, "2", 36) + txt(500, 230, "! ? +", 54) + rect(680, 110, 210, 200, "white") + txt(785, 140, "3", 36) + txt(785, 230, "X9", 54)
+	],
+	[
+		"Which of the three arrows points AWAY from the central circle?",
+		"C",
+		"C points right, away from the circle.",
+		circ(500, 220, 65, yellow) + arrow(270, 220, 0) + txt(270, 330, "A") + arrow(500, 75, 90) + txt(650, 75, "B") + arrow(735, 220, 0) + txt(735, 330, "C")
+	],
+	[
+		"Name the shape touching the boundary of the outer box.",
+		"Triangle",
+		"The triangle touches the right boundary.",
+		rect(150, 55, 700, 330, "white") + shape("circle", 350, 220, 75, blue) + shape("triangle", 755, 220, 95, yellow) + shape("square", 540, 220, 65, green)
+	]
+].forEach(([q, a, e, art], i) => add(2, "visual instruction " + i, q, a, e, art, art + rect(45, 30, 910, 380, "none", green, 5, 20), 1));
+read.slice(10).forEach(([q, a, e, alt], i) => add(2, "literal reading " + (i + 10), q, a, e, "", "", i < 5 ? 1 : 2, alt ? [alt] : []));
+for (let i = 0; i < 5; i++) {
+	let len = 180 + i * 25, a = line(250 - len / 2, 165, 250 + len / 2, 165) + line(750 - len / 2, 165, 750 + len / 2, 165);
+	for (let k = 0; k < 2; k++) {
+		let x = 250 + k * 500, sgn = k === 0 ? 1 : -1;
+		for (let side of [-1, 1]) {
+			let ex = x + side * len / 2;
+			a += line(ex, 165, ex + side * sgn * 50, 115) + line(ex, 165, ex + side * sgn * 50, 215);
+		}
+	}
+	a += txt(250, 285, "A") + txt(750, 285, "B");
+	let p = rect(250 - len / 2, 137, len, 56, "none", red, 5) + rect(750 - len / 2, 137, len, 56, "none", red, 5) + txt(500, 370, `Both shafts: ${len} units`, 28);
+	add(3, "arrow length illusion", "Which horizontal shaft is longer: A, B, or equal? Ignore the arrow fins.", "Equal", "The central shafts have identical endpoints and length.", a, a + p, 2, ["same"]);
+}
+for (let i = 0; i < 5; i++) {
+	let r = 35 + i * 3, r2 = r + [
+		0,
+		12,
+		-10,
+		0,
+		8
+	][i], a = "";
+	for (let k = 0; k < 2; k++) {
+		let x = 250 + k * 500;
+		a += circ(x, 200, k ? r2 : r, blue, ink, 4);
+		for (let j = 0; j < 6; j++) {
+			let ang = j * Math.PI / 3;
+			a += circ(x + Math.cos(ang) * 112, 200 + Math.sin(ang) * 112, k ? 53 : 18, yellow);
+		}
+		a += txt(x, 365, k ? "B" : "A");
+	}
+	let ans = r === r2 ? "Equal" : r > r2 ? "A" : "B";
+	add(3, "relative circle size", "Which blue center circle is larger, A or B, or are they equal?", ans, `A has radius ${r}; B has radius ${r2}. Ignore the surrounding circles.`, a, circ(250, 200, r, blue) + circ(750, 200, r2, blue) + txt(250, 330, `A: ${r}`, 35) + txt(750, 330, `B: ${r2}`, 35), 2, ans === "Equal" ? ["same"] : []);
+}
+for (let i = 0; i < 5; i++) {
+	let w = 125 + i * 20, a = rect(170, 170, w, 100, blue) + rect(670, 170, w, 100, blue);
+	for (let j = 0; j < 5; j++) a += line(70 + j * 70, 60, 420 - j * 20, 400, gray, 3) + line(570 + j * 70, 60, 920 - j * 20, 400, gray, 3);
+	a += txt(230, 350, "A") + txt(730, 350, "B");
+	add(3, "perspective rectangle", "Which filled rectangle is wider, A or B, or are they equal?", "Equal", `Their widths are both ${w} units. Background lines do not affect width.`, a, rect(170, 170, w, 100, blue) + rect(670, 170, w, 100, blue) + txt(500, 355, `Both widths: ${w}`, 32), 2, ["same"]);
+}
+for (let i = 0; i < 5; i++) {
+	let a = "", size = 56 + i * 3, other = size + [
+		0,
+		15,
+		-13,
+		0,
+		10
+	][i];
+	for (let j = 0; j < 5; j++) {
+		let w = j === i ? other : size;
+		a += rect(100 + j * 150, 100 + j % 2 * 40, w, w, j === i ? yellow : blue, ink, 3);
+	}
+	let ans = other === size ? "Same size" : other > size ? "Larger" : "Smaller";
+	add(3, "orientation size", "Is the yellow square larger, smaller, or the same size as the blue squares?", ans, `Blue squares measure ${size}×${size}; yellow measures ${other}×${other}.`, a, a + rect(100 + i * 150 - 5, 100 + i % 2 * 40 - 5, other + 10, other + 10, "none", red, 5) + txt(500, 330, `BLUE: ${size}   YELLOW: ${other}`, 35, green), 1, ans === "Same size" ? ["equal"] : []);
+}
+for (let i = 0; i < 5; i++) {
+	let x = 220 + i * 45, a = line(x, 70, x, 365, ink, 8) + line(x + 300, 70, x + 300, 365, ink, 8);
+	for (let j = 0; j < 7; j++) {
+		let y = 80 + j * 44;
+		a += line(x - 35, y, x + 35, y + 24, blue, 4) + line(x + 265, y + 24, x + 335, y, yellow, 4);
+	}
+	add(3, "parallel line illusion", "Do the two long black lines converge, diverge, or remain parallel?", "Parallel", "The main lines have constant horizontal separation.", a, line(x, 70, x, 365, ink, 8) + line(x + 300, 70, x + 300, 365, ink, 8) + line(x, 100, x + 300, 100, red, 5) + line(x, 330, x + 300, 330, red, 5), 2);
+}
+for (let i = 0; i < 5; i++) {
+	let a = "", y = 100 + i * 16;
+	for (let j = 0; j < 7; j++) a += line(80 + j * 140, 65, 150 + j * 140, 380, gray, 3);
+	a += line(140, y, 490, y, red, 8) + line(510, y, 860, y, red, 8);
+	add(3, "alignment illusion", "If the two red segments are extended across the gap, will they form one straight line?", "Yes", "Their y-coordinate is identical.", a, a + line(490, y, 510, y, green, 8), 2, ["one straight line"]);
+}
+[
+	[
+		"HEAD OVER HEELS",
+		"HEAD|HEELS",
+		"HEAD is literally above HEELS."
+	],
+	[
+		"UNDER THE WEATHER",
+		"WEATHER|ME",
+		"ME is below WEATHER."
+	],
+	[
+		"BREAKFAST",
+		"BREAK  FAST",
+		"A gap breaks the word BREAKFAST."
+	],
+	[
+		"READ BETWEEN THE LINES",
+		"────|READ|────",
+		"READ appears between two lines."
+	],
+	[
+		"LONG TIME NO SEE",
+		"T I M E|NO C",
+		"TIME is stretched and C is absent."
+	],
+	[
+		"MIND OVER MATTER",
+		"MIND|MATTER",
+		"MIND is above MATTER."
+	],
+	[
+		"LIFE AFTER DEATH",
+		"DEATH → LIFE",
+		"LIFE appears after DEATH."
+	],
+	[
+		"BACK TO BACK",
+		"BACK  K C A B",
+		"The two BACK words face opposite ways."
+	],
+	[
+		"UP IN THE AIR",
+		"A I R|UP",
+		"UP is within the air arrangement."
+	],
+	[
+		"TOP SECRET",
+		"SECRET|────",
+		"SECRET sits on top."
+	],
+	[
+		"PARALLEL PARKING",
+		"PARKING  PARKING",
+		"Two parallel PARKING words."
+	],
+	[
+		"OUTSIDE THE BOX",
+		"BOX      OUT",
+		"OUT is outside the box."
+	],
+	[
+		"TWO PEAS IN A POD",
+		"( P  P )",
+		"Two Ps are inside a pod-like bracket."
+	],
+	[
+		"FOOT IN THE DOOR",
+		"DO[FOOT]OR",
+		"FOOT is inside DOOR."
+	],
+	[
+		"ONE IN A MILLION",
+		"MILL[1]ION",
+		"The number one is inside MILLION."
+	],
+	[
+		"CROSSROADS",
+		"ROAD × ROAD",
+		"The two roads cross."
+	],
+	[
+		"BROKEN HEART",
+		"HE    ART",
+		"The word HEART is broken."
+	],
+	[
+		"SPLIT SECOND",
+		"SEC    OND",
+		"SECOND is split into two parts."
+	],
+	[
+		"FALLING STAR",
+		"STAR|   STAR|      STAR",
+		"STAR moves downward across the display."
+	],
+	[
+		"STAIRWAY TO HEAVEN",
+		"▁ ▂ ▃ ▄ ▅|HEAVEN",
+		"Ascending steps point toward HEAVEN."
+	],
+	[
+		"THINK OUTSIDE THE BOX",
+		"THINK       □",
+		"THINK is outside the box."
+	],
+	[
+		"ALL IN ALL",
+		"A[ALL]LL",
+		"One ALL is in another ALL."
+	],
+	[
+		"IN THE MIDDLE OF NOWHERE",
+		"NO[ME]WHERE",
+		"ME appears in the middle of NOWHERE."
+	],
+	[
+		"DOWN TO EARTH",
+		"DOWN|↓|EARTH",
+		"DOWN points down toward EARTH."
+	],
+	[
+		"HIGH FIVE",
+		"5| |LOW",
+		"Five sits high."
+	],
+	[
+		"TIME AFTER TIME",
+		"TIME → TIME",
+		"A TIME follows another TIME."
+	],
+	[
+		"AROUND THE CLOCK",
+		"↺ CLOCK ↻",
+		"Arrows wrap around CLOCK."
+	],
+	[
+		"SEE EYE TO EYE",
+		"EYE ↔ EYE",
+		"Two eyes face each other."
+	],
+	[
+		"ON THE FENCE",
+		"ME|╪╪╪╪╪",
+		"ME sits atop a fence."
+	],
+	[
+		"LITTLE BY LITTLE",
+		"little  little",
+		"Two little words sit next to one another."
+	]
+].forEach(([ans, layout, exp], i) => {
+	const rows = layout.split("|");
+	let a = rows.map((s, j) => txt(500, 220 + (j - (rows.length - 1) / 2) * 105, s, Math.min(82, 750 / Math.max(7, s.length) * 1.6))).join("");
+	if (i === 2) a = txt(300, 220, "BREAK", 82) + txt(700, 220, "FAST", 82);
+	if (i === 8) {
+		a = txt(280, 220, "A", 100) + txt(500, 220, "UP", 58) + txt(720, 220, "IR", 100);
+		exp = "UP is inserted into the word AIR.";
+	}
+	if (i === 11) {
+		a = rect(160, 90, 330, 260, "none", ink, 6) + txt(720, 220, "OUT", 90);
+		exp = "OUT is positioned outside a box.";
+	}
+	if (i === 18) a = txt(250, 95, "STAR", 78) + txt(500, 220, "STAR", 78) + txt(750, 345, "STAR", 78);
+	if (i === 19) {
+		a = txt(760, 75, "HEAVEN", 65);
+		for (let j = 0; j < 5; j++) a += rect(160 + j * 120, 350 - j * 54, 120, 40, blue, ink, 3);
+	}
+	if (i === 20) a = txt(280, 220, "THINK", 80) + rect(520, 90, 330, 260, "none", ink, 6);
+	if (i === 24) a = txt(500, 95, "5", 125) + line(180, 350, 820, 350, gray, 5);
+	if (i === 26) a = circ(500, 220, 140, "none", ink, 5) + txt(500, 220, "CLOCK", 65) + arrow(500, 50, 0) + arrow(500, 390, 180);
+	add(4, "word arrangement " + i, "What familiar phrase or expression does this visual represent?", ans, exp, a, a + rect(65, 45, 870, 350, "none", green, 6, 20), i < 8 ? 2 : 3);
+});
+for (let i = 0; i < 5; i++) {
+	let angle = i * 45, actual = i % 2 === 0, trueAngle = 180 - angle, shown = actual ? trueAngle : trueAngle + 90, a = arrow(260, 215, angle) + txt(260, 345, "ORIGINAL") + line(500, 35, 500, 405, gray, 5) + arrow(740, 215, shown) + txt(740, 345, "REFLECTION");
+	add(5, "vertical mirror", "Is the right arrow the exact mirror reflection of the left across the vertical line?", actual ? "Yes" : "No", `A vertical mirror reverses the horizontal component.`, a, arrow(260, 215, angle) + line(500, 35, 500, 405, gray, 5) + arrow(740, 215, trueAngle) + txt(740, 345, "TRUE REFLECTION"), 2);
+}
+for (let i = 0; i < 5; i++) {
+	let angle = i * 45, turn = [
+		90,
+		180,
+		270,
+		90,
+		180
+	][i], a = arrow(500, 200, angle) + txt(500, 355, `ROTATE ${turn}° CLOCKWISE`);
+	let final = (angle + turn) % 360, dirs = [
+		"right",
+		"down-right",
+		"down",
+		"down-left",
+		"left",
+		"up-left",
+		"up",
+		"up-right"
+	];
+	add(5, "rotation", "Which direction will the arrow point after the indicated clockwise rotation?", dirs[final / 45], `The starting arrow angle is ${angle}°, plus ${turn}°, giving ${final}°.`, a, arrow(500, 200, final) + txt(500, 355, dirs[final / 45].toUpperCase()), 2);
+}
+for (let i = 0; i < 5; i++) {
+	let hour = [
+		2,
+		4,
+		7,
+		9,
+		11
+	][i], min = [
+		15,
+		30,
+		45,
+		0,
+		30
+	][i], a = circ(500, 218, 172, "white", ink, 5);
+	for (let j = 1; j <= 12; j++) {
+		let t = j * Math.PI / 6;
+		a += txt(500 + 145 * Math.sin(t), 218 - 145 * Math.cos(t), j, 29);
+	}
+	let ha = (hour % 12 + min / 60) * Math.PI / 6, ma = min * Math.PI / 30;
+	a += line(500, 218, 500 + 88 * Math.sin(ha), 218 - 88 * Math.cos(ha), ink, 12) + line(500, 218, 500 + 120 * Math.sin(ma), 218 - 120 * Math.cos(ma), blue, 7) + circ(500, 218, 9, ink);
+	let answer = `${hour}:${String(min).padStart(2, "0")}`;
+	add(5, "clock reflection", "Read the time on this clock (short hand = hour, long hand = minute).", answer, `The hour hand is near ${hour}, minute hand at ${min} minutes.`, a, a + txt(825, 218, answer, 60, green), 1);
+}
+for (let i = 0; i < 5; i++) {
+	let moves = [
+		[
+			"↑",
+			"→",
+			"→",
+			"↓"
+		],
+		[
+			"→",
+			"↑",
+			"↑",
+			"←"
+		],
+		[
+			"↓",
+			"↓",
+			"→",
+			"↑"
+		],
+		[
+			"←",
+			"↓",
+			"→",
+			"→"
+		],
+		[
+			"↑",
+			"←",
+			"↓",
+			"←"
+		]
+	][i], x = 2, y = 2;
+	let a = "";
+	for (let j = 0; j < 5; j++) for (let k = 0; k < 5; k++) a += rect(305 + k * 70, 35 + j * 70, 70, 70, "white", gray, 2) + txt(340 + k * 70, 70 + j * 70, `${String.fromCharCode(65 + k)}${j + 1}`, 24);
+	a += circ(480, 210, 22, yellow, ink, 3);
+	let p = "", px = 480, py = 210;
+	for (let m of moves) {
+		if (m === "↑") y--;
+		if (m === "↓") y++;
+		if (m === "→") x++;
+		if (m === "←") x--;
+		let nx = 340 + x * 70, ny = 70 + y * 70;
+		p += line(px, py, nx, ny, red, 7);
+		px = nx;
+		py = ny;
+	}
+	a += txt(500, 420, moves.join("  "), 40);
+	add(5, "grid movement", "Start at the yellow center. Follow the four arrows. Name the final cell.", `${String.fromCharCode(65 + x)}${y + 1}`, "Move one square per arrow, in sequence.", a, a + p + ring(px, py, 29), 2);
+}
+for (let i = 0; i < 5; i++) {
+	let col = [
+		0,
+		1,
+		2,
+		3,
+		1
+	][i], row = [
+		1,
+		3,
+		0,
+		2,
+		0
+	][i], a = "";
+	for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) a += rect(150 + k * 92, 35 + j * 92, 92, 92, "white", gray, 2) + txt(196 + k * 92, 81 + j * 92, `${String.fromCharCode(65 + k)}${j + 1}`, 25);
+	a += circ(196 + col * 92, 81 + row * 92, 28, blue);
+	a += line(334, 35, 334, 403, red, 5) + txt(750, 200, "MIRROR AXIS", 42);
+	add(5, "mirror coordinates", "Reflect the dot across the red vertical axis through the center of the grid. What cell will contain the reflected dot?", `${String.fromCharCode(68 - col)}${row + 1}`, "Rows remain unchanged; columns reverse A↔D and B↔C.", a, a + ring(196 + (3 - col) * 92, 81 + row * 92, 37), 2);
+}
+for (let i = 0; i < 5; i++) {
+	let block = 460 + i % 3 * 40, lamp = block + (i % 2 ? 1 : -1) * (160 + i * 20), a = circ(lamp, 85, 28, yellow, ink, 3) + line(lamp, 115, block, 260, gray, 4) + rect(block - 25, 260, 50, 95, blue) + line(130, 355, 870, 355, ink, 4);
+	let dir = lamp < block ? "Right" : "Left";
+	add(5, "shadow direction", "The yellow circle is a lamp. On which side of the upright block will the shadow extend along the floor?", dir, `The light is on the ${dir === "Right" ? "left" : "right"}; the shadow extends away from it.`, a, a + arrow(block + (dir === "Right" ? 110 : -110), 390, dir === "Right" ? 0 : 180, red), 2);
+}
+var common = [
+	[
+		"A closed box contains two red balls and no blue ones. Can you remove a blue ball without adding one?",
+		"No",
+		"The stipulated contents contain no blue ball."
+	],
+	[
+		"A train leaves at noon and arrives ten minutes before noon on the same clock and date. How long was the trip if the clock is accurate and did not reset?",
+		"Impossible",
+		"Arrival precedes departure under the given conditions."
+	],
+	[
+		"A recipe serves four and uses two eggs. How many eggs for eight identical servings?",
+		"4",
+		"Doubling the servings doubles ingredients."
+	],
+	[
+		"If a room has three lit lamps and you switch one off, how many lamps remain in the room?",
+		"3",
+		"Switching off does not remove anything."
+	],
+	[
+		"Two children each have exactly one sibling, and they are siblings of each other. How many children?",
+		"2",
+		"They are each other’s only sibling."
+	],
+	[
+		"A square table has four corners. You cut no wood but cover one corner with a cloth. How many corners does the table have?",
+		"4",
+		"Covering a corner does not remove it."
+	],
+	[
+		"A basket contains five oranges. You put two more inside but remove none. How many are now in the basket?",
+		"7",
+		"Five plus two."
+	],
+	[
+		"A glass is half full of water. You pour out all the water. Is the glass half full of water?",
+		"No",
+		"It now contains no water."
+	],
+	[
+		"You have exactly one pair of shoes. How many shoes are in the pair?",
+		"2",
+		"A pair has two shoes."
+	],
+	[
+		"A clock is unplugged but its battery is working. Must it stop?",
+		"No",
+		"It can continue on battery power."
+	],
+	[
+		"If every ticket costs $3, what is the cost of three tickets?",
+		"$9",
+		"3×3 = 9."
+	],
+	[
+		"A person stands in a doorway with one foot inside and one outside. Are both feet inside?",
+		"No",
+		"One is outside."
+	],
+	[
+		"A drawer has only socks. Can it contain a hat at the same time?",
+		"No",
+		"Only socks excludes hats."
+	],
+	[
+		"An elevator moves from floor 4 to floor 1. How many floor intervals does it descend?",
+		"3",
+		"4→3→2→1."
+	],
+	[
+		"One sealed empty envelope is placed inside another envelope. How many envelopes exist?",
+		"2",
+		"Both envelopes still exist."
+	],
+	[
+		"A day has 24 hours. How many full 24-hour periods are in 72 hours?",
+		"3",
+		"72 divided by 24."
+	],
+	[
+		"A person buys a book for $10, pays with $10 exactly, and there are no taxes or fees. What change is due?",
+		"$0",
+		"Exact payment."
+	],
+	[
+		"Two identical empty cups are stacked. How many cups are present?",
+		"2",
+		"Stacking changes arrangement, not count."
+	],
+	[
+		"A lamp casts a shadow of a ball on a wall. Does the shadow weigh the same as the ball?",
+		"No",
+		"A shadow is an area of reduced light, not a material object."
+	],
+	[
+		"A calendar page is turned from Monday to Tuesday. How many days forward?",
+		"1",
+		"Tuesday follows Monday."
+	],
+	[
+		"A sealed container has one liter of water. You shake it without opening or leaking it. How much water remains?",
+		"1 liter",
+		"No water entered or left."
+	],
+	[
+		"You remove the wrapper from a chocolate bar. Are there now two chocolate bars?",
+		"No",
+		"The wrapper is not chocolate."
+	],
+	[
+		"An empty parking lot has ten marked spaces. How many parked cars are there?",
+		"0",
+		"Empty means no cars are parked."
+	],
+	[
+		"A group has 8 people. Everyone shakes hands with exactly one other person, making distinct pairs. How many pairs?",
+		"4",
+		"Eight people divided into pairs."
+	],
+	[
+		"A bag contains three identical coins, each worth 25 cents. What is their total value?",
+		"75 cents",
+		"3×25 cents."
+	]
+];
+{
+	let a = rect(100, 100, 800, 235, "white", ink, 4, 20);
+	for (let j = 0; j < 5; j++) {
+		let x = 200 + j * 150;
+		a += circ(x, 210, 55, j === 2 ? "white" : yellow, ink, 5);
+		if (j !== 2) a += txt(x, 210, "ON", 30);
+		else a += txt(x, 210, "OFF", 30);
+	}
+	add(6, "unlit objects remain", "One lamp is off. How many lamp outlines remain in the drawing?", 5, "Turning a lamp off does not remove its outline.", a, a + txt(500, 370, "4 on + 1 off = 5", 35, green), 2);
+}
+{
+	let a = rect(180, 85, 640, 270, "#dbeafe", ink, 4, 20) + line(500, 85, 500, 355, red, 7) + circ(450, 160, 30, yellow) + rect(420, 195, 60, 105, blue) + rect(475, 205, 65, 25, blue) + circ(555, 230, 23, yellow);
+	add(6, "threshold overlap", "The yellow small circle on the right is a ball. Is the entire illustrated person strictly left of the red divider?", "No", "The extended blue arm crosses the divider.", a, a + ring(515, 217, 35), 2);
+}
+{
+	let a = rect(140, 95, 720, 250, "white", ink, 5, 12) + rect(170, 125, 660, 185, "#dbeafe", ink, 4, 8) + rect(200, 155, 600, 125, "#fef3c7", ink, 4, 4);
+	add(6, "nested containers", "A closed box contains another closed box, which contains a third. How many boxes are pictured, including the outer one?", 3, "All three nested outlines represent distinct boxes.", a, a + txt(500, 375, "OUTER + MIDDLE + INNER = 3", 32, green), 2);
+}
+{
+	let a = rect(100, 85, 800, 270, "white", ink, 4, 10) + line(170, 250, 830, 250, ink, 8) + circ(360, 245, 45, blue) + circ(640, 245, 45, yellow) + arrow(360, 110, 0) + arrow(640, 110, 0);
+	add(6, "equal direction", "Both objects move right at exactly the same speed. Which object gets closer to the other?", "Neither", "Equal direction and equal speed preserve the distance between them.", a, a + line(405, 320, 595, 320, red, 5) + txt(500, 370, "DISTANCE UNCHANGED", 30, green), 3);
+}
+{
+	let a = rect(160, 95, 680, 250, "white", ink, 4, 12) + txt(500, 135, "ALL VISIBLE SHAPES", 34);
+	[
+		"square",
+		"circle",
+		"triangle",
+		"square",
+		"circle"
+	].forEach((v, i) => a += shape(v, 220 + i * 140, 245, 45, i % 2 ? yellow : blue));
+	add(6, "negative count", "How many of the five shapes are NOT squares?", 3, "Two are squares, so three are not.", a, a + [
+		1,
+		2,
+		4
+	].map((i) => ring(220 + i * 140, 245, 58)).join(""), 2);
+}
+{
+	let a = rect(200, 80, 600, 280, "#f1f5f9", ink, 4, 20) + circ(420, 220, 75, blue) + circ(580, 220, 75, yellow) + line(500, 80, 500, 360, gray, 4);
+	add(6, "overlap versus touch", "Do the two filled circles touch? Assume the displayed outlines are exact.", "No", "Their center distance is 160 units and their radii sum to 150; there is a 10-unit gap.", a, a + line(495, 220, 505, 220, red, 10) + txt(500, 385, "10 unit gap", 30), 3);
+}
+{
+	let a = rect(155, 85, 690, 270, "#fef3c7", ink, 4, 10) + txt(500, 125, "NO OBJECTS REMOVED", 34);
+	for (let i = 0; i < 6; i++) a += rect(230 + i * 105, 185, 60, 90, i === 0 || i === 5 ? blue : gray, ink, 3, 5);
+	add(6, "remaining objects", "If the two blue books are moved from the ends to the middle, how many books are still present?", 6, "Moving objects within the group changes position, not quantity.", a, a + txt(500, 330, "6 BOOKS", 33, green), 2);
+}
+{
+	let a = rect(125, 90, 750, 250, "white", ink, 4, 10) + poly("180,300 180,130 400,130 400,300", "none", red, 6) + line(600, 130, 820, 130, blue, 7) + line(820, 130, 820, 300, blue, 7) + line(820, 300, 600, 300, blue, 7);
+	add(6, "missing path", "Which colored outline is NOT a closed loop?", "Blue", "The red rectangle is closed. The blue three-sided path has a gap.", a, a + line(600, 130, 600, 300, green, 5), 2);
+}
+{
+	let a = rect(150, 85, 700, 270, "#f1f5f9", ink, 4, 15);
+	for (let i = 0; i < 4; i++) {
+		let x = 265 + i * 155;
+		a += rect(x - 50, 180, 100, 100, "white", ink, 4, 8) + circ(x, 230, 31, i === 2 ? yellow : blue);
+	}
+	add(6, "inside versus outside", "How many blue circles are OUTSIDE all four square outlines?", 0, "Every blue circle lies inside its own square.", a, a + txt(500, 330, "NONE OUTSIDE", 35, green), 2, ["none"]);
+}
+{
+	let a = rect(155, 85, 690, 270, "#dbeafe", ink, 4, 12) + line(220, 220, 780, 220, ink, 5) + circ(320, 220, 40, yellow) + circ(500, 220, 40, blue) + circ(680, 220, 40, green);
+	add(6, "relative reference", "If the middle blue object is removed, how many of the two remaining objects are in the middle of the remaining pair?", 0, "A pair has no single middle member.", a, a + txt(500, 330, "TWO OBJECTS • NO MIDDLE MEMBER", 32, green), 3, ["none"]);
+}
+common.slice(10).forEach(([q, a, e], i) => add(6, "common sense " + (i + 10), q, a, e, "", "", 2));
+var wrong = [
+	[
+		"NO ENTRY",
+		"→",
+		"Arrow points into a marked no-entry lane."
+	],
+	[
+		"PUSH ONLY",
+		"PULL",
+		"Handle label contradicts instruction."
+	],
+	[
+		"MAX 3",
+		"4",
+		"Four objects exceed the stated maximum."
+	],
+	[
+		"FILL TO LINE",
+		"HIGH",
+		"Liquid is above the marked line."
+	],
+	[
+		"EXIT ←",
+		"→",
+		"The directional arrow disagrees with the exit sign."
+	]
+];
+for (let i = 0; i < 5; i++) {
+	let [label, detail, exp] = wrong[i];
+	let a = rect(100, 60, 800, 320, "#e2e8f0", ink, 4, 15) + rect(170, 90, 660, 70, yellow) + txt(500, 125, label, 43);
+	if (i === 0 || i === 4) a += arrow(500, 260, 0, blue);
+	else if (i === 1) a += rect(370, 180, 260, 170, "white") + txt(500, 265, "PULL", 50);
+	else if (i === 2) for (let j = 0; j < 4; j++) a += circ(290 + j * 140, 260, 48, blue);
+	else a += rect(400, 180, 200, 170, "white") + rect(405, 205, 190, 140, blue) + line(400, 270, 600, 270, red, 6);
+	add(7, "sign mismatch " + i, "What visible detail contradicts the instruction on the sign?", exp, exp, a, a + rect(190, 172, 620, 184, "none", red, 8, 16), 2, [detail]);
+}
+var scene = (mechanic, q, a, e, art, proof, aliases = []) => add(7, mechanic, q, a, e, art, art + proof, 2, aliases);
+scene("checkout contradiction", "The sign applies to this purchase with no taxes or fees. What is wrong with the receipt?", "$9 should be $6", "The displayed offer is three items for $6.", rect(120, 45, 760, 350, "#e2e8f0", ink, 4, 15) + txt(500, 90, "SUPERMARKET • 3 FOR $6", 42) + rect(220, 165, 560, 174, "white", ink, 4, 9) + txt(500, 216, "3 ITEMS", 40) + txt(500, 285, "TOTAL $9", 52), ring(500, 285, 120), ["total should be $6", "$6"]);
+scene("quiet room", "The speaker volume is not muted. What visibly contradicts the library sign?", "Speaker volume", "The speaker is set to 100% in a specified silent area.", rect(100, 75, 800, 285, "#fef3c7", ink, 4, 10) + txt(500, 115, "LIBRARY • SILENCE", 40) + rect(380, 165, 240, 150, "#fff", ink, 4, 12) + txt(500, 204, "SPEAKER", 36) + txt(500, 267, "🔊 100%", 55), ring(500, 265, 95), ["100% volume", "speaker"]);
+{
+	let a = rect(140, 75, 720, 285, "#dbeafe", ink, 4, 15) + txt(500, 115, "PARKING • ONE WAY →", 45);
+	for (let j = 0; j < 3; j++) {
+		let x = 275 + j * 230;
+		a += rect(x - 75, 190, 150, 75, blue, ink, 4, 12) + circ(x - 48, 274, 15, ink) + circ(x + 48, 274, 15, ink) + arrow(x, 228, j === 1 ? 180 : 0, yellow) + txt(x, 325, j + 1, 32);
+	}
+	scene("lane traffic", "All three illustrated cars must face the direction of the one-way arrow. Which car violates the rule?", "2", "Car 2 faces left; the lane is rightward.", a, ring(505, 230, 90), ["car 2"]);
+}
+scene("shipping orientation", "Which detail contradicts the package handling label?", "Arrow points down", "The handling label requires the arrow to point upward.", rect(170, 65, 660, 310, "#e2e8f0", ink, 4, 15) + txt(500, 105, "FRAGILE • THIS SIDE UP", 36) + rect(340, 160, 320, 170, "#fde68a", ink, 4, 10) + arrow(500, 245, 90, red), ring(500, 245, 80), ["down arrow"]);
+{
+	let a = rect(130, 65, 740, 310, "#fef3c7", ink, 4, 15) + txt(500, 105, "TWO PLAYERS PER TABLE", 38);
+	for (let j = 0; j < 3; j++) {
+		let x = 250 + j * 250;
+		a += rect(x - 75, 205, 150, 85, "#a7f3d0", ink, 4, 10);
+		for (let k = 0; k < (j === 2 ? 3 : 2); k++) a += circ(x - 45 + k * 45, 165, 20, blue);
+		a += txt(x, 330, j + 1, 32);
+	}
+	scene("restaurant seating", "Every table must have exactly two players. Which table has too many?", "3", "Table 3 shows three players.", a, ring(750, 165, 78), ["table 3"]);
+}
+scene("stockroom weight", "Which item is on the wrong shelf according to the sign?", "20 kg item", "The heavier 20 kg box is on the upper shelf.", rect(150, 65, 700, 310, "#e2e8f0", ink, 4, 10) + txt(500, 110, "SHELF • HEAVIEST ON BOTTOM", 34) + line(260, 210, 740, 210, ink, 7) + line(260, 335, 740, 335, ink, 7) + rect(400, 137, 200, 70, blue) + txt(500, 170, "20 kg", 38, "white") + rect(420, 265, 160, 67, yellow) + txt(500, 300, "5 kg", 35), ring(500, 170, 95), ["20 kg", "top box"]);
+{
+	let a = rect(120, 65, 760, 310, "#e2e8f0", ink, 4, 15) + txt(500, 110, "BICYCLE LANE • BICYCLES ONLY", 38);
+	a += circ(285, 270, 55, "none", ink, 6) + circ(415, 270, 55, "none", ink, 6) + line(285, 270, 350, 175) + line(350, 175, 415, 270) + line(285, 270, 415, 270) + rect(570, 185, 185, 90, red, ink, 4, 15) + circ(610, 280, 20, ink) + circ(715, 280, 20, ink);
+	scene("bike lane", "Which illustrated vehicle violates the posted lane rule?", "Car", "The red car is not a bicycle.", a, ring(660, 235, 112), ["red car"]);
+}
+scene("luggage allowance", "How many kilograms over the posted limit is this bag?", 2, "12 kg − 10 kg = 2 kg.", rect(150, 65, 700, 310, "#fef3c7", ink, 4, 12) + txt(500, 110, "LUGGAGE LIMIT • 10 kg", 40) + rect(330, 175, 340, 145, blue, ink, 4, 12) + rect(435, 143, 130, 32, "none", ink, 5, 5) + txt(500, 247, "12 kg", 60, "white"), ring(500, 247, 104), ["2 kg"]);
+scene("elevator direction", "What does the lit arrow contradict?", "Up-only direction", "The arrow points down, while the sign says up only.", rect(150, 65, 700, 310, "#dbeafe", ink, 4, 12) + txt(500, 105, "ELEVATOR • UP ONLY", 42) + rect(365, 145, 270, 175, "white", ink, 4, 10) + arrow(500, 230, 90, red), ring(500, 230, 78), ["down arrow"]);
+scene("recycling sorter", "Which shape is in the wrong compartment?", "Yellow square", "The square is on the circle-only side.", rect(120, 60, 760, 320, "#e2e8f0", ink, 4, 15) + txt(500, 105, "SORTING • CIRCLES LEFT / SQUARES RIGHT", 33) + line(500, 150, 500, 340, ink, 7) + shape("circle", 280, 225, 55, blue) + shape("square", 390, 225, 45, yellow) + shape("square", 680, 225, 55, blue), ring(390, 225, 60), ["square on left"]);
+{
+	let a = rect(120, 65, 760, 310, "#fff", ink, 4, 12) + txt(500, 100, "PARK • DOGS ON LEASHES", 40);
+	for (let j = 0; j < 3; j++) {
+		let x = 260 + j * 240;
+		a += circ(x, 165, 20, blue) + line(x, 185, x, 255, ink, 7) + rect(x + 45, 260, 75, 37, yellow, ink, 3, 12) + circ(x + 110, 252, 18, yellow);
+		if (j !== 1) a += line(x, 210, x + 65, 270, red, 3);
+		a += txt(x + 45, 340, j + 1, 32);
+	}
+	scene("park leash rule", "Which numbered owner has a dog without a visible leash?", "2", "Only owner 2 has no connecting line.", a, ring(545, 245, 85), ["owner 2"]);
+}
+{
+	let a = rect(180, 70, 640, 300, "#e2e8f0", ink, 4, 10) + txt(500, 110, "RECIPE • 2 EGGS", 42);
+	for (let j = 0; j < 3; j++) a += `<ellipse cx="${360 + j * 140}" cy="240" rx="44" ry="63" fill="#fde68a" stroke="#111827" stroke-width="4"/>`;
+	scene("kitchen recipe", "How many extra eggs are shown compared with the recipe?", 1, "Three illustrated eggs, two needed.", a, ring(640, 240, 69), ["one"]);
+}
+{
+	let a = rect(120, 60, 760, 320, "white", ink, 4, 10) + txt(500, 105, "PAIRS MUST MATCH", 40);
+	const sym = [
+		"star",
+		"circle",
+		"triangle",
+		"triangle",
+		"diamond",
+		"diamond"
+	];
+	for (let j = 0; j < 6; j++) {
+		let x = 100 + j * 160;
+		a += shape(sym[j], x, 220, 40, blue) + txt(x, 305, j + 1, 26);
+	}
+	scene("matching pairs", "The items are paired 1–2, 3–4 and 5–6. Which pair does not match?", "1 and 2", "The first pair contains a star and circle.", a, rect(45, 160, 270, 120, "none", red, 7), ["first pair"]);
+}
+scene("museum exhibit", "The red line represents a visitor’s finger reaching toward the exhibit. What is wrong with this scene?", "Finger touches exhibit", "The sign says not to touch, and the finger meets the exhibit.", rect(120, 65, 760, 310, "#e2e8f0", ink, 4, 10) + txt(500, 110, "MUSEUM • DO NOT TOUCH", 40) + rect(365, 180, 270, 110, "#fde68a", ink, 4, 12) + circ(500, 165, 40, blue) + line(690, 260, 520, 175, red, 12) + circ(520, 175, 12, red), ring(520, 175, 50), ["touching"]);
+scene("refrigeration reading", "The thermometer is accurate. How many degrees above the maximum is the fridge?", 4, "8°C − 4°C = 4°C.", rect(170, 65, 660, 310, "#dbeafe", ink, 4, 12) + txt(500, 110, "FRIDGE • KEEP AT 4°C OR BELOW", 36) + rect(365, 165, 270, 158, "white", ink, 4, 10) + txt(500, 243, "8°C", 75, red), ring(500, 243, 100), ["4 degrees"]);
+{
+	let a = rect(130, 70, 740, 300, "#fef3c7", ink, 4, 10) + txt(500, 115, "BOARD GAME • MOVE EXACTLY 2 SPACES", 32);
+	for (let j = 0; j < 6; j++) a += rect(145 + j * 120, 190, 120, 100, "white", ink, 3) + txt(205 + j * 120, 240, j + 1, 42);
+	a += circ(205, 240, 29, blue) + arrow(385, 155, 0, red) + circ(565, 240, 29, yellow);
+	scene("board movement", "Blue is the start and yellow is the landing spot. How many spaces too far did the player move?", 1, "From square 1 to square 4 is three spaces; allowed two.", a, rect(530, 195, 70, 88, "none", red, 7), ["one"]);
+}
+{
+	let a = rect(150, 60, 700, 320, "#e2e8f0", ink, 4, 10) + txt(500, 105, "POST OFFICE • BOXES 1–4", 42);
+	[
+		1,
+		2,
+		2,
+		4
+	].forEach((v, j) => a += rect(190 + j * 160, 180, 130, 120, "white", ink, 3, 8) + txt(255 + j * 160, 240, v, 60));
+	scene("mailbox sequence", "Which required box number is missing?", 3, "There is a duplicate 2 and no 3.", a, ring(575, 240, 68), ["box 3"]);
+}
+scene("outdoor checklist", "Which required item has not been checked off?", "Boots", "Boots are marked with an X.", rect(160, 70, 680, 300, "#dbeafe", ink, 4, 10) + txt(500, 112, "CHECKLIST: HAT • COAT • BOOTS", 38) + rect(200, 180, 600, 130, "white", ink, 3, 10) + txt(300, 245, "HAT ✓", 40) + txt(500, 245, "COAT ✓", 40) + txt(700, 245, "BOOTS ✕", 35), ring(700, 245, 83));
+{
+	let a = rect(160, 70, 680, 300, "#fef3c7", ink, 4, 10) + txt(500, 112, "CAKE • 4 EQUAL CANDLE GROUPS", 33);
+	[
+		2,
+		2,
+		3,
+		2
+	].forEach((n, j) => {
+		let x = 240 + j * 175;
+		a += rect(x - 65, 185, 130, 125, yellow, ink, 3, 8);
+		for (let k = 0; k < n; k++) a += rect(x - 42 + k * 38, 150, 17, 65, red, ink, 2);
+		a += txt(x, 338, j + 1, 26);
+	});
+	scene("birthday candles", "Which group of candles does not match the other three?", 3, "Group 3 contains three candles; the other groups have two.", a, ring(590, 190, 85), ["group 3"]);
+}
+scene("floor plan direction", "North is up. What direction does the displayed exit arrow actually indicate?", "West", "East is right; the arrow points left, west.", rect(160, 70, 680, 300, "#e2e8f0", ink, 4, 10) + txt(500, 112, "FLOOR PLAN • EXIT TO THE EAST", 34) + txt(500, 180, "N ↑", 38) + arrow(500, 260, 180, red) + txt(500, 340, "EXIT ARROW", 28), ring(440, 260, 56), ["left"]);
+for (let i = 0; i < 5; i++) {
+	let start = i + 2, step = i + 3, seq = Array.from({ length: 5 }, (_, j) => start + j * step), a = seq.slice(0, 4).map((n, j) => rect(55 + j * 190, 130, 165, 145, "#e0f2fe", ink, 4, 12) + txt(137 + j * 190, 205, n, 64)).join("") + rect(815, 130, 130, 145, yellow) + txt(880, 205, "?", 70);
+	add(8, "constant difference", "What number completes the sequence if the same amount is added each time?", seq[4], `The difference is ${step}; ${seq[3]} + ${step} = ${seq[4]}.`, a, a + txt(880, 205, seq[4], 65, green), 1);
+}
+for (let i = 0; i < 5; i++) {
+	let s = sh[i], t = sh[(i + 2) % 5], a = "";
+	for (let j = 0; j < 6; j++) a += shape(j % 2 ? s : t, 100 + j * 145, 215, 46, j % 2 ? blue : yellow);
+	a += txt(950, 215, "?", 60);
+	add(8, "alternating outlines", "What shape comes next if the two shapes continue alternating?", t, `The pattern is ${t}, ${s}, repeated.`, a, a + shape(t, 950, 215, 35, yellow), 1);
+}
+for (let i = 0; i < 5; i++) {
+	let start = i * 45, step = [
+		90,
+		45,
+		180,
+		135,
+		270
+	][i], a = "";
+	for (let j = 0; j < 4; j++) a += arrow(130 + j * 225, 210, (start + step * j) % 360);
+	a += txt(920, 210, "?", 65);
+	let angle = (start + step * 4) % 360;
+	add(8, "angle sequence", "What direction should the next arrow point? It rotates by the same angle every step.", [
+		"right",
+		"down-right",
+		"down",
+		"down-left",
+		"left",
+		"up-left",
+		"up",
+		"up-right"
+	][angle / 45], `Each arrow rotates clockwise ${step}°.`, a, a + arrow(920, 210, angle, green), 3);
+}
+for (let i = 0; i < 5; i++) {
+	let a = "", base = 2 + i;
+	for (let j = 0; j < 4; j++) {
+		let v = base + j;
+		a += rect(70 + j * 225, 125, 185, 160, "white", ink, 4, 12) + txt(162 + j * 225, 173, v, 43) + txt(162 + j * 225, 235, v * v, 43, blue);
+	}
+	a += txt(950, 130, "?");
+	add(8, "input-output square", `The lower number is the upper number multiplied by itself. What lower value belongs under ${base + 4}?`, (base + 4) ** 2, `Square ${base + 4} to obtain ${(base + 4) ** 2}.`, a, a + txt(500, 360, `${base + 4} × ${base + 4} = ${(base + 4) ** 2}`, 38, green), 2);
+}
+for (let i = 0; i < 5; i++) {
+	let a = "", base = i + 1;
+	for (let j = 0; j < 4; j++) {
+		let n = base + j * 2, x = 120 + j * 225;
+		a += rect(x - 79, 100, 158, 210, "white", gray, 3, 9);
+		for (let k = 0; k < n; k++) a += circ(x - 45 + k % 3 * 45, 125 + Math.floor(k / 3) * 48, 12, blue, ink, 2);
+	}
+	a += txt(950, 200, "?", 62);
+	add(8, "dot progression", "How many dots should the next panel contain if the increasing pattern continues?", base + 8, `Each panel gains two dots. The next has ${base + 8}.`, a, a + txt(895, 340, base + 8, 50, green), 2);
+}
+{
+	let a = "", p = "";
+	for (let j = 0; j < 8; j++) {
+		let x = 150 + j % 4 * 230, y = 65 + Math.floor(j / 4) * 200;
+		a += circ(x, y, 25, yellow, ink, 3) + rect(x - 27, y + 30, 54, 68, blue, ink, 3, 12);
+		p += txt(x, y + 65, j + 1, 22, "white");
+	}
+	add(9, "family gathering seating", "Each illustrated guest needs a seat. How many seats are needed?", 8, "Eight guests, one seat each.", a, a + p, 1);
+}
+{
+	let a = circ(500, 220, 150, "#fde68a", ink, 5);
+	for (let i = 0; i < 8; i++) {
+		let t = i * Math.PI / 4;
+		a += line(500, 220, 500 + 150 * Math.cos(t), 220 + 150 * Math.sin(t), ink, 4);
+	}
+	a += poly("500,220 650,220 606,326", "white", "white", 1) + poly("500,220 606,326 500,370", "white", "white", 1);
+	add(9, "pizza sharing", "A pizza was cut into eight equal slices. How many slices remain on the illustrated plate?", 6, "Two eighths are missing; six slices remain.", a, a + txt(500, 410, "8 − 2 = 6", 34, green), 1);
+}
+{
+	let a = "";
+	[
+		"A",
+		"B",
+		"C",
+		"D"
+	].forEach((v, i) => {
+		let x = 185 + i * 210;
+		a += rect(x - 65, 125, 130, 150, blue) + rect(x - 75, 105, 150, 32, yellow) + txt(x, 320, v, 42);
+		if (i !== 2) a += line(x, 105, x, 275, red, 15);
+	});
+	add(9, "gift wrapping", "Which labeled gift is missing its vertical ribbon?", "C", "Gift C has no ribbon running down its front.", a, a + ring(605, 205, 86), 1);
+}
+{
+	let a = rect(130, 75, 740, 290, "#fde68a", ink, 5, 15);
+	for (let x of [
+		250,
+		500,
+		750
+	]) a += circ(x, 140, 48, "white") + circ(x, 300, 48, "white");
+	a += circ(500, 140, 18, blue) + circ(250, 300, 18, blue) + circ(750, 300, 18, blue);
+	add(9, "table setting", "Each blue dot marks a plate already set. How many empty plates still need a serving?", 3, "Three of the six plates have no blue dot.", a, a + ring(250, 140, 56) + ring(750, 140, 56) + ring(500, 300, 56), 1);
+}
+{
+	let a = txt(500, 50, "FAMILY MOVIE", 42) + rect(160, 100, 680, 270, "#dbeafe", ink, 4, 20);
+	[
+		"X",
+		"X",
+		"O",
+		"X",
+		"O",
+		"O",
+		"X",
+		"X"
+	].forEach((v, i) => {
+		let x = 200 + i * 85;
+		a += rect(x, 190, 70, 80, v === "O" ? green : gray, ink, 3, 8) + txt(x + 35, 230, v, 40, "white");
+	});
+	add(9, "movie seating", "O = empty seat. X = occupied. How many adjacent empty seats are available together in the longest group?", 2, "Only seats five and six are consecutive empty seats.", a, a + rect(535, 182, 163, 96, "none", red, 7, 12), 2);
+}
+{
+	let a = rect(190, 80, 620, 300, "#e2e8f0", ink, 4, 20);
+	a += txt(500, 130, "GAME NIGHT", 45) + txt(500, 205, "6:30 PM", 70) + txt(500, 295, "STARTS 45 MINUTES LATER", 33);
+	add(9, "family event schedule", "The displayed time is now. What time does game night start?", "7:15 PM", "Add 30 minutes to reach 7:00, then another 15.", a, a + txt(500, 350, "7:15 PM", 36, green), 2, ["7:15"]);
+}
+{
+	let a = "";
+	[
+		"J",
+		"A",
+		"M",
+		"A",
+		"I",
+		"C",
+		"A"
+	].forEach((s, i) => {
+		a += rect(88 + i * 122, 160, 108, 108, i % 2 ? yellow : "#111827", ink, 3, 8) + txt(142 + i * 122, 214, s, 58, i % 2 ? ink : "white");
+	});
+	add(9, "Jamaican word tiles", "How many of the tiles show the letter A?", 3, "The second, fourth and seventh tiles show A.", a, a + [
+		1,
+		3,
+		6
+	].map((i) => ring(142 + i * 122, 214, 62)).join(""), 1);
+}
+{
+	let a = rect(110, 80, 330, 280, "#fde68a", ink, 4, 12) + rect(560, 80, 330, 280, "#dbeafe", ink, 4, 12);
+	for (let i = 0; i < 5; i++) a += circ(180 + i % 3 * 95, 155 + Math.floor(i / 3) * 110, 25, red);
+	for (let i = 0; i < 3; i++) a += circ(630 + i * 95, 180, 25, red);
+	add(9, "snack bowls", "Move one snack from the fuller bowl to the other. How many snacks will each bowl have?", 4, "Five and three become four and four.", a, a + arrow(500, 220, 0, green) + txt(500, 400, "4 and 4", 35), 2);
+}
+{
+	let a = rect(250, 55, 500, 330, "#fff", ink, 4, 20) + txt(500, 105, "FAMILY PHOTO", 33);
+	for (let i = 0; i < 4; i++) a += circ(350 + i * 100, 190, 35, blue) + rect(320 + i * 100, 230, 60, 95, yellow);
+	let p = rect(550, 150, 100, 180, "none", red, 7);
+	add(9, "photo composition", "Counting from the left, which person is second from the right?", 3, "With four people, second from right is number three from the left.", a, a + p, 1, ["third"]);
+}
+{
+	let a = rect(115, 75, 770, 285, "white", ink, 4, 14);
+	[
+		"8",
+		"12",
+		"7",
+		"9"
+	].forEach((v, j) => {
+		a += txt(225 + j * 185, 145, `PLAYER ${j + 1}`, 27) + txt(225 + j * 185, 235, v, 75, blue);
+	});
+	add(9, "scoreboard reading", "Which player is exactly three points below Player 2?", "Player 4", "Player 2 has 12; 12−3=9, Player 4.", a, a + ring(780, 235, 60), 2, ["4"]);
+}
+{
+	let a = txt(500, 185, "NOON", 120) + line(500, 90, 500, 300, red, 5);
+	add(10, "sudden symmetry", "Which four-letter word is displayed? Spell it backward.", "NOON", "NOON reads the same backward.", a, a + txt(500, 340, "N O O N", 52, green), 1);
+}
+{
+	let a = shape("triangle", 250, 220, 92, yellow) + shape("square", 500, 220, 92, blue) + shape("diamond", 750, 220, 92, green);
+	add(10, "sudden perimeter", "How many corners do these three outlines have in total?", 11, "3+4+4=11.", a, a + txt(500, 390, "3 + 4 + 4 = 11", 35, red), 2);
+}
+{
+	let a = txt(250, 130, "LEFT", 62) + txt(750, 130, "RIGHT", 62) + arrow(500, 260, 180);
+	add(10, "sudden literal direction", "Ignore all words. Which way does the arrow point?", "Left", "The tip is on the left.", a, a + ring(440, 260, 51), 1);
+}
+{
+	let a = rect(140, 85, 720, 270, "white", ink, 5, 12) + txt(500, 150, "4  8  12  16  21", 65) + txt(500, 290, "+4 RULE", 48, blue);
+	add(10, "sudden arithmetic anomaly", "Which number breaks the stated +4 pattern?", "21", "The fifth number should be 20.", a, a + ring(760, 150, 48), 2);
+}
+{
+	let a = "";
+	for (let i = 0; i < 4; i++) {
+		let x = 200 + i * 200;
+		a += circ(x, 218, 73, "#dbeafe") + txt(x, 218, [
+			"N",
+			"E",
+			"S",
+			"W"
+		][i], 67);
+	}
+	add(10, "sudden compass", "What compass direction is opposite the first labeled circle?", "S", "North is opposite South.", a, a + ring(600, 218, 83), 1, ["South"]);
+}
+{
+	let a = rect(230, 100, 540, 240, "#fef3c7", ink, 4, 15) + txt(500, 220, "1  1  2  3  5", 68);
+	add(10, "sudden recurrence", "Each term after the first two equals the sum of its previous two. What is next?", "8", "3+5=8.", a, a + txt(500, 375, "3 + 5 = 8", 35, green), 2);
+}
+{
+	let a = rect(290, 80, 420, 280, "white", ink, 5) + line(500, 80, 500, 360) + line(290, 220, 710, 220);
+	add(10, "sudden rectangles", "How many individual rectangular regions are formed, ignoring combinations?", 4, "The two crossing lines divide the rectangle into four regions.", a, a + [
+		[395, 150],
+		[605, 150],
+		[395, 290],
+		[605, 290]
+	].map(([x, y], i) => txt(x, y, i + 1, 58, red)).join(""), 2);
+}
+add(10, "sudden reversed order", "Read the four letters from right to left. What word do they form?", "POTS", "P-O-T-S.", txt(500, 190, "S T O P", 110) + txt(500, 310, "READ RIGHT TO LEFT", 37), txt(500, 220, "P O T S", 120, green), 1);
+{
+	let a = arrow(280, 210, 0) + arrow(500, 210, 90) + arrow(720, 210, 180);
+	add(10, "sudden orientation", "How many displayed arrow tips point horizontally?", 2, "The first points right and the third points left.", a, a + ring(280, 210, 72) + ring(720, 210, 72), 1);
+}
+{
+	let a = txt(500, 80, "FIND THE ODD ONE", 32);
+	[
+		"12",
+		"24",
+		"36",
+		"49",
+		"60"
+	].forEach((v, i) => a += rect(65 + i * 188, 150, 165, 120, "white", ink, 4, 10) + txt(147 + i * 188, 210, v, 60));
+	add(10, "sudden parity", "Which number is not even?", 49, "49 is odd.", a, a + ring(711, 210, 66), 1);
+}
+{
+	let a = circ(500, 215, 140, "#dbeafe", ink, 5) + line(360, 215, 640, 215, red, 6) + line(500, 75, 500, 355, red, 6);
+	add(10, "sudden quadrant", "Into how many equal quarter-circle regions do the two red diameters divide the circle?", 4, "One horizontal and one vertical diameter make four equal quadrants.", a, a + [
+		[435, 150],
+		[565, 150],
+		[435, 280],
+		[565, 280]
+	].map(([x, y], i) => txt(x, y, i + 1, 32, green)).join(""), 2);
+}
+{
+	let a = rect(200, 130, 210, 160, yellow) + rect(410, 130, 210, 160, blue) + rect(620, 130, 190, 160, green);
+	add(10, "sudden adjacency", "Which filled rectangle touches BOTH other rectangles?", "Middle blue rectangle", "The middle rectangle shares an edge with both neighbors.", a, a + rect(410, 130, 210, 160, "none", red, 8), 1, ["middle", "blue"]);
+}
+{
+	let a = txt(500, 220, "M A T H", 112) + txt(500, 330, "A is 2nd", 35, gray);
+	add(10, "sudden letter position", "Which letter is third from the right?", "A", "From the right: H, T, A.", a, a + ring(435, 220, 50), 2);
+}
+{
+	let a = rect(300, 110, 400, 220, "white", ink, 4, 10) + txt(500, 175, "8", 95, blue) + txt(500, 280, "7", 95, red);
+	add(10, "sudden position", "Which digit is printed below the other?", "7", "The seven is below the eight.", a, a + ring(500, 280, 56), 1);
+}
+{
+	let a = txt(500, 65, "EACH SMALL BOX = 1 POINT", 34);
+	for (let i = 0; i < 9; i++) a += rect(165 + i * 75, 180, 62, 62, i % 3 === 0 ? yellow : blue, ink, 3);
+	add(10, "sudden grouping", "How many yellow boxes and blue boxes are there combined?", 9, "Three yellow, six blue, nine total.", a, a + txt(500, 340, "3 + 6 = 9", 38, green), 1);
+}
+// src/games/thinktwice/rules.ts
+var PUZZLES$1 = bank;
+var PUZZLE_COUNTS = [8, 12];
+var VALUE = [
+	0,
+	100,
+	200,
+	300
+];
+/** Answers nobody can type (they are an arrow symbol or a long description). */
+var SKIP = /* @__PURE__ */ new Set(["TT-8-01", "TT-8-05"]);
+var puzzleOf$1 = (s) => PUZZLES$1[s.deck[s.idx]];
+var isSudden = (s) => s.idx >= s.total;
+var isLast = (s) => s.idx === s.total - 1;
+var valueOf = (s) => VALUE[puzzleOf$1(s).difficulty] * (isLast(s) ? 2 : 1);
+var NUMBERS = [
+	"zero",
+	"one",
+	"two",
+	"three",
+	"four",
+	"five",
+	"six",
+	"seven",
+	"eight",
+	"nine",
+	"ten",
+	"eleven",
+	"twelve",
+	"thirteen",
+	"fourteen",
+	"fifteen",
+	"sixteen",
+	"seventeen",
+	"eighteen",
+	"nineteen",
+	"twenty"
+];
+/** norm, with number words turned into digits ("three" → "3"). */
+var clean = (t) => norm(t).split(" ").map((w) => NUMBERS.includes(w) ? String(NUMBERS.indexOf(w)) : w).join(" ");
+function accepted(p) {
+	return [...new Set([p.answer, ...p.aliases].map(clean).filter(Boolean))];
+}
+/** Forgiving check: exact, a small typo on longer answers, a bare number for "75 cents", or a key phrase. */
+function isRight$2(p, text) {
+	const g = clean(text);
+	if (!g || / or /.test(` ${g} `)) return false;
+	return accepted(p).some((a) => {
+		if (g === a || g.replace(/ /g, "") === a.replace(/ /g, "")) return true;
+		if (/^\d+$/.test(g) && a.split(" ")[0] === g && !/\d/.test(a.split(" ").slice(1).join(" "))) return true;
+		if (a.length >= 5 && !/\d/.test(a) && editDistance$1(g, a) <= (a.length >= 9 ? 2 : 1)) return true;
+		return a.length >= 4 && g.split(" ").length <= a.split(" ").length + 4 && ` ${g} `.includes(` ${a} `);
+	});
+}
+/** Main puzzles easiest first; then sudden-death puzzles. */
+function buildDeck(total, rng) {
+	const seen = /* @__PURE__ */ new Set();
+	const main = shuffle$2(PUZZLES$1.map((_, i) => i).filter((i) => !PUZZLES$1[i].sudden && !SKIP.has(PUZZLES$1[i].id)), rng).filter((i) => {
+		const q = PUZZLES$1[i];
+		const key = [
+			2,
+			4,
+			6
+		].includes(q.cat) ? q.id : `${q.cat} ${q.mechanic.replace(/\s*\d+$/, "")}`;
+		if (seen.has(key)) return false;
+		seen.add(key);
+		return true;
+	});
+	const easy = main.filter((i) => PUZZLES$1[i].difficulty === 1);
+	const mid = main.filter((i) => PUZZLES$1[i].difficulty === 2);
+	const hard = main.filter((i) => PUZZLES$1[i].difficulty === 3);
+	const third = Math.round(total / 3);
+	const match = [
+		...easy.slice(0, third),
+		...mid.slice(0, total - 2 * third),
+		...hard.slice(0, third)
+	];
+	const sudden = shuffle$2(PUZZLES$1.map((_, i) => i).filter((i) => PUZZLES$1[i].sudden), rng);
+	return [...match, ...sudden];
+}
+function createState$11(players, options, rng) {
+	if (players < 2 || players > 4) throw new Error("Think Twice needs 2–4 players");
+	const total = PUZZLE_COUNTS.includes(options.puzzles) ? options.puzzles : 8;
+	const seats = Array.from({ length: players }, (_, i) => i);
+	return {
+		players,
+		deck: buildDeck(total, rng),
+		total,
+		idx: 0,
+		inPlay: seats,
+		out: [],
+		passed: [],
+		misses: [],
+		scores: seats.map(() => 0),
+		last: null,
+		result: { kind: "playing" }
+	};
+}
+var waiting$2 = (s) => s.inPlay.filter((i) => !s.out.includes(i) && !s.passed.includes(i));
+function leaders(scores, among) {
+	const best = Math.max(...among.map((i) => scores[i]));
+	return among.filter((i) => scores[i] === best);
+}
+function finish$4(s, winner, gain, events) {
+	const p = puzzleOf$1(s);
+	const scores = s.scores.map((n, i) => i === winner ? n + gain : n);
+	const last = {
+		puzzle: s.deck[s.idx],
+		winner,
+		gain,
+		misses: s.misses,
+		penalty: valueOf(s) / 2,
+		sudden: isSudden(s),
+		last: isLast(s)
+	};
+	events.push({
+		kind: "solved",
+		seat: winner ?? void 0,
+		answer: p.answer
+	});
+	const idx = s.idx + 1;
+	const base = {
+		...s,
+		scores,
+		last,
+		idx,
 		out: [],
 		passed: [],
 		misses: []
@@ -5201,39 +7002,23 @@ function finish$4(s, winner, gain, events) {
 	}
 	return base;
 }
-/** Everyone has acted on this line: show the next one, or end the riddle after line 3. */
-function advance(s, events) {
-	const anyoneLeft = s.inPlay.some((i) => !s.out.includes(i));
-	if (s.line >= 2 || !anyoneLeft) return finish$4(s, null, 0, events);
-	events.push({
-		kind: "line",
-		line: s.line + 1
-	});
-	return {
-		...s,
-		line: s.line + 1,
-		passed: []
-	};
-}
 function canMove$3(s, seat) {
 	return s.result.kind === "playing" && waiting$2(s).includes(seat);
 }
 function legalMoves$10(s, seat) {
 	return canMove$3(s, seat) ? [{
 		kind: "pass",
-		at: atOf$3(s)
+		at: s.idx
 	}, {
 		kind: "answer",
-		text: riddleOf(s).a,
-		at: atOf$3(s)
+		text: puzzleOf$1(s).answer,
+		at: s.idx
 	}] : [];
 }
 function applyMove$13(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
-	if (!canMove$3(state, seat)) throw new Error(state.out.includes(seat) ? "You are out for this riddle." : "Wait for the next line.");
-	if (move?.at !== void 0 && move.at !== atOf$3(state)) {
-		if (move.kind === "pass" || move.at.split(":")[0] !== String(state.idx)) throw new Error("Too late: that one has moved on.");
-	}
+	if (!canMove$3(state, seat)) throw new Error(state.out.includes(seat) ? "You are out for this puzzle." : "Wait for the next puzzle.");
+	if (move?.at !== void 0 && move.at !== state.idx) throw new Error("Too late: that one has moved on.");
 	const events = [];
 	if (move?.kind === "pass") {
 		const s = {
@@ -5245,20 +7030,20 @@ function applyMove$13(state, seat, move) {
 			seat
 		});
 		return {
-			state: waiting$2(s).length === 0 ? advance(s, events) : s,
+			state: waiting$2(s).length === 0 ? finish$4(s, null, 0, events) : s,
 			events
 		};
 	}
 	if (move?.kind !== "answer" || typeof move.text !== "string" || !move.text.trim()) throw new Error("Type an answer.");
 	const text = move.text.trim().slice(0, 80);
-	const base = baseOf(state);
-	if (isRight$2(riddleOf(state), text)) return {
-		state: finish$4(state, seat, base * LINE_MULT[state.line], events),
+	const value = valueOf(state);
+	if (isRight$2(puzzleOf$1(state), text)) return {
+		state: finish$4(state, seat, value, events),
 		events
 	};
 	const s = {
 		...state,
-		scores: state.scores.map((n, i) => i === seat ? n - base / 2 : n),
+		scores: state.scores.map((n, i) => i === seat ? n - value / 2 : n),
 		out: [...state.out, seat],
 		misses: [...state.misses, {
 			seat,
@@ -5271,11 +7056,11 @@ function applyMove$13(state, seat, move) {
 		guess: text
 	});
 	return {
-		state: waiting$2(s).length === 0 ? advance(s, events) : s,
+		state: waiting$2(s).length === 0 ? finish$4(s, null, 0, events) : s,
 		events
 	};
 }
-/** Time is up on this line: the next line shows (or the riddle ends after line 3). */
+/** Time is up: show the answer, nobody scores. */
 function onTimeout$10(state) {
 	if (state.result.kind !== "playing") return {
 		state,
@@ -5283,38 +7068,31 @@ function onTimeout$10(state) {
 	};
 	const events = [];
 	return {
-		state: advance(state, events),
+		state: finish$4(state, null, 0, events),
 		events
 	};
 }
-/** The computer works it out sometimes, more often as more lines show. */
+/** The computer spots it sometimes, less often on harder puzzles. */
 function chooseMove$11(s, _seat, level, rng) {
-	const odds = level === "simple" ? [
-		.08,
-		.2,
-		.35
-	] : [
-		.2,
-		.4,
-		.6
-	];
-	return rng() < odds[s.line] ? {
+	const d = puzzleOf$1(s).difficulty;
+	const odds = (level === "simple" ? .35 : .6) - (d - 1) * .12;
+	return rng() < odds ? {
 		kind: "answer",
-		text: riddleOf(s).a,
-		at: atOf$3(s)
+		text: puzzleOf$1(s).answer,
+		at: s.idx
 	} : {
 		kind: "pass",
-		at: atOf$3(s)
+		at: s.idx
 	};
 }
-var riddleRules = {
-	id: "riddles",
+var thinkRules = {
+	id: "thinktwice",
 	minPlayers: 2,
 	maxPlayers: 4,
 	setup: (players, options, rng) => createState$11(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind === "playing" ? waiting$2(s)[0] ?? null : null,
 	canMove: canMove$3,
-	turnKey: atOf$3,
+	turnKey: (s) => String(s.idx),
 	legalMoves: legalMoves$10,
 	applyMove: (s, seat, move) => applyMove$13(s, seat, move),
 	onTimeout: (s) => onTimeout$10(s),
@@ -51102,6 +52880,14 @@ var ONLINE_GAMES = {
 		concurrent: true,
 		pauseAfter: (events) => events.some((e) => e.kind === "solved") ? 4e3 : 0
 	},
+	thinktwice: {
+		rules: thinkRules,
+		turnSeconds: 25,
+		options: (c) => ({ puzzles: thinkCount(c.settings?.puzzles) }),
+		redact: same,
+		concurrent: true,
+		pauseAfter: (events) => events.some((e) => e.kind === "solved") ? 5e3 : 0
+	},
 	hangman: {
 		rules: hangmanRules,
 		turnSeconds: 30,
@@ -51205,12 +52991,17 @@ function imposterOptions(variant, settings = {}) {
 /** Puzzles in a Hidden Link game; unknown values become 6. */
 function linkPuzzles(raw) {
 	const n = Number(raw);
-	return PUZZLE_COUNTS.includes(n) ? n : 6;
+	return PUZZLE_COUNTS$1.includes(n) ? n : 6;
 }
 /** Riddles in a Riddle Me This game; unknown values become 8. */
 function riddleCount(raw) {
 	const n = Number(raw);
 	return RIDDLE_COUNTS.includes(n) ? n : 8;
+}
+/** Puzzles in a Think Twice game; unknown values become 8. */
+function thinkCount(raw) {
+	const n = Number(raw);
+	return PUZZLE_COUNTS.includes(n) ? n : 8;
 }
 /** Tug of War puzzle limit; unknown values become 15. */
 function tugLimit(raw) {
@@ -51714,6 +53505,29 @@ var GAMES = [
 					label: "Hard"
 				}
 			]
+		}]
+	},
+	{
+		id: "thinktwice",
+		category: "brain",
+		name: "Think Twice",
+		tagline: "Look closely. The obvious answer is usually wrong.",
+		minPlayers: 2,
+		maxPlayers: 4,
+		theme: "theme-thinktwice",
+		turnSeconds: 25,
+		ready: true,
+		settings: [{
+			id: "puzzles",
+			label: "Puzzles",
+			hint: "Puzzles get harder as you go. The last one is worth double; ties go to sudden death.",
+			options: [{
+				id: "8",
+				label: "8 puzzles"
+			}, {
+				id: "12",
+				label: "12 puzzles"
+			}]
 		}]
 	},
 	{

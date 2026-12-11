@@ -18,6 +18,11 @@ describe('Tug of War', () => {
     for (const name of ['dorian', 'donyah', 'dhaniah']) expect(text.includes(name), name).toBe(false);
   });
 
+  it('gives every puzzle something to show', () => {
+    for (const p of PUZZLES) expect(Boolean(p.img || p.show.trim()), `${p.t}: ${p.a}`).toBe(true);
+    for (const p of PUZZLES.filter((x) => x.t === 'spell')) expect(p.show.toLowerCase(), p.a).not.toBe(p.a.toLowerCase());
+  });
+
   it('wants exact spelling and patterns, but forgives a typo on a name', () => {
     const spell = PUZZLES.find((p) => p.t === 'spell' && p.a.length > 6)!;
     expect(isRight(spell, spell.a.toUpperCase())).toBe(true);

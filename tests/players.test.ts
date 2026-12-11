@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PLAYER_ICONS, defaultProfile, hasColourClash } from '../src/ui/players';
-import { GAMES, LOBBY_GAMES, gameById, turnSeconds } from '../src/games/catalog';
+import { GAMES, gameById, turnSeconds } from '../src/games/catalog';
 
 describe('player identity', () => {
   it('ships the starting icon set from the brief', () => {
@@ -19,15 +19,8 @@ describe('player identity', () => {
 });
 
 describe('game catalogue', () => {
-  it('keeps six trivia games off the lobby for now, without deleting them', () => {
-    const off = ['factfib', 'timecapsule', 'timeline', 'auction', 'feud', 'bluff'];
-    expect(GAMES.filter((g) => g.hidden).map((g) => g.id)).toEqual(off);
-    expect(LOBBY_GAMES).toHaveLength(23);
-    expect(LOBBY_GAMES.some((g) => off.includes(g.id))).toBe(false);
-  });
-
-  it('lists the twenty-nine games with Spades featured, all within 1–4 players except the party games (up to 8)', () => {
-    expect(GAMES).toHaveLength(29);
+  it('lists the twenty-three games with Spades featured, all within 1–4 players except the party games (up to 8)', () => {
+    expect(GAMES).toHaveLength(23);
     expect(GAMES.filter((g) => g.featured).map((g) => g.id)).toEqual(['spades']);
     for (const g of GAMES) {
       expect(g.minPlayers).toBeGreaterThanOrEqual(1);

@@ -9,20 +9,14 @@ import { MorrisScreen } from '../games/morris/MorrisScreen';
 import { LudiScreen } from '../games/ludi/LudiScreen';
 import { DominoScreen } from '../games/dominoes/DominoScreen';
 import { HangmanScreen } from '../games/hangman/HangmanScreen';
-import { FactFibScreen } from '../games/factfib/FactFibScreen';
-import { TimelineScreen } from '../games/timeline/TimelineScreen';
-import { BluffScreen } from '../games/bluff/BluffScreen';
-import { FeudScreen } from '../games/feud/FeudScreen';
-import { AuctionScreen } from '../games/auction/AuctionScreen';
 import { HiddenLinkScreen } from '../games/hiddenlink/HiddenLinkScreen';
 import { BidProveScreen } from '../games/bidprove/BidProveScreen';
 import { RiddleScreen } from '../games/riddles/RiddleScreen';
 import { ClockClashScreen } from '../games/clockclash/ClockClashScreen';
 import { PixelScreen } from '../games/pixel/PixelScreen';
 import { TugScreen } from '../games/tug/TugScreen';
-import { TimeCapsuleScreen } from '../games/timecapsule/TimeCapsuleScreen';
 import { BingoScreen } from '../games/bingo/BingoScreen';
-import { bingoDaub, auctionLevel, auctionLots, auctionPack, feudEra, feudLevel, feudRounds, bluffLevel, bluffRounds, bidRounds, bingoPattern, linkPuzzles, timelineTurns, capsuleEra, capsuleEvents, riddleCount, riddleLevel, dominoTarget, factFibCards, hangmanRounds, clockRounds, clockBank, clockPack, pixelCount, pixelCat, tugLimit, tugLevel, tugKinds } from '../online/registry';
+import { bingoDaub, bidRounds, bingoPattern, linkPuzzles, riddleCount, riddleLevel, dominoTarget, hangmanRounds, clockRounds, clockBank, clockPack, pixelCount, pixelCat, tugLimit, tugLevel, tugKinds } from '../online/registry';
 import { WarScreen } from '../games/war/WarScreen';
 import { warLength } from '../games/war/rules';
 import { TttScreen } from '../games/ttt/TttScreen';
@@ -183,14 +177,6 @@ function playFor(game: GameInfo, setup: SetupResult, onExit: () => void) {
       return <FourScreen {...common} />;
     case 'ludi':
       return <LudiScreen {...common} />;
-    case 'auction':
-      return <AuctionScreen {...common} lots={auctionLots(setup.settings?.lots)} pack={auctionPack(setup.settings?.pack)} level={auctionLevel(setup.settings?.level)} />;
-    case 'feud':
-      return <FeudScreen {...common} rounds={feudRounds(setup.settings?.rounds)} era={feudEra(setup.settings?.era)} level={feudLevel(setup.settings?.level)} />;
-    case 'bluff':
-      return <BluffScreen {...common} rounds={bluffRounds(setup.settings?.rounds)} level={bluffLevel(setup.settings?.level)} />;
-    case 'timeline':
-      return <TimelineScreen {...common} turns={timelineTurns(setup.settings?.turns)} era={capsuleEra(setup.settings?.era)} />;
     case 'hiddenlink':
       return <HiddenLinkScreen {...common} puzzles={linkPuzzles(setup.settings?.puzzles)} />;
     case 'bidprove':
@@ -203,10 +189,6 @@ function playFor(game: GameInfo, setup: SetupResult, onExit: () => void) {
       return <ClockClashScreen {...common} rounds={clockRounds(setup.settings?.rounds)} clock={clockBank(setup.settings?.clock)} pack={clockPack(setup.settings?.pack)} />;
     case 'riddles':
       return <RiddleScreen {...common} riddles={riddleCount(setup.settings?.riddles)} level={riddleLevel(setup.settings?.level)} />;
-    case 'timecapsule':
-      return <TimeCapsuleScreen {...common} events={capsuleEvents(setup.settings?.events)} era={capsuleEra(setup.settings?.era)} />;
-    case 'factfib':
-      return <FactFibScreen {...common} cards={factFibCards(setup.settings?.cards)} />;
     case 'hangman':
       return <HangmanScreen {...common} rounds={hangmanRounds(setup.settings?.rounds)} />;
     case 'bingo':

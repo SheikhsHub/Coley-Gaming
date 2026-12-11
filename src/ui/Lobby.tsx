@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { CATEGORIES, LOBBY_GAMES as GAMES, type GameCategory, type GameInfo } from '../games/catalog';
+import { CATEGORIES, GAMES, type GameCategory, type GameInfo } from '../games/catalog';
 
 type Shelf = 'all' | GameCategory;
 

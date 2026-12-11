@@ -16,20 +16,14 @@ import { MorrisScreen } from '../games/morris/MorrisScreen';
 import { LudiScreen } from '../games/ludi/LudiScreen';
 import { DominoScreen } from '../games/dominoes/DominoScreen';
 import { HangmanScreen } from '../games/hangman/HangmanScreen';
-import { FactFibScreen } from '../games/factfib/FactFibScreen';
-import { TimelineScreen } from '../games/timeline/TimelineScreen';
-import { BluffScreen } from '../games/bluff/BluffScreen';
-import { FeudScreen } from '../games/feud/FeudScreen';
-import { AuctionScreen } from '../games/auction/AuctionScreen';
 import { HiddenLinkScreen } from '../games/hiddenlink/HiddenLinkScreen';
 import { BidProveScreen } from '../games/bidprove/BidProveScreen';
 import { RiddleScreen } from '../games/riddles/RiddleScreen';
 import { ClockClashScreen } from '../games/clockclash/ClockClashScreen';
 import { PixelScreen } from '../games/pixel/PixelScreen';
 import { TugScreen } from '../games/tug/TugScreen';
-import { TimeCapsuleScreen } from '../games/timecapsule/TimeCapsuleScreen';
 import { BingoScreen } from '../games/bingo/BingoScreen';
-import { bingoDaub, auctionLevel, auctionLots, auctionPack, feudEra, feudLevel, feudRounds, bluffLevel, bluffRounds, bidRounds, bingoPattern, linkPuzzles, timelineTurns, capsuleEra, capsuleEvents, riddleCount, riddleLevel, dominoTarget, factFibCards, hangmanRounds, clockRounds, clockBank, clockPack, pixelCount, pixelCat, tugLimit, tugLevel, tugKinds } from '../online/registry';
+import { bingoDaub, bidRounds, bingoPattern, linkPuzzles, riddleCount, riddleLevel, dominoTarget, hangmanRounds, clockRounds, clockBank, clockPack, pixelCount, pixelCat, tugLimit, tugLevel, tugKinds } from '../online/registry';
 import { WarScreen } from '../games/war/WarScreen';
 import { warLength } from '../games/war/rules';
 import { TttScreen } from '../games/ttt/TttScreen';
@@ -355,7 +349,7 @@ function variantLabel(game: GameInfo | undefined, variant: string | undefined): 
 
 /** Games this many people can play together online (computers fill missing seats where allowed). */
 function roomGames(people: number): GameInfo[] {
-  return GAMES.filter((g) => g.ready && !g.hidden && isOnlineGame(g.id) && people <= g.maxPlayers && (!g.humansOnly || people >= g.minPlayers));
+  return GAMES.filter((g) => g.ready && isOnlineGame(g.id) && people <= g.maxPlayers && (!g.humansOnly || people >= g.minPlayers));
 }
 
 function GamePicker({
@@ -538,14 +532,6 @@ function GameFor({ view, online, onExit }: { view: SeatView; online: OnlineHandl
       return <FourScreen {...common} />;
     case 'ludi':
       return <LudiScreen {...common} />;
-    case 'auction':
-      return <AuctionScreen {...common} lots={auctionLots(config.settings?.lots)} pack={auctionPack(config.settings?.pack)} level={auctionLevel(config.settings?.level)} />;
-    case 'feud':
-      return <FeudScreen {...common} rounds={feudRounds(config.settings?.rounds)} era={feudEra(config.settings?.era)} level={feudLevel(config.settings?.level)} />;
-    case 'bluff':
-      return <BluffScreen {...common} rounds={bluffRounds(config.settings?.rounds)} level={bluffLevel(config.settings?.level)} />;
-    case 'timeline':
-      return <TimelineScreen {...common} turns={timelineTurns(config.settings?.turns)} era={capsuleEra(config.settings?.era)} />;
     case 'hiddenlink':
       return <HiddenLinkScreen {...common} puzzles={linkPuzzles(config.settings?.puzzles)} />;
     case 'bidprove':
@@ -558,10 +544,6 @@ function GameFor({ view, online, onExit }: { view: SeatView; online: OnlineHandl
       return <ClockClashScreen {...common} rounds={clockRounds(config.settings?.rounds)} clock={clockBank(config.settings?.clock)} pack={clockPack(config.settings?.pack)} />;
     case 'riddles':
       return <RiddleScreen {...common} riddles={riddleCount(config.settings?.riddles)} level={riddleLevel(config.settings?.level)} />;
-    case 'timecapsule':
-      return <TimeCapsuleScreen {...common} events={capsuleEvents(config.settings?.events)} era={capsuleEra(config.settings?.era)} />;
-    case 'factfib':
-      return <FactFibScreen {...common} cards={factFibCards(config.settings?.cards)} />;
     case 'hangman':
       return <HangmanScreen {...common} rounds={hangmanRounds(config.settings?.rounds)} />;
     case 'bingo':

@@ -127,70 +127,6 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: ['Don’t park a piece just in front of someone else’s. Six squares ahead of them is the danger zone.'],
     },
   ],
-  timeline: [
-    {
-      title: 'Rules',
-      items: [
-        'A shared timeline starts with one event and its year.',
-        'On your turn you get an event without its year. Tap the gap where it belongs.',
-        'Right: its 200, 400 or 600 goes in your pot. Then bank the pot, or push your luck with another card.',
-        'Wrong or out of time: your pot is lost, the card is placed where it really goes, and the turn passes.',
-        'Everyone gets the same number of turns. Highest score wins.',
-      ],
-    },
-    {
-      title: 'Tips',
-      items: ['The timeline gets crowded fast. Push early while the gaps are wide; bank once they are a year or two apart.'],
-    },
-  ],
-  auction: [
-    {
-      title: 'Rules',
-      items: [
-        'Each lot is a trivia category. You bid on it before you see the question.',
-        'Bidding goes round from the hot seat 🔥, which moves every lot. Raise or pass; passing drops you out of this lot. When everyone else has passed, it’s sold.',
-        'Nobody bids? The hot seat is stuck with it at the opening bid. You can’t bid more than your score plus twice the opening bid.',
-        'The buyer answers. Right: win the bid. Wrong or out of time: lose it, and the others may secretly steal for half (a wrong steal costs half).',
-        'Every 4th lot is a Mystery Lot with its category hidden. The last lot is the Grand Lot and pays double. Highest score wins; a tie is shared.',
-      ],
-    },
-    {
-      title: 'Tips',
-      items: ['Bid big on categories you own and pass on the rest. Watch the hot seat: if you’re in it, opening is no worse than being stuck.'],
-    },
-  ],
-  feud: [
-    {
-      title: 'Rules',
-      items: [
-        'Each round is a survey question about Millennials, Gen Z or Gen Alpha, with its top answers hidden.',
-        'Face-off: everyone secretly types one answer. The highest answer on the board wins control; equally high goes to whoever locked in first.',
-        'In control, name answers one at a time. Each one found adds its points to the bank. A wrong answer or running out of time is a strike. Clear the board and the bank is yours.',
-        'Hit the strike limit and everyone else gets one secret answer to steal the whole bank. The first one locked in that is on the board takes it.',
-        'The second-to-last round pays double and the last pays triple. Highest score wins; a tie is shared.',
-      ],
-    },
-    {
-      title: 'Tips',
-      items: ['Go for the obvious answer in the face-off: the number one answer wins control. Survey points are estimates, not a real poll.'],
-    },
-  ],
-  bluff: [
-    {
-      title: 'Rules',
-      items: [
-        'A true but strange fact appears with a blank. Everyone secretly writes a fake answer that sounds real.',
-        'The fakes are shuffled with the real answer and one or two house fakes. Everyone secretly picks the one they think is true.',
-        'Pick the truth: +200, 400 or 600. Each player your fake fools: +half to you. Fall for a house fake: −half.',
-        'Write the real answer by accident and you score it outright, then sit out the vote.',
-        'The last fact is worth double. Highest score wins; a tie is shared.',
-      ],
-    },
-    {
-      title: 'Tips',
-      items: ['The best fakes match the style of the blank: a name for a name, a number for a number, a little weird but not silly.'],
-    },
-  ],
   hiddenlink: [
     {
       title: 'Rules',
@@ -286,38 +222,6 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
     {
       title: 'Tips',
       items: ['Small typos are forgiven. If you are fairly sure on line 1, answer: the double is worth the risk.'],
-    },
-  ],
-  timecapsule: [
-    {
-      title: 'Rules',
-      items: [
-        'An event appears: a movie, a song, a gadget, a big moment.',
-        'Everyone picks the year it happened in secret: on their own phone in a room, or in turn on one screen while the others look away.',
-        'The closest guess wins the event’s 200, 400 or 600. Players equally close all score.',
-        'An exact year pays double, and the last event of the match is worth double too.',
-        'Highest score after the last event wins; a tie goes to sudden-death events for the tied leaders.',
-      ],
-    },
-    {
-      title: 'Tips',
-      items: ['Being close is enough. If you are stuck between two years, pick the middle and let the others overshoot.'],
-    },
-  ],
-  factfib: [
-    {
-      title: 'Rules',
-      items: [
-        "A claim from the '80s, '90s or 2000s appears.",
-        'Everyone calls it Fact or Fib in secret: on their own phone in a room, or in turn on one screen while the others look away.',
-        'Right call: +200, +400 or +600 by difficulty. Wrong call: lose half. No call before time runs out: nothing.',
-        'The fastest right call earns a bonus of half.',
-        'Then the real story is shown. Highest score after the last card wins; a tie goes to sudden-death cards for the tied leaders.',
-      ],
-    },
-    {
-      title: 'Tips',
-      items: ['Some of the most famous "facts" are fibs. If you are sure, call fast for the bonus; if not, a wrong call costs half.'],
     },
   ],
   hangman: [

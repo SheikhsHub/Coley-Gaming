@@ -12,18 +12,12 @@ import { morrisRules } from '../games/morris/rules';
 import { fourRules } from '../games/four/rules';
 import { tttRules } from '../games/ttt/rules';
 import { ludiRules } from '../games/ludi/rules';
-import { TURN_OPTIONS as TIMELINE_TURNS, timelineRules } from '../games/timeline/rules';
-import { LEVELS as AUCTION_LEVELS, LOT_OPTIONS, PACKS as AUCTION_PACKS, auctionRules, redactAuction, type AuctionLevel, type AuctionState, type PackOption } from '../games/auction/rules';
-import { ERA_OPTIONS as FEUD_ERAS, LEVELS as FEUD_LEVELS, ROUND_OPTIONS as FEUD_ROUNDS, feudRules, redactFeud, type EraOption, type FeudLevel, type FeudState } from '../games/feud/rules';
-import { LEVELS as BLUFF_LEVELS, ROUND_OPTIONS as BLUFF_ROUNDS, bluffRules, redactBluff, type BluffLevel, type BluffState } from '../games/bluff/rules';
 import { PUZZLE_COUNTS, hiddenLinkRules } from '../games/hiddenlink/rules';
 import { ROUND_OPTIONS as BID_ROUNDS, bidProveRules, redactBidProve, type BidProveState } from '../games/bidprove/rules';
 import { LEVELS, RIDDLE_COUNTS, riddleRules, type RiddleLevel } from '../games/riddles/rules';
 import { KINDS as TUG_KINDS, LEVELS as TUG_LEVELS, LIMIT_OPTIONS as TUG_LIMITS, tugRules, type TugKinds, type TugLevel } from '../games/tug/rules';
 import { CAT_CHOICES as PIXEL_CHOICES, PICTURE_COUNTS, pixelRules, type PixelCat } from '../games/pixel/rules';
 import { CLOCK_OPTIONS, PACK_CHOICES, ROUND_OPTIONS as CLOCK_ROUNDS, clockRules, type PackChoice } from '../games/clockclash/rules';
-import { ERAS, EVENT_OPTIONS, redactTimeCapsule, timeCapsuleRules, type Era, type TimeCapsuleState } from '../games/timecapsule/rules';
-import { CARD_OPTIONS, factFibRules, redactFactFib, type FactFibState } from '../games/factfib/rules';
 import { hangmanRules, redactHangman, ROUND_OPTIONS, type HangmanState } from '../games/hangman/rules';
 import { bingoRules, DAUBS, PATTERNS, type BingoPattern, type Daub } from '../games/bingo/rules';
 import { TARGETS, dominoRules, redactDominoes, type DominoState } from '../games/dominoes/rules';
@@ -115,53 +109,6 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
   morris: { rules: morrisRules, turnSeconds: 15, options: () => ({}), redact: same },
   four: { rules: fourRules, turnSeconds: 15, options: () => ({}), redact: same },
   ludi: { rules: ludiRules, turnSeconds: 15, options: () => ({}), redact: same },
-  factfib: {
-    rules: factFibRules,
-    turnSeconds: 20,
-    options: (c) => ({ cards: factFibCards(c.settings?.cards) }),
-    // Each player's call stays secret until everyone has called.
-    redact: (state, seat, over) => redactFactFib(state as FactFibState, seat, over),
-    // Everyone calls at once.
-    concurrent: true,
-    // Time to read the answer before the next card's clock starts.
-    pauseAfter: (events) => (events.some((e) => e.kind === 'reveal') ? 4500 : 0),
-  },
-  auction: {
-    rules: auctionRules,
-    turnSeconds: 20,
-    options: (c) => ({ lots: auctionLots(c.settings?.lots), pack: auctionPack(c.settings?.pack), level: auctionLevel(c.settings?.level) }),
-    redact: (s, seat, over) => redactAuction(s as AuctionState, seat, over),
-    // Steals are answered by everyone at once.
-    concurrent: true,
-    // Time to read the answer before the next lot's clock starts.
-    pauseAfter: (events) => (events.some((e) => e.kind === 'lot') ? 5000 : 0),
-  },
-  feud: {
-    rules: feudRules,
-    turnSeconds: 25,
-    options: (c) => ({ rounds: feudRounds(c.settings?.rounds), era: feudEra(c.settings?.era), level: feudLevel(c.settings?.level) }),
-    redact: (s, seat, over) => redactFeud(s as FeudState, seat, over),
-    // Face-offs and steals are answered by everyone at once.
-    concurrent: true,
-    // Time to read the full board before the next round's clock starts.
-    pauseAfter: (events) => (events.some((e) => e.kind === 'round') ? 6000 : 0),
-  },
-  bluff: {
-    rules: bluffRules,
-    turnSeconds: 45,
-    options: (c) => ({ rounds: bluffRounds(c.settings?.rounds), level: bluffLevel(c.settings?.level) }),
-    redact: (s, seat, over) => redactBluff(s as BluffState, seat, over),
-    // Everyone writes, then everyone votes, at once.
-    concurrent: true,
-    // Time to see who fooled whom before the next fact's clock starts.
-    pauseAfter: (events) => (events.some((e) => e.kind === 'reveal') ? 6000 : 0),
-  },
-  timeline: {
-    rules: timelineRules,
-    turnSeconds: 30,
-    options: (c) => ({ turns: timelineTurns(c.settings?.turns), era: capsuleEra(c.settings?.era) }),
-    redact: same,
-  },
   hiddenlink: {
     rules: hiddenLinkRules,
     turnSeconds: 90,
@@ -214,15 +161,6 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
     // Anyone can answer at any time.
     concurrent: true,
     pauseAfter: (events) => (events.some((e) => e.kind === 'solved') ? 4000 : 0),
-  },
-  timecapsule: {
-    rules: timeCapsuleRules,
-    turnSeconds: 25,
-    options: (c) => ({ events: capsuleEvents(c.settings?.events), era: capsuleEra(c.settings?.era) }),
-    // Each player's year stays secret until everyone has locked in.
-    redact: (state, seat, over) => redactTimeCapsule(state as TimeCapsuleState, seat, over),
-    concurrent: true,
-    pauseAfter: (events) => (events.some((e) => e.kind === 'reveal') ? 5000 : 0),
   },
   hangman: {
     rules: hangmanRules,
@@ -309,17 +247,7 @@ export function imposterOptions(variant: string | undefined, settings: Record<st
   return { pack: PACK_OPTIONS.some((p) => p.id === variant) ? variant : ART_ID, rounds: settings.rounds === '3' ? '3' : 'each' };
 }
 
-/** Cards in a Fact or Fib game; unknown values become 10. */
-export function factFibCards(raw: unknown): number {
-  const n = Number(raw);
-  return (CARD_OPTIONS as readonly number[]).includes(n) ? n : 10;
-}
 
-/** Turns each in a Timeline Wars game; unknown values become 4. */
-export function timelineTurns(raw: unknown): number {
-  const n = Number(raw);
-  return (TIMELINE_TURNS as readonly number[]).includes(n) ? n : 4;
-}
 
 /** Puzzles in a Hidden Link game; unknown values become 6. */
 export function linkPuzzles(raw: unknown): number {
@@ -388,59 +316,15 @@ export function riddleLevel(raw: unknown): RiddleLevel {
   return (LEVELS as readonly unknown[]).includes(raw) ? (raw as RiddleLevel) : 'climb';
 }
 
-/** Lots in an Auction House game; unknown values become 8. */
-export function auctionLots(raw: unknown): number {
-  const n = Number(raw);
-  return (LOT_OPTIONS as readonly number[]).includes(n) ? n : 8;
-}
 
-/** Auction House question pack; unknown values become everything. */
-export function auctionPack(raw: unknown): PackOption {
-  return (AUCTION_PACKS as readonly unknown[]).includes(raw) ? (raw as PackOption) : 'all';
-}
 
-/** Auction House difficulty; unknown values become medium. */
-export function auctionLevel(raw: unknown): AuctionLevel {
-  return (AUCTION_LEVELS as readonly unknown[]).includes(raw) ? (raw as AuctionLevel) : 'medium';
-}
 
-/** Rounds in an Era Feud game; unknown values become 4. */
-export function feudRounds(raw: unknown): number {
-  const n = Number(raw);
-  return (FEUD_ROUNDS as readonly number[]).includes(n) ? n : 4;
-}
 
-/** Era Feud generation; unknown values rotate. */
-export function feudEra(raw: unknown): EraOption {
-  return (FEUD_ERAS as readonly unknown[]).includes(raw) ? (raw as EraOption) : 'rotate';
-}
 
-/** Era Feud difficulty; unknown values become medium. */
-export function feudLevel(raw: unknown): FeudLevel {
-  return (FEUD_LEVELS as readonly unknown[]).includes(raw) ? (raw as FeudLevel) : 'medium';
-}
 
-/** Facts in a Bluff Master game; unknown values become 5. */
-export function bluffRounds(raw: unknown): number {
-  const n = Number(raw);
-  return (BLUFF_ROUNDS as readonly number[]).includes(n) ? n : 5;
-}
 
-/** Bluff Master difficulty; unknown values become all. */
-export function bluffLevel(raw: unknown): BluffLevel {
-  return (BLUFF_LEVELS as readonly unknown[]).includes(raw) ? (raw as BluffLevel) : 'all';
-}
 
-/** Events in a Time Capsule game; unknown values become 12. */
-export function capsuleEvents(raw: unknown): number {
-  const n = Number(raw);
-  return (EVENT_OPTIONS as readonly number[]).includes(n) ? n : 12;
-}
 
-/** Time Capsule era; unknown values become all years. */
-export function capsuleEra(raw: unknown): Era {
-  return (ERAS as readonly unknown[]).includes(raw) ? (raw as Era) : 'all';
-}
 
 /** Words in a Balloon Pop game; unknown values become 3. */
 export function hangmanRounds(raw: unknown): number {

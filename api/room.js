@@ -6854,8 +6854,6 @@ var VALUE = [
 	200,
 	300
 ];
-/** Answers nobody can type (they are an arrow symbol or a long description). */
-var SKIP = /* @__PURE__ */ new Set(["TT-8-01", "TT-8-05"]);
 var puzzleOf$1 = (s) => PUZZLES$1[s.deck[s.idx]];
 var isSudden = (s) => s.idx >= s.total;
 var isLast = (s) => s.idx === s.total - 1;
@@ -6888,9 +6886,111 @@ var clean = (t) => norm(t).split(" ").map((w) => NUMBERS.includes(w) ? String(NU
 function accepted(p) {
 	return [...new Set([p.answer, ...p.aliases].map(clean).filter(Boolean))];
 }
-/** Forgiving check: exact, a small typo on longer answers, a bare number for "75 cents", or a key phrase. */
+var plain = (...xs) => xs.map((x) => ({
+	label: x,
+	value: x
+}));
+var numbered = (word, n) => Array.from({ length: n }, (_, i) => ({
+	label: `${word} ${i + 1}`,
+	value: String(i + 1)
+}));
+var DIRECTIONS = plain("Up", "Up-right", "Right", "Down-right", "Down", "Down-left", "Left", "Up-left");
+var COMPASS = plain("North", "East", "South", "West");
+var AB_EQUAL = plain("A", "B", "Equal");
+/** Answers to the five sign puzzles; each one's choices are all five. */
+var SIGN_ANSWERS = PUZZLES$1.filter((q) => q.mechanic.startsWith("sign mismatch")).map((q) => q.answer);
+var WHATS_WRONG = {
+	"checkout contradiction": [
+		"$9 should be $6",
+		"It should cost $3",
+		"Nothing is wrong"
+	],
+	"quiet room": [
+		"Speaker volume",
+		"The sign is upside down",
+		"Nothing is wrong"
+	],
+	"shipping orientation": [
+		"Arrow points down",
+		"The box is too big",
+		"Nothing is wrong"
+	],
+	"elevator direction": [
+		"Up-only direction",
+		"The floor number",
+		"Nothing"
+	],
+	"museum exhibit": [
+		"Finger touches exhibit",
+		"The exhibit is missing",
+		"Nothing is wrong"
+	]
+};
+/** The text on each tile of a split-word puzzle, top line then bottom. */
+function tiles(p) {
+	const t = [...p.art.matchAll(/>([^<]+)<\/text>/g)].map((m) => m[1]);
+	return Array.from({ length: Math.floor(t.length / 2) }, (_, i) => ({
+		label: `${t[2 * i]} / ${t[2 * i + 1]}`,
+		value: `Tile ${i + 1}`
+	}));
+}
+/**
+* Puzzles with a short list of possible answers are answered by tapping, not typing.
+* Returns null for puzzles that need a typed answer (numbers, phrases, grid cells).
+*/
+function choicesOf(p) {
+	const kind = p.mechanic.replace(/\s*\d+$/, "");
+	if (kind === "sign mismatch") return plain(...SIGN_ANSWERS);
+	const wrong = WHATS_WRONG[kind];
+	if (wrong) return plain(...wrong);
+	if (/^(yes|no)$/i.test(p.answer)) return plain("Yes", "No");
+	switch (kind) {
+		case "shadow direction":
+		case "sudden literal direction": return plain("Left", "Right");
+		case "rotation":
+		case "angle sequence": return DIRECTIONS;
+		case "embedded direction": return plain("North", "South", "East", "West", "Up", "Down");
+		case "alternating outlines": return plain("Circle", "Square", "Triangle", "Diamond", "Star");
+		case "arrow length illusion":
+		case "relative circle size":
+		case "perspective rectangle": return AB_EQUAL;
+		case "orientation size": return plain("Larger", "Smaller", "Same size");
+		case "parallel line illusion": return plain("Converge", "Diverge", "Parallel");
+		case "equal direction": return plain("Blue", "Yellow", "Neither");
+		case "missing path": return plain("Red", "Blue");
+		case "upside-down letter": return plain("A", "V", "T", "L", "X");
+		case "split word": return tiles(p);
+		case "lane traffic": return numbered("Car", 3);
+		case "restaurant seating": return numbered("Table", 3);
+		case "park leash rule": return numbered("Owner", 3);
+		case "mailbox sequence": return numbered("Box", 4);
+		case "birthday candles": return numbered("Group", 4);
+		case "scoreboard reading": return plain("Player 1", "Player 2", "Player 3", "Player 4");
+		case "photo composition": return [
+			"1st",
+			"2nd",
+			"3rd",
+			"4th"
+		].map((label, i) => ({
+			label: `${label} from left`,
+			value: String(i + 1)
+		}));
+		case "matching pairs": return plain("1 and 2", "3 and 4", "5 and 6");
+		case "gift wrapping": return plain("A", "B", "C", "D");
+		case "outdoor checklist": return plain("Hat", "Coat", "Boots");
+		case "recycling sorter": return plain("Blue circle", "Yellow square", "Blue square");
+		case "bike lane": return plain("Bicycle", "Car");
+		case "stockroom weight": return plain("20 kg item", "5 kg item");
+		case "floor plan direction":
+		case "sudden compass": return COMPASS;
+		case "sudden adjacency": return plain("Left yellow rectangle", "Middle blue rectangle", "Right green rectangle");
+		case "sudden position": return plain("7", "8");
+		default: return null;
+	}
+}
 function isRight$1(p, text) {
 	const g = clean(text);
+	if (choicesOf(p)) return accepted(p).includes(g);
 	if (!g || / or /.test(` ${g} `)) return false;
 	return accepted(p).some((a) => {
 		if (g === a || g.replace(/ /g, "") === a.replace(/ /g, "")) return true;
@@ -6902,7 +7002,7 @@ function isRight$1(p, text) {
 /** Main puzzles easiest first; then sudden-death puzzles. */
 function buildDeck(total, rng) {
 	const seen = /* @__PURE__ */ new Set();
-	const main = shuffle$2(PUZZLES$1.map((_, i) => i).filter((i) => !PUZZLES$1[i].sudden && !SKIP.has(PUZZLES$1[i].id)), rng).filter((i) => {
+	const main = shuffle$2(PUZZLES$1.map((_, i) => i).filter((i) => !PUZZLES$1[i].sudden), rng).filter((i) => {
 		const q = PUZZLES$1[i];
 		const key = [
 			2,

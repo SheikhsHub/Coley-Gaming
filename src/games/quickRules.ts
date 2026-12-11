@@ -180,7 +180,7 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
     {
       title: 'Rules',
       items: [
-        'A picture or trick question appears. Anyone can type an answer while the clock runs.',
+        'A picture or trick question appears. Anyone can answer while the clock runs: tap a choice, or type it when there are no choices.',
         'The first right answer scores 100, 200 or 300, depending on how hard the puzzle is.',
         'A wrong answer costs half and sits you out for the rest of that puzzle. Pass if you are stumped.',
         'When everyone has passed or missed, or time runs out, the answer and the reason are shown.',

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { seededRng } from '../src/engine/rng';
-import { PUZZLES, applyMove, createState, isRight, onTimeout, puzzleOf, thinkRules, valueOf, type ThinkState } from '../src/games/thinktwice/rules';
+import { PUZZLES, applyMove, choicesOf, createState, isRight, onTimeout, puzzleOf, thinkRules, valueOf, type ThinkState } from '../src/games/thinktwice/rules';
 
 const r = () => seededRng(7);
 const byAnswer = (a: string) => PUZZLES.find((p) => p.answer === a)!;
@@ -13,7 +13,9 @@ describe('Think Twice', () => {
       expect(p.instructions.length).toBeGreaterThan(5);
       if (p.art) expect(p.art.startsWith('<svg')).toBe(true);
       expect(p.art).not.toMatch(/<script|on\w+=|href=/i);
-      if (!['TT-8-01', 'TT-8-05'].includes(p.id)) expect(isRight(p, p.answer)).toBe(true);
+      expect(isRight(p, p.answer)).toBe(true);
+      const c = choicesOf(p);
+      if (c) expect(c.filter((x) => isRight(p, x.value)).map((x) => x.value), p.id).toHaveLength(1);
       for (const junk of ['idk', 'nothing at all really', 'yes or no']) expect(isRight(p, junk)).toBe(false);
     }
   });
@@ -26,9 +28,13 @@ describe('Think Twice', () => {
     expect(isRight(byAnswer('75 cents'), '75')).toBe(true);
     expect(isRight(byAnswer('$9'), '9 dollars')).toBe(false);
     expect(isRight(byAnswer('$9'), '$9')).toBe(true);
-    const right = PUZZLES.find((p) => p.answer === 'Right')!;
-    expect(isRight(right, 'it goes right')).toBe(true);
-    expect(isRight(right, 'left or right')).toBe(false);
+    // Tap puzzles need the exact choice: "Up-left" is not "left".
+    const left = PUZZLES.find((p) => p.answer === 'left')!;
+    expect(choicesOf(left)).not.toBeNull();
+    expect(isRight(left, 'Left')).toBe(true);
+    expect(isRight(left, 'Up-left')).toBe(false);
+    expect(choicesOf(PUZZLES.find((p) => p.answer === 'Yes')!)!.map((c) => c.label)).toEqual(['Yes', 'No']);
+    expect(choicesOf(byAnswer('THINK OUTSIDE THE BOX'))).toBeNull();
     expect(isRight(byAnswer('THINK OUTSIDE THE BOX'), 'think outside the box')).toBe(true);
     expect(isRight(byAnswer('THINK OUTSIDE THE BOX'), 'think outsde the box')).toBe(true);
   });

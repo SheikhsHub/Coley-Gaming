@@ -6,7 +6,7 @@ import { Icon } from '../../ui/Icon';
 import type { PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
 import { useGame, type OnlineHandle } from '../../online/useGame';
-import { PUZZLES, canMove, isLast, isSudden, puzzleOf, thinkRules, valueOf, type ThinkResult } from './rules';
+import { PUZZLES, canMove, choicesOf, isLast, isSudden, puzzleOf, thinkRules, valueOf, type ThinkResult } from './rules';
 
 export function soundFor(e: GameEvent): SoundName | null {
   return e.kind === 'miss' ? 'timeout' : e.kind === 'solved' ? 'capture' : e.kind === 'win' ? 'win' : null;
@@ -62,6 +62,7 @@ export function ThinkScreen({
   useEffect(() => setText(''), [s.idx, actor]);
   const p = puzzleOf(s);
   const value = valueOf(s);
+  const choices = choicesOf(p);
   const shared = !online && humans.length > 1;
   const status = (i: number) => (!s.inPlay.includes(i) ? 'sits out' : s.out.includes(i) ? 'out ✗' : s.passed.includes(i) ? 'passed' : 'looking…');
   const me = online?.mySeat;
@@ -142,7 +143,19 @@ export function ThinkScreen({
                 </ul>
               )}
             </section>
-            {actor !== null && (
+            {actor !== null && choices && (
+              <div className="tt-choices" role="group" aria-label="Choose an answer">
+                {choices.map((c) => (
+                  <button key={c.value + c.label} type="button" className={`tt-choice ${choices.length > 4 || choices.some((x) => x.label.length > 14) ? '' : 'big'}`} onClick={() => game.humanMove(actor, { kind: 'answer', text: c.value, at: s.idx })}>
+                    {c.label}
+                  </button>
+                ))}
+                <button type="button" className="rm-pass tt-pass" onClick={() => game.humanMove(actor, { kind: 'pass', at: s.idx })}>
+                  Pass
+                </button>
+              </div>
+            )}
+            {actor !== null && !choices && (
               <form
                 className="rm-answer"
                 onSubmit={(e) => {

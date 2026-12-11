@@ -170,7 +170,7 @@ function playFor(game: GameInfo, setup: SetupResult, onExit: () => void) {
     case 'ludi':
       return <LudiScreen {...common} />;
     case 'dominoes':
-      return <DominoScreen {...common} target={dominoTarget(setup.settings?.target)} />;
+      return <DominoScreen {...common} target={dominoTarget(setup.settings?.target)} partners={setup.settings?.partners === 'on'} />;
     case 'war':
       return <WarScreen {...common} length={warLength(setup.settings?.length)} />;
     case 'ttt':

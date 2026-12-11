@@ -6,7 +6,7 @@ import { Icon } from '../../ui/Icon';
 import type { PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
 import { useGame, type OnlineHandle } from '../../online/useGame';
-import { dominoRules, ends, legalMoves, pips, type End, type Tile } from './rules';
+import { dominoRules, ends, legalMoves, pips, teamOf, type End, type Tile } from './rules';
 
 export function soundFor(e: GameEvent): SoundName | null {
   switch (e.kind) {
@@ -54,6 +54,7 @@ export function DominoScreen({
   onExit,
   online,
   target,
+  partners = false,
 }: {
   profiles: PlayerProfile[];
   seats: SeatController[];
@@ -62,9 +63,10 @@ export function DominoScreen({
   onExit: () => void;
   online?: OnlineHandle;
   target: number;
+  partners?: boolean;
 }) {
   const [curtainFor, setCurtainFor] = useState<Seat | null>(null);
-  const config = useMemo(() => ({ seats, options: { target }, timerOn, turnSeconds, soundFor }), [seats, target, timerOn, turnSeconds]);
+  const config = useMemo(() => ({ seats, options: { target, partners }, timerOn, turnSeconds, soundFor }), [seats, target, partners, timerOn, turnSeconds]);
   const game = useGame(dominoRules, config, curtainFor !== null, online);
   const s = game.session.game;
   const over = game.session.status.kind !== 'playing';
@@ -142,6 +144,11 @@ export function DominoScreen({
           </li>
         ))}
       </ul>
+      {s.partners && (
+        <p className="dm-teams">
+          Partners: {names[0]} & {names[2]} vs {names[1]} & {names[3]}
+        </p>
+      )}
       <TurnTimer remaining={game.remaining} total={turnSeconds * 1000} />
       <p className="turn-line" aria-live="polite">
         {line}
@@ -153,7 +160,7 @@ export function DominoScreen({
       )}
       {showHand && !over && (
         <p className="dm-handover">
-          Hand {lh.handNo}: {lh.winner === null ? 'blocked, tied on pips. No one wins it.' : `${names[lh.winner]} wins${lh.blocked ? ' on the block (lowest pips)' : ' — domino!'}`}
+          Hand {lh.handNo}: {lh.winner === null ? 'blocked, tied on pips. No one wins it.' : `${s.partners ? teamOf(s, lh.winner).map((i) => names[i]).join(' & ') + ' win' : names[lh.winner] + ' wins'}${lh.blocked ? ' on the block (lowest pips)' : ' — domino!'}`}
         </p>
       )}
       <ResultPanel status={game.session.status} profiles={profiles} onAgain={game.restart} onExit={onExit}>

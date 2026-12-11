@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { applyMove, chooseMove, createState, dominoRules, ends, legalMoves, makeSet, onTimeout, redactDominoes, type DominoState } from '../src/games/dominoes/rules';
+import { applyMove, chooseMove, createState, teamOf, dominoRules, ends, legalMoves, makeSet, onTimeout, redactDominoes, type DominoState } from '../src/games/dominoes/rules';
 import { seededRng } from '../src/engine/rng';
 
 const r = () => seededRng(1);
 const base = (hands: string[][], patch: Partial<DominoState> = {}): DominoState => ({
-  players: hands.length, target: 3, hands, boneyard: [], line: [], turn: 0, mustOpen: null, wins: hands.map(() => 0), handNo: 1, passes: 0, lastHand: null, result: { kind: 'playing' }, ...patch,
+  players: hands.length, target: 3, partners: false, hands, boneyard: [], line: [], turn: 0, mustOpen: null, wins: hands.map(() => 0), handNo: 1, passes: 0, lastHand: null, result: { kind: 'playing' }, ...patch,
 });
 
 describe('Dominoes', () => {
@@ -46,6 +46,33 @@ describe('Dominoes', () => {
     const t = applyMove(s, 0, { tile: '6-0', end: 'R' }, r());
     expect(t.events.filter((e) => e.kind === 'pass').length).toBeGreaterThanOrEqual(2);
     expect(t.state.result).toEqual({ kind: 'won', winners: [1] });
+  });
+
+  it('six love is the default; partners only with four players', () => {
+    expect(createState(4, {}, r()).target).toBe(6);
+    expect(createState(4, {}, r()).partners).toBe(false);
+    expect(createState(4, { partners: true }, r()).partners).toBe(true);
+    expect(createState(3, { partners: true }, r()).partners).toBe(false);
+    expect(teamOf({ partners: true }, 3)).toEqual([1, 3]);
+    expect(teamOf({ partners: false }, 3)).toEqual([3]);
+  });
+
+  it('partners: a domino scores for both partners, and reaching the target wins as a team', () => {
+    const line = [{ a: 5, b: 5, tile: '5-5' }];
+    const hands = [['1-1', '0-0'], ['3-5'], ['2-2', '0-1'], ['4-4', '0-2']];
+    const t = applyMove(base(hands, { partners: true, line, turn: 1, wins: [0, 2, 0, 2] }), 1, { tile: '3-5', end: 'R' }, r());
+    expect(t.state.wins).toEqual([0, 3, 0, 3]);
+    expect(t.state.result).toEqual({ kind: 'won', winners: [1, 3] });
+  });
+
+  it('partners: a blocked tie between teammates still wins; across teams it wins nobody', () => {
+    const line = [{ a: 6, b: 6, tile: '6-6' }];
+    // Seat 0 plays 5-6; nobody can play on 5 or 6. Seats 1 and 3 tie at 2 pips.
+    const team = base([['5-6', '4-4'], ['1-1'], ['3-3'], ['0-2']], { partners: true, line });
+    expect(applyMove(team, 0, { tile: '5-6', end: 'R' }, r()).state.wins).toEqual([0, 1, 0, 1]);
+    // Seats 1 and 2 (opposite teams) tie at 2 pips.
+    const split = base([['5-6', '4-4'], ['1-1'], ['0-2'], ['3-3']], { partners: true, line });
+    expect(applyMove(split, 0, { tile: '5-6', end: 'R' }, r()).state.wins).toEqual([0, 0, 0, 0]);
   });
 
   it('with a boneyard you draw until you can play', () => {

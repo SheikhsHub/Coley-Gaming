@@ -133,6 +133,7 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
         'The first hand opens with the double six (or the highest double). After that, the last hand’s winner leads.',
         'First to play every tile wins the hand — domino! If nobody can play, the lowest pip count wins.',
         'First to win the chosen number of hands wins the game. Six love is six hands.',
+        'Partners are optional with four players: Players 1 & 3 against 2 & 4. A hand won by either partner counts for both. On a block, the lowest single hand wins it for that side.',
       ],
     },
     {

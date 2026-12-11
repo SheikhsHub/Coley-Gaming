@@ -1,5 +1,7 @@
 /**
- * Dominoes, double-six set (28 tiles), 2–4 players, each for themselves.
+ * Dominoes, double-six set (28 tiles), 2–4 players, each for themselves —
+ * or, with four players, optional partners: seats 1 & 3 against 2 & 4.
+ * A partner's hand win counts for the team.
  *
  * Each hand deals 7 tiles to everyone. With four players every tile is dealt
  * and it is the Jamaican block game: can't play, you pass. With two or three,
@@ -12,7 +14,8 @@
  *
  * Play a tile that matches an open end. First to play every tile wins the
  * hand. If nobody can play, the hand is blocked: the lowest pip total wins
- * (a tie wins nobody that hand). First to win the target number of hands
+ * (a tie wins nobody that hand; with partners, a tie between teammates
+ * still wins it for the team). First to win the target number of hands
  * wins the game ("six love" = six hands).
  *
  * Hands and the boneyard are hidden information (see the registry).
@@ -27,6 +30,8 @@ export type End = 'L' | 'R';
 export interface DominoOptions {
   /** Hands to win the game. */
   target?: number;
+  /** Four players only: seats across from each other are partners. */
+  partners?: boolean;
 }
 
 export const TARGETS = [1, 3, 6] as const;
@@ -41,6 +46,8 @@ export interface Placed {
 export interface DominoState {
   players: number;
   target: number;
+  /** Partners mode: seat i's partner is seat (i + 2) % 4. */
+  partners: boolean;
   hands: Tile[][];
   boneyard: Tile[];
   line: Placed[];
@@ -130,20 +137,28 @@ function settle(s: DominoState, seat: Seat, events: GameEvent[], rng: Rng): Domi
   return endHand(state, null, events, rng);
 }
 
+/** The seats on `seat`'s side: just them, or them and their partner. */
+export function teamOf(s: Pick<DominoState, 'partners'>, seat: Seat): Seat[] {
+  return s.partners ? [seat % 2, (seat % 2) + 2] : [seat];
+}
+
 function endHand(s: DominoState, domino: Seat | null, events: GameEvent[], rng: Rng): DominoState {
   const counts = s.hands.map(total);
   let winner: Seat | null = domino;
   if (winner === null) {
     const low = Math.min(...counts);
     const lows = counts.flatMap((c, i) => (c === low ? [i] : []));
-    winner = lows.length === 1 ? lows[0]! : null;
+    // A tie only wins if every tied player is on the same side.
+    const side = teamOf(s, lows[0]!);
+    winner = lows.every((i) => side.includes(i)) ? lows[0]! : null;
   }
-  const wins = s.wins.map((w, i) => (i === winner ? w + 1 : w));
+  const team = winner === null ? [] : teamOf(s, winner);
+  const wins = s.wins.map((w, i) => (team.includes(i) ? w + 1 : w));
   const lastHand = { winner, blocked: domino === null, pips: counts, handNo: s.handNo };
   events.push({ kind: 'hand', seat: winner ?? undefined, blocked: domino === null });
   if (winner !== null && wins[winner]! >= s.target) {
-    events.push({ kind: 'win', winners: [winner] });
-    return { ...s, wins, lastHand, result: { kind: 'won', winners: [winner] } };
+    events.push({ kind: 'win', winners: team });
+    return { ...s, wins, lastHand, result: { kind: 'won', winners: team } };
   }
   // Next hand: the winner leads (on a tied block, the same leader as before leads again).
   const { hands, boneyard } = deal(s.players, rng);
@@ -154,10 +169,11 @@ function endHand(s: DominoState, domino: Seat | null, events: GameEvent[], rng: 
 
 export function createState(players: number, options: DominoOptions, rng: Rng): DominoState {
   if (players < 2 || players > 4) throw new Error('Dominoes needs 2–4 players');
-  const target = TARGETS.includes(options.target as (typeof TARGETS)[number]) ? options.target! : 3;
+  const target = TARGETS.includes(options.target as (typeof TARGETS)[number]) ? options.target! : 6;
+  const partners = players === 4 && options.partners === true;
   const { hands, boneyard } = deal(players, rng);
   const open = opener(hands);
-  return { players, target, hands, boneyard, line: [], turn: open.seat, mustOpen: open.tile, wins: Array(players).fill(0), handNo: 1, passes: 0, lastHand: null, result: { kind: 'playing' } };
+  return { players, target, partners, hands, boneyard, line: [], turn: open.seat, mustOpen: open.tile, wins: Array(players).fill(0), handNo: 1, passes: 0, lastHand: null, result: { kind: 'playing' } };
 }
 
 export function legalMoves(s: DominoState, seat: Seat): DominoMove[] {
@@ -200,7 +216,8 @@ export function onTimeout(state: DominoState, seat: Seat): Transition<DominoStat
 
 // ---------------------------------------------------------------------------
 // Computer player. Simple plays any tile. Challenging dumps heavy tiles and
-// doubles first and keeps the numbers it holds most of open.
+// doubles first and keeps the numbers it holds most of open. (It reads only
+// its own hand, so it plays partners the same way.)
 
 export function chooseMove(s: DominoState, seat: Seat, level: AiLevel, rng: Rng): DominoMove {
   const moves = legalMoves(s, seat);

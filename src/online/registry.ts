@@ -101,7 +101,7 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
   dominoes: {
     rules: dominoRules,
     turnSeconds: 20,
-    options: (c) => ({ target: dominoTarget(c.settings?.target) }),
+    options: (c) => ({ target: dominoTarget(c.settings?.target), partners: c.settings?.partners === 'on' }),
     // Each seat sees only its own tiles; other hands and the boneyard are backs.
     redact: (state, seat) => redactDominoes(state as DominoState, seat, HIDDEN_CARD),
     pauseAfter: (events) => (events.some((e) => e.kind === 'hand') ? 3500 : 0),
@@ -167,10 +167,10 @@ export function imposterOptions(variant: string | undefined, settings: Record<st
   return { pack: PACK_OPTIONS.some((p) => p.id === variant) ? variant : ART_ID, rounds: settings.rounds === '3' ? '3' : 'each' };
 }
 
-/** Hands to win a Dominoes game; unknown values become 3. */
+/** Hands to win a Dominoes game; unknown values become 6 (six love). */
 export function dominoTarget(raw: unknown): number {
   const n = Number(raw);
-  return (TARGETS as readonly number[]).includes(n) ? n : 3;
+  return (TARGETS as readonly number[]).includes(n) ? n : 6;
 }
 
 export function isOnlineGame(id: string): id is OnlineGameId {

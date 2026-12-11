@@ -67,7 +67,8 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'ludi', name: 'Ludi', tagline: 'Roll a six to come out. Send them home.', minPlayers: 2, maxPlayers: 4, theme: 'theme-ludi', ready: true },
   { id: 'dominoes', name: 'Dominoes', tagline: 'Match the ends. Domino!', minPlayers: 2, maxPlayers: 4, theme: 'theme-dominoes', turnSeconds: 20, ready: true,
     settings: [
-      { id: 'target', label: 'Play to', hint: 'First to win this many hands wins the game.', options: [{ id: '3', label: '3 hands' }, { id: '6', label: 'Six love · 6 hands' }, { id: '1', label: '1 hand' }] },
+      { id: 'target', label: 'Play to', hint: 'First to win this many hands wins the game.', options: [{ id: '6', label: 'Six love · 6 hands' }, { id: '3', label: '3 hands' }, { id: '1', label: '1 hand' }] },
+      { id: 'partners', label: 'Partners', hint: 'Four players only. Partners sit across: Players 1 & 3 against Players 2 & 4, and a hand won by either counts for both.', options: [{ id: 'off', label: 'Every player for themselves' }, { id: 'on', label: 'Partners (4 players)' }] },
     ] },
   { id: 'war', name: 'War', tagline: 'Flip. Highest card takes them all.', minPlayers: 2, maxPlayers: 4, theme: 'theme-war', turnSeconds: 10, ready: true,
     settings: [

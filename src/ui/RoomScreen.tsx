@@ -525,7 +525,7 @@ function GameFor({ view, online, onExit }: { view: SeatView; online: OnlineHandl
     case 'ludi':
       return <LudiScreen {...common} />;
     case 'dominoes':
-      return <DominoScreen {...common} target={dominoTarget(config.settings?.target)} />;
+      return <DominoScreen {...common} target={dominoTarget(config.settings?.target)} partners={config.settings?.partners === 'on'} />;
     case 'war':
       return <WarScreen {...common} length={warLength(config.settings?.length)} />;
     case 'ttt':

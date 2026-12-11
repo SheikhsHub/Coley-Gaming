@@ -2011,15 +2011,21 @@ function settle(s, seat, events, rng) {
 	}
 	return endHand(state, null, events, rng);
 }
+/** The seats on `seat`'s side: just them, or them and their partner. */
+function teamOf(s, seat) {
+	return s.partners ? [seat % 2, seat % 2 + 2] : [seat];
+}
 function endHand(s, domino, events, rng) {
 	const counts = s.hands.map(total);
 	let winner = domino;
 	if (winner === null) {
 		const low = Math.min(...counts);
 		const lows = counts.flatMap((c, i) => c === low ? [i] : []);
-		winner = lows.length === 1 ? lows[0] : null;
+		const side = teamOf(s, lows[0]);
+		winner = lows.every((i) => side.includes(i)) ? lows[0] : null;
 	}
-	const wins = s.wins.map((w, i) => i === winner ? w + 1 : w);
+	const team = winner === null ? [] : teamOf(s, winner);
+	const wins = s.wins.map((w, i) => team.includes(i) ? w + 1 : w);
 	const lastHand = {
 		winner,
 		blocked: domino === null,
@@ -2034,7 +2040,7 @@ function endHand(s, domino, events, rng) {
 	if (winner !== null && wins[winner] >= s.target) {
 		events.push({
 			kind: "win",
-			winners: [winner]
+			winners: team
 		});
 		return {
 			...s,
@@ -2042,7 +2048,7 @@ function endHand(s, domino, events, rng) {
 			lastHand,
 			result: {
 				kind: "won",
-				winners: [winner]
+				winners: team
 			}
 		};
 	}
@@ -2063,12 +2069,14 @@ function endHand(s, domino, events, rng) {
 }
 function createState$5(players, options, rng) {
 	if (players < 2 || players > 4) throw new Error("Dominoes needs 2–4 players");
-	const target = TARGETS.includes(options.target) ? options.target : 3;
+	const target = TARGETS.includes(options.target) ? options.target : 6;
+	const partners = players === 4 && options.partners === true;
 	const { hands, boneyard } = deal$1(players, rng);
 	const open = opener(hands);
 	return {
 		players,
 		target,
+		partners,
 		hands,
 		boneyard,
 		line: [],
@@ -6653,7 +6661,10 @@ var ONLINE_GAMES = {
 	dominoes: {
 		rules: dominoRules,
 		turnSeconds: 20,
-		options: (c) => ({ target: dominoTarget(c.settings?.target) }),
+		options: (c) => ({
+			target: dominoTarget(c.settings?.target),
+			partners: c.settings?.partners === "on"
+		}),
 		redact: (state, seat) => redactDominoes(state, seat, "??"),
 		pauseAfter: (events) => events.some((e) => e.kind === "hand") ? 3500 : 0
 	},
@@ -6730,10 +6741,10 @@ function imposterOptions(variant, settings = {}) {
 		rounds: settings.rounds === "3" ? "3" : "each"
 	};
 }
-/** Hands to win a Dominoes game; unknown values become 3. */
+/** Hands to win a Dominoes game; unknown values become 6 (six love). */
 function dominoTarget(raw) {
 	const n = Number(raw);
-	return TARGETS.includes(n) ? n : 3;
+	return TARGETS.includes(n) ? n : 6;
 }
 function isOnlineGame(id) {
 	return Object.prototype.hasOwnProperty.call(ONLINE_GAMES, id);
@@ -6870,18 +6881,29 @@ var GAMES = [
 			hint: "First to win this many hands wins the game.",
 			options: [
 				{
-					id: "3",
-					label: "3 hands"
-				},
-				{
 					id: "6",
 					label: "Six love · 6 hands"
+				},
+				{
+					id: "3",
+					label: "3 hands"
 				},
 				{
 					id: "1",
 					label: "1 hand"
 				}
 			]
+		}, {
+			id: "partners",
+			label: "Partners",
+			hint: "Four players only. Partners sit across: Players 1 & 3 against Players 2 & 4, and a hand won by either counts for both.",
+			options: [{
+				id: "off",
+				label: "Every player for themselves"
+			}, {
+				id: "on",
+				label: "Partners (4 players)"
+			}]
 		}]
 	},
 	{

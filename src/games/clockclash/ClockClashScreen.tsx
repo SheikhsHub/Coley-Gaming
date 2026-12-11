@@ -66,6 +66,14 @@ export function ClockClashScreen({
   const card = cardOf(s);
   const p = packOf(s);
 
+  // Load the next few pictures early so nobody's clock runs while one downloads.
+  useEffect(() => {
+    for (let k = 1; k <= 4; k++) {
+      const next = p.cards[s.deck[(s.pos + k) % s.deck.length]!];
+      if (next?.img) new Image().src = next.img;
+    }
+  }, [p, s.deck, s.pos]);
+
   const line = over
     ? 'Game over'
     : shown
@@ -132,9 +140,13 @@ export function ClockClashScreen({
               {card.hint ? ` · ${card.hint}` : ''}
             </p>
             <p className="cc-ask">{p.ask}</p>
-            <p className={`cc-prompt ${card.q.length > 40 ? 'long' : ''}`} key={atOf(s)}>
-              {card.q}
-            </p>
+            {card.img ? (
+              <img className="cc-pic" src={card.img} alt="Picture to name" key={atOf(s)} />
+            ) : (
+              <p className={`cc-prompt ${card.q.length > 40 ? 'long' : ''}`} key={atOf(s)}>
+                {card.q}
+              </p>
+            )}
             <div className="cc-choices">
               {s.choices.map((c, i) => (
                 <button key={`${atOf(s)}:${i}`} className="cc-choice" disabled={!canTap} onClick={() => game.humanMove(s.turn, { kind: 'pick', choice: i, at: atOf(s) })}>
@@ -144,7 +156,7 @@ export function ClockClashScreen({
             </div>
             {s.flash && (
               <p className={`cc-flash ${s.flash.ok ? 'ok' : 'no'}`} key={`${atOf(s)}f`}>
-                {names[s.flash.seat]}: {s.flash.q} → {s.flash.answer} {s.flash.ok ? '✓ clock passes' : `✗ −${WRONG_MS / 1000}s`}
+                {names[s.flash.seat]}: {s.flash.q ? `${s.flash.q} → ` : ''}{s.flash.answer} {s.flash.ok ? '✓ clock passes' : `✗ −${WRONG_MS / 1000}s`}
               </p>
             )}
           </section>

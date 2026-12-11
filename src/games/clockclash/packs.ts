@@ -15,6 +15,8 @@ export interface Card {
   hint?: string;
   /** Near-miss wrong answers (generated packs); otherwise wrong answers come from the pack. */
   wrong?: string[];
+  /** Picture cards: the image to show instead of the prompt text. */
+  img?: string;
 }
 
 export interface Pack {
@@ -25,8 +27,12 @@ export interface Pack {
   cards: Card[];
 }
 
-export const PACK_IDS = ['phrase', 'acronyms', 'symbols', 'times', 'roman', 'games', 'names'] as const;
-export type PackId = (typeof PACK_IDS)[number];
+import { PICTURE_PACKS } from './picturePacks';
+
+export const WORD_IDS = ['phrase', 'acronyms', 'symbols', 'times', 'roman', 'games', 'names'] as const;
+export const PICTURE_IDS = Object.keys(PICTURE_PACKS) as (keyof typeof PICTURE_PACKS)[];
+export type PackId = (typeof WORD_IDS)[number] | keyof typeof PICTURE_PACKS;
+export const PACK_IDS: PackId[] = [...WORD_IDS, ...PICTURE_IDS];
 
 const rows = (list: Row[], hint?: string): Card[] => list.map(([q, a, alt = [], h]) => ({ q, a, alt, hint: h || hint }));
 
@@ -319,7 +325,13 @@ function romanNumerals(): Card[] {
   return cards;
 }
 
+function pictures(id: keyof typeof PICTURE_PACKS): Pack {
+  const [label, ask, list] = PICTURE_PACKS[id];
+  return { id, label, ask, cards: list.map(([a, hint], n) => ({ q: '', a, alt: [], hint, img: `/pics/${id}/${n}.webp` })) };
+}
+
 export const PACKS: Record<PackId, Pack> = {
+  ...(Object.fromEntries(PICTURE_IDS.map((id) => [id, pictures(id)])) as Record<keyof typeof PICTURE_PACKS, Pack>),
   phrase: { id: 'phrase', label: 'Finish the Phrase', ask: 'Finish the saying', cards: rows(PHRASE) },
   acronyms: { id: 'acronyms', label: 'Acronyms', ask: 'What does it stand for?', cards: rows(ACRONYMS) },
   symbols: { id: 'symbols', label: 'Symbols & Units', ask: 'What does this symbol mean?', cards: rows(SYMBOLS) },

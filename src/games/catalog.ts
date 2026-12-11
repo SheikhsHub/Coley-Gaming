@@ -15,6 +15,7 @@ const IMPOSTER_PACKS: { id: string; label: string; hint: string }[] = [
 ];
 
 import { CASE_OPTIONS } from './mystery/cases';
+import { PACKS, PACK_IDS } from './clockclash/packs';
 
 export type GameCategory = 'cards' | 'board' | 'trivia' | 'party';
 export const CATEGORIES: { id: GameCategory; label: string; blurb: string }[] = [
@@ -124,7 +125,7 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'clockclash', category: 'trivia', name: 'Clock Clash', tagline: 'A chess clock for trivia. Answer right to pass the clock.', minPlayers: 2, maxPlayers: 4, theme: 'theme-clockclash', turnSeconds: 30, ready: true,
     alwaysTimed: true, timerLabel: 'Each player gets a time bank per round. It only runs on your turn.',
     settings: [
-      { id: 'pack', label: 'Cards', hint: 'Mixed plays a different pack each round.', options: [{ id: 'mixed', label: 'Mixed' }, { id: 'phrase', label: 'Finish the Phrase' }, { id: 'acronyms', label: 'Acronyms' }, { id: 'symbols', label: 'Symbols & Units' }, { id: 'times', label: 'Times Tables' }, { id: 'roman', label: 'Roman Numerals' }, { id: 'games', label: 'Playground & Board Games' }, { id: 'names', label: 'Famous Names' }] },
+      { id: 'pack', label: 'Cards', hint: 'Mixed plays a different pack each round.', options: [{ id: 'mixed', label: 'Mixed: everything' }, { id: 'mixed-pictures', label: 'Mixed pictures' }, { id: 'mixed-words', label: 'Mixed words' }, ...PACK_IDS.map((id) => ({ id, label: PACKS[id].label }))] },
       { id: 'clock', label: 'Time bank', hint: 'Per player, per round. A wrong answer costs 3 seconds.', options: [{ id: '30', label: '30 seconds' }, { id: '60', label: '60 seconds' }] },
       { id: 'rounds', label: 'Rounds', hint: 'Most rounds won takes the match.', options: [{ id: '3', label: '3 rounds' }, { id: '5', label: '5 rounds' }] },
     ] },

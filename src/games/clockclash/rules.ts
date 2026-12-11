@@ -12,12 +12,12 @@
 import type { AiLevel, GameEvent, GameRules, GameStatus, MoveContext, Rng, Seat, Transition } from '../../engine/types';
 import { cryptoRng, shuffle } from '../../engine/rng';
 import { norm } from '../answers';
-import { PACKS, PACK_IDS, type Card, type PackId } from './packs';
+import { PACKS, PACK_IDS, PICTURE_IDS, WORD_IDS, type Card, type PackId } from './packs';
 
 export const ROUND_OPTIONS = [3, 5] as const;
 export const CLOCK_OPTIONS = [30, 60] as const;
-export const PACK_CHOICES = ['mixed', ...PACK_IDS] as const;
-export type PackChoice = (typeof PACK_CHOICES)[number];
+export type PackChoice = 'mixed' | 'mixed-words' | 'mixed-pictures' | PackId;
+export const PACK_CHOICES: readonly PackChoice[] = ['mixed', 'mixed-words', 'mixed-pictures', ...PACK_IDS];
 export const WRONG_MS = 3000;
 
 export interface ClockOptions {
@@ -119,8 +119,9 @@ export function createState(players: number, options: ClockOptions, rng: Rng): C
   const total = (ROUND_OPTIONS as readonly number[]).includes(options.rounds ?? 0) ? options.rounds! : 3;
   const clockMs = ((CLOCK_OPTIONS as readonly number[]).includes(options.clock ?? 0) ? options.clock! : 30) * 1000;
   const choice: PackChoice = PACK_CHOICES.includes(options.pack as PackChoice) ? options.pack! : 'mixed';
-  const order = shuffle([...PACK_IDS], rng);
-  const packs = Array.from({ length: total }, (_, i) => (choice === 'mixed' ? order[i % order.length]! : choice));
+  const pool: readonly PackId[] = choice === 'mixed' ? PACK_IDS : choice === 'mixed-words' ? WORD_IDS : choice === 'mixed-pictures' ? PICTURE_IDS : [choice];
+  const order = shuffle([...pool], rng);
+  const packs = Array.from({ length: total }, (_, i) => order[i % order.length]!);
   const seats = Array.from({ length: players }, (_, i) => i);
   const blank: ClockState = {
     players, total, clockMs, packs, round: 0, deck: [], pos: 0, choices: [], correct: 0, turn: 0,

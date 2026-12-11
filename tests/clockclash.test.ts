@@ -3,7 +3,8 @@ import { seededRng } from '../src/engine/rng';
 import { playComputerTurn, playMove, startSession, tick } from '../src/engine/session';
 import { createTimer } from '../src/engine/timer';
 import { norm } from '../src/games/answers';
-import { PACKS, PACK_IDS, toRoman } from '../src/games/clockclash/packs';
+/// <reference types="vite/client" />
+import { PACKS, PACK_IDS, PICTURE_IDS, WORD_IDS, toRoman } from '../src/games/clockclash/packs';
 import { WRONG_MS, applyMove, cardOf, choicesFor, clockRules, createState, type ClockState } from '../src/games/clockclash/rules';
 
 const rng = seededRng(7);
@@ -14,12 +15,18 @@ describe('Clock Clash packs', () => {
     for (const id of PACK_IDS) {
       const cards = PACKS[id].cards;
       expect(cards.length, id).toBeGreaterThanOrEqual(36);
-      for (const c of cards) expect(c.q && c.a, `${id}: ${c.q}`).toBeTruthy();
+      for (const c of cards) expect((c.q || c.img) && c.a, `${id}: ${c.q}`).toBeTruthy();
     }
   });
 
+  it('has an image file for every picture card', () => {
+    const files = new Set(Object.keys(import.meta.glob('../public/pics/**/*.webp')).map((f) => f.replace('../public', '')));
+    for (const id of PICTURE_IDS) for (const c of PACKS[id].cards) expect(files.has(c.img!), c.img).toBe(true);
+    expect(files.size).toBe(PICTURE_IDS.reduce((n, id) => n + PACKS[id].cards.length, 0));
+  });
+
   it('keeps the dropped cards out', () => {
-    const all = PACK_IDS.flatMap((id) => PACKS[id].cards.map((c) => `${c.q} ${c.a}`.toLowerCase()));
+    const all = WORD_IDS.flatMap((id) => PACKS[id].cards.map((c) => `${c.q} ${c.a}`.toLowerCase()));
     for (const bad of ['netflix', 'lmao', 'sexually', 'byob', 'oh my god']) expect(all.some((t) => t.includes(bad)), bad).toBe(false);
   });
 
@@ -91,7 +98,7 @@ describe('Clock Clash rules', () => {
   });
 
   it('most round wins takes the match, ties broken by right answers', () => {
-    let s = createState(2, { rounds: 3 }, rng);
+    let s = createState(2, { rounds: 3, pack: 'times' }, rng);
     s = { ...s, roundWins: [1, 1], right: [5, 9], round: 2, turn: 0 };
     const t = applyMove(s, 0, pick(s, false), rng, { remainingMs: 100 });
     expect(t.state.result).toEqual({ kind: 'won', winners: [1] });
@@ -100,6 +107,7 @@ describe('Clock Clash rules', () => {
   it('plays a pack per round, the same pack when one is chosen', () => {
     expect(createState(2, { rounds: 5, pack: 'roman' }, rng).packs).toEqual(['roman', 'roman', 'roman', 'roman', 'roman']);
     expect(new Set(createState(2, { rounds: 5 }, rng).packs).size).toBe(5);
+    expect(createState(2, { rounds: 5, pack: 'mixed-pictures' }, rng).packs.every((p) => p.startsWith('p-'))).toBe(true);
   });
 });
 

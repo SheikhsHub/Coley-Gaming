@@ -1009,6 +1009,7 @@ button.bg-sq.on { color: #fff; }
 .cc-seat.active .cc-clock.low { color: #dc2626; animation: cc-pulse 1s ease-in-out infinite; }
 .cc-ask { margin: 10px 0 0; font-weight: 700; opacity: .7; }
 .cc-prompt { margin: 8px 0 14px; font-size: 2.2rem; font-weight: 900; line-height: 1.15; word-break: break-word; animation: rm-in .25s ease-out; }
+.cc-pic { display: block; margin: 8px auto 14px; width: 100%; max-width: 320px; height: 220px; object-fit: contain; border-radius: 12px; background: #fff; }
 .cc-prompt.long { font-size: 1.2rem; font-weight: 800; }
 .cc-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .cc-choice { min-height: 64px; padding: 8px 10px; border: 2px solid var(--accent); border-radius: 14px; background: #fff; color: inherit; font-size: 1rem; font-weight: 800; line-height: 1.2; }

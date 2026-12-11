@@ -19,6 +19,7 @@ import { LEVELS as BLUFF_LEVELS, ROUND_OPTIONS as BLUFF_ROUNDS, bluffRules, reda
 import { PUZZLE_COUNTS, hiddenLinkRules } from '../games/hiddenlink/rules';
 import { ROUND_OPTIONS as BID_ROUNDS, bidProveRules, redactBidProve, type BidProveState } from '../games/bidprove/rules';
 import { LEVELS, RIDDLE_COUNTS, riddleRules, type RiddleLevel } from '../games/riddles/rules';
+import { CAT_CHOICES as PIXEL_CHOICES, PICTURE_COUNTS, pixelRules, type PixelCat } from '../games/pixel/rules';
 import { CLOCK_OPTIONS, PACK_CHOICES, ROUND_OPTIONS as CLOCK_ROUNDS, clockRules, type PackChoice } from '../games/clockclash/rules';
 import { ERAS, EVENT_OPTIONS, redactTimeCapsule, timeCapsuleRules, type Era, type TimeCapsuleState } from '../games/timecapsule/rules';
 import { CARD_OPTIONS, factFibRules, redactFactFib, type FactFibState } from '../games/factfib/rules';
@@ -178,6 +179,15 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
     concurrent: true,
     pauseAfter: (events) => (events.some((e) => e.kind === 'settled') ? 5000 : 0),
   },
+  pixel: {
+    rules: pixelRules,
+    turnSeconds: 8,
+    options: (c) => ({ pictures: pixelCount(c.settings?.pictures), cat: pixelCat(c.settings?.cat) }),
+    redact: same,
+    // Anyone can answer at any time.
+    concurrent: true,
+    pauseAfter: (events) => (events.some((e) => e.kind === 'solved') ? 3500 : 0),
+  },
   clockclash: {
     rules: clockRules,
     // The game's own time bank sets each turn's length.
@@ -317,6 +327,17 @@ export function bidRounds(raw: unknown): number {
 export function riddleCount(raw: unknown): number {
   const n = Number(raw);
   return (RIDDLE_COUNTS as readonly number[]).includes(n) ? n : 8;
+}
+
+/** Pixel Rewind pictures per game; unknown values become 8. */
+export function pixelCount(raw: unknown): number {
+  const n = Number(raw);
+  return (PICTURE_COUNTS as readonly number[]).includes(n) ? n : 8;
+}
+
+/** Pixel Rewind category; unknown values become Mixed. */
+export function pixelCat(raw: unknown): PixelCat {
+  return (PIXEL_CHOICES as readonly unknown[]).includes(raw) ? (raw as PixelCat) : 'mixed';
 }
 
 /** Clock Clash rounds; unknown values become 3. */

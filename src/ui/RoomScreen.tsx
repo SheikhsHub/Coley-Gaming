@@ -25,9 +25,10 @@ import { HiddenLinkScreen } from '../games/hiddenlink/HiddenLinkScreen';
 import { BidProveScreen } from '../games/bidprove/BidProveScreen';
 import { RiddleScreen } from '../games/riddles/RiddleScreen';
 import { ClockClashScreen } from '../games/clockclash/ClockClashScreen';
+import { PixelScreen } from '../games/pixel/PixelScreen';
 import { TimeCapsuleScreen } from '../games/timecapsule/TimeCapsuleScreen';
 import { BingoScreen } from '../games/bingo/BingoScreen';
-import { bingoDaub, auctionLevel, auctionLots, auctionPack, feudEra, feudLevel, feudRounds, bluffLevel, bluffRounds, bidRounds, bingoPattern, linkPuzzles, timelineTurns, capsuleEra, capsuleEvents, riddleCount, riddleLevel, dominoTarget, factFibCards, hangmanRounds, clockRounds, clockBank, clockPack } from '../online/registry';
+import { bingoDaub, auctionLevel, auctionLots, auctionPack, feudEra, feudLevel, feudRounds, bluffLevel, bluffRounds, bidRounds, bingoPattern, linkPuzzles, timelineTurns, capsuleEra, capsuleEvents, riddleCount, riddleLevel, dominoTarget, factFibCards, hangmanRounds, clockRounds, clockBank, clockPack, pixelCount, pixelCat } from '../online/registry';
 import { WarScreen } from '../games/war/WarScreen';
 import { warLength } from '../games/war/rules';
 import { TttScreen } from '../games/ttt/TttScreen';
@@ -548,6 +549,8 @@ function GameFor({ view, online, onExit }: { view: SeatView; online: OnlineHandl
       return <HiddenLinkScreen {...common} puzzles={linkPuzzles(config.settings?.puzzles)} />;
     case 'bidprove':
       return <BidProveScreen {...common} rounds={bidRounds(config.settings?.rounds)} />;
+    case 'pixel':
+      return <PixelScreen {...common} pictures={pixelCount(config.settings?.pictures)} cat={pixelCat(config.settings?.cat)} />;
     case 'clockclash':
       return <ClockClashScreen {...common} rounds={clockRounds(config.settings?.rounds)} clock={clockBank(config.settings?.clock)} pack={clockPack(config.settings?.pack)} />;
     case 'riddles':

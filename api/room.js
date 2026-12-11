@@ -34713,7 +34713,7 @@ var TUG_PUZZLES = [
 		1,
 		"definitely",
 		[],
-		"",
+		"definately",
 		"",
 		""
 	],
@@ -34722,7 +34722,7 @@ var TUG_PUZZLES = [
 		1,
 		"rhythm",
 		[],
-		"",
+		"rythm",
 		"",
 		""
 	],
@@ -34731,7 +34731,7 @@ var TUG_PUZZLES = [
 		1,
 		"February",
 		[],
-		"",
+		"Febuary",
 		"",
 		""
 	],
@@ -34740,7 +34740,7 @@ var TUG_PUZZLES = [
 		2,
 		"occasion",
 		[],
-		"",
+		"occassion",
 		"",
 		""
 	],
@@ -34749,7 +34749,7 @@ var TUG_PUZZLES = [
 		2,
 		"pharaoh",
 		[],
-		"",
+		"pharoah",
 		"",
 		""
 	],
@@ -34758,7 +34758,7 @@ var TUG_PUZZLES = [
 		2,
 		"supersede",
 		[],
-		"",
+		"supercede",
 		"",
 		""
 	],
@@ -34767,34 +34767,34 @@ var TUG_PUZZLES = [
 		1,
 		"accidentally",
 		[],
+		"accidently · acquire · argument · publicly · recommend",
 		"",
-		"",
-		""
+		"One is misspelled"
 	],
 	[
 		"spell",
 		2,
 		"consensus",
 		[],
+		"concensus · existence · independent · gauge · humorous",
 		"",
-		"",
-		""
+		"One is misspelled"
 	],
 	[
 		"spell",
 		2,
 		"siege",
 		[],
+		"seige · reign · leisure · seize · neighbor",
 		"",
-		"",
-		""
+		"One is misspelled"
 	],
 	[
 		"spell",
 		2,
 		"Caribbean",
 		[],
-		"",
+		"Carribean",
 		"",
 		""
 	],
@@ -34803,7 +34803,7 @@ var TUG_PUZZLES = [
 		1,
 		"restaurant",
 		[],
-		"",
+		"restaraunt",
 		"",
 		""
 	],
@@ -34812,7 +34812,7 @@ var TUG_PUZZLES = [
 		1,
 		"noticeable",
 		[],
-		"",
+		"noticable",
 		"",
 		""
 	],
@@ -34821,16 +34821,16 @@ var TUG_PUZZLES = [
 		2,
 		"pursue",
 		[],
+		"persue · sergeant · lieutenant · colonel · pastime",
 		"",
-		"",
-		""
+		"One is misspelled"
 	],
 	[
 		"spell",
 		1,
 		"tomorrow",
 		[],
-		"",
+		"tommorow",
 		"",
 		""
 	],
@@ -34839,7 +34839,7 @@ var TUG_PUZZLES = [
 		2,
 		"vacuum",
 		[],
-		"",
+		"vacume",
 		"",
 		""
 	],
@@ -34848,16 +34848,16 @@ var TUG_PUZZLES = [
 		3,
 		"drunkenness",
 		[],
+		"drunkeness · suddenness · stubbornness · evenness · openness",
 		"",
-		"",
-		""
+		"One is misspelled"
 	],
 	[
 		"spell",
 		3,
 		"inoculate",
 		[],
-		"",
+		"innoculate",
 		"",
 		""
 	],
@@ -34866,7 +34866,7 @@ var TUG_PUZZLES = [
 		3,
 		"Albuquerque",
 		[],
-		"",
+		"Albequerque",
 		"",
 		""
 	],
@@ -34875,135 +34875,63 @@ var TUG_PUZZLES = [
 		1,
 		"Schwarzenegger",
 		[],
+		"Schwarzeneger · Stallone · DiCaprio · Zellweger · McConaughey",
 		"",
-		"",
-		""
+		"One is misspelled"
 	],
 	[
 		"spell",
 		1,
 		"Tamagotchi",
 		[],
+		"Tamagochi · Pokémon · Teletubbies · Furby · Yu-Gi-Oh!",
 		"",
-		"",
-		""
+		"One is misspelled"
 	],
 	[
 		"spell",
 		2,
 		"Febreze",
 		[],
+		"Berenstain Bears · Froot Loops · Febreeze · Skechers · Looney Tunes",
 		"",
-		"",
-		""
+		"One is misspelled"
 	],
 	[
 		"spell",
 		2,
 		"Berenstain Bears",
 		[],
+		"Berenstein Bears · Febreze · Jif · Oscar Mayer · Chick-fil-A",
 		"",
-		"",
-		""
+		"One is misspelled"
 	],
 	[
 		"spell",
 		1,
 		"Looney Tunes",
 		[],
+		"Looney Toons · Froot Loops · Jif · Skechers · Cheez-It",
 		"",
-		"",
-		""
+		"One is misspelled"
 	],
 	[
 		"spell",
 		2,
 		"Oscar Mayer",
 		[],
+		"Kool-Aid · Reese's · Oscar Meyer · Doritos · Häagen-Dazs",
 		"",
-		"",
-		""
+		"One is misspelled"
 	],
 	[
 		"spell",
 		1,
 		"Jif",
 		[],
+		"Skippy · Smucker's · Jiffy · Nutella · Welch's",
 		"",
-		"",
-		""
-	],
-	[
-		"spell",
-		2,
-		"No, (Darth Vader never says 'Luke')",
-		[],
-		"",
-		"",
-		""
-	],
-	[
-		"spell",
-		2,
-		"Magic (it's 'Magic mirror on the wall')",
-		[],
-		"",
-		"",
-		""
-	],
-	[
-		"spell",
-		1,
-		"was ('Life was like a box of chocolates')",
-		[],
-		"",
-		"",
-		""
-	],
-	[
-		"spell",
-		2,
-		"Good evening ('Good evening, Clarice')",
-		[],
-		"",
-		"",
-		""
-	],
-	[
-		"spell",
-		3,
-		"No 'again' ('Play it, Sam')",
-		[],
-		"",
-		"",
-		""
-	],
-	[
-		"spell",
-		3,
-		"You're ('You're gonna need a bigger boat')",
-		[],
-		"",
-		"",
-		""
-	],
-	[
-		"spell",
-		2,
-		"he ('If you build it, he will come')",
-		[],
-		"",
-		"",
-		""
-	],
-	[
-		"spell",
-		3,
-		"my dear ('Frankly, my dear, I don't give a damn')",
-		[],
-		"",
-		"",
-		""
+		"One is misspelled"
 	],
 	[
 		"photo",

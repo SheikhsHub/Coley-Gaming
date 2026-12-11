@@ -44,13 +44,15 @@ export function FactFibScreen({
   const game = useGame(factFibRules, config, !online && shown !== null, online);
   const s = game.session.game;
   const over = game.session.status.kind !== 'playing';
-  const seen = useRef<Reveal | null>(null);
+  // Online every update is a fresh copy of the state, so compare reveals by which card they were.
+  const lastKey = s.last ? `${s.last.card}:${s.idx}:${s.result.kind}` : null;
+  const seen = useRef<string | null>(null);
   useEffect(() => {
-    if (s.last && s.last !== seen.current) {
-      seen.current = s.last;
+    if (s.last && lastKey !== seen.current) {
+      seen.current = lastKey;
       setShown(s.last);
     }
-  }, [s.last]);
+  }, [s.last, lastKey]);
   // Online the next card is already running: close the reveal by itself after a few seconds.
   useEffect(() => {
     if (!online || !shown || over) return;

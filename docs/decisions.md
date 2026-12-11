@@ -16,3 +16,15 @@ Decisions that change or fill in the build brief (`docs/build-brief.md`).
    never the secret/service-role key. Steps: `docs/supabase-setup.md`.
 5. **Turn timer switch.** The room host can switch the timer off (brief §3
    assumption, confirmed).
+
+## 2026-12-11
+
+6. **Name.** The app is called Porchlight (owner: "your call"; trademark not checked).
+7. **Games removed:** Fact or Fib, Time Capsule, Timeline Wars, Auction House,
+   Era Feud, Bluff Master, Bid & Prove, Pixel Rewind (deleted outright).
+8. **Hangman → Balloon Pop.** Same game; balloons replace the hanging figure.
+9. **Folders.** Dice & Domino share one light grey folder; Brain Training is a
+   yellow folder (Hidden Link, Riddle Me This, Think Twice, Imposter, Murder Mystery).
+10. **Think Twice** added from the supplied files. Puzzles with only a few
+    possible answers are answered by tapping, not typing.
+11. **Murder Mystery family names:** leave for now.

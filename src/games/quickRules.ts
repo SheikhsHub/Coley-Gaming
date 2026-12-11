@@ -93,8 +93,10 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       ],
     },
     {
-      title: 'Modern rules: hidden traps',
+      title: 'Modern rules: flying kings and hidden traps',
       items: [
+        'Kings fly: a king slides any distance along an open diagonal, and can jump a piece several squares away if nothing is in between, landing on any empty square beyond it.',
+        'Men still move and jump forward only.',
         'One hidden trap per board quarter (four in all). A trap fires once, when a piece ends its move on it.',
         'It either removes the piece, freezes it for its owner’s next turn, or sends it back to its home row.',
         'The lock code proves the traps were set before play. The map is revealed at the end.',

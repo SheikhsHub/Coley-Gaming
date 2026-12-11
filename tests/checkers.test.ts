@@ -242,3 +242,46 @@ describe('computer opponent', () => {
     expect(losses).toBeLessThanOrEqual(1);
   });
 });
+
+describe('Modern flying kings', () => {
+  const modern = (pieces: [number, Piece][]) => board(pieces, { variant: 'modern' });
+
+  it('slides a king the whole open diagonal; Classic kings still move one square', () => {
+    const pieces: [number, Piece][] = [[sq(7, 0), king(0)], [sq(0, 7), man(1)]];
+    const m = legalMoves(modern(pieces)).map((x) => x.path[0]);
+    expect(m.sort((a, b) => a! - b!)).toEqual([sq(1, 6), sq(2, 5), sq(3, 4), sq(4, 3), sq(5, 2), sq(6, 1)]);
+    expect(legalMoves(board(pieces)).map((x) => x.path[0])).toEqual([sq(6, 1)]);
+  });
+
+  it('jumps a piece three squares away and may land on any empty square beyond', () => {
+    const s = modern([[sq(7, 0), king(0)], [sq(4, 3), man(1)], [sq(0, 7), man(1)]]);
+    const moves = legalMoves(s);
+    expect(moves.every((x) => x.captures[0] === sq(4, 3))).toBe(true);
+    expect(moves.map((x) => x.path[0]).sort((a, b) => a! - b!)).toEqual([sq(1, 6), sq(2, 5), sq(3, 4)]);
+    const after = applyMove(s, 0, moves.find((x) => x.path[0] === sq(2, 5))!, rng).state;
+    expect(after.board[sq(4, 3)]).toBeNull();
+    expect(after.board[sq(2, 5)]).toEqual(king(0));
+  });
+
+  it('cannot jump through a blocked line or over two pieces in a row', () => {
+    expect(legalMoves(modern([[sq(7, 0), king(0)], [sq(5, 2), man(0)], [sq(3, 4), man(1)]])).every((x) => x.captures.length === 0)).toBe(true);
+    expect(legalMoves(modern([[sq(7, 0), king(0)], [sq(4, 3), man(1)], [sq(3, 4), man(1)], [sq(0, 0), man(1)]])).every((x) => x.captures.length === 0)).toBe(true);
+  });
+
+  it('keeps jumping after a long jump, and men still jump forward only', () => {
+    // King jumps (4,3) landing on (3,4) or beyond, then must take (2,3) from (3,4).
+    const s = modern([[sq(7, 0), king(0)], [sq(4, 3), man(1)], [sq(2, 3), man(1)], [sq(0, 7), man(1)]]);
+    const moves = legalMoves(s);
+    expect(moves.some((x) => x.captures.length === 2)).toBe(true);
+    for (const x of moves) if (x.path[0] === sq(3, 4)) expect(x.captures).toEqual([sq(4, 3), sq(2, 3)]);
+    const men = legalMoves(modern([[sq(4, 3), man(0)], [sq(5, 4), man(1)], [sq(0, 7), man(1)]]));
+    expect(men.every((x) => x.captures.length === 0)).toBe(true);
+  });
+
+  it('the computer can play Modern games with flying kings to the end', () => {
+    let s = checkersRules.setup(2, { variant: 'modern' }, seededRng(11));
+    const r = seededRng(12);
+    for (let i = 0; i < 400 && s.result.kind === 'playing'; i++) s = applyMove(s, s.turn, chooseMove(s, s.turn, i % 2 ? 'simple' : 'challenging', r), r).state;
+    expect(s.result.kind).not.toBe('playing');
+  }, 30_000);
+});

@@ -7,7 +7,12 @@
  * keep jumping while it can; a man that reaches the far row is crowned and
  * its turn ends. Kings move one square diagonally either way.
  *
- * Modern adds hidden traps under the fair-play system: one per board quarter
+ * Modern adds flying kings: a king slides any distance along an open
+ * diagonal, and jumps a piece any distance away when the squares between are
+ * empty, landing on any empty square beyond it (then keeps jumping if it can).
+ * Men still move and jump forward only.
+ *
+ * Modern also adds hidden traps under the fair-play system: one per board quarter
  * (4 total). A trap fires once, when a piece ends its move on it: remove the
  * piece, freeze it for its owner's next turn, or send it back to its home row.
  *
@@ -95,12 +100,48 @@ function dirs(p: Piece): [number, number][] {
   return p.king ? [[-1, -1], [-1, 1], [1, -1], [1, 1]] : [[f, -1], [f, 1]];
 }
 
-/** All jump sequences for the piece on `from`, following American rules. */
-function jumpsFrom(board: readonly (Piece | null)[], from: number): CheckersMove[] {
+/** Squares a piece may occupy mid-move: empty, or the square it started on. */
+const open = (board: readonly (Piece | null)[], sq: number, from: number) => sq === from || !board[sq];
+
+/** Flying-king jumps from `sq`: [captured square, landing square] pairs. */
+function flyingJumps(board: readonly (Piece | null)[], seat: Seat, from: number, sq: number, captures: number[]): [number, number][] {
+  const out: [number, number][] = [];
+  for (const [dr, dc] of [[-1, -1], [-1, 1], [1, -1], [1, 1]] as const) {
+    let r = rowOf(sq) + dr;
+    let c = colOf(sq) + dc;
+    // Glide over empty squares to the first piece on this diagonal.
+    while (at(r, c) >= 0 && open(board, at(r, c), from)) {
+      r += dr;
+      c += dc;
+    }
+    const victim = at(r, c);
+    // A piece already jumped this move stays on the board until the end and blocks the way.
+    if (victim < 0 || board[victim]!.seat === seat || captures.includes(victim)) continue;
+    r += dr;
+    c += dc;
+    while (at(r, c) >= 0 && open(board, at(r, c), from)) {
+      out.push([victim, at(r, c)]);
+      r += dr;
+      c += dc;
+    }
+  }
+  return out;
+}
+
+/** All jump sequences for the piece on `from` (American rules; flying kings in Modern). */
+function jumpsFrom(board: readonly (Piece | null)[], from: number, flying = false): CheckersMove[] {
   const piece = board[from]!;
   const out: CheckersMove[] = [];
   const walk = (sq: number, path: number[], captures: number[], king: boolean) => {
     let extended = false;
+    if (king && flying) {
+      for (const [mid, land] of flyingJumps(board, piece.seat, from, sq, captures)) {
+        extended = true;
+        walk(land, [...path, land], [...captures, mid], king);
+      }
+      if (!extended && path.length > 0) out.push({ from, path, captures });
+      return;
+    }
     // A man crowned mid-sequence stops (handled by caller); dirs use current status.
     for (const [dr, dc] of dirs({ seat: piece.seat, king })) {
       const mid = at(rowOf(sq) + dr, colOf(sq) + dc);
@@ -121,12 +162,17 @@ function jumpsFrom(board: readonly (Piece | null)[], from: number): CheckersMove
   return out;
 }
 
-function stepsFrom(board: readonly (Piece | null)[], from: number): CheckersMove[] {
+function stepsFrom(board: readonly (Piece | null)[], from: number, flying = false): CheckersMove[] {
   const piece = board[from]!;
   const out: CheckersMove[] = [];
   for (const [dr, dc] of dirs(piece)) {
-    const to = at(rowOf(from) + dr, colOf(from) + dc);
-    if (to >= 0 && !board[to]) out.push({ from, path: [to], captures: [] });
+    // A flying king slides as far as the diagonal is open.
+    for (let k = 1; k < 8; k++) {
+      const to = at(rowOf(from) + dr * k, colOf(from) + dc * k);
+      if (to < 0 || board[to]) break;
+      out.push({ from, path: [to], captures: [] });
+      if (!(flying && piece.king)) break;
+    }
   }
   return out;
 }
@@ -135,9 +181,10 @@ export function legalMoves(s: CheckersState, seat: Seat = s.turn): CheckersMove[
   if (s.result.kind !== 'playing' || seat !== s.turn) return [];
   const mine: number[] = [];
   for (let sq = 0; sq < 64; sq++) if (s.board[sq]?.seat === seat && s.frozen[seat] !== sq) mine.push(sq);
-  const jumps = mine.flatMap((sq) => jumpsFrom(s.board, sq));
+  const flying = s.variant === 'modern';
+  const jumps = mine.flatMap((sq) => jumpsFrom(s.board, sq, flying));
   if (jumps.length) return jumps;
-  return mine.flatMap((sq) => stepsFrom(s.board, sq));
+  return mine.flatMap((sq) => stepsFrom(s.board, sq, flying));
 }
 
 function pieceCount(board: readonly (Piece | null)[], seat: Seat): number {

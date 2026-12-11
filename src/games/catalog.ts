@@ -53,7 +53,7 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'ultimate-ttt', name: 'Ultimate Tic Tac Toe', tagline: 'Nine boards, hidden mines.', minPlayers: 2, maxPlayers: 4, theme: 'theme-uttt', ready: true },
   { id: 'checkers', name: 'Checkers', tagline: 'Classic or Modern with traps.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', ready: true, variants: [
     { id: 'classic', label: 'Classic', hint: 'Standard American rules.' },
-    { id: 'modern', label: 'Modern', hint: 'Classic plus four hidden traps, one per quarter of the board.' },
+    { id: 'modern', label: 'Modern', hint: 'Flying kings that slide the whole diagonal, plus four hidden traps, one per quarter of the board.' },
   ] },
   { id: 'morris', name: "Nine Men's Morris", tagline: 'Make a mill, take a piece.', minPlayers: 2, maxPlayers: 2, theme: 'theme-morris', ready: true },
   { id: 'go', name: 'Go', tagline: 'Surround to capture.', minPlayers: 2, maxPlayers: 2, theme: 'theme-go', turnSeconds: 30, ready: true, variants: [

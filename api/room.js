@@ -686,12 +686,53 @@ function dirs(p) {
 		[1, 1]
 	] : [[f, -1], [f, 1]];
 }
-/** All jump sequences for the piece on `from`, following American rules. */
-function jumpsFrom(board, from) {
+/** Squares a piece may occupy mid-move: empty, or the square it started on. */
+var open = (board, sq, from) => sq === from || !board[sq];
+/** Flying-king jumps from `sq`: [captured square, landing square] pairs. */
+function flyingJumps(board, seat, from, sq, captures) {
+	const out = [];
+	for (const [dr, dc] of [
+		[-1, -1],
+		[-1, 1],
+		[1, -1],
+		[1, 1]
+	]) {
+		let r = rowOf(sq) + dr;
+		let c = colOf(sq) + dc;
+		while (at(r, c) >= 0 && open(board, at(r, c), from)) {
+			r += dr;
+			c += dc;
+		}
+		const victim = at(r, c);
+		if (victim < 0 || board[victim].seat === seat || captures.includes(victim)) continue;
+		r += dr;
+		c += dc;
+		while (at(r, c) >= 0 && open(board, at(r, c), from)) {
+			out.push([victim, at(r, c)]);
+			r += dr;
+			c += dc;
+		}
+	}
+	return out;
+}
+/** All jump sequences for the piece on `from` (American rules; flying kings in Modern). */
+function jumpsFrom(board, from, flying = false) {
 	const piece = board[from];
 	const out = [];
 	const walk = (sq, path, captures, king) => {
 		let extended = false;
+		if (king && flying) {
+			for (const [mid, land] of flyingJumps(board, piece.seat, from, sq, captures)) {
+				extended = true;
+				walk(land, [...path, land], [...captures, mid], king);
+			}
+			if (!extended && path.length > 0) out.push({
+				from,
+				path,
+				captures
+			});
+			return;
+		}
 		for (const [dr, dc] of dirs({
 			seat: piece.seat,
 			king
@@ -721,16 +762,18 @@ function jumpsFrom(board, from) {
 	walk(from, [], [], piece.king);
 	return out;
 }
-function stepsFrom(board, from) {
+function stepsFrom(board, from, flying = false) {
 	const piece = board[from];
 	const out = [];
-	for (const [dr, dc] of dirs(piece)) {
-		const to = at(rowOf(from) + dr, colOf(from) + dc);
-		if (to >= 0 && !board[to]) out.push({
+	for (const [dr, dc] of dirs(piece)) for (let k = 1; k < 8; k++) {
+		const to = at(rowOf(from) + dr * k, colOf(from) + dc * k);
+		if (to < 0 || board[to]) break;
+		out.push({
 			from,
 			path: [to],
 			captures: []
 		});
+		if (!(flying && piece.king)) break;
 	}
 	return out;
 }
@@ -738,9 +781,10 @@ function legalMoves$3(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	const mine = [];
 	for (let sq = 0; sq < 64; sq++) if (s.board[sq]?.seat === seat && s.frozen[seat] !== sq) mine.push(sq);
-	const jumps = mine.flatMap((sq) => jumpsFrom(s.board, sq));
+	const flying = s.variant === "modern";
+	const jumps = mine.flatMap((sq) => jumpsFrom(s.board, sq, flying));
 	if (jumps.length) return jumps;
-	return mine.flatMap((sq) => stepsFrom(s.board, sq));
+	return mine.flatMap((sq) => stepsFrom(s.board, sq, flying));
 }
 function pieceCount(board, seat) {
 	return board.reduce((n, p) => n + (p?.seat === seat ? 1 : 0), 0);
@@ -5368,7 +5412,7 @@ var GAMES = [
 		}, {
 			id: "modern",
 			label: "Modern",
-			hint: "Classic plus four hidden traps, one per quarter of the board."
+			hint: "Flying kings that slide the whole diagonal, plus four hidden traps, one per quarter of the board."
 		}]
 	},
 	{

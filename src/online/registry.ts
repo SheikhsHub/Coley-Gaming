@@ -12,6 +12,7 @@ import { morrisRules } from '../games/morris/rules';
 import { fourRules } from '../games/four/rules';
 import { tttRules } from '../games/ttt/rules';
 import { ludiRules } from '../games/ludi/rules';
+import { ERAS, EVENT_OPTIONS, redactTimeCapsule, timeCapsuleRules, type Era, type TimeCapsuleState } from '../games/timecapsule/rules';
 import { CARD_OPTIONS, factFibRules, redactFactFib, type FactFibState } from '../games/factfib/rules';
 import { hangmanRules, redactHangman, ROUND_OPTIONS, type HangmanState } from '../games/hangman/rules';
 import { bingoRules, PATTERNS, type BingoPattern } from '../games/bingo/rules';
@@ -112,6 +113,15 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
     // Time to read the answer before the next card's clock starts.
     pauseAfter: (events) => (events.some((e) => e.kind === 'reveal') ? 4500 : 0),
   },
+  timecapsule: {
+    rules: timeCapsuleRules,
+    turnSeconds: 25,
+    options: (c) => ({ events: capsuleEvents(c.settings?.events), era: capsuleEra(c.settings?.era) }),
+    // Each player's year stays secret until everyone has locked in.
+    redact: (state, seat, over) => redactTimeCapsule(state as TimeCapsuleState, seat, over),
+    concurrent: true,
+    pauseAfter: (events) => (events.some((e) => e.kind === 'reveal') ? 5000 : 0),
+  },
   hangman: {
     rules: hangmanRules,
     turnSeconds: 30,
@@ -194,6 +204,17 @@ export function imposterOptions(variant: string | undefined, settings: Record<st
 export function factFibCards(raw: unknown): number {
   const n = Number(raw);
   return (CARD_OPTIONS as readonly number[]).includes(n) ? n : 10;
+}
+
+/** Events in a Time Capsule game; unknown values become 12. */
+export function capsuleEvents(raw: unknown): number {
+  const n = Number(raw);
+  return (EVENT_OPTIONS as readonly number[]).includes(n) ? n : 12;
+}
+
+/** Time Capsule era; unknown values become all years. */
+export function capsuleEra(raw: unknown): Era {
+  return (ERAS as readonly unknown[]).includes(raw) ? (raw as Era) : 'all';
 }
 
 /** Words in a Hangman game; unknown values become 3. */

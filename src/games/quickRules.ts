@@ -123,6 +123,22 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: ['Don’t park a piece just in front of someone else’s. Six squares ahead of them is the danger zone.'],
     },
   ],
+  timecapsule: [
+    {
+      title: 'Rules',
+      items: [
+        'An event appears: a movie, a song, a gadget, a big moment.',
+        'Everyone picks the year it happened in secret: on their own phone in a room, or in turn on one screen while the others look away.',
+        'The closest guess wins the event’s 200, 400 or 600. Players equally close all score.',
+        'An exact year pays double, and the last event of the match is worth double too.',
+        'Highest score after the last event wins; a tie goes to sudden-death events for the tied leaders.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: ['Being close is enough. If you are stuck between two years, pick the middle and let the others overshoot.'],
+    },
+  ],
   factfib: [
     {
       title: 'Rules',

@@ -327,7 +327,7 @@ var MINES_PER_REGION = {
 	nine: 1,
 	grid: 2
 };
-function createState$14(players, mineMap) {
+function createState$15(players, mineMap) {
 	const mode = players === 2 ? "nine" : "grid";
 	return {
 		mode,
@@ -382,7 +382,7 @@ function gridFourAt(cells, cell) {
 	}
 	return null;
 }
-function legalMoves$13(s) {
+function legalMoves$14(s) {
 	if (s.result.kind !== "playing") return [];
 	const out = [];
 	if (s.mode === "grid") {
@@ -453,10 +453,10 @@ function clone$1(s) {
 		mines: s.mines.slice()
 	};
 }
-function applyMove$16(state, seat, cell, rng) {
+function applyMove$17(state, seat, cell, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	if (!legalMoves$13(state).includes(cell)) throw new Error(`illegal move ${cell}`);
+	if (!legalMoves$14(state).includes(cell)) throw new Error(`illegal move ${cell}`);
 	const s = clone$1(state);
 	const events = [{
 		kind: "place",
@@ -502,9 +502,9 @@ function applyMove$16(state, seat, cell, rng) {
 	if (s.result.kind === "playing") {
 		setForced(s, cell);
 		advanceTurn(s, events);
-		if (legalMoves$13(s).length === 0) {
+		if (legalMoves$14(s).length === 0) {
 			s.forced = null;
-			if (legalMoves$13(s).length === 0) s.result = { kind: "draw" };
+			if (legalMoves$14(s).length === 0) s.result = { kind: "draw" };
 		}
 	}
 	if (s.result.kind === "won") events.push({
@@ -516,7 +516,7 @@ function applyMove$16(state, seat, cell, rng) {
 		events
 	};
 }
-function onTimeout$13(state, seat) {
+function onTimeout$14(state, seat) {
 	if (seat !== state.turn) return {
 		state,
 		events: []
@@ -598,8 +598,8 @@ function scoreMove(s, cell, seat) {
 	score += local === 4 ? 15 : local % 2 === 0 ? 8 : 0;
 	return score;
 }
-function chooseMove$14(s, seat, level, rng) {
-	const moves = legalMoves$13(s);
+function chooseMove$15(s, seat, level, rng) {
+	const moves = legalMoves$14(s);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") return moves.find((m) => wouldWinGame(s, m, seat)) ?? moves[randomInt(rng, moves.length)];
 	let best = -1e400;
@@ -619,14 +619,14 @@ var utttRules = {
 	maxPlayers: 4,
 	setup: (players, _options, rng) => {
 		const mode = players === 2 ? "nine" : "grid";
-		return createState$14(players, placeBalancedMines(mineRegions(mode), MINES_PER_REGION[mode], rng).cells);
+		return createState$15(players, placeBalancedMines(mineRegions(mode), MINES_PER_REGION[mode], rng).cells);
 	},
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => seat === s.turn ? legalMoves$13(s) : [],
-	applyMove: applyMove$16,
-	onTimeout: onTimeout$13,
+	legalMoves: (s, seat) => seat === s.turn ? legalMoves$14(s) : [],
+	applyMove: applyMove$17,
+	onTimeout: onTimeout$14,
 	status: (s) => s.result,
-	chooseMove: chooseMove$14
+	chooseMove: chooseMove$15
 };
 // src/games/checkers/rules.ts
 var TRAPS = [
@@ -652,7 +652,7 @@ function trapRegions() {
 	for (let sq = 0; sq < 64; sq++) if (isDark(sq)) regions[(rowOf(sq) < 4 ? 0 : 2) + (colOf(sq) < 4 ? 0 : 1)].push(sq);
 	return regions;
 }
-function createState$13(variant, trapMap = []) {
+function createState$14(variant, trapMap = []) {
 	const board = Array(64).fill(null);
 	for (let sq = 0; sq < 64; sq++) {
 		if (!isDark(sq)) continue;
@@ -777,7 +777,7 @@ function stepsFrom(board, from, flying = false) {
 	}
 	return out;
 }
-function legalMoves$12(s, seat = s.turn) {
+function legalMoves$13(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	const mine = [];
 	for (let sq = 0; sq < 64; sq++) if (s.board[sq]?.seat === seat && s.frozen[seat] !== sq) mine.push(sq);
@@ -827,10 +827,10 @@ function finishTurn(s, mover, events) {
 		winners: [mover]
 	};
 	else if (s.pliesSinceCapture >= 80) s.result = { kind: "draw" };
-	else if (legalMoves$12(s).length === 0) {
+	else if (legalMoves$13(s).length === 0) {
 		const frozenSq = s.frozen[next];
 		if (frozenSq !== null && frozenSq !== void 0) {
-			if (legalMoves$12({
+			if (legalMoves$13({
 				...s,
 				frozen: s.frozen.map((f, i) => i === next ? null : f)
 			}).length > 0) {
@@ -840,7 +840,7 @@ function finishTurn(s, mover, events) {
 				});
 				s.frozen[next] = null;
 				s.turn = mover;
-				if (legalMoves$12(s).length === 0) s.result = { kind: "draw" };
+				if (legalMoves$13(s).length === 0) s.result = { kind: "draw" };
 				return;
 			}
 		}
@@ -892,10 +892,10 @@ function moveCore(state, seat, move) {
 		crowned
 	};
 }
-function applyMove$15(state, seat, move, rng) {
+function applyMove$16(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	const legal = legalMoves$12(state).find((m) => sameMove$1(m, move));
+	const legal = legalMoves$13(state).find((m) => sameMove$1(m, move));
 	if (!legal) throw new Error("illegal move");
 	const { s, events } = moveCore(state, seat, legal);
 	const to = legal.path[legal.path.length - 1];
@@ -932,7 +932,7 @@ function applyMove$15(state, seat, move, rng) {
 		events
 	};
 }
-function onTimeout$12(state, seat) {
+function onTimeout$13(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -961,7 +961,7 @@ function evaluate$2(board, seat) {
 	return score;
 }
 function search$2(s, depth, alpha, beta, me) {
-	const moves = legalMoves$12(s);
+	const moves = legalMoves$13(s);
 	if (moves.length === 0) return s.turn === me ? -1e5 - depth : 1e5 + depth;
 	if (depth === 0) return evaluate$2(s.board, me);
 	const maximizing = s.turn === me;
@@ -982,8 +982,8 @@ function search$2(s, depth, alpha, beta, me) {
 	}
 	return best;
 }
-function chooseMove$13(s, seat, level, rng) {
-	const moves = legalMoves$12(s, seat);
+function chooseMove$14(s, seat, level, rng) {
+	const moves = legalMoves$13(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") {
 		const most = Math.max(...moves.map((m) => m.captures.length));
@@ -1013,13 +1013,13 @@ var checkersRules = {
 	id: "checkers",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: (_players, options, rng) => createState$13(options.variant, options.variant === "modern" ? placeBalancedMines(trapRegions(), 1, rng).cells : []),
+	setup: (_players, options, rng) => createState$14(options.variant, options.variant === "modern" ? placeBalancedMines(trapRegions(), 1, rng).cells : []),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$12(s, seat),
-	applyMove: applyMove$15,
-	onTimeout: onTimeout$12,
+	legalMoves: (s, seat) => legalMoves$13(s, seat),
+	applyMove: applyMove$16,
+	onTimeout: onTimeout$13,
 	status: (s) => s.result,
-	chooseMove: chooseMove$13
+	chooseMove: chooseMove$14
 };
 var MILLS = (() => {
 	const m = [];
@@ -1061,7 +1061,7 @@ var ADJ = (() => {
 	}
 	return adj;
 })();
-function createState$12() {
+function createState$13() {
 	return {
 		points: Array(24).fill(null),
 		inHand: [9, 9],
@@ -1108,7 +1108,7 @@ function makesMill(points, seat, from, to) {
 	next[to] = seat;
 	return inMill(next, to);
 }
-function legalMoves$11(s, seat = s.turn) {
+function legalMoves$12(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	const out = [];
 	for (const [from, to] of baseMoves(s, seat)) {
@@ -1161,16 +1161,16 @@ function settle$1(s, mover) {
 		kind: "won",
 		winners: [mover]
 	};
-	else if (legalMoves$11(s, opp).length === 0) s.result = {
+	else if (legalMoves$12(s, opp).length === 0) s.result = {
 		kind: "won",
 		winners: [mover]
 	};
 	else if (s.pliesSinceRemoval >= 100) s.result = { kind: "draw" };
 }
-function applyMove$14(state, seat, move) {
+function applyMove$15(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	if (!legalMoves$11(state).some((m) => sameMove(m, move))) throw new Error("illegal move");
+	if (!legalMoves$12(state).some((m) => sameMove(m, move))) throw new Error("illegal move");
 	const s = rawApply(state, seat, move);
 	const events = [{
 		kind: move.from === null ? "place" : "move",
@@ -1197,7 +1197,7 @@ function applyMove$14(state, seat, move) {
 		events
 	};
 }
-function onTimeout$11(state, seat) {
+function onTimeout$12(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1207,7 +1207,7 @@ function onTimeout$11(state, seat) {
 		turn: 1 - seat,
 		pliesSinceRemoval: state.pliesSinceRemoval + 1
 	};
-	if (legalMoves$11(s).length === 0) s.result = {
+	if (legalMoves$12(s).length === 0) s.result = {
 		kind: "won",
 		winners: [seat]
 	};
@@ -1218,7 +1218,7 @@ function onTimeout$11(state, seat) {
 }
 /** Moves that make a mill right now. */
 function millMoves(s, seat) {
-	return legalMoves$11(s, seat).filter((m) => makesMill(s.points, seat, m.from, m.to));
+	return legalMoves$12(s, seat).filter((m) => makesMill(s.points, seat, m.from, m.to));
 }
 function evaluate$1(s, me) {
 	if (s.result.kind === "won") return s.result.winners[0] === me ? 1e5 : -1e5;
@@ -1238,7 +1238,7 @@ function evaluate$1(s, me) {
 }
 function search$1(s, depth, alpha, beta, me) {
 	if (depth === 0 || s.result.kind !== "playing") return evaluate$1(s, me);
-	const moves = legalMoves$11(s);
+	const moves = legalMoves$12(s);
 	const maximizing = s.turn === me;
 	let best = maximizing ? -1e400 : 1e400;
 	for (const m of moves) {
@@ -1256,8 +1256,8 @@ function search$1(s, depth, alpha, beta, me) {
 	}
 	return best;
 }
-function chooseMove$12(s, seat, level, rng) {
-	const moves = legalMoves$11(s, seat);
+function chooseMove$13(s, seat, level, rng) {
+	const moves = legalMoves$12(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") {
 		const mills = millMoves(s, seat);
@@ -1282,15 +1282,15 @@ var morrisRules = {
 	id: "morris",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: () => createState$12(),
+	setup: () => createState$13(),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$11(s, seat),
-	applyMove: (s, seat, m) => applyMove$14(s, seat, m),
-	onTimeout: onTimeout$11,
+	legalMoves: (s, seat) => legalMoves$12(s, seat),
+	applyMove: (s, seat, m) => applyMove$15(s, seat, m),
+	onTimeout: onTimeout$12,
 	status: (s) => s.result,
-	chooseMove: chooseMove$12
+	chooseMove: chooseMove$13
 };
-function createState$11() {
+function createState$12() {
 	return {
 		cells: Array(42).fill(null),
 		turn: 0,
@@ -1304,7 +1304,7 @@ function dropCell(cells, col) {
 	for (let r = 5; r >= 0; r--) if (cells[r * 7 + col] === null) return r * 7 + col;
 	return -1;
 }
-function legalMoves$10(s, seat = s.turn) {
+function legalMoves$11(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	return Array.from({ length: 7 }, (_, c) => c).filter((c) => s.cells[c] === null);
 }
@@ -1335,7 +1335,7 @@ function lineThrough(cells, cell) {
 	}
 	return [];
 }
-function applyMove$13(state, seat, col) {
+function applyMove$14(state, seat, col) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!Number.isInteger(col) || col < 0 || col >= 7) throw new Error("bad column");
@@ -1375,7 +1375,7 @@ function applyMove$13(state, seat, col) {
 	};
 }
 /** Time ran out: the player loses that turn (brief default). */
-function onTimeout$10(state, seat) {
+function onTimeout$11(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1442,8 +1442,8 @@ function search(cells, turn, me, depth, alpha, beta) {
 	}
 	return best;
 }
-function chooseMove$11(s, seat, level, rng) {
-	const moves = legalMoves$10(s, seat);
+function chooseMove$12(s, seat, level, rng) {
+	const moves = legalMoves$11(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	const cells = s.cells.slice();
 	const wins = (col, who) => {
@@ -1476,16 +1476,16 @@ var fourRules = {
 	id: "four",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: () => createState$11(),
+	setup: () => createState$12(),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$10(s, seat),
-	applyMove: (s, seat, move) => applyMove$13(s, seat, move),
-	onTimeout: onTimeout$10,
+	legalMoves: (s, seat) => legalMoves$11(s, seat),
+	applyMove: (s, seat, move) => applyMove$14(s, seat, move),
+	onTimeout: onTimeout$11,
 	status: (s) => s.result,
-	chooseMove: chooseMove$11
+	chooseMove: chooseMove$12
 };
 // src/games/ttt/rules.ts
-function createState$10(players, variant = "classic") {
+function createState$11(players, variant = "classic") {
 	const v = players > 2 ? "modern" : variant;
 	const size = v === "classic" ? 3 : 6;
 	return {
@@ -1526,11 +1526,11 @@ function winLine(s, cells, cell) {
 	if (who === null || who === void 0) return [];
 	return lines(s.size, s.need).find((l) => l.includes(cell) && l.every((i) => cells[i] === who)) ?? [];
 }
-function legalMoves$9(s, seat = s.turn) {
+function legalMoves$10(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	return s.cells.flatMap((c, i) => c === null ? [i] : []);
 }
-function applyMove$12(state, seat, cell) {
+function applyMove$13(state, seat, cell) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!Number.isInteger(cell) || cell < 0 || cell >= state.cells.length || state.cells[cell] !== null) throw new Error("That square is taken.");
@@ -1569,7 +1569,7 @@ function applyMove$12(state, seat, cell) {
 	};
 }
 /** Time ran out: the player loses that turn. */
-function onTimeout$9(state, seat) {
+function onTimeout$10(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1620,8 +1620,8 @@ function cellValue(s, cell, me) {
 	}
 	return v;
 }
-function chooseMove$10(s, seat, level, rng) {
-	const moves = legalMoves$9(s, seat);
+function chooseMove$11(s, seat, level, rng) {
+	const moves = legalMoves$10(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	const pick = (xs) => xs[randomInt(rng, xs.length)];
 	const win = moves.filter((c) => wins(s, c, seat));
@@ -1655,13 +1655,13 @@ var tttRules = {
 	id: "ttt",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, o) => createState$10(players, o?.variant ?? "classic"),
+	setup: (players, o) => createState$11(players, o?.variant ?? "classic"),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$9(s, seat),
-	applyMove: (s, seat, move) => applyMove$12(s, seat, move),
-	onTimeout: onTimeout$9,
+	legalMoves: (s, seat) => legalMoves$10(s, seat),
+	applyMove: (s, seat, move) => applyMove$13(s, seat, move),
+	onTimeout: onTimeout$10,
 	status: (s) => s.result,
-	chooseMove: chooseMove$10
+	chooseMove: chooseMove$11
 };
 /** Absolute squares where pieces cannot be captured: starts and stars. */
 var SAFE = /* @__PURE__ */ new Set([
@@ -1678,7 +1678,7 @@ var SAFE = /* @__PURE__ */ new Set([
 function armsFor(players) {
 	return players === 2 ? [0, 2] : Array.from({ length: players }, (_, i) => i);
 }
-function createState$9(players) {
+function createState$10(players) {
 	if (players < 2 || players > 4) throw new Error("Ludi needs 2–4 players");
 	return {
 		players,
@@ -1711,7 +1711,7 @@ function movable(s, seat) {
 	if (s.phase !== "move" || s.die === null || seat !== s.turn) return [];
 	return s.pieces[seat].flatMap((p, i) => target(p, s.die) !== null ? [i] : []);
 }
-function legalMoves$8(s, seat) {
+function legalMoves$9(s, seat) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	if (s.phase === "roll") return [{ kind: "roll" }];
 	return movable(s, seat).map((piece) => ({
@@ -1720,7 +1720,7 @@ function legalMoves$8(s, seat) {
 	}));
 }
 var next$1 = (s, seat) => (seat + 1) % s.players;
-function applyMove$11(state, seat, move, rng) {
+function applyMove$12(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	const events = [];
@@ -1848,7 +1848,7 @@ function applyMove$11(state, seat, move, rng) {
 	};
 }
 /** Time ran out: the player loses the turn. */
-function onTimeout$8(state, seat) {
+function onTimeout$9(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1879,8 +1879,8 @@ function threatened(s, seat, sq, pieces) {
 		});
 	});
 }
-function chooseMove$9(s, seat, level, rng) {
-	const moves = legalMoves$8(s, seat);
+function chooseMove$10(s, seat, level, rng) {
+	const moves = legalMoves$9(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (moves[0].kind === "roll" || level === "simple") return moves[randomInt(rng, moves.length)];
 	const arm = s.arms[seat];
@@ -1910,14 +1910,2919 @@ var ludiRules = {
 	id: "ludi",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players) => createState$9(players),
+	setup: (players) => createState$10(players),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
+	legalMoves: legalMoves$9,
+	applyMove: applyMove$12,
+	onTimeout: onTimeout$9,
+	status: (s) => s.result,
+	chooseMove: chooseMove$10
+};
+// src/games/timecapsule/events.ts
+var EVENTS = [
+	{
+		"y": 1985,
+		"cat": "Tech",
+		"t": "The Nintendo Entertainment System launches in North America",
+		"v": 400,
+		"note": "Test-launched in New York in October 1985.",
+		"era": "classic"
+	},
+	{
+		"y": 1985,
+		"cat": "Tech",
+		"t": "Microsoft releases Windows 1.0",
+		"v": 600,
+		"note": "November 1985.",
+		"era": "classic"
+	},
+	{
+		"y": 1989,
+		"cat": "Tech",
+		"t": "The original Game Boy goes on sale in North America",
+		"v": 400,
+		"note": "Came bundled with Tetris.",
+		"era": "classic"
+	},
+	{
+		"y": 1989,
+		"cat": "Tech",
+		"t": "The Sega Genesis launches in North America",
+		"v": 600,
+		"note": "August 1989, two years before the Super Nintendo.",
+		"era": "classic"
+	},
+	{
+		"y": 1991,
+		"cat": "Tech",
+		"t": "The Super Nintendo launches in North America",
+		"v": 400,
+		"note": "August 1991, bundled with Super Mario World.",
+		"era": "classic"
+	},
+	{
+		"y": 1991,
+		"cat": "Games",
+		"t": "Sonic the Hedgehog makes his first video game appearance",
+		"v": 400,
+		"note": "Sega Genesis, June 1991.",
+		"era": "classic"
+	},
+	{
+		"y": 1991,
+		"cat": "Games",
+		"t": "Street Fighter II hits arcades",
+		"v": 600,
+		"note": "February 1991.",
+		"era": "classic"
+	},
+	{
+		"y": 1992,
+		"cat": "Games",
+		"t": "Mortal Kombat hits arcades",
+		"v": 600,
+		"note": "October 1992. Its violence helped create the ESRB ratings in 1994.",
+		"era": "classic"
+	},
+	{
+		"y": 1995,
+		"cat": "Tech",
+		"t": "Windows 95 launches with the Start button",
+		"v": 200,
+		"note": "August 24, 1995. Commercial used the Rolling Stones' \"Start Me Up.\"",
+		"era": "classic"
+	},
+	{
+		"y": 1995,
+		"cat": "Tech",
+		"t": "The Sony PlayStation launches in North America",
+		"v": 400,
+		"note": "September 9, 1995, priced at $299.",
+		"era": "classic"
+	},
+	{
+		"y": 1996,
+		"cat": "Tech",
+		"t": "The Nintendo 64 launches in North America",
+		"v": 400,
+		"note": "September 1996 with Super Mario 64.",
+		"era": "classic"
+	},
+	{
+		"y": 1997,
+		"cat": "Games",
+		"t": "GoldenEye 007 comes out on the Nintendo 64",
+		"v": 600,
+		"note": "August 1997.",
+		"era": "classic"
+	},
+	{
+		"y": 1997,
+		"cat": "Tech",
+		"t": "DVD players go on sale in the United States",
+		"v": 600,
+		"note": "March 1997.",
+		"era": "classic"
+	},
+	{
+		"y": 1997,
+		"cat": "Tech",
+		"t": "AOL Instant Messenger (AIM) launches",
+		"v": 600,
+		"note": "May 1997.",
+		"era": "classic"
+	},
+	{
+		"y": 1998,
+		"cat": "Tech",
+		"t": "Google is founded in a Menlo Park garage",
+		"v": 400,
+		"note": "September 1998, by Larry Page and Sergey Brin.",
+		"era": "classic"
+	},
+	{
+		"y": 1998,
+		"cat": "Games",
+		"t": "Pokémon Red and Blue come out in North America",
+		"v": 400,
+		"note": "September 1998.",
+		"era": "classic"
+	},
+	{
+		"y": 1998,
+		"cat": "Tech",
+		"t": "The candy-colored iMac G3 is released",
+		"v": 600,
+		"note": "August 1998, in Bondi Blue.",
+		"era": "classic"
+	},
+	{
+		"y": 1999,
+		"cat": "Tech",
+		"t": "Napster launches and music sharing explodes",
+		"v": 400,
+		"note": "June 1999.",
+		"era": "classic"
+	},
+	{
+		"y": 2e3,
+		"cat": "Tech",
+		"t": "The PlayStation 2 launches in North America",
+		"v": 400,
+		"note": "October 2000. Best-selling console ever.",
+		"era": "classic"
+	},
+	{
+		"y": 2e3,
+		"cat": "Games",
+		"t": "The Sims is released",
+		"v": 600,
+		"note": "February 2000.",
+		"era": "classic"
+	},
+	{
+		"y": 2001,
+		"cat": "Tech",
+		"t": "Apple unveils the first iPod",
+		"v": 200,
+		"note": "\"1,000 songs in your pocket,\" October 2001.",
+		"era": "classic"
+	},
+	{
+		"y": 2001,
+		"cat": "Tech",
+		"t": "The original Xbox launches",
+		"v": 400,
+		"note": "November 2001 with Halo: Combat Evolved.",
+		"era": "classic"
+	},
+	{
+		"y": 2001,
+		"cat": "Tech",
+		"t": "Wikipedia goes online",
+		"v": 600,
+		"note": "January 15, 2001.",
+		"era": "classic"
+	},
+	{
+		"y": 2001,
+		"cat": "Games",
+		"t": "Grand Theft Auto III is released",
+		"v": 600,
+		"note": "October 2001.",
+		"era": "classic"
+	},
+	{
+		"y": 2003,
+		"cat": "Tech",
+		"t": "MySpace launches",
+		"v": 400,
+		"note": "August 2003. Tom was everyone's first friend.",
+		"era": "classic"
+	},
+	{
+		"y": 2004,
+		"cat": "Tech",
+		"t": "\"TheFacebook\" launches at Harvard",
+		"v": 200,
+		"note": "February 2004.",
+		"era": "classic"
+	},
+	{
+		"y": 2004,
+		"cat": "Tech",
+		"t": "Gmail launches on April Fools' Day",
+		"v": 600,
+		"note": "April 1, 2004, invite-only with 1 GB of storage.",
+		"era": "classic"
+	},
+	{
+		"y": 2004,
+		"cat": "Tech",
+		"t": "The Motorola Razr V3 flip phone is released",
+		"v": 400,
+		"note": "Late 2004.",
+		"era": "classic"
+	},
+	{
+		"y": 2004,
+		"cat": "Games",
+		"t": "World of Warcraft launches",
+		"v": 600,
+		"note": "November 2004.",
+		"era": "classic"
+	},
+	{
+		"y": 2005,
+		"cat": "Tech",
+		"t": "The first YouTube video, \"Me at the zoo,\" is uploaded",
+		"v": 400,
+		"note": "April 23, 2005.",
+		"era": "classic"
+	},
+	{
+		"y": 2005,
+		"cat": "Tech",
+		"t": "The Xbox 360 launches",
+		"v": 400,
+		"note": "November 2005.",
+		"era": "classic"
+	},
+	{
+		"y": 2006,
+		"cat": "Tech",
+		"t": "Twitter sends its first tweet",
+		"v": 400,
+		"note": "March 2006, by Jack Dorsey.",
+		"era": "classic"
+	},
+	{
+		"y": 2006,
+		"cat": "Tech",
+		"t": "The Nintendo Wii launches",
+		"v": 200,
+		"note": "November 2006. Wii Sports was in the box.",
+		"era": "classic"
+	},
+	{
+		"y": 2007,
+		"cat": "Tech",
+		"t": "The first iPhone goes on sale",
+		"v": 200,
+		"note": "June 29, 2007.",
+		"era": "classic"
+	},
+	{
+		"y": 2007,
+		"cat": "Tech",
+		"t": "Netflix starts streaming movies online",
+		"v": 600,
+		"note": "January 2007. It had mailed DVDs since 1998.",
+		"era": "classic"
+	},
+	{
+		"y": 2008,
+		"cat": "Tech",
+		"t": "Apple's App Store opens",
+		"v": 400,
+		"note": "July 2008 with about 500 apps.",
+		"era": "classic"
+	},
+	{
+		"y": 2009,
+		"cat": "Games",
+		"t": "Angry Birds is released",
+		"v": 400,
+		"note": "December 2009, first on iPhone.",
+		"era": "classic"
+	},
+	{
+		"y": 2010,
+		"cat": "Tech",
+		"t": "The first iPad goes on sale",
+		"v": 200,
+		"note": "April 2010.",
+		"era": "classic"
+	},
+	{
+		"y": 2010,
+		"cat": "Tech",
+		"t": "Instagram launches",
+		"v": 400,
+		"note": "October 2010, iPhone only.",
+		"era": "classic"
+	},
+	{
+		"y": 2011,
+		"cat": "Tech",
+		"t": "Snapchat launches (first called Picaboo)",
+		"v": 600,
+		"note": "July 2011.",
+		"era": "classic"
+	},
+	{
+		"y": 1997,
+		"cat": "Tech",
+		"t": "Netflix is founded as a DVD-by-mail company",
+		"v": 600,
+		"note": "Founded August 1997; DVD rentals began in 1998.",
+		"era": "classic"
+	},
+	{
+		"y": 1995,
+		"cat": "Tech",
+		"t": "Amazon.com opens for business, selling books",
+		"v": 600,
+		"note": "July 1995.",
+		"era": "classic"
+	},
+	{
+		"y": 1995,
+		"cat": "Tech",
+		"t": "eBay is founded (originally AuctionWeb)",
+		"v": 600,
+		"note": "September 1995. The first item sold was a broken laser pointer.",
+		"era": "classic"
+	},
+	{
+		"y": 1990,
+		"cat": "Science",
+		"t": "The Hubble Space Telescope is launched",
+		"v": 400,
+		"note": "April 1990 aboard Space Shuttle Discovery.",
+		"era": "classic"
+	},
+	{
+		"y": 1996,
+		"cat": "Science",
+		"t": "Dolly the sheep, the first cloned mammal, is born",
+		"v": 400,
+		"note": "July 1996. Announced to the world in February 1997.",
+		"era": "classic"
+	},
+	{
+		"y": 1997,
+		"cat": "Science",
+		"t": "Mars Pathfinder lands its Sojourner rover on Mars",
+		"v": 600,
+		"note": "July 4, 1997.",
+		"era": "classic"
+	},
+	{
+		"y": 2006,
+		"cat": "Science",
+		"t": "Pluto is demoted to a dwarf planet",
+		"v": 400,
+		"note": "August 2006, by the International Astronomical Union.",
+		"era": "classic"
+	},
+	{
+		"y": 2011,
+		"cat": "Science",
+		"t": "The final Space Shuttle mission lands",
+		"v": 600,
+		"note": "Atlantis, July 2011.",
+		"era": "classic"
+	},
+	{
+		"y": 2003,
+		"cat": "Science",
+		"t": "The Human Genome Project is declared complete",
+		"v": 600,
+		"note": "April 2003.",
+		"era": "classic"
+	},
+	{
+		"y": 1993,
+		"cat": "Toys",
+		"t": "Beanie Babies are introduced by Ty",
+		"v": 400,
+		"note": "The \"Original Nine\" came out in 1993.",
+		"era": "classic"
+	},
+	{
+		"y": 1996,
+		"cat": "Toys",
+		"t": "Tickle Me Elmo causes holiday shopping stampedes",
+		"v": 200,
+		"note": "Christmas 1996.",
+		"era": "classic"
+	},
+	{
+		"y": 1998,
+		"cat": "Toys",
+		"t": "Furby is released",
+		"v": 200,
+		"note": "October 1998.",
+		"era": "classic"
+	},
+	{
+		"y": 1997,
+		"cat": "Toys",
+		"t": "Tamagotchi virtual pets arrive in the United States",
+		"v": 400,
+		"note": "May 1997. Launched in Japan in 1996.",
+		"era": "classic"
+	},
+	{
+		"y": 1999,
+		"cat": "Toys",
+		"t": "Pokémon trading cards are released in the United States",
+		"v": 400,
+		"note": "January 1999 by Wizards of the Coast.",
+		"era": "classic"
+	},
+	{
+		"y": 2001,
+		"cat": "Toys",
+		"t": "Bratz dolls are launched",
+		"v": 600,
+		"note": "June 2001.",
+		"era": "classic"
+	},
+	{
+		"y": 2e3,
+		"cat": "Toys",
+		"t": "The Razor kick scooter becomes the must-have toy",
+		"v": 600,
+		"note": "Its big year was 2000.",
+		"era": "classic"
+	},
+	{
+		"y": 1987,
+		"cat": "Toys",
+		"t": "The Teenage Mutant Ninja Turtles cartoon premieres",
+		"v": 600,
+		"note": "December 1987 as a five-part miniseries.",
+		"era": "classic"
+	},
+	{
+		"y": 1993,
+		"cat": "TV",
+		"t": "Mighty Morphin Power Rangers premieres in the US",
+		"v": 400,
+		"note": "August 1993.",
+		"era": "classic"
+	},
+	{
+		"y": 1990,
+		"cat": "Toys",
+		"t": "The Super Soaker water gun is introduced",
+		"v": 600,
+		"note": "1990, first sold as the \"Power Drencher.\"",
+		"era": "classic"
+	},
+	{
+		"y": 1989,
+		"cat": "Toys",
+		"t": "Reebok releases The Pump sneaker",
+		"v": 600,
+		"note": "November 1989.",
+		"era": "classic"
+	},
+	{
+		"y": 1985,
+		"cat": "Style",
+		"t": "Nike releases the first Air Jordan sneaker",
+		"v": 400,
+		"note": "The Air Jordan 1, 1985.",
+		"era": "classic"
+	},
+	{
+		"y": 1988,
+		"cat": "Style",
+		"t": "Nike debuts its \"Just Do It\" slogan",
+		"v": 600,
+		"note": "1988.",
+		"era": "classic"
+	},
+	{
+		"y": 2002,
+		"cat": "Style",
+		"t": "Crocs foam clogs debut",
+		"v": 600,
+		"note": "At a Florida boat show in 2002.",
+		"era": "classic"
+	},
+	{
+		"y": 2004,
+		"cat": "Style",
+		"t": "Yellow Livestrong wristbands become a craze",
+		"v": 600,
+		"note": "Launched May 2004.",
+		"era": "classic"
+	},
+	{
+		"y": 1985,
+		"cat": "Movies",
+		"t": "Back to the Future is released",
+		"v": 200,
+		"note": "July 1985.",
+		"era": "classic"
+	},
+	{
+		"y": 1986,
+		"cat": "Movies",
+		"t": "Top Gun is released",
+		"v": 200,
+		"note": "May 1986.",
+		"era": "classic"
+	},
+	{
+		"y": 1988,
+		"cat": "Movies",
+		"t": "Coming to America is released",
+		"v": 200,
+		"note": "June 1988.",
+		"era": "classic"
+	},
+	{
+		"y": 1989,
+		"cat": "Movies",
+		"t": "Do the Right Thing is released",
+		"v": 400,
+		"note": "Spike Lee, June 1989.",
+		"era": "classic"
+	},
+	{
+		"y": 1989,
+		"cat": "Movies",
+		"t": "Tim Burton's Batman, with Michael Keaton, is released",
+		"v": 400,
+		"note": "June 1989.",
+		"era": "classic"
+	},
+	{
+		"y": 1990,
+		"cat": "Movies",
+		"t": "Home Alone is released",
+		"v": 200,
+		"note": "November 1990.",
+		"era": "classic"
+	},
+	{
+		"y": 1990,
+		"cat": "Movies",
+		"t": "House Party, starring Kid 'n Play, is released",
+		"v": 400,
+		"note": "March 1990.",
+		"era": "classic"
+	},
+	{
+		"y": 1991,
+		"cat": "Movies",
+		"t": "Boyz n the Hood is released",
+		"v": 400,
+		"note": "July 1991.",
+		"era": "classic"
+	},
+	{
+		"y": 1991,
+		"cat": "Movies",
+		"t": "Terminator 2: Judgment Day is released",
+		"v": 400,
+		"note": "July 1991.",
+		"era": "classic"
+	},
+	{
+		"y": 1991,
+		"cat": "Movies",
+		"t": "Disney's animated Beauty and the Beast is released",
+		"v": 400,
+		"note": "November 1991.",
+		"era": "classic"
+	},
+	{
+		"y": 1992,
+		"cat": "Movies",
+		"t": "Disney's Aladdin is released",
+		"v": 200,
+		"note": "November 1992.",
+		"era": "classic"
+	},
+	{
+		"y": 1992,
+		"cat": "Movies",
+		"t": "The Bodyguard, with Whitney Houston, is released",
+		"v": 400,
+		"note": "November 1992.",
+		"era": "classic"
+	},
+	{
+		"y": 1993,
+		"cat": "Movies",
+		"t": "Jurassic Park is released",
+		"v": 200,
+		"note": "June 1993.",
+		"era": "classic"
+	},
+	{
+		"y": 1993,
+		"cat": "Movies",
+		"t": "Menace II Society is released",
+		"v": 600,
+		"note": "May 1993.",
+		"era": "classic"
+	},
+	{
+		"y": 1994,
+		"cat": "Movies",
+		"t": "The Lion King is released",
+		"v": 200,
+		"note": "June 1994.",
+		"era": "classic"
+	},
+	{
+		"y": 1994,
+		"cat": "Movies",
+		"t": "Forrest Gump is released",
+		"v": 200,
+		"note": "July 1994.",
+		"era": "classic"
+	},
+	{
+		"y": 1994,
+		"cat": "Movies",
+		"t": "Pulp Fiction is released",
+		"v": 400,
+		"note": "October 1994.",
+		"era": "classic"
+	},
+	{
+		"y": 1995,
+		"cat": "Movies",
+		"t": "Friday, with Ice Cube and Chris Tucker, is released",
+		"v": 400,
+		"note": "April 1995.",
+		"era": "classic"
+	},
+	{
+		"y": 1995,
+		"cat": "Movies",
+		"t": "Toy Story, the first fully computer-animated feature, is released",
+		"v": 200,
+		"note": "November 1995.",
+		"era": "classic"
+	},
+	{
+		"y": 1995,
+		"cat": "Movies",
+		"t": "Bad Boys, with Will Smith and Martin Lawrence, is released",
+		"v": 400,
+		"note": "April 1995.",
+		"era": "classic"
+	},
+	{
+		"y": 1995,
+		"cat": "Movies",
+		"t": "Waiting to Exhale is released",
+		"v": 400,
+		"note": "December 1995.",
+		"era": "classic"
+	},
+	{
+		"y": 1996,
+		"cat": "Movies",
+		"t": "Independence Day is released",
+		"v": 200,
+		"note": "July 1996.",
+		"era": "classic"
+	},
+	{
+		"y": 1996,
+		"cat": "Movies",
+		"t": "Space Jam, with Michael Jordan, is released",
+		"v": 200,
+		"note": "November 1996.",
+		"era": "classic"
+	},
+	{
+		"y": 1996,
+		"cat": "Movies",
+		"t": "Set It Off is released",
+		"v": 600,
+		"note": "November 1996.",
+		"era": "classic"
+	},
+	{
+		"y": 1997,
+		"cat": "Movies",
+		"t": "Titanic is released",
+		"v": 200,
+		"note": "December 1997.",
+		"era": "classic"
+	},
+	{
+		"y": 1997,
+		"cat": "Movies",
+		"t": "Men in Black is released",
+		"v": 200,
+		"note": "July 1997.",
+		"era": "classic"
+	},
+	{
+		"y": 1998,
+		"cat": "Movies",
+		"t": "Armageddon is released",
+		"v": 400,
+		"note": "July 1998.",
+		"era": "classic"
+	},
+	{
+		"y": 1998,
+		"cat": "Movies",
+		"t": "Rush Hour is released",
+		"v": 400,
+		"note": "September 1998.",
+		"era": "classic"
+	},
+	{
+		"y": 1999,
+		"cat": "Movies",
+		"t": "The Matrix is released",
+		"v": 200,
+		"note": "March 1999.",
+		"era": "classic"
+	},
+	{
+		"y": 1999,
+		"cat": "Movies",
+		"t": "Star Wars: Episode I – The Phantom Menace is released",
+		"v": 400,
+		"note": "May 1999.",
+		"era": "classic"
+	},
+	{
+		"y": 2e3,
+		"cat": "Movies",
+		"t": "Gladiator is released",
+		"v": 400,
+		"note": "May 2000.",
+		"era": "classic"
+	},
+	{
+		"y": 2e3,
+		"cat": "Movies",
+		"t": "Love & Basketball is released",
+		"v": 400,
+		"note": "April 2000.",
+		"era": "classic"
+	},
+	{
+		"y": 2001,
+		"cat": "Movies",
+		"t": "Shrek is released",
+		"v": 200,
+		"note": "May 2001.",
+		"era": "classic"
+	},
+	{
+		"y": 2001,
+		"cat": "Movies",
+		"t": "The first Harry Potter film is released",
+		"v": 200,
+		"note": "November 2001.",
+		"era": "classic"
+	},
+	{
+		"y": 2001,
+		"cat": "Movies",
+		"t": "The Lord of the Rings: The Fellowship of the Ring is released",
+		"v": 400,
+		"note": "December 2001.",
+		"era": "classic"
+	},
+	{
+		"y": 2002,
+		"cat": "Movies",
+		"t": "Spider-Man, with Tobey Maguire, is released",
+		"v": 400,
+		"note": "May 2002.",
+		"era": "classic"
+	},
+	{
+		"y": 2002,
+		"cat": "Movies",
+		"t": "Barbershop, with Ice Cube, is released",
+		"v": 400,
+		"note": "September 2002.",
+		"era": "classic"
+	},
+	{
+		"y": 2003,
+		"cat": "Movies",
+		"t": "Finding Nemo is released",
+		"v": 200,
+		"note": "May 2003.",
+		"era": "classic"
+	},
+	{
+		"y": 2003,
+		"cat": "Movies",
+		"t": "Elf is released",
+		"v": 400,
+		"note": "November 2003.",
+		"era": "classic"
+	},
+	{
+		"y": 2004,
+		"cat": "Movies",
+		"t": "Mean Girls is released",
+		"v": 400,
+		"note": "April 2004.",
+		"era": "classic"
+	},
+	{
+		"y": 2004,
+		"cat": "Movies",
+		"t": "The Incredibles is released",
+		"v": 400,
+		"note": "November 2004.",
+		"era": "classic"
+	},
+	{
+		"y": 2005,
+		"cat": "Movies",
+		"t": "Diary of a Mad Black Woman, the first Madea movie, is released",
+		"v": 400,
+		"note": "February 2005.",
+		"era": "classic"
+	},
+	{
+		"y": 2005,
+		"cat": "Movies",
+		"t": "Batman Begins is released",
+		"v": 400,
+		"note": "June 2005.",
+		"era": "classic"
+	},
+	{
+		"y": 2006,
+		"cat": "Movies",
+		"t": "Dreamgirls is released",
+		"v": 400,
+		"note": "December 2006.",
+		"era": "classic"
+	},
+	{
+		"y": 2008,
+		"cat": "Movies",
+		"t": "Iron Man launches the Marvel Cinematic Universe",
+		"v": 200,
+		"note": "May 2008.",
+		"era": "classic"
+	},
+	{
+		"y": 2008,
+		"cat": "Movies",
+		"t": "The Dark Knight is released",
+		"v": 400,
+		"note": "July 2008.",
+		"era": "classic"
+	},
+	{
+		"y": 2009,
+		"cat": "Movies",
+		"t": "James Cameron's Avatar is released",
+		"v": 200,
+		"note": "December 2009.",
+		"era": "classic"
+	},
+	{
+		"y": 2012,
+		"cat": "Movies",
+		"t": "The Avengers assemble in theaters",
+		"v": 200,
+		"note": "May 2012.",
+		"era": "classic"
+	},
+	{
+		"y": 1995,
+		"cat": "Movies",
+		"t": "Clueless is released",
+		"v": 400,
+		"note": "July 1995.",
+		"era": "classic"
+	},
+	{
+		"y": 1996,
+		"cat": "Movies",
+		"t": "Scream is released",
+		"v": 600,
+		"note": "December 1996.",
+		"era": "classic"
+	},
+	{
+		"y": 1999,
+		"cat": "Movies",
+		"t": "The Sixth Sense is released",
+		"v": 400,
+		"note": "August 1999.",
+		"era": "classic"
+	},
+	{
+		"y": 1989,
+		"cat": "TV",
+		"t": "The Simpsons premieres as a weekly series",
+		"v": 400,
+		"note": "December 17, 1989.",
+		"era": "classic"
+	},
+	{
+		"y": 1989,
+		"cat": "TV",
+		"t": "Seinfeld premieres",
+		"v": 600,
+		"note": "July 1989, as The Seinfeld Chronicles.",
+		"era": "classic"
+	},
+	{
+		"y": 1989,
+		"cat": "TV",
+		"t": "Family Matters premieres",
+		"v": 600,
+		"note": "September 1989. Urkel showed up in season one.",
+		"era": "classic"
+	},
+	{
+		"y": 1990,
+		"cat": "TV",
+		"t": "The Fresh Prince of Bel-Air premieres",
+		"v": 200,
+		"note": "September 1990.",
+		"era": "classic"
+	},
+	{
+		"y": 1990,
+		"cat": "TV",
+		"t": "In Living Color premieres",
+		"v": 400,
+		"note": "April 1990.",
+		"era": "classic"
+	},
+	{
+		"y": 1992,
+		"cat": "TV",
+		"t": "Martin premieres on Fox",
+		"v": 400,
+		"note": "August 1992.",
+		"era": "classic"
+	},
+	{
+		"y": 1992,
+		"cat": "TV",
+		"t": "MTV's The Real World premieres",
+		"v": 600,
+		"note": "May 1992.",
+		"era": "classic"
+	},
+	{
+		"y": 1993,
+		"cat": "TV",
+		"t": "Living Single premieres",
+		"v": 400,
+		"note": "August 1993.",
+		"era": "classic"
+	},
+	{
+		"y": 1994,
+		"cat": "TV",
+		"t": "Friends premieres",
+		"v": 200,
+		"note": "September 1994.",
+		"era": "classic"
+	},
+	{
+		"y": 1994,
+		"cat": "TV",
+		"t": "Sister, Sister premieres",
+		"v": 600,
+		"note": "April 1994.",
+		"era": "classic"
+	},
+	{
+		"y": 1991,
+		"cat": "TV",
+		"t": "Rugrats premieres on Nickelodeon",
+		"v": 400,
+		"note": "August 1991, one of the first three Nicktoons.",
+		"era": "classic"
+	},
+	{
+		"y": 1996,
+		"cat": "TV",
+		"t": "Moesha premieres",
+		"v": 600,
+		"note": "January 1996.",
+		"era": "classic"
+	},
+	{
+		"y": 1996,
+		"cat": "TV",
+		"t": "Arthur premieres on PBS",
+		"v": 600,
+		"note": "October 1996.",
+		"era": "classic"
+	},
+	{
+		"y": 1998,
+		"cat": "TV",
+		"t": "The Pokémon cartoon debuts in the United States",
+		"v": 400,
+		"note": "September 1998.",
+		"era": "classic"
+	},
+	{
+		"y": 1998,
+		"cat": "TV",
+		"t": "MTV's Total Request Live (TRL) premieres",
+		"v": 600,
+		"note": "September 1998.",
+		"era": "classic"
+	},
+	{
+		"y": 1998,
+		"cat": "TV",
+		"t": "The final episode of Seinfeld airs",
+		"v": 400,
+		"note": "May 14, 1998.",
+		"era": "classic"
+	},
+	{
+		"y": 1999,
+		"cat": "TV",
+		"t": "SpongeBob SquarePants premieres",
+		"v": 200,
+		"note": "May 1, 1999.",
+		"era": "classic"
+	},
+	{
+		"y": 1999,
+		"cat": "TV",
+		"t": "The Sopranos premieres",
+		"v": 400,
+		"note": "January 1999.",
+		"era": "classic"
+	},
+	{
+		"y": 2e3,
+		"cat": "TV",
+		"t": "BET's 106 & Park premieres",
+		"v": 400,
+		"note": "September 2000.",
+		"era": "classic"
+	},
+	{
+		"y": 2e3,
+		"cat": "TV",
+		"t": "Survivor premieres in the United States",
+		"v": 400,
+		"note": "May 2000.",
+		"era": "classic"
+	},
+	{
+		"y": 2e3,
+		"cat": "TV",
+		"t": "Dora the Explorer premieres",
+		"v": 600,
+		"note": "August 2000.",
+		"era": "classic"
+	},
+	{
+		"y": 2002,
+		"cat": "TV",
+		"t": "American Idol premieres",
+		"v": 200,
+		"note": "June 2002. Kelly Clarkson won season one.",
+		"era": "classic"
+	},
+	{
+		"y": 2003,
+		"cat": "TV",
+		"t": "Chappelle's Show premieres",
+		"v": 400,
+		"note": "January 2003.",
+		"era": "classic"
+	},
+	{
+		"y": 2004,
+		"cat": "TV",
+		"t": "The final episode of Friends airs",
+		"v": 400,
+		"note": "May 6, 2004.",
+		"era": "classic"
+	},
+	{
+		"y": 2005,
+		"cat": "TV",
+		"t": "The Office (US) premieres",
+		"v": 400,
+		"note": "March 2005.",
+		"era": "classic"
+	},
+	{
+		"y": 2005,
+		"cat": "TV",
+		"t": "Grey's Anatomy premieres",
+		"v": 400,
+		"note": "March 2005.",
+		"era": "classic"
+	},
+	{
+		"y": 2005,
+		"cat": "TV",
+		"t": "Avatar: The Last Airbender premieres",
+		"v": 600,
+		"note": "February 2005.",
+		"era": "classic"
+	},
+	{
+		"y": 2008,
+		"cat": "TV",
+		"t": "Breaking Bad premieres",
+		"v": 400,
+		"note": "January 2008.",
+		"era": "classic"
+	},
+	{
+		"y": 2011,
+		"cat": "TV",
+		"t": "Game of Thrones premieres",
+		"v": 400,
+		"note": "April 2011.",
+		"era": "classic"
+	},
+	{
+		"y": 2011,
+		"cat": "TV",
+		"t": "The final episode of The Oprah Winfrey Show airs",
+		"v": 400,
+		"note": "May 25, 2011, after 25 seasons.",
+		"era": "classic"
+	},
+	{
+		"y": 1984,
+		"cat": "TV",
+		"t": "The Cosby Show premieres",
+		"v": 600,
+		"note": "September 1984.",
+		"era": "classic"
+	},
+	{
+		"y": 1991,
+		"cat": "TV",
+		"t": "Home Improvement premieres",
+		"v": 600,
+		"note": "September 1991.",
+		"era": "classic"
+	},
+	{
+		"y": 1993,
+		"cat": "TV",
+		"t": "The X-Files premieres",
+		"v": 600,
+		"note": "September 1993.",
+		"era": "classic"
+	},
+	{
+		"y": 1997,
+		"cat": "TV",
+		"t": "South Park premieres",
+		"v": 600,
+		"note": "August 1997.",
+		"era": "classic"
+	},
+	{
+		"y": 2006,
+		"cat": "TV",
+		"t": "Hannah Montana premieres",
+		"v": 400,
+		"note": "March 2006.",
+		"era": "classic"
+	},
+	{
+		"y": 2006,
+		"cat": "TV",
+		"t": "High School Musical premieres on Disney Channel",
+		"v": 400,
+		"note": "January 2006.",
+		"era": "classic"
+	},
+	{
+		"y": 2007,
+		"cat": "TV",
+		"t": "Keeping Up with the Kardashians premieres",
+		"v": 400,
+		"note": "October 2007.",
+		"era": "classic"
+	},
+	{
+		"y": 1985,
+		"cat": "Music",
+		"t": "\"We Are the World\" is released",
+		"v": 400,
+		"note": "March 1985.",
+		"era": "classic"
+	},
+	{
+		"y": 1985,
+		"cat": "Music",
+		"t": "Live Aid concerts are held in London and Philadelphia",
+		"v": 600,
+		"note": "July 13, 1985.",
+		"era": "classic"
+	},
+	{
+		"y": 1986,
+		"cat": "Music",
+		"t": "Run-DMC and Aerosmith release \"Walk This Way\"",
+		"v": 600,
+		"note": "1986.",
+		"era": "classic"
+	},
+	{
+		"y": 1987,
+		"cat": "Music",
+		"t": "Michael Jackson releases the album Bad",
+		"v": 400,
+		"note": "August 1987.",
+		"era": "classic"
+	},
+	{
+		"y": 1990,
+		"cat": "Music",
+		"t": "MC Hammer's \"U Can't Touch This\" is released",
+		"v": 400,
+		"note": "January 1990.",
+		"era": "classic"
+	},
+	{
+		"y": 1990,
+		"cat": "Music",
+		"t": "\"Ice Ice Baby\" becomes the first rap single to top the Hot 100",
+		"v": 600,
+		"note": "November 1990.",
+		"era": "classic"
+	},
+	{
+		"y": 1991,
+		"cat": "Music",
+		"t": "Nirvana releases \"Smells Like Teen Spirit\"",
+		"v": 400,
+		"note": "September 1991.",
+		"era": "classic"
+	},
+	{
+		"y": 1992,
+		"cat": "Music",
+		"t": "Dr. Dre releases The Chronic",
+		"v": 400,
+		"note": "December 1992.",
+		"era": "classic"
+	},
+	{
+		"y": 1992,
+		"cat": "Music",
+		"t": "Whitney Houston releases \"I Will Always Love You\"",
+		"v": 400,
+		"note": "November 1992, from The Bodyguard.",
+		"era": "classic"
+	},
+	{
+		"y": 1993,
+		"cat": "Music",
+		"t": "Snoop Doggy Dogg releases Doggystyle",
+		"v": 400,
+		"note": "November 1993.",
+		"era": "classic"
+	},
+	{
+		"y": 1993,
+		"cat": "Music",
+		"t": "Wu-Tang Clan releases Enter the Wu-Tang (36 Chambers)",
+		"v": 600,
+		"note": "November 1993.",
+		"era": "classic"
+	},
+	{
+		"y": 1994,
+		"cat": "Music",
+		"t": "The Notorious B.I.G. releases Ready to Die",
+		"v": 400,
+		"note": "September 1994.",
+		"era": "classic"
+	},
+	{
+		"y": 1994,
+		"cat": "Music",
+		"t": "Nas releases Illmatic",
+		"v": 600,
+		"note": "April 1994.",
+		"era": "classic"
+	},
+	{
+		"y": 1994,
+		"cat": "Music",
+		"t": "Mariah Carey releases \"All I Want for Christmas Is You\"",
+		"v": 400,
+		"note": "October 1994.",
+		"era": "classic"
+	},
+	{
+		"y": 1994,
+		"cat": "Music",
+		"t": "TLC releases CrazySexyCool",
+		"v": 400,
+		"note": "November 1994.",
+		"era": "classic"
+	},
+	{
+		"y": 1995,
+		"cat": "Music",
+		"t": "Alanis Morissette releases Jagged Little Pill",
+		"v": 600,
+		"note": "June 1995.",
+		"era": "classic"
+	},
+	{
+		"y": 1996,
+		"cat": "Music",
+		"t": "\"Macarena\" tops the Billboard Hot 100",
+		"v": 200,
+		"note": "August 1996, for 14 weeks.",
+		"era": "classic"
+	},
+	{
+		"y": 1996,
+		"cat": "Music",
+		"t": "The Fugees release The Score",
+		"v": 400,
+		"note": "February 1996.",
+		"era": "classic"
+	},
+	{
+		"y": 1996,
+		"cat": "Music",
+		"t": "Jay-Z releases his debut album Reasonable Doubt",
+		"v": 600,
+		"note": "June 1996.",
+		"era": "classic"
+	},
+	{
+		"y": 1997,
+		"cat": "Music",
+		"t": "Puff Daddy and Faith Evans release \"I'll Be Missing You\"",
+		"v": 400,
+		"note": "May 1997.",
+		"era": "classic"
+	},
+	{
+		"y": 1998,
+		"cat": "Music",
+		"t": "Lauryn Hill releases The Miseducation of Lauryn Hill",
+		"v": 400,
+		"note": "August 1998.",
+		"era": "classic"
+	},
+	{
+		"y": 1998,
+		"cat": "Music",
+		"t": "Britney Spears releases \"...Baby One More Time\"",
+		"v": 200,
+		"note": "October 1998 (the album followed in January 1999).",
+		"era": "classic"
+	},
+	{
+		"y": 1999,
+		"cat": "Music",
+		"t": "Backstreet Boys release Millennium",
+		"v": 400,
+		"note": "May 1999.",
+		"era": "classic"
+	},
+	{
+		"y": 2e3,
+		"cat": "Music",
+		"t": "NSYNC sells 2.4 million copies of No Strings Attached in one week",
+		"v": 400,
+		"note": "March 2000.",
+		"era": "classic"
+	},
+	{
+		"y": 2e3,
+		"cat": "Music",
+		"t": "Eminem releases The Marshall Mathers LP",
+		"v": 400,
+		"note": "May 2000.",
+		"era": "classic"
+	},
+	{
+		"y": 2001,
+		"cat": "Music",
+		"t": "Destiny's Child releases \"Survivor\"",
+		"v": 400,
+		"note": "2001.",
+		"era": "classic"
+	},
+	{
+		"y": 2003,
+		"cat": "Music",
+		"t": "Beyoncé releases \"Crazy in Love\"",
+		"v": 200,
+		"note": "May 2003.",
+		"era": "classic"
+	},
+	{
+		"y": 2003,
+		"cat": "Music",
+		"t": "OutKast releases \"Hey Ya!\"",
+		"v": 400,
+		"note": "2003.",
+		"era": "classic"
+	},
+	{
+		"y": 2004,
+		"cat": "Music",
+		"t": "Usher releases Confessions",
+		"v": 400,
+		"note": "March 2004.",
+		"era": "classic"
+	},
+	{
+		"y": 2004,
+		"cat": "Music",
+		"t": "Kanye West releases The College Dropout",
+		"v": 400,
+		"note": "February 2004.",
+		"era": "classic"
+	},
+	{
+		"y": 2007,
+		"cat": "Music",
+		"t": "Prince plays the Super Bowl halftime show in the rain",
+		"v": 600,
+		"note": "February 2007.",
+		"era": "classic"
+	},
+	{
+		"y": 2007,
+		"cat": "Music",
+		"t": "Rihanna releases \"Umbrella\"",
+		"v": 200,
+		"note": "March 2007.",
+		"era": "classic"
+	},
+	{
+		"y": 2007,
+		"cat": "Music",
+		"t": "Soulja Boy releases \"Crank That\"",
+		"v": 400,
+		"note": "2007.",
+		"era": "classic"
+	},
+	{
+		"y": 2012,
+		"cat": "Music",
+		"t": "\"Gangnam Style\" becomes the first YouTube video to hit 1 billion views",
+		"v": 400,
+		"note": "December 2012.",
+		"era": "classic"
+	},
+	{
+		"y": 1997,
+		"cat": "Music",
+		"t": "Celine Dion's \"My Heart Will Go On\" is released",
+		"v": 400,
+		"note": "1997, from Titanic.",
+		"era": "classic"
+	},
+	{
+		"y": 1986,
+		"cat": "Sports",
+		"t": "The Chicago Bears win Super Bowl XX after \"The Super Bowl Shuffle\"",
+		"v": 600,
+		"note": "January 1986.",
+		"era": "classic"
+	},
+	{
+		"y": 1991,
+		"cat": "Sports",
+		"t": "Michael Jordan wins his first NBA championship",
+		"v": 400,
+		"note": "June 1991 over the Lakers.",
+		"era": "classic"
+	},
+	{
+		"y": 1992,
+		"cat": "Sports",
+		"t": "The original Dream Team plays at the Barcelona Olympics",
+		"v": 400,
+		"note": "Summer 1992.",
+		"era": "classic"
+	},
+	{
+		"y": 1992,
+		"cat": "Sports",
+		"t": "Shaquille O'Neal is drafted No. 1 overall",
+		"v": 600,
+		"note": "By the Orlando Magic, June 1992.",
+		"era": "classic"
+	},
+	{
+		"y": 1993,
+		"cat": "Sports",
+		"t": "Michael Jordan retires for the first time",
+		"v": 400,
+		"note": "October 1993.",
+		"era": "classic"
+	},
+	{
+		"y": 1995,
+		"cat": "Sports",
+		"t": "Michael Jordan returns with a two-word fax: \"I'm back\"",
+		"v": 400,
+		"note": "March 1995.",
+		"era": "classic"
+	},
+	{
+		"y": 1995,
+		"cat": "Sports",
+		"t": "Cal Ripken Jr. breaks Lou Gehrig's consecutive-games record",
+		"v": 600,
+		"note": "September 1995.",
+		"era": "classic"
+	},
+	{
+		"y": 1996,
+		"cat": "Sports",
+		"t": "The Bulls finish a 72–10 season",
+		"v": 600,
+		"note": "1995–96 season, finished in April 1996.",
+		"era": "classic"
+	},
+	{
+		"y": 1996,
+		"cat": "Sports",
+		"t": "Kobe Bryant is drafted straight out of high school",
+		"v": 400,
+		"note": "June 1996.",
+		"era": "classic"
+	},
+	{
+		"y": 1996,
+		"cat": "Sports",
+		"t": "Kerri Strug sticks her vault on an injured ankle",
+		"v": 600,
+		"note": "Atlanta Olympics, July 1996.",
+		"era": "classic"
+	},
+	{
+		"y": 1996,
+		"cat": "Sports",
+		"t": "Muhammad Ali lights the Olympic cauldron in Atlanta",
+		"v": 400,
+		"note": "July 1996.",
+		"era": "classic"
+	},
+	{
+		"y": 1997,
+		"cat": "Sports",
+		"t": "Tiger Woods wins his first Masters",
+		"v": 400,
+		"note": "April 1997, by 12 strokes.",
+		"era": "classic"
+	},
+	{
+		"y": 1998,
+		"cat": "Sports",
+		"t": "Michael Jordan hits \"The Last Shot\" to win his sixth title",
+		"v": 400,
+		"note": "June 1998 against Utah.",
+		"era": "classic"
+	},
+	{
+		"y": 1998,
+		"cat": "Sports",
+		"t": "Mark McGwire hits 70 home runs in a season",
+		"v": 600,
+		"note": "1998.",
+		"era": "classic"
+	},
+	{
+		"y": 1999,
+		"cat": "Sports",
+		"t": "Serena Williams wins her first Grand Slam at the US Open",
+		"v": 600,
+		"note": "September 1999.",
+		"era": "classic"
+	},
+	{
+		"y": 1999,
+		"cat": "Sports",
+		"t": "Brandi Chastain's penalty kick wins the Women's World Cup",
+		"v": 600,
+		"note": "July 1999.",
+		"era": "classic"
+	},
+	{
+		"y": 2001,
+		"cat": "Sports",
+		"t": "Barry Bonds hits 73 home runs",
+		"v": 600,
+		"note": "2001.",
+		"era": "classic"
+	},
+	{
+		"y": 2002,
+		"cat": "Sports",
+		"t": "Allen Iverson's \"We talkin' about practice\" press conference",
+		"v": 400,
+		"note": "May 2002.",
+		"era": "classic"
+	},
+	{
+		"y": 2003,
+		"cat": "Sports",
+		"t": "LeBron James is drafted No. 1 overall",
+		"v": 400,
+		"note": "June 2003.",
+		"era": "classic"
+	},
+	{
+		"y": 2004,
+		"cat": "Sports",
+		"t": "The Boston Red Sox end their 86-year championship drought",
+		"v": 400,
+		"note": "October 2004.",
+		"era": "classic"
+	},
+	{
+		"y": 2006,
+		"cat": "Sports",
+		"t": "Kobe Bryant scores 81 points in one game",
+		"v": 400,
+		"note": "January 22, 2006.",
+		"era": "classic"
+	},
+	{
+		"y": 2008,
+		"cat": "Sports",
+		"t": "Michael Phelps wins eight gold medals at one Olympics",
+		"v": 400,
+		"note": "Beijing, August 2008.",
+		"era": "classic"
+	},
+	{
+		"y": 2008,
+		"cat": "Sports",
+		"t": "The Giants beat the undefeated Patriots in Super Bowl XLII",
+		"v": 600,
+		"note": "February 2008. Remember the helmet catch?",
+		"era": "classic"
+	},
+	{
+		"y": 2009,
+		"cat": "Sports",
+		"t": "Usain Bolt runs the 100 meters in 9.58 seconds",
+		"v": 600,
+		"note": "Berlin, August 2009.",
+		"era": "classic"
+	},
+	{
+		"y": 2010,
+		"cat": "Sports",
+		"t": "LeBron announces \"The Decision\" to join Miami",
+		"v": 400,
+		"note": "July 2010.",
+		"era": "classic"
+	},
+	{
+		"y": 2002,
+		"cat": "Sports",
+		"t": "The Lakers complete their three-peat with Shaq and Kobe",
+		"v": 600,
+		"note": "June 2002.",
+		"era": "classic"
+	},
+	{
+		"y": 1986,
+		"cat": "World",
+		"t": "The Chernobyl nuclear disaster",
+		"v": 400,
+		"note": "April 26, 1986.",
+		"era": "classic"
+	},
+	{
+		"y": 1986,
+		"cat": "World",
+		"t": "Martin Luther King Jr. Day is observed as a federal holiday for the first time",
+		"v": 600,
+		"note": "January 1986.",
+		"era": "classic"
+	},
+	{
+		"y": 1989,
+		"cat": "World",
+		"t": "The Berlin Wall falls",
+		"v": 200,
+		"note": "November 9, 1989.",
+		"era": "classic"
+	},
+	{
+		"y": 1989,
+		"cat": "World",
+		"t": "The Exxon Valdez oil spill in Alaska",
+		"v": 600,
+		"note": "March 1989.",
+		"era": "classic"
+	},
+	{
+		"y": 1990,
+		"cat": "World",
+		"t": "Nelson Mandela is released from prison",
+		"v": 400,
+		"note": "February 11, 1990.",
+		"era": "classic"
+	},
+	{
+		"y": 1991,
+		"cat": "World",
+		"t": "The Soviet Union dissolves",
+		"v": 400,
+		"note": "December 1991.",
+		"era": "classic"
+	},
+	{
+		"y": 1994,
+		"cat": "World",
+		"t": "Nelson Mandela becomes president of South Africa",
+		"v": 400,
+		"note": "May 1994.",
+		"era": "classic"
+	},
+	{
+		"y": 1997,
+		"cat": "World",
+		"t": "Hong Kong is handed back to China",
+		"v": 600,
+		"note": "July 1, 1997.",
+		"era": "classic"
+	},
+	{
+		"y": 2002,
+		"cat": "World",
+		"t": "Euro coins and notes go into circulation",
+		"v": 600,
+		"note": "January 1, 2002.",
+		"era": "classic"
+	},
+	{
+		"y": 2005,
+		"cat": "World",
+		"t": "Hurricane Katrina floods New Orleans",
+		"v": 200,
+		"note": "August 2005.",
+		"era": "classic"
+	},
+	{
+		"y": 2008,
+		"cat": "World",
+		"t": "Lehman Brothers collapses as the financial crisis hits",
+		"v": 400,
+		"note": "September 2008.",
+		"era": "classic"
+	},
+	{
+		"y": 2010,
+		"cat": "World",
+		"t": "A massive earthquake strikes Haiti",
+		"v": 400,
+		"note": "January 12, 2010.",
+		"era": "classic"
+	},
+	{
+		"y": 2011,
+		"cat": "World",
+		"t": "Prince William marries Kate Middleton",
+		"v": 400,
+		"note": "April 29, 2011.",
+		"era": "classic"
+	},
+	{
+		"y": 2010,
+		"cat": "World",
+		"t": "Blockbuster files for bankruptcy",
+		"v": 600,
+		"note": "September 2010.",
+		"era": "classic"
+	},
+	{
+		"y": 1985,
+		"cat": "Food & Ads",
+		"t": "Coca-Cola launches \"New Coke\"",
+		"v": 400,
+		"note": "April 1985. Classic Coke returned 79 days later.",
+		"era": "classic"
+	},
+	{
+		"y": 1992,
+		"cat": "Food & Ads",
+		"t": "Crystal Pepsi hits shelves",
+		"v": 600,
+		"note": "1992 (nationwide in early 1993).",
+		"era": "classic"
+	},
+	{
+		"y": 1993,
+		"cat": "Food & Ads",
+		"t": "The \"Got Milk?\" campaign begins",
+		"v": 600,
+		"note": "1993.",
+		"era": "classic"
+	},
+	{
+		"y": 1995,
+		"cat": "Food & Ads",
+		"t": "Starbucks introduces the Frappuccino",
+		"v": 600,
+		"note": "1995.",
+		"era": "classic"
+	},
+	{
+		"y": 1997,
+		"cat": "Food & Ads",
+		"t": "The Taco Bell chihuahua says \"¡Yo quiero Taco Bell!\"",
+		"v": 600,
+		"note": "1997.",
+		"era": "classic"
+	},
+	{
+		"y": 1999,
+		"cat": "Food & Ads",
+		"t": "Budweiser's \"Whassup?!\" ads first air",
+		"v": 600,
+		"note": "December 1999.",
+		"era": "classic"
+	},
+	{
+		"y": 2007,
+		"cat": "Pop culture",
+		"t": "\"Charlie bit my finger\" is uploaded to YouTube",
+		"v": 600,
+		"note": "May 2007.",
+		"era": "classic"
+	},
+	{
+		"y": 2014,
+		"cat": "Pop culture",
+		"t": "The Ice Bucket Challenge sweeps social media",
+		"v": 400,
+		"note": "Summer 2014.",
+		"era": "classic"
+	},
+	{
+		"y": 1998,
+		"cat": "Books",
+		"t": "Harry Potter and the Sorcerer's Stone is published in the US",
+		"v": 400,
+		"note": "September 1998 (UK edition 1997).",
+		"era": "classic"
+	},
+	{
+		"y": 1996,
+		"cat": "Books",
+		"t": "Oprah's Book Club begins",
+		"v": 600,
+		"note": "September 1996.",
+		"era": "classic"
+	},
+	{
+		"y": 2010,
+		"cat": "Gen Alpha",
+		"t": "Justin Bieber's \"Baby\" music video drops",
+		"v": 400,
+		"note": "January 2010. It became the most-disliked video on YouTube for years.",
+		"era": "now"
+	},
+	{
+		"y": 2010,
+		"cat": "Gen Alpha",
+		"t": "Toy Story 3 hits theaters",
+		"v": 400,
+		"note": "June 2010. Andy finally leaves for college.",
+		"era": "now"
+	},
+	{
+		"y": 2011,
+		"cat": "Gen Alpha",
+		"t": "Minecraft officially leaves beta (version 1.0)",
+		"v": 400,
+		"note": "November 2011 at MineCon. Mojang had sold early versions since 2009.",
+		"era": "now"
+	},
+	{
+		"y": 2011,
+		"cat": "Gen Alpha",
+		"t": "Siri arrives on the iPhone 4S",
+		"v": 600,
+		"note": "October 2011.",
+		"era": "now"
+	},
+	{
+		"y": 2012,
+		"cat": "Gen Alpha",
+		"t": "NASA's Curiosity rover lands on Mars",
+		"v": 600,
+		"note": "August 2012, after the \"seven minutes of terror.\"",
+		"era": "now"
+	},
+	{
+		"y": 2013,
+		"cat": "Gen Alpha",
+		"t": "Disney's Frozen comes out and \"Let It Go\" takes over every house",
+		"v": 200,
+		"note": "November 2013.",
+		"era": "now"
+	},
+	{
+		"y": 2013,
+		"cat": "Gen Alpha",
+		"t": "Paw Patrol premieres",
+		"v": 600,
+		"note": "August 2013 on Nickelodeon.",
+		"era": "now"
+	},
+	{
+		"y": 2013,
+		"cat": "Gen Alpha",
+		"t": "Vine launches six-second videos",
+		"v": 400,
+		"note": "January 2013. Shut down in January 2017.",
+		"era": "now"
+	},
+	{
+		"y": 2013,
+		"cat": "Gen Alpha",
+		"t": "The Harlem Shake meme takes over the internet",
+		"v": 600,
+		"note": "February 2013.",
+		"era": "now"
+	},
+	{
+		"y": 2013,
+		"cat": "Gen Alpha",
+		"t": "\"What Does the Fox Say?\" goes viral",
+		"v": 600,
+		"note": "September 2013, by Ylvis.",
+		"era": "now"
+	},
+	{
+		"y": 2013,
+		"cat": "Gen Alpha",
+		"t": "Grand Theft Auto V is released",
+		"v": 400,
+		"note": "September 2013. Still selling over a decade later.",
+		"era": "now"
+	},
+	{
+		"y": 2014,
+		"cat": "Gen Alpha",
+		"t": "Flappy Bird is pulled from the app stores",
+		"v": 600,
+		"note": "February 2014. Phones with it installed sold on eBay.",
+		"era": "now"
+	},
+	{
+		"y": 2014,
+		"cat": "Gen Alpha",
+		"t": "Microsoft buys Minecraft for $2.5 billion",
+		"v": 600,
+		"note": "September 2014.",
+		"era": "now"
+	},
+	{
+		"y": 2014,
+		"cat": "Gen Alpha",
+		"t": "Amazon introduces the Echo and Alexa",
+		"v": 600,
+		"note": "November 2014.",
+		"era": "now"
+	},
+	{
+		"y": 2015,
+		"cat": "Gen Alpha",
+		"t": "\"The Dress\": blue and black, or white and gold?",
+		"v": 400,
+		"note": "February 2015.",
+		"era": "now"
+	},
+	{
+		"y": 2015,
+		"cat": "Gen Alpha",
+		"t": "The Minions get their own movie",
+		"v": 600,
+		"note": "July 2015.",
+		"era": "now"
+	},
+	{
+		"y": 2015,
+		"cat": "Gen Alpha",
+		"t": "The first Apple Watch goes on sale",
+		"v": 400,
+		"note": "April 2015.",
+		"era": "now"
+	},
+	{
+		"y": 2015,
+		"cat": "Gen Alpha",
+		"t": "Star Wars: The Force Awakens opens",
+		"v": 400,
+		"note": "December 2015.",
+		"era": "now"
+	},
+	{
+		"y": 2015,
+		"cat": "Gen Alpha",
+		"t": "Hamilton opens on Broadway",
+		"v": 600,
+		"note": "August 2015.",
+		"era": "now"
+	},
+	{
+		"y": 2016,
+		"cat": "Gen Alpha",
+		"t": "Pokémon Go sends everyone outside chasing Pokémon",
+		"v": 200,
+		"note": "July 2016.",
+		"era": "now"
+	},
+	{
+		"y": 2016,
+		"cat": "Gen Alpha",
+		"t": "The Mannequin Challenge goes viral",
+		"v": 400,
+		"note": "October and November 2016.",
+		"era": "now"
+	},
+	{
+		"y": 2016,
+		"cat": "Gen Alpha",
+		"t": "The water bottle flip craze hits schools",
+		"v": 600,
+		"note": "2016, after a talent-show flip went viral.",
+		"era": "now"
+	},
+	{
+		"y": 2016,
+		"cat": "Gen Alpha",
+		"t": "Stranger Things premieres on Netflix",
+		"v": 200,
+		"note": "July 2016.",
+		"era": "now"
+	},
+	{
+		"y": 2016,
+		"cat": "Gen Alpha",
+		"t": "Moana sails into theaters",
+		"v": 400,
+		"note": "November 2016.",
+		"era": "now"
+	},
+	{
+		"y": 2016,
+		"cat": "Gen Alpha",
+		"t": "Apple drops the headphone jack with the iPhone 7",
+		"v": 600,
+		"note": "September 2016.",
+		"era": "now"
+	},
+	{
+		"y": 2016,
+		"cat": "Gen Alpha",
+		"t": "The first AirPods go on sale",
+		"v": 400,
+		"note": "December 2016.",
+		"era": "now"
+	},
+	{
+		"y": 2016,
+		"cat": "Gen Alpha",
+		"t": "The Chicago Cubs win their first World Series in 108 years",
+		"v": 400,
+		"note": "November 2016.",
+		"era": "now"
+	},
+	{
+		"y": 2017,
+		"cat": "Gen Alpha",
+		"t": "The Nintendo Switch launches",
+		"v": 200,
+		"note": "March 2017.",
+		"era": "now"
+	},
+	{
+		"y": 2017,
+		"cat": "Gen Alpha",
+		"t": "Fidget spinners become the must-have toy",
+		"v": 200,
+		"note": "Spring 2017. Many schools banned them.",
+		"era": "now"
+	},
+	{
+		"y": 2017,
+		"cat": "Gen Alpha",
+		"t": "Fortnite Battle Royale launches",
+		"v": 400,
+		"note": "September 2017. Free to play.",
+		"era": "now"
+	},
+	{
+		"y": 2017,
+		"cat": "Gen Alpha",
+		"t": "The Floss dance blows up after the Backpack Kid dances on SNL",
+		"v": 600,
+		"note": "May 2017, behind Katy Perry.",
+		"era": "now"
+	},
+	{
+		"y": 2017,
+		"cat": "Gen Alpha",
+		"t": "\"Despacito\" featuring Justin Bieber dominates the summer",
+		"v": 400,
+		"note": "2017. It tied the record with 16 weeks at No. 1.",
+		"era": "now"
+	},
+	{
+		"y": 2017,
+		"cat": "Gen Alpha",
+		"t": "A total solar eclipse crosses the United States",
+		"v": 400,
+		"note": "August 21, 2017.",
+		"era": "now"
+	},
+	{
+		"y": 2017,
+		"cat": "Gen Alpha",
+		"t": "The iPhone X brings Face ID",
+		"v": 400,
+		"note": "November 2017.",
+		"era": "now"
+	},
+	{
+		"y": 2017,
+		"cat": "Gen Alpha",
+		"t": "Pixar's Coco is released",
+		"v": 400,
+		"note": "November 2017.",
+		"era": "now"
+	},
+	{
+		"y": 2018,
+		"cat": "Gen Alpha",
+		"t": "Black Panther opens in theaters",
+		"v": 400,
+		"note": "February 2018. \"Wakanda forever.\"",
+		"era": "now"
+	},
+	{
+		"y": 2018,
+		"cat": "Gen Alpha",
+		"t": "Ninja and Drake play Fortnite on a record-breaking stream",
+		"v": 600,
+		"note": "March 2018.",
+		"era": "now"
+	},
+	{
+		"y": 2018,
+		"cat": "Gen Alpha",
+		"t": "Yanny or Laurel? The internet argues about an audio clip",
+		"v": 400,
+		"note": "May 2018.",
+		"era": "now"
+	},
+	{
+		"y": 2018,
+		"cat": "Gen Alpha",
+		"t": "Musical.ly is merged into TikTok",
+		"v": 400,
+		"note": "August 2018.",
+		"era": "now"
+	},
+	{
+		"y": 2018,
+		"cat": "Gen Alpha",
+		"t": "Among Us is released",
+		"v": 600,
+		"note": "June 2018. It did not blow up until 2020.",
+		"era": "now"
+	},
+	{
+		"y": 2018,
+		"cat": "Gen Alpha",
+		"t": "Bluey premieres in Australia",
+		"v": 600,
+		"note": "October 2018. It reached Disney+ in the US in 2020.",
+		"era": "now"
+	},
+	{
+		"y": 2018,
+		"cat": "Gen Alpha",
+		"t": "Incredibles 2 comes out, 14 years after the first",
+		"v": 600,
+		"note": "June 2018.",
+		"era": "now"
+	},
+	{
+		"y": 2019,
+		"cat": "Gen Alpha",
+		"t": "\"Baby Shark\" enters the Billboard Hot 100",
+		"v": 400,
+		"note": "January 2019. Doo doo doo doo doo doo.",
+		"era": "now"
+	},
+	{
+		"y": 2019,
+		"cat": "Gen Alpha",
+		"t": "\"Old Town Road\" spends a record 19 weeks at No. 1",
+		"v": 400,
+		"note": "2019, Lil Nas X with Billy Ray Cyrus.",
+		"era": "now"
+	},
+	{
+		"y": 2019,
+		"cat": "Gen Alpha",
+		"t": "Avengers: Endgame opens",
+		"v": 200,
+		"note": "April 2019. \"I am Iron Man.\"",
+		"era": "now"
+	},
+	{
+		"y": 2019,
+		"cat": "Gen Alpha",
+		"t": "Disney+ launches",
+		"v": 400,
+		"note": "November 2019.",
+		"era": "now"
+	},
+	{
+		"y": 2019,
+		"cat": "Gen Alpha",
+		"t": "Baby Yoda appears in The Mandalorian",
+		"v": 400,
+		"note": "November 2019.",
+		"era": "now"
+	},
+	{
+		"y": 2019,
+		"cat": "Gen Alpha",
+		"t": "A 16-year-old named Bugha wins $3 million at the Fortnite World Cup",
+		"v": 600,
+		"note": "July 2019.",
+		"era": "now"
+	},
+	{
+		"y": 2019,
+		"cat": "Gen Alpha",
+		"t": "The first picture of a black hole is released",
+		"v": 600,
+		"note": "April 2019.",
+		"era": "now"
+	},
+	{
+		"y": 2019,
+		"cat": "Gen Alpha",
+		"t": "The Renegade dance is created by 14-year-old Jalaiah Harmon",
+		"v": 600,
+		"note": "Fall 2019, to K Camp's \"Lottery.\"",
+		"era": "now"
+	},
+	{
+		"y": 2019,
+		"cat": "Gen Alpha",
+		"t": "The \"Storm Area 51\" meme event",
+		"v": 600,
+		"note": "September 2019.",
+		"era": "now"
+	},
+	{
+		"y": 2019,
+		"cat": "Gen Alpha",
+		"t": "Frozen II opens",
+		"v": 400,
+		"note": "November 2019. \"Into the Unknown.\"",
+		"era": "now"
+	},
+	{
+		"y": 2019,
+		"cat": "Gen Alpha",
+		"t": "MrBeast launches #TeamTrees to plant 20 million trees",
+		"v": 600,
+		"note": "October 2019.",
+		"era": "now"
+	},
+	{
+		"y": 2020,
+		"cat": "Gen Alpha",
+		"t": "Schools close and classes move to Zoom for COVID-19",
+		"v": 200,
+		"note": "March 2020.",
+		"era": "now"
+	},
+	{
+		"y": 2020,
+		"cat": "Gen Alpha",
+		"t": "Travis Scott performs a concert inside Fortnite",
+		"v": 600,
+		"note": "April 2020. Over 12 million watched live.",
+		"era": "now"
+	},
+	{
+		"y": 2020,
+		"cat": "Gen Alpha",
+		"t": "The PlayStation 5 launches",
+		"v": 200,
+		"note": "November 2020.",
+		"era": "now"
+	},
+	{
+		"y": 2020,
+		"cat": "Gen Alpha",
+		"t": "Charli D'Amelio becomes the first TikToker with 100 million followers",
+		"v": 600,
+		"note": "November 2020.",
+		"era": "now"
+	},
+	{
+		"y": 2020,
+		"cat": "Gen Alpha",
+		"t": "\"Baby Shark Dance\" becomes the most-viewed YouTube video ever",
+		"v": 600,
+		"note": "November 2020, passing \"Despacito.\"",
+		"era": "now"
+	},
+	{
+		"y": 2021,
+		"cat": "Gen Alpha",
+		"t": "Olivia Rodrigo releases \"drivers license\"",
+		"v": 400,
+		"note": "January 2021.",
+		"era": "now"
+	},
+	{
+		"y": 2021,
+		"cat": "Gen Alpha",
+		"t": "GameStop stock skyrockets thanks to Reddit",
+		"v": 600,
+		"note": "January 2021.",
+		"era": "now"
+	},
+	{
+		"y": 2021,
+		"cat": "Gen Alpha",
+		"t": "NASA's Perseverance rover lands on Mars",
+		"v": 600,
+		"note": "February 2021.",
+		"era": "now"
+	},
+	{
+		"y": 2021,
+		"cat": "Gen Alpha",
+		"t": "Roblox goes public on the stock market",
+		"v": 600,
+		"note": "March 2021.",
+		"era": "now"
+	},
+	{
+		"y": 2021,
+		"cat": "Gen Alpha",
+		"t": "The Tokyo Olympics are held one year late",
+		"v": 400,
+		"note": "Summer 2021.",
+		"era": "now"
+	},
+	{
+		"y": 2021,
+		"cat": "Gen Alpha",
+		"t": "Squid Game premieres on Netflix",
+		"v": 200,
+		"note": "September 2021.",
+		"era": "now"
+	},
+	{
+		"y": 2021,
+		"cat": "Gen Alpha",
+		"t": "Facebook renames its company Meta",
+		"v": 400,
+		"note": "October 2021.",
+		"era": "now"
+	},
+	{
+		"y": 2021,
+		"cat": "Gen Alpha",
+		"t": "MrBeast films a real-life Squid Game",
+		"v": 600,
+		"note": "November 2021, with a $456,000 prize.",
+		"era": "now"
+	},
+	{
+		"y": 2021,
+		"cat": "Gen Alpha",
+		"t": "Encanto is released",
+		"v": 400,
+		"note": "November 2021.",
+		"era": "now"
+	},
+	{
+		"y": 2021,
+		"cat": "Gen Alpha",
+		"t": "Spider-Man: No Way Home brings back three Spider-Men",
+		"v": 400,
+		"note": "December 2021.",
+		"era": "now"
+	},
+	{
+		"y": 2021,
+		"cat": "Gen Alpha",
+		"t": "The James Webb Space Telescope launches",
+		"v": 600,
+		"note": "December 25, 2021.",
+		"era": "now"
+	},
+	{
+		"y": 2022,
+		"cat": "Gen Alpha",
+		"t": "Logan Paul and KSI launch Prime Hydration",
+		"v": 400,
+		"note": "January 2022. Kids lined up at stores for it.",
+		"era": "now"
+	},
+	{
+		"y": 2022,
+		"cat": "Gen Alpha",
+		"t": "MrBeast launches Feastables chocolate",
+		"v": 600,
+		"note": "January 2022.",
+		"era": "now"
+	},
+	{
+		"y": 2022,
+		"cat": "Gen Alpha",
+		"t": "Wordle goes viral and is bought by The New York Times",
+		"v": 400,
+		"note": "January 2022.",
+		"era": "now"
+	},
+	{
+		"y": 2022,
+		"cat": "Gen Alpha",
+		"t": "\"We Don't Talk About Bruno\" hits No. 1",
+		"v": 600,
+		"note": "February 2022.",
+		"era": "now"
+	},
+	{
+		"y": 2022,
+		"cat": "Gen Alpha",
+		"t": "Wednesday premieres and everyone learns the dance",
+		"v": 400,
+		"note": "November 2022.",
+		"era": "now"
+	},
+	{
+		"y": 2022,
+		"cat": "Gen Alpha",
+		"t": "ChatGPT is released to the public",
+		"v": 200,
+		"note": "November 30, 2022.",
+		"era": "now"
+	},
+	{
+		"y": 2022,
+		"cat": "Gen Alpha",
+		"t": "Messi and Argentina win the World Cup",
+		"v": 400,
+		"note": "December 2022 in Qatar.",
+		"era": "now"
+	},
+	{
+		"y": 2023,
+		"cat": "Gen Alpha",
+		"t": "Skibidi Toilet's first episode is posted",
+		"v": 400,
+		"note": "February 2023.",
+		"era": "now"
+	},
+	{
+		"y": 2023,
+		"cat": "Gen Alpha",
+		"t": "Taylor Swift's Eras Tour begins",
+		"v": 200,
+		"note": "March 2023.",
+		"era": "now"
+	},
+	{
+		"y": 2023,
+		"cat": "Gen Alpha",
+		"t": "The Super Mario Bros. Movie opens",
+		"v": 400,
+		"note": "April 2023.",
+		"era": "now"
+	},
+	{
+		"y": 2023,
+		"cat": "Gen Alpha",
+		"t": "The Grimace Shake trend",
+		"v": 400,
+		"note": "June 2023.",
+		"era": "now"
+	},
+	{
+		"y": 2023,
+		"cat": "Gen Alpha",
+		"t": "Twitter is renamed X",
+		"v": 400,
+		"note": "July 2023.",
+		"era": "now"
+	},
+	{
+		"y": 2023,
+		"cat": "Gen Alpha",
+		"t": "Barbenheimer: Barbie and Oppenheimer open the same day",
+		"v": 200,
+		"note": "July 21, 2023.",
+		"era": "now"
+	},
+	{
+		"y": 2023,
+		"cat": "Gen Alpha",
+		"t": "Messi joins Inter Miami",
+		"v": 400,
+		"note": "July 2023.",
+		"era": "now"
+	},
+	{
+		"y": 2023,
+		"cat": "Gen Alpha",
+		"t": "Taylor Swift shows up at a Kansas City Chiefs game",
+		"v": 400,
+		"note": "September 2023.",
+		"era": "now"
+	},
+	{
+		"y": 2023,
+		"cat": "Gen Alpha",
+		"t": "\"Rizz\" is named Oxford's Word of the Year",
+		"v": 400,
+		"note": "December 2023.",
+		"era": "now"
+	},
+	{
+		"y": 2024,
+		"cat": "Gen Alpha",
+		"t": "Shoppers camp outside Target for Stanley cups",
+		"v": 400,
+		"note": "January 2024.",
+		"era": "now"
+	},
+	{
+		"y": 2024,
+		"cat": "Gen Alpha",
+		"t": "A total solar eclipse crosses North America",
+		"v": 400,
+		"note": "April 8, 2024.",
+		"era": "now"
+	},
+	{
+		"y": 2024,
+		"cat": "Gen Alpha",
+		"t": "Sabrina Carpenter releases \"Espresso\"",
+		"v": 400,
+		"note": "April 2024.",
+		"era": "now"
+	},
+	{
+		"y": 2024,
+		"cat": "Gen Alpha",
+		"t": "Kendrick Lamar releases \"Not Like Us\"",
+		"v": 400,
+		"note": "May 2024.",
+		"era": "now"
+	},
+	{
+		"y": 2024,
+		"cat": "Gen Alpha",
+		"t": "MrBeast becomes the most-subscribed channel on YouTube",
+		"v": 400,
+		"note": "June 2024, passing T-Series.",
+		"era": "now"
+	},
+	{
+		"y": 2024,
+		"cat": "Gen Alpha",
+		"t": "Inside Out 2 opens",
+		"v": 400,
+		"note": "June 2024. Anxiety joins the crew.",
+		"era": "now"
+	},
+	{
+		"y": 2024,
+		"cat": "Gen Alpha",
+		"t": "The Olympics are held in Paris",
+		"v": 400,
+		"note": "Summer 2024.",
+		"era": "now"
+	},
+	{
+		"y": 2024,
+		"cat": "Gen Alpha",
+		"t": "Lunchly launches to take on Lunchables",
+		"v": 600,
+		"note": "September 2024, from MrBeast, Logan Paul and KSI.",
+		"era": "now"
+	},
+	{
+		"y": 2024,
+		"cat": "Gen Alpha",
+		"t": "Wicked the movie opens",
+		"v": 400,
+		"note": "November 2024.",
+		"era": "now"
+	},
+	{
+		"y": 2024,
+		"cat": "Gen Alpha",
+		"t": "\"Brain rot\" is named Oxford's Word of the Year",
+		"v": 600,
+		"note": "December 2024.",
+		"era": "now"
+	},
+	{
+		"y": 2024,
+		"cat": "Gen Alpha",
+		"t": "Dubai chocolate goes viral on TikTok",
+		"v": 600,
+		"note": "2024. Pistachio and crunchy kataifi inside.",
+		"era": "now"
+	},
+	{
+		"y": 2025,
+		"cat": "Gen Alpha",
+		"t": "Kendrick Lamar headlines the Super Bowl halftime show",
+		"v": 400,
+		"note": "February 2025.",
+		"era": "now"
+	},
+	{
+		"y": 2025,
+		"cat": "Gen Alpha",
+		"t": "Italian brainrot characters like Tung Tung Tung Sahur take over",
+		"v": 400,
+		"note": "Early 2025.",
+		"era": "now"
+	},
+	{
+		"y": 2025,
+		"cat": "Gen Alpha",
+		"t": "A Minecraft Movie opens and theaters erupt at \"Chicken jockey!\"",
+		"v": 200,
+		"note": "April 2025.",
+		"era": "now"
+	},
+	{
+		"y": 2025,
+		"cat": "Gen Alpha",
+		"t": "Labubu dolls become a worldwide craze",
+		"v": 400,
+		"note": "2025.",
+		"era": "now"
+	},
+	{
+		"y": 2025,
+		"cat": "Gen Alpha",
+		"t": "The Nintendo Switch 2 launches",
+		"v": 200,
+		"note": "June 2025.",
+		"era": "now"
+	},
+	{
+		"y": 2025,
+		"cat": "Gen Alpha",
+		"t": "KPop Demon Hunters hits Netflix",
+		"v": 200,
+		"note": "June 2025. \"Golden\" topped the charts.",
+		"era": "now"
+	},
+	{
+		"y": 2025,
+		"cat": "Gen Alpha",
+		"t": "Grow a Garden breaks Roblox's player records",
+		"v": 600,
+		"note": "Summer 2025.",
+		"era": "now"
+	},
+	{
+		"y": 2025,
+		"cat": "Gen Alpha",
+		"t": "\"6-7\" becomes the thing every kid yells",
+		"v": 200,
+		"note": "2025, from Skrilla's song \"Doot Doot (6 7).\"",
+		"era": "now"
+	}
+];
+// src/games/timecapsule/rules.ts
+var EVENT_OPTIONS = [8, 12];
+var ERAS = [
+	"all",
+	"classic",
+	"now"
+];
+var eventOf = (s) => EVENTS[s.deck[s.idx]];
+var isSudden = (s) => s.idx >= s.total;
+/** The last event of the match (not sudden death) is worth double. */
+var isDouble$1 = (s) => s.idx === s.total - 1;
+/** The years an era's events span, for the year picker. */
+function yearRange(era) {
+	const ys = EVENTS.filter((e) => era === "all" || e.era === era).map((e) => e.y);
+	return [Math.min(...ys), Math.max(...ys)];
+}
+function createState$9(players, options, rng) {
+	if (players < 2 || players > 4) throw new Error("Time Capsule needs 2–4 players");
+	const total = EVENT_OPTIONS.includes(options.events) ? options.events : 12;
+	const era = ERAS.includes(options.era) ? options.era : "all";
+	const ids = EVENTS.flatMap((e, i) => era === "all" || e.era === era ? [i] : []);
+	const seats = Array.from({ length: players }, (_, i) => i);
+	return {
+		players,
+		era,
+		deck: shuffle$2(ids, rng),
+		total,
+		idx: 0,
+		inPlay: seats,
+		guesses: seats.map(() => null),
+		order: [],
+		scores: seats.map(() => 0),
+		last: null,
+		result: { kind: "playing" }
+	};
+}
+var waiting$1 = (s) => s.inPlay.filter((i) => !s.order.includes(i));
+function leaders$1(scores, among) {
+	const best = Math.max(...among.map((i) => scores[i]));
+	return among.filter((i) => scores[i] === best);
+}
+function reveal$1(s, events) {
+	const ev = eventOf(s);
+	const double = isDouble$1(s);
+	const gains = s.scores.map(() => 0);
+	const dist = (i) => s.guesses[i] === null || s.guesses[i] === void 0 ? 1e400 : Math.abs(s.guesses[i] - ev.y);
+	const best = Math.min(...s.inPlay.map(dist));
+	if (best !== 1e400) {
+		for (const i of s.inPlay) if (dist(i) === best) gains[i] = ev.v * (best === 0 ? 2 : 1) * (double ? 2 : 1);
+	}
+	const scores = s.scores.map((n, i) => n + gains[i]);
+	const last = {
+		event: s.deck[s.idx],
+		guesses: [...s.guesses],
+		gains,
+		sudden: isSudden(s),
+		double
+	};
+	events.push({
+		kind: "reveal",
+		year: ev.y
+	});
+	const idx = s.idx + 1;
+	const base = {
+		...s,
+		scores,
+		last,
+		idx,
+		guesses: s.guesses.map(() => null),
+		order: []
+	};
+	if (idx >= s.total) {
+		const top = leaders$1(scores, idx > s.total ? s.inPlay : s.inPlay.map((_, i) => i));
+		if (top.length === 1 || idx >= s.deck.length) {
+			events.push({
+				kind: "win",
+				winners: top
+			});
+			return {
+				...base,
+				idx: s.idx,
+				result: {
+					kind: "won",
+					winners: top
+				}
+			};
+		}
+		if (idx === s.total) events.push({
+			kind: "sudden",
+			seats: top
+		});
+		return {
+			...base,
+			inPlay: top
+		};
+	}
+	return base;
+}
+/** Everyone still to guess this event may guess at once. */
+function canMove$1(s, seat) {
+	return s.result.kind === "playing" && s.inPlay.includes(seat) && !s.order.includes(seat);
+}
+function legalMoves$8(s, seat) {
+	if (!canMove$1(s, seat)) return [];
+	const [lo, hi] = yearRange(s.era);
+	return Array.from({ length: hi - lo + 1 }, (_, i) => ({
+		kind: "guess",
+		year: lo + i
+	}));
+}
+function applyMove$11(state, seat, move) {
+	if (state.result.kind !== "playing") throw new Error("game over");
+	if (!canMove$1(state, seat)) throw new Error("You already locked in.");
+	const y = move?.year;
+	if (move?.kind !== "guess" || !Number.isInteger(y) || y < 1980 || y > 2025) throw new Error("Pick a year.");
+	const guesses = state.guesses.map((g, i) => i === seat ? y : g);
+	const s = {
+		...state,
+		guesses,
+		order: [...state.order, seat]
+	};
+	const events = [{
+		kind: "locked",
+		seat
+	}];
+	return {
+		state: waiting$1(s).length === 0 ? reveal$1(s, events) : s,
+		events
+	};
+}
+/** Time is up: anyone who has not locked in gets nothing, and the year is revealed. */
+function onTimeout$8(state) {
+	if (state.result.kind !== "playing") return {
+		state,
+		events: []
+	};
+	const events = [];
+	return {
+		state: reveal$1(state, events),
+		events
+	};
+}
+/** The computer remembers roughly when it happened. */
+function chooseMove$9(s, _seat, level, rng) {
+	const spread = level === "simple" ? 6 : 2;
+	const off = Math.round((rng() * 2 - 1) * spread);
+	const [lo, hi] = yearRange(s.era);
+	return {
+		kind: "guess",
+		year: Math.min(hi, Math.max(lo, eventOf(s).y + off))
+	};
+}
+var timeCapsuleRules = {
+	id: "timecapsule",
+	minPlayers: 2,
+	maxPlayers: 4,
+	setup: (players, options, rng) => createState$9(players, options ?? {}, rng),
+	currentSeat: (s) => s.result.kind === "playing" ? waiting$1(s)[0] ?? null : null,
+	canMove: canMove$1,
+	turnKey: (s) => `${s.idx}`,
 	legalMoves: legalMoves$8,
-	applyMove: applyMove$11,
-	onTimeout: onTimeout$8,
+	applyMove: (s, seat, move) => applyMove$11(s, seat, move),
+	onTimeout: (s) => onTimeout$8(s),
 	status: (s) => s.result,
 	chooseMove: chooseMove$9
 };
+/** Hide other players' years until the reveal. */
+function redactTimeCapsule(s, seat, over) {
+	if (over) return s;
+	return {
+		...s,
+		guesses: s.guesses.map((g, i) => i === seat ? g : null)
+	};
+}
 // src/games/factfib/cards.ts
 var CARDS = [
 	{
@@ -8579,6 +11484,17 @@ var ONLINE_GAMES = {
 		concurrent: true,
 		pauseAfter: (events) => events.some((e) => e.kind === "reveal") ? 4500 : 0
 	},
+	timecapsule: {
+		rules: timeCapsuleRules,
+		turnSeconds: 25,
+		options: (c) => ({
+			events: capsuleEvents(c.settings?.events),
+			era: capsuleEra(c.settings?.era)
+		}),
+		redact: (state, seat, over) => redactTimeCapsule(state, seat, over),
+		concurrent: true,
+		pauseAfter: (events) => events.some((e) => e.kind === "reveal") ? 5e3 : 0
+	},
 	hangman: {
 		rules: hangmanRules,
 		turnSeconds: 30,
@@ -8679,6 +11595,15 @@ function imposterOptions(variant, settings = {}) {
 function factFibCards(raw) {
 	const n = Number(raw);
 	return CARD_OPTIONS.includes(n) ? n : 10;
+}
+/** Events in a Time Capsule game; unknown values become 12. */
+function capsuleEvents(raw) {
+	const n = Number(raw);
+	return EVENT_OPTIONS.includes(n) ? n : 12;
+}
+/** Time Capsule era; unknown values become all years. */
+function capsuleEra(raw) {
+	return ERAS.includes(raw) ? raw : "all";
 }
 /** Words in a Hangman game; unknown values become 3. */
 function hangmanRounds(raw) {
@@ -8874,6 +11799,46 @@ var GAMES = [
 				id: "20",
 				label: "20 cards"
 			}]
+		}]
+	},
+	{
+		id: "timecapsule",
+		name: "Time Capsule",
+		tagline: "Guess the year it happened. Closest wins, exact pays double.",
+		minPlayers: 2,
+		maxPlayers: 4,
+		theme: "theme-timecapsule",
+		turnSeconds: 25,
+		ready: true,
+		settings: [{
+			id: "events",
+			label: "Events",
+			hint: "Highest score after the last event wins. The last one is worth double; ties go to sudden death.",
+			options: [{
+				id: "12",
+				label: "12 events"
+			}, {
+				id: "8",
+				label: "8 events"
+			}]
+		}, {
+			id: "era",
+			label: "Years",
+			hint: "Classic is the 1980s to early 2010s. Now is 2010 to 2025, for the kids.",
+			options: [
+				{
+					id: "all",
+					label: "All years"
+				},
+				{
+					id: "classic",
+					label: "Classic (1984–2014)"
+				},
+				{
+					id: "now",
+					label: "Now (2010–2025)"
+				}
+			]
 		}]
 	},
 	{

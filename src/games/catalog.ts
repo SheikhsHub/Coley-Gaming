@@ -74,6 +74,11 @@ export const GAMES: readonly GameInfo[] = [
     settings: [
       { id: 'cards', label: 'Cards', hint: 'Highest score after the last card wins. Ties go to sudden death.', options: [{ id: '10', label: '10 cards' }, { id: '20', label: '20 cards' }] },
     ] },
+  { id: 'timecapsule', name: 'Time Capsule', tagline: 'Guess the year it happened. Closest wins, exact pays double.', minPlayers: 2, maxPlayers: 4, theme: 'theme-timecapsule', turnSeconds: 25, ready: true,
+    settings: [
+      { id: 'events', label: 'Events', hint: 'Highest score after the last event wins. The last one is worth double; ties go to sudden death.', options: [{ id: '12', label: '12 events' }, { id: '8', label: '8 events' }] },
+      { id: 'era', label: 'Years', hint: 'Classic is the 1980s to early 2010s. Now is 2010 to 2025, for the kids.', options: [{ id: 'all', label: 'All years' }, { id: 'classic', label: 'Classic (1984–2014)' }, { id: 'now', label: 'Now (2010–2025)' }] },
+    ] },
   { id: 'hangman', name: 'Hangman', tagline: 'Call letters. Solve the word before the gallows fills.', minPlayers: 2, maxPlayers: 4, theme: 'theme-hangman', turnSeconds: 30, ready: true,
     settings: [
       { id: 'rounds', label: 'Words', hint: 'Most points after this many words wins.', options: [{ id: '3', label: '3 words' }, { id: '5', label: '5 words' }] },

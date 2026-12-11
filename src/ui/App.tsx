@@ -10,11 +10,12 @@ import { LudiScreen } from '../games/ludi/LudiScreen';
 import { DominoScreen } from '../games/dominoes/DominoScreen';
 import { HangmanScreen } from '../games/hangman/HangmanScreen';
 import { FactFibScreen } from '../games/factfib/FactFibScreen';
+import { HiddenLinkScreen } from '../games/hiddenlink/HiddenLinkScreen';
 import { BidProveScreen } from '../games/bidprove/BidProveScreen';
 import { RiddleScreen } from '../games/riddles/RiddleScreen';
 import { TimeCapsuleScreen } from '../games/timecapsule/TimeCapsuleScreen';
 import { BingoScreen } from '../games/bingo/BingoScreen';
-import { bidRounds, bingoPattern, capsuleEra, capsuleEvents, riddleCount, riddleLevel, dominoTarget, factFibCards, hangmanRounds } from '../online/registry';
+import { bidRounds, bingoPattern, linkPuzzles, capsuleEra, capsuleEvents, riddleCount, riddleLevel, dominoTarget, factFibCards, hangmanRounds } from '../online/registry';
 import { WarScreen } from '../games/war/WarScreen';
 import { warLength } from '../games/war/rules';
 import { TttScreen } from '../games/ttt/TttScreen';
@@ -175,6 +176,8 @@ function playFor(game: GameInfo, setup: SetupResult, onExit: () => void) {
       return <FourScreen {...common} />;
     case 'ludi':
       return <LudiScreen {...common} />;
+    case 'hiddenlink':
+      return <HiddenLinkScreen {...common} puzzles={linkPuzzles(setup.settings?.puzzles)} />;
     case 'bidprove':
       return <BidProveScreen {...common} rounds={bidRounds(setup.settings?.rounds)} />;
     case 'riddles':

@@ -79,6 +79,10 @@ export const GAMES: readonly GameInfo[] = [
       { id: 'events', label: 'Events', hint: 'Highest score after the last event wins. The last one is worth double; ties go to sudden death.', options: [{ id: '12', label: '12 events' }, { id: '8', label: '8 events' }] },
       { id: 'era', label: 'Years', hint: 'Classic is the 1980s to early 2010s. Now is 2010 to 2025, for the kids.', options: [{ id: 'all', label: 'All years' }, { id: 'classic', label: 'Classic (1984–2014)' }, { id: 'now', label: 'Now (2010–2025)' }] },
     ] },
+  { id: 'hiddenlink', name: 'Hidden Link', tagline: 'Nine tiles, three hidden groups, one red herring.', minPlayers: 2, maxPlayers: 4, theme: 'theme-hiddenlink', turnSeconds: 90, ready: true,
+    settings: [
+      { id: 'puzzles', label: 'Puzzles', hint: 'They climb from medium to hard. Ties go to sudden death.', options: [{ id: '6', label: '6 puzzles' }, { id: '4', label: '4 puzzles' }] },
+    ] },
   { id: 'bidprove', name: 'Bid & Prove', tagline: 'How many can you name? Bid high, then prove it.', minPlayers: 2, maxPlayers: 4, theme: 'theme-bidprove', turnSeconds: 45, ready: true,
     settings: [
       { id: 'rounds', label: 'Topics', hint: 'Most points after the last topic wins.', options: [{ id: '5', label: '5 topics' }, { id: '8', label: '8 topics' }] },

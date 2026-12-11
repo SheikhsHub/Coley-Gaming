@@ -12,6 +12,7 @@ import { morrisRules } from '../games/morris/rules';
 import { fourRules } from '../games/four/rules';
 import { tttRules } from '../games/ttt/rules';
 import { ludiRules } from '../games/ludi/rules';
+import { PUZZLE_COUNTS, hiddenLinkRules } from '../games/hiddenlink/rules';
 import { ROUND_OPTIONS as BID_ROUNDS, bidProveRules, redactBidProve, type BidProveState } from '../games/bidprove/rules';
 import { LEVELS, RIDDLE_COUNTS, riddleRules, type RiddleLevel } from '../games/riddles/rules';
 import { ERAS, EVENT_OPTIONS, redactTimeCapsule, timeCapsuleRules, type Era, type TimeCapsuleState } from '../games/timecapsule/rules';
@@ -114,6 +115,15 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
     concurrent: true,
     // Time to read the answer before the next card's clock starts.
     pauseAfter: (events) => (events.some((e) => e.kind === 'reveal') ? 4500 : 0),
+  },
+  hiddenlink: {
+    rules: hiddenLinkRules,
+    turnSeconds: 90,
+    options: (c) => ({ puzzles: linkPuzzles(c.settings?.puzzles) }),
+    redact: same,
+    // Everyone hunts at once.
+    concurrent: true,
+    pauseAfter: (events) => (events.some((e) => e.kind === 'done') ? 5000 : 0),
   },
   bidprove: {
     rules: bidProveRules,
@@ -224,6 +234,12 @@ export function imposterOptions(variant: string | undefined, settings: Record<st
 export function factFibCards(raw: unknown): number {
   const n = Number(raw);
   return (CARD_OPTIONS as readonly number[]).includes(n) ? n : 10;
+}
+
+/** Puzzles in a Hidden Link game; unknown values become 6. */
+export function linkPuzzles(raw: unknown): number {
+  const n = Number(raw);
+  return (PUZZLE_COUNTS as readonly number[]).includes(n) ? n : 6;
 }
 
 /** Topics in a Bid & Prove game; unknown values become 5. */

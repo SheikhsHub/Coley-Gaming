@@ -37,6 +37,7 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .theme-gofish   { --accent: #0284c7; --accent-2: #fb923c; --surface: #0c4a6e; }
 .theme-ludi     { --accent: #15803d; --accent-2: #facc15; --surface: #14532d; }
 .theme-dominoes { --accent: #0f766e; --accent-2: #f59e0b; --surface: #1c1917; }
+.theme-hiddenlink { --accent: #be185d; --accent-2: #0891b2; --surface: #500724; }
 .theme-bidprove { --accent: #047857; --accent-2: #ca8a04; --surface: #022c22; }
 .theme-riddles { --accent: #4338ca; --accent-2: #db2777; --surface: #1e1b4b; }
 .theme-timecapsule { --accent: #b45309; --accent-2: #7c3aed; --surface: #451a03; }
@@ -892,3 +893,19 @@ button.small { min-height: 36px; padding: 0 12px; font-size: 0.85rem; margin-lef
 .bp-misses { margin: 6px 0 0; font-size: .85rem; color: #881337; }
 @media (prefers-reduced-motion: reduce) { .bp-found li { animation: none; } }
 .bp-card.reveal .ff-stakes { margin-bottom: 14px; }
+
+.hl-kicker { text-align: center; margin: 4px 0 10px; }
+.hl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.hl-tile { min-height: 72px; padding: 6px; border: 2px solid #e5e7eb; border-radius: 14px; background: #fff; font-size: .95rem; font-weight: 800; line-height: 1.15; color: #111827; overflow-wrap: anywhere; box-shadow: 0 3px 10px rgba(0,0,0,.06); transition: transform .12s, background .12s; }
+.hl-tile.on { background: var(--accent); border-color: var(--accent); color: #fff; transform: scale(.97); }
+.hl-tile:disabled { opacity: 1; cursor: default; }
+.hl-solved { display: grid; gap: 2px; margin-bottom: 8px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--seat, #6b7280) 18%, #fff); border-left: 6px solid var(--seat, #6b7280); text-align: left; animation: rm-in .3s ease-out; }
+.hl-solved span { font-size: .9rem; }
+.hl-solved small { font-size: .75rem; opacity: .7; }
+.hl-solved.missed { background: #f3f4f6; border-left-color: #9ca3af; }
+.hl-actions { margin-top: 12px; }
+.hl-links { display: grid; gap: 8px; margin-top: 12px; }
+.hl-link { min-height: 54px; border: 2px solid var(--accent); border-radius: 14px; background: #fff; color: var(--accent); font-size: 1rem; font-weight: 800; }
+.hl-wait { text-align: center; margin-top: 10px; }
+.hl-card { text-align: center; }
+@media (prefers-reduced-motion: reduce) { .hl-solved { animation: none; } .hl-tile { transition: none; } }

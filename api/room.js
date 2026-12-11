@@ -305,7 +305,7 @@ var NINE_LINES = [
 		6
 	]
 ];
-function boardOf(cell) {
+function boardOf$1(cell) {
 	return Math.floor(cell / 9);
 }
 function localOf(cell) {
@@ -327,7 +327,7 @@ var MINES_PER_REGION = {
 	nine: 1,
 	grid: 2
 };
-function createState$17(players, mineMap) {
+function createState$18(players, mineMap) {
 	const mode = players === 2 ? "nine" : "grid";
 	return {
 		mode,
@@ -382,7 +382,7 @@ function gridFourAt(cells, cell) {
 	}
 	return null;
 }
-function legalMoves$16(s) {
+function legalMoves$17(s) {
 	if (s.result.kind !== "playing") return [];
 	const out = [];
 	if (s.mode === "grid") {
@@ -453,10 +453,10 @@ function clone$1(s) {
 		mines: s.mines.slice()
 	};
 }
-function applyMove$19(state, seat, cell, rng) {
+function applyMove$20(state, seat, cell, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	if (!legalMoves$16(state).includes(cell)) throw new Error(`illegal move ${cell}`);
+	if (!legalMoves$17(state).includes(cell)) throw new Error(`illegal move ${cell}`);
 	const s = clone$1(state);
 	const events = [{
 		kind: "place",
@@ -480,7 +480,7 @@ function applyMove$19(state, seat, cell, rng) {
 		else s.skipNext[seat] = true;
 	}
 	if (s.mode === "nine") {
-		const b = boardOf(cell);
+		const b = boardOf$1(cell);
 		const res = smallBoardResult(s.cells, b);
 		if (res !== null) {
 			s.boards[b] = res;
@@ -502,9 +502,9 @@ function applyMove$19(state, seat, cell, rng) {
 	if (s.result.kind === "playing") {
 		setForced(s, cell);
 		advanceTurn(s, events);
-		if (legalMoves$16(s).length === 0) {
+		if (legalMoves$17(s).length === 0) {
 			s.forced = null;
-			if (legalMoves$16(s).length === 0) s.result = { kind: "draw" };
+			if (legalMoves$17(s).length === 0) s.result = { kind: "draw" };
 		}
 	}
 	if (s.result.kind === "won") events.push({
@@ -516,7 +516,7 @@ function applyMove$19(state, seat, cell, rng) {
 		events
 	};
 }
-function onTimeout$16(state, seat) {
+function onTimeout$17(state, seat) {
 	if (seat !== state.turn) return {
 		state,
 		events: []
@@ -532,7 +532,7 @@ function onTimeout$16(state, seat) {
 function wouldWinBoard(s, cell, seat) {
 	const cells = s.cells.slice();
 	cells[cell] = seat;
-	return smallBoardResult(cells, boardOf(cell)) === seat;
+	return smallBoardResult(cells, boardOf$1(cell)) === seat;
 }
 function wouldWinGame(s, cell, seat) {
 	if (s.mode === "grid") {
@@ -542,7 +542,7 @@ function wouldWinGame(s, cell, seat) {
 	}
 	if (!wouldWinBoard(s, cell, seat)) return false;
 	const boards = s.boards.slice();
-	boards[boardOf(cell)] = seat;
+	boards[boardOf$1(cell)] = seat;
 	return NINE_LINES.some((line) => line.every((b) => boards[b] === seat));
 }
 /** Can `seat` win small board `b` with one mark right now? */
@@ -591,15 +591,15 @@ function scoreMove(s, cell, seat) {
 	const target = localOf(cell);
 	const opp = nextSeat(s, seat);
 	const after = s.boards.slice();
-	if (wouldWinBoard(s, cell, seat)) after[boardOf(cell)] = seat;
+	if (wouldWinBoard(s, cell, seat)) after[boardOf$1(cell)] = seat;
 	if (after[target] !== null) score -= 120;
 	else if (canWinBoardNow(s, target, opp)) score -= 250;
 	const local = localOf(cell);
 	score += local === 4 ? 15 : local % 2 === 0 ? 8 : 0;
 	return score;
 }
-function chooseMove$17(s, seat, level, rng) {
-	const moves = legalMoves$16(s);
+function chooseMove$18(s, seat, level, rng) {
+	const moves = legalMoves$17(s);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") return moves.find((m) => wouldWinGame(s, m, seat)) ?? moves[randomInt(rng, moves.length)];
 	let best = -1e400;
@@ -619,14 +619,14 @@ var utttRules = {
 	maxPlayers: 4,
 	setup: (players, _options, rng) => {
 		const mode = players === 2 ? "nine" : "grid";
-		return createState$17(players, placeBalancedMines(mineRegions(mode), MINES_PER_REGION[mode], rng).cells);
+		return createState$18(players, placeBalancedMines(mineRegions(mode), MINES_PER_REGION[mode], rng).cells);
 	},
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => seat === s.turn ? legalMoves$16(s) : [],
-	applyMove: applyMove$19,
-	onTimeout: onTimeout$16,
+	legalMoves: (s, seat) => seat === s.turn ? legalMoves$17(s) : [],
+	applyMove: applyMove$20,
+	onTimeout: onTimeout$17,
 	status: (s) => s.result,
-	chooseMove: chooseMove$17
+	chooseMove: chooseMove$18
 };
 // src/games/checkers/rules.ts
 var TRAPS = [
@@ -652,7 +652,7 @@ function trapRegions() {
 	for (let sq = 0; sq < 64; sq++) if (isDark(sq)) regions[(rowOf(sq) < 4 ? 0 : 2) + (colOf(sq) < 4 ? 0 : 1)].push(sq);
 	return regions;
 }
-function createState$16(variant, trapMap = []) {
+function createState$17(variant, trapMap = []) {
 	const board = Array(64).fill(null);
 	for (let sq = 0; sq < 64; sq++) {
 		if (!isDark(sq)) continue;
@@ -777,7 +777,7 @@ function stepsFrom(board, from, flying = false) {
 	}
 	return out;
 }
-function legalMoves$15(s, seat = s.turn) {
+function legalMoves$16(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	const mine = [];
 	for (let sq = 0; sq < 64; sq++) if (s.board[sq]?.seat === seat && s.frozen[seat] !== sq) mine.push(sq);
@@ -827,10 +827,10 @@ function finishTurn(s, mover, events) {
 		winners: [mover]
 	};
 	else if (s.pliesSinceCapture >= 80) s.result = { kind: "draw" };
-	else if (legalMoves$15(s).length === 0) {
+	else if (legalMoves$16(s).length === 0) {
 		const frozenSq = s.frozen[next];
 		if (frozenSq !== null && frozenSq !== void 0) {
-			if (legalMoves$15({
+			if (legalMoves$16({
 				...s,
 				frozen: s.frozen.map((f, i) => i === next ? null : f)
 			}).length > 0) {
@@ -840,7 +840,7 @@ function finishTurn(s, mover, events) {
 				});
 				s.frozen[next] = null;
 				s.turn = mover;
-				if (legalMoves$15(s).length === 0) s.result = { kind: "draw" };
+				if (legalMoves$16(s).length === 0) s.result = { kind: "draw" };
 				return;
 			}
 		}
@@ -892,10 +892,10 @@ function moveCore(state, seat, move) {
 		crowned
 	};
 }
-function applyMove$18(state, seat, move, rng) {
+function applyMove$19(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	const legal = legalMoves$15(state).find((m) => sameMove$1(m, move));
+	const legal = legalMoves$16(state).find((m) => sameMove$1(m, move));
 	if (!legal) throw new Error("illegal move");
 	const { s, events } = moveCore(state, seat, legal);
 	const to = legal.path[legal.path.length - 1];
@@ -932,7 +932,7 @@ function applyMove$18(state, seat, move, rng) {
 		events
 	};
 }
-function onTimeout$15(state, seat) {
+function onTimeout$16(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -961,7 +961,7 @@ function evaluate$2(board, seat) {
 	return score;
 }
 function search$2(s, depth, alpha, beta, me) {
-	const moves = legalMoves$15(s);
+	const moves = legalMoves$16(s);
 	if (moves.length === 0) return s.turn === me ? -1e5 - depth : 1e5 + depth;
 	if (depth === 0) return evaluate$2(s.board, me);
 	const maximizing = s.turn === me;
@@ -982,8 +982,8 @@ function search$2(s, depth, alpha, beta, me) {
 	}
 	return best;
 }
-function chooseMove$16(s, seat, level, rng) {
-	const moves = legalMoves$15(s, seat);
+function chooseMove$17(s, seat, level, rng) {
+	const moves = legalMoves$16(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") {
 		const most = Math.max(...moves.map((m) => m.captures.length));
@@ -1013,13 +1013,13 @@ var checkersRules = {
 	id: "checkers",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: (_players, options, rng) => createState$16(options.variant, options.variant === "modern" ? placeBalancedMines(trapRegions(), 1, rng).cells : []),
+	setup: (_players, options, rng) => createState$17(options.variant, options.variant === "modern" ? placeBalancedMines(trapRegions(), 1, rng).cells : []),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$15(s, seat),
-	applyMove: applyMove$18,
-	onTimeout: onTimeout$15,
+	legalMoves: (s, seat) => legalMoves$16(s, seat),
+	applyMove: applyMove$19,
+	onTimeout: onTimeout$16,
 	status: (s) => s.result,
-	chooseMove: chooseMove$16
+	chooseMove: chooseMove$17
 };
 var MILLS = (() => {
 	const m = [];
@@ -1061,7 +1061,7 @@ var ADJ = (() => {
 	}
 	return adj;
 })();
-function createState$15() {
+function createState$16() {
 	return {
 		points: Array(24).fill(null),
 		inHand: [9, 9],
@@ -1108,7 +1108,7 @@ function makesMill(points, seat, from, to) {
 	next[to] = seat;
 	return inMill(next, to);
 }
-function legalMoves$14(s, seat = s.turn) {
+function legalMoves$15(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	const out = [];
 	for (const [from, to] of baseMoves(s, seat)) {
@@ -1161,16 +1161,16 @@ function settle$2(s, mover) {
 		kind: "won",
 		winners: [mover]
 	};
-	else if (legalMoves$14(s, opp).length === 0) s.result = {
+	else if (legalMoves$15(s, opp).length === 0) s.result = {
 		kind: "won",
 		winners: [mover]
 	};
 	else if (s.pliesSinceRemoval >= 100) s.result = { kind: "draw" };
 }
-function applyMove$17(state, seat, move) {
+function applyMove$18(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	if (!legalMoves$14(state).some((m) => sameMove(m, move))) throw new Error("illegal move");
+	if (!legalMoves$15(state).some((m) => sameMove(m, move))) throw new Error("illegal move");
 	const s = rawApply(state, seat, move);
 	const events = [{
 		kind: move.from === null ? "place" : "move",
@@ -1197,7 +1197,7 @@ function applyMove$17(state, seat, move) {
 		events
 	};
 }
-function onTimeout$14(state, seat) {
+function onTimeout$15(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1207,7 +1207,7 @@ function onTimeout$14(state, seat) {
 		turn: 1 - seat,
 		pliesSinceRemoval: state.pliesSinceRemoval + 1
 	};
-	if (legalMoves$14(s).length === 0) s.result = {
+	if (legalMoves$15(s).length === 0) s.result = {
 		kind: "won",
 		winners: [seat]
 	};
@@ -1218,7 +1218,7 @@ function onTimeout$14(state, seat) {
 }
 /** Moves that make a mill right now. */
 function millMoves(s, seat) {
-	return legalMoves$14(s, seat).filter((m) => makesMill(s.points, seat, m.from, m.to));
+	return legalMoves$15(s, seat).filter((m) => makesMill(s.points, seat, m.from, m.to));
 }
 function evaluate$1(s, me) {
 	if (s.result.kind === "won") return s.result.winners[0] === me ? 1e5 : -1e5;
@@ -1238,7 +1238,7 @@ function evaluate$1(s, me) {
 }
 function search$1(s, depth, alpha, beta, me) {
 	if (depth === 0 || s.result.kind !== "playing") return evaluate$1(s, me);
-	const moves = legalMoves$14(s);
+	const moves = legalMoves$15(s);
 	const maximizing = s.turn === me;
 	let best = maximizing ? -1e400 : 1e400;
 	for (const m of moves) {
@@ -1256,8 +1256,8 @@ function search$1(s, depth, alpha, beta, me) {
 	}
 	return best;
 }
-function chooseMove$15(s, seat, level, rng) {
-	const moves = legalMoves$14(s, seat);
+function chooseMove$16(s, seat, level, rng) {
+	const moves = legalMoves$15(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") {
 		const mills = millMoves(s, seat);
@@ -1282,15 +1282,15 @@ var morrisRules = {
 	id: "morris",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: () => createState$15(),
+	setup: () => createState$16(),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$14(s, seat),
-	applyMove: (s, seat, m) => applyMove$17(s, seat, m),
-	onTimeout: onTimeout$14,
+	legalMoves: (s, seat) => legalMoves$15(s, seat),
+	applyMove: (s, seat, m) => applyMove$18(s, seat, m),
+	onTimeout: onTimeout$15,
 	status: (s) => s.result,
-	chooseMove: chooseMove$15
+	chooseMove: chooseMove$16
 };
-function createState$14() {
+function createState$15() {
 	return {
 		cells: Array(42).fill(null),
 		turn: 0,
@@ -1304,7 +1304,7 @@ function dropCell(cells, col) {
 	for (let r = 5; r >= 0; r--) if (cells[r * 7 + col] === null) return r * 7 + col;
 	return -1;
 }
-function legalMoves$13(s, seat = s.turn) {
+function legalMoves$14(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	return Array.from({ length: 7 }, (_, c) => c).filter((c) => s.cells[c] === null);
 }
@@ -1335,7 +1335,7 @@ function lineThrough(cells, cell) {
 	}
 	return [];
 }
-function applyMove$16(state, seat, col) {
+function applyMove$17(state, seat, col) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!Number.isInteger(col) || col < 0 || col >= 7) throw new Error("bad column");
@@ -1375,7 +1375,7 @@ function applyMove$16(state, seat, col) {
 	};
 }
 /** Time ran out: the player loses that turn (brief default). */
-function onTimeout$13(state, seat) {
+function onTimeout$14(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1442,8 +1442,8 @@ function search(cells, turn, me, depth, alpha, beta) {
 	}
 	return best;
 }
-function chooseMove$14(s, seat, level, rng) {
-	const moves = legalMoves$13(s, seat);
+function chooseMove$15(s, seat, level, rng) {
+	const moves = legalMoves$14(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	const cells = s.cells.slice();
 	const wins = (col, who) => {
@@ -1476,16 +1476,16 @@ var fourRules = {
 	id: "four",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: () => createState$14(),
+	setup: () => createState$15(),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$13(s, seat),
-	applyMove: (s, seat, move) => applyMove$16(s, seat, move),
-	onTimeout: onTimeout$13,
+	legalMoves: (s, seat) => legalMoves$14(s, seat),
+	applyMove: (s, seat, move) => applyMove$17(s, seat, move),
+	onTimeout: onTimeout$14,
 	status: (s) => s.result,
-	chooseMove: chooseMove$14
+	chooseMove: chooseMove$15
 };
 // src/games/ttt/rules.ts
-function createState$13(players, variant = "classic") {
+function createState$14(players, variant = "classic") {
 	const v = players > 2 ? "modern" : variant;
 	const size = v === "classic" ? 3 : 6;
 	return {
@@ -1526,11 +1526,11 @@ function winLine(s, cells, cell) {
 	if (who === null || who === void 0) return [];
 	return lines(s.size, s.need).find((l) => l.includes(cell) && l.every((i) => cells[i] === who)) ?? [];
 }
-function legalMoves$12(s, seat = s.turn) {
+function legalMoves$13(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	return s.cells.flatMap((c, i) => c === null ? [i] : []);
 }
-function applyMove$15(state, seat, cell) {
+function applyMove$16(state, seat, cell) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!Number.isInteger(cell) || cell < 0 || cell >= state.cells.length || state.cells[cell] !== null) throw new Error("That square is taken.");
@@ -1569,7 +1569,7 @@ function applyMove$15(state, seat, cell) {
 	};
 }
 /** Time ran out: the player loses that turn. */
-function onTimeout$12(state, seat) {
+function onTimeout$13(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1620,8 +1620,8 @@ function cellValue(s, cell, me) {
 	}
 	return v;
 }
-function chooseMove$13(s, seat, level, rng) {
-	const moves = legalMoves$12(s, seat);
+function chooseMove$14(s, seat, level, rng) {
+	const moves = legalMoves$13(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	const pick = (xs) => xs[randomInt(rng, xs.length)];
 	const win = moves.filter((c) => wins(s, c, seat));
@@ -1655,13 +1655,13 @@ var tttRules = {
 	id: "ttt",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, o) => createState$13(players, o?.variant ?? "classic"),
+	setup: (players, o) => createState$14(players, o?.variant ?? "classic"),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$12(s, seat),
-	applyMove: (s, seat, move) => applyMove$15(s, seat, move),
-	onTimeout: onTimeout$12,
+	legalMoves: (s, seat) => legalMoves$13(s, seat),
+	applyMove: (s, seat, move) => applyMove$16(s, seat, move),
+	onTimeout: onTimeout$13,
 	status: (s) => s.result,
-	chooseMove: chooseMove$13
+	chooseMove: chooseMove$14
 };
 /** Absolute squares where pieces cannot be captured: starts and stars. */
 var SAFE = /* @__PURE__ */ new Set([
@@ -1678,7 +1678,7 @@ var SAFE = /* @__PURE__ */ new Set([
 function armsFor(players) {
 	return players === 2 ? [0, 2] : Array.from({ length: players }, (_, i) => i);
 }
-function createState$12(players) {
+function createState$13(players) {
 	if (players < 2 || players > 4) throw new Error("Ludi needs 2–4 players");
 	return {
 		players,
@@ -1711,7 +1711,7 @@ function movable(s, seat) {
 	if (s.phase !== "move" || s.die === null || seat !== s.turn) return [];
 	return s.pieces[seat].flatMap((p, i) => target(p, s.die) !== null ? [i] : []);
 }
-function legalMoves$11(s, seat) {
+function legalMoves$12(s, seat) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	if (s.phase === "roll") return [{ kind: "roll" }];
 	return movable(s, seat).map((piece) => ({
@@ -1720,7 +1720,7 @@ function legalMoves$11(s, seat) {
 	}));
 }
 var next$1 = (s, seat) => (seat + 1) % s.players;
-function applyMove$14(state, seat, move, rng) {
+function applyMove$15(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	const events = [];
@@ -1848,7 +1848,7 @@ function applyMove$14(state, seat, move, rng) {
 	};
 }
 /** Time ran out: the player loses the turn. */
-function onTimeout$11(state, seat) {
+function onTimeout$12(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1879,8 +1879,8 @@ function threatened(s, seat, sq, pieces) {
 		});
 	});
 }
-function chooseMove$12(s, seat, level, rng) {
-	const moves = legalMoves$11(s, seat);
+function chooseMove$13(s, seat, level, rng) {
+	const moves = legalMoves$12(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (moves[0].kind === "roll" || level === "simple") return moves[randomInt(rng, moves.length)];
 	const arm = s.arms[seat];
@@ -1910,11 +1910,1543 @@ var ludiRules = {
 	id: "ludi",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players) => createState$12(players),
+	setup: (players) => createState$13(players),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
+	legalMoves: legalMoves$12,
+	applyMove: applyMove$15,
+	onTimeout: onTimeout$12,
+	status: (s) => s.result,
+	chooseMove: chooseMove$13
+};
+// src/games/hiddenlink/puzzles.ts
+var PUZZLES = [
+	{
+		"v": 200,
+		"groups": [
+			{
+				"link": "Spice Girls nicknames",
+				"items": [
+					"Scary",
+					"Sporty",
+					"Posh"
+				]
+			},
+			{
+				"link": "Seven Dwarfs",
+				"items": [
+					"Grumpy",
+					"Sleepy",
+					"Bashful"
+				]
+			},
+			{
+				"link": "Destiny's Child members",
+				"items": [
+					"Beyoncé",
+					"Kelly",
+					"Michelle"
+				]
+			}
+		],
+		"herring": "Grumpy sounds like a Spice Girl nickname, but there are only five Spice names and none is Grumpy."
+	},
+	{
+		"v": 200,
+		"groups": [
+			{
+				"link": "Nintendo consoles",
+				"items": [
+					"GameCube",
+					"Wii",
+					"Virtual Boy"
+				]
+			},
+			{
+				"link": "Apple 'i' products",
+				"items": [
+					"iPod",
+					"iMac",
+					"iPhone"
+				]
+			},
+			{
+				"link": "2000s cell phones",
+				"items": [
+					"Razr",
+					"Sidekick",
+					"Chocolate"
+				]
+			}
+		],
+		"herring": "Chocolate looks like candy. It was the LG Chocolate phone."
+	},
+	{
+		"v": 200,
+		"groups": [
+			{
+				"link": "Sitcom hangouts",
+				"items": [
+					"Central Perk",
+					"Monk's",
+					"The Peach Pit"
+				]
+			},
+			{
+				"link": "Sitcom neighbors",
+				"items": [
+					"Urkel",
+					"Kramer",
+					"Wilson"
+				]
+			},
+			{
+				"link": "Sitcom butlers",
+				"items": [
+					"Geoffrey",
+					"Niles",
+					"Mr. Belvedere"
+				]
+			}
+		],
+		"herring": "Monk's is Seinfeld's diner, not a person. Wilson is Tim Taylor's fence neighbor."
+	},
+	{
+		"v": 400,
+		"groups": [
+			{
+				"link": "Game ___",
+				"items": [
+					"Boy",
+					"Cube",
+					"Gear"
+				]
+			},
+			{
+				"link": "Air ___",
+				"items": [
+					"Jordan",
+					"Max",
+					"Force"
+				]
+			},
+			{
+				"link": "Super ___",
+				"items": [
+					"Soaker",
+					"Nintendo",
+					"Bowl"
+				]
+			}
+		],
+		"herring": "Boy and Bowl look alike. Game Gear was Sega's handheld."
+	},
+	{
+		"v": 400,
+		"groups": [
+			{
+				"link": "Rappers' real first names",
+				"items": [
+					"Shawn",
+					"Marshall",
+					"Curtis"
+				]
+			},
+			{
+				"link": "Friends actresses' first names",
+				"items": [
+					"Jennifer",
+					"Courteney",
+					"Lisa"
+				]
+			},
+			{
+				"link": "Spice Girls' real first names",
+				"items": [
+					"Victoria",
+					"Geri",
+					"Emma"
+				]
+			}
+		],
+		"herring": "Lisa could be Left Eye (Lisa Lopes), but the rappers already have three: Jay-Z, Eminem, 50 Cent."
+	},
+	{
+		"v": 400,
+		"groups": [
+			{
+				"link": "Famous Steves",
+				"items": [
+					"Jobs",
+					"Urkel",
+					"Irwin"
+				]
+			},
+			{
+				"link": "Famous Bills",
+				"items": [
+					"Gates",
+					"Murray",
+					"Nye"
+				]
+			},
+			{
+				"link": "Famous Michaels",
+				"items": [
+					"Jordan",
+					"Jackson",
+					"Scott"
+				]
+			}
+		],
+		"herring": "Michael Scott is from The Office. Jobs and Gates both sound like tech."
+	},
+	{
+		"v": 200,
+		"groups": [
+			{
+				"link": "Cereal mascots",
+				"items": [
+					"Tony the Tiger",
+					"Toucan Sam",
+					"Lucky"
+				]
+			},
+			{
+				"link": "Chips",
+				"items": [
+					"Doritos",
+					"Funyuns",
+					"Bugles"
+				]
+			},
+			{
+				"link": "Cookies",
+				"items": [
+					"Oreo",
+					"Chips Ahoy!",
+					"Nutter Butter"
+				]
+			}
+		],
+		"herring": "Chips Ahoy! says chips but it's a cookie."
+	},
+	{
+		"v": 400,
+		"groups": [
+			{
+				"link": "'90s Chicago Bulls",
+				"items": [
+					"Pippen",
+					"Rodman",
+					"Kukoc"
+				]
+			},
+			{
+				"link": "'90s New York Knicks",
+				"items": [
+					"Ewing",
+					"Starks",
+					"Oakley"
+				]
+			},
+			{
+				"link": "2000s Lakers champions",
+				"items": [
+					"Shaq",
+					"Fisher",
+					"Horry"
+				]
+			}
+		],
+		"herring": "Rodman won titles in Detroit too, and Horry also won with Houston. Only one split works."
+	},
+	{
+		"v": 200,
+		"groups": [
+			{
+				"link": "Cartoon dogs",
+				"items": [
+					"Scooby",
+					"Brian",
+					"Courage"
+				]
+			},
+			{
+				"link": "Cartoon cats",
+				"items": [
+					"Garfield",
+					"Sylvester",
+					"Tom"
+				]
+			},
+			{
+				"link": "Cartoon mice",
+				"items": [
+					"Jerry",
+					"Pinky",
+					"Speedy"
+				]
+			}
+		],
+		"herring": "Tom and Jerry go together but split up. Pinky is a mouse from Pinky and the Brain."
+	},
+	{
+		"v": 600,
+		"groups": [
+			{
+				"link": "Pokémon Gen 1 games",
+				"items": [
+					"Red",
+					"Blue",
+					"Yellow"
+				]
+			},
+			{
+				"link": "Pokémon Gen 2 games",
+				"items": [
+					"Gold",
+					"Silver",
+					"Crystal"
+				]
+			},
+			{
+				"link": "Mario ___ games",
+				"items": [
+					"Kart",
+					"Party",
+					"Sunshine"
+				]
+			}
+		],
+		"herring": "All six colors look like one group. Gen 1 came out in America in 1998 and 1999, Gen 2 in 2000 and 2001."
+	},
+	{
+		"v": 200,
+		"groups": [
+			{
+				"link": "Disney sidekicks",
+				"items": [
+					"Abu",
+					"Flounder",
+					"Meeko"
+				]
+			},
+			{
+				"link": "Disney villains",
+				"items": [
+					"Jafar",
+					"Ursula",
+					"Scar"
+				]
+			},
+			{
+				"link": "Disney princes",
+				"items": [
+					"Eric",
+					"Phillip",
+					"Naveen"
+				]
+			}
+		],
+		"herring": "Abu and Jafar are both from Aladdin."
+	},
+	{
+		"v": 400,
+		"groups": [
+			{
+				"link": "'90s R&B male groups",
+				"items": [
+					"Jodeci",
+					"Dru Hill",
+					"H-Town"
+				]
+			},
+			{
+				"link": "'90s R&B girl groups",
+				"items": [
+					"SWV",
+					"Xscape",
+					"En Vogue"
+				]
+			},
+			{
+				"link": "Pop boy bands",
+				"items": [
+					"NSYNC",
+					"98 Degrees",
+					"O-Town"
+				]
+			}
+		],
+		"herring": "H-Town and O-Town. H-Town sang 'Knockin' Da Boots'."
+	},
+	{
+		"v": 400,
+		"groups": [
+			{
+				"link": "Nike sneakers",
+				"items": [
+					"Foamposite",
+					"Huarache",
+					"Cortez"
+				]
+			},
+			{
+				"link": "Adidas sneakers",
+				"items": [
+					"Superstar",
+					"Stan Smith",
+					"Samba"
+				]
+			},
+			{
+				"link": "Reebok sneakers",
+				"items": [
+					"Pump",
+					"Question",
+					"Shaq Attaq"
+				]
+			}
+		],
+		"herring": "Shaq Attaq was Reebok, and the Question was Iverson's Reebok."
+	},
+	{
+		"v": 400,
+		"groups": [
+			{
+				"link": "Avengers' last names",
+				"items": [
+					"Stark",
+					"Banner",
+					"Romanoff"
+				]
+			},
+			{
+				"link": "X-Men's names",
+				"items": [
+					"Logan",
+					"Summers",
+					"Grey"
+				]
+			},
+			{
+				"link": "DC heroes' last names",
+				"items": [
+					"Wayne",
+					"Kent",
+					"Prince"
+				]
+			}
+		],
+		"herring": "Prince sounds like the singer. It's Diana Prince, Wonder Woman."
+	},
+	{
+		"v": 400,
+		"groups": [
+			{
+				"link": "TGIF shows",
+				"items": [
+					"Full House",
+					"Family Matters",
+					"Boy Meets World"
+				]
+			},
+			{
+				"link": "'90s Nickelodeon shows",
+				"items": [
+					"Rugrats",
+					"Doug",
+					"Clarissa Explains It All"
+				]
+			},
+			{
+				"link": "Toonami anime",
+				"items": [
+					"Dragon Ball Z",
+					"Sailor Moon",
+					"Gundam Wing"
+				]
+			}
+		],
+		"herring": "Doug later moved to Disney, but it started on Nickelodeon."
+	},
+	{
+		"v": 400,
+		"groups": [
+			{
+				"link": "Pop ___",
+				"items": [
+					"Tarts",
+					"Rocks",
+					"Secret"
+				]
+			},
+			{
+				"link": "___ Pop",
+				"items": [
+					"Ring",
+					"Push",
+					"Blow"
+				]
+			},
+			{
+				"link": "Fruit ___",
+				"items": [
+					"Gushers",
+					"Roll-Ups",
+					"by the Foot"
+				]
+			}
+		],
+		"herring": "Pop Secret is microwave popcorn. All three ___ Pop candies are lollipops."
+	},
+	{
+		"v": 200,
+		"groups": [
+			{
+				"link": "Electronic pets",
+				"items": [
+					"Tamagotchi",
+					"Furby",
+					"Giga Pet"
+				]
+			},
+			{
+				"link": "Board games",
+				"items": [
+					"Mouse Trap",
+					"Operation",
+					"Hungry Hungry Hippos"
+				]
+			},
+			{
+				"link": "Outdoor toys",
+				"items": [
+					"Skip-It",
+					"Moon Shoes",
+					"Pogo Ball"
+				]
+			}
+		],
+		"herring": "Mouse Trap and Hungry Hungry Hippos sound like animals."
+	},
+	{
+		"v": 400,
+		"groups": [
+			{
+				"link": "Hip-hop fashion brands",
+				"items": [
+					"FUBU",
+					"Karl Kani",
+					"Cross Colours"
+				]
+			},
+			{
+				"link": "Surf and skate brands",
+				"items": [
+					"Billabong",
+					"Quiksilver",
+					"Vans"
+				]
+			},
+			{
+				"link": "Mall preppy brands",
+				"items": [
+					"Abercrombie",
+					"Gap",
+					"Aéropostale"
+				]
+			}
+		],
+		"herring": "Karl Kani is a person's name and a brand."
+	},
+	{
+		"v": 600,
+		"groups": [
+			{
+				"link": "Band name numbers",
+				"items": [
+					"182",
+					"20",
+					"41"
+				]
+			},
+			{
+				"link": "Windows versions",
+				"items": [
+					"95",
+					"XP",
+					"Vista"
+				]
+			},
+			{
+				"link": "Console numbers and names",
+				"items": [
+					"64",
+					"360",
+					"One"
+				]
+			}
+		],
+		"herring": "One looks like a number but it's the Xbox One. Blink-182, Matchbox 20, Sum 41. Nintendo 64, Xbox 360, Xbox One."
+	},
+	{
+		"v": 200,
+		"groups": [
+			{
+				"link": "Toyota models",
+				"items": [
+					"Camry",
+					"Corolla",
+					"Prius"
+				]
+			},
+			{
+				"link": "Honda models",
+				"items": [
+					"Civic",
+					"Accord",
+					"Odyssey"
+				]
+			},
+			{
+				"link": "Ford models",
+				"items": [
+					"Mustang",
+					"Explorer",
+					"Focus"
+				]
+			}
+		],
+		"herring": "Odyssey sounds like a video game console (Magnavox) but it's Honda's minivan."
+	},
+	{
+		"v": 600,
+		"groups": [
+			{
+				"link": "Will Smith roles",
+				"items": [
+					"Agent J",
+					"Mike Lowrey",
+					"Captain Hiller"
+				]
+			},
+			{
+				"link": "Eddie Murphy roles",
+				"items": [
+					"Axel Foley",
+					"Prince Akeem",
+					"Sherman Klump"
+				]
+			},
+			{
+				"link": "Tom Hanks roles",
+				"items": [
+					"Forrest Gump",
+					"Woody",
+					"Captain Miller"
+				]
+			}
+		],
+		"herring": "Captain Hiller (Independence Day) and Captain Miller (Saving Private Ryan)."
+	},
+	{
+		"v": 400,
+		"groups": [
+			{
+				"link": "Big ___ rappers",
+				"items": [
+					"Pun",
+					"Boi",
+					"Daddy Kane"
+				]
+			},
+			{
+				"link": "Lil ___ rappers",
+				"items": [
+					"Kim",
+					"Wayne",
+					"Jon"
+				]
+			},
+			{
+				"link": "Young ___ rappers",
+				"items": [
+					"Jeezy",
+					"Buck",
+					"MC"
+				]
+			}
+		],
+		"herring": "Big Daddy Kane. Lil Jon. Young MC did 'Bust a Move'."
+	},
+	{
+		"v": 400,
+		"groups": [
+			{
+				"link": "Famous Jennifers",
+				"items": [
+					"Aniston",
+					"Lopez",
+					"Hudson"
+				]
+			},
+			{
+				"link": "Famous Jessicas",
+				"items": [
+					"Simpson",
+					"Alba",
+					"Biel"
+				]
+			},
+			{
+				"link": "Famous Justins",
+				"items": [
+					"Timberlake",
+					"Bieber",
+					"Guarini"
+				]
+			}
+		],
+		"herring": "Jessica Biel married Justin Timberlake. Justin Guarini was the American Idol runner-up."
+	},
+	{
+		"v": 200,
+		"groups": [
+			{
+				"link": "Wendy's",
+				"items": [
+					"Frosty",
+					"Baconator",
+					"Dave's Single"
+				]
+			},
+			{
+				"link": "Taco Bell",
+				"items": [
+					"Chalupa",
+					"Crunchwrap",
+					"Gordita"
+				]
+			},
+			{
+				"link": "Burger King",
+				"items": [
+					"Whopper",
+					"Croissan'wich",
+					"Chicken Fries"
+				]
+			}
+		],
+		"herring": "Frosty sounds like a McDonald's McFlurry."
+	},
+	{
+		"v": 200,
+		"groups": [
+			{
+				"link": "Toy Story characters",
+				"items": [
+					"Hamm",
+					"Rex",
+					"Slinky"
+				]
+			},
+			{
+				"link": "Shrek characters",
+				"items": [
+					"Donkey",
+					"Fiona",
+					"Lord Farquaad"
+				]
+			},
+			{
+				"link": "Finding Nemo characters",
+				"items": [
+					"Dory",
+					"Bruce",
+					"Crush"
+				]
+			}
+		],
+		"herring": "Hamm and Donkey are both animals from different movies."
+	},
+	{
+		"v": 400,
+		"groups": [
+			{
+				"link": "Jackson siblings",
+				"items": [
+					"Janet",
+					"Tito",
+					"Jermaine"
+				]
+			},
+			{
+				"link": "Kardashian sisters",
+				"items": [
+					"Kourtney",
+					"Khloé",
+					"Kim"
+				]
+			},
+			{
+				"link": "Baldwin brothers",
+				"items": [
+					"Alec",
+					"Stephen",
+					"Billy"
+				]
+			}
+		],
+		"herring": "Three famous families. Kim isn't Lil' Kim here."
+	},
+	{
+		"v": 400,
+		"groups": [
+			{
+				"link": "Jamaican dishes",
+				"items": [
+					"Ackee",
+					"Callaloo",
+					"Bammy"
+				]
+			},
+			{
+				"link": "Dancehall and reggae stars",
+				"items": [
+					"Shaggy",
+					"Beenie Man",
+					"Sean Paul"
+				]
+			},
+			{
+				"link": "Jamaican parishes",
+				"items": [
+					"St. Ann",
+					"Trelawny",
+					"Portland"
+				]
+			}
+		],
+		"herring": "Shaggy sounds like Scooby-Doo. Portland sounds like Oregon."
+	},
+	{
+		"v": 200,
+		"groups": [
+			{
+				"link": "Sonic characters",
+				"items": [
+					"Tails",
+					"Knuckles",
+					"Amy"
+				]
+			},
+			{
+				"link": "Mario characters",
+				"items": [
+					"Luigi",
+					"Toad",
+					"Yoshi"
+				]
+			},
+			{
+				"link": "Pokémon trainers",
+				"items": [
+					"Ash",
+					"Misty",
+					"Brock"
+				]
+			}
+		],
+		"herring": "Toad and Yoshi are both animals in Mario."
+	},
+	{
+		"v": 400,
+		"groups": [
+			{
+				"link": "'___ Day' movies",
+				"items": [
+					"Groundhog",
+					"Independence",
+					"Training"
+				]
+			},
+			{
+				"link": "'___ Club' movies",
+				"items": [
+					"Fight",
+					"Breakfast",
+					"Joy Luck"
+				]
+			},
+			{
+				"link": "'Wedding ___' movies",
+				"items": [
+					"Crashers",
+					"Singer",
+					"Planner"
+				]
+			}
+		],
+		"herring": "Breakfast sounds like it belongs with a day. The Wedding Singer, The Wedding Planner, Wedding Crashers."
+	},
+	{
+		"v": 200,
+		"groups": [
+			{
+				"link": "Apple apps",
+				"items": [
+					"iTunes",
+					"Safari",
+					"GarageBand"
+				]
+			},
+			{
+				"link": "Microsoft apps",
+				"items": [
+					"Excel",
+					"Outlook",
+					"Paint"
+				]
+			},
+			{
+				"link": "Google apps",
+				"items": [
+					"Gmail",
+					"Maps",
+					"Chrome"
+				]
+			}
+		],
+		"herring": "Safari and Chrome are both web browsers, from different companies."
+	},
+	{
+		"v": 600,
+		"groups": [
+			{
+				"link": "Freddie Prinze Jr. movies",
+				"items": [
+					"She's All That",
+					"Scooby-Doo",
+					"I Know What You Did Last Summer"
+				]
+			},
+			{
+				"link": "Julia Stiles movies",
+				"items": [
+					"10 Things I Hate About You",
+					"Save the Last Dance",
+					"Mona Lisa Smile"
+				]
+			},
+			{
+				"link": "Heath Ledger movies",
+				"items": [
+					"A Knight's Tale",
+					"The Patriot",
+					"Brokeback Mountain"
+				]
+			}
+		],
+		"herring": "10 Things I Hate About You starred Heath Ledger AND Julia Stiles. Heath already has three."
+	},
+	{
+		"v": 200,
+		"groups": [
+			{
+				"link": "Teletubbies",
+				"items": [
+					"Tinky Winky",
+					"Dipsy",
+					"Po"
+				]
+			},
+			{
+				"link": "Rugrats",
+				"items": [
+					"Tommy",
+					"Chuckie",
+					"Angelica"
+				]
+			},
+			{
+				"link": "Hey Arnold! kids",
+				"items": [
+					"Helga",
+					"Gerald",
+					"Phoebe"
+				]
+			}
+		],
+		"herring": "Phoebe sounds like Friends. Here she's Helga's best friend on Hey Arnold!"
+	},
+	{
+		"v": 600,
+		"groups": [
+			{
+				"link": "Second half of Nickelodeon duos",
+				"items": [
+					"Kel",
+					"Stimpy",
+					"Josh"
+				]
+			},
+			{
+				"link": "Second half of Disney duos",
+				"items": [
+					"Pumbaa",
+					"Dale",
+					"Stitch"
+				]
+			},
+			{
+				"link": "Second half of hip-hop duos",
+				"items": [
+					"Play",
+					"Rakim",
+					"Pepa"
+				]
+			}
+		],
+		"herring": "Kenan & Kel, Ren & Stimpy, Drake & Josh. Timon & Pumbaa, Chip 'n' Dale, Lilo & Stitch. Kid 'n Play, Eric B. & Rakim, Salt-N-Pepa."
+	},
+	{
+		"v": 400,
+		"groups": [
+			{
+				"link": "NBA nicknames",
+				"items": [
+					"The Answer",
+					"The Mailman",
+					"The Glove"
+				]
+			},
+			{
+				"link": "Wrestler nicknames",
+				"items": [
+					"The Rock",
+					"The Undertaker",
+					"The Heartbreak Kid"
+				]
+			},
+			{
+				"link": "Rapper nicknames",
+				"items": [
+					"The Notorious B.I.G.",
+					"The Fresh Prince",
+					"The Game"
+				]
+			}
+		],
+		"herring": "The Game sounds like sports. The Answer was Allen Iverson."
+	},
+	{
+		"v": 200,
+		"groups": [
+			{
+				"link": "'90s sodas",
+				"items": [
+					"Surge",
+					"Crystal Pepsi",
+					"Josta"
+				]
+			},
+			{
+				"link": "Juice drinks",
+				"items": [
+					"Capri Sun",
+					"SunnyD",
+					"Hi-C"
+				]
+			},
+			{
+				"link": "Cereals",
+				"items": [
+					"Trix",
+					"Cookie Crisp",
+					"Cap'n Crunch"
+				]
+			}
+		],
+		"herring": "Crystal Pepsi was clear. Josta was Pepsi's guarana soda."
+	},
+	{
+		"v": 200,
+		"groups": [
+			{
+				"link": "Full House characters",
+				"items": [
+					"Uncle Jesse",
+					"Kimmy",
+					"Stephanie"
+				]
+			},
+			{
+				"link": "Family Matters characters",
+				"items": [
+					"Laura",
+					"Eddie",
+					"Carl"
+				]
+			},
+			{
+				"link": "Fresh Prince characters",
+				"items": [
+					"Hilary",
+					"Carlton",
+					"Ashley"
+				]
+			}
+		],
+		"herring": "Ashley sounds like an Olsen twin from Full House, but Ashley Banks is Fresh Prince."
+	},
+	{
+		"v": 400,
+		"groups": [
+			{
+				"link": "Sega consoles",
+				"items": [
+					"Genesis",
+					"Saturn",
+					"Dreamcast"
+				]
+			},
+			{
+				"link": "Atari consoles",
+				"items": [
+					"Jaguar",
+					"Lynx",
+					"2600"
+				]
+			},
+			{
+				"link": "Nintendo handhelds",
+				"items": [
+					"Game Boy Color",
+					"DS",
+					"Game Boy Advance"
+				]
+			}
+		],
+		"herring": "Saturn and Jaguar sound like cars."
+	},
+	{
+		"v": 600,
+		"groups": [
+			{
+				"link": "Hugo Weaving roles",
+				"items": [
+					"Agent Smith",
+					"Elrond",
+					"Red Skull"
+				]
+			},
+			{
+				"link": "Alan Rickman roles",
+				"items": [
+					"Hans Gruber",
+					"Snape",
+					"Sheriff of Nottingham"
+				]
+			},
+			{
+				"link": "Samuel L. Jackson roles",
+				"items": [
+					"Jules",
+					"Mace Windu",
+					"Nick Fury"
+				]
+			}
+		],
+		"herring": "Red Skull and Nick Fury are both Marvel, but different actors."
+	},
+	{
+		"v": 400,
+		"groups": [
+			{
+				"link": "Things in a '90s pager message",
+				"items": [
+					"143",
+					"911",
+					"411"
+				]
+			},
+			{
+				"link": "Area codes",
+				"items": [
+					"212",
+					"305",
+					"876"
+				]
+			},
+			{
+				"link": "Famous jersey numbers",
+				"items": [
+					"23",
+					"24",
+					"99"
+				]
+			}
+		],
+		"herring": "143 means I love you. 876 is Jamaica. 23 Jordan, 24 Kobe, 99 Gretzky."
+	},
+	{
+		"v": 600,
+		"groups": [
+			{
+				"link": "Words before 'Box'",
+				"items": [
+					"Juke",
+					"Lunch",
+					"Boom"
+				]
+			},
+			{
+				"link": "Words before 'Ball'",
+				"items": [
+					"Pogo",
+					"Dodge",
+					"Moth"
+				]
+			},
+			{
+				"link": "Words before 'Pad'",
+				"items": [
+					"Launch",
+					"Mouse",
+					"Lily"
+				]
+			}
+		],
+		"herring": "Boom sounds like a ball. Mothball and lily pad."
+	}
+];
+// src/games/hiddenlink/rules.ts
+var PUZZLE_COUNTS = [4, 6];
+var boardOf = (s) => s.boards[s.idx];
+var puzzleOf = (s) => PUZZLES[boardOf(s).p];
+var isSudden$2 = (s) => s.idx >= s.total;
+var atOf$1 = (s) => `${s.idx}:${s.phase}:${s.solved.length}`;
+/** The group not yet found. */
+var lastGroup = (s) => [
+	0,
+	1,
+	2
+].find((g) => !s.solved.some((f) => f.g === g));
+function makeBoard(p, rng) {
+	const others = shuffle$2(PUZZLES.flatMap((q, i) => i === p ? [] : q.groups.map((g) => g.link)), rng);
+	return {
+		p,
+		order: shuffle$2([
+			0,
+			1,
+			2,
+			3,
+			4,
+			5,
+			6,
+			7,
+			8
+		], rng),
+		decoys: others.slice(0, 2)
+	};
+}
+function createState$12(players, options, rng) {
+	if (players < 2 || players > 4) throw new Error("Hidden Link needs 2–4 players");
+	const total = PUZZLE_COUNTS.includes(options.puzzles) ? options.puzzles : 6;
+	const ids = shuffle$2(PUZZLES.map((_, i) => i), rng);
+	const boards = [...ids.slice(0, total).sort((a, b) => PUZZLES[a].v - PUZZLES[b].v), ...ids.slice(total)].map((p) => makeBoard(p, rng));
+	const seats = Array.from({ length: players }, (_, i) => i);
+	return {
+		players,
+		boards,
+		total,
+		idx: 0,
+		inPlay: seats,
+		phase: "groups",
+		solved: [],
+		locked: [],
+		turn: 0,
+		options: [],
+		scores: seats.map(() => 0),
+		last: null,
+		result: { kind: "playing" }
+	};
+}
+var eligible = (s) => s.inPlay.filter((i) => !s.locked.includes(i));
+/** The next player after `from` who may still play. */
+function nextTurn(s, from) {
+	const el = eligible(s);
+	if (!el.length) return s.turn;
+	return [...s.inPlay.filter((i) => i > from), ...s.inPlay.filter((i) => i <= from)].find((i) => el.includes(i)) ?? el[0];
+}
+function leaders$3(scores, among) {
+	const best = Math.max(...among.map((i) => scores[i]));
+	return among.filter((i) => scores[i] === best);
+}
+function finish$4(s, linker, events) {
+	const last = {
+		board: boardOf(s),
+		solved: s.solved,
+		linker,
+		sudden: isSudden$2(s)
+	};
+	events.push({
+		kind: "done",
+		seat: linker ?? void 0
+	});
+	const idx = s.idx + 1;
+	const base = {
+		...s,
+		last,
+		idx,
+		phase: "groups",
+		solved: [],
+		locked: [],
+		options: []
+	};
+	if (idx >= s.total) {
+		const pool = idx > s.total ? s.inPlay : s.inPlay.map((_, i) => i);
+		const top = leaders$3(s.scores, pool);
+		if (top.length === 1 || idx >= s.boards.length) {
+			events.push({
+				kind: "win",
+				winners: top
+			});
+			return {
+				...base,
+				idx: s.idx,
+				result: {
+					kind: "won",
+					winners: top
+				}
+			};
+		}
+		if (idx === s.total) events.push({
+			kind: "sudden",
+			seats: top
+		});
+		return {
+			...base,
+			inPlay: top,
+			turn: top[0]
+		};
+	}
+	return {
+		...base,
+		turn: idx % s.players
+	};
+}
+function canMove$4(s, seat) {
+	return s.result.kind === "playing" && eligible(s).includes(seat);
+}
+function legalMoves$11(s, seat) {
+	if (!canMove$4(s, seat)) return [];
+	const at = atOf$1(s);
+	if (s.phase === "link") return s.options.map((pick) => ({
+		kind: "link",
+		pick,
+		at
+	}));
+	const open = [
+		0,
+		1,
+		2
+	].filter((g) => !s.solved.some((f) => f.g === g));
+	return [{
+		kind: "pass",
+		at
+	}, ...open.map((g) => ({
+		kind: "group",
+		tiles: [
+			g * 3,
+			g * 3 + 1,
+			g * 3 + 2
+		],
+		at
+	}))];
+}
+function applyMove$14(state, seat, move, rng) {
+	if (state.result.kind !== "playing") throw new Error("game over");
+	if (!canMove$4(state, seat)) throw new Error("You sit this one out.");
+	if (move?.at !== void 0 && move.at !== atOf$1(state)) throw new Error("Too late: the board has changed.");
+	const events = [];
+	const v = puzzleOf(state).v;
+	const score = (n) => state.scores.map((x, i) => i === seat ? x + n : x);
+	if (move?.kind === "pass") {
+		events.push({
+			kind: "pass",
+			seat
+		});
+		return {
+			state: {
+				...state,
+				turn: nextTurn(state, seat)
+			},
+			events
+		};
+	}
+	if (state.phase === "link") {
+		if (move?.kind !== "link" || !state.options.includes(move.pick)) throw new Error("Pick a link.");
+		if (move.pick === puzzleOf(state).groups[lastGroup(state)].link) {
+			const s = {
+				...state,
+				scores: score(v / 2),
+				solved: [...state.solved, {
+					g: lastGroup(state),
+					seat
+				}]
+			};
+			events.push({
+				kind: "linked",
+				seat
+			});
+			return {
+				state: finish$4(s, seat, events),
+				events
+			};
+		}
+		const s = {
+			...state,
+			locked: [...state.locked, seat]
+		};
+		events.push({
+			kind: "miss",
+			seat
+		});
+		return {
+			state: eligible(s).length ? {
+				...s,
+				turn: nextTurn(s, seat)
+			} : finish$4(s, null, events),
+			events
+		};
+	}
+	const tiles = move?.kind === "group" ? move.tiles : null;
+	if (!Array.isArray(tiles) || tiles.length !== 3 || new Set(tiles).size !== 3 || tiles.some((t) => !Number.isInteger(t) || t < 0 || t > 8 || state.solved.some((f) => f.g === Math.floor(t / 3)))) throw new Error("Pick three tiles that are still open.");
+	const g = Math.floor(tiles[0] / 3);
+	if (tiles.every((t) => Math.floor(t / 3) === g)) {
+		const solved = [...state.solved, {
+			g,
+			seat
+		}];
+		events.push({
+			kind: "found",
+			seat,
+			g
+		});
+		let s = {
+			...state,
+			scores: score(v),
+			solved,
+			locked: []
+		};
+		if (solved.length === 2) {
+			const real = puzzleOf(s).groups[lastGroup(s)].link;
+			s = {
+				...s,
+				phase: "link",
+				options: shuffle$2([real, ...boardOf(s).decoys], rng)
+			};
+			events.push({ kind: "link" });
+		}
+		return {
+			state: {
+				...s,
+				turn: nextTurn(s, seat)
+			},
+			events
+		};
+	}
+	let s = {
+		...state,
+		scores: score(-v / 2),
+		locked: [...state.locked, seat]
+	};
+	events.push({
+		kind: "miss",
+		seat
+	});
+	if (!eligible(s).length) s = {
+		...s,
+		locked: []
+	};
+	return {
+		state: {
+			...s,
+			turn: nextTurn(s, seat)
+		},
+		events
+	};
+}
+/** Time is up: groups still standing score nothing. */
+function onTimeout$11(state) {
+	if (state.result.kind !== "playing") return {
+		state,
+		events: []
+	};
+	const events = [];
+	return {
+		state: finish$4(state, null, events),
+		events
+	};
+}
+/** The computer spots a group some of the time. */
+function chooseMove$12(s, _seat, level, rng) {
+	const sharp = level === "simple" ? .3 : .55;
+	const at = atOf$1(s);
+	if (s.phase === "link") {
+		const real = puzzleOf(s).groups[lastGroup(s)].link;
+		const wrong = s.options.filter((o) => o !== real);
+		return {
+			kind: "link",
+			pick: rng() < sharp + .2 ? real : wrong[Math.floor(rng() * wrong.length)],
+			at
+		};
+	}
+	const open = [
+		0,
+		1,
+		2
+	].filter((g) => !s.solved.some((f) => f.g === g));
+	const roll = rng();
+	if (roll < sharp) {
+		const g = open[Math.floor(rng() * open.length)];
+		return {
+			kind: "group",
+			tiles: [
+				g * 3,
+				g * 3 + 1,
+				g * 3 + 2
+			],
+			at
+		};
+	}
+	if (roll < sharp + .25) return {
+		kind: "group",
+		tiles: shuffle$2(open.flatMap((g) => [
+			g * 3,
+			g * 3 + 1,
+			g * 3 + 2
+		]), rng).slice(0, 3),
+		at
+	};
+	return {
+		kind: "pass",
+		at
+	};
+}
+var hiddenLinkRules = {
+	id: "hiddenlink",
+	minPlayers: 2,
+	maxPlayers: 4,
+	setup: (players, options, rng) => createState$12(players, options ?? {}, rng),
+	currentSeat: (s) => s.result.kind !== "playing" ? null : eligible(s).includes(s.turn) ? s.turn : eligible(s)[0] ?? null,
+	canMove: canMove$4,
+	turnKey: (s) => `${s.idx}:${s.phase}`,
 	legalMoves: legalMoves$11,
 	applyMove: applyMove$14,
-	onTimeout: onTimeout$11,
+	onTimeout: (s) => onTimeout$11(s),
 	status: (s) => s.result,
 	chooseMove: chooseMove$12
 };
@@ -15246,6 +16778,14 @@ var ONLINE_GAMES = {
 		concurrent: true,
 		pauseAfter: (events) => events.some((e) => e.kind === "reveal") ? 4500 : 0
 	},
+	hiddenlink: {
+		rules: hiddenLinkRules,
+		turnSeconds: 90,
+		options: (c) => ({ puzzles: linkPuzzles(c.settings?.puzzles) }),
+		redact: same,
+		concurrent: true,
+		pauseAfter: (events) => events.some((e) => e.kind === "done") ? 5e3 : 0
+	},
 	bidprove: {
 		rules: bidProveRules,
 		turnSeconds: 45,
@@ -15376,6 +16916,11 @@ function imposterOptions(variant, settings = {}) {
 function factFibCards(raw) {
 	const n = Number(raw);
 	return CARD_OPTIONS.includes(n) ? n : 10;
+}
+/** Puzzles in a Hidden Link game; unknown values become 6. */
+function linkPuzzles(raw) {
+	const n = Number(raw);
+	return PUZZLE_COUNTS.includes(n) ? n : 6;
 }
 /** Topics in a Bid & Prove game; unknown values become 5. */
 function bidRounds(raw) {
@@ -15634,6 +17179,28 @@ var GAMES = [
 					label: "Now (2010–2025)"
 				}
 			]
+		}]
+	},
+	{
+		id: "hiddenlink",
+		name: "Hidden Link",
+		tagline: "Nine tiles, three hidden groups, one red herring.",
+		minPlayers: 2,
+		maxPlayers: 4,
+		theme: "theme-hiddenlink",
+		turnSeconds: 90,
+		ready: true,
+		settings: [{
+			id: "puzzles",
+			label: "Puzzles",
+			hint: "They climb from medium to hard. Ties go to sudden death.",
+			options: [{
+				id: "6",
+				label: "6 puzzles"
+			}, {
+				id: "4",
+				label: "4 puzzles"
+			}]
 		}]
 	},
 	{

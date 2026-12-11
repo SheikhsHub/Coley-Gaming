@@ -1082,3 +1082,7 @@ button.bg-sq.on { color: #fff; }
 .tile-art .tile-mark { margin: 0; }
 .tile-grid .tile .tile-name { padding-right: 0; }
 @media (prefers-color-scheme: dark) { .cover-art { filter: brightness(.88); } }
+/* Dice & Domino: a light grey folder. */
+.folder-grey { --accent: #c7c7cc; }
+.folder.folder-grey .folder-back { fill: #e5e5ea; }
+.folder.folder-grey .folder-mark { color: #48484a; text-shadow: none; }

@@ -53381,7 +53381,7 @@ var GAMES = [
 	},
 	{
 		id: "dominoes",
-		category: "domino",
+		category: "dice",
 		name: "Dominoes",
 		tagline: "Match the ends. Domino!",
 		minPlayers: 2,

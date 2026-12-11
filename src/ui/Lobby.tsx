@@ -133,8 +133,8 @@ export function Lobby({ onPick, onJoin, onStats }: { onPick: (game: GameInfo) =>
   );
 }
 
-/** A folder takes the colour of its first game. */
-const themeOf = (c: GameCategory) => GAMES.find((g) => g.category === c)?.theme ?? '';
+/** Dice & Domino has its own light grey folder; the others take their first game's colour. */
+const themeOf = (c: GameCategory) => (c === 'dice' ? 'folder-grey' : (GAMES.find((g) => g.category === c)?.theme ?? ''));
 
 function Folder({ cat, className }: { cat: GameCategory; className: string }) {
   const c = CATEGORIES.find((x) => x.id === cat)!;
@@ -168,7 +168,8 @@ function FolderStack({ cat, onPick, onClose }: { cat: GameCategory; onPick: (g: 
   const place = (i: number): CSSProperties => {
     if (!arc) return { '--x': `${Math.round(-14 * Math.sin(Math.min(i, 12) * 0.13))}px`, '--d': i } as CSSProperties;
     const t = games.length === 1 ? 0 : -1 + (2 * i) / (games.length - 1);
-    const a = (t * 50 * Math.PI) / 180;
+    const spread = games.length === 2 ? 24 : games.length === 3 ? 36 : 50;
+    const a = (t * spread * Math.PI) / 180;
     const r = games.length === 1 ? 120 : 150;
     return { '--x': `${Math.round(r * Math.sin(a))}px`, '--y': `${Math.round(-r * Math.cos(a))}px`, '--rot': `${Math.round(t * 22)}deg`, '--d': i } as CSSProperties;
   };

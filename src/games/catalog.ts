@@ -18,12 +18,11 @@ import { CASE_OPTIONS } from './mystery/cases';
 import { PACKS, PACK_IDS } from './clockclash/packs';
 import { PIXEL_CATS } from './pixel/pictures';
 
-export type GameCategory = 'board' | 'cards' | 'dice' | 'domino' | 'expression';
+export type GameCategory = 'board' | 'cards' | 'dice' | 'expression';
 export const CATEGORIES: { id: GameCategory; label: string; blurb: string; mark: string }[] = [
   { id: 'board', label: 'Board', blurb: 'Strategy for two to four.', mark: '♟' },
   { id: 'cards', label: 'Cards', blurb: 'Spades and other table classics.', mark: '♠' },
-  { id: 'dice', label: 'Dice', blurb: 'Roll it and race home.', mark: '⚄' },
-  { id: 'domino', label: 'Domino', blurb: 'Match the ends.', mark: '⁘' },
+  { id: 'dice', label: 'Dice & Domino', blurb: 'Roll the dice, match the ends.', mark: '⚄' },
   { id: 'expression', label: 'Expression', blurb: 'Trivia, words, drawing and bluffing. Say it, draw it, guess it.', mark: '✦' },
 ];
 
@@ -80,7 +79,7 @@ export const GAMES: readonly GameInfo[] = [
     { id: 'modern', label: 'Modern', hint: '6×6, four in a row. Two to four players.' },
   ] },
   { id: 'ludi', category: 'dice', name: 'Ludi', tagline: 'Roll a six to come out. Send them home.', minPlayers: 2, maxPlayers: 4, theme: 'theme-ludi', ready: true },
-  { id: 'dominoes', category: 'domino', name: 'Dominoes', tagline: 'Match the ends. Domino!', minPlayers: 2, maxPlayers: 4, theme: 'theme-dominoes', turnSeconds: 20, ready: true,
+  { id: 'dominoes', category: 'dice', name: 'Dominoes', tagline: 'Match the ends. Domino!', minPlayers: 2, maxPlayers: 4, theme: 'theme-dominoes', turnSeconds: 20, ready: true,
     settings: [
       { id: 'target', label: 'Play to', hint: 'First to win this many hands wins the game.', options: [{ id: '6', label: 'Six love · 6 hands' }, { id: '3', label: '3 hands' }, { id: '1', label: '1 hand' }] },
       { id: 'partners', label: 'Partners', hint: 'Four players only. Partners sit across: Players 1 & 3 against Players 2 & 4, and a hand won by either counts for both.', options: [{ id: 'off', label: 'Every player for themselves' }, { id: 'on', label: 'Partners (4 players)' }] },

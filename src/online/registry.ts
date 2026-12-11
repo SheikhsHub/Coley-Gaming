@@ -11,6 +11,8 @@ import { checkersRules, type CheckersState, type Variant } from '../games/checke
 import { morrisRules } from '../games/morris/rules';
 import { fourRules } from '../games/four/rules';
 import { tttRules } from '../games/ttt/rules';
+import { ludiRules } from '../games/ludi/rules';
+import { TARGETS, dominoRules, redactDominoes, type DominoState } from '../games/dominoes/rules';
 import { redactWar, warLength, warRules, type WarState } from '../games/war/rules';
 import { goFishRules, redactGoFish, type GoFishState } from '../games/gofish/rules';
 import { goRules, type BoardSize } from '../games/go/rules';
@@ -95,6 +97,15 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
   },
   morris: { rules: morrisRules, turnSeconds: 15, options: () => ({}), redact: same },
   four: { rules: fourRules, turnSeconds: 15, options: () => ({}), redact: same },
+  ludi: { rules: ludiRules, turnSeconds: 15, options: () => ({}), redact: same },
+  dominoes: {
+    rules: dominoRules,
+    turnSeconds: 20,
+    options: (c) => ({ target: dominoTarget(c.settings?.target) }),
+    // Each seat sees only its own tiles; other hands and the boneyard are backs.
+    redact: (state, seat) => redactDominoes(state as DominoState, seat, HIDDEN_CARD),
+    pauseAfter: (events) => (events.some((e) => e.kind === 'hand') ? 3500 : 0),
+  },
   war: {
     rules: warRules,
     turnSeconds: 10,
@@ -154,6 +165,12 @@ export function mysteryOptions(variant: string | undefined, names: string[] = []
 /** Imposter options from the host's setup; unknown values fall back to the defaults. */
 export function imposterOptions(variant: string | undefined, settings: Record<string, string> = {}): ImposterOptions {
   return { pack: PACK_OPTIONS.some((p) => p.id === variant) ? variant : ART_ID, rounds: settings.rounds === '3' ? '3' : 'each' };
+}
+
+/** Hands to win a Dominoes game; unknown values become 3. */
+export function dominoTarget(raw: unknown): number {
+  const n = Number(raw);
+  return (TARGETS as readonly number[]).includes(n) ? n : 3;
 }
 
 export function isOnlineGame(id: string): id is OnlineGameId {

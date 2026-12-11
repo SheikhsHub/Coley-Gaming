@@ -19,7 +19,7 @@
  * The order of each pile, and face-down war cards, are hidden information.
  */
 import type { GameEvent, GameRules, GameStatus, Rng, Seat, Transition } from '../../engine/types';
-import { shuffle } from '../../engine/rng';
+import { cryptoRng, shuffle } from '../../engine/rng';
 
 export type Card = string;
 /** Minutes for a timed game, or 'full' for unlimited. */
@@ -171,9 +171,8 @@ export const warRules: GameRules<WarState, WarMove, WarOptions> = {
   legalMoves,
   applyMove,
   // Skipping a flip is impossible in War, so time running out flips for you.
-  // The shuffle of a won pot only orders cards inside one pile, so a fixed
-  // order here is fair.
-  onTimeout: (s, seat) => (seat === s.turn && s.result.kind === 'playing' ? applyMove(s, seat, { kind: 'flip' }, () => 0.5) : { state: s, events: [] }),
+  // A won pot is shuffled with a strong random source, so no one can predict their pile.
+  onTimeout: (s, seat) => (seat === s.turn && s.result.kind === 'playing' ? applyMove(s, seat, { kind: 'flip' }, cryptoRng()) : { state: s, events: [] }),
   status: (s) => s.result,
   chooseMove: () => ({ kind: 'flip' }),
 };

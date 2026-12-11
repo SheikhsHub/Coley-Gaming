@@ -13,6 +13,9 @@ import { MysteryScreen } from '../games/mystery/MysteryScreen';
 import { SketchRoomScreen } from '../games/sketch/SketchRoomScreen';
 import type { Variant } from '../games/checkers/rules';
 import { MorrisScreen } from '../games/morris/MorrisScreen';
+import { LudiScreen } from '../games/ludi/LudiScreen';
+import { DominoScreen } from '../games/dominoes/DominoScreen';
+import { dominoTarget } from '../online/registry';
 import { WarScreen } from '../games/war/WarScreen';
 import { warLength } from '../games/war/rules';
 import { TttScreen } from '../games/ttt/TttScreen';
@@ -519,6 +522,10 @@ function GameFor({ view, online, onExit }: { view: SeatView; online: OnlineHandl
       return <MorrisScreen {...common} />;
     case 'four':
       return <FourScreen {...common} />;
+    case 'ludi':
+      return <LudiScreen {...common} />;
+    case 'dominoes':
+      return <DominoScreen {...common} target={dominoTarget(config.settings?.target)} />;
     case 'war':
       return <WarScreen {...common} length={warLength(config.settings?.length)} />;
     case 'ttt':

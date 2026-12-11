@@ -107,6 +107,39 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: ['Keep your back row filled as long as you can — it stops the other side getting kings.'],
     },
   ],
+  ludi: [
+    {
+      title: 'Rules',
+      items: [
+        'Each player has four pieces in their yard. Roll a 6 to bring one out onto your start square.',
+        'Move one piece the number you rolled, around the board and up your own coloured lane to home.',
+        'Roll a 6 and you roll again. Three 6s in a row lose your turn.',
+        'Land on another player’s piece and it goes back to their yard. Start squares and stars are safe.',
+        'You need the exact roll to get home. First to get all four pieces home wins.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: ['Don’t park a piece just in front of someone else’s. Six squares ahead of them is the danger zone.'],
+    },
+  ],
+  dominoes: [
+    {
+      title: 'Rules',
+      items: [
+        'Double-six set, 7 tiles each. Play a tile that matches one of the open ends.',
+        'Four players: every tile is dealt. If you can’t play, you pass (the Jamaican block game).',
+        'Two or three players: if you can’t play, you draw from the boneyard until you can.',
+        'The first hand opens with the double six (or the highest double). After that, the last hand’s winner leads.',
+        'First to play every tile wins the hand — domino! If nobody can play, the lowest pip count wins.',
+        'First to win the chosen number of hands wins the game. Six love is six hands.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: ['Get rid of heavy tiles and doubles early, and keep the numbers you hold most of open.'],
+    },
+  ],
   war: [
     {
       title: 'Rules',

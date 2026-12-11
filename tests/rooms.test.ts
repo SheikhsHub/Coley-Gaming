@@ -220,7 +220,7 @@ describe('online rooms', () => {
       if (ONLINE_GAMES[game].humansOnly) continue;
       const { svc, clock } = setup();
       const rules = ONLINE_GAMES[game].rules;
-      const n = game === 'spades' ? 4 : game === 'imposter' ? 3 : game === 'mystery' ? 4 : game === 'gofish' ? 3 : 2;
+      const n = game === 'spades' ? 4 : game === 'imposter' ? 3 : game === 'mystery' ? 4 : game === 'gofish' ? 3 : game === 'dominoes' ? 4 : game === 'ludi' ? 3 : 2;
       const seats: RoomConfig['seats'] = ['remote', ...Array.from({ length: n - 1 }, () => 'simple' as const)];
       const v = ok(await svc.handle('h', { action: 'create', config: config(game, seats, { settings: { target: '300' } }), name: 'A' }));
       let s = ok(await svc.handle('h', { action: 'start', code: v.code }));

@@ -327,7 +327,7 @@ var MINES_PER_REGION = {
 	nine: 1,
 	grid: 2
 };
-function createState$9(players, mineMap) {
+function createState$11(players, mineMap) {
 	const mode = players === 2 ? "nine" : "grid";
 	return {
 		mode,
@@ -382,7 +382,7 @@ function gridFourAt(cells, cell) {
 	}
 	return null;
 }
-function legalMoves$8(s) {
+function legalMoves$10(s) {
 	if (s.result.kind !== "playing") return [];
 	const out = [];
 	if (s.mode === "grid") {
@@ -412,7 +412,7 @@ function advanceTurn(s, events) {
 	}
 	s.turn = seat;
 }
-function settle$1(s) {
+function settle$2(s) {
 	if (s.mode === "grid") {
 		if (s.cells.every((c) => c !== null)) s.result = { kind: "draw" };
 		return;
@@ -453,10 +453,10 @@ function clone$1(s) {
 		mines: s.mines.slice()
 	};
 }
-function applyMove$11(state, seat, cell, rng) {
+function applyMove$13(state, seat, cell, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	if (!legalMoves$8(state).includes(cell)) throw new Error(`illegal move ${cell}`);
+	if (!legalMoves$10(state).includes(cell)) throw new Error(`illegal move ${cell}`);
 	const s = clone$1(state);
 	const events = [{
 		kind: "place",
@@ -490,21 +490,21 @@ function applyMove$11(state, seat, cell, rng) {
 				board: b
 			});
 		}
-		settle$1(s);
+		settle$2(s);
 	} else {
 		const w = gridFourAt(s.cells, cell);
 		if (w !== null) s.result = {
 			kind: "won",
 			winners: [w]
 		};
-		else settle$1(s);
+		else settle$2(s);
 	}
 	if (s.result.kind === "playing") {
 		setForced(s, cell);
 		advanceTurn(s, events);
-		if (legalMoves$8(s).length === 0) {
+		if (legalMoves$10(s).length === 0) {
 			s.forced = null;
-			if (legalMoves$8(s).length === 0) s.result = { kind: "draw" };
+			if (legalMoves$10(s).length === 0) s.result = { kind: "draw" };
 		}
 	}
 	if (s.result.kind === "won") events.push({
@@ -516,7 +516,7 @@ function applyMove$11(state, seat, cell, rng) {
 		events
 	};
 }
-function onTimeout$8(state, seat) {
+function onTimeout$10(state, seat) {
 	if (seat !== state.turn) return {
 		state,
 		events: []
@@ -598,8 +598,8 @@ function scoreMove(s, cell, seat) {
 	score += local === 4 ? 15 : local % 2 === 0 ? 8 : 0;
 	return score;
 }
-function chooseMove$10(s, seat, level, rng) {
-	const moves = legalMoves$8(s);
+function chooseMove$12(s, seat, level, rng) {
+	const moves = legalMoves$10(s);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") return moves.find((m) => wouldWinGame(s, m, seat)) ?? moves[randomInt(rng, moves.length)];
 	let best = -1e400;
@@ -619,14 +619,14 @@ var utttRules = {
 	maxPlayers: 4,
 	setup: (players, _options, rng) => {
 		const mode = players === 2 ? "nine" : "grid";
-		return createState$9(players, placeBalancedMines(mineRegions(mode), MINES_PER_REGION[mode], rng).cells);
+		return createState$11(players, placeBalancedMines(mineRegions(mode), MINES_PER_REGION[mode], rng).cells);
 	},
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => seat === s.turn ? legalMoves$8(s) : [],
-	applyMove: applyMove$11,
-	onTimeout: onTimeout$8,
+	legalMoves: (s, seat) => seat === s.turn ? legalMoves$10(s) : [],
+	applyMove: applyMove$13,
+	onTimeout: onTimeout$10,
 	status: (s) => s.result,
-	chooseMove: chooseMove$10
+	chooseMove: chooseMove$12
 };
 // src/games/checkers/rules.ts
 var TRAPS = [
@@ -652,7 +652,7 @@ function trapRegions() {
 	for (let sq = 0; sq < 64; sq++) if (isDark(sq)) regions[(rowOf(sq) < 4 ? 0 : 2) + (colOf(sq) < 4 ? 0 : 1)].push(sq);
 	return regions;
 }
-function createState$8(variant, trapMap = []) {
+function createState$10(variant, trapMap = []) {
 	const board = Array(64).fill(null);
 	for (let sq = 0; sq < 64; sq++) {
 		if (!isDark(sq)) continue;
@@ -777,7 +777,7 @@ function stepsFrom(board, from, flying = false) {
 	}
 	return out;
 }
-function legalMoves$7(s, seat = s.turn) {
+function legalMoves$9(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	const mine = [];
 	for (let sq = 0; sq < 64; sq++) if (s.board[sq]?.seat === seat && s.frozen[seat] !== sq) mine.push(sq);
@@ -827,10 +827,10 @@ function finishTurn(s, mover, events) {
 		winners: [mover]
 	};
 	else if (s.pliesSinceCapture >= 80) s.result = { kind: "draw" };
-	else if (legalMoves$7(s).length === 0) {
+	else if (legalMoves$9(s).length === 0) {
 		const frozenSq = s.frozen[next];
 		if (frozenSq !== null && frozenSq !== void 0) {
-			if (legalMoves$7({
+			if (legalMoves$9({
 				...s,
 				frozen: s.frozen.map((f, i) => i === next ? null : f)
 			}).length > 0) {
@@ -840,7 +840,7 @@ function finishTurn(s, mover, events) {
 				});
 				s.frozen[next] = null;
 				s.turn = mover;
-				if (legalMoves$7(s).length === 0) s.result = { kind: "draw" };
+				if (legalMoves$9(s).length === 0) s.result = { kind: "draw" };
 				return;
 			}
 		}
@@ -892,10 +892,10 @@ function moveCore(state, seat, move) {
 		crowned
 	};
 }
-function applyMove$10(state, seat, move, rng) {
+function applyMove$12(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	const legal = legalMoves$7(state).find((m) => sameMove$1(m, move));
+	const legal = legalMoves$9(state).find((m) => sameMove$1(m, move));
 	if (!legal) throw new Error("illegal move");
 	const { s, events } = moveCore(state, seat, legal);
 	const to = legal.path[legal.path.length - 1];
@@ -932,7 +932,7 @@ function applyMove$10(state, seat, move, rng) {
 		events
 	};
 }
-function onTimeout$7(state, seat) {
+function onTimeout$9(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -961,7 +961,7 @@ function evaluate$2(board, seat) {
 	return score;
 }
 function search$2(s, depth, alpha, beta, me) {
-	const moves = legalMoves$7(s);
+	const moves = legalMoves$9(s);
 	if (moves.length === 0) return s.turn === me ? -1e5 - depth : 1e5 + depth;
 	if (depth === 0) return evaluate$2(s.board, me);
 	const maximizing = s.turn === me;
@@ -982,8 +982,8 @@ function search$2(s, depth, alpha, beta, me) {
 	}
 	return best;
 }
-function chooseMove$9(s, seat, level, rng) {
-	const moves = legalMoves$7(s, seat);
+function chooseMove$11(s, seat, level, rng) {
+	const moves = legalMoves$9(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") {
 		const most = Math.max(...moves.map((m) => m.captures.length));
@@ -1013,13 +1013,13 @@ var checkersRules = {
 	id: "checkers",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: (_players, options, rng) => createState$8(options.variant, options.variant === "modern" ? placeBalancedMines(trapRegions(), 1, rng).cells : []),
+	setup: (_players, options, rng) => createState$10(options.variant, options.variant === "modern" ? placeBalancedMines(trapRegions(), 1, rng).cells : []),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$7(s, seat),
-	applyMove: applyMove$10,
-	onTimeout: onTimeout$7,
+	legalMoves: (s, seat) => legalMoves$9(s, seat),
+	applyMove: applyMove$12,
+	onTimeout: onTimeout$9,
 	status: (s) => s.result,
-	chooseMove: chooseMove$9
+	chooseMove: chooseMove$11
 };
 var MILLS = (() => {
 	const m = [];
@@ -1061,7 +1061,7 @@ var ADJ = (() => {
 	}
 	return adj;
 })();
-function createState$7() {
+function createState$9() {
 	return {
 		points: Array(24).fill(null),
 		inHand: [9, 9],
@@ -1108,7 +1108,7 @@ function makesMill(points, seat, from, to) {
 	next[to] = seat;
 	return inMill(next, to);
 }
-function legalMoves$6(s, seat = s.turn) {
+function legalMoves$8(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	const out = [];
 	for (const [from, to] of baseMoves(s, seat)) {
@@ -1155,22 +1155,22 @@ function rawApply(state, seat, move) {
 	s.turn = 1 - seat;
 	return s;
 }
-function settle(s, mover) {
+function settle$1(s, mover) {
 	const opp = 1 - mover;
 	if (onBoard(s, opp) + s.inHand[opp] < 3) s.result = {
 		kind: "won",
 		winners: [mover]
 	};
-	else if (legalMoves$6(s, opp).length === 0) s.result = {
+	else if (legalMoves$8(s, opp).length === 0) s.result = {
 		kind: "won",
 		winners: [mover]
 	};
 	else if (s.pliesSinceRemoval >= 100) s.result = { kind: "draw" };
 }
-function applyMove$9(state, seat, move) {
+function applyMove$11(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	if (!legalMoves$6(state).some((m) => sameMove(m, move))) throw new Error("illegal move");
+	if (!legalMoves$8(state).some((m) => sameMove(m, move))) throw new Error("illegal move");
 	const s = rawApply(state, seat, move);
 	const events = [{
 		kind: move.from === null ? "place" : "move",
@@ -1187,7 +1187,7 @@ function applyMove$9(state, seat, move) {
 		seat,
 		point: move.remove
 	});
-	settle(s, seat);
+	settle$1(s, seat);
 	if (s.result.kind === "won") events.push({
 		kind: "win",
 		winners: s.result.winners
@@ -1197,7 +1197,7 @@ function applyMove$9(state, seat, move) {
 		events
 	};
 }
-function onTimeout$6(state, seat) {
+function onTimeout$8(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1207,7 +1207,7 @@ function onTimeout$6(state, seat) {
 		turn: 1 - seat,
 		pliesSinceRemoval: state.pliesSinceRemoval + 1
 	};
-	if (legalMoves$6(s).length === 0) s.result = {
+	if (legalMoves$8(s).length === 0) s.result = {
 		kind: "won",
 		winners: [seat]
 	};
@@ -1218,7 +1218,7 @@ function onTimeout$6(state, seat) {
 }
 /** Moves that make a mill right now. */
 function millMoves(s, seat) {
-	return legalMoves$6(s, seat).filter((m) => makesMill(s.points, seat, m.from, m.to));
+	return legalMoves$8(s, seat).filter((m) => makesMill(s.points, seat, m.from, m.to));
 }
 function evaluate$1(s, me) {
 	if (s.result.kind === "won") return s.result.winners[0] === me ? 1e5 : -1e5;
@@ -1238,12 +1238,12 @@ function evaluate$1(s, me) {
 }
 function search$1(s, depth, alpha, beta, me) {
 	if (depth === 0 || s.result.kind !== "playing") return evaluate$1(s, me);
-	const moves = legalMoves$6(s);
+	const moves = legalMoves$8(s);
 	const maximizing = s.turn === me;
 	let best = maximizing ? -1e400 : 1e400;
 	for (const m of moves) {
 		const next = rawApply(s, s.turn, m);
-		settle(next, s.turn);
+		settle$1(next, s.turn);
 		const v = search$1(next, depth - 1, alpha, beta, me);
 		if (maximizing) {
 			best = Math.max(best, v);
@@ -1256,8 +1256,8 @@ function search$1(s, depth, alpha, beta, me) {
 	}
 	return best;
 }
-function chooseMove$8(s, seat, level, rng) {
-	const moves = legalMoves$6(s, seat);
+function chooseMove$10(s, seat, level, rng) {
+	const moves = legalMoves$8(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") {
 		const mills = millMoves(s, seat);
@@ -1269,7 +1269,7 @@ function chooseMove$8(s, seat, level, rng) {
 	const depth = phaseOf(s, seat) === "flying" || phaseOf(s, 1 - seat) === "flying" ? 2 : 3;
 	for (const m of moves) {
 		const next = rawApply(s, seat, m);
-		settle(next, seat);
+		settle$1(next, seat);
 		const v = search$1(next, depth - 1, -1e400, 1e400, seat) + (m.remove !== null ? 5 : 0);
 		if (v > best) {
 			best = v;
@@ -1282,15 +1282,15 @@ var morrisRules = {
 	id: "morris",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: () => createState$7(),
+	setup: () => createState$9(),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$6(s, seat),
-	applyMove: (s, seat, m) => applyMove$9(s, seat, m),
-	onTimeout: onTimeout$6,
+	legalMoves: (s, seat) => legalMoves$8(s, seat),
+	applyMove: (s, seat, m) => applyMove$11(s, seat, m),
+	onTimeout: onTimeout$8,
 	status: (s) => s.result,
-	chooseMove: chooseMove$8
+	chooseMove: chooseMove$10
 };
-function createState$6() {
+function createState$8() {
 	return {
 		cells: Array(42).fill(null),
 		turn: 0,
@@ -1304,7 +1304,7 @@ function dropCell(cells, col) {
 	for (let r = 5; r >= 0; r--) if (cells[r * 7 + col] === null) return r * 7 + col;
 	return -1;
 }
-function legalMoves$5(s, seat = s.turn) {
+function legalMoves$7(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	return Array.from({ length: 7 }, (_, c) => c).filter((c) => s.cells[c] === null);
 }
@@ -1335,7 +1335,7 @@ function lineThrough(cells, cell) {
 	}
 	return [];
 }
-function applyMove$8(state, seat, col) {
+function applyMove$10(state, seat, col) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!Number.isInteger(col) || col < 0 || col >= 7) throw new Error("bad column");
@@ -1375,7 +1375,7 @@ function applyMove$8(state, seat, col) {
 	};
 }
 /** Time ran out: the player loses that turn (brief default). */
-function onTimeout$5(state, seat) {
+function onTimeout$7(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1442,8 +1442,8 @@ function search(cells, turn, me, depth, alpha, beta) {
 	}
 	return best;
 }
-function chooseMove$7(s, seat, level, rng) {
-	const moves = legalMoves$5(s, seat);
+function chooseMove$9(s, seat, level, rng) {
+	const moves = legalMoves$7(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	const cells = s.cells.slice();
 	const wins = (col, who) => {
@@ -1476,16 +1476,16 @@ var fourRules = {
 	id: "four",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: () => createState$6(),
+	setup: () => createState$8(),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$5(s, seat),
-	applyMove: (s, seat, move) => applyMove$8(s, seat, move),
-	onTimeout: onTimeout$5,
+	legalMoves: (s, seat) => legalMoves$7(s, seat),
+	applyMove: (s, seat, move) => applyMove$10(s, seat, move),
+	onTimeout: onTimeout$7,
 	status: (s) => s.result,
-	chooseMove: chooseMove$7
+	chooseMove: chooseMove$9
 };
 // src/games/ttt/rules.ts
-function createState$5(players, variant = "classic") {
+function createState$7(players, variant = "classic") {
 	const v = players > 2 ? "modern" : variant;
 	const size = v === "classic" ? 3 : 6;
 	return {
@@ -1526,11 +1526,11 @@ function winLine(s, cells, cell) {
 	if (who === null || who === void 0) return [];
 	return lines(s.size, s.need).find((l) => l.includes(cell) && l.every((i) => cells[i] === who)) ?? [];
 }
-function legalMoves$4(s, seat = s.turn) {
+function legalMoves$6(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	return s.cells.flatMap((c, i) => c === null ? [i] : []);
 }
-function applyMove$7(state, seat, cell) {
+function applyMove$9(state, seat, cell) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!Number.isInteger(cell) || cell < 0 || cell >= state.cells.length || state.cells[cell] !== null) throw new Error("That square is taken.");
@@ -1569,7 +1569,7 @@ function applyMove$7(state, seat, cell) {
 	};
 }
 /** Time ran out: the player loses that turn. */
-function onTimeout$4(state, seat) {
+function onTimeout$6(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1620,8 +1620,8 @@ function cellValue(s, cell, me) {
 	}
 	return v;
 }
-function chooseMove$6(s, seat, level, rng) {
-	const moves = legalMoves$4(s, seat);
+function chooseMove$8(s, seat, level, rng) {
+	const moves = legalMoves$6(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	const pick = (xs) => xs[randomInt(rng, xs.length)];
 	const win = moves.filter((c) => wins(s, c, seat));
@@ -1655,14 +1655,557 @@ var tttRules = {
 	id: "ttt",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, o) => createState$5(players, o?.variant ?? "classic"),
+	setup: (players, o) => createState$7(players, o?.variant ?? "classic"),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$4(s, seat),
-	applyMove: (s, seat, move) => applyMove$7(s, seat, move),
+	legalMoves: (s, seat) => legalMoves$6(s, seat),
+	applyMove: (s, seat, move) => applyMove$9(s, seat, move),
+	onTimeout: onTimeout$6,
+	status: (s) => s.result,
+	chooseMove: chooseMove$8
+};
+/** Absolute squares where pieces cannot be captured: starts and stars. */
+var SAFE = /* @__PURE__ */ new Set([
+	0,
+	8,
+	13,
+	21,
+	26,
+	34,
+	39,
+	47
+]);
+/** Two players sit opposite each other. */
+function armsFor(players) {
+	return players === 2 ? [0, 2] : Array.from({ length: players }, (_, i) => i);
+}
+function createState$6(players) {
+	if (players < 2 || players > 4) throw new Error("Ludi needs 2–4 players");
+	return {
+		players,
+		arms: armsFor(players),
+		pieces: Array.from({ length: players }, () => [
+			-1,
+			-1,
+			-1,
+			-1
+		]),
+		turn: 0,
+		phase: "roll",
+		die: null,
+		sixes: 0,
+		last: null,
+		result: { kind: "playing" }
+	};
+}
+/** The absolute track square of a piece, or null when it is off the shared track. */
+function square(arm, pos) {
+	return pos >= 0 && pos <= 50 ? (arm * 13 + pos) % 52 : null;
+}
+/** Where a piece would land with this roll, or null if it cannot move. */
+function target(pos, die) {
+	if (pos === -1) return die === 6 ? 0 : null;
+	if (pos === 56) return null;
+	return pos + die <= 56 ? pos + die : null;
+}
+function movable(s, seat) {
+	if (s.phase !== "move" || s.die === null || seat !== s.turn) return [];
+	return s.pieces[seat].flatMap((p, i) => target(p, s.die) !== null ? [i] : []);
+}
+function legalMoves$5(s, seat) {
+	if (s.result.kind !== "playing" || seat !== s.turn) return [];
+	if (s.phase === "roll") return [{ kind: "roll" }];
+	return movable(s, seat).map((piece) => ({
+		kind: "move",
+		piece
+	}));
+}
+var next = (s, seat) => (seat + 1) % s.players;
+function applyMove$8(state, seat, move, rng) {
+	if (state.result.kind !== "playing") throw new Error("game over");
+	if (seat !== state.turn) throw new Error("not your turn");
+	const events = [];
+	if (move?.kind === "roll") {
+		if (state.phase !== "roll") throw new Error("Move a piece first.");
+		const die = 1 + randomInt(rng, 6);
+		const sixes = die === 6 ? state.sixes + 1 : 0;
+		events.push({
+			kind: "roll",
+			seat,
+			die
+		});
+		if (sixes === 3) {
+			events.push({
+				kind: "threesixes",
+				seat
+			});
+			return {
+				state: {
+					...state,
+					die,
+					sixes: 0,
+					phase: "roll",
+					turn: next(state, seat)
+				},
+				events
+			};
+		}
+		const s = {
+			...state,
+			die,
+			sixes,
+			phase: "move"
+		};
+		if (movable(s, seat).length === 0) {
+			events.push({
+				kind: "nomove",
+				seat
+			});
+			return {
+				state: {
+					...s,
+					phase: "roll",
+					sixes: die === 6 ? sixes : 0,
+					turn: die === 6 ? seat : next(state, seat)
+				},
+				events
+			};
+		}
+		return {
+			state: s,
+			events
+		};
+	}
+	if (move?.kind !== "move") throw new Error("bad move");
+	if (state.phase !== "move" || state.die === null) throw new Error("Roll first.");
+	const from = state.pieces[seat][move.piece];
+	const to = from === void 0 ? null : target(from, state.die);
+	if (from === void 0 || to === null) throw new Error("That piece cannot move.");
+	const pieces = state.pieces.map((p) => [...p]);
+	pieces[seat][move.piece] = to;
+	const captured = [];
+	const sq = square(state.arms[seat], to);
+	if (sq !== null && !SAFE.has(sq)) pieces.forEach((ps, other) => {
+		if (other === seat) return;
+		ps.forEach((p, i) => {
+			if (square(state.arms[other], p) === sq) {
+				ps[i] = -1;
+				captured.push({
+					seat: other,
+					piece: i
+				});
+			}
+		});
+	});
+	events.push({
+		kind: from === -1 ? "enter" : to === 56 ? "home" : "move",
+		seat,
+		piece: move.piece,
+		from,
+		to
+	});
+	if (captured.length) events.push({
+		kind: "capture",
+		seat,
+		captured
+	});
+	const last = {
+		seat,
+		piece: move.piece,
+		from,
+		to,
+		captured
+	};
+	if (pieces[seat].every((p) => p === 56)) {
+		events.push({
+			kind: "win",
+			winners: [seat]
+		});
+		return {
+			state: {
+				...state,
+				pieces,
+				phase: "roll",
+				last,
+				result: {
+					kind: "won",
+					winners: [seat]
+				}
+			},
+			events
+		};
+	}
+	const again = state.die === 6;
+	return {
+		state: {
+			...state,
+			pieces,
+			phase: "roll",
+			last,
+			sixes: again ? state.sixes : 0,
+			turn: again ? seat : next(state, seat)
+		},
+		events
+	};
+}
+/** Time ran out: the player loses the turn. */
+function onTimeout$5(state, seat) {
+	if (seat !== state.turn || state.result.kind !== "playing") return {
+		state,
+		events: []
+	};
+	return {
+		state: {
+			...state,
+			phase: "roll",
+			sixes: 0,
+			turn: next(state, seat)
+		},
+		events: [{
+			kind: "timeout",
+			seat
+		}]
+	};
+}
+/** Can another player's piece reach `sq` with one roll? */
+function threatened(s, seat, sq, pieces) {
+	if (SAFE.has(sq)) return false;
+	return pieces.some((ps, other) => {
+		if (other === seat) return false;
+		return ps.some((p) => {
+			const at = square(s.arms[other], p);
+			if (at === null) return false;
+			const gap = (sq - at + 52) % 52;
+			return gap >= 1 && gap <= 6 && p + gap <= 50;
+		});
+	});
+}
+function chooseMove$7(s, seat, level, rng) {
+	const moves = legalMoves$5(s, seat);
+	if (moves.length === 0) throw new Error("no legal moves");
+	if (moves[0].kind === "roll" || level === "simple") return moves[randomInt(rng, moves.length)];
+	const arm = s.arms[seat];
+	let best = -1e400;
+	let picks = [];
+	for (const m of moves) {
+		const from = s.pieces[seat][m.piece];
+		const to = target(from, s.die);
+		const after = s.pieces.map((p) => [...p]);
+		after[seat][m.piece] = to;
+		const sq = square(arm, to);
+		let v = to - Math.max(from, 0);
+		if (to === 56) v += 60;
+		if (from === -1) v += 35;
+		if (sq !== null && !SAFE.has(sq) && s.pieces.some((ps, o) => o !== seat && ps.some((p) => square(s.arms[o], p) === sq))) v += 80;
+		if (to > 50) v += 20;
+		const fromSq = square(arm, from);
+		if (fromSq !== null && threatened(s, seat, fromSq, s.pieces)) v += 25;
+		if (sq !== null && threatened(s, seat, sq, after)) v -= 30;
+		if (sq !== null && SAFE.has(sq)) v += 10;
+		if (v > best) [best, picks] = [v, [m]];
+		else if (v === best) picks.push(m);
+	}
+	return picks[randomInt(rng, picks.length)];
+}
+var ludiRules = {
+	id: "ludi",
+	minPlayers: 2,
+	maxPlayers: 4,
+	setup: (players) => createState$6(players),
+	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
+	legalMoves: legalMoves$5,
+	applyMove: applyMove$8,
+	onTimeout: onTimeout$5,
+	status: (s) => s.result,
+	chooseMove: chooseMove$7
+};
+// src/games/dominoes/rules.ts
+var TARGETS = [
+	1,
+	3,
+	6
+];
+var pips = (t) => t.split("-").map(Number);
+var total = (h) => h.reduce((n, t) => n + pips(t)[0] + pips(t)[1], 0);
+var isDouble = (t) => pips(t)[0] === pips(t)[1];
+function makeSet() {
+	const out = [];
+	for (let a = 0; a <= 6; a++) for (let b = a; b <= 6; b++) out.push(`${a}-${b}`);
+	return out;
+}
+function ends(s) {
+	return s.line.length ? [s.line[0].a, s.line[s.line.length - 1].b] : null;
+}
+function fits(s, tile) {
+	const e = ends(s);
+	if (!e) return ["R"];
+	const [x, y] = pips(tile);
+	const out = [];
+	if (x === e[0] || y === e[0]) out.push("L");
+	if (x === e[1] || y === e[1]) out.push("R");
+	return e[0] === e[1] && out.length === 2 ? ["R"] : out;
+}
+var playable = (s, seat) => s.hands[seat].some((t) => fits(s, t).length > 0);
+function sortTiles(h) {
+	return [...h].sort((p, q) => pips(p)[0] - pips(q)[0] || pips(p)[1] - pips(q)[1]);
+}
+function deal$1(players, rng) {
+	const set = shuffle$2(makeSet(), rng);
+	return {
+		hands: Array.from({ length: players }, (_, i) => sortTiles(set.slice(i * 7, i * 7 + 7))),
+		boneyard: set.slice(players * 7)
+	};
+}
+/** Who opens the first hand, and with which tile. */
+function opener(hands) {
+	let best = null;
+	hands.forEach((h, seat) => h.forEach((tile) => {
+		const [a, b] = pips(tile);
+		const v = (a === b ? 100 : 0) + a + b;
+		if (!best || v > best.v) best = {
+			seat,
+			tile,
+			v
+		};
+	}));
+	return best;
+}
+/**
+* Settles the start of `seat`'s turn: draws from the boneyard until they can
+* play, or passes. Ends the hand when it is blocked.
+*/
+function settle(s, seat, events, rng) {
+	let state = s;
+	for (let guard = 0; guard < 200; guard++) {
+		if (state.mustOpen || playable(state, seat)) return {
+			...state,
+			turn: seat
+		};
+		if (state.boneyard.length > 0) {
+			const hands = state.hands.map((h) => [...h]);
+			hands[seat] = sortTiles([...hands[seat], state.boneyard[0]]);
+			state = {
+				...state,
+				hands,
+				boneyard: state.boneyard.slice(1)
+			};
+			events.push({
+				kind: "draw",
+				seat
+			});
+			continue;
+		}
+		events.push({
+			kind: "pass",
+			seat
+		});
+		const passes = state.passes + 1;
+		if (passes >= state.players) return endHand({
+			...state,
+			passes
+		}, null, events, rng);
+		state = {
+			...state,
+			passes
+		};
+		seat = (seat + 1) % state.players;
+	}
+	return endHand(state, null, events, rng);
+}
+function endHand(s, domino, events, rng) {
+	const counts = s.hands.map(total);
+	let winner = domino;
+	if (winner === null) {
+		const low = Math.min(...counts);
+		const lows = counts.flatMap((c, i) => c === low ? [i] : []);
+		winner = lows.length === 1 ? lows[0] : null;
+	}
+	const wins = s.wins.map((w, i) => i === winner ? w + 1 : w);
+	const lastHand = {
+		winner,
+		blocked: domino === null,
+		pips: counts,
+		handNo: s.handNo
+	};
+	events.push({
+		kind: "hand",
+		seat: winner ?? void 0,
+		blocked: domino === null
+	});
+	if (winner !== null && wins[winner] >= s.target) {
+		events.push({
+			kind: "win",
+			winners: [winner]
+		});
+		return {
+			...s,
+			wins,
+			lastHand,
+			result: {
+				kind: "won",
+				winners: [winner]
+			}
+		};
+	}
+	const { hands, boneyard } = deal$1(s.players, rng);
+	const lead = winner ?? s.turn;
+	return settle({
+		...s,
+		hands,
+		boneyard,
+		line: [],
+		wins,
+		handNo: s.handNo + 1,
+		passes: 0,
+		mustOpen: null,
+		lastHand,
+		turn: lead
+	}, lead, events, rng);
+}
+function createState$5(players, options, rng) {
+	if (players < 2 || players > 4) throw new Error("Dominoes needs 2–4 players");
+	const target = TARGETS.includes(options.target) ? options.target : 3;
+	const { hands, boneyard } = deal$1(players, rng);
+	const open = opener(hands);
+	return {
+		players,
+		target,
+		hands,
+		boneyard,
+		line: [],
+		turn: open.seat,
+		mustOpen: open.tile,
+		wins: Array(players).fill(0),
+		handNo: 1,
+		passes: 0,
+		lastHand: null,
+		result: { kind: "playing" }
+	};
+}
+function legalMoves$4(s, seat) {
+	if (s.result.kind !== "playing" || seat !== s.turn) return [];
+	if (s.mustOpen) return s.hands[seat].includes(s.mustOpen) ? [{
+		tile: s.mustOpen,
+		end: "R"
+	}] : [];
+	return s.hands[seat].flatMap((tile) => fits(s, tile).map((end) => ({
+		tile,
+		end
+	})));
+}
+function applyMove$7(state, seat, move, rng) {
+	if (state.result.kind !== "playing") throw new Error("game over");
+	if (seat !== state.turn) throw new Error("not your turn");
+	if (!legalMoves$4(state, seat).some((m) => m.tile === move?.tile && m.end === move.end)) throw new Error("That tile does not fit there.");
+	const [x, y] = pips(move.tile);
+	const e = ends(state);
+	let placed;
+	if (!e) placed = {
+		a: x,
+		b: y,
+		tile: move.tile
+	};
+	else if (move.end === "L") placed = y === e[0] ? {
+		a: x,
+		b: y,
+		tile: move.tile
+	} : {
+		a: y,
+		b: x,
+		tile: move.tile
+	};
+	else placed = x === e[1] ? {
+		a: x,
+		b: y,
+		tile: move.tile
+	} : {
+		a: y,
+		b: x,
+		tile: move.tile
+	};
+	const line = move.end === "L" ? [placed, ...state.line] : [...state.line, placed];
+	const hands = state.hands.map((h, i) => i === seat ? h.filter((t) => t !== move.tile) : h);
+	const events = [{
+		kind: "play",
+		seat,
+		tile: move.tile,
+		end: move.end
+	}];
+	const s = {
+		...state,
+		hands,
+		line,
+		mustOpen: null,
+		passes: 0
+	};
+	return {
+		state: hands[seat].length === 0 ? endHand(s, seat, events, rng) : settle(s, (seat + 1) % state.players, events, rng),
+		events
+	};
+}
+/** Time ran out: the player passes. */
+function onTimeout$4(state, seat) {
+	if (seat !== state.turn || state.result.kind !== "playing") return {
+		state,
+		events: []
+	};
+	const events = [{
+		kind: "timeout",
+		seat
+	}, {
+		kind: "pass",
+		seat
+	}];
+	if (state.mustOpen) return applyMove$7(state, seat, {
+		tile: state.mustOpen,
+		end: "R"
+	}, cryptoRng());
+	const passes = state.passes + 1;
+	const s = {
+		...state,
+		passes
+	};
+	const fixed = cryptoRng();
+	return {
+		state: passes >= state.players ? endHand(s, null, events, fixed) : settle(s, (seat + 1) % state.players, events, fixed),
+		events
+	};
+}
+function chooseMove$6(s, seat, level, rng) {
+	const moves = legalMoves$4(s, seat);
+	if (moves.length === 0) throw new Error("no legal moves");
+	if (level === "simple") return moves[randomInt(rng, moves.length)];
+	const hand = s.hands[seat];
+	const holds = (n, except) => hand.filter((t) => t !== except && pips(t).includes(n)).length;
+	const score = (m) => {
+		const [x, y] = pips(m.tile);
+		const e = ends(s);
+		let open = y;
+		if (e) open = m.end === "L" ? y === e[0] ? x : y : x === e[1] ? y : x;
+		return x + y + (isDouble(m.tile) ? 4 : 0) + holds(open, m.tile) * 3;
+	};
+	const best = Math.max(...moves.map(score));
+	const top = moves.filter((m) => score(m) === best);
+	return top[randomInt(rng, top.length)];
+}
+var dominoRules = {
+	id: "dominoes",
+	minPlayers: 2,
+	maxPlayers: 4,
+	setup: (players, options, rng) => createState$5(players, options ?? {}, rng),
+	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
+	legalMoves: legalMoves$4,
+	applyMove: applyMove$7,
 	onTimeout: onTimeout$4,
 	status: (s) => s.result,
 	chooseMove: chooseMove$6
 };
+function redactDominoes(s, seat, hidden) {
+	return {
+		...s,
+		hands: s.hands.map((h, i) => i === seat ? h : h.map(() => hidden)),
+		boneyard: s.boneyard.map(() => hidden)
+	};
+}
 // src/games/war/rules.ts
 var WAR_LENGTHS = [
 	"15",
@@ -1839,7 +2382,7 @@ var warRules = {
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
 	legalMoves: legalMoves$3,
 	applyMove: applyMove$6,
-	onTimeout: (s, seat) => seat === s.turn && s.result.kind === "playing" ? applyMove$6(s, seat, { kind: "flip" }, () => .5) : {
+	onTimeout: (s, seat) => seat === s.turn && s.result.kind === "playing" ? applyMove$6(s, seat, { kind: "flip" }, cryptoRng()) : {
 		state: s,
 		events: []
 	},
@@ -6101,6 +6644,19 @@ var ONLINE_GAMES = {
 		options: () => ({}),
 		redact: same
 	},
+	ludi: {
+		rules: ludiRules,
+		turnSeconds: 15,
+		options: () => ({}),
+		redact: same
+	},
+	dominoes: {
+		rules: dominoRules,
+		turnSeconds: 20,
+		options: (c) => ({ target: dominoTarget(c.settings?.target) }),
+		redact: (state, seat) => redactDominoes(state, seat, "??"),
+		pauseAfter: (events) => events.some((e) => e.kind === "hand") ? 3500 : 0
+	},
 	war: {
 		rules: warRules,
 		turnSeconds: 10,
@@ -6173,6 +6729,11 @@ function imposterOptions(variant, settings = {}) {
 		pack: PACK_OPTIONS.some((p) => p.id === variant) ? variant : "art",
 		rounds: settings.rounds === "3" ? "3" : "each"
 	};
+}
+/** Hands to win a Dominoes game; unknown values become 3. */
+function dominoTarget(raw) {
+	const n = Number(raw);
+	return TARGETS.includes(n) ? n : 3;
 }
 function isOnlineGame(id) {
 	return Object.prototype.hasOwnProperty.call(ONLINE_GAMES, id);
@@ -6283,6 +6844,44 @@ var GAMES = [
 			id: "modern",
 			label: "Modern",
 			hint: "6×6, four in a row. Two to four players."
+		}]
+	},
+	{
+		id: "ludi",
+		name: "Ludi",
+		tagline: "Roll a six to come out. Send them home.",
+		minPlayers: 2,
+		maxPlayers: 4,
+		theme: "theme-ludi",
+		ready: true
+	},
+	{
+		id: "dominoes",
+		name: "Dominoes",
+		tagline: "Match the ends. Domino!",
+		minPlayers: 2,
+		maxPlayers: 4,
+		theme: "theme-dominoes",
+		turnSeconds: 20,
+		ready: true,
+		settings: [{
+			id: "target",
+			label: "Play to",
+			hint: "First to win this many hands wins the game.",
+			options: [
+				{
+					id: "3",
+					label: "3 hands"
+				},
+				{
+					id: "6",
+					label: "Six love · 6 hands"
+				},
+				{
+					id: "1",
+					label: "1 hand"
+				}
+			]
 		}]
 	},
 	{

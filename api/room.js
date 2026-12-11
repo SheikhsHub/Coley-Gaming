@@ -327,7 +327,7 @@ var MINES_PER_REGION = {
 	nine: 1,
 	grid: 2
 };
-function createState$19(players, mineMap) {
+function createState$20(players, mineMap) {
 	const mode = players === 2 ? "nine" : "grid";
 	return {
 		mode,
@@ -382,7 +382,7 @@ function gridFourAt(cells, cell) {
 	}
 	return null;
 }
-function legalMoves$18(s) {
+function legalMoves$19(s) {
 	if (s.result.kind !== "playing") return [];
 	const out = [];
 	if (s.mode === "grid") {
@@ -453,10 +453,10 @@ function clone$1(s) {
 		mines: s.mines.slice()
 	};
 }
-function applyMove$21(state, seat, cell, rng) {
+function applyMove$22(state, seat, cell, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	if (!legalMoves$18(state).includes(cell)) throw new Error(`illegal move ${cell}`);
+	if (!legalMoves$19(state).includes(cell)) throw new Error(`illegal move ${cell}`);
 	const s = clone$1(state);
 	const events = [{
 		kind: "place",
@@ -502,9 +502,9 @@ function applyMove$21(state, seat, cell, rng) {
 	if (s.result.kind === "playing") {
 		setForced(s, cell);
 		advanceTurn(s, events);
-		if (legalMoves$18(s).length === 0) {
+		if (legalMoves$19(s).length === 0) {
 			s.forced = null;
-			if (legalMoves$18(s).length === 0) s.result = { kind: "draw" };
+			if (legalMoves$19(s).length === 0) s.result = { kind: "draw" };
 		}
 	}
 	if (s.result.kind === "won") events.push({
@@ -516,7 +516,7 @@ function applyMove$21(state, seat, cell, rng) {
 		events
 	};
 }
-function onTimeout$18(state, seat) {
+function onTimeout$19(state, seat) {
 	if (seat !== state.turn) return {
 		state,
 		events: []
@@ -598,8 +598,8 @@ function scoreMove(s, cell, seat) {
 	score += local === 4 ? 15 : local % 2 === 0 ? 8 : 0;
 	return score;
 }
-function chooseMove$19(s, seat, level, rng) {
-	const moves = legalMoves$18(s);
+function chooseMove$20(s, seat, level, rng) {
+	const moves = legalMoves$19(s);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") return moves.find((m) => wouldWinGame(s, m, seat)) ?? moves[randomInt(rng, moves.length)];
 	let best = -1e400;
@@ -619,14 +619,14 @@ var utttRules = {
 	maxPlayers: 4,
 	setup: (players, _options, rng) => {
 		const mode = players === 2 ? "nine" : "grid";
-		return createState$19(players, placeBalancedMines(mineRegions(mode), MINES_PER_REGION[mode], rng).cells);
+		return createState$20(players, placeBalancedMines(mineRegions(mode), MINES_PER_REGION[mode], rng).cells);
 	},
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => seat === s.turn ? legalMoves$18(s) : [],
-	applyMove: applyMove$21,
-	onTimeout: onTimeout$18,
+	legalMoves: (s, seat) => seat === s.turn ? legalMoves$19(s) : [],
+	applyMove: applyMove$22,
+	onTimeout: onTimeout$19,
 	status: (s) => s.result,
-	chooseMove: chooseMove$19
+	chooseMove: chooseMove$20
 };
 // src/games/checkers/rules.ts
 var TRAPS = [
@@ -652,7 +652,7 @@ function trapRegions() {
 	for (let sq = 0; sq < 64; sq++) if (isDark(sq)) regions[(rowOf(sq) < 4 ? 0 : 2) + (colOf(sq) < 4 ? 0 : 1)].push(sq);
 	return regions;
 }
-function createState$18(variant, trapMap = []) {
+function createState$19(variant, trapMap = []) {
 	const board = Array(64).fill(null);
 	for (let sq = 0; sq < 64; sq++) {
 		if (!isDark(sq)) continue;
@@ -777,7 +777,7 @@ function stepsFrom(board, from, flying = false) {
 	}
 	return out;
 }
-function legalMoves$17(s, seat = s.turn) {
+function legalMoves$18(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	const mine = [];
 	for (let sq = 0; sq < 64; sq++) if (s.board[sq]?.seat === seat && s.frozen[seat] !== sq) mine.push(sq);
@@ -827,10 +827,10 @@ function finishTurn(s, mover, events) {
 		winners: [mover]
 	};
 	else if (s.pliesSinceCapture >= 80) s.result = { kind: "draw" };
-	else if (legalMoves$17(s).length === 0) {
+	else if (legalMoves$18(s).length === 0) {
 		const frozenSq = s.frozen[next];
 		if (frozenSq !== null && frozenSq !== void 0) {
-			if (legalMoves$17({
+			if (legalMoves$18({
 				...s,
 				frozen: s.frozen.map((f, i) => i === next ? null : f)
 			}).length > 0) {
@@ -840,7 +840,7 @@ function finishTurn(s, mover, events) {
 				});
 				s.frozen[next] = null;
 				s.turn = mover;
-				if (legalMoves$17(s).length === 0) s.result = { kind: "draw" };
+				if (legalMoves$18(s).length === 0) s.result = { kind: "draw" };
 				return;
 			}
 		}
@@ -892,10 +892,10 @@ function moveCore(state, seat, move) {
 		crowned
 	};
 }
-function applyMove$20(state, seat, move, rng) {
+function applyMove$21(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	const legal = legalMoves$17(state).find((m) => sameMove$1(m, move));
+	const legal = legalMoves$18(state).find((m) => sameMove$1(m, move));
 	if (!legal) throw new Error("illegal move");
 	const { s, events } = moveCore(state, seat, legal);
 	const to = legal.path[legal.path.length - 1];
@@ -932,7 +932,7 @@ function applyMove$20(state, seat, move, rng) {
 		events
 	};
 }
-function onTimeout$17(state, seat) {
+function onTimeout$18(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -961,7 +961,7 @@ function evaluate$2(board, seat) {
 	return score;
 }
 function search$2(s, depth, alpha, beta, me) {
-	const moves = legalMoves$17(s);
+	const moves = legalMoves$18(s);
 	if (moves.length === 0) return s.turn === me ? -1e5 - depth : 1e5 + depth;
 	if (depth === 0) return evaluate$2(s.board, me);
 	const maximizing = s.turn === me;
@@ -982,8 +982,8 @@ function search$2(s, depth, alpha, beta, me) {
 	}
 	return best;
 }
-function chooseMove$18(s, seat, level, rng) {
-	const moves = legalMoves$17(s, seat);
+function chooseMove$19(s, seat, level, rng) {
+	const moves = legalMoves$18(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") {
 		const most = Math.max(...moves.map((m) => m.captures.length));
@@ -1013,13 +1013,13 @@ var checkersRules = {
 	id: "checkers",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: (_players, options, rng) => createState$18(options.variant, options.variant === "modern" ? placeBalancedMines(trapRegions(), 1, rng).cells : []),
+	setup: (_players, options, rng) => createState$19(options.variant, options.variant === "modern" ? placeBalancedMines(trapRegions(), 1, rng).cells : []),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$17(s, seat),
-	applyMove: applyMove$20,
-	onTimeout: onTimeout$17,
+	legalMoves: (s, seat) => legalMoves$18(s, seat),
+	applyMove: applyMove$21,
+	onTimeout: onTimeout$18,
 	status: (s) => s.result,
-	chooseMove: chooseMove$18
+	chooseMove: chooseMove$19
 };
 var MILLS = (() => {
 	const m = [];
@@ -1061,7 +1061,7 @@ var ADJ = (() => {
 	}
 	return adj;
 })();
-function createState$17() {
+function createState$18() {
 	return {
 		points: Array(24).fill(null),
 		inHand: [9, 9],
@@ -1108,7 +1108,7 @@ function makesMill(points, seat, from, to) {
 	next[to] = seat;
 	return inMill(next, to);
 }
-function legalMoves$16(s, seat = s.turn) {
+function legalMoves$17(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	const out = [];
 	for (const [from, to] of baseMoves(s, seat)) {
@@ -1161,16 +1161,16 @@ function settle$2(s, mover) {
 		kind: "won",
 		winners: [mover]
 	};
-	else if (legalMoves$16(s, opp).length === 0) s.result = {
+	else if (legalMoves$17(s, opp).length === 0) s.result = {
 		kind: "won",
 		winners: [mover]
 	};
 	else if (s.pliesSinceRemoval >= 100) s.result = { kind: "draw" };
 }
-function applyMove$19(state, seat, move) {
+function applyMove$20(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	if (!legalMoves$16(state).some((m) => sameMove(m, move))) throw new Error("illegal move");
+	if (!legalMoves$17(state).some((m) => sameMove(m, move))) throw new Error("illegal move");
 	const s = rawApply(state, seat, move);
 	const events = [{
 		kind: move.from === null ? "place" : "move",
@@ -1197,7 +1197,7 @@ function applyMove$19(state, seat, move) {
 		events
 	};
 }
-function onTimeout$16(state, seat) {
+function onTimeout$17(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1207,7 +1207,7 @@ function onTimeout$16(state, seat) {
 		turn: 1 - seat,
 		pliesSinceRemoval: state.pliesSinceRemoval + 1
 	};
-	if (legalMoves$16(s).length === 0) s.result = {
+	if (legalMoves$17(s).length === 0) s.result = {
 		kind: "won",
 		winners: [seat]
 	};
@@ -1218,7 +1218,7 @@ function onTimeout$16(state, seat) {
 }
 /** Moves that make a mill right now. */
 function millMoves(s, seat) {
-	return legalMoves$16(s, seat).filter((m) => makesMill(s.points, seat, m.from, m.to));
+	return legalMoves$17(s, seat).filter((m) => makesMill(s.points, seat, m.from, m.to));
 }
 function evaluate$1(s, me) {
 	if (s.result.kind === "won") return s.result.winners[0] === me ? 1e5 : -1e5;
@@ -1238,7 +1238,7 @@ function evaluate$1(s, me) {
 }
 function search$1(s, depth, alpha, beta, me) {
 	if (depth === 0 || s.result.kind !== "playing") return evaluate$1(s, me);
-	const moves = legalMoves$16(s);
+	const moves = legalMoves$17(s);
 	const maximizing = s.turn === me;
 	let best = maximizing ? -1e400 : 1e400;
 	for (const m of moves) {
@@ -1256,8 +1256,8 @@ function search$1(s, depth, alpha, beta, me) {
 	}
 	return best;
 }
-function chooseMove$17(s, seat, level, rng) {
-	const moves = legalMoves$16(s, seat);
+function chooseMove$18(s, seat, level, rng) {
+	const moves = legalMoves$17(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") {
 		const mills = millMoves(s, seat);
@@ -1282,15 +1282,15 @@ var morrisRules = {
 	id: "morris",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: () => createState$17(),
+	setup: () => createState$18(),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$16(s, seat),
-	applyMove: (s, seat, m) => applyMove$19(s, seat, m),
-	onTimeout: onTimeout$16,
+	legalMoves: (s, seat) => legalMoves$17(s, seat),
+	applyMove: (s, seat, m) => applyMove$20(s, seat, m),
+	onTimeout: onTimeout$17,
 	status: (s) => s.result,
-	chooseMove: chooseMove$17
+	chooseMove: chooseMove$18
 };
-function createState$16() {
+function createState$17() {
 	return {
 		cells: Array(42).fill(null),
 		turn: 0,
@@ -1304,7 +1304,7 @@ function dropCell(cells, col) {
 	for (let r = 5; r >= 0; r--) if (cells[r * 7 + col] === null) return r * 7 + col;
 	return -1;
 }
-function legalMoves$15(s, seat = s.turn) {
+function legalMoves$16(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	return Array.from({ length: 7 }, (_, c) => c).filter((c) => s.cells[c] === null);
 }
@@ -1335,7 +1335,7 @@ function lineThrough(cells, cell) {
 	}
 	return [];
 }
-function applyMove$18(state, seat, col) {
+function applyMove$19(state, seat, col) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!Number.isInteger(col) || col < 0 || col >= 7) throw new Error("bad column");
@@ -1375,7 +1375,7 @@ function applyMove$18(state, seat, col) {
 	};
 }
 /** Time ran out: the player loses that turn (brief default). */
-function onTimeout$15(state, seat) {
+function onTimeout$16(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1442,8 +1442,8 @@ function search(cells, turn, me, depth, alpha, beta) {
 	}
 	return best;
 }
-function chooseMove$16(s, seat, level, rng) {
-	const moves = legalMoves$15(s, seat);
+function chooseMove$17(s, seat, level, rng) {
+	const moves = legalMoves$16(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	const cells = s.cells.slice();
 	const wins = (col, who) => {
@@ -1476,16 +1476,16 @@ var fourRules = {
 	id: "four",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: () => createState$16(),
+	setup: () => createState$17(),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$15(s, seat),
-	applyMove: (s, seat, move) => applyMove$18(s, seat, move),
-	onTimeout: onTimeout$15,
+	legalMoves: (s, seat) => legalMoves$16(s, seat),
+	applyMove: (s, seat, move) => applyMove$19(s, seat, move),
+	onTimeout: onTimeout$16,
 	status: (s) => s.result,
-	chooseMove: chooseMove$16
+	chooseMove: chooseMove$17
 };
 // src/games/ttt/rules.ts
-function createState$15(players, variant = "classic") {
+function createState$16(players, variant = "classic") {
 	const v = players > 2 ? "modern" : variant;
 	const size = v === "classic" ? 3 : 6;
 	return {
@@ -1526,11 +1526,11 @@ function winLine(s, cells, cell) {
 	if (who === null || who === void 0) return [];
 	return lines(s.size, s.need).find((l) => l.includes(cell) && l.every((i) => cells[i] === who)) ?? [];
 }
-function legalMoves$14(s, seat = s.turn) {
+function legalMoves$15(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	return s.cells.flatMap((c, i) => c === null ? [i] : []);
 }
-function applyMove$17(state, seat, cell) {
+function applyMove$18(state, seat, cell) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!Number.isInteger(cell) || cell < 0 || cell >= state.cells.length || state.cells[cell] !== null) throw new Error("That square is taken.");
@@ -1569,7 +1569,7 @@ function applyMove$17(state, seat, cell) {
 	};
 }
 /** Time ran out: the player loses that turn. */
-function onTimeout$14(state, seat) {
+function onTimeout$15(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1620,8 +1620,8 @@ function cellValue(s, cell, me) {
 	}
 	return v;
 }
-function chooseMove$15(s, seat, level, rng) {
-	const moves = legalMoves$14(s, seat);
+function chooseMove$16(s, seat, level, rng) {
+	const moves = legalMoves$15(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	const pick = (xs) => xs[randomInt(rng, xs.length)];
 	const win = moves.filter((c) => wins(s, c, seat));
@@ -1655,13 +1655,13 @@ var tttRules = {
 	id: "ttt",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, o) => createState$15(players, o?.variant ?? "classic"),
+	setup: (players, o) => createState$16(players, o?.variant ?? "classic"),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$14(s, seat),
-	applyMove: (s, seat, move) => applyMove$17(s, seat, move),
-	onTimeout: onTimeout$14,
+	legalMoves: (s, seat) => legalMoves$15(s, seat),
+	applyMove: (s, seat, move) => applyMove$18(s, seat, move),
+	onTimeout: onTimeout$15,
 	status: (s) => s.result,
-	chooseMove: chooseMove$15
+	chooseMove: chooseMove$16
 };
 /** Absolute squares where pieces cannot be captured: starts and stars. */
 var SAFE = /* @__PURE__ */ new Set([
@@ -1678,7 +1678,7 @@ var SAFE = /* @__PURE__ */ new Set([
 function armsFor(players) {
 	return players === 2 ? [0, 2] : Array.from({ length: players }, (_, i) => i);
 }
-function createState$14(players) {
+function createState$15(players) {
 	if (players < 2 || players > 4) throw new Error("Ludi needs 2–4 players");
 	return {
 		players,
@@ -1711,7 +1711,7 @@ function movable(s, seat) {
 	if (s.phase !== "move" || s.die === null || seat !== s.turn) return [];
 	return s.pieces[seat].flatMap((p, i) => target(p, s.die) !== null ? [i] : []);
 }
-function legalMoves$13(s, seat) {
+function legalMoves$14(s, seat) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	if (s.phase === "roll") return [{ kind: "roll" }];
 	return movable(s, seat).map((piece) => ({
@@ -1720,7 +1720,7 @@ function legalMoves$13(s, seat) {
 	}));
 }
 var next$1 = (s, seat) => (seat + 1) % s.players;
-function applyMove$16(state, seat, move, rng) {
+function applyMove$17(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	const events = [];
@@ -1848,7 +1848,7 @@ function applyMove$16(state, seat, move, rng) {
 	};
 }
 /** Time ran out: the player loses the turn. */
-function onTimeout$13(state, seat) {
+function onTimeout$14(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1879,8 +1879,8 @@ function threatened(s, seat, sq, pieces) {
 		});
 	});
 }
-function chooseMove$14(s, seat, level, rng) {
-	const moves = legalMoves$13(s, seat);
+function chooseMove$15(s, seat, level, rng) {
+	const moves = legalMoves$14(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (moves[0].kind === "roll" || level === "simple") return moves[randomInt(rng, moves.length)];
 	const arm = s.arms[seat];
@@ -1910,13 +1910,13 @@ var ludiRules = {
 	id: "ludi",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players) => createState$14(players),
+	setup: (players) => createState$15(players),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: legalMoves$13,
-	applyMove: applyMove$16,
-	onTimeout: onTimeout$13,
+	legalMoves: legalMoves$14,
+	applyMove: applyMove$17,
+	onTimeout: onTimeout$14,
 	status: (s) => s.result,
-	chooseMove: chooseMove$14
+	chooseMove: chooseMove$15
 };
 // src/games/timecapsule/events.ts
 var EVENTS = [
@@ -4659,13 +4659,13 @@ var ERAS = [
 var eventOf = (s) => EVENTS[s.deck[s.idx]];
 var isSudden$2 = (s) => s.idx >= s.total;
 /** The last event of the match (not sudden death) is worth double. */
-var isDouble$1 = (s) => s.idx === s.total - 1;
+var isDouble$2 = (s) => s.idx === s.total - 1;
 /** The years an era's events span, for the year picker. */
 function yearRange(era) {
 	const ys = EVENTS.filter((e) => era === "all" || e.era === era).map((e) => e.y);
 	return [Math.min(...ys), Math.max(...ys)];
 }
-function createState$13(players, options, rng) {
+function createState$14(players, options, rng) {
 	if (players < 2 || players > 4) throw new Error("Time Capsule needs 2–4 players");
 	const total = EVENT_OPTIONS.includes(options.events) ? options.events : 12;
 	const era = ERAS.includes(options.era) ? options.era : "all";
@@ -4685,14 +4685,14 @@ function createState$13(players, options, rng) {
 		result: { kind: "playing" }
 	};
 }
-var waiting$2 = (s) => s.inPlay.filter((i) => !s.order.includes(i));
+var waiting$3 = (s) => s.inPlay.filter((i) => !s.order.includes(i));
 function leaders$3(scores, among) {
 	const best = Math.max(...among.map((i) => scores[i]));
 	return among.filter((i) => scores[i] === best);
 }
-function reveal$1(s, events) {
+function reveal$2(s, events) {
 	const ev = eventOf(s);
-	const double = isDouble$1(s);
+	const double = isDouble$2(s);
 	const gains = s.scores.map(() => 0);
 	const dist = (i) => s.guesses[i] === null || s.guesses[i] === void 0 ? 1e400 : Math.abs(s.guesses[i] - ev.y);
 	const best = Math.min(...s.inPlay.map(dist));
@@ -4748,20 +4748,20 @@ function reveal$1(s, events) {
 	return base;
 }
 /** Everyone still to guess this event may guess at once. */
-function canMove$4(s, seat) {
+function canMove$5(s, seat) {
 	return s.result.kind === "playing" && s.inPlay.includes(seat) && !s.order.includes(seat);
 }
-function legalMoves$12(s, seat) {
-	if (!canMove$4(s, seat)) return [];
+function legalMoves$13(s, seat) {
+	if (!canMove$5(s, seat)) return [];
 	const [lo, hi] = yearRange(s.era);
 	return Array.from({ length: hi - lo + 1 }, (_, i) => ({
 		kind: "guess",
 		year: lo + i
 	}));
 }
-function applyMove$15(state, seat, move) {
+function applyMove$16(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
-	if (!canMove$4(state, seat)) throw new Error("You already locked in.");
+	if (!canMove$5(state, seat)) throw new Error("You already locked in.");
 	const y = move?.year;
 	if (move?.kind !== "guess" || !Number.isInteger(y) || y < 1980 || y > 2025) throw new Error("Pick a year.");
 	const guesses = state.guesses.map((g, i) => i === seat ? y : g);
@@ -4775,24 +4775,24 @@ function applyMove$15(state, seat, move) {
 		seat
 	}];
 	return {
-		state: waiting$2(s).length === 0 ? reveal$1(s, events) : s,
+		state: waiting$3(s).length === 0 ? reveal$2(s, events) : s,
 		events
 	};
 }
 /** Time is up: anyone who has not locked in gets nothing, and the year is revealed. */
-function onTimeout$12(state) {
+function onTimeout$13(state) {
 	if (state.result.kind !== "playing") return {
 		state,
 		events: []
 	};
 	const events = [];
 	return {
-		state: reveal$1(state, events),
+		state: reveal$2(state, events),
 		events
 	};
 }
 /** The computer remembers roughly when it happened. */
-function chooseMove$13(s, _seat, level, rng) {
+function chooseMove$14(s, _seat, level, rng) {
 	const spread = level === "simple" ? 6 : 2;
 	const off = Math.round((rng() * 2 - 1) * spread);
 	const [lo, hi] = yearRange(s.era);
@@ -4805,15 +4805,15 @@ var timeCapsuleRules = {
 	id: "timecapsule",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, options, rng) => createState$13(players, options ?? {}, rng),
-	currentSeat: (s) => s.result.kind === "playing" ? waiting$2(s)[0] ?? null : null,
-	canMove: canMove$4,
+	setup: (players, options, rng) => createState$14(players, options ?? {}, rng),
+	currentSeat: (s) => s.result.kind === "playing" ? waiting$3(s)[0] ?? null : null,
+	canMove: canMove$5,
 	turnKey: (s) => `${s.idx}`,
-	legalMoves: legalMoves$12,
-	applyMove: (s, seat, move) => applyMove$15(s, seat, move),
-	onTimeout: (s) => onTimeout$12(s),
+	legalMoves: legalMoves$13,
+	applyMove: (s, seat, move) => applyMove$16(s, seat, move),
+	onTimeout: (s) => onTimeout$13(s),
 	status: (s) => s.result,
-	chooseMove: chooseMove$13
+	chooseMove: chooseMove$14
 };
 /** Hide other players' years until the reveal. */
 function redactTimeCapsule(s, seat, over) {
@@ -4826,7 +4826,7 @@ function redactTimeCapsule(s, seat, over) {
 // src/games/timeline/rules.ts
 var TURN_OPTIONS = [4, 6];
 var yearOf = (i) => EVENTS[i].y;
-var atOf$2 = (s) => `${s.turnsTaken}:${s.streak}:${s.phase}`;
+var atOf$3 = (s) => `${s.turnsTaken}:${s.streak}:${s.phase}`;
 /** Gap g sits between line[g - 1] and line[g]. Equal years fit on either side. */
 function fits$1(line, gap, card) {
 	const y = yearOf(card);
@@ -4843,7 +4843,7 @@ function insert(line, card) {
 		...line.slice(at)
 	];
 }
-function createState$12(players, options, rng) {
+function createState$13(players, options, rng) {
 	if (players < 2 || players > 4) throw new Error("Timeline Wars needs 2–4 players");
 	const turnsEach = TURN_OPTIONS.includes(options.turns) ? options.turns : 4;
 	const era = ERAS.includes(options.era) ? options.era : "all";
@@ -4902,9 +4902,9 @@ function endTurn(s, events) {
 	}
 	return base;
 }
-function legalMoves$11(s, seat) {
+function legalMoves$12(s, seat) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
-	const at = atOf$2(s);
+	const at = atOf$3(s);
 	if (s.phase === "decide") return [{
 		kind: "bank",
 		at
@@ -4918,10 +4918,10 @@ function legalMoves$11(s, seat) {
 		at
 	}));
 }
-function applyMove$14(state, seat, move) {
+function applyMove$15(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("Not your turn.");
-	if (move?.at !== void 0 && move.at !== atOf$2(state)) throw new Error("Too late: that card has moved on.");
+	if (move?.at !== void 0 && move.at !== atOf$3(state)) throw new Error("Too late: that card has moved on.");
 	const events = [];
 	if (state.phase === "decide") {
 		if (move?.kind === "push") {
@@ -5019,16 +5019,16 @@ function place(state, seat, gap, events) {
 	};
 }
 /** Out of time: an unplaced card counts as wrong; an undecided pot is banked. */
-function onTimeout$11(state) {
+function onTimeout$12(state) {
 	if (state.result.kind !== "playing") return {
 		state,
 		events: []
 	};
-	if (state.phase === "decide") return applyMove$14(state, state.turn, { kind: "bank" });
+	if (state.phase === "decide") return applyMove$15(state, state.turn, { kind: "bank" });
 	return place(state, state.turn, -1, []);
 }
-function chooseMove$12(s, _seat, level, rng) {
-	const at = atOf$2(s);
+function chooseMove$13(s, _seat, level, rng) {
+	const at = atOf$3(s);
 	if (s.phase === "decide") return {
 		kind: rng() < (level === "simple" ? .35 : .55) && s.pot < 1e3 ? "push" : "bank",
 		at
@@ -5044,14 +5044,1217 @@ var timelineRules = {
 	id: "timeline",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, options, rng) => createState$12(players, options ?? {}, rng),
+	setup: (players, options, rng) => createState$13(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
+	legalMoves: legalMoves$12,
+	applyMove: (s, seat, move) => applyMove$15(s, seat, move),
+	onTimeout: (s) => onTimeout$12(s),
+	status: (s) => s.result,
+	chooseMove: chooseMove$13
+};
+// src/games/answers.ts
+/** Shared helpers for games where players type answers. */
+/** Lowercase letters and digits only, without a leading "a", "an", "the" or "your". */
+function norm(text) {
+	return String(text).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/&/g, " and ").replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ").trim().replace(/^(a|an|the|your|its|it is|its a|its an|is it|i am|im)\s+/, "").replace(/^(a|an|the)\s+/, "");
+}
+/** Typos: insertions, deletions, swaps of one letter, and two letters typed the wrong way round. */
+function editDistance$1(a, b) {
+	const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => i === 0 ? j : j === 0 ? i : 0));
+	for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+		const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+		d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+		if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+	}
+	return d[a.length][b.length];
+}
+/** Same words, ignoring spaces, or a small typo on a longer word. */
+function closeEnough(guess, target) {
+	if (!guess || !target) return false;
+	if (guess === target || guess.replace(/ /g, "") === target.replace(/ /g, "")) return true;
+	return target.length >= 5 && editDistance$1(guess, target) <= (target.length >= 9 ? 2 : 1);
+}
+// src/games/bluff/prompts.ts
+var PROMPTS = [
+	{
+		"v": 400,
+		"cat": "Original Names",
+		"q": "Before it was called Google, the search engine was named ___",
+		"a": "BackRub",
+		"fakes": ["SearchMonkey", "PageRank Plus"]
+	},
+	{
+		"v": 400,
+		"cat": "Original Names",
+		"q": "When Pepsi was first sold in 1893 it was called ___",
+		"a": "Brad's Drink",
+		"fakes": ["Caleb's Cola", "Pep-Up Tonic"]
+	},
+	{
+		"v": 600,
+		"cat": "Original Names",
+		"q": "Before Instagram, Kevin Systrom's check-in app was called ___",
+		"a": "Burbn",
+		"fakes": ["Snapster", "PicPost"]
+	},
+	{
+		"v": 200,
+		"cat": "Original Names",
+		"q": "Nintendo was founded in 1889 to make ___",
+		"a": "playing cards",
+		"fakes": ["rice cookers", "silk umbrellas"]
+	},
+	{
+		"v": 400,
+		"cat": "Original Names",
+		"q": "Twitter's original name in 2006 was ___",
+		"a": "twttr",
+		"fakes": ["Chirpr", "StatusCast"]
+	},
+	{
+		"v": 400,
+		"cat": "Original Names",
+		"q": "Amazon was first incorporated in 1994 under the name ___",
+		"a": "Cadabra",
+		"fakes": ["BookMagic", "Jungle Inc."]
+	},
+	{
+		"v": 600,
+		"cat": "Original Names",
+		"q": "When Snapchat launched in 2011 it was called ___",
+		"a": "Picaboo",
+		"fakes": ["Ghostly", "Vanishr"]
+	},
+	{
+		"v": 600,
+		"cat": "Original Names",
+		"q": "YouTube's founders first pitched it as a ___",
+		"a": "video dating site",
+		"fakes": ["pet video contest site", "home shopping channel"]
+	},
+	{
+		"v": 600,
+		"cat": "Original Names",
+		"q": "Dwayne \"The Rock\" Johnson's first WWF ring name was ___",
+		"a": "Rocky Maivia",
+		"fakes": ["Dwayne Thunder", "The Samoan Storm"]
+	},
+	{
+		"v": 600,
+		"cat": "Original Names",
+		"q": "Minecraft's original name was ___",
+		"a": "Cave Game",
+		"fakes": ["BlockCraft", "Dig & Build"]
+	},
+	{
+		"v": 600,
+		"cat": "Original Names",
+		"q": "Roblox's original name was ___",
+		"a": "DynaBlocks",
+		"fakes": ["BrickVerse", "BuildWorld"]
+	},
+	{
+		"v": 200,
+		"cat": "Original Names",
+		"q": "Mickey Mouse was almost named ___",
+		"a": "Mortimer Mouse",
+		"fakes": ["Marty Mouse", "Milo Mouse"]
+	},
+	{
+		"v": 200,
+		"cat": "Original Names",
+		"q": "In Donkey Kong (1981), Mario was simply called ___",
+		"a": "Jumpman",
+		"fakes": ["Hammer Joe", "Carpenter Bob"]
+	},
+	{
+		"v": 400,
+		"cat": "Original Names",
+		"q": "Pac-Man's original Japanese name was ___",
+		"a": "Puck Man",
+		"fakes": ["Chomp-Chan", "Dot Eater"]
+	},
+	{
+		"v": 400,
+		"cat": "Original Names",
+		"q": "Before \"Twister,\" Milton Bradley's tangle game was going to be called ___",
+		"a": "Pretzel",
+		"fakes": ["Knots", "Tangle Up"]
+	},
+	{
+		"v": 600,
+		"cat": "Original Names",
+		"q": "\"Friends\" had the working title ___",
+		"a": "Insomnia Cafe",
+		"fakes": ["Coffee Talk", "Six Feet Apart"]
+	},
+	{
+		"v": 400,
+		"cat": "Original Names",
+		"q": "\"Seinfeld\" first aired under the title ___",
+		"a": "The Seinfeld Chronicles",
+		"fakes": ["Jerry's World", "The Nothing Show"]
+	},
+	{
+		"v": 400,
+		"cat": "Original Names",
+		"q": "Fortnite's original 2017 mode, before Battle Royale, was ___",
+		"a": "Save the World",
+		"fakes": ["Zombie Rush", "Team Survival"]
+	},
+	{
+		"v": 200,
+		"cat": "Original Names",
+		"q": "TikTok merged with the lip-sync app ___ in 2018",
+		"a": "Musical.ly",
+		"fakes": ["Dubsmash", "Vine"]
+	},
+	{
+		"v": 400,
+		"cat": "Name Origins",
+		"q": "LEGO comes from Danish words meaning ___",
+		"a": "play well",
+		"fakes": ["build together", "little bricks"]
+	},
+	{
+		"v": 200,
+		"cat": "Name Origins",
+		"q": "Nike is named after ___",
+		"a": "the Greek goddess of victory",
+		"fakes": ["Phil Knight's dog", "a Roman sandal maker"]
+	},
+	{
+		"v": 400,
+		"cat": "Name Origins",
+		"q": "Häagen-Dazs was founded in ___",
+		"a": "the Bronx, New York",
+		"fakes": ["Copenhagen, Denmark", "Oslo, Norway"]
+	},
+	{
+		"v": 200,
+		"cat": "Name Origins",
+		"q": "The \"Q\" in Q-tips stands for ___",
+		"a": "Quality",
+		"fakes": ["Quick", "Queen"]
+	},
+	{
+		"v": 400,
+		"cat": "Name Origins",
+		"q": "The two M's in M&M's stand for ___",
+		"a": "Mars and Murrie",
+		"fakes": ["Milk and Malt", "Melts in your Mouth"]
+	},
+	{
+		"v": 600,
+		"cat": "Name Origins",
+		"q": "TASER is short for ___",
+		"a": "Thomas A. Swift's Electric Rifle",
+		"fakes": ["Tactical Arrest Shock Emitting Restraint", "Total Arrest System Electric Rod"]
+	},
+	{
+		"v": 600,
+		"cat": "Name Origins",
+		"q": "Wi-Fi is short for ___",
+		"a": "nothing, it's just a catchy brand name",
+		"fakes": ["Wireless Fidelity", "Wide Frequency"]
+	},
+	{
+		"v": 400,
+		"cat": "Name Origins",
+		"q": "Bluetooth is named after ___",
+		"a": "a Viking king",
+		"fakes": ["a blue sapphire chip", "an engineer's stained tooth"]
+	},
+	{
+		"v": 200,
+		"cat": "Name Origins",
+		"q": "Starbucks is named after a character in ___",
+		"a": "Moby-Dick",
+		"fakes": ["Treasure Island", "The Old Man and the Sea"]
+	},
+	{
+		"v": 200,
+		"cat": "Name Origins",
+		"q": "Barbie was named after ___",
+		"a": "the creator's daughter",
+		"fakes": ["a 1950s movie star", "Mattel's first secretary"]
+	},
+	{
+		"v": 400,
+		"cat": "Name Origins",
+		"q": "Barbie's full name is ___",
+		"a": "Barbara Millicent Roberts",
+		"fakes": ["Barbara Anne Carlson", "Barbara Jean Hollister"]
+	},
+	{
+		"v": 400,
+		"cat": "Name Origins",
+		"q": "Winnie the Pooh was named after ___",
+		"a": "a black bear at the London Zoo",
+		"fakes": ["a honey brand", "a circus bear in Paris"]
+	},
+	{
+		"v": 400,
+		"cat": "Name Origins",
+		"q": "\"Shrek\" is a German and Yiddish word for ___",
+		"a": "fear",
+		"fakes": ["swamp", "green giant"]
+	},
+	{
+		"v": 400,
+		"cat": "Name Origins",
+		"q": "In Swahili, \"Rafiki\" means ___",
+		"a": "friend",
+		"fakes": ["wise one", "monkey"]
+	},
+	{
+		"v": 200,
+		"cat": "Name Origins",
+		"q": "In Swahili, \"Simba\" means ___",
+		"a": "lion",
+		"fakes": ["king", "brave"]
+	},
+	{
+		"v": 600,
+		"cat": "Name Origins",
+		"q": "\"Tamagotchi\" mashes up the Japanese for \"egg\" and ___",
+		"a": "watch",
+		"fakes": ["friend", "pocket"]
+	},
+	{
+		"v": 600,
+		"cat": "Name Origins",
+		"q": "\"Pikachu\" combines Japanese sounds for ___",
+		"a": "an electric crackle and a mouse squeak",
+		"fakes": ["yellow and cheeks", "lightning and friend"]
+	},
+	{
+		"v": 400,
+		"cat": "Name Origins",
+		"q": "Rich Uncle Pennybags is the original name of ___",
+		"a": "the Monopoly man",
+		"fakes": ["the Pringles man", "the Quaker Oats man"]
+	},
+	{
+		"v": 200,
+		"cat": "Name Origins",
+		"q": "Buzz Lightyear was named after ___",
+		"a": "astronaut Buzz Aldrin",
+		"fakes": ["a lawnmower brand", "Pixar's first employee"]
+	},
+	{
+		"v": 400,
+		"cat": "Name Origins",
+		"q": "Woody from Toy Story's last name is ___",
+		"a": "Pride",
+		"fakes": ["Woodward", "Sheriff"]
+	},
+	{
+		"v": 400,
+		"cat": "Name Origins",
+		"q": "Scooby-Doo's full name is ___",
+		"a": "Scoobert Doo",
+		"fakes": ["Scoobius Doo", "Scooby Dooberman"]
+	},
+	{
+		"v": 400,
+		"cat": "Name Origins",
+		"q": "Shaggy's real first name is ___",
+		"a": "Norville",
+		"fakes": ["Nathaniel", "Norman"]
+	},
+	{
+		"v": 600,
+		"cat": "Name Origins",
+		"q": "Cookie Monster once said his real name is ___",
+		"a": "Sid",
+		"fakes": ["Cecil", "Chester"]
+	},
+	{
+		"v": 600,
+		"cat": "Name Origins",
+		"q": "Snoop Dogg got the name \"Snoop\" from ___",
+		"a": "his mom, who said he looked like Snoopy",
+		"fakes": ["a basketball coach", "his habit of snooping in kitchens"]
+	},
+	{
+		"v": 600,
+		"cat": "Name Origins",
+		"q": "Jamie Foxx chose the first name \"Jamie\" because ___",
+		"a": "women were called up first at comedy open mics",
+		"fakes": ["it was his grandmother's name", "a casting agent misspelled \"James\""]
+	},
+	{
+		"v": 400,
+		"cat": "Name Origins",
+		"q": "Mario's full name, per Nintendo's own joke, is ___",
+		"a": "Mario Mario",
+		"fakes": ["Mario Rossi", "Mario Bianchi"]
+	},
+	{
+		"v": 400,
+		"cat": "Weird Words",
+		"q": "The dot over a lowercase \"i\" is called a ___",
+		"a": "tittle",
+		"fakes": ["speck", "dimple"]
+	},
+	{
+		"v": 200,
+		"cat": "Weird Words",
+		"q": "The plastic tip on a shoelace is called an ___",
+		"a": "aglet",
+		"fakes": ["eyelock", "endcap"]
+	},
+	{
+		"v": 400,
+		"cat": "Weird Words",
+		"q": "The groove between your nose and upper lip is the ___",
+		"a": "philtrum",
+		"fakes": ["cupid's notch", "labial furrow"]
+	},
+	{
+		"v": 400,
+		"cat": "Weird Words",
+		"q": "The smell of rain on dry ground is called ___",
+		"a": "petrichor",
+		"fakes": ["terravapor", "geosmia"]
+	},
+	{
+		"v": 400,
+		"cat": "Weird Words",
+		"q": "\"Defenestration\" means ___",
+		"a": "throwing someone out a window",
+		"fakes": ["tearing down a fence", "stripping bark from a tree"]
+	},
+	{
+		"v": 600,
+		"cat": "Weird Words",
+		"q": "\"Borborygmus\" is ___",
+		"a": "a rumbling stomach",
+		"fakes": ["a nervous eye twitch", "the urge to sneeze in sunlight"]
+	},
+	{
+		"v": 600,
+		"cat": "Weird Words",
+		"q": "\"Sternutation\" means ___",
+		"a": "sneezing",
+		"fakes": ["stargazing", "snoring"]
+	},
+	{
+		"v": 600,
+		"cat": "Weird Words",
+		"q": "An \"ultracrepidarian\" is someone who ___",
+		"a": "gives opinions on things they know nothing about",
+		"fakes": ["sleeps more than 12 hours a day", "collects old shoes"]
+	},
+	{
+		"v": 600,
+		"cat": "Weird Words",
+		"q": "\"Lethologica\" is ___",
+		"a": "being unable to remember a word",
+		"fakes": ["the fear of being forgotten", "talking in your sleep"]
+	},
+	{
+		"v": 400,
+		"cat": "Weird Words",
+		"q": "\"Cattywampus\" means ___",
+		"a": "crooked or askew",
+		"fakes": ["a fight between two cats", "a lazy afternoon"]
+	},
+	{
+		"v": 600,
+		"cat": "Weird Words",
+		"q": "A \"gongoozler\" is someone who ___",
+		"a": "idly watches boats on a canal",
+		"fakes": ["hits the gong at weddings", "eats too fast"]
+	},
+	{
+		"v": 400,
+		"cat": "Weird Words",
+		"q": "\"Vexillology\" is the study of ___",
+		"a": "flags",
+		"fakes": ["bird calls", "annoying people"]
+	},
+	{
+		"v": 600,
+		"cat": "Weird Words",
+		"q": "In chess, \"zugzwang\" is when ___",
+		"a": "every move you can make hurts you",
+		"fakes": ["you move your king twice", "you sacrifice your queen on purpose"]
+	},
+	{
+		"v": 400,
+		"cat": "Weird Words",
+		"q": "The fear of long words is called ___",
+		"a": "hippopotomonstrosesquippedaliophobia",
+		"fakes": ["lexicomegaphobia", "verbosophobia"]
+	},
+	{
+		"v": 400,
+		"cat": "Animal Facts",
+		"q": "A group of flamingos is called a ___",
+		"a": "flamboyance",
+		"fakes": ["blush", "strut"]
+	},
+	{
+		"v": 400,
+		"cat": "Animal Facts",
+		"q": "A group of owls is called a ___",
+		"a": "parliament",
+		"fakes": ["council", "hoot"]
+	},
+	{
+		"v": 400,
+		"cat": "Animal Facts",
+		"q": "A group of porcupines is called a ___",
+		"a": "prickle",
+		"fakes": ["pincushion", "quiver"]
+	},
+	{
+		"v": 400,
+		"cat": "Animal Facts",
+		"q": "A baby puffin is called a ___",
+		"a": "puffling",
+		"fakes": ["puffkin", "pufflet"]
+	},
+	{
+		"v": 200,
+		"cat": "Animal Facts",
+		"q": "Wombats are famous for their ___ poop",
+		"a": "cube-shaped",
+		"fakes": ["glow-in-the-dark", "spiral"]
+	},
+	{
+		"v": 400,
+		"cat": "Animal Facts",
+		"q": "A shrimp's heart is in its ___",
+		"a": "head",
+		"fakes": ["tail", "back legs"]
+	},
+	{
+		"v": 200,
+		"cat": "Animal Facts",
+		"q": "An octopus has ___ hearts",
+		"a": "three",
+		"fakes": ["two", "five"]
+	},
+	{
+		"v": 600,
+		"cat": "Animal Facts",
+		"q": "Sloths can hold their breath for up to ___",
+		"a": "40 minutes",
+		"fakes": ["4 minutes", "2 hours"]
+	},
+	{
+		"v": 400,
+		"cat": "Animal Facts",
+		"q": "Botanically, bananas count as ___ but strawberries do not",
+		"a": "berries",
+		"fakes": ["nuts", "grasses"]
+	},
+	{
+		"v": 200,
+		"cat": "True Stories",
+		"q": "In 1932, Australia's army fought a \"war\" against ___ and lost",
+		"a": "emus",
+		"fakes": ["kangaroos", "rabbits"]
+	},
+	{
+		"v": 400,
+		"cat": "True Stories",
+		"q": "Abraham Lincoln is in the National ___ Hall of Fame",
+		"a": "Wrestling",
+		"fakes": ["Chess", "Axe-Throwing"]
+	},
+	{
+		"v": 400,
+		"cat": "True Stories",
+		"q": "After he died, the Frisbee's inventor had his ashes made into ___",
+		"a": "Frisbees",
+		"fakes": ["a statue", "a diamond"]
+	},
+	{
+		"v": 400,
+		"cat": "True Stories",
+		"q": "In the 1830s, ketchup was sold as ___",
+		"a": "medicine",
+		"fakes": ["hair dye", "rust remover"]
+	},
+	{
+		"v": 200,
+		"cat": "True Stories",
+		"q": "The Statue of Liberty was originally ___ colored",
+		"a": "shiny copper (brown)",
+		"fakes": ["white", "gold"]
+	},
+	{
+		"v": 600,
+		"cat": "True Stories",
+		"q": "In summer heat, the Eiffel Tower can grow about ___ taller",
+		"a": "6 inches",
+		"fakes": ["3 feet", "1 inch"]
+	},
+	{
+		"v": 400,
+		"cat": "True Stories",
+		"q": "Mister Rogers changed into sneakers on set because ___",
+		"a": "they were quieter on the studio floor",
+		"fakes": ["of doctor's orders for flat feet", "he lost a bet with a crew member"]
+	},
+	{
+		"v": 200,
+		"cat": "True Stories",
+		"q": "Before acting, Harrison Ford worked as a ___",
+		"a": "carpenter",
+		"fakes": ["lifeguard", "taxi driver"]
+	},
+	{
+		"v": 400,
+		"cat": "True Stories",
+		"q": "Before fame, Brad Pitt dressed up as a giant ___ for El Pollo Loco",
+		"a": "chicken",
+		"fakes": ["hot dog", "taco"]
+	},
+	{
+		"v": 400,
+		"cat": "True Stories",
+		"q": "Before fame, Chris Pratt was ___",
+		"a": "homeless, living in a van in Maui",
+		"fakes": ["a Navy SEAL trainee", "a rodeo clown"]
+	},
+	{
+		"v": 600,
+		"cat": "True Stories",
+		"q": "Ice Cube studied ___ before rap took off",
+		"a": "architectural drafting",
+		"fakes": ["accounting", "culinary arts"]
+	},
+	{
+		"v": 400,
+		"cat": "True Stories",
+		"q": "Will Smith got the nickname \"Prince\" from ___",
+		"a": "a teacher, for charming his way out of trouble",
+		"fakes": ["Quincy Jones", "DJ Jazzy Jeff"]
+	},
+	{
+		"v": 400,
+		"cat": "True Stories",
+		"q": "SpongeBob's creator Stephen Hillenburg used to be a ___",
+		"a": "marine biology teacher",
+		"fakes": ["fishing boat captain", "sushi chef"]
+	},
+	{
+		"v": 400,
+		"cat": "True Stories",
+		"q": "The Simpsons are yellow so that ___",
+		"a": "channel-surfers would stop and look",
+		"fakes": ["yellow ink was cheapest", "the creator is colorblind"]
+	},
+	{
+		"v": 600,
+		"cat": "True Stories",
+		"q": "Big Bird is officially ___ tall",
+		"a": "8 feet 2 inches",
+		"fakes": ["6 feet 4 inches", "10 feet even"]
+	},
+	{
+		"v": 400,
+		"cat": "True Stories",
+		"q": "In Sesame Street's first season, Oscar the Grouch was ___",
+		"a": "orange",
+		"fakes": ["purple", "blue"]
+	},
+	{
+		"v": 400,
+		"cat": "True Stories",
+		"q": "The first Kermit was made from ___",
+		"a": "Jim Henson's mother's old coat",
+		"fakes": ["a green bath towel", "a felt Christmas stocking"]
+	},
+	{
+		"v": 600,
+		"cat": "True Stories",
+		"q": "The first Pokémon ever designed was ___",
+		"a": "Rhydon",
+		"fakes": ["Bulbasaur", "Mew"]
+	},
+	{
+		"v": 400,
+		"cat": "True Stories",
+		"q": "MrBeast's first big viral video was him counting to ___",
+		"a": "100,000",
+		"fakes": ["1 million", "50,000"]
+	},
+	{
+		"v": 400,
+		"cat": "True Stories",
+		"q": "Among Us came out in ___ but did not blow up until 2020",
+		"a": "2018",
+		"fakes": ["2016", "2019"]
+	},
+	{
+		"v": 400,
+		"cat": "True Stories",
+		"q": "Usain Bolt's go-to meal at the 2008 Beijing Olympics was ___",
+		"a": "Chicken McNuggets",
+		"fakes": ["jerk chicken", "ackee and saltfish"]
+	},
+	{
+		"v": 400,
+		"cat": "True Stories",
+		"q": "The Jamaican bobsled team made its Olympic debut in ___",
+		"a": "1988, in Calgary",
+		"fakes": ["1992, in Albertville", "1984, in Sarajevo"]
+	},
+	{
+		"v": 400,
+		"cat": "True Stories",
+		"q": "Jamaica's national bird is the ___",
+		"a": "doctor bird",
+		"fakes": ["John Crow", "green parrot"]
+	},
+	{
+		"v": 600,
+		"cat": "True Stories",
+		"q": "Bob Marley was buried with ___",
+		"a": "his red Gibson guitar",
+		"fakes": ["his first vinyl record", "a sack of Blue Mountain coffee"]
+	},
+	{
+		"v": 200,
+		"cat": "True Stories",
+		"q": "The Hollywood sign originally read ___",
+		"a": "HOLLYWOODLAND",
+		"fakes": ["HOLLYWOOD STUDIOS", "HOLLYWOOD HILLS"]
+	},
+	{
+		"v": 400,
+		"cat": "True Stories",
+		"q": "The Friends theme song was performed by ___",
+		"a": "The Rembrandts",
+		"fakes": ["Hootie & the Blowfish", "Matchbox Twenty"]
+	},
+	{
+		"v": 600,
+		"cat": "True Stories",
+		"q": "Ronald McDonald was first played on TV by ___",
+		"a": "Willard Scott",
+		"fakes": ["Bob Barker", "Johnny Carson"]
+	},
+	{
+		"v": 600,
+		"cat": "True Stories",
+		"q": "Pringles inventor Fredric Baur ___",
+		"a": "had some of his ashes buried in a Pringles can",
+		"fakes": ["named his son Pringle", "ate a can every day for 50 years"]
+	},
+	{
+		"v": 600,
+		"cat": "True Stories",
+		"q": "In its first year (1886), Coca-Cola sold about ___ a day",
+		"a": "9 drinks",
+		"fakes": ["900 bottles", "90 glasses"]
+	},
+	{
+		"v": 400,
+		"cat": "First Things",
+		"q": "The first thing ever sold on eBay (1995) was ___",
+		"a": "a broken laser pointer",
+		"fakes": ["a Pez dispenser", "a used Beanie Baby"]
+	},
+	{
+		"v": 200,
+		"cat": "First Things",
+		"q": "The first video ever uploaded to YouTube showed ___",
+		"a": "a guy at the zoo with elephants",
+		"fakes": ["a cat playing piano", "a skateboarding dog"]
+	},
+	{
+		"v": 200,
+		"cat": "First Things",
+		"q": "The first music video ever played on MTV was ___",
+		"a": "Video Killed the Radio Star",
+		"fakes": ["Thriller", "Money for Nothing"]
+	},
+	{
+		"v": 400,
+		"cat": "First Things",
+		"q": "The famous 1999 emoji set was made for ___",
+		"a": "a Japanese phone company",
+		"fakes": ["the first iPhone", "AOL Instant Messenger"]
+	},
+	{
+		"v": 200,
+		"cat": "First Things",
+		"q": "Tetris was created in 1984 in ___",
+		"a": "the Soviet Union",
+		"fakes": ["Japan", "Finland"]
+	},
+	{
+		"v": 400,
+		"cat": "First Things",
+		"q": "The first text message ever (1992) said ___",
+		"a": "Merry Christmas",
+		"fakes": ["Hello World", "Can you hear me now?"]
+	},
+	{
+		"v": 400,
+		"cat": "First Things",
+		"q": "The world's first webcam (1991) watched ___",
+		"a": "a coffee pot",
+		"fakes": ["a fish tank", "a parking lot"]
+	},
+	{
+		"v": 400,
+		"cat": "First Things",
+		"q": "The first computer \"bug\" (1947) was ___",
+		"a": "a real moth stuck in a relay",
+		"fakes": ["a cockroach in a keyboard", "a spider in a monitor"]
+	},
+	{
+		"v": 400,
+		"cat": "First Things",
+		"q": "Apple's very first logo showed ___",
+		"a": "Isaac Newton under an apple tree",
+		"fakes": ["a rainbow apple", "Adam and Eve"]
+	},
+	{
+		"v": 400,
+		"cat": "First Things",
+		"q": "The original iPhone (2007) had no ___",
+		"a": "App Store",
+		"fakes": ["touch keyboard", "headphone jack"]
+	},
+	{
+		"v": 400,
+		"cat": "First Things",
+		"q": "Mr. Potato Head was the first toy ever ___",
+		"a": "advertised on TV",
+		"fakes": ["sold at McDonald's", "sold in a vending machine"]
+	},
+	{
+		"v": 400,
+		"cat": "Accidental Inventions",
+		"q": "Play-Doh was first sold as ___",
+		"a": "wallpaper cleaner",
+		"fakes": ["modeling clay for dentists", "bread dough"]
+	},
+	{
+		"v": 400,
+		"cat": "Accidental Inventions",
+		"q": "Bubble Wrap was first meant to be ___",
+		"a": "textured wallpaper",
+		"fakes": ["pool insulation", "spacesuit padding"]
+	},
+	{
+		"v": 600,
+		"cat": "Accidental Inventions",
+		"q": "The Slinky was invented by a naval engineer working on ___",
+		"a": "springs to steady ship instruments",
+		"fakes": ["a better mattress spring", "a toy for his son"]
+	},
+	{
+		"v": 400,
+		"cat": "Accidental Inventions",
+		"q": "Kleenex was first sold as ___",
+		"a": "a makeup remover",
+		"fakes": ["a coffee filter", "a camera lens wipe"]
+	},
+	{
+		"v": 600,
+		"cat": "Accidental Inventions",
+		"q": "Listerine was once sold as ___",
+		"a": "a floor cleaner",
+		"fakes": ["a paint thinner", "a car wax"]
+	},
+	{
+		"v": 200,
+		"cat": "Accidental Inventions",
+		"q": "Velcro was inspired by ___",
+		"a": "burrs stuck to a dog's fur",
+		"fakes": ["gecko feet", "octopus suckers"]
+	},
+	{
+		"v": 600,
+		"cat": "Accidental Inventions",
+		"q": "Super Glue was discovered while trying to make ___",
+		"a": "clear plastic gun sights",
+		"fakes": ["stronger chewing gum", "waterproof bandages"]
+	},
+	{
+		"v": 200,
+		"cat": "Accidental Inventions",
+		"q": "The microwave was invented after a radar engineer's ___ melted",
+		"a": "chocolate bar",
+		"fakes": ["ice cream cone", "lipstick"]
+	},
+	{
+		"v": 400,
+		"cat": "Accidental Inventions",
+		"q": "Post-it Notes came from a failed attempt to make ___",
+		"a": "a super-strong glue",
+		"fakes": ["a waterproof bookmark", "a new kind of tape"]
+	},
+	{
+		"v": 400,
+		"cat": "Accidental Inventions",
+		"q": "By the famous legend, potato chips were invented to ___",
+		"a": "annoy a customer who said his fries were too thick",
+		"fakes": ["use up burnt potatoes", "feed Civil War soldiers"]
+	},
+	{
+		"v": 400,
+		"cat": "Accidental Inventions",
+		"q": "The Ferris wheel was built to rival ___",
+		"a": "the Eiffel Tower",
+		"fakes": ["the Brooklyn Bridge", "the Statue of Liberty"]
+	},
+	{
+		"v": 400,
+		"cat": "Accidental Inventions",
+		"q": "Twinkies were originally filled with ___ cream",
+		"a": "banana",
+		"fakes": ["strawberry", "marshmallow"]
+	},
+	{
+		"v": 400,
+		"cat": "Accidental Inventions",
+		"q": "PEZ was first sold as ___",
+		"a": "mints to help adults quit smoking",
+		"fakes": ["vitamins for kids", "cough drops"]
+	},
+	{
+		"v": 400,
+		"cat": "Accidental Inventions",
+		"q": "The Rubik's Cube was invented to ___",
+		"a": "teach students about 3D shapes",
+		"fakes": ["test astronauts' memory", "entertain hospital patients"]
+	},
+	{
+		"v": 600,
+		"cat": "Accidental Inventions",
+		"q": "Monopoly's ancestor, The Landlord's Game, was made to ___",
+		"a": "show how landlords and monopolies hurt people",
+		"fakes": ["teach kids to count money", "advertise Atlantic City hotels"]
+	},
+	{
+		"v": 600,
+		"cat": "Accidental Inventions",
+		"q": "Corn Flakes were first served as ___",
+		"a": "bland health food at a sanitarium",
+		"fakes": ["cheap cattle feed", "a soldier's ration"]
+	},
+	{
+		"v": 600,
+		"cat": "Food Facts",
+		"q": "Doritos were invented at ___",
+		"a": "Disneyland",
+		"fakes": ["a Texas gas station", "a Taco Bell test kitchen"]
+	},
+	{
+		"v": 600,
+		"cat": "Food Facts",
+		"q": "Dippin' Dots was invented by a ___",
+		"a": "microbiologist",
+		"fakes": ["NASA engineer", "dairy farmer"]
+	},
+	{
+		"v": 400,
+		"cat": "Food Facts",
+		"q": "Fortune cookies as we know them were popularized in ___",
+		"a": "California",
+		"fakes": ["Hong Kong", "Shanghai"]
+	},
+	{
+		"v": 400,
+		"cat": "Food Facts",
+		"q": "German chocolate cake is named after ___",
+		"a": "a man named Sam German",
+		"fakes": ["the German army", "a Berlin bakery"]
+	},
+	{
+		"v": 400,
+		"cat": "Food Facts",
+		"q": "The Caesar salad was invented in ___",
+		"a": "Tijuana, Mexico",
+		"fakes": ["Rome, Italy", "Las Vegas"]
+	},
+	{
+		"v": 600,
+		"cat": "Food Facts",
+		"q": "Jolly Rancher candy started in ___",
+		"a": "Golden, Colorado",
+		"fakes": ["Austin, Texas", "Bozeman, Montana"]
+	},
+	{
+		"v": 600,
+		"cat": "Company Starts",
+		"q": "Nokia started in 1865 as a ___",
+		"a": "paper mill",
+		"fakes": ["fishing net maker", "telegraph office"]
+	},
+	{
+		"v": 600,
+		"cat": "Company Starts",
+		"q": "Samsung started in 1938 selling ___",
+		"a": "dried fish and noodles",
+		"fakes": ["rice wine", "bicycle parts"]
+	}
+];
+// src/games/bluff/rules.ts
+var ROUND_OPTIONS$2 = [5, 8];
+var LEVELS$1 = [
+	"all",
+	"easier",
+	"harder"
+];
+var promptOf = (s) => PROMPTS[s.deck[s.idx]];
+var isDouble$1 = (s) => s.idx === s.total - 1;
+var valueOf = (s) => promptOf(s).v * (isDouble$1(s) ? 2 : 1);
+/** Which round and phase a move was made for, so a late one is refused. */
+var atOf$2 = (s) => `${s.idx}:${s.phase}`;
+var inLevel = (level, v) => level === "all" || (level === "easier" ? v <= 400 : v >= 400);
+function createState$12(players, options, rng) {
+	if (players < 2 || players > 4) throw new Error("Bluff Master needs 2–4 players");
+	const total = ROUND_OPTIONS$2.includes(options.rounds) ? options.rounds : 5;
+	const level = LEVELS$1.includes(options.level) ? options.level : "all";
+	const ids = PROMPTS.flatMap((p, i) => inLevel(level, p.v) ? [i] : []);
+	const seats = Array.from({ length: players }, () => 0);
+	return {
+		players,
+		level,
+		deck: shuffle$2(ids, rng).slice(0, total),
+		total,
+		idx: 0,
+		phase: "write",
+		fakes: seats.map(() => null),
+		knew: seats.map(() => false),
+		choices: [],
+		owners: [],
+		votes: seats.map(() => null),
+		order: [],
+		scores: seats.map(() => 0),
+		last: null,
+		result: { kind: "playing" }
+	};
+}
+/** The real answer, or its part before a comma or bracket, typed close enough. */
+function isTruth(text, answer) {
+	const g = norm(text);
+	if (!g) return false;
+	const forms = [answer, answer.split(/[,(]/)[0]].map(norm).filter(Boolean);
+	const digits = (t) => t.match(/\d+/g)?.join(" ") ?? "";
+	return forms.some((f) => digits(g) === digits(f) && closeEnough(g, f));
+}
+var seatsOf = (s) => Array.from({ length: s.players }, (_, i) => i);
+var voters = (s) => seatsOf(s).filter((i) => !s.knew[i]);
+var waiting$2 = (s) => (s.phase === "write" ? seatsOf(s) : voters(s)).filter((i) => !s.order.includes(i));
+/** A seat's own choice, which it may not vote for. */
+var ownChoice = (s, seat) => s.owners.findIndex((o) => o.includes(seat));
+function startVote(s, rng, events) {
+	const p = promptOf(s);
+	const houseCount = p.v === 200 ? 1 : 2;
+	const entries = [{
+		text: p.a,
+		owner: -1
+	}, ...p.fakes.slice(0, houseCount).map((t) => ({
+		text: t,
+		owner: -2
+	}))];
+	s.fakes.forEach((f, i) => {
+		if (f && !s.knew[i]) entries.push({
+			text: f,
+			owner: i
+		});
+	});
+	const merged = [];
+	for (const e of entries) {
+		const same = merged.find((m) => norm(m.text) === norm(e.text));
+		if (same) same.owners.push(e.owner);
+		else merged.push({
+			text: e.text,
+			owners: [e.owner]
+		});
+	}
+	const order = shuffle$2(merged, rng);
+	events.push({ kind: "voting" });
+	const next = {
+		...s,
+		phase: "vote",
+		choices: order.map((m) => m.text),
+		owners: order.map((m) => m.owners),
+		order: []
+	};
+	return voters(next).length === 0 ? reveal$1(next, events) : next;
+}
+function reveal$1(s, events) {
+	const v = valueOf(s);
+	const half = v / 2;
+	const gains = s.scores.map(() => 0);
+	seatsOf(s).forEach((i) => {
+		if (s.knew[i]) gains[i] = gains[i] + v;
+		const pick = s.votes[i];
+		if (pick === null || pick === void 0) return;
+		const owners = s.owners[pick] ?? [];
+		if (owners.includes(-1)) gains[i] = gains[i] + v;
+		if (owners.includes(-2)) gains[i] = gains[i] - half;
+		for (const o of owners) if (o >= 0 && o !== i) gains[o] = gains[o] + half;
+	});
+	const scores = s.scores.map((n, i) => n + gains[i]);
+	const last = {
+		prompt: s.deck[s.idx],
+		choices: s.choices,
+		owners: s.owners,
+		votes: [...s.votes],
+		knew: [...s.knew],
+		gains,
+		double: isDouble$1(s)
+	};
+	events.push({ kind: "reveal" });
+	const base = {
+		...s,
+		scores,
+		last,
+		phase: "write",
+		fakes: s.fakes.map(() => null),
+		knew: s.knew.map(() => false),
+		choices: [],
+		owners: [],
+		votes: s.votes.map(() => null),
+		order: []
+	};
+	if (s.idx + 1 >= s.total) {
+		const best = Math.max(...scores);
+		const winners = seatsOf(s).filter((i) => scores[i] === best);
+		events.push({
+			kind: "win",
+			winners
+		});
+		return {
+			...base,
+			result: {
+				kind: "won",
+				winners
+			}
+		};
+	}
+	return {
+		...base,
+		idx: s.idx + 1
+	};
+}
+function canMove$4(s, seat) {
+	return s.result.kind === "playing" && waiting$2(s).includes(seat);
+}
+function legalMoves$11(s, seat) {
+	if (!canMove$4(s, seat)) return [];
+	if (s.phase === "write") return borrowed(s).slice(0, 3).map((text) => ({
+		kind: "fake",
+		text
+	}));
+	const own = ownChoice(s, seat);
+	return s.choices.flatMap((_, i) => i === own ? [] : [{
+		kind: "vote",
+		pick: i
+	}]);
+}
+function applyMove$14(state, seat, move, rng) {
+	if (state.result.kind !== "playing") throw new Error("game over");
+	if (move?.at !== void 0 && move.at !== atOf$2(state)) throw new Error("Too late, the round moved on.");
+	if (!canMove$4(state, seat)) throw new Error("You already locked in.");
+	const events = [{
+		kind: "locked",
+		seat
+	}];
+	if (state.phase === "write") {
+		if (move?.kind !== "fake" || typeof move.text !== "string") throw new Error("Write a fake answer.");
+		const text = move.text.replace(/\s+/g, " ").trim().slice(0, 60);
+		if (!norm(text)) throw new Error("Write a fake answer.");
+		const knew = isTruth(text, promptOf(state).a);
+		const s = {
+			...state,
+			fakes: state.fakes.map((f, i) => i === seat ? text : f),
+			knew: state.knew.map((k, i) => i === seat ? knew : k),
+			order: [...state.order, seat]
+		};
+		return {
+			state: waiting$2(s).length === 0 ? startVote(s, rng, events) : s,
+			events
+		};
+	}
+	if (move?.kind !== "vote" || !Number.isInteger(move.pick) || move.pick < 0 || move.pick >= state.choices.length) throw new Error("Pick an answer.");
+	if (move.pick === ownChoice(state, seat)) throw new Error("You can’t vote for your own fake.");
+	const s = {
+		...state,
+		votes: state.votes.map((p, i) => i === seat ? move.pick : p),
+		order: [...state.order, seat]
+	};
+	return {
+		state: waiting$2(s).length === 0 ? reveal$1(s, events) : s,
+		events
+	};
+}
+/** Time is up: writing ends with the fakes that are in; voting ends with the votes that are in. */
+function onTimeout$11(state) {
+	if (state.result.kind !== "playing") return {
+		state,
+		events: []
+	};
+	const events = [];
+	return {
+		state: state.phase === "write" ? startVote(state, cryptoRng(), events) : reveal$1(state, events),
+		events
+	};
+}
+/** Real answers to other facts in the same category: believable fakes. */
+function borrowed(s) {
+	const p = promptOf(s);
+	const pool = PROMPTS.filter((q) => q !== p && !isTruth(q.a, p.a));
+	const same = pool.filter((q) => q.cat === p.cat);
+	return (same.length ? same : pool).map((q) => q.a.slice(0, 60));
+}
+/** The computer borrows a real answer from another fact as its fake, and sometimes spots the truth. */
+function chooseMove$12(s, seat, level, rng) {
+	if (s.phase === "write") {
+		const pool = borrowed(s);
+		return {
+			kind: "fake",
+			text: pool[randomInt(rng, pool.length)],
+			at: atOf$2(s)
+		};
+	}
+	const moves = legalMoves$11(s, seat);
+	const truth = moves.find((m) => s.owners[m.pick]?.includes(-1));
+	const odds = level === "simple" ? .35 : .6;
+	return {
+		...truth && rng() < odds ? truth : moves[randomInt(rng, moves.length)],
+		at: atOf$2(s)
+	};
+}
+var bluffRules = {
+	id: "bluff",
+	minPlayers: 2,
+	maxPlayers: 4,
+	setup: (players, options, rng) => createState$12(players, options ?? {}, rng),
+	currentSeat: (s) => s.result.kind === "playing" ? waiting$2(s)[0] ?? null : null,
+	canMove: canMove$4,
+	turnKey: (s) => atOf$2(s),
 	legalMoves: legalMoves$11,
-	applyMove: (s, seat, move) => applyMove$14(s, seat, move),
+	applyMove: applyMove$14,
 	onTimeout: (s) => onTimeout$11(s),
 	status: (s) => s.result,
 	chooseMove: chooseMove$12
 };
+/** Hide other players' fakes, who wrote what, and votes until the reveal. */
+function redactBluff(s, seat, over) {
+	if (over) return s;
+	return {
+		...s,
+		fakes: s.fakes.map((f, i) => i === seat ? f : null),
+		owners: s.owners.map((o) => o.filter((x) => x === seat)),
+		votes: s.votes.map((v, i) => i === seat ? v : null)
+	};
+}
 // src/games/hiddenlink/puzzles.ts
 var PUZZLES = [
 	{
@@ -6584,28 +7787,6 @@ var hiddenLinkRules = {
 	status: (s) => s.result,
 	chooseMove: chooseMove$11
 };
-// src/games/answers.ts
-/** Shared helpers for games where players type answers. */
-/** Lowercase letters and digits only, without a leading "a", "an", "the" or "your". */
-function norm(text) {
-	return String(text).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/&/g, " and ").replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ").trim().replace(/^(a|an|the|your|its|it is|its a|its an|is it|i am|im)\s+/, "").replace(/^(a|an|the)\s+/, "");
-}
-/** Typos: insertions, deletions, swaps of one letter, and two letters typed the wrong way round. */
-function editDistance$1(a, b) {
-	const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => i === 0 ? j : j === 0 ? i : 0));
-	for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
-		const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-		d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
-		if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
-	}
-	return d[a.length][b.length];
-}
-/** Same words, ignoring spaces, or a small typo on a longer word. */
-function closeEnough(guess, target) {
-	if (!guess || !target) return false;
-	if (guess === target || guess.replace(/ /g, "") === target.replace(/ /g, "")) return true;
-	return target.length >= 5 && editDistance$1(guess, target) <= (target.length >= 9 ? 2 : 1);
-}
 // src/games/bidprove/lists.ts
 var LISTS = [
 	{
@@ -17007,6 +18188,17 @@ var ONLINE_GAMES = {
 		concurrent: true,
 		pauseAfter: (events) => events.some((e) => e.kind === "reveal") ? 4500 : 0
 	},
+	bluff: {
+		rules: bluffRules,
+		turnSeconds: 45,
+		options: (c) => ({
+			rounds: bluffRounds(c.settings?.rounds),
+			level: bluffLevel(c.settings?.level)
+		}),
+		redact: (s, seat, over) => redactBluff(s, seat, over),
+		concurrent: true,
+		pauseAfter: (events) => events.some((e) => e.kind === "reveal") ? 6e3 : 0
+	},
 	timeline: {
 		rules: timelineRules,
 		turnSeconds: 30,
@@ -17178,6 +18370,15 @@ function riddleCount(raw) {
 /** Riddle difficulty; unknown values become The Climb. */
 function riddleLevel(raw) {
 	return LEVELS.includes(raw) ? raw : "climb";
+}
+/** Facts in a Bluff Master game; unknown values become 5. */
+function bluffRounds(raw) {
+	const n = Number(raw);
+	return ROUND_OPTIONS$2.includes(n) ? n : 5;
+}
+/** Bluff Master difficulty; unknown values become all. */
+function bluffLevel(raw) {
+	return LEVELS$1.includes(raw) ? raw : "all";
 }
 /** Events in a Time Capsule game; unknown values become 12. */
 function capsuleEvents(raw) {
@@ -17460,6 +18661,46 @@ var GAMES = [
 				{
 					id: "now",
 					label: "Now (2010–2025)"
+				}
+			]
+		}]
+	},
+	{
+		id: "bluff",
+		name: "Bluff Master",
+		tagline: "Write a fake answer. Fool your family. Spot the truth.",
+		minPlayers: 2,
+		maxPlayers: 4,
+		theme: "theme-bluff",
+		turnSeconds: 45,
+		ready: true,
+		settings: [{
+			id: "rounds",
+			label: "Facts",
+			hint: "Highest score after the last fact wins. The last one is worth double.",
+			options: [{
+				id: "5",
+				label: "5 facts"
+			}, {
+				id: "8",
+				label: "8 facts"
+			}]
+		}, {
+			id: "level",
+			label: "Difficulty",
+			hint: "Easier keeps to 200 and 400 facts. Harder keeps to 400 and 600.",
+			options: [
+				{
+					id: "all",
+					label: "Mixed"
+				},
+				{
+					id: "easier",
+					label: "Easier"
+				},
+				{
+					id: "harder",
+					label: "Harder"
 				}
 			]
 		}]

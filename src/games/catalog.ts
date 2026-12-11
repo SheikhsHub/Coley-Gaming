@@ -84,6 +84,11 @@ export const GAMES: readonly GameInfo[] = [
       { id: 'turns', label: 'Turns each', hint: 'Every player gets the same number of turns. Highest score wins.', options: [{ id: '4', label: '4 turns each' }, { id: '6', label: '6 turns each' }] },
       { id: 'era', label: 'Years', hint: 'Classic is the 1980s to early 2010s. Now is 2010 to 2025, for the kids.', options: [{ id: 'all', label: 'All years' }, { id: 'classic', label: 'Classic (1984–2014)' }, { id: 'now', label: 'Now (2010–2025)' }] },
     ] },
+  { id: 'bluff', name: 'Bluff Master', tagline: 'Write a fake answer. Fool your family. Spot the truth.', minPlayers: 2, maxPlayers: 4, theme: 'theme-bluff', turnSeconds: 45, ready: true,
+    settings: [
+      { id: 'rounds', label: 'Facts', hint: 'Highest score after the last fact wins. The last one is worth double.', options: [{ id: '5', label: '5 facts' }, { id: '8', label: '8 facts' }] },
+      { id: 'level', label: 'Difficulty', hint: 'Easier keeps to 200 and 400 facts. Harder keeps to 400 and 600.', options: [{ id: 'all', label: 'Mixed' }, { id: 'easier', label: 'Easier' }, { id: 'harder', label: 'Harder' }] },
+    ] },
   { id: 'hiddenlink', name: 'Hidden Link', tagline: 'Nine tiles, three hidden groups, one red herring.', minPlayers: 2, maxPlayers: 4, theme: 'theme-hiddenlink', turnSeconds: 90, ready: true,
     settings: [
       { id: 'puzzles', label: 'Puzzles', hint: 'They climb from medium to hard. Ties go to sudden death.', options: [{ id: '6', label: '6 puzzles' }, { id: '4', label: '4 puzzles' }] },

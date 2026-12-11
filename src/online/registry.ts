@@ -13,6 +13,7 @@ import { fourRules } from '../games/four/rules';
 import { tttRules } from '../games/ttt/rules';
 import { ludiRules } from '../games/ludi/rules';
 import { TURN_OPTIONS as TIMELINE_TURNS, timelineRules } from '../games/timeline/rules';
+import { LEVELS as BLUFF_LEVELS, ROUND_OPTIONS as BLUFF_ROUNDS, bluffRules, redactBluff, type BluffLevel, type BluffState } from '../games/bluff/rules';
 import { PUZZLE_COUNTS, hiddenLinkRules } from '../games/hiddenlink/rules';
 import { ROUND_OPTIONS as BID_ROUNDS, bidProveRules, redactBidProve, type BidProveState } from '../games/bidprove/rules';
 import { LEVELS, RIDDLE_COUNTS, riddleRules, type RiddleLevel } from '../games/riddles/rules';
@@ -116,6 +117,16 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
     concurrent: true,
     // Time to read the answer before the next card's clock starts.
     pauseAfter: (events) => (events.some((e) => e.kind === 'reveal') ? 4500 : 0),
+  },
+  bluff: {
+    rules: bluffRules,
+    turnSeconds: 45,
+    options: (c) => ({ rounds: bluffRounds(c.settings?.rounds), level: bluffLevel(c.settings?.level) }),
+    redact: (s, seat, over) => redactBluff(s as BluffState, seat, over),
+    // Everyone writes, then everyone votes, at once.
+    concurrent: true,
+    // Time to see who fooled whom before the next fact's clock starts.
+    pauseAfter: (events) => (events.some((e) => e.kind === 'reveal') ? 6000 : 0),
   },
   timeline: {
     rules: timelineRules,
@@ -270,6 +281,17 @@ export function riddleCount(raw: unknown): number {
 /** Riddle difficulty; unknown values become The Climb. */
 export function riddleLevel(raw: unknown): RiddleLevel {
   return (LEVELS as readonly unknown[]).includes(raw) ? (raw as RiddleLevel) : 'climb';
+}
+
+/** Facts in a Bluff Master game; unknown values become 5. */
+export function bluffRounds(raw: unknown): number {
+  const n = Number(raw);
+  return (BLUFF_ROUNDS as readonly number[]).includes(n) ? n : 5;
+}
+
+/** Bluff Master difficulty; unknown values become all. */
+export function bluffLevel(raw: unknown): BluffLevel {
+  return (BLUFF_LEVELS as readonly unknown[]).includes(raw) ? (raw as BluffLevel) : 'all';
 }
 
 /** Events in a Time Capsule game; unknown values become 12. */

@@ -139,6 +139,22 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: ['The timeline gets crowded fast. Push early while the gaps are wide; bank once they are a year or two apart.'],
     },
   ],
+  bluff: [
+    {
+      title: 'Rules',
+      items: [
+        'A true but strange fact appears with a blank. Everyone secretly writes a fake answer that sounds real.',
+        'The fakes are shuffled with the real answer and one or two house fakes. Everyone secretly picks the one they think is true.',
+        'Pick the truth: +200, 400 or 600. Each player your fake fools: +half to you. Fall for a house fake: −half.',
+        'Write the real answer by accident and you score it outright, then sit out the vote.',
+        'The last fact is worth double. Highest score wins; a tie is shared.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: ['The best fakes match the style of the blank: a name for a name, a number for a number, a little weird but not silly.'],
+    },
+  ],
   hiddenlink: [
     {
       title: 'Rules',

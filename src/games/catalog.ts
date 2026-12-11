@@ -18,12 +18,13 @@ import { CASE_OPTIONS } from './mystery/cases';
 import { PACKS, PACK_IDS } from './clockclash/packs';
 import { PIXEL_CATS } from './pixel/pictures';
 
-export type GameCategory = 'board' | 'cards' | 'dice' | 'expression';
+export type GameCategory = 'board' | 'cards' | 'dice' | 'brain' | 'expression';
 export const CATEGORIES: { id: GameCategory; label: string; blurb: string; mark: string }[] = [
   { id: 'board', label: 'Board', blurb: 'Strategy for two to four.', mark: '♟' },
   { id: 'cards', label: 'Cards', blurb: 'Spades and other table classics.', mark: '♠' },
   { id: 'dice', label: 'Dice & Domino', blurb: 'Roll the dice, match the ends.', mark: '⚄' },
-  { id: 'expression', label: 'Expression', blurb: 'Trivia, words, drawing and bluffing. Say it, draw it, guess it.', mark: '✦' },
+  { id: 'brain', label: 'Brain Training', blurb: 'Riddles, hidden groups, bluffing and detective work.', mark: '❖' },
+  { id: 'expression', label: 'Expression', blurb: 'Trivia, words and drawing. Say it, draw it, guess it.', mark: '✦' },
 ];
 
 export interface GameInfo {
@@ -84,7 +85,7 @@ export const GAMES: readonly GameInfo[] = [
       { id: 'target', label: 'Play to', hint: 'First to win this many hands wins the game.', options: [{ id: '6', label: 'Six love · 6 hands' }, { id: '3', label: '3 hands' }, { id: '1', label: '1 hand' }] },
       { id: 'partners', label: 'Partners', hint: 'Four players only. Partners sit across: Players 1 & 3 against Players 2 & 4, and a hand won by either counts for both.', options: [{ id: 'off', label: 'Every player for themselves' }, { id: 'on', label: 'Partners (4 players)' }] },
     ] },
-  { id: 'hiddenlink', category: 'expression', name: 'Hidden Link', tagline: 'Nine tiles, three hidden groups, one red herring.', minPlayers: 2, maxPlayers: 4, theme: 'theme-hiddenlink', turnSeconds: 90, ready: true,
+  { id: 'hiddenlink', category: 'brain', name: 'Hidden Link', tagline: 'Nine tiles, three hidden groups, one red herring.', minPlayers: 2, maxPlayers: 4, theme: 'theme-hiddenlink', turnSeconds: 90, ready: true,
     settings: [
       { id: 'puzzles', label: 'Puzzles', hint: 'They climb from medium to hard. Ties go to sudden death.', options: [{ id: '6', label: '6 puzzles' }, { id: '4', label: '4 puzzles' }] },
     ] },
@@ -112,7 +113,7 @@ export const GAMES: readonly GameInfo[] = [
       { id: 'level', label: 'Level', hint: 'Mixed takes from every level.', options: [{ id: 'mixed', label: 'Mixed' }, { id: '1', label: 'Medium' }, { id: '2', label: 'Challenging' }, { id: '3', label: 'Hard' }] },
       { id: 'limit', label: 'Length', hint: 'After the last puzzle, whoever has the knot on their side wins.', options: [{ id: '15', label: '15 puzzles' }, { id: '25', label: '25 puzzles' }] },
     ] },
-  { id: 'riddles', category: 'expression', name: 'Riddle Me This', tagline: 'One line at a time. Answer early for double.', minPlayers: 2, maxPlayers: 4, theme: 'theme-riddles', turnSeconds: 15, ready: true,
+  { id: 'riddles', category: 'brain', name: 'Riddle Me This', tagline: 'One line at a time. Answer early for double.', minPlayers: 2, maxPlayers: 4, theme: 'theme-riddles', turnSeconds: 15, ready: true,
     settings: [
       { id: 'riddles', label: 'Riddles', hint: 'The last riddle, the Sphinx, is worth double. Ties go to sudden death.', options: [{ id: '8', label: '8 riddles' }, { id: '12', label: '12 riddles' }] },
       { id: 'level', label: 'Difficulty', hint: 'The Climb starts medium and ends hard.', options: [{ id: 'climb', label: 'The Climb' }, { id: '200', label: 'Medium' }, { id: '400', label: 'Challenging' }, { id: '600', label: 'Hard' }] },
@@ -149,12 +150,12 @@ export const GAMES: readonly GameInfo[] = [
     { id: 'classics', label: 'Black American classics', hint: 'Soul Train line, durag, Sunday dinner, step show…' },
     { id: 'custom', label: 'Custom', hint: 'Type your own words below.' },
   ] },
-  { id: 'imposter', category: 'expression', name: 'Imposter', tagline: 'One of you is faking it. Find them.', minPlayers: 3, maxPlayers: 8, theme: 'theme-imposter', ready: true,
+  { id: 'imposter', category: 'brain', name: 'Imposter', tagline: 'One of you is faking it. Find them.', minPlayers: 3, maxPlayers: 8, theme: 'theme-imposter', ready: true,
     humansOnly: true, turnSeconds: 40, timerLabel: '40-second turn timer', variants: IMPOSTER_PACKS,
     settings: [
       { id: 'rounds', label: 'Rounds', hint: 'Everyone gets a turn as the imposter, or play a quick three.', options: [{ id: 'each', label: 'One each' }, { id: '3', label: 'Quick 3' }] },
     ] },
-  { id: 'mystery', category: 'expression', name: 'Murder Mystery', tagline: 'Someone here did it. Find out who.', minPlayers: 4, maxPlayers: 8, theme: 'theme-mystery', ready: true,
+  { id: 'mystery', category: 'brain', name: 'Murder Mystery', tagline: 'Someone here did it. Find out who.', minPlayers: 4, maxPlayers: 8, theme: 'theme-mystery', ready: true,
     humansOnly: true, turnSeconds: 60, timerLabel: '60-second turn timer', variants: CASE_OPTIONS },
   { id: 'cornered', category: 'board', name: 'Cornered', tagline: 'Corners only. Never sides.', minPlayers: 2, maxPlayers: 4, theme: 'theme-cornered', ready: true },
 ];

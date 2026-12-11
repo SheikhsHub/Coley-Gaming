@@ -133,8 +133,9 @@ export function Lobby({ onPick, onJoin, onStats }: { onPick: (game: GameInfo) =>
   );
 }
 
-/** Dice & Domino has its own light grey folder; the others take their first game's colour. */
-const themeOf = (c: GameCategory) => (c === 'dice' ? 'folder-grey' : (GAMES.find((g) => g.category === c)?.theme ?? ''));
+/** Folder colours: Dice & Domino is light grey, Brain Training yellow; the others take their first game's colour. */
+const FOLDER: Partial<Record<GameCategory, string>> = { dice: 'folder-grey', brain: 'folder-yellow' };
+const themeOf = (c: GameCategory) => FOLDER[c] ?? GAMES.find((g) => g.category === c)?.theme ?? '';
 
 function Folder({ cat, className }: { cat: GameCategory; className: string }) {
   const c = CATEGORIES.find((x) => x.id === cat)!;
@@ -151,13 +152,14 @@ function Folder({ cat, className }: { cat: GameCategory; className: string }) {
 }
 
 /**
- * A Dock-style stack: the games spring out of the folder. Up to five fan out
- * in an arc; more rise in a gently curving, labelled column that scrolls.
+ * A Dock-style stack: the games spring out of the folder. Up to five short
+ * names fan out in an arc; otherwise they rise in a curving, labelled column.
  */
 function FolderStack({ cat, onPick, onClose }: { cat: GameCategory; onPick: (g: GameInfo) => void; onClose: () => void }) {
   const c = CATEGORIES.find((x) => x.id === cat)!;
   const games = GAMES.filter((g) => g.category === cat);
-  const arc = games.length <= 5;
+  // The arc suits a few short names; long names read better in the labelled column.
+  const arc = games.length <= 5 && games.every((g) => g.name.length <= 10);
   const first = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();

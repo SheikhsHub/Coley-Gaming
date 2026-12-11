@@ -1086,3 +1086,5 @@ button.bg-sq.on { color: #fff; }
 .folder-grey { --accent: #c7c7cc; }
 .folder.folder-grey .folder-back { fill: #e5e5ea; }
 .folder.folder-grey .folder-mark { color: #48484a; text-shadow: none; }
+.folder-yellow { --accent: #f2b705; }
+.stack-item .stack-pill { white-space: nowrap; }

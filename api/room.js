@@ -53422,7 +53422,7 @@ var GAMES = [
 	},
 	{
 		id: "hiddenlink",
-		category: "expression",
+		category: "brain",
 		name: "Hidden Link",
 		tagline: "Nine tiles, three hidden groups, one red herring.",
 		minPlayers: 2,
@@ -53633,7 +53633,7 @@ var GAMES = [
 	},
 	{
 		id: "riddles",
-		category: "expression",
+		category: "brain",
 		name: "Riddle Me This",
 		tagline: "One line at a time. Answer early for double.",
 		minPlayers: 2,
@@ -53890,7 +53890,7 @@ var GAMES = [
 	},
 	{
 		id: "imposter",
-		category: "expression",
+		category: "brain",
 		name: "Imposter",
 		tagline: "One of you is faking it. Find them.",
 		minPlayers: 3,
@@ -53916,7 +53916,7 @@ var GAMES = [
 	},
 	{
 		id: "mystery",
-		category: "expression",
+		category: "brain",
 		name: "Murder Mystery",
 		tagline: "Someone here did it. Find out who.",
 		minPlayers: 4,

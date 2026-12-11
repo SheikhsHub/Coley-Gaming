@@ -139,6 +139,22 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: ['The timeline gets crowded fast. Push early while the gaps are wide; bank once they are a year or two apart.'],
     },
   ],
+  feud: [
+    {
+      title: 'Rules',
+      items: [
+        'Each round is a survey question about Millennials, Gen Z or Gen Alpha, with its top answers hidden.',
+        'Face-off: everyone secretly types one answer. The highest answer on the board wins control; equally high goes to whoever locked in first.',
+        'In control, name answers one at a time. Each one found adds its points to the bank. A wrong answer or running out of time is a strike. Clear the board and the bank is yours.',
+        'Hit the strike limit and everyone else gets one secret answer to steal the whole bank. The first one locked in that is on the board takes it.',
+        'The second-to-last round pays double and the last pays triple. Highest score wins; a tie is shared.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: ['Go for the obvious answer in the face-off: the number one answer wins control. Survey points are estimates, not a real poll.'],
+    },
+  ],
   bluff: [
     {
       title: 'Rules',

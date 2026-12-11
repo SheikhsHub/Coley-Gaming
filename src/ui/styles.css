@@ -37,6 +37,7 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .theme-gofish   { --accent: #0284c7; --accent-2: #fb923c; --surface: #0c4a6e; }
 .theme-ludi     { --accent: #15803d; --accent-2: #facc15; --surface: #14532d; }
 .theme-dominoes { --accent: #0f766e; --accent-2: #f59e0b; --surface: #1c1917; }
+.theme-feud { --accent: #c2410c; --accent-2: #0891b2; --surface: #431407; }
 .theme-bluff { --accent: #7c3aed; --accent-2: #f59e0b; --surface: #2e1065; }
 .theme-timeline { --accent: #1d4ed8; --accent-2: #ea580c; --surface: #172554; }
 .theme-hiddenlink { --accent: #be185d; --accent-2: #0891b2; --surface: #500724; }
@@ -936,3 +937,23 @@ button.small { min-height: 36px; padding: 0 12px; font-size: 0.85rem; margin-lef
 .bm-reveal li.ok { background: #dcfce7; border-left-color: #16a34a; }
 .bm-reveal small { font-size: .78rem; opacity: .75; }
 @media (prefers-reduced-motion: reduce) { .bm-choice, .bm-reveal li { animation: none; } }
+
+/* Era Feud */
+.ef-status { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.ef-bank { font-weight: 900; font-size: 1.1rem; color: var(--accent); }
+.ef-strikes b { display: inline-block; margin-left: 4px; color: #d1d5db; font-size: 1.2rem; }
+.ef-strikes b.on { color: #dc2626; animation: rm-in .25s ease-out; }
+.ef-board { list-style: none; padding: 0; margin: 12px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ef-slot { display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 6px 8px; border-radius: 12px; background: var(--surface); color: #fff; font-weight: 800; }
+.ef-slot.open { background: color-mix(in srgb, var(--seat, #6b7280) 22%, #fff); color: #111827; border-left: 5px solid var(--seat, #6b7280); animation: rm-in .3s ease-out; }
+.ef-slot.missed { background: #f3f4f6; color: #4b5563; }
+.ef-rank { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.2); font-size: .8rem; }
+.ef-slot.open .ef-rank, .ef-slot.missed .ef-rank { background: rgba(0,0,0,.08); }
+.ef-text { flex: 1; min-width: 0; font-size: .85rem; line-height: 1.15; overflow-wrap: break-word; hyphens: auto; text-align: left; }
+.ef-hidden { opacity: .5; text-align: center; }
+.ef-pts { flex: none; font-variant-numeric: tabular-nums; }
+.ef-misses { margin: 10px 0 0; color: #b91c1c; font-weight: 700; text-align: center; overflow-wrap: anywhere; }
+.ef-error { margin: 8px 0 0; color: #b91c1c; text-align: center; }
+.ef-headline { margin: 6px 0 0; font-size: 1.15rem; font-weight: 900; color: var(--accent); }
+.ef-note { margin: 10px 0; font-size: .75rem; opacity: .65; }
+@media (prefers-reduced-motion: reduce) { .ef-slot.open, .ef-strikes b.on { animation: none; } }

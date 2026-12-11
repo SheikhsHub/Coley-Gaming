@@ -84,6 +84,12 @@ export const GAMES: readonly GameInfo[] = [
       { id: 'turns', label: 'Turns each', hint: 'Every player gets the same number of turns. Highest score wins.', options: [{ id: '4', label: '4 turns each' }, { id: '6', label: '6 turns each' }] },
       { id: 'era', label: 'Years', hint: 'Classic is the 1980s to early 2010s. Now is 2010 to 2025, for the kids.', options: [{ id: 'all', label: 'All years' }, { id: 'classic', label: 'Classic (1984–2014)' }, { id: 'now', label: 'Now (2010–2025)' }] },
     ] },
+  { id: 'feud', name: 'Era Feud', tagline: 'Millennials, Gen Z, Gen Alpha: name the top answers.', minPlayers: 2, maxPlayers: 4, theme: 'theme-feud', turnSeconds: 25, ready: true,
+    settings: [
+      { id: 'era', label: 'Generation', hint: 'Rotate gives every round a different generation.', options: [{ id: 'rotate', label: 'Rotate' }, { id: 'mil', label: 'Millennials' }, { id: 'genz', label: 'Gen Z' }, { id: 'alpha', label: 'Gen Alpha' }] },
+      { id: 'level', label: 'Difficulty', hint: 'Medium: top 6 answers, 3 strikes. Challenging: top 7, 3 strikes. Hard: all 8, 2 strikes.', options: [{ id: 'medium', label: 'Medium' }, { id: 'challenging', label: 'Challenging' }, { id: 'hard', label: 'Hard' }] },
+      { id: 'rounds', label: 'Rounds', hint: 'The second-to-last round pays double, the last pays triple.', options: [{ id: '4', label: '4 rounds' }, { id: '6', label: '6 rounds' }] },
+    ] },
   { id: 'bluff', name: 'Bluff Master', tagline: 'Write a fake answer. Fool your family. Spot the truth.', minPlayers: 2, maxPlayers: 4, theme: 'theme-bluff', turnSeconds: 45, ready: true,
     settings: [
       { id: 'rounds', label: 'Facts', hint: 'Highest score after the last fact wins. The last one is worth double.', options: [{ id: '5', label: '5 facts' }, { id: '8', label: '8 facts' }] },

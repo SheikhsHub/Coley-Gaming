@@ -12,12 +12,13 @@ import { HangmanScreen } from '../games/hangman/HangmanScreen';
 import { FactFibScreen } from '../games/factfib/FactFibScreen';
 import { TimelineScreen } from '../games/timeline/TimelineScreen';
 import { BluffScreen } from '../games/bluff/BluffScreen';
+import { FeudScreen } from '../games/feud/FeudScreen';
 import { HiddenLinkScreen } from '../games/hiddenlink/HiddenLinkScreen';
 import { BidProveScreen } from '../games/bidprove/BidProveScreen';
 import { RiddleScreen } from '../games/riddles/RiddleScreen';
 import { TimeCapsuleScreen } from '../games/timecapsule/TimeCapsuleScreen';
 import { BingoScreen } from '../games/bingo/BingoScreen';
-import { bluffLevel, bluffRounds, bidRounds, bingoPattern, linkPuzzles, timelineTurns, capsuleEra, capsuleEvents, riddleCount, riddleLevel, dominoTarget, factFibCards, hangmanRounds } from '../online/registry';
+import { feudEra, feudLevel, feudRounds, bluffLevel, bluffRounds, bidRounds, bingoPattern, linkPuzzles, timelineTurns, capsuleEra, capsuleEvents, riddleCount, riddleLevel, dominoTarget, factFibCards, hangmanRounds } from '../online/registry';
 import { WarScreen } from '../games/war/WarScreen';
 import { warLength } from '../games/war/rules';
 import { TttScreen } from '../games/ttt/TttScreen';
@@ -178,6 +179,8 @@ function playFor(game: GameInfo, setup: SetupResult, onExit: () => void) {
       return <FourScreen {...common} />;
     case 'ludi':
       return <LudiScreen {...common} />;
+    case 'feud':
+      return <FeudScreen {...common} rounds={feudRounds(setup.settings?.rounds)} era={feudEra(setup.settings?.era)} level={feudLevel(setup.settings?.level)} />;
     case 'bluff':
       return <BluffScreen {...common} rounds={bluffRounds(setup.settings?.rounds)} level={bluffLevel(setup.settings?.level)} />;
     case 'timeline':

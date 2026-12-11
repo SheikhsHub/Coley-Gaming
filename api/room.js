@@ -327,7 +327,7 @@ var MINES_PER_REGION = {
 	nine: 1,
 	grid: 2
 };
-function createState$20(players, mineMap) {
+function createState$21(players, mineMap) {
 	const mode = players === 2 ? "nine" : "grid";
 	return {
 		mode,
@@ -382,7 +382,7 @@ function gridFourAt(cells, cell) {
 	}
 	return null;
 }
-function legalMoves$19(s) {
+function legalMoves$20(s) {
 	if (s.result.kind !== "playing") return [];
 	const out = [];
 	if (s.mode === "grid") {
@@ -453,10 +453,10 @@ function clone$1(s) {
 		mines: s.mines.slice()
 	};
 }
-function applyMove$22(state, seat, cell, rng) {
+function applyMove$23(state, seat, cell, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	if (!legalMoves$19(state).includes(cell)) throw new Error(`illegal move ${cell}`);
+	if (!legalMoves$20(state).includes(cell)) throw new Error(`illegal move ${cell}`);
 	const s = clone$1(state);
 	const events = [{
 		kind: "place",
@@ -502,9 +502,9 @@ function applyMove$22(state, seat, cell, rng) {
 	if (s.result.kind === "playing") {
 		setForced(s, cell);
 		advanceTurn(s, events);
-		if (legalMoves$19(s).length === 0) {
+		if (legalMoves$20(s).length === 0) {
 			s.forced = null;
-			if (legalMoves$19(s).length === 0) s.result = { kind: "draw" };
+			if (legalMoves$20(s).length === 0) s.result = { kind: "draw" };
 		}
 	}
 	if (s.result.kind === "won") events.push({
@@ -516,7 +516,7 @@ function applyMove$22(state, seat, cell, rng) {
 		events
 	};
 }
-function onTimeout$19(state, seat) {
+function onTimeout$20(state, seat) {
 	if (seat !== state.turn) return {
 		state,
 		events: []
@@ -598,8 +598,8 @@ function scoreMove(s, cell, seat) {
 	score += local === 4 ? 15 : local % 2 === 0 ? 8 : 0;
 	return score;
 }
-function chooseMove$20(s, seat, level, rng) {
-	const moves = legalMoves$19(s);
+function chooseMove$21(s, seat, level, rng) {
+	const moves = legalMoves$20(s);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") return moves.find((m) => wouldWinGame(s, m, seat)) ?? moves[randomInt(rng, moves.length)];
 	let best = -1e400;
@@ -619,14 +619,14 @@ var utttRules = {
 	maxPlayers: 4,
 	setup: (players, _options, rng) => {
 		const mode = players === 2 ? "nine" : "grid";
-		return createState$20(players, placeBalancedMines(mineRegions(mode), MINES_PER_REGION[mode], rng).cells);
+		return createState$21(players, placeBalancedMines(mineRegions(mode), MINES_PER_REGION[mode], rng).cells);
 	},
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => seat === s.turn ? legalMoves$19(s) : [],
-	applyMove: applyMove$22,
-	onTimeout: onTimeout$19,
+	legalMoves: (s, seat) => seat === s.turn ? legalMoves$20(s) : [],
+	applyMove: applyMove$23,
+	onTimeout: onTimeout$20,
 	status: (s) => s.result,
-	chooseMove: chooseMove$20
+	chooseMove: chooseMove$21
 };
 // src/games/checkers/rules.ts
 var TRAPS = [
@@ -652,7 +652,7 @@ function trapRegions() {
 	for (let sq = 0; sq < 64; sq++) if (isDark(sq)) regions[(rowOf(sq) < 4 ? 0 : 2) + (colOf(sq) < 4 ? 0 : 1)].push(sq);
 	return regions;
 }
-function createState$19(variant, trapMap = []) {
+function createState$20(variant, trapMap = []) {
 	const board = Array(64).fill(null);
 	for (let sq = 0; sq < 64; sq++) {
 		if (!isDark(sq)) continue;
@@ -777,7 +777,7 @@ function stepsFrom(board, from, flying = false) {
 	}
 	return out;
 }
-function legalMoves$18(s, seat = s.turn) {
+function legalMoves$19(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	const mine = [];
 	for (let sq = 0; sq < 64; sq++) if (s.board[sq]?.seat === seat && s.frozen[seat] !== sq) mine.push(sq);
@@ -827,10 +827,10 @@ function finishTurn(s, mover, events) {
 		winners: [mover]
 	};
 	else if (s.pliesSinceCapture >= 80) s.result = { kind: "draw" };
-	else if (legalMoves$18(s).length === 0) {
+	else if (legalMoves$19(s).length === 0) {
 		const frozenSq = s.frozen[next];
 		if (frozenSq !== null && frozenSq !== void 0) {
-			if (legalMoves$18({
+			if (legalMoves$19({
 				...s,
 				frozen: s.frozen.map((f, i) => i === next ? null : f)
 			}).length > 0) {
@@ -840,7 +840,7 @@ function finishTurn(s, mover, events) {
 				});
 				s.frozen[next] = null;
 				s.turn = mover;
-				if (legalMoves$18(s).length === 0) s.result = { kind: "draw" };
+				if (legalMoves$19(s).length === 0) s.result = { kind: "draw" };
 				return;
 			}
 		}
@@ -892,10 +892,10 @@ function moveCore(state, seat, move) {
 		crowned
 	};
 }
-function applyMove$21(state, seat, move, rng) {
+function applyMove$22(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	const legal = legalMoves$18(state).find((m) => sameMove$1(m, move));
+	const legal = legalMoves$19(state).find((m) => sameMove$1(m, move));
 	if (!legal) throw new Error("illegal move");
 	const { s, events } = moveCore(state, seat, legal);
 	const to = legal.path[legal.path.length - 1];
@@ -932,7 +932,7 @@ function applyMove$21(state, seat, move, rng) {
 		events
 	};
 }
-function onTimeout$18(state, seat) {
+function onTimeout$19(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -961,7 +961,7 @@ function evaluate$2(board, seat) {
 	return score;
 }
 function search$2(s, depth, alpha, beta, me) {
-	const moves = legalMoves$18(s);
+	const moves = legalMoves$19(s);
 	if (moves.length === 0) return s.turn === me ? -1e5 - depth : 1e5 + depth;
 	if (depth === 0) return evaluate$2(s.board, me);
 	const maximizing = s.turn === me;
@@ -982,8 +982,8 @@ function search$2(s, depth, alpha, beta, me) {
 	}
 	return best;
 }
-function chooseMove$19(s, seat, level, rng) {
-	const moves = legalMoves$18(s, seat);
+function chooseMove$20(s, seat, level, rng) {
+	const moves = legalMoves$19(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") {
 		const most = Math.max(...moves.map((m) => m.captures.length));
@@ -1013,13 +1013,13 @@ var checkersRules = {
 	id: "checkers",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: (_players, options, rng) => createState$19(options.variant, options.variant === "modern" ? placeBalancedMines(trapRegions(), 1, rng).cells : []),
+	setup: (_players, options, rng) => createState$20(options.variant, options.variant === "modern" ? placeBalancedMines(trapRegions(), 1, rng).cells : []),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$18(s, seat),
-	applyMove: applyMove$21,
-	onTimeout: onTimeout$18,
+	legalMoves: (s, seat) => legalMoves$19(s, seat),
+	applyMove: applyMove$22,
+	onTimeout: onTimeout$19,
 	status: (s) => s.result,
-	chooseMove: chooseMove$19
+	chooseMove: chooseMove$20
 };
 var MILLS = (() => {
 	const m = [];
@@ -1061,7 +1061,7 @@ var ADJ = (() => {
 	}
 	return adj;
 })();
-function createState$18() {
+function createState$19() {
 	return {
 		points: Array(24).fill(null),
 		inHand: [9, 9],
@@ -1108,7 +1108,7 @@ function makesMill(points, seat, from, to) {
 	next[to] = seat;
 	return inMill(next, to);
 }
-function legalMoves$17(s, seat = s.turn) {
+function legalMoves$18(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	const out = [];
 	for (const [from, to] of baseMoves(s, seat)) {
@@ -1161,16 +1161,16 @@ function settle$2(s, mover) {
 		kind: "won",
 		winners: [mover]
 	};
-	else if (legalMoves$17(s, opp).length === 0) s.result = {
+	else if (legalMoves$18(s, opp).length === 0) s.result = {
 		kind: "won",
 		winners: [mover]
 	};
 	else if (s.pliesSinceRemoval >= 100) s.result = { kind: "draw" };
 }
-function applyMove$20(state, seat, move) {
+function applyMove$21(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	if (!legalMoves$17(state).some((m) => sameMove(m, move))) throw new Error("illegal move");
+	if (!legalMoves$18(state).some((m) => sameMove(m, move))) throw new Error("illegal move");
 	const s = rawApply(state, seat, move);
 	const events = [{
 		kind: move.from === null ? "place" : "move",
@@ -1197,7 +1197,7 @@ function applyMove$20(state, seat, move) {
 		events
 	};
 }
-function onTimeout$17(state, seat) {
+function onTimeout$18(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1207,7 +1207,7 @@ function onTimeout$17(state, seat) {
 		turn: 1 - seat,
 		pliesSinceRemoval: state.pliesSinceRemoval + 1
 	};
-	if (legalMoves$17(s).length === 0) s.result = {
+	if (legalMoves$18(s).length === 0) s.result = {
 		kind: "won",
 		winners: [seat]
 	};
@@ -1218,7 +1218,7 @@ function onTimeout$17(state, seat) {
 }
 /** Moves that make a mill right now. */
 function millMoves(s, seat) {
-	return legalMoves$17(s, seat).filter((m) => makesMill(s.points, seat, m.from, m.to));
+	return legalMoves$18(s, seat).filter((m) => makesMill(s.points, seat, m.from, m.to));
 }
 function evaluate$1(s, me) {
 	if (s.result.kind === "won") return s.result.winners[0] === me ? 1e5 : -1e5;
@@ -1238,7 +1238,7 @@ function evaluate$1(s, me) {
 }
 function search$1(s, depth, alpha, beta, me) {
 	if (depth === 0 || s.result.kind !== "playing") return evaluate$1(s, me);
-	const moves = legalMoves$17(s);
+	const moves = legalMoves$18(s);
 	const maximizing = s.turn === me;
 	let best = maximizing ? -1e400 : 1e400;
 	for (const m of moves) {
@@ -1256,8 +1256,8 @@ function search$1(s, depth, alpha, beta, me) {
 	}
 	return best;
 }
-function chooseMove$18(s, seat, level, rng) {
-	const moves = legalMoves$17(s, seat);
+function chooseMove$19(s, seat, level, rng) {
+	const moves = legalMoves$18(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") {
 		const mills = millMoves(s, seat);
@@ -1282,15 +1282,15 @@ var morrisRules = {
 	id: "morris",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: () => createState$18(),
+	setup: () => createState$19(),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$17(s, seat),
-	applyMove: (s, seat, m) => applyMove$20(s, seat, m),
-	onTimeout: onTimeout$17,
+	legalMoves: (s, seat) => legalMoves$18(s, seat),
+	applyMove: (s, seat, m) => applyMove$21(s, seat, m),
+	onTimeout: onTimeout$18,
 	status: (s) => s.result,
-	chooseMove: chooseMove$18
+	chooseMove: chooseMove$19
 };
-function createState$17() {
+function createState$18() {
 	return {
 		cells: Array(42).fill(null),
 		turn: 0,
@@ -1304,7 +1304,7 @@ function dropCell(cells, col) {
 	for (let r = 5; r >= 0; r--) if (cells[r * 7 + col] === null) return r * 7 + col;
 	return -1;
 }
-function legalMoves$16(s, seat = s.turn) {
+function legalMoves$17(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	return Array.from({ length: 7 }, (_, c) => c).filter((c) => s.cells[c] === null);
 }
@@ -1335,7 +1335,7 @@ function lineThrough(cells, cell) {
 	}
 	return [];
 }
-function applyMove$19(state, seat, col) {
+function applyMove$20(state, seat, col) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!Number.isInteger(col) || col < 0 || col >= 7) throw new Error("bad column");
@@ -1375,7 +1375,7 @@ function applyMove$19(state, seat, col) {
 	};
 }
 /** Time ran out: the player loses that turn (brief default). */
-function onTimeout$16(state, seat) {
+function onTimeout$17(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1442,8 +1442,8 @@ function search(cells, turn, me, depth, alpha, beta) {
 	}
 	return best;
 }
-function chooseMove$17(s, seat, level, rng) {
-	const moves = legalMoves$16(s, seat);
+function chooseMove$18(s, seat, level, rng) {
+	const moves = legalMoves$17(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	const cells = s.cells.slice();
 	const wins = (col, who) => {
@@ -1476,16 +1476,16 @@ var fourRules = {
 	id: "four",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: () => createState$17(),
+	setup: () => createState$18(),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$16(s, seat),
-	applyMove: (s, seat, move) => applyMove$19(s, seat, move),
-	onTimeout: onTimeout$16,
+	legalMoves: (s, seat) => legalMoves$17(s, seat),
+	applyMove: (s, seat, move) => applyMove$20(s, seat, move),
+	onTimeout: onTimeout$17,
 	status: (s) => s.result,
-	chooseMove: chooseMove$17
+	chooseMove: chooseMove$18
 };
 // src/games/ttt/rules.ts
-function createState$16(players, variant = "classic") {
+function createState$17(players, variant = "classic") {
 	const v = players > 2 ? "modern" : variant;
 	const size = v === "classic" ? 3 : 6;
 	return {
@@ -1526,11 +1526,11 @@ function winLine(s, cells, cell) {
 	if (who === null || who === void 0) return [];
 	return lines(s.size, s.need).find((l) => l.includes(cell) && l.every((i) => cells[i] === who)) ?? [];
 }
-function legalMoves$15(s, seat = s.turn) {
+function legalMoves$16(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	return s.cells.flatMap((c, i) => c === null ? [i] : []);
 }
-function applyMove$18(state, seat, cell) {
+function applyMove$19(state, seat, cell) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!Number.isInteger(cell) || cell < 0 || cell >= state.cells.length || state.cells[cell] !== null) throw new Error("That square is taken.");
@@ -1569,7 +1569,7 @@ function applyMove$18(state, seat, cell) {
 	};
 }
 /** Time ran out: the player loses that turn. */
-function onTimeout$15(state, seat) {
+function onTimeout$16(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1620,8 +1620,8 @@ function cellValue(s, cell, me) {
 	}
 	return v;
 }
-function chooseMove$16(s, seat, level, rng) {
-	const moves = legalMoves$15(s, seat);
+function chooseMove$17(s, seat, level, rng) {
+	const moves = legalMoves$16(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	const pick = (xs) => xs[randomInt(rng, xs.length)];
 	const win = moves.filter((c) => wins(s, c, seat));
@@ -1655,13 +1655,13 @@ var tttRules = {
 	id: "ttt",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, o) => createState$16(players, o?.variant ?? "classic"),
+	setup: (players, o) => createState$17(players, o?.variant ?? "classic"),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$15(s, seat),
-	applyMove: (s, seat, move) => applyMove$18(s, seat, move),
-	onTimeout: onTimeout$15,
+	legalMoves: (s, seat) => legalMoves$16(s, seat),
+	applyMove: (s, seat, move) => applyMove$19(s, seat, move),
+	onTimeout: onTimeout$16,
 	status: (s) => s.result,
-	chooseMove: chooseMove$16
+	chooseMove: chooseMove$17
 };
 /** Absolute squares where pieces cannot be captured: starts and stars. */
 var SAFE = /* @__PURE__ */ new Set([
@@ -1678,7 +1678,7 @@ var SAFE = /* @__PURE__ */ new Set([
 function armsFor(players) {
 	return players === 2 ? [0, 2] : Array.from({ length: players }, (_, i) => i);
 }
-function createState$15(players) {
+function createState$16(players) {
 	if (players < 2 || players > 4) throw new Error("Ludi needs 2–4 players");
 	return {
 		players,
@@ -1711,7 +1711,7 @@ function movable(s, seat) {
 	if (s.phase !== "move" || s.die === null || seat !== s.turn) return [];
 	return s.pieces[seat].flatMap((p, i) => target(p, s.die) !== null ? [i] : []);
 }
-function legalMoves$14(s, seat) {
+function legalMoves$15(s, seat) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	if (s.phase === "roll") return [{ kind: "roll" }];
 	return movable(s, seat).map((piece) => ({
@@ -1720,7 +1720,7 @@ function legalMoves$14(s, seat) {
 	}));
 }
 var next$1 = (s, seat) => (seat + 1) % s.players;
-function applyMove$17(state, seat, move, rng) {
+function applyMove$18(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	const events = [];
@@ -1848,7 +1848,7 @@ function applyMove$17(state, seat, move, rng) {
 	};
 }
 /** Time ran out: the player loses the turn. */
-function onTimeout$14(state, seat) {
+function onTimeout$15(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1879,8 +1879,8 @@ function threatened(s, seat, sq, pieces) {
 		});
 	});
 }
-function chooseMove$15(s, seat, level, rng) {
-	const moves = legalMoves$14(s, seat);
+function chooseMove$16(s, seat, level, rng) {
+	const moves = legalMoves$15(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (moves[0].kind === "roll" || level === "simple") return moves[randomInt(rng, moves.length)];
 	const arm = s.arms[seat];
@@ -1910,13 +1910,13 @@ var ludiRules = {
 	id: "ludi",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players) => createState$15(players),
+	setup: (players) => createState$16(players),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: legalMoves$14,
-	applyMove: applyMove$17,
-	onTimeout: onTimeout$14,
+	legalMoves: legalMoves$15,
+	applyMove: applyMove$18,
+	onTimeout: onTimeout$15,
 	status: (s) => s.result,
-	chooseMove: chooseMove$15
+	chooseMove: chooseMove$16
 };
 // src/games/timecapsule/events.ts
 var EVENTS = [
@@ -4665,7 +4665,7 @@ function yearRange(era) {
 	const ys = EVENTS.filter((e) => era === "all" || e.era === era).map((e) => e.y);
 	return [Math.min(...ys), Math.max(...ys)];
 }
-function createState$14(players, options, rng) {
+function createState$15(players, options, rng) {
 	if (players < 2 || players > 4) throw new Error("Time Capsule needs 2–4 players");
 	const total = EVENT_OPTIONS.includes(options.events) ? options.events : 12;
 	const era = ERAS.includes(options.era) ? options.era : "all";
@@ -4685,12 +4685,12 @@ function createState$14(players, options, rng) {
 		result: { kind: "playing" }
 	};
 }
-var waiting$3 = (s) => s.inPlay.filter((i) => !s.order.includes(i));
+var waiting$4 = (s) => s.inPlay.filter((i) => !s.order.includes(i));
 function leaders$3(scores, among) {
 	const best = Math.max(...among.map((i) => scores[i]));
 	return among.filter((i) => scores[i] === best);
 }
-function reveal$2(s, events) {
+function reveal$3(s, events) {
 	const ev = eventOf(s);
 	const double = isDouble$2(s);
 	const gains = s.scores.map(() => 0);
@@ -4748,20 +4748,20 @@ function reveal$2(s, events) {
 	return base;
 }
 /** Everyone still to guess this event may guess at once. */
-function canMove$5(s, seat) {
+function canMove$6(s, seat) {
 	return s.result.kind === "playing" && s.inPlay.includes(seat) && !s.order.includes(seat);
 }
-function legalMoves$13(s, seat) {
-	if (!canMove$5(s, seat)) return [];
+function legalMoves$14(s, seat) {
+	if (!canMove$6(s, seat)) return [];
 	const [lo, hi] = yearRange(s.era);
 	return Array.from({ length: hi - lo + 1 }, (_, i) => ({
 		kind: "guess",
 		year: lo + i
 	}));
 }
-function applyMove$16(state, seat, move) {
+function applyMove$17(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
-	if (!canMove$5(state, seat)) throw new Error("You already locked in.");
+	if (!canMove$6(state, seat)) throw new Error("You already locked in.");
 	const y = move?.year;
 	if (move?.kind !== "guess" || !Number.isInteger(y) || y < 1980 || y > 2025) throw new Error("Pick a year.");
 	const guesses = state.guesses.map((g, i) => i === seat ? y : g);
@@ -4775,24 +4775,24 @@ function applyMove$16(state, seat, move) {
 		seat
 	}];
 	return {
-		state: waiting$3(s).length === 0 ? reveal$2(s, events) : s,
+		state: waiting$4(s).length === 0 ? reveal$3(s, events) : s,
 		events
 	};
 }
 /** Time is up: anyone who has not locked in gets nothing, and the year is revealed. */
-function onTimeout$13(state) {
+function onTimeout$14(state) {
 	if (state.result.kind !== "playing") return {
 		state,
 		events: []
 	};
 	const events = [];
 	return {
-		state: reveal$2(state, events),
+		state: reveal$3(state, events),
 		events
 	};
 }
 /** The computer remembers roughly when it happened. */
-function chooseMove$14(s, _seat, level, rng) {
+function chooseMove$15(s, _seat, level, rng) {
 	const spread = level === "simple" ? 6 : 2;
 	const off = Math.round((rng() * 2 - 1) * spread);
 	const [lo, hi] = yearRange(s.era);
@@ -4805,15 +4805,15 @@ var timeCapsuleRules = {
 	id: "timecapsule",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, options, rng) => createState$14(players, options ?? {}, rng),
-	currentSeat: (s) => s.result.kind === "playing" ? waiting$3(s)[0] ?? null : null,
-	canMove: canMove$5,
+	setup: (players, options, rng) => createState$15(players, options ?? {}, rng),
+	currentSeat: (s) => s.result.kind === "playing" ? waiting$4(s)[0] ?? null : null,
+	canMove: canMove$6,
 	turnKey: (s) => `${s.idx}`,
-	legalMoves: legalMoves$13,
-	applyMove: (s, seat, move) => applyMove$16(s, seat, move),
-	onTimeout: (s) => onTimeout$13(s),
+	legalMoves: legalMoves$14,
+	applyMove: (s, seat, move) => applyMove$17(s, seat, move),
+	onTimeout: (s) => onTimeout$14(s),
 	status: (s) => s.result,
-	chooseMove: chooseMove$14
+	chooseMove: chooseMove$15
 };
 /** Hide other players' years until the reveal. */
 function redactTimeCapsule(s, seat, over) {
@@ -4826,7 +4826,7 @@ function redactTimeCapsule(s, seat, over) {
 // src/games/timeline/rules.ts
 var TURN_OPTIONS = [4, 6];
 var yearOf = (i) => EVENTS[i].y;
-var atOf$3 = (s) => `${s.turnsTaken}:${s.streak}:${s.phase}`;
+var atOf$4 = (s) => `${s.turnsTaken}:${s.streak}:${s.phase}`;
 /** Gap g sits between line[g - 1] and line[g]. Equal years fit on either side. */
 function fits$1(line, gap, card) {
 	const y = yearOf(card);
@@ -4843,7 +4843,7 @@ function insert(line, card) {
 		...line.slice(at)
 	];
 }
-function createState$13(players, options, rng) {
+function createState$14(players, options, rng) {
 	if (players < 2 || players > 4) throw new Error("Timeline Wars needs 2–4 players");
 	const turnsEach = TURN_OPTIONS.includes(options.turns) ? options.turns : 4;
 	const era = ERAS.includes(options.era) ? options.era : "all";
@@ -4902,9 +4902,9 @@ function endTurn(s, events) {
 	}
 	return base;
 }
-function legalMoves$12(s, seat) {
+function legalMoves$13(s, seat) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
-	const at = atOf$3(s);
+	const at = atOf$4(s);
 	if (s.phase === "decide") return [{
 		kind: "bank",
 		at
@@ -4918,10 +4918,10 @@ function legalMoves$12(s, seat) {
 		at
 	}));
 }
-function applyMove$15(state, seat, move) {
+function applyMove$16(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("Not your turn.");
-	if (move?.at !== void 0 && move.at !== atOf$3(state)) throw new Error("Too late: that card has moved on.");
+	if (move?.at !== void 0 && move.at !== atOf$4(state)) throw new Error("Too late: that card has moved on.");
 	const events = [];
 	if (state.phase === "decide") {
 		if (move?.kind === "push") {
@@ -5019,16 +5019,16 @@ function place(state, seat, gap, events) {
 	};
 }
 /** Out of time: an unplaced card counts as wrong; an undecided pot is banked. */
-function onTimeout$12(state) {
+function onTimeout$13(state) {
 	if (state.result.kind !== "playing") return {
 		state,
 		events: []
 	};
-	if (state.phase === "decide") return applyMove$15(state, state.turn, { kind: "bank" });
+	if (state.phase === "decide") return applyMove$16(state, state.turn, { kind: "bank" });
 	return place(state, state.turn, -1, []);
 }
-function chooseMove$13(s, _seat, level, rng) {
-	const at = atOf$3(s);
+function chooseMove$14(s, _seat, level, rng) {
+	const at = atOf$4(s);
 	if (s.phase === "decide") return {
 		kind: rng() < (level === "simple" ? .35 : .55) && s.pot < 1e3 ? "push" : "bank",
 		at
@@ -5044,13 +5044,13 @@ var timelineRules = {
 	id: "timeline",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, options, rng) => createState$13(players, options ?? {}, rng),
+	setup: (players, options, rng) => createState$14(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: legalMoves$12,
-	applyMove: (s, seat, move) => applyMove$15(s, seat, move),
-	onTimeout: (s) => onTimeout$12(s),
+	legalMoves: legalMoves$13,
+	applyMove: (s, seat, move) => applyMove$16(s, seat, move),
+	onTimeout: (s) => onTimeout$13(s),
 	status: (s) => s.result,
-	chooseMove: chooseMove$13
+	chooseMove: chooseMove$14
 };
 // src/games/answers.ts
 /** Shared helpers for games where players type answers. */
@@ -5073,6 +5073,3518 @@ function closeEnough(guess, target) {
 	if (!guess || !target) return false;
 	if (guess === target || guess.replace(/ /g, "") === target.replace(/ /g, "")) return true;
 	return target.length >= 5 && editDistance$1(guess, target) <= (target.length >= 9 ? 2 : 1);
+}
+// src/games/feud/surveys.ts
+var SURVEYS = [
+	{
+		"era": "mil",
+		"q": "Name a social network from the 2000s",
+		"ans": [
+			{
+				"t": "MySpace",
+				"p": 30
+			},
+			{
+				"t": "Facebook",
+				"p": 20
+			},
+			{
+				"t": "AIM",
+				"p": 12,
+				"alt": "AOL Instant Messenger"
+			},
+			{
+				"t": "Friendster",
+				"p": 8
+			},
+			{
+				"t": "Xanga",
+				"p": 7
+			},
+			{
+				"t": "LiveJournal",
+				"p": 6
+			},
+			{
+				"t": "Bebo",
+				"p": 3
+			},
+			{
+				"t": "Hi5",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "mil",
+		"q": "Name a toy every '90s kid begged for",
+		"ans": [
+			{
+				"t": "Tamagotchi",
+				"p": 32
+			},
+			{
+				"t": "Furby",
+				"p": 19
+			},
+			{
+				"t": "Tickle Me Elmo",
+				"p": 13
+			},
+			{
+				"t": "Beanie Babies",
+				"p": 10
+			},
+			{
+				"t": "Game Boy",
+				"p": 6
+			},
+			{
+				"t": "Pogs",
+				"p": 4
+			},
+			{
+				"t": "Polly Pocket",
+				"p": 3
+			},
+			{
+				"t": "Super Soaker",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "mil",
+		"q": "Name a '90s Nickelodeon show",
+		"ans": [
+			{
+				"t": "Rugrats",
+				"p": 33
+			},
+			{
+				"t": "Hey Arnold!",
+				"p": 23
+			},
+			{
+				"t": "All That",
+				"p": 13
+			},
+			{
+				"t": "Doug",
+				"p": 10
+			},
+			{
+				"t": "Kenan & Kel",
+				"p": 9
+			},
+			{
+				"t": "Rocko's Modern Life",
+				"p": 6
+			},
+			{
+				"t": "Are You Afraid of the Dark?",
+				"p": 5
+			},
+			{
+				"t": "CatDog",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "mil",
+		"q": "Name a boy band",
+		"ans": [
+			{
+				"t": "Backstreet Boys",
+				"p": 29
+			},
+			{
+				"t": "NSYNC",
+				"p": 19
+			},
+			{
+				"t": "98 Degrees",
+				"p": 16
+			},
+			{
+				"t": "Boyz II Men",
+				"p": 12
+			},
+			{
+				"t": "New Kids on the Block",
+				"p": 8
+			},
+			{
+				"t": "O-Town",
+				"p": 6
+			},
+			{
+				"t": "Hanson",
+				"p": 5
+			},
+			{
+				"t": "LFO",
+				"p": 3
+			}
+		]
+	},
+	{
+		"era": "mil",
+		"q": "Name something in a '90s kid's lunchbox",
+		"ans": [
+			{
+				"t": "Lunchables",
+				"p": 33
+			},
+			{
+				"t": "Capri Sun",
+				"p": 20
+			},
+			{
+				"t": "Gushers",
+				"p": 13
+			},
+			{
+				"t": "Dunkaroos",
+				"p": 8
+			},
+			{
+				"t": "Fruit by the Foot",
+				"p": 5
+			},
+			{
+				"t": "PB&J",
+				"p": 4,
+				"alt": "peanut butter and jelly"
+			},
+			{
+				"t": "Squeezits",
+				"p": 3
+			},
+			{
+				"t": "Handi-Snacks",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "mil",
+		"q": "Name something you used to play music in the '90s or 2000s",
+		"ans": [
+			{
+				"t": "CD player",
+				"p": 29,
+				"alt": "Discman"
+			},
+			{
+				"t": "iPod",
+				"p": 21
+			},
+			{
+				"t": "Walkman",
+				"p": 14,
+				"alt": "cassette"
+			},
+			{
+				"t": "Boombox",
+				"p": 10
+			},
+			{
+				"t": "Radio",
+				"p": 5
+			},
+			{
+				"t": "MP3 player",
+				"p": 3
+			},
+			{
+				"t": "LimeWire",
+				"p": 2,
+				"alt": "Napster"
+			},
+			{
+				"t": "Zune",
+				"p": 3
+			}
+		]
+	},
+	{
+		"era": "mil",
+		"q": "Name a '90s sitcom",
+		"ans": [
+			{
+				"t": "Friends",
+				"p": 31
+			},
+			{
+				"t": "Seinfeld",
+				"p": 21
+			},
+			{
+				"t": "The Fresh Prince of Bel-Air",
+				"p": 16
+			},
+			{
+				"t": "Martin",
+				"p": 9
+			},
+			{
+				"t": "Family Matters",
+				"p": 7
+			},
+			{
+				"t": "Full House",
+				"p": 5
+			},
+			{
+				"t": "Saved by the Bell",
+				"p": 4
+			},
+			{
+				"t": "Living Single",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "mil",
+		"q": "Name a 2000s fashion trend",
+		"ans": [
+			{
+				"t": "Low-rise jeans",
+				"p": 29
+			},
+			{
+				"t": "Juicy tracksuit",
+				"p": 21,
+				"alt": "velour tracksuit"
+			},
+			{
+				"t": "Trucker hat",
+				"p": 12
+			},
+			{
+				"t": "Ugg boots",
+				"p": 9
+			},
+			{
+				"t": "Frosted tips",
+				"p": 8
+			},
+			{
+				"t": "Popped collar",
+				"p": 5
+			},
+			{
+				"t": "Ed Hardy",
+				"p": 4
+			},
+			{
+				"t": "Butterfly clips",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "mil",
+		"q": "Name a video game console you begged for",
+		"ans": [
+			{
+				"t": "Nintendo 64",
+				"p": 31
+			},
+			{
+				"t": "PlayStation",
+				"p": 22
+			},
+			{
+				"t": "PlayStation 2",
+				"p": 12
+			},
+			{
+				"t": "Game Boy",
+				"p": 10
+			},
+			{
+				"t": "Xbox",
+				"p": 9
+			},
+			{
+				"t": "Sega Genesis",
+				"p": 4
+			},
+			{
+				"t": "GameCube",
+				"p": 3
+			},
+			{
+				"t": "Wii",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "mil",
+		"q": "Name a sound you heard on the family computer",
+		"ans": [
+			{
+				"t": "Dial-up modem",
+				"p": 33
+			},
+			{
+				"t": "\"You've got mail\"",
+				"p": 21
+			},
+			{
+				"t": "AIM door slam",
+				"p": 15
+			},
+			{
+				"t": "Windows startup",
+				"p": 8
+			},
+			{
+				"t": "Printer",
+				"p": 7
+			},
+			{
+				"t": "Floppy",
+				"p": 6,
+				"alt": "CD-ROM whirring"
+			},
+			{
+				"t": "Error ding",
+				"p": 5
+			},
+			{
+				"t": "Solitaire win",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "mil",
+		"q": "Name a place you hung out as a teen",
+		"ans": [
+			{
+				"t": "The mall",
+				"p": 33
+			},
+			{
+				"t": "Movie theater",
+				"p": 23
+			},
+			{
+				"t": "A friend's house",
+				"p": 13
+			},
+			{
+				"t": "Blockbuster",
+				"p": 10
+			},
+			{
+				"t": "Roller rink",
+				"p": 9
+			},
+			{
+				"t": "Arcade",
+				"p": 5
+			},
+			{
+				"t": "McDonald's",
+				"p": 4
+			},
+			{
+				"t": "The park",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "mil",
+		"q": "Name a '90s rapper",
+		"ans": [
+			{
+				"t": "Tupac",
+				"p": 30
+			},
+			{
+				"t": "Biggie",
+				"p": 20,
+				"alt": "Notorious B.I.G."
+			},
+			{
+				"t": "Snoop Dogg",
+				"p": 16
+			},
+			{
+				"t": "Jay-Z",
+				"p": 9
+			},
+			{
+				"t": "Nas",
+				"p": 5
+			},
+			{
+				"t": "DMX",
+				"p": 4
+			},
+			{
+				"t": "Eminem",
+				"p": 3
+			},
+			{
+				"t": "Missy Elliott",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "mil",
+		"q": "Name a reason you got in trouble as a kid",
+		"ans": [
+			{
+				"t": "Talking back",
+				"p": 33
+			},
+			{
+				"t": "Bad grades",
+				"p": 23
+			},
+			{
+				"t": "Tying up the phone line",
+				"p": 15
+			},
+			{
+				"t": "Fighting with siblings",
+				"p": 8
+			},
+			{
+				"t": "Breaking something",
+				"p": 6
+			},
+			{
+				"t": "Staying out past curfew",
+				"p": 5
+			},
+			{
+				"t": "Lying",
+				"p": 2
+			},
+			{
+				"t": "Sneaking out",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "mil",
+		"q": "Name a Disney Channel Original Movie",
+		"ans": [
+			{
+				"t": "High School Musical",
+				"p": 29
+			},
+			{
+				"t": "Halloweentown",
+				"p": 22
+			},
+			{
+				"t": "Camp Rock",
+				"p": 12
+			},
+			{
+				"t": "Zenon",
+				"p": 9
+			},
+			{
+				"t": "Smart House",
+				"p": 8
+			},
+			{
+				"t": "Cadet Kelly",
+				"p": 7
+			},
+			{
+				"t": "Twitches",
+				"p": 2
+			},
+			{
+				"t": "Brink!",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "mil",
+		"q": "Name something your parents always yelled",
+		"ans": [
+			{
+				"t": "Close the door",
+				"p": 30,
+				"alt": "you're letting the heat out"
+			},
+			{
+				"t": "Turn off the lights",
+				"p": 19
+			},
+			{
+				"t": "Money doesn't grow on trees",
+				"p": 13
+			},
+			{
+				"t": "Clean your room",
+				"p": 9
+			},
+			{
+				"t": "Wait till your father gets home",
+				"p": 7
+			},
+			{
+				"t": "Get off the phone",
+				"p": 5
+			},
+			{
+				"t": "Because I said so",
+				"p": 4
+			},
+			{
+				"t": "Do I look like an ATM?",
+				"p": 3
+			}
+		]
+	},
+	{
+		"era": "mil",
+		"q": "Name '90s or 2000s slang",
+		"ans": [
+			{
+				"t": "As if!",
+				"p": 32
+			},
+			{
+				"t": "Talk to the hand",
+				"p": 23
+			},
+			{
+				"t": "Da bomb",
+				"p": 12
+			},
+			{
+				"t": "Fo shizzle",
+				"p": 9
+			},
+			{
+				"t": "Whatever!",
+				"p": 8
+			},
+			{
+				"t": "Booyah",
+				"p": 7
+			},
+			{
+				"t": "Phat",
+				"p": 4
+			},
+			{
+				"t": "All that and a bag of chips",
+				"p": 3
+			}
+		]
+	},
+	{
+		"era": "mil",
+		"q": "Name a movie everyone quoted in the 2000s",
+		"ans": [
+			{
+				"t": "Mean Girls",
+				"p": 30
+			},
+			{
+				"t": "Napoleon Dynamite",
+				"p": 22
+			},
+			{
+				"t": "Anchorman",
+				"p": 15
+			},
+			{
+				"t": "Elf",
+				"p": 12
+			},
+			{
+				"t": "Superbad",
+				"p": 8
+			},
+			{
+				"t": "Step Brothers",
+				"p": 4
+			},
+			{
+				"t": "Shrek",
+				"p": 3
+			},
+			{
+				"t": "The Hangover",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "mil",
+		"q": "Name a cell phone from the 2000s",
+		"ans": [
+			{
+				"t": "Motorola Razr",
+				"p": 33
+			},
+			{
+				"t": "T-Mobile Sidekick",
+				"p": 20
+			},
+			{
+				"t": "BlackBerry",
+				"p": 15
+			},
+			{
+				"t": "Nokia",
+				"p": 8
+			},
+			{
+				"t": "iPhone",
+				"p": 7
+			},
+			{
+				"t": "LG Chocolate",
+				"p": 6
+			},
+			{
+				"t": "Palm Treo",
+				"p": 3
+			},
+			{
+				"t": "Nextel chirp phone",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "mil",
+		"q": "Name something people say millennials \"killed\"",
+		"ans": [
+			{
+				"t": "Chain restaurants",
+				"p": 31,
+				"alt": "Applebee's"
+			},
+			{
+				"t": "Diamonds",
+				"p": 23
+			},
+			{
+				"t": "Cable TV",
+				"p": 12
+			},
+			{
+				"t": "Department stores",
+				"p": 11
+			},
+			{
+				"t": "Golf",
+				"p": 9
+			},
+			{
+				"t": "Napkins",
+				"p": 6
+			},
+			{
+				"t": "Bar soap",
+				"p": 4
+			},
+			{
+				"t": "Home ownership",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "mil",
+		"q": "Name something millennials say they can't afford",
+		"ans": [
+			{
+				"t": "A house",
+				"p": 30
+			},
+			{
+				"t": "Daycare",
+				"p": 19,
+				"alt": "kids"
+			},
+			{
+				"t": "A wedding",
+				"p": 14
+			},
+			{
+				"t": "Retirement",
+				"p": 12
+			},
+			{
+				"t": "Health care",
+				"p": 7
+			},
+			{
+				"t": "Avocado toast",
+				"p": 6
+			},
+			{
+				"t": "A new car",
+				"p": 5
+			},
+			{
+				"t": "Student loans",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "mil",
+		"q": "Name a 2000s reality show",
+		"ans": [
+			{
+				"t": "Survivor",
+				"p": 32
+			},
+			{
+				"t": "American Idol",
+				"p": 20
+			},
+			{
+				"t": "The Real World",
+				"p": 15
+			},
+			{
+				"t": "Jersey Shore",
+				"p": 10
+			},
+			{
+				"t": "The Bachelor",
+				"p": 7
+			},
+			{
+				"t": "Fear Factor",
+				"p": 6
+			},
+			{
+				"t": "The Simple Life",
+				"p": 5
+			},
+			{
+				"t": "Laguna Beach",
+				"p": 4
+			}
+		]
+	},
+	{
+		"era": "mil",
+		"q": "Name something you did at a sleepover",
+		"ans": [
+			{
+				"t": "Watched movies",
+				"p": 33
+			},
+			{
+				"t": "Prank calls",
+				"p": 20
+			},
+			{
+				"t": "Light as a feather",
+				"p": 16
+			},
+			{
+				"t": "Ate junk food",
+				"p": 8
+			},
+			{
+				"t": "Truth or dare",
+				"p": 5
+			},
+			{
+				"t": "Bloody Mary",
+				"p": 4
+			},
+			{
+				"t": "Stayed up all night",
+				"p": 3
+			},
+			{
+				"t": "Pillow fight",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "mil",
+		"q": "Name a 2000s pop diva",
+		"ans": [
+			{
+				"t": "Britney Spears",
+				"p": 31
+			},
+			{
+				"t": "Christina Aguilera",
+				"p": 19
+			},
+			{
+				"t": "Beyoncé",
+				"p": 13
+			},
+			{
+				"t": "Jennifer Lopez",
+				"p": 8
+			},
+			{
+				"t": "Mariah Carey",
+				"p": 7
+			},
+			{
+				"t": "Rihanna",
+				"p": 5
+			},
+			{
+				"t": "Jessica Simpson",
+				"p": 3
+			},
+			{
+				"t": "Mandy Moore",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "mil",
+		"q": "Name a cereal from your childhood",
+		"ans": [
+			{
+				"t": "Fruity Pebbles",
+				"p": 29
+			},
+			{
+				"t": "Lucky Charms",
+				"p": 23
+			},
+			{
+				"t": "Cinnamon Toast Crunch",
+				"p": 14
+			},
+			{
+				"t": "Frosted Flakes",
+				"p": 9
+			},
+			{
+				"t": "Cookie Crisp",
+				"p": 7
+			},
+			{
+				"t": "Trix",
+				"p": 5
+			},
+			{
+				"t": "Cap'n Crunch",
+				"p": 4
+			},
+			{
+				"t": "Oreo O's",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "mil",
+		"q": "Name something you had to rewind or wait for",
+		"ans": [
+			{
+				"t": "VHS tapes",
+				"p": 32
+			},
+			{
+				"t": "Cassette tapes",
+				"p": 22
+			},
+			{
+				"t": "Dial-up internet",
+				"p": 16
+			},
+			{
+				"t": "A song on the radio to record",
+				"p": 11
+			},
+			{
+				"t": "Photos to be developed",
+				"p": 8
+			},
+			{
+				"t": "TV show next week",
+				"p": 5
+			},
+			{
+				"t": "A long-distance call after 9 pm",
+				"p": 4
+			},
+			{
+				"t": "Downloads on LimeWire",
+				"p": 3
+			}
+		]
+	},
+	{
+		"era": "mil",
+		"q": "Name an early-2000s TV channel kids lived on",
+		"ans": [
+			{
+				"t": "Nickelodeon",
+				"p": 31
+			},
+			{
+				"t": "Disney Channel",
+				"p": 23
+			},
+			{
+				"t": "Cartoon Network",
+				"p": 16
+			},
+			{
+				"t": "MTV",
+				"p": 9
+			},
+			{
+				"t": "BET",
+				"p": 7,
+				"alt": "106 & Park"
+			},
+			{
+				"t": "TRL",
+				"p": 6
+			},
+			{
+				"t": "ABC Family",
+				"p": 5,
+				"alt": "TGIF"
+			},
+			{
+				"t": "Fox Kids",
+				"p": 4
+			}
+		]
+	},
+	{
+		"era": "genz",
+		"q": "Name a social media app",
+		"ans": [
+			{
+				"t": "TikTok",
+				"p": 33
+			},
+			{
+				"t": "Instagram",
+				"p": 22
+			},
+			{
+				"t": "Snapchat",
+				"p": 13
+			},
+			{
+				"t": "YouTube",
+				"p": 9
+			},
+			{
+				"t": "Twitter",
+				"p": 8,
+				"alt": "X"
+			},
+			{
+				"t": "BeReal",
+				"p": 6
+			},
+			{
+				"t": "Discord",
+				"p": 5
+			},
+			{
+				"t": "Pinterest",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "genz",
+		"q": "Name a Gen Z slang word",
+		"ans": [
+			{
+				"t": "Slay",
+				"p": 30
+			},
+			{
+				"t": "No cap",
+				"p": 22
+			},
+			{
+				"t": "Bussin'",
+				"p": 13
+			},
+			{
+				"t": "Rizz",
+				"p": 12
+			},
+			{
+				"t": "Bet",
+				"p": 7
+			},
+			{
+				"t": "Sus",
+				"p": 5
+			},
+			{
+				"t": "It's giving",
+				"p": 4
+			},
+			{
+				"t": "Lowkey",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "genz",
+		"q": "Name a famous YouTuber",
+		"ans": [
+			{
+				"t": "MrBeast",
+				"p": 30
+			},
+			{
+				"t": "PewDiePie",
+				"p": 20
+			},
+			{
+				"t": "Logan Paul",
+				"p": 16
+			},
+			{
+				"t": "Jake Paul",
+				"p": 8
+			},
+			{
+				"t": "Dude Perfect",
+				"p": 5
+			},
+			{
+				"t": "Emma Chamberlain",
+				"p": 4
+			},
+			{
+				"t": "Markiplier",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "genz",
+		"q": "Name a video game Gen Z grew up on",
+		"ans": [
+			{
+				"t": "Minecraft",
+				"p": 29
+			},
+			{
+				"t": "Fortnite",
+				"p": 21
+			},
+			{
+				"t": "Call of Duty",
+				"p": 15
+			},
+			{
+				"t": "Roblox",
+				"p": 11
+			},
+			{
+				"t": "GTA V",
+				"p": 8
+			},
+			{
+				"t": "Among Us",
+				"p": 6
+			},
+			{
+				"t": "Pokémon Go",
+				"p": 5
+			},
+			{
+				"t": "Overwatch",
+				"p": 3
+			}
+		]
+	},
+	{
+		"era": "genz",
+		"q": "Name something you'd do instead of answering a phone call",
+		"ans": [
+			{
+				"t": "Text back",
+				"p": 29
+			},
+			{
+				"t": "Let it ring",
+				"p": 19,
+				"alt": "ignore it"
+			},
+			{
+				"t": "Snapchat",
+				"p": 15
+			},
+			{
+				"t": "DM",
+				"p": 11
+			},
+			{
+				"t": "Voice memo",
+				"p": 9
+			},
+			{
+				"t": "Send to voicemail",
+				"p": 6
+			},
+			{
+				"t": "Check who it is on socials",
+				"p": 5
+			},
+			{
+				"t": "Email",
+				"p": 4
+			}
+		]
+	},
+	{
+		"era": "genz",
+		"q": "Name a fast-food spot or drink Gen Z is obsessed with",
+		"ans": [
+			{
+				"t": "Starbucks",
+				"p": 30
+			},
+			{
+				"t": "Chick-fil-A",
+				"p": 21
+			},
+			{
+				"t": "Chipotle",
+				"p": 15
+			},
+			{
+				"t": "Raising Cane's",
+				"p": 10
+			},
+			{
+				"t": "Boba",
+				"p": 7,
+				"alt": "bubble tea"
+			},
+			{
+				"t": "Dunkin'",
+				"p": 6
+			},
+			{
+				"t": "Taco Bell",
+				"p": 4
+			},
+			{
+				"t": "Wingstop",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "genz",
+		"q": "Name a Gen Z fashion trend",
+		"ans": [
+			{
+				"t": "Crocs",
+				"p": 33
+			},
+			{
+				"t": "Cargo pants",
+				"p": 20
+			},
+			{
+				"t": "Air Force 1s",
+				"p": 13
+			},
+			{
+				"t": "Oversized hoodies",
+				"p": 12
+			},
+			{
+				"t": "Mom jeans",
+				"p": 6,
+				"alt": "baggy jeans"
+			},
+			{
+				"t": "Bucket hats",
+				"p": 4
+			},
+			{
+				"t": "Claw clips",
+				"p": 3
+			},
+			{
+				"t": "Stanley cup",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "genz",
+		"q": "Name a Disney Channel star Gen Z grew up watching",
+		"ans": [
+			{
+				"t": "Selena Gomez",
+				"p": 30
+			},
+			{
+				"t": "Zendaya",
+				"p": 21
+			},
+			{
+				"t": "Miley Cyrus",
+				"p": 13
+			},
+			{
+				"t": "Demi Lovato",
+				"p": 10
+			},
+			{
+				"t": "The Jonas Brothers",
+				"p": 8
+			},
+			{
+				"t": "Dove Cameron",
+				"p": 7
+			},
+			{
+				"t": "Olivia Rodrigo",
+				"p": 5
+			}
+		]
+	},
+	{
+		"era": "genz",
+		"q": "Name a streaming service",
+		"ans": [
+			{
+				"t": "Netflix",
+				"p": 32
+			},
+			{
+				"t": "Disney+",
+				"p": 19
+			},
+			{
+				"t": "Hulu",
+				"p": 13
+			},
+			{
+				"t": "YouTube",
+				"p": 9
+			},
+			{
+				"t": "Max",
+				"p": 6,
+				"alt": "HBO Max"
+			},
+			{
+				"t": "Prime Video",
+				"p": 5
+			},
+			{
+				"t": "Spotify",
+				"p": 2
+			},
+			{
+				"t": "Crunchyroll",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "genz",
+		"q": "Name something Gen Z roasts millennials for",
+		"ans": [
+			{
+				"t": "Side part",
+				"p": 32
+			},
+			{
+				"t": "Skinny jeans",
+				"p": 21
+			},
+			{
+				"t": "Crying-laughing emoji",
+				"p": 13
+			},
+			{
+				"t": "Avocado toast",
+				"p": 9
+			},
+			{
+				"t": "Saying \"adulting\"",
+				"p": 8
+			},
+			{
+				"t": "Harry Potter houses",
+				"p": 6
+			},
+			{
+				"t": "\"Doggo\" talk",
+				"p": 5
+			},
+			{
+				"t": "Minion memes",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "genz",
+		"q": "Name a TikTok dance or trend",
+		"ans": [
+			{
+				"t": "Renegade",
+				"p": 30
+			},
+			{
+				"t": "Savage",
+				"p": 19
+			},
+			{
+				"t": "\"Oh no\" sound",
+				"p": 13
+			},
+			{
+				"t": "Wednesday dance",
+				"p": 9
+			},
+			{
+				"t": "\"It's corn\"",
+				"p": 8
+			},
+			{
+				"t": "NPC streaming",
+				"p": 5
+			},
+			{
+				"t": "Grimace Shake",
+				"p": 4
+			},
+			{
+				"t": "Thinking about the Roman Empire",
+				"p": 3
+			}
+		]
+	},
+	{
+		"era": "genz",
+		"q": "Name something in a Gen Z dorm room",
+		"ans": [
+			{
+				"t": "LED strip lights",
+				"p": 31
+			},
+			{
+				"t": "Mini fridge",
+				"p": 22
+			},
+			{
+				"t": "Ring light",
+				"p": 16
+			},
+			{
+				"t": "Stanley",
+				"p": 11,
+				"alt": "water bottle"
+			},
+			{
+				"t": "Posters",
+				"p": 9,
+				"alt": "tapestry"
+			},
+			{
+				"t": "Air fryer",
+				"p": 6
+			},
+			{
+				"t": "Gaming console",
+				"p": 4
+			},
+			{
+				"t": "Fairy lights",
+				"p": 3
+			}
+		]
+	},
+	{
+		"era": "genz",
+		"q": "Name a rapper Gen Z listens to",
+		"ans": [
+			{
+				"t": "Drake",
+				"p": 30
+			},
+			{
+				"t": "Travis Scott",
+				"p": 19
+			},
+			{
+				"t": "Kendrick Lamar",
+				"p": 16
+			},
+			{
+				"t": "Lil Uzi Vert",
+				"p": 8
+			},
+			{
+				"t": "Doja Cat",
+				"p": 7
+			},
+			{
+				"t": "Cardi B",
+				"p": 6
+			},
+			{
+				"t": "Megan Thee Stallion",
+				"p": 4
+			},
+			{
+				"t": "Juice WRLD",
+				"p": 3
+			}
+		]
+	},
+	{
+		"era": "genz",
+		"q": "Name a reason you'd get left on read",
+		"ans": [
+			{
+				"t": "Dry texting",
+				"p": 32
+			},
+			{
+				"t": "Double texting",
+				"p": 21
+			},
+			{
+				"t": "They're busy",
+				"p": 14
+			},
+			{
+				"t": "Said something cringe",
+				"p": 10
+			},
+			{
+				"t": "They're mad at you",
+				"p": 6
+			},
+			{
+				"t": "They fell asleep",
+				"p": 5
+			},
+			{
+				"t": "Ghosting",
+				"p": 4
+			},
+			{
+				"t": "Sent a paragraph",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "genz",
+		"q": "Name a superhero movie Gen Z grew up on",
+		"ans": [
+			{
+				"t": "Avengers: Endgame",
+				"p": 32
+			},
+			{
+				"t": "Spider-Man: No Way Home",
+				"p": 20
+			},
+			{
+				"t": "Black Panther",
+				"p": 13
+			},
+			{
+				"t": "Avengers: Infinity War",
+				"p": 12
+			},
+			{
+				"t": "Iron Man",
+				"p": 8
+			},
+			{
+				"t": "Into the Spider-Verse",
+				"p": 7
+			},
+			{
+				"t": "Guardians of the Galaxy",
+				"p": 6
+			},
+			{
+				"t": "Deadpool",
+				"p": 5
+			}
+		]
+	},
+	{
+		"era": "genz",
+		"q": "Name a pop star",
+		"ans": [
+			{
+				"t": "Taylor Swift",
+				"p": 33
+			},
+			{
+				"t": "Billie Eilish",
+				"p": 20
+			},
+			{
+				"t": "Ariana Grande",
+				"p": 12
+			},
+			{
+				"t": "Olivia Rodrigo",
+				"p": 9
+			},
+			{
+				"t": "Harry Styles",
+				"p": 6
+			},
+			{
+				"t": "Sabrina Carpenter",
+				"p": 5
+			},
+			{
+				"t": "Doja Cat",
+				"p": 4
+			},
+			{
+				"t": "Dua Lipa",
+				"p": 3
+			}
+		]
+	},
+	{
+		"era": "genz",
+		"q": "Name something Gen Z can't leave the house without",
+		"ans": [
+			{
+				"t": "Phone",
+				"p": 29
+			},
+			{
+				"t": "AirPods",
+				"p": 20
+			},
+			{
+				"t": "Charger",
+				"p": 15,
+				"alt": "power bank"
+			},
+			{
+				"t": "Stanley",
+				"p": 12,
+				"alt": "water bottle"
+			},
+			{
+				"t": "Wallet",
+				"p": 7,
+				"alt": "card"
+			},
+			{
+				"t": "Lip gloss",
+				"p": 6,
+				"alt": "Chapstick"
+			},
+			{
+				"t": "Keys",
+				"p": 3
+			},
+			{
+				"t": "Sunglasses",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "genz",
+		"q": "Name a show Gen Z binge-watched",
+		"ans": [
+			{
+				"t": "Stranger Things",
+				"p": 29
+			},
+			{
+				"t": "Euphoria",
+				"p": 22
+			},
+			{
+				"t": "Outer Banks",
+				"p": 12
+			},
+			{
+				"t": "The Office",
+				"p": 10
+			},
+			{
+				"t": "Squid Game",
+				"p": 9
+			},
+			{
+				"t": "Wednesday",
+				"p": 6
+			},
+			{
+				"t": "Riverdale",
+				"p": 4
+			},
+			{
+				"t": "Never Have I Ever",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "genz",
+		"q": "Name a sign someone is \"chronically online\"",
+		"ans": [
+			{
+				"t": "Screen time over 8 hours",
+				"p": 31
+			},
+			{
+				"t": "Talks in memes",
+				"p": 23
+			},
+			{
+				"t": "Knows every TikTok sound",
+				"p": 13
+			},
+			{
+				"t": "Doomscrolls in bed",
+				"p": 9
+			},
+			{
+				"t": "More online friends than real",
+				"p": 8
+			},
+			{
+				"t": "Phone always at 1%",
+				"p": 5
+			},
+			{
+				"t": "Posts every meal",
+				"p": 4
+			},
+			{
+				"t": "Fights in comment sections",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "genz",
+		"q": "Name a snack Gen Z loves",
+		"ans": [
+			{
+				"t": "Takis",
+				"p": 30
+			},
+			{
+				"t": "Hot Cheetos",
+				"p": 20
+			},
+			{
+				"t": "Goldfish",
+				"p": 12
+			},
+			{
+				"t": "Doritos",
+				"p": 10
+			},
+			{
+				"t": "Oreos",
+				"p": 6
+			},
+			{
+				"t": "Little Debbie",
+				"p": 5
+			},
+			{
+				"t": "Pringles",
+				"p": 4
+			},
+			{
+				"t": "Sour Patch Kids",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "genz",
+		"q": "Name a dream job for Gen Z",
+		"ans": [
+			{
+				"t": "Influencer",
+				"p": 31
+			},
+			{
+				"t": "YouTuber",
+				"p": 19
+			},
+			{
+				"t": "Streamer",
+				"p": 13
+			},
+			{
+				"t": "Nurse",
+				"p": 8
+			},
+			{
+				"t": "Entrepreneur",
+				"p": 7,
+				"alt": "own business"
+			},
+			{
+				"t": "Software engineer",
+				"p": 5
+			},
+			{
+				"t": "Doctor",
+				"p": 3
+			},
+			{
+				"t": "Pro gamer",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "genz",
+		"q": "Name a reason Gen Z quits a job",
+		"ans": [
+			{
+				"t": "Toxic boss",
+				"p": 33
+			},
+			{
+				"t": "Bad pay",
+				"p": 22
+			},
+			{
+				"t": "Burnout",
+				"p": 12
+			},
+			{
+				"t": "Bad hours",
+				"p": 9
+			},
+			{
+				"t": "Boring",
+				"p": 7
+			},
+			{
+				"t": "No remote work",
+				"p": 5
+			},
+			{
+				"t": "Found a better job",
+				"p": 3
+			},
+			{
+				"t": "The vibes were off",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "genz",
+		"q": "Name a classic meme",
+		"ans": [
+			{
+				"t": "Distracted boyfriend",
+				"p": 33
+			},
+			{
+				"t": "Woman yelling at cat",
+				"p": 23
+			},
+			{
+				"t": "Drake \"Hotline Bling\"",
+				"p": 14
+			},
+			{
+				"t": "\"This is fine\" dog",
+				"p": 10
+			},
+			{
+				"t": "Doge",
+				"p": 7
+			},
+			{
+				"t": "Kermit sipping tea",
+				"p": 6
+			},
+			{
+				"t": "Mocking SpongeBob",
+				"p": 4
+			},
+			{
+				"t": "Grumpy Cat",
+				"p": 3
+			}
+		]
+	},
+	{
+		"era": "genz",
+		"q": "Name a phone feature Gen Z can't live without",
+		"ans": [
+			{
+				"t": "Location sharing",
+				"p": 32,
+				"alt": "Find My"
+			},
+			{
+				"t": "Face ID",
+				"p": 20
+			},
+			{
+				"t": "Camera",
+				"p": 14
+			},
+			{
+				"t": "Do Not Disturb",
+				"p": 11
+			},
+			{
+				"t": "Snap streaks",
+				"p": 8
+			},
+			{
+				"t": "AirDrop",
+				"p": 7
+			},
+			{
+				"t": "Screen recording",
+				"p": 4
+			},
+			{
+				"t": "Dark mode",
+				"p": 3
+			}
+		]
+	},
+	{
+		"era": "genz",
+		"q": "Name a thing that makes something \"cringe\"",
+		"ans": [
+			{
+				"t": "Trying too hard",
+				"p": 31
+			},
+			{
+				"t": "Millennial humor",
+				"p": 23
+			},
+			{
+				"t": "Parents on TikTok",
+				"p": 14
+			},
+			{
+				"t": "Old memes",
+				"p": 9
+			},
+			{
+				"t": "Talking about your crush",
+				"p": 6
+			},
+			{
+				"t": "Cheesy pickup lines",
+				"p": 5
+			},
+			{
+				"t": "Fake deep quotes",
+				"p": 4
+			},
+			{
+				"t": "Dancing in public",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "alpha",
+		"q": "Name a Gen Alpha slang word",
+		"ans": [
+			{
+				"t": "Skibidi",
+				"p": 31
+			},
+			{
+				"t": "Rizz",
+				"p": 19
+			},
+			{
+				"t": "Six seven",
+				"p": 15,
+				"alt": "67"
+			},
+			{
+				"t": "Sigma",
+				"p": 11
+			},
+			{
+				"t": "Ohio",
+				"p": 4
+			},
+			{
+				"t": "Fanum tax",
+				"p": 3
+			},
+			{
+				"t": "Aura",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "alpha",
+		"q": "Name a Roblox game",
+		"ans": [
+			{
+				"t": "Adopt Me!",
+				"p": 29
+			},
+			{
+				"t": "Brookhaven",
+				"p": 22
+			},
+			{
+				"t": "Blox Fruits",
+				"p": 12
+			},
+			{
+				"t": "Grow a Garden",
+				"p": 9
+			},
+			{
+				"t": "Murder Mystery 2",
+				"p": 8
+			},
+			{
+				"t": "Dress to Impress",
+				"p": 7
+			},
+			{
+				"t": "Steal a Brainrot",
+				"p": 6
+			},
+			{
+				"t": "99 Nights in the Forest",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "alpha",
+		"q": "Name a YouTuber or streamer kids watch",
+		"ans": [
+			{
+				"t": "MrBeast",
+				"p": 30
+			},
+			{
+				"t": "IShowSpeed",
+				"p": 19
+			},
+			{
+				"t": "Kai Cenat",
+				"p": 16
+			},
+			{
+				"t": "Ryan's World",
+				"p": 12
+			},
+			{
+				"t": "Unspeakable",
+				"p": 6
+			},
+			{
+				"t": "Preston",
+				"p": 5
+			},
+			{
+				"t": "Ms. Rachel",
+				"p": 3
+			},
+			{
+				"t": "Jynxzi",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "alpha",
+		"q": "Name a kids' show",
+		"ans": [
+			{
+				"t": "Bluey",
+				"p": 29
+			},
+			{
+				"t": "Paw Patrol",
+				"p": 19
+			},
+			{
+				"t": "Peppa Pig",
+				"p": 12
+			},
+			{
+				"t": "Cocomelon",
+				"p": 9
+			},
+			{
+				"t": "SpongeBob",
+				"p": 8
+			},
+			{
+				"t": "Miraculous Ladybug",
+				"p": 5
+			},
+			{
+				"t": "The Amazing Digital Circus",
+				"p": 4
+			},
+			{
+				"t": "Spidey and His Amazing Friends",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "alpha",
+		"q": "Name a toy or collectible craze",
+		"ans": [
+			{
+				"t": "Labubu",
+				"p": 30
+			},
+			{
+				"t": "Squishmallows",
+				"p": 23
+			},
+			{
+				"t": "Pop It",
+				"p": 14
+			},
+			{
+				"t": "Fidget spinner",
+				"p": 10
+			},
+			{
+				"t": "L.O.L. Surprise!",
+				"p": 8
+			},
+			{
+				"t": "Pokémon cards",
+				"p": 6
+			},
+			{
+				"t": "Slime",
+				"p": 5
+			},
+			{
+				"t": "Beyblade X",
+				"p": 4
+			}
+		]
+	},
+	{
+		"era": "alpha",
+		"q": "Name something a Gen Alpha kid begs for",
+		"ans": [
+			{
+				"t": "iPad",
+				"p": 29
+			},
+			{
+				"t": "Robux",
+				"p": 19
+			},
+			{
+				"t": "V-Bucks",
+				"p": 16
+			},
+			{
+				"t": "A phone",
+				"p": 10
+			},
+			{
+				"t": "Nintendo Switch 2",
+				"p": 5
+			},
+			{
+				"t": "Labubu",
+				"p": 4
+			},
+			{
+				"t": "Prime drink",
+				"p": 3
+			},
+			{
+				"t": "Stanley cup",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "alpha",
+		"q": "Name a snack or drink Gen Alpha hypes",
+		"ans": [
+			{
+				"t": "Prime",
+				"p": 30
+			},
+			{
+				"t": "Takis",
+				"p": 22
+			},
+			{
+				"t": "Feastables",
+				"p": 16
+			},
+			{
+				"t": "Dubai chocolate",
+				"p": 11
+			},
+			{
+				"t": "Starbucks cake pop",
+				"p": 9,
+				"alt": "pink drink"
+			},
+			{
+				"t": "Lunchly",
+				"p": 3
+			},
+			{
+				"t": "Hot Cheetos",
+				"p": 2
+			},
+			{
+				"t": "Grimace Shake",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "alpha",
+		"q": "Name a video game Gen Alpha plays",
+		"ans": [
+			{
+				"t": "Roblox",
+				"p": 31
+			},
+			{
+				"t": "Minecraft",
+				"p": 20
+			},
+			{
+				"t": "Fortnite",
+				"p": 13
+			},
+			{
+				"t": "Mario Kart",
+				"p": 8
+			},
+			{
+				"t": "Gorilla Tag",
+				"p": 5
+			},
+			{
+				"t": "Pokémon",
+				"p": 4
+			},
+			{
+				"t": "Brawl Stars",
+				"p": 3
+			},
+			{
+				"t": "Animal Crossing",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "alpha",
+		"q": "Name an \"Italian brainrot\" or meme character",
+		"ans": [
+			{
+				"t": "Tung Tung Tung Sahur",
+				"p": 30
+			},
+			{
+				"t": "Tralalero Tralala",
+				"p": 23
+			},
+			{
+				"t": "Ballerina Cappuccina",
+				"p": 15
+			},
+			{
+				"t": "Bombardiro Crocodilo",
+				"p": 9
+			},
+			{
+				"t": "Skibidi Toilet",
+				"p": 8
+			},
+			{
+				"t": "Brr Brr Patapim",
+				"p": 7
+			},
+			{
+				"t": "Chimpanzini Bananini",
+				"p": 3
+			},
+			{
+				"t": "Lirili Larila",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "alpha",
+		"q": "Name a movie Gen Alpha kids loved",
+		"ans": [
+			{
+				"t": "KPop Demon Hunters",
+				"p": 32
+			},
+			{
+				"t": "A Minecraft Movie",
+				"p": 22
+			},
+			{
+				"t": "Frozen",
+				"p": 14,
+				"alt": "Frozen II"
+			},
+			{
+				"t": "Encanto",
+				"p": 8
+			},
+			{
+				"t": "Moana",
+				"p": 6,
+				"alt": "Moana 2"
+			},
+			{
+				"t": "Inside Out 2",
+				"p": 5
+			},
+			{
+				"t": "The Super Mario Bros. Movie",
+				"p": 4
+			},
+			{
+				"t": "Wicked",
+				"p": 3
+			}
+		]
+	},
+	{
+		"era": "alpha",
+		"q": "Name a singer Gen Alpha listens to",
+		"ans": [
+			{
+				"t": "Taylor Swift",
+				"p": 31
+			},
+			{
+				"t": "Sabrina Carpenter",
+				"p": 21
+			},
+			{
+				"t": "Olivia Rodrigo",
+				"p": 12
+			},
+			{
+				"t": "Huntr/x (KPop Demon Hunters)",
+				"p": 11
+			},
+			{
+				"t": "Billie Eilish",
+				"p": 9
+			},
+			{
+				"t": "Bad Bunny",
+				"p": 5
+			},
+			{
+				"t": "Ice Spice",
+				"p": 4
+			},
+			{
+				"t": "JoJo Siwa",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "alpha",
+		"q": "Name a reason a Gen Alpha kid has a meltdown",
+		"ans": [
+			{
+				"t": "Screen time is over",
+				"p": 30,
+				"alt": "iPad taken"
+			},
+			{
+				"t": "Wi-Fi is down",
+				"p": 19
+			},
+			{
+				"t": "Lost a game",
+				"p": 15
+			},
+			{
+				"t": "No Robux",
+				"p": 10
+			},
+			{
+				"t": "Bedtime",
+				"p": 7
+			},
+			{
+				"t": "Wrong snack",
+				"p": 4
+			},
+			{
+				"t": "Sibling took their stuff",
+				"p": 3
+			},
+			{
+				"t": "Homework",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "alpha",
+		"q": "Name a Fortnite emote or dance",
+		"ans": [
+			{
+				"t": "The Floss",
+				"p": 31
+			},
+			{
+				"t": "Default Dance",
+				"p": 22
+			},
+			{
+				"t": "Orange Justice",
+				"p": 12
+			},
+			{
+				"t": "Take the L",
+				"p": 10
+			},
+			{
+				"t": "The Griddy",
+				"p": 6
+			},
+			{
+				"t": "Electro Shuffle",
+				"p": 5
+			},
+			{
+				"t": "Hype",
+				"p": 4
+			},
+			{
+				"t": "Gangnam Style",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "alpha",
+		"q": "Name what Gen Alpha kids want to be when they grow up",
+		"ans": [
+			{
+				"t": "YouTuber",
+				"p": 32
+			},
+			{
+				"t": "Gamer",
+				"p": 19,
+				"alt": "streamer"
+			},
+			{
+				"t": "Doctor",
+				"p": 12
+			},
+			{
+				"t": "NBA",
+				"p": 11,
+				"alt": "NFL player"
+			},
+			{
+				"t": "Veterinarian",
+				"p": 8
+			},
+			{
+				"t": "Influencer",
+				"p": 5
+			},
+			{
+				"t": "Teacher",
+				"p": 4
+			},
+			{
+				"t": "Astronaut",
+				"p": 3
+			}
+		]
+	},
+	{
+		"era": "alpha",
+		"q": "Name a famous streamer",
+		"ans": [
+			{
+				"t": "IShowSpeed",
+				"p": 33
+			},
+			{
+				"t": "Kai Cenat",
+				"p": 23
+			},
+			{
+				"t": "Ninja",
+				"p": 16
+			},
+			{
+				"t": "Jynxzi",
+				"p": 12
+			},
+			{
+				"t": "CaseOh",
+				"p": 8
+			},
+			{
+				"t": "Duke Dennis",
+				"p": 6
+			}
+		]
+	},
+	{
+		"era": "alpha",
+		"q": "Name something in a Gen Alpha kid's backpack",
+		"ans": [
+			{
+				"t": "Chromebook",
+				"p": 32,
+				"alt": "iPad"
+			},
+			{
+				"t": "Stanley",
+				"p": 23,
+				"alt": "water bottle"
+			},
+			{
+				"t": "Squishmallow or Labubu keychain",
+				"p": 16
+			},
+			{
+				"t": "Snacks",
+				"p": 8
+			},
+			{
+				"t": "Fidget toy",
+				"p": 6
+			},
+			{
+				"t": "Phone",
+				"p": 5
+			},
+			{
+				"t": "Pencil case",
+				"p": 4
+			},
+			{
+				"t": "Headphones",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "alpha",
+		"q": "Name a word Gen Alpha uses for something bad",
+		"ans": [
+			{
+				"t": "Mid",
+				"p": 29
+			},
+			{
+				"t": "Cringe",
+				"p": 23
+			},
+			{
+				"t": "Ohio",
+				"p": 15
+			},
+			{
+				"t": "Cooked",
+				"p": 9
+			},
+			{
+				"t": "L",
+				"p": 6
+			},
+			{
+				"t": "NPC",
+				"p": 5
+			},
+			{
+				"t": "Sus",
+				"p": 4
+			},
+			{
+				"t": "Skibidi",
+				"p": 3
+			}
+		]
+	},
+	{
+		"era": "alpha",
+		"q": "Name something Gen Alpha thinks is \"old\"",
+		"ans": [
+			{
+				"t": "Facebook",
+				"p": 32
+			},
+			{
+				"t": "Landline phone",
+				"p": 23
+			},
+			{
+				"t": "DVDs",
+				"p": 14
+			},
+			{
+				"t": "Cash",
+				"p": 11
+			},
+			{
+				"t": "Email",
+				"p": 8
+			},
+			{
+				"t": "Crying-laughing emoji",
+				"p": 4
+			},
+			{
+				"t": "Cable TV",
+				"p": 3
+			},
+			{
+				"t": "Millennials",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "alpha",
+		"q": "Name a Bluey character",
+		"ans": [
+			{
+				"t": "Bluey",
+				"p": 31
+			},
+			{
+				"t": "Bingo",
+				"p": 22
+			},
+			{
+				"t": "Bandit",
+				"p": 12,
+				"alt": "Dad"
+			},
+			{
+				"t": "Chilli",
+				"p": 9,
+				"alt": "Mum"
+			},
+			{
+				"t": "Muffin",
+				"p": 6
+			},
+			{
+				"t": "Socks",
+				"p": 5
+			},
+			{
+				"t": "Uncle Stripe",
+				"p": 4
+			},
+			{
+				"t": "Mackenzie",
+				"p": 3
+			}
+		]
+	},
+	{
+		"era": "alpha",
+		"q": "Name a Pokémon",
+		"ans": [
+			{
+				"t": "Pikachu",
+				"p": 33
+			},
+			{
+				"t": "Charizard",
+				"p": 21
+			},
+			{
+				"t": "Eevee",
+				"p": 12
+			},
+			{
+				"t": "Mewtwo",
+				"p": 11
+			},
+			{
+				"t": "Bulbasaur",
+				"p": 7
+			},
+			{
+				"t": "Squirtle",
+				"p": 6
+			},
+			{
+				"t": "Gengar",
+				"p": 5
+			},
+			{
+				"t": "Lucario",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "alpha",
+		"q": "Name something parents limit for Gen Alpha",
+		"ans": [
+			{
+				"t": "Screen time",
+				"p": 29
+			},
+			{
+				"t": "Sugar",
+				"p": 21
+			},
+			{
+				"t": "YouTube",
+				"p": 15
+			},
+			{
+				"t": "Robux",
+				"p": 12,
+				"alt": "in-game spending"
+			},
+			{
+				"t": "Bedtime",
+				"p": 7
+			},
+			{
+				"t": "Phone",
+				"p": 5
+			},
+			{
+				"t": "Video games",
+				"p": 4
+			},
+			{
+				"t": "TikTok",
+				"p": 3
+			}
+		]
+	},
+	{
+		"era": "alpha",
+		"q": "Name a hot gift for kids right now",
+		"ans": [
+			{
+				"t": "Nintendo Switch 2",
+				"p": 30
+			},
+			{
+				"t": "Labubu",
+				"p": 23
+			},
+			{
+				"t": "iPad",
+				"p": 14
+			},
+			{
+				"t": "Pokémon cards",
+				"p": 11
+			},
+			{
+				"t": "Squishmallows",
+				"p": 5
+			},
+			{
+				"t": "Lego",
+				"p": 4
+			},
+			{
+				"t": "Robux gift card",
+				"p": 3
+			},
+			{
+				"t": "Meta Quest",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "alpha",
+		"q": "Name something Gen Alpha kids yell randomly",
+		"ans": [
+			{
+				"t": "\"Six seven!\"",
+				"p": 29
+			},
+			{
+				"t": "\"Skibidi!\"",
+				"p": 20
+			},
+			{
+				"t": "\"SIUUU!\"",
+				"p": 15
+			},
+			{
+				"t": "\"Let him cook!\"",
+				"p": 12
+			},
+			{
+				"t": "\"Sigma!\"",
+				"p": 8
+			},
+			{
+				"t": "\"W rizz!\"",
+				"p": 7
+			},
+			{
+				"t": "\"Bro thinks he's...\"",
+				"p": 3
+			},
+			{
+				"t": "\"It's corn!\"",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "alpha",
+		"q": "Name a way Gen Alpha kids \"mog\" or flex",
+		"ans": [
+			{
+				"t": "Mewing",
+				"p": 29,
+				"alt": "jawline"
+			},
+			{
+				"t": "Aura points",
+				"p": 21
+			},
+			{
+				"t": "New shoes",
+				"p": 14,
+				"alt": "drip"
+			},
+			{
+				"t": "Rare Roblox pets",
+				"p": 11
+			},
+			{
+				"t": "Skins",
+				"p": 6,
+				"alt": "emotes"
+			},
+			{
+				"t": "Labubu collection",
+				"p": 5
+			},
+			{
+				"t": "Stanley cup collection",
+				"p": 4
+			},
+			{
+				"t": "Phone or AirPods",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "alpha",
+		"q": "Name something a Gen Alpha kid does on an iPad",
+		"ans": [
+			{
+				"t": "Watch YouTube",
+				"p": 30
+			},
+			{
+				"t": "Play Roblox",
+				"p": 23
+			},
+			{
+				"t": "Play Minecraft",
+				"p": 15
+			},
+			{
+				"t": "Toca Boca",
+				"p": 8
+			},
+			{
+				"t": "Draw",
+				"p": 7
+			},
+			{
+				"t": "FaceTime",
+				"p": 5
+			},
+			{
+				"t": "Homework",
+				"p": 4
+			},
+			{
+				"t": "Watch Bluey",
+				"p": 2,
+				"alt": "cartoons"
+			}
+		]
+	},
+	{
+		"era": "alpha",
+		"q": "Name a Gen Alpha word for something cool or impressive",
+		"ans": [
+			{
+				"t": "Aura",
+				"p": 33
+			},
+			{
+				"t": "Sigma",
+				"p": 23
+			},
+			{
+				"t": "W",
+				"p": 13
+			},
+			{
+				"t": "Goated",
+				"p": 9
+			},
+			{
+				"t": "Fire",
+				"p": 6
+			},
+			{
+				"t": "Valid",
+				"p": 5
+			},
+			{
+				"t": "Bussin'",
+				"p": 4
+			},
+			{
+				"t": "Slay",
+				"p": 3
+			}
+		]
+	},
+	{
+		"era": "alpha",
+		"q": "Name a gadget every Gen Alpha kid wants",
+		"ans": [
+			{
+				"t": "iPad",
+				"p": 30,
+				"alt": "tablet"
+			},
+			{
+				"t": "Nintendo Switch",
+				"p": 19
+			},
+			{
+				"t": "Phone",
+				"p": 12
+			},
+			{
+				"t": "AirPods",
+				"p": 11,
+				"alt": "wireless headphones"
+			},
+			{
+				"t": "Apple Watch",
+				"p": 6,
+				"alt": "smartwatch"
+			},
+			{
+				"t": "VR headset",
+				"p": 5,
+				"alt": "Meta Quest"
+			},
+			{
+				"t": "Gaming PC",
+				"p": 3
+			},
+			{
+				"t": "Chromebook",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "alpha",
+		"q": "Name a word Gen Alpha uses that parents don't understand",
+		"ans": [
+			{
+				"t": "Skibidi",
+				"p": 33
+			},
+			{
+				"t": "Rizz",
+				"p": 19
+			},
+			{
+				"t": "Six seven",
+				"p": 9,
+				"alt": "6-7"
+			},
+			{
+				"t": "Delulu",
+				"p": 8
+			},
+			{
+				"t": "Lore",
+				"p": 6
+			},
+			{
+				"t": "Fanum tax",
+				"p": 5
+			},
+			{
+				"t": "Mewing",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "mil",
+		"q": "Name a hair product every Black household had in the '90s",
+		"ans": [
+			{
+				"t": "Blue Magic",
+				"p": 33
+			},
+			{
+				"t": "Pink Lotion",
+				"p": 22,
+				"alt": "Luster's Pink"
+			},
+			{
+				"t": "Eco Styler gel",
+				"p": 15
+			},
+			{
+				"t": "Just for Me relaxer",
+				"p": 8
+			},
+			{
+				"t": "Murray's pomade",
+				"p": 7
+			},
+			{
+				"t": "Dax",
+				"p": 6
+			},
+			{
+				"t": "Sulfur8",
+				"p": 5
+			},
+			{
+				"t": "Doo Gro",
+				"p": 4
+			}
+		]
+	},
+	{
+		"era": "genz",
+		"q": "Name a Black-owned hair care brand",
+		"ans": [
+			{
+				"t": "Mielle Organics",
+				"p": 31
+			},
+			{
+				"t": "SheaMoisture",
+				"p": 23
+			},
+			{
+				"t": "Carol's Daughter",
+				"p": 13
+			},
+			{
+				"t": "Pattern Beauty",
+				"p": 9
+			},
+			{
+				"t": "Camille Rose",
+				"p": 8
+			},
+			{
+				"t": "The Mane Choice",
+				"p": 6
+			},
+			{
+				"t": "TGIN",
+				"p": 3
+			},
+			{
+				"t": "Taliah Waajid",
+				"p": 2
+			}
+		]
+	},
+	{
+		"era": "mil",
+		"q": "Name a Black-owned natural hair brand from the 2010s natural hair movement",
+		"ans": [
+			{
+				"t": "Carol's Daughter",
+				"p": 29
+			},
+			{
+				"t": "Camille Rose",
+				"p": 19
+			},
+			{
+				"t": "Kinky-Curly",
+				"p": 12
+			},
+			{
+				"t": "Eden BodyWorks",
+				"p": 9
+			},
+			{
+				"t": "Jane Carter Solution",
+				"p": 8
+			},
+			{
+				"t": "Oyin Handmade",
+				"p": 6
+			},
+			{
+				"t": "Design Essentials",
+				"p": 5
+			},
+			{
+				"t": "Curls",
+				"p": 4
+			}
+		]
+	}
+];
+// src/games/feud/rules.ts
+var ROUND_OPTIONS$3 = [4, 6];
+var ERA_OPTIONS = [
+	"rotate",
+	"mil",
+	"genz",
+	"alpha"
+];
+var LEVELS$2 = [
+	"medium",
+	"challenging",
+	"hard"
+];
+/** Answers on the board and strikes allowed, by difficulty. */
+var BOARD = {
+	medium: {
+		answers: 6,
+		strikes: 3
+	},
+	challenging: {
+		answers: 7,
+		strikes: 3
+	},
+	hard: {
+		answers: 8,
+		strikes: 2
+	}
+};
+var surveyOf = (s) => SURVEYS[s.deck[s.idx]];
+var boardSize = (s) => Math.min(BOARD[s.level].answers, surveyOf(s).ans.length);
+var strikeLimit = (s) => BOARD[s.level].strikes;
+/** Second-to-last round pays double, the last triple. */
+function multOf(s) {
+	if (s.total >= 3 && s.idx === s.total - 1) return 3;
+	if (s.total >= 3 && s.idx === s.total - 2) return 2;
+	return 1;
+}
+var atOf$3 = (s) => `${s.idx}:${s.phase}:${s.found.filter((f) => f !== null).length}:${s.strikes}`;
+function buildDeck$2(era, total, rng) {
+	const byEra = (e) => shuffle$2(SURVEYS.flatMap((x, i) => x.era === e ? [i] : []), rng);
+	if (era !== "rotate") return byEra(era).slice(0, total);
+	const piles = shuffle$2([
+		"mil",
+		"genz",
+		"alpha"
+	], rng).map(byEra);
+	return Array.from({ length: total }, (_, i) => piles[i % 3][Math.floor(i / 3)]);
+}
+function createState$13(players, options, rng) {
+	if (players < 2 || players > 4) throw new Error("Era Feud needs 2–4 players");
+	const total = ROUND_OPTIONS$3.includes(options.rounds) ? options.rounds : 4;
+	const era = ERA_OPTIONS.includes(options.era) ? options.era : "rotate";
+	const s = {
+		players,
+		level: LEVELS$2.includes(options.level) ? options.level : "medium",
+		deck: buildDeck$2(era, total, rng),
+		total,
+		idx: 0,
+		phase: "faceoff",
+		found: [],
+		bank: 0,
+		controller: null,
+		strikes: 0,
+		misses: [],
+		guesses: Array.from({ length: players }, () => null),
+		order: [],
+		scores: Array.from({ length: players }, () => 0),
+		last: null,
+		result: { kind: "playing" }
+	};
+	return {
+		...s,
+		found: Array.from({ length: boardSize(s) }, () => null)
+	};
+}
+var words = (t) => t.split(" ").filter(Boolean);
+var digits = (t) => t.match(/\d+/g)?.join(" ") ?? "";
+var contains = (big, small) => small.length > 0 && big.some((_, i) => small.every((w, j) => big[i + j] === w));
+function forms$1(t, alt) {
+	const base = [
+		t,
+		t.replace(/\(.*?\)/g, ""),
+		...(t.match(/\((.*?)\)/g) ?? []).map((m) => m.slice(1, -1)),
+		...alt ? alt.split(/[,/]/) : []
+	];
+	return [...new Set(base.map(norm).filter(Boolean))];
+}
+/** How well a typed answer matches a board answer: 2 = the answer itself, 1 = clearly part of it, 0 = no. */
+function matchLevel(text, t, alt) {
+	const g = norm(text);
+	if (!g) return 0;
+	let best = 0;
+	for (const f of forms$1(t, alt)) {
+		if (digits(g) !== digits(f)) continue;
+		if (closeEnough(g, f)) return 2;
+		const gw = words(g);
+		const fw = words(f);
+		if (g.replace(/ /g, "").length >= 4 && contains(fw, gw) && g.length * 2 >= f.length || f.replace(/ /g, "").length >= 4 && contains(gw, fw) && gw.length <= fw.length + 3) best = 1;
+	}
+	return best;
+}
+/** The board answer a typed answer names: the best match, the highest on the board first. */
+function findAnswer(s, text, includeFound = false) {
+	const ans = surveyOf(s).ans.slice(0, boardSize(s));
+	let pick = -1;
+	let level = 0;
+	ans.forEach((a, i) => {
+		if (!includeFound && s.found[i] !== null && s.found[i] !== void 0) return;
+		const m = matchLevel(text, a.t, a.alt);
+		if (m > level) {
+			level = m;
+			pick = i;
+		}
+	});
+	return pick;
+}
+var seatsOf$1 = (s) => Array.from({ length: s.players }, (_, i) => i);
+var stealers = (s) => seatsOf$1(s).filter((i) => i !== s.controller);
+function waiting$3(s) {
+	if (s.result.kind !== "playing") return [];
+	if (s.phase === "play") return s.controller === null ? [] : [s.controller];
+	return (s.phase === "faceoff" ? seatsOf$1(s) : stealers(s)).filter((i) => !s.order.includes(i));
+}
+function reveal$2(s, i, seat) {
+	const p = surveyOf(s).ans[i].p * multOf(s);
+	return {
+		...s,
+		found: s.found.map((f, j) => j === i ? seat : f),
+		bank: s.bank + p
+	};
+}
+var cleared = (s) => s.found.every((f) => f !== null);
+function endRound$3(s, winner, how, events) {
+	const scores = s.scores.map((n, i) => i === winner ? n + s.bank : n);
+	const last = {
+		survey: s.deck[s.idx],
+		found: s.found,
+		winner,
+		bank: s.bank,
+		how,
+		mult: multOf(s)
+	};
+	events.push({
+		kind: "round",
+		winner,
+		how
+	});
+	const base = {
+		...s,
+		scores,
+		last,
+		phase: "faceoff",
+		bank: 0,
+		controller: null,
+		strikes: 0,
+		misses: [],
+		guesses: s.guesses.map(() => null),
+		order: []
+	};
+	if (s.idx + 1 >= s.total) {
+		const best = Math.max(...scores);
+		const winners = seatsOf$1(s).filter((i) => scores[i] === best);
+		events.push({
+			kind: "win",
+			winners
+		});
+		return {
+			...base,
+			result: {
+				kind: "won",
+				winners
+			}
+		};
+	}
+	const next = {
+		...base,
+		idx: s.idx + 1
+	};
+	return {
+		...next,
+		found: Array.from({ length: boardSize(next) }, () => null)
+	};
+}
+function settleFaceoff(s, events) {
+	let next = s;
+	let best = 1e400;
+	let controller = null;
+	const order = [...s.order, ...seatsOf$1(s).filter((i) => !s.order.includes(i))];
+	for (const seat of order) {
+		const text = s.guesses[seat];
+		if (!text) continue;
+		const i = findAnswer(next, text);
+		if (i < 0) {
+			const dup = findAnswer(next, text, true);
+			if (dup >= 0 && dup < best) {
+				best = dup;
+				controller = seat;
+			}
+			continue;
+		}
+		next = reveal$2(next, i, seat);
+		events.push({
+			kind: "hit",
+			seat,
+			answer: i
+		});
+		if (i < best) {
+			best = i;
+			controller = seat;
+		}
+	}
+	if (controller === null) controller = s.idx % s.players;
+	next = {
+		...next,
+		phase: "play",
+		controller,
+		guesses: s.guesses.map(() => null),
+		order: []
+	};
+	events.push({
+		kind: "control",
+		seat: controller
+	});
+	return cleared(next) ? endRound$3(next, controller, "clear", events) : next;
+}
+function settleSteal(s, events) {
+	for (const seat of s.order) {
+		const i = findAnswer(s, s.guesses[seat] ?? "");
+		if (i >= 0) {
+			events.push({
+				kind: "hit",
+				seat,
+				answer: i
+			});
+			return endRound$3(reveal$2(s, i, seat), seat, "steal", events);
+		}
+	}
+	return endRound$3(s, s.controller, "held", events);
+}
+function strike(s, miss, events) {
+	const next = {
+		...s,
+		strikes: s.strikes + 1,
+		misses: [...s.misses, miss]
+	};
+	events.push({
+		kind: "strike",
+		count: next.strikes
+	});
+	return next.strikes >= strikeLimit(s) ? {
+		...next,
+		phase: "steal",
+		order: [],
+		guesses: s.guesses.map(() => null)
+	} : next;
+}
+function canMove$5(s, seat) {
+	return waiting$3(s).includes(seat);
+}
+function legalMoves$12(s, seat) {
+	if (!canMove$5(s, seat)) return [];
+	return surveyOf(s).ans.slice(0, boardSize(s)).filter((_, i) => s.found[i] === null).map((a) => ({
+		kind: "guess",
+		text: a.t
+	}));
+}
+function applyMove$15(state, seat, move) {
+	if (state.result.kind !== "playing") throw new Error("game over");
+	if (move?.at !== void 0 && move.at !== atOf$3(state)) throw new Error("Too late, the board moved on.");
+	if (!canMove$5(state, seat)) throw new Error(state.phase === "play" ? "It’s not your turn." : "You already locked in.");
+	if (move?.kind !== "guess" || typeof move.text !== "string") throw new Error("Type an answer.");
+	const text = move.text.replace(/\s+/g, " ").trim().slice(0, 60);
+	if (!norm(text)) throw new Error("Type an answer.");
+	const events = [];
+	if (state.phase === "play") {
+		const i = findAnswer(state, text);
+		if (i < 0 && findAnswer(state, text, true) >= 0) throw new Error("That one’s already on the board.");
+		if (i < 0) return {
+			state: strike(state, text, events),
+			events
+		};
+		const s = reveal$2(state, i, seat);
+		events.push({
+			kind: "hit",
+			seat,
+			answer: i
+		});
+		return {
+			state: cleared(s) ? endRound$3(s, seat, "clear", events) : s,
+			events
+		};
+	}
+	const s = {
+		...state,
+		guesses: state.guesses.map((g, i) => i === seat ? text : g),
+		order: [...state.order, seat]
+	};
+	events.push({
+		kind: "locked",
+		seat
+	});
+	if (waiting$3(s).length) return {
+		state: s,
+		events
+	};
+	return {
+		state: s.phase === "faceoff" ? settleFaceoff(s, events) : settleSteal(s, events),
+		events
+	};
+}
+/** Time is up: a face-off or steal goes with the answers that are in; in play it is a strike. */
+function onTimeout$12(state) {
+	if (state.result.kind !== "playing") return {
+		state,
+		events: []
+	};
+	const events = [];
+	if (state.phase === "faceoff") return {
+		state: settleFaceoff(state, events),
+		events
+	};
+	if (state.phase === "steal") return {
+		state: settleSteal(state, events),
+		events
+	};
+	return {
+		state: strike(state, "⏱ out of time", events),
+		events
+	};
+}
+/** The computer knows the popular answers some of the time. */
+function chooseMove$13(s, _seat, level, rng) {
+	const at = atOf$3(s);
+	const open = legalMoves$12(s, _seat);
+	const odds = level === "simple" ? .45 : .7;
+	if (open.length && rng() < odds) return {
+		...open[Math.min(open.length - 1, Math.floor(rng() * rng() * open.length))],
+		at
+	};
+	const shown = new Set(surveyOf(s).ans.map((a) => norm(a.t)));
+	const other = SURVEYS.flatMap((x) => x.ans.map((a) => a.t)).filter((t) => !shown.has(norm(t)) && findAnswer(s, t, true) < 0);
+	return {
+		kind: "guess",
+		text: other[randomInt(rng, other.length)] ?? "Pass",
+		at
+	};
+}
+var feudRules = {
+	id: "feud",
+	minPlayers: 2,
+	maxPlayers: 4,
+	setup: (players, options, rng) => createState$13(players, options ?? {}, rng),
+	currentSeat: (s) => waiting$3(s)[0] ?? null,
+	canMove: canMove$5,
+	turnKey: (s) => atOf$3(s),
+	legalMoves: legalMoves$12,
+	applyMove: (s, seat, move) => applyMove$15(s, seat, move),
+	onTimeout: (s) => onTimeout$12(s),
+	status: (s) => s.result,
+	chooseMove: chooseMove$13
+};
+/** Hide other players' face-off and steal answers until they are scored. */
+function redactFeud(s, seat, over) {
+	if (over) return s;
+	return {
+		...s,
+		guesses: s.guesses.map((g, i) => i === seat ? g : null)
+	};
 }
 // src/games/bluff/prompts.ts
 var PROMPTS = [
@@ -18188,6 +21700,18 @@ var ONLINE_GAMES = {
 		concurrent: true,
 		pauseAfter: (events) => events.some((e) => e.kind === "reveal") ? 4500 : 0
 	},
+	feud: {
+		rules: feudRules,
+		turnSeconds: 25,
+		options: (c) => ({
+			rounds: feudRounds(c.settings?.rounds),
+			era: feudEra(c.settings?.era),
+			level: feudLevel(c.settings?.level)
+		}),
+		redact: (s, seat, over) => redactFeud(s, seat, over),
+		concurrent: true,
+		pauseAfter: (events) => events.some((e) => e.kind === "round") ? 6e3 : 0
+	},
 	bluff: {
 		rules: bluffRules,
 		turnSeconds: 45,
@@ -18370,6 +21894,19 @@ function riddleCount(raw) {
 /** Riddle difficulty; unknown values become The Climb. */
 function riddleLevel(raw) {
 	return LEVELS.includes(raw) ? raw : "climb";
+}
+/** Rounds in an Era Feud game; unknown values become 4. */
+function feudRounds(raw) {
+	const n = Number(raw);
+	return ROUND_OPTIONS$3.includes(n) ? n : 4;
+}
+/** Era Feud generation; unknown values rotate. */
+function feudEra(raw) {
+	return ERA_OPTIONS.includes(raw) ? raw : "rotate";
+}
+/** Era Feud difficulty; unknown values become medium. */
+function feudLevel(raw) {
+	return LEVELS$2.includes(raw) ? raw : "medium";
 }
 /** Facts in a Bluff Master game; unknown values become 5. */
 function bluffRounds(raw) {
@@ -18664,6 +22201,72 @@ var GAMES = [
 				}
 			]
 		}]
+	},
+	{
+		id: "feud",
+		name: "Era Feud",
+		tagline: "Millennials, Gen Z, Gen Alpha: name the top answers.",
+		minPlayers: 2,
+		maxPlayers: 4,
+		theme: "theme-feud",
+		turnSeconds: 25,
+		ready: true,
+		settings: [
+			{
+				id: "era",
+				label: "Generation",
+				hint: "Rotate gives every round a different generation.",
+				options: [
+					{
+						id: "rotate",
+						label: "Rotate"
+					},
+					{
+						id: "mil",
+						label: "Millennials"
+					},
+					{
+						id: "genz",
+						label: "Gen Z"
+					},
+					{
+						id: "alpha",
+						label: "Gen Alpha"
+					}
+				]
+			},
+			{
+				id: "level",
+				label: "Difficulty",
+				hint: "Medium: top 6 answers, 3 strikes. Challenging: top 7, 3 strikes. Hard: all 8, 2 strikes.",
+				options: [
+					{
+						id: "medium",
+						label: "Medium"
+					},
+					{
+						id: "challenging",
+						label: "Challenging"
+					},
+					{
+						id: "hard",
+						label: "Hard"
+					}
+				]
+			},
+			{
+				id: "rounds",
+				label: "Rounds",
+				hint: "The second-to-last round pays double, the last pays triple.",
+				options: [{
+					id: "4",
+					label: "4 rounds"
+				}, {
+					id: "6",
+					label: "6 rounds"
+				}]
+			}
+		]
 	},
 	{
 		id: "bluff",

@@ -13,6 +13,7 @@ import { fourRules } from '../games/four/rules';
 import { tttRules } from '../games/ttt/rules';
 import { ludiRules } from '../games/ludi/rules';
 import { TURN_OPTIONS as TIMELINE_TURNS, timelineRules } from '../games/timeline/rules';
+import { ERA_OPTIONS as FEUD_ERAS, LEVELS as FEUD_LEVELS, ROUND_OPTIONS as FEUD_ROUNDS, feudRules, redactFeud, type EraOption, type FeudLevel, type FeudState } from '../games/feud/rules';
 import { LEVELS as BLUFF_LEVELS, ROUND_OPTIONS as BLUFF_ROUNDS, bluffRules, redactBluff, type BluffLevel, type BluffState } from '../games/bluff/rules';
 import { PUZZLE_COUNTS, hiddenLinkRules } from '../games/hiddenlink/rules';
 import { ROUND_OPTIONS as BID_ROUNDS, bidProveRules, redactBidProve, type BidProveState } from '../games/bidprove/rules';
@@ -117,6 +118,16 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
     concurrent: true,
     // Time to read the answer before the next card's clock starts.
     pauseAfter: (events) => (events.some((e) => e.kind === 'reveal') ? 4500 : 0),
+  },
+  feud: {
+    rules: feudRules,
+    turnSeconds: 25,
+    options: (c) => ({ rounds: feudRounds(c.settings?.rounds), era: feudEra(c.settings?.era), level: feudLevel(c.settings?.level) }),
+    redact: (s, seat, over) => redactFeud(s as FeudState, seat, over),
+    // Face-offs and steals are answered by everyone at once.
+    concurrent: true,
+    // Time to read the full board before the next round's clock starts.
+    pauseAfter: (events) => (events.some((e) => e.kind === 'round') ? 6000 : 0),
   },
   bluff: {
     rules: bluffRules,
@@ -281,6 +292,22 @@ export function riddleCount(raw: unknown): number {
 /** Riddle difficulty; unknown values become The Climb. */
 export function riddleLevel(raw: unknown): RiddleLevel {
   return (LEVELS as readonly unknown[]).includes(raw) ? (raw as RiddleLevel) : 'climb';
+}
+
+/** Rounds in an Era Feud game; unknown values become 4. */
+export function feudRounds(raw: unknown): number {
+  const n = Number(raw);
+  return (FEUD_ROUNDS as readonly number[]).includes(n) ? n : 4;
+}
+
+/** Era Feud generation; unknown values rotate. */
+export function feudEra(raw: unknown): EraOption {
+  return (FEUD_ERAS as readonly unknown[]).includes(raw) ? (raw as EraOption) : 'rotate';
+}
+
+/** Era Feud difficulty; unknown values become medium. */
+export function feudLevel(raw: unknown): FeudLevel {
+  return (FEUD_LEVELS as readonly unknown[]).includes(raw) ? (raw as FeudLevel) : 'medium';
 }
 
 /** Facts in a Bluff Master game; unknown values become 5. */

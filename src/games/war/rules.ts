@@ -8,9 +8,13 @@
  * face down and flip one more; the highest of those takes the whole pot (ties
  * go to war again). A tied player with no cards left drops out of that war.
  *
- * Quick game: most cards after 40 battles wins (a tie shares the win).
- * Full game: play until one player has every card (stops at a long safety
+ * Timed game (15, 30 or 60 minutes): when time is up, the battle in progress
+ * finishes (wars included), then most cards wins (a tie shares the win).
+ * Unlimited: play until one player has every card (stops at a long safety
  * limit, then most cards wins).
+ *
+ * The clock is read only to decide whether time is up between battles. In a
+ * room that is the server's clock; on one screen, this device's.
  *
  * The order of each pile, and face-down war cards, are hidden information.
  */
@@ -18,18 +22,31 @@ import type { GameEvent, GameRules, GameStatus, Rng, Seat, Transition } from '..
 import { shuffle } from '../../engine/rng';
 
 export type Card = string;
-export type WarLength = 'quick' | 'full';
+/** Minutes for a timed game, or 'full' for unlimited. */
+export type WarLength = '15' | '30' | '60' | 'full';
+export const WAR_LENGTHS: readonly WarLength[] = ['15', '30', '60', 'full'];
 
 export interface WarOptions {
   length?: WarLength;
+}
+
+/** Unknown or old values ('quick') become a 15-minute game. */
+export function warLength(raw: unknown): WarLength {
+  return WAR_LENGTHS.includes(raw as WarLength) ? (raw as WarLength) : '15';
+}
+
+let clock = () => Date.now();
+/** Tests only: replace the clock. */
+export function setWarClock(f: () => number) {
+  clock = f;
 }
 
 export const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
 export const rankOf = (c: Card) => c.slice(0, -1);
 export const power = (c: Card) => RANKS.indexOf(rankOf(c));
 
-export const QUICK_BATTLES = 40;
-export const FULL_LIMIT = 2000;
+/** Safety stop for an unlimited game that never ends on its own. */
+export const FULL_LIMIT = 5000;
 
 export interface Battle {
   /** Face-up cards flipped in the deciding round. */
@@ -43,6 +60,8 @@ export interface Battle {
 
 export interface WarState {
   length: WarLength;
+  /** When a timed game stops starting new battles (epoch ms), or null for unlimited. */
+  endsAt: number | null;
   /** Face-down piles; index 0 is the top. */
   piles: Card[][];
   /** Every card in the middle, face down or up. */
@@ -76,8 +95,8 @@ function finish(piles: Card[][]): GameStatus {
 /** Starts the next battle, or ends the game. */
 function nextBattle(s: Omit<WarState, 'contenders' | 'turn' | 'up' | 'wars'>, players: number): WarState {
   const holding = s.piles.flatMap((p, i) => (p.length > 0 ? [i] : []));
-  const limit = s.length === 'quick' ? QUICK_BATTLES : FULL_LIMIT;
-  const over = holding.length <= 1 || s.battles >= limit;
+  const timeUp = s.endsAt !== null && clock() >= s.endsAt;
+  const over = holding.length <= 1 || timeUp || s.battles >= FULL_LIMIT;
   return {
     ...s,
     up: Array(players).fill(null),
@@ -93,7 +112,9 @@ export function createState(players: number, options: WarOptions, rng: Rng): War
   const deck = shuffle(makeDeck(), rng);
   const each = Math.floor(52 / players);
   const piles = Array.from({ length: players }, (_, i) => deck.slice(i * each, (i + 1) * each));
-  return nextBattle({ length: options.length === 'full' ? 'full' : 'quick', piles, pot: [], battles: 0, last: null, result: { kind: 'playing' } }, players);
+  const length = warLength(options.length);
+  const endsAt = length === 'full' ? null : clock() + Number(length) * 60_000;
+  return nextBattle({ length, endsAt, piles, pot: [], battles: 0, last: null, result: { kind: 'playing' } }, players);
 }
 
 export function legalMoves(s: WarState, seat: Seat): WarMove[] {
@@ -136,7 +157,7 @@ export function applyMove(state: WarState, seat: Seat, _move: WarMove, rng: Rng)
   piles[winner] = [...piles[winner]!, ...shuffle(pot, rng)];
   const last: Battle = { flips, winner, size: pot.length, wars: state.wars };
   events.push({ kind: 'battle', seat: winner, size: pot.length, wars: state.wars });
-  const next = nextBattle({ length: state.length, piles, pot: [], battles: state.battles + 1, last, result: { kind: 'playing' } }, piles.length);
+  const next = nextBattle({ length: state.length, endsAt: state.endsAt, piles, pot: [], battles: state.battles + 1, last, result: { kind: 'playing' } }, piles.length);
   if (next.result.kind === 'won') events.push({ kind: 'win', winners: next.result.winners });
   return { state: next, events };
 }

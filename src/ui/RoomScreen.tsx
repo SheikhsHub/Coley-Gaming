@@ -14,6 +14,7 @@ import { SketchRoomScreen } from '../games/sketch/SketchRoomScreen';
 import type { Variant } from '../games/checkers/rules';
 import { MorrisScreen } from '../games/morris/MorrisScreen';
 import { WarScreen } from '../games/war/WarScreen';
+import { warLength } from '../games/war/rules';
 import { TttScreen } from '../games/ttt/TttScreen';
 import { FourScreen } from '../games/four/FourScreen';
 import { GoFishScreen } from '../games/gofish/GoFishScreen';
@@ -519,7 +520,7 @@ function GameFor({ view, online, onExit }: { view: SeatView; online: OnlineHandl
     case 'four':
       return <FourScreen {...common} />;
     case 'war':
-      return <WarScreen {...common} length={config.settings?.length === 'full' ? 'full' : 'quick'} />;
+      return <WarScreen {...common} length={warLength(config.settings?.length)} />;
     case 'ttt':
       return <TttScreen {...common} variant={config.variant === 'modern' ? 'modern' : 'classic'} />;
     case 'gofish':

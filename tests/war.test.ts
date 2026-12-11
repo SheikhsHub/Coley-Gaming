@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { applyMove, createState, redactWar, warRules, QUICK_BATTLES, type WarState } from '../src/games/war/rules';
+import { afterEach } from 'vitest';
+import { applyMove, createState, redactWar, setWarClock, warLength, warRules, type WarState } from '../src/games/war/rules';
 import { seededRng } from '../src/engine/rng';
 
 const flip = (s: WarState) => applyMove(s, s.turn, { kind: 'flip' }, seededRng(1));
 const base = (piles: string[][], patch: Partial<WarState> = {}): WarState => ({
-  length: 'full', piles, pot: [], up: piles.map(() => null), contenders: piles.flatMap((p, i) => (p.length ? [i] : [])), wars: 0, turn: 0, battles: 0, last: null, result: { kind: 'playing' }, ...patch,
+  length: 'full', endsAt: null, piles, pot: [], up: piles.map(() => null), contenders: piles.flatMap((p, i) => (p.length ? [i] : [])), wars: 0, turn: 0, battles: 0, last: null, result: { kind: 'playing' }, ...patch,
 });
 const total = (s: WarState) => s.piles.flat().length + s.pot.length;
 
@@ -45,18 +46,30 @@ describe('War', () => {
     expect(s.piles[1]).toHaveLength(3);
   });
 
-  it('quick game: most cards after 40 battles; full game ends with one player holding all', () => {
+  afterEach(() => setWarClock(() => Date.now()));
+
+  it('timed game: the battle in progress finishes after time is up, then most cards wins', () => {
+    let t = 1_000_000;
+    setWarClock(() => t);
     const r = seededRng(7);
+    expect(warLength('quick')).toBe('15');
+    expect(warLength('60')).toBe('60');
     for (const n of [2, 3, 4]) {
-      let s = warRules.setup(n, { length: 'quick' }, r);
+      let s = warRules.setup(n, { length: '15' }, r);
+      expect(s.endsAt).toBe(t + 15 * 60_000);
       const start = total(s);
+      // Ten battles, then the clock passes the end.
+      while (s.battles < 10) s = applyMove(s, s.turn, { kind: 'flip' }, r).state;
+      t += 15 * 60_000;
+      expect(s.result.kind).toBe('playing');
       while (s.result.kind === 'playing') s = applyMove(s, s.turn, { kind: 'flip' }, r).state;
-      expect(s.battles).toBeLessThanOrEqual(QUICK_BATTLES);
+      expect(s.battles).toBe(11);
       expect(total(s)).toBe(start);
       const most = Math.max(...s.piles.map((p) => p.length));
       expect(s.result.kind === 'won' && s.result.winners.every((w) => s.piles[w]!.length === most)).toBe(true);
     }
     let f = warRules.setup(2, { length: 'full' }, r);
+    expect(f.endsAt).toBeNull();
     while (f.result.kind === 'playing') f = applyMove(f, f.turn, { kind: 'flip' }, r).state;
     expect(total(f)).toBe(52);
   });

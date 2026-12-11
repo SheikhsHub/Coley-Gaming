@@ -66,7 +66,7 @@ export const GAMES: readonly GameInfo[] = [
   ] },
   { id: 'war', name: 'War', tagline: 'Flip. Highest card takes them all.', minPlayers: 2, maxPlayers: 4, theme: 'theme-war', turnSeconds: 10, ready: true,
     settings: [
-      { id: 'length', label: 'Game length', hint: 'Quick is about 10 minutes. Full can run a long time.', options: [{ id: 'quick', label: 'Quick · 40 battles' }, { id: 'full', label: 'Full · until one has every card' }] },
+      { id: 'length', label: 'I declare war', hint: 'Timed: when time is up, most cards wins. Unlimited: play until one player has every card — can run long into the night.', options: [{ id: '15', label: 'Timed · 15 min' }, { id: '30', label: 'Timed · 30 min' }, { id: '60', label: 'Timed · 1 hour' }, { id: 'full', label: 'Unlimited' }] },
     ] },
   { id: 'gofish', name: 'Go Fish', tagline: 'Got any sevens? Collect the most books.', minPlayers: 2, maxPlayers: 4, theme: 'theme-gofish', turnSeconds: 20, ready: true },
   { id: 'four', name: 'Four in a Row', tagline: 'Drop discs. Line up four.', minPlayers: 2, maxPlayers: 2, theme: 'theme-four', ready: true },

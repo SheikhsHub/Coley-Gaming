@@ -711,7 +711,8 @@ button.small { min-height: 36px; padding: 0 12px; font-size: 0.85rem; margin-lef
 .t3-cell.win .t3-mark { animation: f4-win 900ms ease-in-out infinite; }
 
 /* ---------- War ---------- */
-.wr-count { margin: 2px 0 6px; text-align: center; font-weight: 700; color: var(--grey); }
+.wr-count { margin: 2px 0 6px; text-align: center; font-weight: 700; color: var(--grey); font-variant-numeric: tabular-nums; }
+.wr-count.low { color: #b91c1c; }
 .turn-line.wr-war { color: #b91c1c; font-size: 1.25rem; animation: f4-win 700ms ease-in-out 2; }
 .wr-table { list-style: none; margin: 10px 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 .wr-seat { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 8px; background: var(--white); border-radius: 16px; border-top: 6px solid var(--seat); box-shadow: var(--shadow); transition: transform 200ms; }

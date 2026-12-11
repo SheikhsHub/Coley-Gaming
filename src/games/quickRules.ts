@@ -115,7 +115,7 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
         'Everyone flips their top card. The highest card takes all the flipped cards.',
         'A tie for highest is war: the tied players lay three cards face down and flip one more. Highest takes the whole pile. Tie again? War again.',
         'Run out of cards and you are out.',
-        'Quick game: most cards after 40 battles wins. Full game: play until one player has every card.',
+        'Timed game (15, 30 or 60 minutes): when time is up, the battle in progress finishes, then most cards wins. Unlimited: play until one player has every card.',
         'With the timer on, running out of time flips your card for you.',
       ],
     },

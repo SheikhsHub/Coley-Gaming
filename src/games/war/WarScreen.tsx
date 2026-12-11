@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { GameEvent } from '../../engine/types';
 import type { SeatController } from '../../engine/session';
 import { ResultPanel, TurnTimer, seatStyle } from '../../ui/GameChrome';
@@ -7,7 +7,7 @@ import type { PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
 import { useGame, type OnlineHandle } from '../../online/useGame';
 import { CardBack, CardFace } from '../spades/Cards';
-import { QUICK_BATTLES, warRules, type WarLength } from './rules';
+import { warRules, type WarLength } from './rules';
 
 export function soundFor(e: GameEvent): SoundName | null {
   switch (e.kind) {
@@ -51,6 +51,23 @@ export function WarScreen({
   const shown = (seat: number) => (midRound ? s.up[seat] : (s.last?.flips.find((f) => f.seat === seat)?.card ?? null));
   const canFlip = game.isHumanTurn && game.seat !== null;
 
+  // Timed games: a countdown, ticking once a second.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (s.endsAt === null || over) return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [s.endsAt, over]);
+  const left = s.endsAt === null ? null : Math.max(0, s.endsAt - now);
+  const clockText =
+    left === null
+      ? `Unlimited · battle ${s.battles + 1}`
+      : left > 0
+        ? `${Math.floor(left / 60000)}:${String(Math.floor((left % 60000) / 1000)).padStart(2, '0')} left · battle ${s.battles + 1}`
+        : over
+          ? "Time's up"
+          : "Time's up: last battle!";
+
   const headline = over
     ? 'Game over'
     : s.wars > 0
@@ -67,7 +84,7 @@ export function WarScreen({
         </button>
         <h1>War</h1>
       </div>
-      <p className="wr-count">{s.length === 'quick' ? `Battle ${Math.min(s.battles + 1, QUICK_BATTLES)} of ${QUICK_BATTLES}` : `Battle ${s.battles + 1}`}</p>
+      <p className={`wr-count ${left !== null && left < 60_000 && !over ? 'low' : ''}`}>{clockText}</p>
       <TurnTimer remaining={game.remaining} total={turnSeconds * 1000} />
       <p className={`turn-line ${s.wars > 0 ? 'wr-war' : ''}`} aria-live="polite">
         {headline}

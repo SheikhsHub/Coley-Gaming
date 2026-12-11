@@ -1664,6 +1664,17 @@ var tttRules = {
 	chooseMove: chooseMove$6
 };
 // src/games/war/rules.ts
+var WAR_LENGTHS = [
+	"15",
+	"30",
+	"60",
+	"full"
+];
+/** Unknown or old values ('quick') become a 15-minute game. */
+function warLength(raw) {
+	return WAR_LENGTHS.includes(raw) ? raw : "15";
+}
+var clock = () => Date.now();
 var RANKS$2 = [
 	"2",
 	"3",
@@ -1681,7 +1692,6 @@ var RANKS$2 = [
 ];
 var rankOf$2 = (c) => c.slice(0, -1);
 var power$1 = (c) => RANKS$2.indexOf(rankOf$2(c));
-var FULL_LIMIT = 2e3;
 function makeDeck$2() {
 	const out = [];
 	for (const s of [
@@ -1702,8 +1712,8 @@ function finish$2(piles) {
 /** Starts the next battle, or ends the game. */
 function nextBattle(s, players) {
 	const holding = s.piles.flatMap((p, i) => p.length > 0 ? [i] : []);
-	const limit = s.length === "quick" ? 40 : FULL_LIMIT;
-	const over = holding.length <= 1 || s.battles >= limit;
+	const timeUp = s.endsAt !== null && clock() >= s.endsAt;
+	const over = holding.length <= 1 || timeUp || s.battles >= 5e3;
 	return {
 		...s,
 		up: Array(players).fill(null),
@@ -1718,8 +1728,10 @@ function createState$4(players, options, rng) {
 	const deck = shuffle$2(makeDeck$2(), rng);
 	const each = Math.floor(52 / players);
 	const piles = Array.from({ length: players }, (_, i) => deck.slice(i * each, (i + 1) * each));
+	const length = warLength(options.length);
 	return nextBattle({
-		length: options.length === "full" ? "full" : "quick",
+		length,
+		endsAt: length === "full" ? null : clock() + Number(length) * 6e4,
 		piles,
 		pot: [],
 		battles: 0,
@@ -1803,6 +1815,7 @@ function applyMove$6(state, seat, _move, rng) {
 	});
 	const next = nextBattle({
 		length: state.length,
+		endsAt: state.endsAt,
 		piles,
 		pot: [],
 		battles: state.battles + 1,
@@ -6091,7 +6104,7 @@ var ONLINE_GAMES = {
 	war: {
 		rules: warRules,
 		turnSeconds: 10,
-		options: (c) => ({ length: c.settings?.length === "full" ? "full" : "quick" }),
+		options: (c) => ({ length: warLength(c.settings?.length) }),
 		redact: (state) => redactWar(state, "??"),
 		pauseAfter: (events) => events.some((e) => e.kind === "battle") ? 1400 : events.some((e) => e.kind === "war") ? 1200 : 0
 	},
@@ -6283,15 +6296,26 @@ var GAMES = [
 		ready: true,
 		settings: [{
 			id: "length",
-			label: "Game length",
-			hint: "Quick is about 10 minutes. Full can run a long time.",
-			options: [{
-				id: "quick",
-				label: "Quick · 40 battles"
-			}, {
-				id: "full",
-				label: "Full · until one has every card"
-			}]
+			label: "I declare war",
+			hint: "Timed: when time is up, most cards wins. Unlimited: play until one player has every card — can run long into the night.",
+			options: [
+				{
+					id: "15",
+					label: "Timed · 15 min"
+				},
+				{
+					id: "30",
+					label: "Timed · 30 min"
+				},
+				{
+					id: "60",
+					label: "Timed · 1 hour"
+				},
+				{
+					id: "full",
+					label: "Unlimited"
+				}
+			]
 		}]
 	},
 	{

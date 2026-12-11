@@ -11,7 +11,7 @@ import { checkersRules, type CheckersState, type Variant } from '../games/checke
 import { morrisRules } from '../games/morris/rules';
 import { fourRules } from '../games/four/rules';
 import { tttRules } from '../games/ttt/rules';
-import { redactWar, warRules, type WarState } from '../games/war/rules';
+import { redactWar, warLength, warRules, type WarState } from '../games/war/rules';
 import { goFishRules, redactGoFish, type GoFishState } from '../games/gofish/rules';
 import { goRules, type BoardSize } from '../games/go/rules';
 import { corneredRules } from '../games/cornered/rules';
@@ -98,7 +98,7 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
   war: {
     rules: warRules,
     turnSeconds: 10,
-    options: (c) => ({ length: c.settings?.length === 'full' ? 'full' : 'quick' }),
+    options: (c) => ({ length: warLength(c.settings?.length) }),
     // Pile order and face-down war cards stay on the server.
     redact: (state) => redactWar(state as WarState, HIDDEN_CARD),
     pauseAfter: (events) => (events.some((e) => e.kind === 'battle') ? 1400 : events.some((e) => e.kind === 'war') ? 1200 : 0),

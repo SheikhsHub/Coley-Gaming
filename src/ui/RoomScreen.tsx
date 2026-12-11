@@ -34,7 +34,7 @@ import { CorneredScreen } from '../games/cornered/CorneredScreen';
 import { SpadesScreen } from '../games/spades/SpadesScreen';
 import { roomCall } from '../online/client';
 import { LockInSheet, StatsSheet } from './Stats';
-import { CODE_RE, type RoomConfig, type SeatView } from '../online/protocol';
+import { CODE_RE, isTableSeat, type RoomConfig, type SeatView } from '../online/protocol';
 import { imposterOptions, isOnlineGame, mysteryOptions, spadesSettings } from '../online/registry';
 import { seatControllers, useRoomView, type OnlineHandle } from '../online/useOnlineGame';
 import { Icon } from './Icon';
@@ -108,11 +108,13 @@ export function JoinRoom({
   const clean = normaliseCode(code);
   const ready = CODE_RE.test(clean) && name.trim().length > 0 && !busy;
 
-  const join = async () => {
+  const join = async (asTable = false) => {
     setBusy(true);
     setError(null);
-    rememberName(name.trim());
-    const r = await roomCall({ action: 'join', code: clean, name: name.trim() || 'Player' });
+    if (!asTable) rememberName(name.trim());
+    const r = asTable
+      ? await roomCall({ action: 'watch', code: clean, name: 'Table screen' })
+      : await roomCall({ action: 'join', code: clean, name: name.trim() || 'Player' });
     setBusy(false);
     if (r.ok) onJoined(r.view);
     else {
@@ -167,6 +169,12 @@ export function JoinRoom({
             {busy ? 'Joining…' : 'Join'}
           </button>
         </div>
+        <p className="note">Playing Spades around one TV or tablet? Open the room on that screen as the table: it shows the trick and the score, and never anyone’s cards.</p>
+        <div className="actions">
+          <button type="button" disabled={!CODE_RE.test(clean) || busy} onClick={() => void join(true)}>
+            Join as the table screen
+          </button>
+        </div>
       </form>
     </main>
   );
@@ -216,7 +224,10 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
   const [copied, setCopied] = useState(false);
   const game = gameById(view.config.game);
   const me = view.members.find((m) => m.seat === view.seat);
-  const waitingFor = view.config.seats.filter((s) => s === 'remote').length - view.members.length;
+  const players = view.members.filter((m) => !isTableSeat(m.seat));
+  const tables = view.members.filter((m) => isTableSeat(m.seat));
+  const amTable = isTableSeat(view.seat);
+  const waitingFor = view.config.seats.filter((s) => s === 'remote').length - players.length;
   const link = roomLink(view.code);
 
   const share = async () => {
@@ -264,9 +275,11 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
           Playing next: <strong>{game?.name ?? view.config.game}</strong>
           {variantLabel(game, view.config.variant) && <span> · {variantLabel(game, view.config.variant)}</span>}
         </p>
-        <button className="secondary" onClick={() => setPicking(true)}>
-          Pick another game
-        </button>
+        {!amTable && (
+          <button className="secondary" onClick={() => setPicking(true)}>
+            Pick another game
+          </button>
+        )}
       </section>
 
       <ol className="seats">
@@ -296,6 +309,12 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
           );
         })}
       </ol>
+      {tables.length > 0 && (
+        <p className="note table-screens">
+          Table screen{tables.length > 1 ? 's' : ''}: {tables.map((t) => (t.seat === view.seat ? `${t.name} (this screen)` : t.name)).join(', ')} · shows the table, never anyone’s cards
+        </p>
+      )}
+      {amTable && <p className="note">This is the table screen. Everyone plays and sees their own cards on their own phone.</p>}
 
       {notice && <p className="note good">{notice}</p>}
       {error && <p className="warn">{error}</p>}
@@ -326,7 +345,7 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
       {showStats && <StatsSheet theme={game?.theme} onClose={() => setShowStats(false)} />}
       {picking && (
         <GamePicker
-          people={view.members.length}
+          people={players.length}
           current={view.config}
           onClose={() => setPicking(false)}
           onPick={async (config) => {

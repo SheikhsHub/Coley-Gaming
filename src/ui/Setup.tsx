@@ -78,6 +78,8 @@ export function Setup({
     settings: game.settings ? settings : undefined,
   });
   const people = controllers.slice(0, count).filter((c) => c === 'human').length;
+  // Secret-hand games: one person can practise here; two or more need a room.
+  const needsRoom = !!game.privateHands && people > 1;
 
   const update = (i: number, patch: Partial<PlayerProfile>) =>
     setProfiles((ps) => ps.map((p, j) => (j === i ? { ...p, ...patch } : p)));
@@ -213,10 +215,10 @@ export function Setup({
       <div className="actions">
         <button
           className="primary"
-          disabled={!game.ready || clash || (needWords && typed.length < minWords)}
+          disabled={!game.ready || clash || needsRoom || (needWords && typed.length < minWords)}
           onClick={() => onStart(result())}
         >
-          Play on this screen
+          {game.privateHands ? 'Solo practice on this device' : 'Play on this screen'}
         </button>
         <button
           className="secondary"
@@ -234,6 +236,11 @@ export function Setup({
           {creating ? 'Creating room…' : 'Create room'}
         </button>
       </div>
+      {needsRoom && (
+        <p className="note">
+          {game.name} hands are secret, so two or more people each play on their own phone. Tap Create room; a TV or tablet can join as the table screen to show the trick and score.
+        </p>
+      )}
       {onCreateRoom && <p className="note">Create room: each “Person” seat is filled by someone joining on their own phone. You take the first one.</p>}
       {roomError && <p className="warn">{roomError}</p>}
       {!game.ready && <p className="note">{game.name} is still being built. Setup is shown so you can try the controls.</p>}

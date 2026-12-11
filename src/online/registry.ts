@@ -47,6 +47,8 @@ export interface OnlineGame {
   humansOnly?: boolean;
   /** Several players act at once: moves are accepted on any version and checked by the rules. */
   concurrent?: boolean;
+  /** A shared screen may join as the table: it gets `redact(state, null)` and never plays. */
+  tableView?: boolean;
 }
 
 export function spadesSettings(raw: Record<string, string> = {}): Partial<SpadesSettings> {
@@ -76,6 +78,7 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
         hands: s.hands.map((h, i) => (i === seat ? h : h.map(() => HIDDEN_CARD))),
       } satisfies SpadesState;
     },
+    tableView: true,
     pauseAfter: (events) => (events.some((e) => e.kind === 'hand') ? 8000 : events.some((e) => e.kind === 'trick') ? 1500 : 0),
   },
   'ultimate-ttt': {

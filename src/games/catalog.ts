@@ -47,6 +47,8 @@ export interface GameInfo {
   alwaysTimed?: boolean;
   /** No computer players (a computer cannot draw or read drawings). */
   humansOnly?: boolean;
+  /** Secret hands: two or more people must each play on their own phone (owner decision 2026-12-11). */
+  privateHands?: boolean;
   /** Variant ids that need a typed word list before starting. */
   wordsInputVariant?: string;
   /** House-rule settings shown at setup; the first option of each is the default. */
@@ -62,7 +64,7 @@ export function variantsFor(game: GameInfo, players: number): NonNullable<GameIn
 }
 
 export const GAMES: readonly GameInfo[] = [
-  { id: 'spades', category: 'cards', name: 'Spades', tagline: 'Cookout rules. Partners across.', minPlayers: 4, maxPlayers: 4, theme: 'theme-spades', featured: true, ready: true,
+  { id: 'spades', category: 'cards', name: 'Spades', tagline: 'Cookout rules. Partners across.', minPlayers: 4, maxPlayers: 4, theme: 'theme-spades', featured: true, ready: true, privateHands: true,
     settings: [
       { id: 'removed', label: '2s taken out for the Jokers', hint: 'Two Jokers join the deck as the strongest spades, so two 2s come out.', options: [{ id: 'CH', label: '2♣ & 2♥' }, { id: 'CD', label: '2♣ & 2♦' }, { id: 'HD', label: '2♥ & 2♦' }] },
       { id: 'bagPenalty', label: 'Bags', hint: 'A bag is a book won beyond your team’s bid.', options: [{ id: '100', label: '10 bags = −100' }, { id: '0', label: 'No bag penalty' }] },

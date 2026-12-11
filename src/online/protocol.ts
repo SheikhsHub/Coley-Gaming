@@ -40,6 +40,14 @@ export interface PlayerStats {
 
 export type RoomPhase = 'lobby' | 'playing' | 'over';
 
+/**
+ * Table screens (a shared TV or laptop) and spectators hold seats from 100 up.
+ * They see the table with every hand face down, never play, and keep no stats.
+ */
+export const TABLE_SEAT = 100;
+export const MAX_TABLE_SCREENS = 4;
+export const isTableSeat = (seat: Seat) => seat >= TABLE_SEAT;
+
 /** Everything one seat's device needs to draw the game. */
 export interface SeatView<S = unknown> {
   code: string;
@@ -68,6 +76,8 @@ export interface SeatView<S = unknown> {
 export type RoomRequest =
   | { action: 'create'; config: RoomConfig; name: string }
   | { action: 'join'; code: string; name: string }
+  /** Join as a table screen or spectator (games with a shared table, such as Spades). */
+  | { action: 'watch'; code: string; name: string }
   | { action: 'view'; code: string }
   | { action: 'start'; code: string }
   /** Ends the current game; everyone returns to the room lobby. */

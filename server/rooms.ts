@@ -21,6 +21,9 @@ import { StatsError, outcomes, type ResultRow, type StatsService } from './stats
 import {
   CODE_ALPHABET,
   CODE_RE,
+  MAX_TABLE_SCREENS,
+  TABLE_SEAT,
+  isTableSeat,
   type Member,
   type RoomConfig,
   type RoomPhase,
@@ -123,7 +126,7 @@ function switchConfig(room: RoomRecord, raw: unknown): { config: RoomConfig; mem
   const c = (raw ?? {}) as Partial<RoomConfig>;
   if (typeof c.game !== 'string' || !isOnlineGame(c.game)) fail('That game cannot be played online.');
   const game = ONLINE_GAMES[c.game as RoomConfig['game']];
-  const people = [...room.members].sort((a, b) => a.seat - b.seat);
+  const people = playersOf(room.members).sort((a, b) => a.seat - b.seat);
   if (people.length > game.rules.maxPlayers) fail(`That game is for up to ${game.rules.maxPlayers} players.`);
   // People-only at setup (catalog) stays people-only here: no computers fill in.
   const humansOnly = game.humansOnly || gameById(c.game as string)?.humansOnly;
@@ -135,8 +138,14 @@ function switchConfig(room: RoomRecord, raw: unknown): { config: RoomConfig; mem
     seats.push('simple');
   }
   const config = cleanConfig({ game: c.game, profiles, seats, timerOn: typeof c.timerOn === 'boolean' ? c.timerOn : room.config.timerOn, variant: c.variant, settings: c.settings });
-  return { config, members: people.map((m, i) => ({ ...m, seat: i })) };
+  // Table screens stay for games with a shared table; otherwise they leave the room.
+  const tables = game.tableView ? tablesOf(room.members) : [];
+  return { config, members: [...people.map((m, i) => ({ ...m, seat: i })), ...tables] };
 }
+
+/** Seated players (table screens and spectators are members too, but never play). */
+const playersOf = <M extends Member>(members: M[]) => members.filter((m) => !isTableSeat(m.seat));
+const tablesOf = <M extends Member>(members: M[]) => members.filter((m) => isTableSeat(m.seat));
 
 function controllers(config: RoomConfig): SeatController[] {
   return config.seats.map((s) => (s === 'remote' ? { kind: 'human' } : { kind: 'computer', level: s }));
@@ -155,7 +164,8 @@ export function viewFor(room: RoomRecord, seat: Seat, now: number): SeatView {
     config: room.config,
     members: room.members.map(({ userId, seat: s, name, playerId }) => ({ userId, seat: s, name, ...(playerId ? { stats: true } : {}) })),
     host: room.host,
-    game: s ? game.redact(s.game, seat, over) : null,
+    // A table screen is nobody's seat: every secret stays hidden.
+    game: s ? game.redact(s.game, isTableSeat(seat) ? null : seat, over) : null,
     status: s ? s.status : { kind: 'playing' },
     turnSeat: s && s.status.kind === 'playing' ? game.rules.currentSeat(s.game) : null,
     deadline: s ? s.timer.deadline : null,
@@ -167,15 +177,16 @@ export function viewFor(room: RoomRecord, seat: Seat, now: number): SeatView {
 }
 
 function allViews(room: RoomRecord, now: number) {
-  return room.config.seats.map((_, seat) => ({ seat, view: viewFor(room, seat, now) }));
+  const seats = [...room.config.seats.map((_, seat) => seat), ...tablesOf(room.members).map((m) => m.seat)];
+  return seats.map((seat) => ({ seat, view: viewFor(room, seat, now) }));
 }
 
 export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date.now, rng: cryptoRng() }, stats?: StatsService) {
   /** Saves each locked-in person's result when a game has just ended. Never blocks the game. */
   async function recordEnd(before: RoomRecord, after: RoomRecord) {
     if (!stats || before.phase !== 'playing' || after.phase !== 'over' || !after.session) return;
-    const result = outcomes(after.session.status, after.members.map((m) => m.seat));
-    const rows: ResultRow[] = after.members.flatMap((m) =>
+    const result = outcomes(after.session.status, playersOf(after.members).map((m) => m.seat));
+    const rows: ResultRow[] = playersOf(after.members).flatMap((m) =>
       m.playerId && result.has(m.seat) ? [{ playerId: m.playerId, game: after.config.game, outcome: result.get(m.seat)!, roomCode: after.code, roomVersion: after.version }] : [],
     );
     try {
@@ -289,13 +300,28 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
           });
         }
 
+        case 'watch': {
+          const name = cleanName(req.name);
+          return await mutate(req.code, userId, (room) => {
+            const me = memberOf(room, userId);
+            // Reconnect: same seat, table or player.
+            if (me) return null;
+            if (!ONLINE_GAMES[room.config.game].tableView) fail('This game has no table screen. Join as a player instead.');
+            const taken = new Set(room.members.map((m) => m.seat));
+            const seat = Array.from({ length: MAX_TABLE_SCREENS }, (_, i) => TABLE_SEAT + i).find((x) => !taken.has(x));
+            if (seat === undefined) fail('This room already has the most table screens it can take.');
+            // Table screens keep no stats, so no saved-player link.
+            return { ...room, members: [...room.members, { userId, seat: seat!, name, playerId: null }] };
+          });
+        }
+
         case 'start':
           return await mutate(req.code, userId, async (room, now) => {
             memberOf(room, userId) ?? fail('You are not in this room.');
             // Two people pressing Start at once: the second just gets the running game.
             if (room.phase === 'playing') return null;
             const remote = room.config.seats.filter((s) => s === 'remote').length;
-            if (room.members.length < remote) fail('Waiting for everyone to join.');
+            if (playersOf(room.members).length < remote) fail('Waiting for everyone to join.');
             const game = ONLINE_GAMES[room.config.game];
             const timer = createTimer(room.config.timerOn, game.turnSeconds * 1000);
             const session = startSession(game.rules, controllers(room.config), game.options(room.config), timer, deps.rng, now);
@@ -312,6 +338,7 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
           if (!stats) fail('Saved stats are not set up yet.');
           const room = await load(req.code);
           const me = memberOf(room, userId) ?? fail('You are not in this room.');
+          if (isTableSeat(me.seat)) fail('Table screens do not keep stats.');
           const pin = typeof req.pin === 'string' ? req.pin : '';
           let locked: Awaited<ReturnType<StatsService['lockIn']>>;
           try {
@@ -340,7 +367,8 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
 
         case 'switch':
           return await mutate(req.code, userId, (room) => {
-            memberOf(room, userId) ?? fail('You are not in this room.');
+            const me = memberOf(room, userId) ?? fail('You are not in this room.');
+            if (isTableSeat(me.seat)) fail('Pick the game on a player’s phone.');
             if (room.phase !== 'lobby') fail('Go back to the room lobby first.');
             return { ...room, ...switchConfig(room, req.config) };
           });
@@ -349,6 +377,7 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
           if (JSON.stringify(req.move ?? null).length > MAX_MOVE_BYTES) fail('Move too large.');
           return await mutate(req.code, userId, (room, now) => {
             const me = memberOf(room, userId) ?? fail('You are not in this room.');
+            if (isTableSeat(me.seat)) fail('The table screen shows the game; moves are made on players’ phones.');
             if (room.phase !== 'playing' || !room.session) fail('The game is not running.');
             const game = ONLINE_GAMES[room.config.game];
             // Games where several people act at once accept moves on any version; the rules check them.

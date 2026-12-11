@@ -7,6 +7,7 @@ import type { PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
 import { useGame, type OnlineHandle } from '../../online/useGame';
 import { CardBack, CardFace } from './Cards';
+import { isTableSeat } from '../../online/protocol';
 import {
   allowedBids,
   explainTrick,
@@ -103,27 +104,18 @@ export function SpadesScreen({
   guided?: { onHandDone: (r: HandResult) => void };
 }) {
   const [pause, setPause] = useState<'trick' | 'hand' | null>(null);
-  const [curtainFor, setCurtainFor] = useState<Seat | null>(null);
   // The guided hand is dealt by East so you bid first.
   const config = useMemo(() => ({ seats, options: { settings, seed, dealer: guided ? 3 : undefined }, timerOn, turnSeconds, soundFor }), [seats, settings, seed, guided, timerOn, turnSeconds]);
-  const game = useGame(spadesRules, config, pause !== null || curtainFor !== null, online);
+  const game = useGame(spadesRules, config, pause !== null, online);
   const s = game.session.game;
   const over = game.session.status.kind !== 'playing';
   const humans = seats.flatMap((c, i) => (c.kind === 'human' ? [i] : []));
-  // Online, each device is one seat and only ever shows its own hand.
-  const shared = !online && humans.length > 1;
-
-  // Whose hand is shown. With one person, always theirs. With several on one
-  // screen, the person whose turn it is — behind a pass-the-device curtain.
-  const [viewer, setViewer] = useState<Seat>(online ? online.mySeat : (humans[0] ?? 0));
-  const lastViewer = useRef<Seat | null>(shared ? null : viewer);
-  useEffect(() => {
-    if (online || !game.isHumanTurn || game.seat === null || pause) return;
-    if (game.seat !== lastViewer.current) {
-      if (shared) setCurtainFor(game.seat);
-      else setViewer(game.seat);
-    }
-  }, [game.isHumanTurn, game.seat, pause, shared]);
+  // Hands stay private: online each phone shows only its own hand, and a shared
+  // table screen shows none. On one device only solo practice is allowed; Setup
+  // sends two or more people to a room, and this refuses to deal if not.
+  const table = !!online && isTableSeat(online.mySeat);
+  const sharedDevice = !online && humans.length > 1;
+  const viewer: Seat = online ? (table ? 0 : online.mySeat) : (humans[0] ?? 0);
 
   // Pause briefly on every finished trick, and on the score after each hand.
   const handsSeen = useRef(s.history.length);
@@ -174,7 +166,7 @@ export function SpadesScreen({
   }, [s.turn, s.played.length, s.phase]);
   useEffect(() => setShowHand(true), [s.handNo, viewer]);
 
-  const myTurn = game.isHumanTurn && game.seat === viewer && !pause && curtainFor === null;
+  const myTurn = !table && game.isHumanTurn && game.seat === viewer && !pause;
   const legal = myTurn && s.phase === 'playing' ? legalCards(s, viewer) : [];
   const hand = s.hands[viewer]!;
   const trickShown = pause === 'trick' && s.lastTrick ? s.lastTrick.cards : s.trick;
@@ -202,7 +194,7 @@ export function SpadesScreen({
           {s.phase === 'playing' ? ` · ${s.books[seat]} book${s.books[seat] === 1 ? '' : 's'}` : ''}
         </span>
       </span>
-      {spot(seat, viewer) !== 0 && (
+      {(table || spot(seat, viewer) !== 0) && (
         <span className="sp-backs" aria-label={`${s.hands[seat]!.length} cards`}>
           <CardBack />
           <span className="sp-count">{s.hands[seat]!.length}</span>
@@ -213,14 +205,33 @@ export function SpadesScreen({
 
   const allowed = s.phase === 'bidding' && myTurn ? allowedBids(s, viewer) : null;
 
+  if (sharedDevice)
+    return (
+      <main className="play theme-spades sp-play">
+        <div className="play-bar">
+          <button className="ghost" onClick={onExit}>
+            ← Games
+          </button>
+          <h1>Spades</h1>
+        </div>
+        <section className="sk-card sp-private">
+          <h2>Each player needs their own phone</h2>
+          <p>Spades hands are secret, so two or more people can’t share one screen. Create a room instead: everyone joins on their own phone, and a TV or tablet can join as the table screen.</p>
+          <button className="primary" onClick={onExit}>
+            Back
+          </button>
+        </section>
+      </main>
+    );
+
   return (
     <main className="play theme-spades sp-play">
       <div className="play-bar">
         <button className="ghost" onClick={onExit}>
           ← {coach ? 'Back' : 'Games'}
         </button>
-        <h1>{coach ? 'Practice game' : 'Spades'}</h1>
-        {!coach && !guided && (
+        <h1>{coach ? 'Practice game' : table ? 'Spades · table' : 'Spades'}</h1>
+        {!coach && !guided && !table && (
           <button className={`chip tips-toggle ${tips ? 'on' : ''}`} aria-pressed={tips} aria-label={tips ? 'Tips on' : 'Tips off'} onClick={() => setTips(!tips)}>
             💡 Tips
           </button>
@@ -242,7 +253,7 @@ export function SpadesScreen({
           {s.spadesBroken ? ' · ♠ broken' : ''}
         </div>
       </div>
-      <TurnTimer remaining={pause || curtainFor !== null ? null : game.remaining} total={turnSeconds * 1000} />
+      <TurnTimer remaining={pause ? null : game.remaining} total={turnSeconds * 1000} />
 
       <ResultPanel status={game.session.status} profiles={profiles} onAgain={game.restart} onExit={onExit}>
         <p className="result-sub">
@@ -273,23 +284,6 @@ export function SpadesScreen({
         </section>
       )}
 
-      {curtainFor !== null && (
-        <section className="sk-card sp-curtain">
-          <h2>Pass the device to {profiles[curtainFor]!.name}</h2>
-          <p>Everyone else, look away from the screen.</p>
-          <button
-            className="primary"
-            onClick={() => {
-              setViewer(curtainFor);
-              lastViewer.current = curtainFor;
-              setCurtainFor(null);
-            }}
-          >
-            I'm {profiles[curtainFor]!.name} — show my cards
-          </button>
-        </section>
-      )}
-
       {pause === 'hand' && lastHand && (
         <section className="sk-card sp-hand-over">
           <h2>Hand {lastHand.handNo} scored</h2>
@@ -300,7 +294,7 @@ export function SpadesScreen({
         </section>
       )}
 
-      {curtainFor === null && !over && pause !== 'hand' && (
+      {!over && pause !== 'hand' && (
         <>
           <p className="turn-line">
             {game.seat === null
@@ -311,7 +305,7 @@ export function SpadesScreen({
                   : selected
                     ? `Tap ${cardName(selected)} again to play it`
                     : 'Your turn — tap a card'
-                : game.seat === viewer
+                : game.seat === viewer && !table
                   ? 'Your turn is next…'
                   : `${profiles[game.seat]!.name} is ${s.phase === 'bidding' ? 'bidding' : 'playing'}…`}
           </p>
@@ -380,7 +374,8 @@ export function SpadesScreen({
         </>
       )}
 
-      {curtainFor === null && (
+      {table && <p className="note sp-table-note">Table screen · everyone’s cards stay on their own phones</p>}
+      {!table && (
         <div className={`sp-hand ${showHand ? '' : 'hidden'}`} role="group" aria-label="Your hand" style={{ '--n': hand.length } as CSSProperties}>
           {hand.map((c, i) =>
             showHand ? (

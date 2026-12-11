@@ -6846,7 +6846,18 @@ add(10, "sudden reversed order", "Read the four letters from right to left. What
 	add(10, "sudden grouping", "How many yellow boxes and blue boxes are there combined?", 9, "Three yellow, six blue, nine total.", a, a + txt(500, 340, "3 + 6 = 9", 38, green), 1);
 }
 // src/games/thinktwice/rules.ts
-var PUZZLES$1 = bank;
+/** Numbers under each tile of the split-word puzzles, so the answer buttons can name a tile without showing its letters. */
+var TILE_RECT = /<rect x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)"/g;
+function numberTiles(svg) {
+	if (!svg) return svg;
+	const labels = [...svg.matchAll(TILE_RECT)].map(([, x, y, w, h], i) => `<text x="${Number(x) + Number(w) / 2}" y="${Number(y) + Number(h) + 42}" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="34" fill="#475569">${i + 1}</text>`).join("");
+	return svg.replace(/<\/svg>$/, `${labels}</svg>`);
+}
+var PUZZLES$1 = bank.map((p) => p.mechanic.startsWith("split word") ? {
+	...p,
+	art: numberTiles(p.art),
+	reveal: numberTiles(p.reveal)
+} : p);
 var PUZZLE_COUNTS = [8, 12];
 var VALUE = [
 	0,
@@ -6926,11 +6937,11 @@ var WHATS_WRONG = {
 		"Nothing is wrong"
 	]
 };
-/** The text on each tile of a split-word puzzle, top line then bottom. */
+/** One button per tile, named by the number printed under it (never by its letters). */
 function tiles(p) {
-	const t = [...p.art.matchAll(/>([^<]+)<\/text>/g)].map((m) => m[1]);
-	return Array.from({ length: Math.floor(t.length / 2) }, (_, i) => ({
-		label: `${t[2 * i]} / ${t[2 * i + 1]}`,
+	const n = [...p.art.matchAll(TILE_RECT)].length;
+	return Array.from({ length: n }, (_, i) => ({
+		label: `Tile ${i + 1}`,
 		value: `Tile ${i + 1}`
 	}));
 }
@@ -47450,6 +47461,7 @@ var ONLINE_GAMES = {
 				hands: s.hands.map((h, i) => i === seat ? h : h.map(() => "??"))
 			};
 		},
+		tableView: true,
 		pauseAfter: (events) => events.some((e) => e.kind === "hand") ? 8e3 : events.some((e) => e.kind === "trick") ? 1500 : 0
 	},
 	"ultimate-ttt": {
@@ -47776,6 +47788,7 @@ var GAMES = [
 		theme: "theme-spades",
 		featured: true,
 		ready: true,
+		privateHands: true,
 		settings: [
 			{
 				id: "removed",
@@ -48522,7 +48535,7 @@ function createStatsService(store, now = Date.now) {
 		table
 	};
 }
-// src/online/protocol.ts
+var isTableSeat = (seat) => seat >= 100;
 /** Unambiguous letters and digits (no 0/O, 1/I/L). */
 var CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 var CODE_RE = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{5}$/;
@@ -48581,7 +48594,7 @@ function switchConfig(room, raw) {
 	const c = raw ?? {};
 	if (typeof c.game !== "string" || !isOnlineGame(c.game)) fail("That game cannot be played online.");
 	const game = ONLINE_GAMES[c.game];
-	const people = [...room.members].sort((a, b) => a.seat - b.seat);
+	const people = playersOf(room.members).sort((a, b) => a.seat - b.seat);
 	if (people.length > game.rules.maxPlayers) fail(`That game is for up to ${game.rules.maxPlayers} players.`);
 	if ((game.humansOnly || gameById(c.game)?.humansOnly) && people.length < game.rules.minPlayers) fail(`That game needs at least ${game.rules.minPlayers} people.`);
 	const profiles = people.map((m) => ({
@@ -48593,21 +48606,26 @@ function switchConfig(room, raw) {
 		profiles.push(freshProfile(profiles, `Computer ${seats.length + 1 - people.length}`));
 		seats.push("simple");
 	}
+	const config = cleanConfig({
+		game: c.game,
+		profiles,
+		seats,
+		timerOn: typeof c.timerOn === "boolean" ? c.timerOn : room.config.timerOn,
+		variant: c.variant,
+		settings: c.settings
+	});
+	const tables = game.tableView ? tablesOf(room.members) : [];
 	return {
-		config: cleanConfig({
-			game: c.game,
-			profiles,
-			seats,
-			timerOn: typeof c.timerOn === "boolean" ? c.timerOn : room.config.timerOn,
-			variant: c.variant,
-			settings: c.settings
-		}),
-		members: people.map((m, i) => ({
+		config,
+		members: [...people.map((m, i) => ({
 			...m,
 			seat: i
-		}))
+		})), ...tables]
 	};
 }
+/** Seated players (table screens and spectators are members too, but never play). */
+var playersOf = (members) => members.filter((m) => !isTableSeat(m.seat));
+var tablesOf = (members) => members.filter((m) => isTableSeat(m.seat));
 function controllers(config) {
 	return config.seats.map((s) => s === "remote" ? { kind: "human" } : {
 		kind: "computer",
@@ -48632,7 +48650,7 @@ function viewFor(room, seat, now) {
 			...playerId ? { stats: true } : {}
 		})),
 		host: room.host,
-		game: s ? game.redact(s.game, seat, over) : null,
+		game: s ? game.redact(s.game, isTableSeat(seat) ? null : seat, over) : null,
 		status: s ? s.status : { kind: "playing" },
 		turnSeat: s && s.status.kind === "playing" ? game.rules.currentSeat(s.game) : null,
 		deadline: s ? s.timer.deadline : null,
@@ -48647,7 +48665,7 @@ function viewFor(room, seat, now) {
 	};
 }
 function allViews(room, now) {
-	return room.config.seats.map((_, seat) => ({
+	return [...room.config.seats.map((_, seat) => seat), ...tablesOf(room.members).map((m) => m.seat)].map((seat) => ({
 		seat,
 		view: viewFor(room, seat, now)
 	}));
@@ -48659,8 +48677,8 @@ function createRoomService(store, deps = {
 	/** Saves each locked-in person's result when a game has just ended. Never blocks the game. */
 	async function recordEnd(before, after) {
 		if (!stats || before.phase !== "playing" || after.phase !== "over" || !after.session) return;
-		const result = outcomes(after.session.status, after.members.map((m) => m.seat));
-		const rows = after.members.flatMap((m) => m.playerId && result.has(m.seat) ? [{
+		const result = outcomes(after.session.status, playersOf(after.members).map((m) => m.seat));
+		const rows = playersOf(after.members).flatMap((m) => m.playerId && result.has(m.seat) ? [{
 			playerId: m.playerId,
 			game: after.config.game,
 			outcome: result.get(m.seat),
@@ -48794,11 +48812,30 @@ function createRoomService(store, deps = {
 						};
 					});
 				}
+				case "watch": {
+					const name = cleanName(req.name);
+					return await mutate(req.code, userId, (room) => {
+						if (memberOf(room, userId)) return null;
+						if (!ONLINE_GAMES[room.config.game].tableView) fail("This game has no table screen. Join as a player instead.");
+						const taken = new Set(room.members.map((m) => m.seat));
+						const seat = Array.from({ length: 4 }, (_, i) => 100 + i).find((x) => !taken.has(x));
+						if (seat === void 0) fail("This room already has the most table screens it can take.");
+						return {
+							...room,
+							members: [...room.members, {
+								userId,
+								seat,
+								name,
+								playerId: null
+							}]
+						};
+					});
+				}
 				case "start": return await mutate(req.code, userId, async (room, now) => {
 					memberOf(room, userId) ?? fail("You are not in this room.");
 					if (room.phase === "playing") return null;
 					const remote = room.config.seats.filter((s) => s === "remote").length;
-					if (room.members.length < remote) fail("Waiting for everyone to join.");
+					if (playersOf(room.members).length < remote) fail("Waiting for everyone to join.");
 					const game = ONLINE_GAMES[room.config.game];
 					const timer = createTimer(room.config.timerOn, game.turnSeconds * 1e3);
 					const session = startSession(game.rules, controllers(room.config), game.options(room.config), timer, deps.rng, now);
@@ -48824,6 +48861,7 @@ function createRoomService(store, deps = {
 					if (!stats) fail("Saved stats are not set up yet.");
 					const room = await load(req.code);
 					const me = memberOf(room, userId) ?? fail("You are not in this room.");
+					if (isTableSeat(me.seat)) fail("Table screens do not keep stats.");
 					const pin = typeof req.pin === "string" ? req.pin : "";
 					let locked;
 					try {
@@ -48858,7 +48896,7 @@ function createRoomService(store, deps = {
 					};
 				});
 				case "switch": return await mutate(req.code, userId, (room) => {
-					memberOf(room, userId) ?? fail("You are not in this room.");
+					if (isTableSeat((memberOf(room, userId) ?? fail("You are not in this room.")).seat)) fail("Pick the game on a player’s phone.");
 					if (room.phase !== "lobby") fail("Go back to the room lobby first.");
 					return {
 						...room,
@@ -48869,6 +48907,7 @@ function createRoomService(store, deps = {
 					if (JSON.stringify(req.move ?? null).length > MAX_MOVE_BYTES) fail("Move too large.");
 					return await mutate(req.code, userId, (room, now) => {
 						const me = memberOf(room, userId) ?? fail("You are not in this room.");
+						if (isTableSeat(me.seat)) fail("The table screen shows the game; moves are made on players’ phones.");
 						if (room.phase !== "playing" || !room.session) fail("The game is not running.");
 						const game = ONLINE_GAMES[room.config.game];
 						if (!game.concurrent && req.version !== room.version) fail("stale");

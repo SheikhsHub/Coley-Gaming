@@ -60,7 +60,7 @@ Read this first, then `CLAUDE.md`, `docs/build-brief.md` and `docs/decisions.md`
 - **Gate:** `npm run verify` (tsc + vitest + build) passed on every commit. It currently runs 293 tests.
 - **Browser checks (Playwright):**
   - All 22 games open and play locally with no page errors.
-  - The live lobby tabs read: See all 22, Board 7, Cards 4, Dice & Domino 2, Brain Training 5, Expression 5.
+  - The live lobby tabs read: See all 22, Board 7, Cards 4, Dice & Domino 2, Brain Training 5, Expression 4 (corrected 2026-12-11; the counts sum to 22).
   - On the live site, Think Twice buttons and Balloon Pop misses were checked in light and dark mode.
 - **Not tested:**
   - Online rooms with several real phones after the deletions and the Think Twice additions.

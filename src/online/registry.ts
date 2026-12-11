@@ -15,6 +15,7 @@ import { spadesRules, type SpadesSettings, type SpadesState } from '../games/spa
 import { ART_ID, PACK_OPTIONS, imposterRules, redactImposter, type ImposterOptions, type ImposterState } from '../games/imposter/rules';
 import { mysteryRules, redactMystery, type MysteryOptions, type MysteryState } from '../games/mystery/rules';
 import { CASE_OPTIONS } from '../games/mystery/cases';
+import { redactSketch, sketchRoomOptions, sketchRoomRules, type SketchRoomState } from '../games/sketch/room';
 import type { OnlineGameId, RoomConfig } from './protocol';
 
 export interface OnlineGame {
@@ -29,6 +30,10 @@ export interface OnlineGame {
   hiddenMap?(state: unknown): number[];
   /** Milliseconds to wait (no computer moves, timer paused) after these events. */
   pauseAfter?(events: GameEvent[]): number;
+  /** People only: rooms with computer seats are refused. */
+  humansOnly?: boolean;
+  /** Several players act at once: moves are accepted on any version and checked by the rules. */
+  concurrent?: boolean;
 }
 
 export function spadesSettings(raw: Record<string, string> = {}): Partial<SpadesSettings> {
@@ -99,6 +104,14 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
     redact: (state, seat) => redactImposter(state as ImposterState, seat),
     // Give everyone time to read the reveal before the next round's timer starts.
     pauseAfter: (events) => (events.some((e) => e.kind === 'unmasked') ? 2500 : 0),
+  },
+  sketch: {
+    rules: sketchRoomRules,
+    turnSeconds: 60,
+    options: (c) => sketchRoomOptions(c.variant),
+    redact: (state, seat) => redactSketch(state as SketchRoomState, seat),
+    humansOnly: true,
+    concurrent: true,
   },
   mystery: {
     rules: mysteryRules,

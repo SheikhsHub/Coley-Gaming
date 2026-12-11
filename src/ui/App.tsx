@@ -102,6 +102,7 @@ export function App() {
               ? async (setup) => {
                   const id = screen.game.id;
                   if (!isOnlineGame(id)) return null;
+                  if (id === 'sketch' && setup.variant === 'custom') return 'Custom words work on one screen for now. Pick a word pack to create a room.';
                   const host = setup.seats.findIndex((s) => s.kind === 'human');
                   const r = await roomCall({ action: 'create', config: roomConfig(id, setup), name: setup.profiles[host]?.name ?? 'Host' });
                   if (!r.ok) return r.error;

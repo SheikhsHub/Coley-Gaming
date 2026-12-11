@@ -312,6 +312,14 @@ fieldset.variants { flex-wrap: wrap; }
 .sk-word { margin: 4px 0 10px; font-size: clamp(1.8rem, 7vw, 3rem); font-weight: 850; color: var(--surface); animation: pop 300ms ease; }
 .sk-status { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0 4px; }
 .sk-blanks { margin: 0 0 8px; text-align: center; font-family: ui-monospace, Menlo, monospace; font-weight: 800; font-size: 0.95rem; white-space: pre-wrap; }
+.sk-guess { display: flex; gap: 8px; margin: 10px 0 6px; }
+.sk-guess input { flex: 1; min-width: 0; font: inherit; font-size: 1rem; padding: 12px 14px; border-radius: 12px; border: 2px solid #c7d2fe; background: var(--white); }
+.sk-guess .primary { flex: none; width: auto; padding: 0 20px; }
+.sk-got { text-align: center; font-weight: 800; color: #15803d; margin: 10px 0; }
+.sk-feed { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 4px; font-size: 0.95rem; }
+.sk-feed li { background: var(--white); border-radius: 10px; padding: 6px 10px; }
+.sk-feed li.correct { background: #dcfce7; color: #14532d; }
+.sk-feed li.close { background: #fef9c3; color: #713f12; }
 .theme-sketch .chip-sub { display: none; }
 .sk-name { min-height: 44px; }
 .sk-canvas { width: 100%; aspect-ratio: 4 / 3; display: block; background: #fff; border-radius: 16px; border: 4px solid var(--surface); box-shadow: var(--shadow); touch-action: none; cursor: crosshair; }

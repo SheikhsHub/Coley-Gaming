@@ -9,7 +9,7 @@
  *
  * Storage is injected (`RoomStore`) so this file is tested without a database.
  */
-import { playComputerTurn, playMove, startSession, tick, type SeatController, type SessionState } from '../src/engine/session';
+import { mayMove, playComputerTurn, playMove, startSession, tick, type SeatController, type SessionState } from '../src/engine/session';
 import { createTimer } from '../src/engine/timer';
 import { commit, generateSecret } from '../src/engine/fairplay';
 import { cryptoRng } from '../src/engine/rng';
@@ -77,6 +77,7 @@ function cleanConfig(raw: unknown): RoomConfig {
   if (seats.length < game.rules.minPlayers || seats.length > game.rules.maxPlayers) fail('Wrong number of players for this game.');
   if (!seats.every((s) => s === 'remote' || s === 'simple' || s === 'challenging')) fail('Unknown player type.');
   if (!seats.includes('remote')) fail('At least one seat must be for a person.');
+  if (game.humansOnly && !seats.every((s) => s === 'remote')) fail('This game is for people only.');
   const profiles = Array.isArray(c.profiles) ? c.profiles : [];
   if (profiles.length !== seats.length) fail('Each seat needs a player.');
   const icons = PLAYER_ICONS.map((i) => i.id as string);
@@ -245,9 +246,10 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
           return await mutate(req.code, userId, (room, now) => {
             const me = memberOf(room, userId) ?? fail('You are not in this room.');
             if (room.phase !== 'playing' || !room.session) fail('The game is not running.');
-            if (req.version !== room.version) fail('stale');
             const game = ONLINE_GAMES[room.config.game];
-            if (game.rules.currentSeat(room.session!.game) !== me.seat) fail('It is not your turn.');
+            // Games where several people act at once accept moves on any version; the rules check them.
+            if (!game.concurrent && req.version !== room.version) fail('stale');
+            if (!mayMove(game.rules, room.session!.game, me.seat)) fail('It is not your turn.');
             let session: SessionState<unknown>;
             try {
               session = playMove(game.rules, room.session!, me.seat, req.move, deps.rng, now);

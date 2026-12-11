@@ -8,6 +8,7 @@ import type { UtttState } from '../src/games/uttt/rules';
 import type { CheckersState } from '../src/games/checkers/rules';
 import { NOT_VOTED, VOTE_HIDDEN, type ImposterState } from '../src/games/imposter/rules';
 import type { MysteryState } from '../src/games/mystery/rules';
+import type { SketchRoomState } from '../src/games/sketch/room';
 
 function setup() {
   let t = 1_000_000;
@@ -46,7 +47,7 @@ describe('online rooms', () => {
     expect(await svc.handle('a', { action: 'join', code: 'NOPE!', name: 'x' })).toMatchObject({ ok: false });
     expect(await svc.handle('a', { action: 'join', code: 'ABCDE', name: 'x' })).toMatchObject({ ok: false, error: expect.stringContaining('No room') });
     expect(await svc.handle('a', { action: 'create', config: config('morris', ['remote', 'remote']), name: '   ' })).toMatchObject({ ok: false });
-    expect(await svc.handle('a', { action: 'create', config: { ...config('morris', ['remote', 'remote']), game: 'sketch' as never }, name: 'A' })).toMatchObject({ ok: false });
+    expect(await svc.handle('a', { action: 'create', config: { ...config('morris', ['remote', 'remote']), game: 'chess' as never }, name: 'A' })).toMatchObject({ ok: false });
     expect(await svc.handle('a', { action: 'create', config: config('morris', ['simple', 'simple']), name: 'A' })).toMatchObject({ ok: false });
     expect(await svc.handle('a', { action: 'create', config: config('morris', ['remote', 'remote', 'remote']), name: 'A' })).toMatchObject({ ok: false });
   });
@@ -176,6 +177,7 @@ describe('online rooms', () => {
 
   it('plays a full game of every online game with computers through JSON storage', async () => {
     for (const game of Object.keys(ONLINE_GAMES) as RoomConfig['game'][]) {
+      if (ONLINE_GAMES[game].humansOnly) continue;
       const { svc, clock } = setup();
       const rules = ONLINE_GAMES[game].rules;
       const n = game === 'spades' ? 4 : game === 'imposter' ? 3 : game === 'mystery' ? 4 : 2;
@@ -268,5 +270,61 @@ describe('online rooms', () => {
       expect(g.roles[seat]).not.toBeNull();
       expect(JSON.stringify(g).includes('"planted"')).toBe(false);
     }
+  });
+
+  it('Sketch It: the word stays with the drawer, guessers play at once, and strokes keep the clock', async () => {
+    const { svc, clock } = setup();
+    const who = ['a', 'b', 'c'];
+    expect(await svc.handle('a', { action: 'create', config: config('sketch', ['remote', 'simple']), name: 'A' })).toMatchObject({ ok: false });
+    const v = ok(await svc.handle('a', { action: 'create', config: config('sketch', ['remote', 'remote', 'remote'], { variant: 'cookout' }), name: 'A' }));
+    ok(await svc.handle('b', { action: 'join', code: v.code, name: 'B' }));
+    ok(await svc.handle('c', { action: 'join', code: v.code, name: 'C' }));
+    let s = ok(await svc.handle('a', { action: 'start', code: v.code }));
+    const look = async (id: string) => ok(await svc.handle(id, { action: 'view', code: v.code }));
+    const drawerSeat = (s.game as SketchRoomState).drawer;
+    const drawer = who[drawerSeat]!;
+    const g0 = (await look(drawer)).game as SketchRoomState;
+    const word = g0.word;
+    expect(word).toBeTruthy();
+    expect(g0.deck).toEqual([]);
+    const guessers = who.filter((_, i) => i !== drawerSeat);
+    for (const id of guessers) {
+      const view = await look(id);
+      expect((view.game as SketchRoomState).word).toBe('');
+      expect(JSON.stringify(view).toLowerCase().includes(word.toLowerCase())).toBe(false);
+    }
+    // A guesser cannot start the round; the drawer can.
+    expect((await svc.handle(guessers[0]!, { action: 'move', code: v.code, version: s.version, move: { type: 'start' } })).ok).toBe(false);
+    s = ok(await svc.handle(drawer, { action: 'move', code: v.code, version: s.version, move: { type: 'start' } }));
+    const deadline = s.deadline!;
+    expect(deadline).toBe(s.serverNow + 60_000);
+    clock.advance(5000);
+    // Moves on an old version are fine here: several people act at once.
+    s = ok(await svc.handle(drawer, { action: 'move', code: v.code, version: 0, move: { type: 'stroke', s: { id: 0, part: 0, c: '#111827', w: 0.018, p: [100, 100, 500, 500] } } }));
+    expect((s.game as SketchRoomState).strokes).toHaveLength(1);
+    expect(s.deadline).toBe(deadline);
+    // A guesser cannot draw; bad strokes are refused.
+    expect((await svc.handle(guessers[0]!, { action: 'move', code: v.code, version: 0, move: { type: 'stroke', s: { id: 1, part: 0, c: '#111827', w: 0.018, p: [1, 1] } } })).ok).toBe(false);
+    expect((await svc.handle(drawer, { action: 'move', code: v.code, version: 0, move: { type: 'stroke', s: { id: 1, part: 0, c: 'red', w: 0.018, p: [1, 1] } } })).ok).toBe(false);
+    // Wrong guesses show in the feed; a right one scores and is not shown.
+    s = ok(await svc.handle(guessers[0]!, { action: 'move', code: v.code, version: 0, move: { type: 'guess', text: 'zzzz qqqq' } }));
+    expect((s.game as SketchRoomState).feed.at(-1)).toMatchObject({ kind: 'wrong', text: 'zzzz qqqq' });
+    s = ok(await svc.handle(guessers[1]!, { action: 'move', code: v.code, version: 0, move: { type: 'guess', text: word } }));
+    let g = s.game as SketchRoomState;
+    expect(g.feed.at(-1)).toMatchObject({ kind: 'correct', text: '' });
+    expect(JSON.stringify(await look(guessers[0]!)).toLowerCase().includes(word.toLowerCase())).toBe(false);
+    expect(s.deadline).toBe(deadline);
+    s = ok(await svc.handle(guessers[0]!, { action: 'move', code: v.code, version: 0, move: { type: 'guess', text: word } }));
+    g = s.game as SketchRoomState;
+    expect(g.phase).toBe('roundEnd');
+    expect(g.word).toBe(word);
+    expect(g.scores[drawerSeat]).toBeGreaterThan(0);
+    // The rest of the game runs out on timeouts.
+    for (let i = 0; i < 200 && s.phase === 'playing'; i++) {
+      clock.advance(61_000);
+      s = ok(await svc.handle('a', { action: 'tick', code: v.code }));
+    }
+    expect(s.phase).toBe('over');
+    expect(s.status.kind).toBe('won');
   });
 });

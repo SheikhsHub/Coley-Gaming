@@ -1,4 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
+import "react";
+import "react/jsx-runtime";
 // src/engine/timer.ts
 /**
 * Turn timer as plain data. Deadline-based (not a countdown) so it survives
@@ -48,25 +50,36 @@ function resync(rules, s, now) {
 		...s,
 		status,
 		timedSeat: null,
+		timedKey: void 0,
 		timer: stopTurn(s.timer)
+	};
+	const key = rules.turnKey?.(s.game);
+	if (key !== void 0 && key === s.timedKey && seat === s.timedSeat && s.timer.deadline !== null) return {
+		...s,
+		status
 	};
 	const timer = s.seats[seat]?.kind === "human" ? startTurn(s.timer, now) : stopTurn(s.timer);
 	return {
 		...s,
 		status,
 		timedSeat: seat,
+		timedKey: key,
 		timer
 	};
 }
 function playMove(rules, s, seat, move, rng, now) {
 	if (s.status.kind !== "playing") throw new Error("game is over");
-	if (rules.currentSeat(s.game) !== seat) throw new Error(`not seat ${seat}'s turn`);
+	if (!mayMove(rules, s.game, seat)) throw new Error(`not seat ${seat}'s turn`);
 	const t = rules.applyMove(s.game, seat, move, rng);
 	return resync(rules, {
 		...s,
 		game: t.state,
 		lastEvents: t.events
 	}, now);
+}
+/** True if `seat` may move now: the current seat, or anyone the rules allow. */
+function mayMove(rules, game, seat) {
+	return rules.canMove ? rules.canMove(game, seat) : rules.currentSeat(game) === seat;
 }
 /** Applies a timeout if the running turn has expired; otherwise returns `s` unchanged. */
 function tick(rules, s, now) {
@@ -2882,6 +2895,11 @@ var PACKS = [
 		]
 	}
 ];
+function wordsFor(packId, custom = []) {
+	if (packId === "custom") return custom;
+	if (packId === "mix") return [...new Set(PACKS.flatMap((p) => p.words))];
+	return PACKS.find((p) => p.id === packId)?.words ?? [];
+}
 // src/games/imposter/rules.ts
 var CHARACTERS = [
 	{
@@ -3093,7 +3111,7 @@ function tally(votes) {
 	return tie ? null : best;
 }
 /** Finishes the round with an outcome: reveals word and imposter, scores it. */
-function endRound(s, outcome, guess) {
+function endRound$1(s, outcome, guess) {
 	const plan = s.plan[s.round];
 	const scores = s.scores.slice();
 	if (outcome === "caught") scores.forEach((_, i) => i !== plan.imposter && (scores[i] = scores[i] + 1));
@@ -3160,10 +3178,10 @@ function applyMove$1(s, seat, move) {
 	if (s.phase === "guess") {
 		const word = m.word;
 		if (m.kind !== "guess" || typeof word !== "string" || !s.choices.includes(word)) throw new Error("pick one of the choices");
-		return endRound(s, word === s.plan[s.round].word ? "stole" : "caught", word);
+		return endRound$1(s, word === s.plan[s.round].word ? "stole" : "caught", word);
 	}
 	if (m.kind !== "next") throw new Error("tap Next");
-	return nextRound(s);
+	return nextRound$1(s);
 }
 function addClue(s, seat, text, skipped) {
 	const clues = [...s.clues, skipped ? {
@@ -3212,7 +3230,7 @@ function castVote(s, seat, target) {
 		votes,
 		accused
 	};
-	if (accused !== plan.imposter) return endRound(counted, "escaped", null);
+	if (accused !== plan.imposter) return endRound$1(counted, "escaped", null);
 	return {
 		state: {
 			...counted,
@@ -3227,7 +3245,7 @@ function castVote(s, seat, target) {
 		}]
 	};
 }
-function nextRound(s) {
+function nextRound$1(s) {
 	if (s.round + 1 >= s.totalRounds) {
 		const winners = winnersOf(s.scores);
 		return {
@@ -3324,8 +3342,8 @@ var imposterRules = {
 			});
 			case "clue": return addClue(s, seat, "ran out of time", true);
 			case "vote": return castVote(s, seat, -1);
-			case "guess": return endRound(s, "caught", null);
-			case "reveal": return nextRound(s);
+			case "guess": return endRound$1(s, "caught", null);
+			case "reveal": return nextRound$1(s);
 			default: return {
 				state: s,
 				events: []
@@ -4251,13 +4269,13 @@ function firstIn(s) {
 	return order[(s.round - 1) % order.length];
 }
 /** Turn order this round: alive seats, rotated so a different player goes first each round. */
-function order(s) {
+function order$1(s) {
 	const a = alive(s);
 	const k = (s.round - 1) % a.length;
 	return [...a.slice(k), ...a.slice(0, k)];
 }
 function after(s, seat) {
-	const o = order(s);
+	const o = order$1(s);
 	const i = o.indexOf(seat);
 	return i >= 0 && i + 1 < o.length ? o[i + 1] : null;
 }
@@ -4525,7 +4543,7 @@ function applyMove(s, seat, move, rng) {
 			state: {
 				...next,
 				phase: "vote",
-				turn: order(s)[0],
+				turn: order$1(s)[0],
 				votes: Array(s.players).fill(-2)
 			},
 			events: [{
@@ -4712,6 +4730,437 @@ function redactMystery(s, seat) {
 		viewer: seat
 	};
 }
+// src/games/sketch/Canvas.tsx
+var INKS = [
+	{
+		id: "#111827",
+		label: "Black"
+	},
+	{
+		id: "#e8478b",
+		label: "Pink"
+	},
+	{
+		id: "#dc2626",
+		label: "Red"
+	},
+	{
+		id: "#f59e0b",
+		label: "Yellow"
+	},
+	{
+		id: "#16a34a",
+		label: "Green"
+	},
+	{
+		id: "#2563eb",
+		label: "Blue"
+	},
+	{
+		id: "#7c2d12",
+		label: "Brown"
+	},
+	{
+		id: "#ffffff",
+		label: "Eraser"
+	}
+];
+var BRUSHES = [
+	{
+		width: .008,
+		label: "Thin"
+	},
+	{
+		width: .018,
+		label: "Medium"
+	},
+	{
+		width: .04,
+		label: "Thick"
+	}
+];
+// src/games/sketch/rules.ts
+/** Points for the 1st, 2nd, 3rd correct guesser in a round. */
+var GUESS_POINTS = [
+	10,
+	7,
+	5
+];
+function createGame(players, words, rng, turnsEach = 2) {
+	const unique = [...new Set(words.map((w) => w.trim()).filter(Boolean))];
+	const totalRounds = players * turnsEach;
+	if (unique.length < totalRounds) throw new Error(`Need at least ${totalRounds} words`);
+	const deck = shuffle$2(unique, rng);
+	return {
+		players,
+		deck: deck.slice(1),
+		round: 1,
+		totalRounds,
+		drawer: 0,
+		word: deck[0],
+		phase: "reveal",
+		endsAt: null,
+		correct: [],
+		scores: Array(players).fill(0),
+		ended: null
+	};
+}
+/** Lower case, letters and digits only, so "Walkman!" matches "walkman". */
+function normalize(text) {
+	return text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/^(the|a|an)\s+/, "").replace(/[^a-z0-9]/g, "");
+}
+function editDistance(a, b) {
+	const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+	for (let j = 1; j <= b.length; j++) d[0][j] = j;
+	for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+	return d[a.length][b.length];
+}
+/** 'yes' counts; 'close' is one letter off (shown to the guesser as a nudge). */
+function checkGuess(guess, word) {
+	const g = normalize(guess);
+	const w = normalize(word);
+	if (!g) return "no";
+	if (g === w || g === w + "s" || g + "s" === w) return "yes";
+	const dist = editDistance(g, w);
+	if (w.length >= 6 && dist === 1) return "yes";
+	if (dist <= 2 && w.length >= 4) return "close";
+	return "no";
+}
+function guessers(s) {
+	return s.players - 1;
+}
+function endRound(s, why) {
+	return {
+		...s,
+		phase: "roundEnd",
+		endsAt: null,
+		ended: why
+	};
+}
+/**
+* Credits `seat` with a correct guess. Used directly on one screen (the drawer
+* taps who got it) and by `guess` for typed guesses.
+*/
+function markCorrect(s, seat, now) {
+	if (s.phase !== "drawing" || seat === s.drawer || seat < 0 || seat >= s.players) return s;
+	if (s.correct.some((c) => c.seat === seat)) return s;
+	const points = GUESS_POINTS[Math.min(s.correct.length, GUESS_POINTS.length - 1)];
+	const scores = s.scores.slice();
+	scores[seat] += points;
+	scores[s.drawer] += 4;
+	const next = {
+		...s,
+		scores,
+		correct: [...s.correct, {
+			seat,
+			at: now,
+			points
+		}]
+	};
+	return next.correct.length >= guessers(next) ? endRound(next, "all-guessed") : next;
+}
+function guess(s, seat, text, now) {
+	if (s.phase !== "drawing" || seat === s.drawer) return {
+		state: s,
+		result: "no"
+	};
+	const result = checkGuess(text, s.word);
+	return {
+		state: result === "yes" ? markCorrect(s, seat, now) : s,
+		result
+	};
+}
+/** The drawer (or host) ends the round early, e.g. nobody can get it. */
+function giveUp(s) {
+	return s.phase === "drawing" ? endRound(s, "gave-up") : s;
+}
+function nextRound(s) {
+	if (s.phase !== "roundEnd") return s;
+	if (s.round >= s.totalRounds) return {
+		...s,
+		phase: "over"
+	};
+	return {
+		...s,
+		round: s.round + 1,
+		drawer: (s.drawer + 1) % s.players,
+		word: s.deck[0],
+		deck: s.deck.slice(1),
+		phase: "reveal",
+		correct: [],
+		ended: null
+	};
+}
+/** Swap the word before drawing starts (once per round is the screen's choice). */
+function skipWord(s) {
+	if (s.phase !== "reveal" || s.deck.length === 0) return s;
+	return {
+		...s,
+		word: s.deck[0],
+		deck: [...s.deck.slice(1), s.word]
+	};
+}
+function winners(s) {
+	const best = Math.max(...s.scores);
+	return s.scores.flatMap((v, i) => v === best ? [i] : []);
+}
+var INK_IDS = INKS.map((i) => i.id);
+var BRUSH_WIDTHS = BRUSHES.map((b) => b.width);
+/** Room options from the host's setup. Custom words stay on one screen, so they become the mix. */
+function sketchRoomOptions(variant) {
+	return { pack: PACKS.some((p) => p.id === variant) ? variant : "mix" };
+}
+/** "Game Boy" → "_ _ _ _   _ _ _" so guessers know the shape of the answer. */
+function blanks(word) {
+	return word.split(/\s+/).map((w) => [...w].map((ch) => /[\p{L}\p{N}]/u.test(ch) ? "_" : ch).join(" ")).join("   ");
+}
+function validStroke(s) {
+	const r = s;
+	return !!r && Number.isInteger(r.id) && r.id >= 0 && r.id < 1e6 && Number.isInteger(r.part) && r.part >= 0 && r.part < 100 && INK_IDS.includes(r.c) && BRUSH_WIDTHS.includes(r.w) && Array.isArray(r.p) && r.p.length >= 2 && r.p.length <= 280 && r.p.length % 2 === 0 && r.p.every((v) => Number.isInteger(v) && v >= 0 && v <= 1e3);
+}
+var order = (a, b) => a.id - b.id || a.part - b.part;
+function newRound() {
+	return {
+		strokes: [],
+		feed: [],
+		skipped: false
+	};
+}
+var sketchRoomRules = {
+	id: "sketch",
+	minPlayers: 2,
+	maxPlayers: 4,
+	setup(players, options, rng) {
+		return {
+			...createGame(players, wordsFor(sketchRoomOptions(options.pack).pack), rng),
+			...newRound()
+		};
+	},
+	currentSeat(s) {
+		return s.phase === "over" ? null : s.drawer;
+	},
+	canMove(s, seat) {
+		if (s.phase === "over" || seat < 0 || seat >= s.players) return false;
+		return s.phase === "drawing" || seat === s.drawer;
+	},
+	turnKey(s) {
+		return `${s.round}:${s.phase}`;
+	},
+	legalMoves(s, seat) {
+		if (s.phase === "reveal" && seat === s.drawer) return s.skipped ? [{ type: "start" }] : [{ type: "start" }, { type: "skip" }];
+		if (s.phase === "drawing") return seat === s.drawer ? [
+			{ type: "undo" },
+			{ type: "clear" },
+			{ type: "giveUp" }
+		] : [{
+			type: "guess",
+			text: ""
+		}];
+		if (s.phase === "roundEnd" && seat === s.drawer) return [{ type: "next" }];
+		return [];
+	},
+	applyMove(s, seat, move) {
+		const drawer = seat === s.drawer;
+		const bad = () => {
+			throw new Error("illegal move");
+		};
+		switch (move?.type) {
+			case "start":
+				if (!drawer || s.phase !== "reveal") bad();
+				return {
+					state: {
+						...s,
+						phase: "drawing",
+						endsAt: null
+					},
+					events: [{
+						kind: "start",
+						seat
+					}]
+				};
+			case "skip":
+				if (!drawer || s.phase !== "reveal" || s.skipped) bad();
+				return {
+					state: {
+						...s,
+						...skipWord(s),
+						skipped: true
+					},
+					events: []
+				};
+			case "stroke": {
+				if (!drawer || s.phase !== "drawing" || !validStroke(move.s) || s.strokes.length >= 600) bad();
+				const st = move.s;
+				if (s.strokes.some((x) => x.id === st.id && x.part === st.part)) return {
+					state: s,
+					events: []
+				};
+				const clean = {
+					id: st.id,
+					part: st.part,
+					c: st.c,
+					w: st.w,
+					p: st.p.slice()
+				};
+				return {
+					state: {
+						...s,
+						strokes: [...s.strokes, clean].sort(order)
+					},
+					events: []
+				};
+			}
+			case "undo": {
+				if (!drawer || s.phase !== "drawing") bad();
+				const last = s.strokes.at(-1)?.id;
+				return {
+					state: {
+						...s,
+						strokes: s.strokes.filter((x) => x.id !== last)
+					},
+					events: []
+				};
+			}
+			case "clear":
+				if (!drawer || s.phase !== "drawing") bad();
+				return {
+					state: {
+						...s,
+						strokes: []
+					},
+					events: []
+				};
+			case "guess": {
+				if (drawer || s.phase !== "drawing" || s.correct.some((c) => c.seat === seat)) bad();
+				const text = typeof move.text === "string" ? move.text.replace(/\s+/g, " ").trim().slice(0, 40) : "";
+				if (!text) bad();
+				const r = guess(s, seat, text, s.correct.length);
+				const item = r.result === "yes" ? {
+					seat,
+					text: "",
+					kind: "correct"
+				} : r.result === "close" ? {
+					seat,
+					text: "",
+					kind: "close"
+				} : {
+					seat,
+					text,
+					kind: "wrong"
+				};
+				const next = {
+					...s,
+					...r.state,
+					strokes: s.strokes,
+					feed: [...s.feed, item].slice(-30),
+					skipped: s.skipped
+				};
+				const events = r.result === "yes" ? [{
+					kind: "correct",
+					seat
+				}] : [];
+				if (next.phase === "roundEnd") events.push({ kind: "roundEnd" });
+				return {
+					state: next,
+					events
+				};
+			}
+			case "giveUp":
+				if (!drawer || s.phase !== "drawing") bad();
+				return {
+					state: {
+						...s,
+						...giveUp(s),
+						strokes: s.strokes,
+						feed: s.feed,
+						skipped: s.skipped
+					},
+					events: [{ kind: "roundEnd" }]
+				};
+			case "next": {
+				if (!drawer || s.phase !== "roundEnd") bad();
+				const n = nextRound(s);
+				if (n.phase === "over") return {
+					state: {
+						...s,
+						phase: "over"
+					},
+					events: [{ kind: "win" }]
+				};
+				return {
+					state: {
+						...n,
+						...newRound()
+					},
+					events: [{ kind: "round" }]
+				};
+			}
+			default: return bad();
+		}
+	},
+	onTimeout(s) {
+		if (s.phase === "reveal") return {
+			state: {
+				...s,
+				phase: "drawing",
+				endsAt: null
+			},
+			events: [{ kind: "start" }]
+		};
+		if (s.phase === "drawing") return {
+			state: {
+				...s,
+				phase: "roundEnd",
+				endsAt: null,
+				ended: "time"
+			},
+			events: [{ kind: "roundEnd" }]
+		};
+		if (s.phase === "roundEnd") {
+			const n = nextRound(s);
+			if (n.phase === "over") return {
+				state: {
+					...s,
+					phase: "over"
+				},
+				events: [{ kind: "win" }]
+			};
+			return {
+				state: {
+					...n,
+					...newRound()
+				},
+				events: [{ kind: "round" }]
+			};
+		}
+		return {
+			state: s,
+			events: []
+		};
+	},
+	status(s) {
+		return s.phase === "over" ? {
+			kind: "won",
+			winners: winners(s)
+		} : { kind: "playing" };
+	},
+	chooseMove() {
+		throw new Error("Sketch It is for people only");
+	}
+};
+/**
+* What one seat may see. The upcoming words never leave the server, and the
+* current word reaches only the drawer until the round ends.
+*/
+function redactSketch(s, seat) {
+	const open = s.phase === "roundEnd" || s.phase === "over" || seat === s.drawer;
+	return {
+		...s,
+		deck: [],
+		word: open ? s.word : "",
+		shape: blanks(s.word)
+	};
+}
 // src/online/registry.ts
 function spadesSettings(raw = {}) {
 	return {
@@ -4800,6 +5249,14 @@ var ONLINE_GAMES = {
 		redact: (state, seat) => redactImposter(state, seat),
 		pauseAfter: (events) => events.some((e) => e.kind === "unmasked") ? 2500 : 0
 	},
+	sketch: {
+		rules: sketchRoomRules,
+		turnSeconds: 60,
+		options: (c) => sketchRoomOptions(c.variant),
+		redact: (state, seat) => redactSketch(state, seat),
+		humansOnly: true,
+		concurrent: true
+	},
 	mystery: {
 		rules: mysteryRules,
 		turnSeconds: 60,
@@ -4846,6 +5303,7 @@ function cleanConfig(raw) {
 	if (seats.length < game.rules.minPlayers || seats.length > game.rules.maxPlayers) fail("Wrong number of players for this game.");
 	if (!seats.every((s) => s === "remote" || s === "simple" || s === "challenging")) fail("Unknown player type.");
 	if (!seats.includes("remote")) fail("At least one seat must be for a person.");
+	if (game.humansOnly && !seats.every((s) => s === "remote")) fail("This game is for people only.");
 	const profiles = Array.isArray(c.profiles) ? c.profiles : [];
 	if (profiles.length !== seats.length) fail("Each seat needs a player.");
 	const icons = PLAYER_ICONS.map((i) => i.id);
@@ -5046,9 +5504,9 @@ function createRoomService(store, deps = {
 					return await mutate(req.code, userId, (room, now) => {
 						const me = memberOf(room, userId) ?? fail("You are not in this room.");
 						if (room.phase !== "playing" || !room.session) fail("The game is not running.");
-						if (req.version !== room.version) fail("stale");
 						const game = ONLINE_GAMES[room.config.game];
-						if (game.rules.currentSeat(room.session.game) !== me.seat) fail("It is not your turn.");
+						if (!game.concurrent && req.version !== room.version) fail("stale");
+						if (!mayMove(game.rules, room.session.game, me.seat)) fail("It is not your turn.");
 						let session;
 						try {
 							session = playMove(game.rules, room.session, me.seat, req.move, deps.rng, now);

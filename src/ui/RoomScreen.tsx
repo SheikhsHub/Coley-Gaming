@@ -9,6 +9,7 @@ import { UtttScreen } from '../games/uttt/UtttScreen';
 import { CheckersScreen } from '../games/checkers/CheckersScreen';
 import { ImposterScreen } from '../games/imposter/ImposterScreen';
 import { MysteryScreen } from '../games/mystery/MysteryScreen';
+import { SketchRoomScreen } from '../games/sketch/SketchRoomScreen';
 import type { Variant } from '../games/checkers/rules';
 import { MorrisScreen } from '../games/morris/MorrisScreen';
 import { GoScreen } from '../games/go/GoScreen';
@@ -310,6 +311,8 @@ function GameFor({ view, online, onExit }: { view: SeatView; online: OnlineHandl
       return <ImposterScreen {...common} options={imposterOptions(config.variant, config.settings)} />;
     case 'mystery':
       return <MysteryScreen {...common} options={mysteryOptions(config.variant, config.profiles.map((p) => p.name))} />;
+    case 'sketch':
+      return <SketchRoomScreen profiles={config.profiles} seats={common.seats} timerOn={config.timerOn} variant={config.variant} online={online} onExit={onExit} />;
   }
 }
 

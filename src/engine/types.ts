@@ -53,5 +53,17 @@ export interface GameRules<S, M, O = Record<string, never>> {
 
   status(state: S): GameStatus;
 
+  /**
+   * Optional: who may move right now. Defaults to the current seat only. A game
+   * where several players act at once (guessers in Sketch It) says so here.
+   */
+  canMove?(state: S, seat: Seat): boolean;
+
+  /**
+   * Optional: the turn timer restarts only when this changes. Without it the
+   * timer restarts after every move.
+   */
+  turnKey?(state: S): string;
+
   chooseMove(state: S, seat: Seat, level: AiLevel, rng: Rng): M;
 }

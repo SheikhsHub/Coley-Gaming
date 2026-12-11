@@ -14,6 +14,8 @@ export interface SessionState<S> {
   timer: TurnTimer;
   /** Seat the timer is running for; used to tell when the turn changed. */
   timedSeat: Seat | null;
+  /** The rules' turnKey when the timer started (games that keep the clock across moves). */
+  timedKey?: string;
   status: GameStatus;
   lastEvents: GameEvent[];
 }
@@ -37,11 +39,14 @@ export function startSession<S, M, O>(
 function resync<S, M, O>(rules: GameRules<S, M, O>, s: SessionState<S>, now: number): SessionState<S> {
   const status = rules.status(s.game);
   const seat = status.kind === 'playing' ? rules.currentSeat(s.game) : null;
-  if (seat === null) return { ...s, status, timedSeat: null, timer: stopTurn(s.timer) };
+  if (seat === null) return { ...s, status, timedSeat: null, timedKey: undefined, timer: stopTurn(s.timer) };
+  const key = rules.turnKey?.(s.game);
+  // Same turn still running (e.g. a stroke or a guess mid-round): keep the clock.
+  if (key !== undefined && key === s.timedKey && seat === s.timedSeat && s.timer.deadline !== null) return { ...s, status };
   // Computer seats are not timed.
   const timed = s.seats[seat]?.kind === 'human';
   const timer = timed ? startTurn(s.timer, now) : stopTurn(s.timer);
-  return { ...s, status, timedSeat: seat, timer };
+  return { ...s, status, timedSeat: seat, timedKey: key, timer };
 }
 
 export function playMove<S, M, O>(
@@ -53,9 +58,14 @@ export function playMove<S, M, O>(
   now: number,
 ): SessionState<S> {
   if (s.status.kind !== 'playing') throw new Error('game is over');
-  if (rules.currentSeat(s.game) !== seat) throw new Error(`not seat ${seat}'s turn`);
+  if (!mayMove(rules, s.game, seat)) throw new Error(`not seat ${seat}'s turn`);
   const t = rules.applyMove(s.game, seat, move, rng);
   return resync(rules, { ...s, game: t.state, lastEvents: t.events }, now);
+}
+
+/** True if `seat` may move now: the current seat, or anyone the rules allow. */
+export function mayMove<S, M, O>(rules: GameRules<S, M, O>, game: S, seat: Seat): boolean {
+  return rules.canMove ? rules.canMove(game, seat) : rules.currentSeat(game) === seat;
 }
 
 /** Applies a timeout if the running turn has expired; otherwise returns `s` unchanged. */

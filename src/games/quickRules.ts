@@ -123,6 +123,22 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: ['Don’t park a piece just in front of someone else’s. Six squares ahead of them is the danger zone.'],
     },
   ],
+  factfib: [
+    {
+      title: 'Rules',
+      items: [
+        "A claim from the '80s, '90s or 2000s appears.",
+        'Everyone calls it Fact or Fib in secret: on their own phone in a room, or in turn on one screen while the others look away.',
+        'Right call: +200, +400 or +600 by difficulty. Wrong call: lose half. No call before time runs out: nothing.',
+        'The fastest right call earns a bonus of half.',
+        'Then the real story is shown. Highest score after the last card wins; a tie goes to sudden-death cards for the tied leaders.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: ['Some of the most famous "facts" are fibs. If you are sure, call fast for the bonus; if not, a wrong call costs half.'],
+    },
+  ],
   hangman: [
     {
       title: 'Rules',

@@ -70,6 +70,10 @@ export const GAMES: readonly GameInfo[] = [
       { id: 'target', label: 'Play to', hint: 'First to win this many hands wins the game.', options: [{ id: '6', label: 'Six love · 6 hands' }, { id: '3', label: '3 hands' }, { id: '1', label: '1 hand' }] },
       { id: 'partners', label: 'Partners', hint: 'Four players only. Partners sit across: Players 1 & 3 against Players 2 & 4, and a hand won by either counts for both.', options: [{ id: 'off', label: 'Every player for themselves' }, { id: 'on', label: 'Partners (4 players)' }] },
     ] },
+  { id: 'factfib', name: 'Fact or Fib', tagline: "'80s, '90s and 2000s claims. Call it on your phone, in secret.", minPlayers: 2, maxPlayers: 4, theme: 'theme-factfib', turnSeconds: 20, ready: true,
+    settings: [
+      { id: 'cards', label: 'Cards', hint: 'Highest score after the last card wins. Ties go to sudden death.', options: [{ id: '10', label: '10 cards' }, { id: '20', label: '20 cards' }] },
+    ] },
   { id: 'hangman', name: 'Hangman', tagline: 'Call letters. Solve the word before the gallows fills.', minPlayers: 2, maxPlayers: 4, theme: 'theme-hangman', turnSeconds: 30, ready: true,
     settings: [
       { id: 'rounds', label: 'Words', hint: 'Most points after this many words wins.', options: [{ id: '3', label: '3 words' }, { id: '5', label: '5 words' }] },

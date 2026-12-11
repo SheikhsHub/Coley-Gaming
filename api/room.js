@@ -327,7 +327,7 @@ var MINES_PER_REGION = {
 	nine: 1,
 	grid: 2
 };
-function createState$13(players, mineMap) {
+function createState$14(players, mineMap) {
 	const mode = players === 2 ? "nine" : "grid";
 	return {
 		mode,
@@ -382,7 +382,7 @@ function gridFourAt(cells, cell) {
 	}
 	return null;
 }
-function legalMoves$12(s) {
+function legalMoves$13(s) {
 	if (s.result.kind !== "playing") return [];
 	const out = [];
 	if (s.mode === "grid") {
@@ -453,10 +453,10 @@ function clone$1(s) {
 		mines: s.mines.slice()
 	};
 }
-function applyMove$15(state, seat, cell, rng) {
+function applyMove$16(state, seat, cell, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	if (!legalMoves$12(state).includes(cell)) throw new Error(`illegal move ${cell}`);
+	if (!legalMoves$13(state).includes(cell)) throw new Error(`illegal move ${cell}`);
 	const s = clone$1(state);
 	const events = [{
 		kind: "place",
@@ -502,9 +502,9 @@ function applyMove$15(state, seat, cell, rng) {
 	if (s.result.kind === "playing") {
 		setForced(s, cell);
 		advanceTurn(s, events);
-		if (legalMoves$12(s).length === 0) {
+		if (legalMoves$13(s).length === 0) {
 			s.forced = null;
-			if (legalMoves$12(s).length === 0) s.result = { kind: "draw" };
+			if (legalMoves$13(s).length === 0) s.result = { kind: "draw" };
 		}
 	}
 	if (s.result.kind === "won") events.push({
@@ -516,7 +516,7 @@ function applyMove$15(state, seat, cell, rng) {
 		events
 	};
 }
-function onTimeout$12(state, seat) {
+function onTimeout$13(state, seat) {
 	if (seat !== state.turn) return {
 		state,
 		events: []
@@ -598,8 +598,8 @@ function scoreMove(s, cell, seat) {
 	score += local === 4 ? 15 : local % 2 === 0 ? 8 : 0;
 	return score;
 }
-function chooseMove$13(s, seat, level, rng) {
-	const moves = legalMoves$12(s);
+function chooseMove$14(s, seat, level, rng) {
+	const moves = legalMoves$13(s);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") return moves.find((m) => wouldWinGame(s, m, seat)) ?? moves[randomInt(rng, moves.length)];
 	let best = -1e400;
@@ -619,14 +619,14 @@ var utttRules = {
 	maxPlayers: 4,
 	setup: (players, _options, rng) => {
 		const mode = players === 2 ? "nine" : "grid";
-		return createState$13(players, placeBalancedMines(mineRegions(mode), MINES_PER_REGION[mode], rng).cells);
+		return createState$14(players, placeBalancedMines(mineRegions(mode), MINES_PER_REGION[mode], rng).cells);
 	},
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => seat === s.turn ? legalMoves$12(s) : [],
-	applyMove: applyMove$15,
-	onTimeout: onTimeout$12,
+	legalMoves: (s, seat) => seat === s.turn ? legalMoves$13(s) : [],
+	applyMove: applyMove$16,
+	onTimeout: onTimeout$13,
 	status: (s) => s.result,
-	chooseMove: chooseMove$13
+	chooseMove: chooseMove$14
 };
 // src/games/checkers/rules.ts
 var TRAPS = [
@@ -652,7 +652,7 @@ function trapRegions() {
 	for (let sq = 0; sq < 64; sq++) if (isDark(sq)) regions[(rowOf(sq) < 4 ? 0 : 2) + (colOf(sq) < 4 ? 0 : 1)].push(sq);
 	return regions;
 }
-function createState$12(variant, trapMap = []) {
+function createState$13(variant, trapMap = []) {
 	const board = Array(64).fill(null);
 	for (let sq = 0; sq < 64; sq++) {
 		if (!isDark(sq)) continue;
@@ -777,7 +777,7 @@ function stepsFrom(board, from, flying = false) {
 	}
 	return out;
 }
-function legalMoves$11(s, seat = s.turn) {
+function legalMoves$12(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	const mine = [];
 	for (let sq = 0; sq < 64; sq++) if (s.board[sq]?.seat === seat && s.frozen[seat] !== sq) mine.push(sq);
@@ -827,10 +827,10 @@ function finishTurn(s, mover, events) {
 		winners: [mover]
 	};
 	else if (s.pliesSinceCapture >= 80) s.result = { kind: "draw" };
-	else if (legalMoves$11(s).length === 0) {
+	else if (legalMoves$12(s).length === 0) {
 		const frozenSq = s.frozen[next];
 		if (frozenSq !== null && frozenSq !== void 0) {
-			if (legalMoves$11({
+			if (legalMoves$12({
 				...s,
 				frozen: s.frozen.map((f, i) => i === next ? null : f)
 			}).length > 0) {
@@ -840,7 +840,7 @@ function finishTurn(s, mover, events) {
 				});
 				s.frozen[next] = null;
 				s.turn = mover;
-				if (legalMoves$11(s).length === 0) s.result = { kind: "draw" };
+				if (legalMoves$12(s).length === 0) s.result = { kind: "draw" };
 				return;
 			}
 		}
@@ -892,10 +892,10 @@ function moveCore(state, seat, move) {
 		crowned
 	};
 }
-function applyMove$14(state, seat, move, rng) {
+function applyMove$15(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	const legal = legalMoves$11(state).find((m) => sameMove$1(m, move));
+	const legal = legalMoves$12(state).find((m) => sameMove$1(m, move));
 	if (!legal) throw new Error("illegal move");
 	const { s, events } = moveCore(state, seat, legal);
 	const to = legal.path[legal.path.length - 1];
@@ -932,7 +932,7 @@ function applyMove$14(state, seat, move, rng) {
 		events
 	};
 }
-function onTimeout$11(state, seat) {
+function onTimeout$12(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -961,7 +961,7 @@ function evaluate$2(board, seat) {
 	return score;
 }
 function search$2(s, depth, alpha, beta, me) {
-	const moves = legalMoves$11(s);
+	const moves = legalMoves$12(s);
 	if (moves.length === 0) return s.turn === me ? -1e5 - depth : 1e5 + depth;
 	if (depth === 0) return evaluate$2(s.board, me);
 	const maximizing = s.turn === me;
@@ -982,8 +982,8 @@ function search$2(s, depth, alpha, beta, me) {
 	}
 	return best;
 }
-function chooseMove$12(s, seat, level, rng) {
-	const moves = legalMoves$11(s, seat);
+function chooseMove$13(s, seat, level, rng) {
+	const moves = legalMoves$12(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") {
 		const most = Math.max(...moves.map((m) => m.captures.length));
@@ -1013,13 +1013,13 @@ var checkersRules = {
 	id: "checkers",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: (_players, options, rng) => createState$12(options.variant, options.variant === "modern" ? placeBalancedMines(trapRegions(), 1, rng).cells : []),
+	setup: (_players, options, rng) => createState$13(options.variant, options.variant === "modern" ? placeBalancedMines(trapRegions(), 1, rng).cells : []),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$11(s, seat),
-	applyMove: applyMove$14,
-	onTimeout: onTimeout$11,
+	legalMoves: (s, seat) => legalMoves$12(s, seat),
+	applyMove: applyMove$15,
+	onTimeout: onTimeout$12,
 	status: (s) => s.result,
-	chooseMove: chooseMove$12
+	chooseMove: chooseMove$13
 };
 var MILLS = (() => {
 	const m = [];
@@ -1061,7 +1061,7 @@ var ADJ = (() => {
 	}
 	return adj;
 })();
-function createState$11() {
+function createState$12() {
 	return {
 		points: Array(24).fill(null),
 		inHand: [9, 9],
@@ -1108,7 +1108,7 @@ function makesMill(points, seat, from, to) {
 	next[to] = seat;
 	return inMill(next, to);
 }
-function legalMoves$10(s, seat = s.turn) {
+function legalMoves$11(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	const out = [];
 	for (const [from, to] of baseMoves(s, seat)) {
@@ -1161,16 +1161,16 @@ function settle$1(s, mover) {
 		kind: "won",
 		winners: [mover]
 	};
-	else if (legalMoves$10(s, opp).length === 0) s.result = {
+	else if (legalMoves$11(s, opp).length === 0) s.result = {
 		kind: "won",
 		winners: [mover]
 	};
 	else if (s.pliesSinceRemoval >= 100) s.result = { kind: "draw" };
 }
-function applyMove$13(state, seat, move) {
+function applyMove$14(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	if (!legalMoves$10(state).some((m) => sameMove(m, move))) throw new Error("illegal move");
+	if (!legalMoves$11(state).some((m) => sameMove(m, move))) throw new Error("illegal move");
 	const s = rawApply(state, seat, move);
 	const events = [{
 		kind: move.from === null ? "place" : "move",
@@ -1197,7 +1197,7 @@ function applyMove$13(state, seat, move) {
 		events
 	};
 }
-function onTimeout$10(state, seat) {
+function onTimeout$11(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1207,7 +1207,7 @@ function onTimeout$10(state, seat) {
 		turn: 1 - seat,
 		pliesSinceRemoval: state.pliesSinceRemoval + 1
 	};
-	if (legalMoves$10(s).length === 0) s.result = {
+	if (legalMoves$11(s).length === 0) s.result = {
 		kind: "won",
 		winners: [seat]
 	};
@@ -1218,7 +1218,7 @@ function onTimeout$10(state, seat) {
 }
 /** Moves that make a mill right now. */
 function millMoves(s, seat) {
-	return legalMoves$10(s, seat).filter((m) => makesMill(s.points, seat, m.from, m.to));
+	return legalMoves$11(s, seat).filter((m) => makesMill(s.points, seat, m.from, m.to));
 }
 function evaluate$1(s, me) {
 	if (s.result.kind === "won") return s.result.winners[0] === me ? 1e5 : -1e5;
@@ -1238,7 +1238,7 @@ function evaluate$1(s, me) {
 }
 function search$1(s, depth, alpha, beta, me) {
 	if (depth === 0 || s.result.kind !== "playing") return evaluate$1(s, me);
-	const moves = legalMoves$10(s);
+	const moves = legalMoves$11(s);
 	const maximizing = s.turn === me;
 	let best = maximizing ? -1e400 : 1e400;
 	for (const m of moves) {
@@ -1256,8 +1256,8 @@ function search$1(s, depth, alpha, beta, me) {
 	}
 	return best;
 }
-function chooseMove$11(s, seat, level, rng) {
-	const moves = legalMoves$10(s, seat);
+function chooseMove$12(s, seat, level, rng) {
+	const moves = legalMoves$11(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") {
 		const mills = millMoves(s, seat);
@@ -1282,15 +1282,15 @@ var morrisRules = {
 	id: "morris",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: () => createState$11(),
+	setup: () => createState$12(),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$10(s, seat),
-	applyMove: (s, seat, m) => applyMove$13(s, seat, m),
-	onTimeout: onTimeout$10,
+	legalMoves: (s, seat) => legalMoves$11(s, seat),
+	applyMove: (s, seat, m) => applyMove$14(s, seat, m),
+	onTimeout: onTimeout$11,
 	status: (s) => s.result,
-	chooseMove: chooseMove$11
+	chooseMove: chooseMove$12
 };
-function createState$10() {
+function createState$11() {
 	return {
 		cells: Array(42).fill(null),
 		turn: 0,
@@ -1304,7 +1304,7 @@ function dropCell(cells, col) {
 	for (let r = 5; r >= 0; r--) if (cells[r * 7 + col] === null) return r * 7 + col;
 	return -1;
 }
-function legalMoves$9(s, seat = s.turn) {
+function legalMoves$10(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	return Array.from({ length: 7 }, (_, c) => c).filter((c) => s.cells[c] === null);
 }
@@ -1335,7 +1335,7 @@ function lineThrough(cells, cell) {
 	}
 	return [];
 }
-function applyMove$12(state, seat, col) {
+function applyMove$13(state, seat, col) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!Number.isInteger(col) || col < 0 || col >= 7) throw new Error("bad column");
@@ -1375,7 +1375,7 @@ function applyMove$12(state, seat, col) {
 	};
 }
 /** Time ran out: the player loses that turn (brief default). */
-function onTimeout$9(state, seat) {
+function onTimeout$10(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1442,8 +1442,8 @@ function search(cells, turn, me, depth, alpha, beta) {
 	}
 	return best;
 }
-function chooseMove$10(s, seat, level, rng) {
-	const moves = legalMoves$9(s, seat);
+function chooseMove$11(s, seat, level, rng) {
+	const moves = legalMoves$10(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	const cells = s.cells.slice();
 	const wins = (col, who) => {
@@ -1476,16 +1476,16 @@ var fourRules = {
 	id: "four",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: () => createState$10(),
+	setup: () => createState$11(),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$9(s, seat),
-	applyMove: (s, seat, move) => applyMove$12(s, seat, move),
-	onTimeout: onTimeout$9,
+	legalMoves: (s, seat) => legalMoves$10(s, seat),
+	applyMove: (s, seat, move) => applyMove$13(s, seat, move),
+	onTimeout: onTimeout$10,
 	status: (s) => s.result,
-	chooseMove: chooseMove$10
+	chooseMove: chooseMove$11
 };
 // src/games/ttt/rules.ts
-function createState$9(players, variant = "classic") {
+function createState$10(players, variant = "classic") {
 	const v = players > 2 ? "modern" : variant;
 	const size = v === "classic" ? 3 : 6;
 	return {
@@ -1526,11 +1526,11 @@ function winLine(s, cells, cell) {
 	if (who === null || who === void 0) return [];
 	return lines(s.size, s.need).find((l) => l.includes(cell) && l.every((i) => cells[i] === who)) ?? [];
 }
-function legalMoves$8(s, seat = s.turn) {
+function legalMoves$9(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	return s.cells.flatMap((c, i) => c === null ? [i] : []);
 }
-function applyMove$11(state, seat, cell) {
+function applyMove$12(state, seat, cell) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!Number.isInteger(cell) || cell < 0 || cell >= state.cells.length || state.cells[cell] !== null) throw new Error("That square is taken.");
@@ -1569,7 +1569,7 @@ function applyMove$11(state, seat, cell) {
 	};
 }
 /** Time ran out: the player loses that turn. */
-function onTimeout$8(state, seat) {
+function onTimeout$9(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1620,8 +1620,8 @@ function cellValue(s, cell, me) {
 	}
 	return v;
 }
-function chooseMove$9(s, seat, level, rng) {
-	const moves = legalMoves$8(s, seat);
+function chooseMove$10(s, seat, level, rng) {
+	const moves = legalMoves$9(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	const pick = (xs) => xs[randomInt(rng, xs.length)];
 	const win = moves.filter((c) => wins(s, c, seat));
@@ -1655,13 +1655,13 @@ var tttRules = {
 	id: "ttt",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, o) => createState$9(players, o?.variant ?? "classic"),
+	setup: (players, o) => createState$10(players, o?.variant ?? "classic"),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$8(s, seat),
-	applyMove: (s, seat, move) => applyMove$11(s, seat, move),
-	onTimeout: onTimeout$8,
+	legalMoves: (s, seat) => legalMoves$9(s, seat),
+	applyMove: (s, seat, move) => applyMove$12(s, seat, move),
+	onTimeout: onTimeout$9,
 	status: (s) => s.result,
-	chooseMove: chooseMove$9
+	chooseMove: chooseMove$10
 };
 /** Absolute squares where pieces cannot be captured: starts and stars. */
 var SAFE = /* @__PURE__ */ new Set([
@@ -1678,7 +1678,7 @@ var SAFE = /* @__PURE__ */ new Set([
 function armsFor(players) {
 	return players === 2 ? [0, 2] : Array.from({ length: players }, (_, i) => i);
 }
-function createState$8(players) {
+function createState$9(players) {
 	if (players < 2 || players > 4) throw new Error("Ludi needs 2–4 players");
 	return {
 		players,
@@ -1711,7 +1711,7 @@ function movable(s, seat) {
 	if (s.phase !== "move" || s.die === null || seat !== s.turn) return [];
 	return s.pieces[seat].flatMap((p, i) => target(p, s.die) !== null ? [i] : []);
 }
-function legalMoves$7(s, seat) {
+function legalMoves$8(s, seat) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	if (s.phase === "roll") return [{ kind: "roll" }];
 	return movable(s, seat).map((piece) => ({
@@ -1720,7 +1720,7 @@ function legalMoves$7(s, seat) {
 	}));
 }
 var next$1 = (s, seat) => (seat + 1) % s.players;
-function applyMove$10(state, seat, move, rng) {
+function applyMove$11(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	const events = [];
@@ -1848,7 +1848,7 @@ function applyMove$10(state, seat, move, rng) {
 	};
 }
 /** Time ran out: the player loses the turn. */
-function onTimeout$7(state, seat) {
+function onTimeout$8(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1879,8 +1879,8 @@ function threatened(s, seat, sq, pieces) {
 		});
 	});
 }
-function chooseMove$8(s, seat, level, rng) {
-	const moves = legalMoves$7(s, seat);
+function chooseMove$9(s, seat, level, rng) {
+	const moves = legalMoves$8(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (moves[0].kind === "roll" || level === "simple") return moves[randomInt(rng, moves.length)];
 	const arm = s.arms[seat];
@@ -1910,14 +1910,1352 @@ var ludiRules = {
 	id: "ludi",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players) => createState$8(players),
+	setup: (players) => createState$9(players),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
+	legalMoves: legalMoves$8,
+	applyMove: applyMove$11,
+	onTimeout: onTimeout$8,
+	status: (s) => s.result,
+	chooseMove: chooseMove$9
+};
+// src/games/factfib/cards.ts
+var CARDS = [
+	{
+		cat: "TV",
+		s: "Will Smith used his real first name on The Fresh Prince of Bel-Air.",
+		t: true,
+		why: "Fact. His character was Will Smith, just like him.",
+		v: 200
+	},
+	{
+		cat: "TV",
+		s: "Aunt Viv on The Fresh Prince was played by the same actress for all six seasons.",
+		t: false,
+		why: "Fib. Janet Hubert played her for three seasons; Daphne Maxwell Reid took over for the last three.",
+		v: 200
+	},
+	{
+		cat: "TV",
+		s: "Steve Urkel was a main character on Family Matters from the very first episode.",
+		t: false,
+		why: "Fib. Urkel first showed up midway through season one as a one-time guest.",
+		v: 400
+	},
+	{
+		cat: "TV",
+		s: "On Martin, Martin Lawrence also played Sheneneh and Otis.",
+		t: true,
+		why: "Fact. He played Sheneneh, Otis, Jerome, Mama Payne and more.",
+		v: 200
+	},
+	{
+		cat: "TV",
+		s: "Living Single was set in Chicago.",
+		t: false,
+		why: "Fib. It was set in Brooklyn.",
+		v: 400
+	},
+	{
+		cat: "TV",
+		s: "The Friends coffee house was called Central Perk.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "TV",
+		s: "Seinfeld's Kramer had the first name Cosmo.",
+		t: true,
+		why: "Fact. It was revealed in season six.",
+		v: 400
+	},
+	{
+		cat: "TV",
+		s: "Moesha starred the singer Monica.",
+		t: false,
+		why: "Fib. It starred Brandy.",
+		v: 200
+	},
+	{
+		cat: "TV",
+		s: "Sister, Sister starred real-life twins Tia and Tamera Mowry.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "TV",
+		s: "In Living Color helped launch Jennifer Lopez, who was a Fly Girl dancer.",
+		t: true,
+		why: "Fact. She joined the Fly Girls in 1991.",
+		v: 400
+	},
+	{
+		cat: "TV",
+		s: "Saved by the Bell was set at Bayside High.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "TV",
+		s: "SpongeBob SquarePants lives in a pineapple under the sea.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "TV",
+		s: "Patrick Star lives under a seashell.",
+		t: false,
+		why: "Fib. Patrick lives under a rock.",
+		v: 200
+	},
+	{
+		cat: "TV",
+		s: "The Rugrats baby Tommy Pickles always carried a screwdriver in his diaper.",
+		t: true,
+		why: "Fact. It was his signature tool for breaking out of the playpen.",
+		v: 400
+	},
+	{
+		cat: "TV",
+		s: "Doug Funnie's dog was named Porkchop.",
+		t: true,
+		why: "Fact.",
+		v: 400
+	},
+	{
+		cat: "TV",
+		s: "Hey Arnold!'s Helga secretly loved Arnold.",
+		t: true,
+		why: "Fact. She kept a shrine to him in her closet.",
+		v: 200
+	},
+	{
+		cat: "TV",
+		s: "The Powerpuff Girls were made of sugar, spice, everything nice, and Chemical Y.",
+		t: false,
+		why: "Fib. It was Chemical X.",
+		v: 400
+	},
+	{
+		cat: "TV",
+		s: "Dexter's sister in Dexter's Laboratory was named Dee Dee.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "TV",
+		s: "Mighty Morphin Power Rangers' Green Ranger, Tommy, later became the White Ranger.",
+		t: true,
+		why: "Fact.",
+		v: 400
+	},
+	{
+		cat: "TV",
+		s: "The Simpsons first appeared as shorts on The Tracey Ullman Show.",
+		t: true,
+		why: "Fact, starting in 1987.",
+		v: 400
+	},
+	{
+		cat: "TV",
+		s: "On The Cosby Show, Cliff Huxtable was a lawyer.",
+		t: false,
+		why: "Fib. Cliff was an obstetrician (a doctor). Clair was the lawyer.",
+		v: 200
+	},
+	{
+		cat: "TV",
+		s: "A Different World was a spin-off of The Cosby Show.",
+		t: true,
+		why: "Fact. It followed Denise Huxtable to Hillman College.",
+		v: 200
+	},
+	{
+		cat: "TV",
+		s: "Kenan & Kel's Kel was obsessed with grape soda.",
+		t: false,
+		why: "Fib. Kel loved orange soda. \"Who loves orange soda?\"",
+		v: 200
+	},
+	{
+		cat: "TV",
+		s: "All That was a sketch show on Disney Channel.",
+		t: false,
+		why: "Fib. All That was on Nickelodeon.",
+		v: 200
+	},
+	{
+		cat: "TV",
+		s: "Lizzie McGuire had an animated version of herself who spoke her thoughts.",
+		t: true,
+		why: "Fact.",
+		v: 400
+	},
+	{
+		cat: "TV",
+		s: "That's So Raven starred Raven-Symoné as a psychic teen.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "TV",
+		s: "The first winner of American Idol was Fantasia Barrino.",
+		t: false,
+		why: "Fib. Kelly Clarkson won season one. Fantasia won season three.",
+		v: 200
+	},
+	{
+		cat: "TV",
+		s: "Chappelle's Show ran for five full seasons.",
+		t: false,
+		why: "Fib. It ran two full seasons, plus \"The Lost Episodes.\"",
+		v: 400
+	},
+	{
+		cat: "TV",
+		s: "The Real World's first season was set in New York City.",
+		t: true,
+		why: "Fact, in 1992.",
+		v: 600
+	},
+	{
+		cat: "TV",
+		s: "On Full House, the Olsen twins took turns playing Michelle.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "TV",
+		s: "Boy Meets World's teacher Mr. Feeny's first name was George.",
+		t: true,
+		why: "Fact. George Feeny.",
+		v: 600
+	},
+	{
+		cat: "TV",
+		s: "Arthur the aardvark's little sister is named D.W.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "TV",
+		s: "Blossom starred Mayim Bialik, who later played Amy on The Big Bang Theory.",
+		t: true,
+		why: "Fact.",
+		v: 400
+	},
+	{
+		cat: "TV",
+		s: "Steve Harvey hosted Family Feud before he hosted The Steve Harvey Show.",
+		t: false,
+		why: "Fib. The Steve Harvey Show sitcom (1996) came long before he hosted Family Feud (2010).",
+		v: 400
+	},
+	{
+		cat: "Movies",
+		s: "Titanic was the first film to earn over $1 billion worldwide.",
+		t: true,
+		why: "Fact, in 1998.",
+		v: 400
+	},
+	{
+		cat: "Movies",
+		s: "In Home Alone, Kevin's family flew to London for Christmas.",
+		t: false,
+		why: "Fib. They flew to Paris.",
+		v: 200
+	},
+	{
+		cat: "Movies",
+		s: "Toy Story was the first fully computer-animated feature film.",
+		t: true,
+		why: "Fact, 1995.",
+		v: 200
+	},
+	{
+		cat: "Movies",
+		s: "Tom Hanks voiced Buzz Lightyear.",
+		t: false,
+		why: "Fib. Tim Allen voiced Buzz. Tom Hanks voiced Woody.",
+		v: 200
+	},
+	{
+		cat: "Movies",
+		s: "Will Smith turned down the role of Neo in The Matrix.",
+		t: true,
+		why: "Fact. He chose Wild Wild West instead.",
+		v: 400
+	},
+	{
+		cat: "Movies",
+		s: "Friday was co-written by Ice Cube.",
+		t: true,
+		why: "Fact. He co-wrote it with DJ Pooh.",
+		v: 400
+	},
+	{
+		cat: "Movies",
+		s: "In Coming to America, Prince Akeem is from the African nation of Zamunda.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "Movies",
+		s: "Eddie Murphy played only one character in Coming to America.",
+		t: false,
+		why: "Fib. He played four: Akeem, Clarence the barber, Saul and singer Randy Watson.",
+		v: 200
+	},
+	{
+		cat: "Movies",
+		s: "In The Lion King, Simba's best friends are Timon, a warthog, and Pumbaa, a meerkat.",
+		t: false,
+		why: "Fib. It's the other way around: Timon is the meerkat, Pumbaa the warthog.",
+		v: 400
+	},
+	{
+		cat: "Movies",
+		s: "Jurassic Park was directed by Steven Spielberg.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "Movies",
+		s: "Forrest Gump's famous line is \"Life is like a box of chocolates.\"",
+		t: true,
+		why: "Fact. \"My mama always said life was like a box of chocolates.\"",
+		v: 200
+	},
+	{
+		cat: "Movies",
+		s: "Space Jam's villains were called the Toonstars.",
+		t: false,
+		why: "Fib. They were the Monstars.",
+		v: 200
+	},
+	{
+		cat: "Movies",
+		s: "In Men in Black, Will Smith plays Agent K.",
+		t: false,
+		why: "Fib. Will Smith is Agent J. Tommy Lee Jones is Agent K.",
+		v: 200
+	},
+	{
+		cat: "Movies",
+		s: "Love & Basketball starred Sanaa Lathan and Omar Epps.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "Movies",
+		s: "Set It Off starred Queen Latifah, Jada Pinkett, Vivica A. Fox and Kimberly Elise.",
+		t: true,
+		why: "Fact.",
+		v: 400
+	},
+	{
+		cat: "Movies",
+		s: "Boyz n the Hood was directed by Spike Lee.",
+		t: false,
+		why: "Fib. It was directed by John Singleton.",
+		v: 400
+	},
+	{
+		cat: "Movies",
+		s: "The first Bad Boys movie was directed by Michael Bay.",
+		t: true,
+		why: "Fact. It was his first feature film.",
+		v: 600
+	},
+	{
+		cat: "Movies",
+		s: "In Clueless, Cher's best friend is named Dionne.",
+		t: true,
+		why: "Fact, named after a singer.",
+		v: 400
+	},
+	{
+		cat: "Movies",
+		s: "Shrek was voiced by Mike Myers.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "Movies",
+		s: "Donkey in Shrek was voiced by Chris Rock.",
+		t: false,
+		why: "Fib. Eddie Murphy voiced Donkey.",
+		v: 200
+	},
+	{
+		cat: "Movies",
+		s: "In Finding Nemo, Dory is voiced by Ellen DeGeneres.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "Movies",
+		s: "Mean Girls was written by Tina Fey.",
+		t: true,
+		why: "Fact.",
+		v: 400
+	},
+	{
+		cat: "Movies",
+		s: "Barbershop is set on the South Side of Chicago.",
+		t: true,
+		why: "Fact.",
+		v: 400
+	},
+	{
+		cat: "Movies",
+		s: "Heath Ledger won a posthumous Oscar for playing the Joker in The Dark Knight.",
+		t: true,
+		why: "Fact.",
+		v: 400
+	},
+	{
+		cat: "Movies",
+		s: "Iron Man came out after The Avengers.",
+		t: false,
+		why: "Fib. Iron Man (2008) launched the MCU, four years before The Avengers.",
+		v: 200
+	},
+	{
+		cat: "Movies",
+		s: "Black Panther was the first superhero film nominated for Best Picture.",
+		t: true,
+		why: "Fact, at the 2019 Oscars.",
+		v: 600
+	},
+	{
+		cat: "Movies",
+		s: "In The Matrix, Neo takes the blue pill.",
+		t: false,
+		why: "Fib. He takes the red pill.",
+		v: 200
+	},
+	{
+		cat: "Movies",
+		s: "House Party starred the duo Kid 'n Play.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "Movies",
+		s: "Independence Day's aliens were defeated by a computer virus.",
+		t: true,
+		why: "Fact. Jeff Goldblum uploaded it from a laptop.",
+		v: 400
+	},
+	{
+		cat: "Movies",
+		s: "The Bodyguard soundtrack is one of the best-selling albums of all time.",
+		t: true,
+		why: "Fact. Over 45 million copies worldwide.",
+		v: 400
+	},
+	{
+		cat: "Movies",
+		s: "Waiting to Exhale was based on a novel by Terry McMillan.",
+		t: true,
+		why: "Fact.",
+		v: 600
+	},
+	{
+		cat: "Movies",
+		s: "In Aladdin, the Genie was voiced by Eddie Murphy.",
+		t: false,
+		why: "Fib. Robin Williams voiced the Genie.",
+		v: 200
+	},
+	{
+		cat: "Movies",
+		s: "Tyler Perry's first Madea movie was Madea's Family Reunion.",
+		t: false,
+		why: "Fib. It was Diary of a Mad Black Woman (2005).",
+		v: 400
+	},
+	{
+		cat: "Music",
+		s: "\"Ice Ice Baby\" samples Queen and David Bowie's \"Under Pressure.\"",
+		t: true,
+		why: "Fact.",
+		v: 400
+	},
+	{
+		cat: "Music",
+		s: "MC Hammer's \"U Can't Touch This\" samples Rick James's \"Super Freak.\"",
+		t: true,
+		why: "Fact.",
+		v: 400
+	},
+	{
+		cat: "Music",
+		s: "Boyz II Men were from Philadelphia.",
+		t: true,
+		why: "Fact.",
+		v: 400
+	},
+	{
+		cat: "Music",
+		s: "Destiny's Child got its name from a passage in the Book of Isaiah.",
+		t: true,
+		why: "Fact. They took it from Isaiah.",
+		v: 600
+	},
+	{
+		cat: "Music",
+		s: "Lauryn Hill won five Grammys in one night for The Miseducation of Lauryn Hill.",
+		t: true,
+		why: "Fact, a record for a woman at the time (1999).",
+		v: 400
+	},
+	{
+		cat: "Music",
+		s: "Michael Jackson first moonwalked on TV during \"Thriller.\"",
+		t: false,
+		why: "Fib. He debuted it during \"Billie Jean\" on Motown 25 in 1983.",
+		v: 400
+	},
+	{
+		cat: "Music",
+		s: "Whitney Houston's \"I Will Always Love You\" was originally written and recorded by Dolly Parton.",
+		t: true,
+		why: "Fact, in 1974.",
+		v: 200
+	},
+	{
+		cat: "Music",
+		s: "Mariah Carey's \"All I Want for Christmas Is You\" first hit No. 1 on the Hot 100 in 1994.",
+		t: false,
+		why: "Fib. It first reached No. 1 in December 2019, 25 years later.",
+		v: 600
+	},
+	{
+		cat: "Music",
+		s: "Snoop Dogg's debut album was Doggystyle.",
+		t: true,
+		why: "Fact, 1993.",
+		v: 200
+	},
+	{
+		cat: "Music",
+		s: "Tupac and Biggie were both signed to Death Row Records.",
+		t: false,
+		why: "Fib. Tupac signed with Death Row; Biggie was on Bad Boy.",
+		v: 200
+	},
+	{
+		cat: "Music",
+		s: "Jay-Z's debut album was Reasonable Doubt.",
+		t: true,
+		why: "Fact, 1996.",
+		v: 400
+	},
+	{
+		cat: "Music",
+		s: "The Fugees were Lauryn Hill, Wyclef Jean and Pras.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "Music",
+		s: "Britney Spears and Justin Timberlake were both on The All-New Mickey Mouse Club.",
+		t: true,
+		why: "Fact. So were Christina Aguilera and Ryan Gosling.",
+		v: 400
+	},
+	{
+		cat: "Music",
+		s: "Beyoncé's \"Crazy in Love\" features Kanye West.",
+		t: false,
+		why: "Fib. It features Jay-Z.",
+		v: 200
+	},
+	{
+		cat: "Music",
+		s: "OutKast is from Houston.",
+		t: false,
+		why: "Fib. OutKast is from Atlanta.",
+		v: 200
+	},
+	{
+		cat: "Music",
+		s: "Usher's album Confessions sold over a million copies in its first week.",
+		t: true,
+		why: "Fact, about 1.1 million in 2004.",
+		v: 400
+	},
+	{
+		cat: "Music",
+		s: "Kanye West's first album was The College Dropout.",
+		t: true,
+		why: "Fact, 2004.",
+		v: 200
+	},
+	{
+		cat: "Music",
+		s: "Rihanna is from Jamaica.",
+		t: false,
+		why: "Fib. Rihanna is from Barbados.",
+		v: 200
+	},
+	{
+		cat: "Music",
+		s: "Sean Paul is from Jamaica.",
+		t: true,
+		why: "Fact, Kingston.",
+		v: 200
+	},
+	{
+		cat: "Music",
+		s: "Bob Marley's band was called the Wailers.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "Music",
+		s: "Shaggy's \"It Wasn't Me\" features Rayvon.",
+		t: false,
+		why: "Fib. \"It Wasn't Me\" features Rikrok. Rayvon is on \"Angel.\"",
+		v: 600
+	},
+	{
+		cat: "Music",
+		s: "Run-DMC was from Brooklyn.",
+		t: false,
+		why: "Fib. Run-DMC was from Hollis, Queens.",
+		v: 400
+	},
+	{
+		cat: "Music",
+		s: "\"Rapper's Delight\" by the Sugarhill Gang came out in the 1980s.",
+		t: false,
+		why: "Fib. It came out in 1979.",
+		v: 400
+	},
+	{
+		cat: "Music",
+		s: "Prince changed his name to an unpronounceable symbol in the 1990s.",
+		t: true,
+		why: "Fact, in 1993.",
+		v: 200
+	},
+	{
+		cat: "Music",
+		s: "Milli Vanilli actually sang on their own hit records.",
+		t: false,
+		why: "Fib. Other singers did the vocals; they lip-synced.",
+		v: 200
+	},
+	{
+		cat: "Music",
+		s: "Salt-N-Pepa's \"Push It\" was originally a B-side.",
+		t: true,
+		why: "Fact. It was the B-side to \"Tramp.\"",
+		v: 600
+	},
+	{
+		cat: "Tech",
+		s: "The original Game Boy screen showed games in green and black.",
+		t: true,
+		why: "Fact, on a greenish screen.",
+		v: 200
+	},
+	{
+		cat: "Tech",
+		s: "Super Mario 64 was a launch game for the Nintendo 64.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "Tech",
+		s: "Sonic the Hedgehog was created by Nintendo.",
+		t: false,
+		why: "Fib. Sonic is Sega's mascot.",
+		v: 200
+	},
+	{
+		cat: "Tech",
+		s: "Pikachu is an Electric-type Pokémon.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "Tech",
+		s: "In Pokémon Red and Blue, the Pokédex had 251 Pokémon.",
+		t: false,
+		why: "Fib. Red and Blue had 151. Gold and Silver brought it to 251.",
+		v: 400
+	},
+	{
+		cat: "Tech",
+		s: "The first iPod could hold about 1,000 songs.",
+		t: true,
+		why: "Fact. \"1,000 songs in your pocket.\"",
+		v: 200
+	},
+	{
+		cat: "Tech",
+		s: "The first iPhone had a physical keyboard.",
+		t: false,
+		why: "Fib. It famously had no physical keyboard, only a touchscreen.",
+		v: 200
+	},
+	{
+		cat: "Tech",
+		s: "Google's original name was BackRub.",
+		t: true,
+		why: "Fact.",
+		v: 600
+	},
+	{
+		cat: "Tech",
+		s: "Facebook was first only for Harvard students.",
+		t: true,
+		why: "Fact, in 2004.",
+		v: 200
+	},
+	{
+		cat: "Tech",
+		s: "MySpace's co-founder Tom was automatically everyone's first friend.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "Tech",
+		s: "The PlayStation 2 could play DVDs.",
+		t: true,
+		why: "Fact. It helped sell DVD players to many homes.",
+		v: 200
+	},
+	{
+		cat: "Tech",
+		s: "The Tamagotchi was invented in the United States.",
+		t: false,
+		why: "Fib. It came from Bandai in Japan (1996).",
+		v: 400
+	},
+	{
+		cat: "Tech",
+		s: "Napster was co-founded by Shawn Fanning.",
+		t: true,
+		why: "Fact, with Sean Parker.",
+		v: 600
+	},
+	{
+		cat: "Tech",
+		s: "AOL's famous greeting was \"You've got mail!\"",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "Tech",
+		s: "The Nokia 3310 came with the game Pac-Man built in.",
+		t: false,
+		why: "Fib. It came with Snake II.",
+		v: 200
+	},
+	{
+		cat: "Tech",
+		s: "Duck Hunt for the NES used a light gun called the Zapper.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "Tech",
+		s: "The Nintendo Virtual Boy showed games in full color.",
+		t: false,
+		why: "Fib. It showed only red and black.",
+		v: 400
+	},
+	{
+		cat: "Tech",
+		s: "Tetris was created in the Soviet Union.",
+		t: true,
+		why: "Fact, by Alexey Pajitnov in 1984.",
+		v: 400
+	},
+	{
+		cat: "Tech",
+		s: "The Sega Dreamcast had a built-in modem for online play.",
+		t: true,
+		why: "Fact.",
+		v: 600
+	},
+	{
+		cat: "Tech",
+		s: "Windows 95 introduced the Start button.",
+		t: true,
+		why: "Fact.",
+		v: 400
+	},
+	{
+		cat: "Tech",
+		s: "The BlackBerry was made by a Japanese company.",
+		t: false,
+		why: "Fib. BlackBerry was made by Research In Motion, a Canadian company.",
+		v: 400
+	},
+	{
+		cat: "Tech",
+		s: "Y2K made most of the world's computers stop working on January 1, 2000.",
+		t: false,
+		why: "Fib. Very few major problems happened.",
+		v: 200
+	},
+	{
+		cat: "Sports",
+		s: "Michael Jordan played minor-league baseball for the Chicago White Sox organization.",
+		t: true,
+		why: "Fact, the Birmingham Barons in 1994.",
+		v: 200
+	},
+	{
+		cat: "Sports",
+		s: "The Chicago Bulls won six championships in the 1990s.",
+		t: true,
+		why: "Fact: 1991–93 and 1996–98.",
+		v: 200
+	},
+	{
+		cat: "Sports",
+		s: "Michael Jordan wore No. 45 when he first came back in 1995.",
+		t: true,
+		why: "Fact. He switched back to 23 during the playoffs.",
+		v: 400
+	},
+	{
+		cat: "Sports",
+		s: "Shaquille O'Neal was drafted by the Los Angeles Lakers.",
+		t: false,
+		why: "Fib. Shaq was drafted by the Orlando Magic in 1992.",
+		v: 200
+	},
+	{
+		cat: "Sports",
+		s: "Kobe Bryant was drafted by the Charlotte Hornets.",
+		t: true,
+		why: "Fact. He was traded to the Lakers on draft night in 1996.",
+		v: 400
+	},
+	{
+		cat: "Sports",
+		s: "LeBron James went straight from high school to the NBA.",
+		t: true,
+		why: "Fact, St. Vincent–St. Mary in Akron.",
+		v: 200
+	},
+	{
+		cat: "Sports",
+		s: "Allen Iverson played college ball at Georgetown.",
+		t: true,
+		why: "Fact.",
+		v: 400
+	},
+	{
+		cat: "Sports",
+		s: "Tiger Woods was 21 when he won his first Masters.",
+		t: true,
+		why: "Fact, in 1997.",
+		v: 400
+	},
+	{
+		cat: "Sports",
+		s: "Serena Williams won her first Grand Slam before Venus did.",
+		t: true,
+		why: "Fact. Serena won the 1999 US Open; Venus won Wimbledon in 2000.",
+		v: 600
+	},
+	{
+		cat: "Sports",
+		s: "The 1992 Dream Team lost one game at the Barcelona Olympics.",
+		t: false,
+		why: "Fib. They went undefeated, winning by about 44 points a game.",
+		v: 400
+	},
+	{
+		cat: "Sports",
+		s: "Usain Bolt is from Jamaica.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "Sports",
+		s: "The Jamaican bobsled team competed at the 1988 Winter Olympics.",
+		t: true,
+		why: "Fact, in Calgary. It inspired Cool Runnings.",
+		v: 200
+	},
+	{
+		cat: "Sports",
+		s: "Mike Tyson bit Evander Holyfield's ear in their first fight.",
+		t: false,
+		why: "Fib. It happened in their 1997 rematch.",
+		v: 400
+	},
+	{
+		cat: "Sports",
+		s: "The Super Bowl Shuffle was recorded by the New York Giants.",
+		t: false,
+		why: "Fib. The 1985 Chicago Bears recorded it.",
+		v: 200
+	},
+	{
+		cat: "Sports",
+		s: "Wayne Gretzky was nicknamed \"The Great One.\"",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "Sports",
+		s: "Michael Phelps won eight gold medals at the 2008 Beijing Olympics.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "Food",
+		s: "Dunkaroos came with a frosting dip.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "Food",
+		s: "Crystal Pepsi was a clear cola.",
+		t: true,
+		why: "Fact, 1992.",
+		v: 200
+	},
+	{
+		cat: "Food",
+		s: "Gushers were made by Kellogg's.",
+		t: false,
+		why: "Fib. Gushers were made by Betty Crocker (General Mills).",
+		v: 600
+	},
+	{
+		cat: "Food",
+		s: "Surge soda was made by Coca-Cola.",
+		t: true,
+		why: "Fact. It was Coke's answer to Mountain Dew.",
+		v: 400
+	},
+	{
+		cat: "Food",
+		s: "Fruit by the Foot rolls were about three feet long.",
+		t: true,
+		why: "Fact.",
+		v: 400
+	},
+	{
+		cat: "Food",
+		s: "Lunchables were introduced by Oscar Mayer.",
+		t: true,
+		why: "Fact, in 1988.",
+		v: 400
+	},
+	{
+		cat: "Food",
+		s: "Hi-C Ecto Cooler was a Ghostbusters tie-in drink.",
+		t: true,
+		why: "Fact.",
+		v: 400
+	},
+	{
+		cat: "Food",
+		s: "Jolly Ranchers were first made in Colorado.",
+		t: true,
+		why: "Fact, in Golden, Colorado.",
+		v: 600
+	},
+	{
+		cat: "Toys",
+		s: "Furbies could \"learn\" English over time.",
+		t: true,
+		why: "Fact, at least they started speaking more English the longer you played.",
+		v: 200
+	},
+	{
+		cat: "Toys",
+		s: "Beanie Babies were made by Mattel.",
+		t: false,
+		why: "Fib. Beanie Babies were made by Ty Inc.",
+		v: 400
+	},
+	{
+		cat: "Toys",
+		s: "Tickle Me Elmo said \"That tickles!\" when squeezed.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "Toys",
+		s: "Pogs started as milk-bottle caps in Hawaii.",
+		t: true,
+		why: "Fact.",
+		v: 600
+	},
+	{
+		cat: "Toys",
+		s: "The Super Soaker was invented by a NASA engineer.",
+		t: true,
+		why: "Fact, Lonnie Johnson.",
+		v: 400
+	},
+	{
+		cat: "Toys",
+		s: "Polly Pocket started as a toy from Hasbro.",
+		t: false,
+		why: "Fib. Polly Pocket was created in the UK by Bluebird Toys; Mattel bought it later.",
+		v: 600
+	},
+	{
+		cat: "Toys",
+		s: "Bop It told you to \"Bop it, twist it, pull it.\"",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "Toys",
+		s: "Slap bracelets were banned at some schools.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "Toys",
+		s: "Lite-Brite used colored pegs that glowed.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "Style",
+		s: "JNCO jeans were known for extremely skinny legs.",
+		t: false,
+		why: "Fib. JNCO jeans were known for extremely wide legs.",
+		v: 200
+	},
+	{
+		cat: "Style",
+		s: "\"The Rachel\" haircut came from Friends.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "Style",
+		s: "Air Jordan 1s were once \"banned\" by the NBA, and Nike used it in ads.",
+		t: true,
+		why: "Fact. Nike paid fines and ran the \"Banned\" ad.",
+		v: 400
+	},
+	{
+		cat: "Style",
+		s: "Timberland boots were first made in Colorado.",
+		t: false,
+		why: "Fib. Timberland is a New Hampshire company.",
+		v: 600
+	},
+	{
+		cat: "Style",
+		s: "Cross Colours was a Black-owned clothing brand of the early '90s.",
+		t: true,
+		why: "Fact, worn on The Fresh Prince and In Living Color.",
+		v: 400
+	},
+	{
+		cat: "Style",
+		s: "FUBU stands for \"For Us, By Us.\"",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "World",
+		s: "Nelson Mandela spent 27 years in prison.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "World",
+		s: "The Berlin Wall fell in 1991.",
+		t: false,
+		why: "Fib. It fell in November 1989.",
+		v: 200
+	},
+	{
+		cat: "World",
+		s: "Jamaica gained independence from Britain in 1962.",
+		t: true,
+		why: "Fact, August 6, 1962.",
+		v: 200
+	},
+	{
+		cat: "World",
+		s: "Kingston is the capital of Jamaica.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "World",
+		s: "Montego Bay is the capital of Jamaica.",
+		t: false,
+		why: "Fib. Kingston is the capital.",
+		v: 200
+	},
+	{
+		cat: "World",
+		s: "The euro became a physical currency in 2002.",
+		t: true,
+		why: "Fact.",
+		v: 400
+	},
+	{
+		cat: "World",
+		s: "Pluto was reclassified as a dwarf planet in 2006.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "World",
+		s: "The Hubble Space Telescope's first pictures were blurry because of a mirror flaw.",
+		t: true,
+		why: "Fact. Astronauts fixed it in 1993.",
+		v: 600
+	},
+	{
+		cat: "World",
+		s: "Hurricane Katrina hit in 2005.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "World",
+		s: "New Jersey is called the Garden State.",
+		t: true,
+		why: "Fact.",
+		v: 200
+	},
+	{
+		cat: "World",
+		s: "Paterson, New Jersey is home to the Great Falls.",
+		t: true,
+		why: "Fact, one of the largest waterfalls in the eastern US.",
+		v: 400
+	},
+	{
+		cat: "World",
+		s: "Hackensack is the county seat of Bergen County, New Jersey.",
+		t: true,
+		why: "Fact.",
+		v: 600
+	},
+	{
+		cat: "World",
+		s: "Hackensack is in Passaic County.",
+		t: false,
+		why: "Fib. Hackensack is in Bergen County. Paterson is in Passaic County.",
+		v: 400
+	}
+];
+// src/games/factfib/rules.ts
+var CARD_OPTIONS = [10, 20];
+var cardOf = (s) => CARDS[s.deck[s.idx]];
+var sudden = (s) => s.idx >= s.total;
+function buildDeck(n, rng) {
+	const ids = CARDS.map((_, i) => i);
+	const fibs = shuffle$2(ids.filter((i) => !CARDS[i].t), rng);
+	const facts = shuffle$2(ids.filter((i) => CARDS[i].t), rng);
+	const nFibs = Math.min(fibs.length, Math.round(n * (.4 + rng() * .2)));
+	const match = shuffle$2([...fibs.slice(0, nFibs), ...facts.slice(0, n - nFibs)], rng);
+	const spare = shuffle$2(ids.filter((i) => !match.includes(i)), rng);
+	return [...match, ...spare];
+}
+function createState$8(players, options, rng) {
+	if (players < 2 || players > 4) throw new Error("Fact or Fib needs 2–4 players");
+	const total = CARD_OPTIONS.includes(options.cards) ? options.cards : 10;
+	const seats = Array.from({ length: players }, (_, i) => i);
+	return {
+		players,
+		deck: buildDeck(total, rng),
+		total,
+		idx: 0,
+		inPlay: seats,
+		picks: seats.map(() => null),
+		order: [],
+		scores: seats.map(() => 0),
+		last: null,
+		result: { kind: "playing" }
+	};
+}
+var waiting = (s) => s.inPlay.filter((i) => !s.order.includes(i));
+function leaders(scores, among) {
+	const best = Math.max(...among.map((i) => scores[i]));
+	return among.filter((i) => scores[i] === best);
+}
+function reveal(s, events) {
+	const card = cardOf(s);
+	const gains = s.scores.map(() => 0);
+	for (const i of s.inPlay) {
+		const p = s.picks[i];
+		if (p !== null && p !== void 0) gains[i] = p === card.t ? card.v : -card.v / 2;
+	}
+	const fastest = s.order.find((i) => s.picks[i] === card.t) ?? null;
+	if (fastest !== null) gains[fastest] += card.v / 2;
+	const scores = s.scores.map((n, i) => n + gains[i]);
+	const last = {
+		card: s.deck[s.idx],
+		picks: [...s.picks],
+		gains,
+		fastest,
+		sudden: sudden(s)
+	};
+	events.push({
+		kind: "reveal",
+		fact: card.t,
+		fastest: fastest ?? void 0
+	});
+	const idx = s.idx + 1;
+	const base = {
+		...s,
+		scores,
+		last,
+		idx,
+		picks: s.picks.map(() => null),
+		order: []
+	};
+	if (idx >= s.total) {
+		const top = leaders(scores, idx > s.total ? s.inPlay : s.inPlay.map((_, i) => i));
+		if (top.length === 1 || idx >= s.deck.length) {
+			events.push({
+				kind: "win",
+				winners: top
+			});
+			return {
+				...base,
+				idx: s.idx,
+				result: {
+					kind: "won",
+					winners: top
+				}
+			};
+		}
+		if (idx === s.total) events.push({
+			kind: "sudden",
+			seats: top
+		});
+		return {
+			...base,
+			inPlay: top
+		};
+	}
+	return base;
+}
+function legalMoves$7(s, seat) {
+	return canMove(s, seat) ? [{
+		kind: "call",
+		fact: true
+	}, {
+		kind: "call",
+		fact: false
+	}] : [];
+}
+/** Everyone still to call this card may call at once. */
+function canMove(s, seat) {
+	return s.result.kind === "playing" && s.inPlay.includes(seat) && !s.order.includes(seat);
+}
+function applyMove$10(state, seat, move) {
+	if (state.result.kind !== "playing") throw new Error("game over");
+	if (!canMove(state, seat)) throw new Error("You already called this one.");
+	if (move?.kind !== "call" || typeof move.fact !== "boolean") throw new Error("Call Fact or Fib.");
+	const picks = state.picks.map((p, i) => i === seat ? move.fact : p);
+	const s = {
+		...state,
+		picks,
+		order: [...state.order, seat]
+	};
+	const events = [{
+		kind: "locked",
+		seat
+	}];
+	return {
+		state: waiting(s).length === 0 ? reveal(s, events) : s,
+		events
+	};
+}
+/** Time is up for this card: anyone who has not called gets nothing, and it is revealed. */
+function onTimeout$7(state) {
+	if (state.result.kind !== "playing") return {
+		state,
+		events: []
+	};
+	const events = [];
+	return {
+		state: reveal(state, events),
+		events
+	};
+}
+/** The computer "knows" the answer some of the time. */
+function chooseMove$8(s, _seat, level, rng) {
+	return {
+		kind: "call",
+		fact: rng() < (level === "simple" ? .55 : .78) ? cardOf(s).t : !cardOf(s).t
+	};
+}
+var factFibRules = {
+	id: "factfib",
+	minPlayers: 2,
+	maxPlayers: 4,
+	setup: (players, options, rng) => createState$8(players, options ?? {}, rng),
+	currentSeat: (s) => s.result.kind === "playing" ? waiting(s)[0] ?? null : null,
+	canMove,
+	turnKey: (s) => `${s.idx}`,
 	legalMoves: legalMoves$7,
-	applyMove: applyMove$10,
-	onTimeout: onTimeout$7,
+	applyMove: (s, seat, move) => applyMove$10(s, seat, move),
+	onTimeout: (s) => onTimeout$7(s),
 	status: (s) => s.result,
 	chooseMove: chooseMove$8
 };
+/** Hide other players' calls until the reveal. */
+function redactFactFib(s, seat, over) {
+	if (over) return s;
+	return {
+		...s,
+		picks: s.picks.map((p, i) => i === seat ? p : null)
+	};
+}
 // src/games/hangman/words.ts
 /** Hangman words: single words, A–Z only, family friendly. */
 var WORD_CATEGORIES = {
@@ -7233,6 +8571,14 @@ var ONLINE_GAMES = {
 		options: () => ({}),
 		redact: same
 	},
+	factfib: {
+		rules: factFibRules,
+		turnSeconds: 20,
+		options: (c) => ({ cards: factFibCards(c.settings?.cards) }),
+		redact: (state, seat, over) => redactFactFib(state, seat, over),
+		concurrent: true,
+		pauseAfter: (events) => events.some((e) => e.kind === "reveal") ? 4500 : 0
+	},
 	hangman: {
 		rules: hangmanRules,
 		turnSeconds: 30,
@@ -7328,6 +8674,11 @@ function imposterOptions(variant, settings = {}) {
 		pack: PACK_OPTIONS.some((p) => p.id === variant) ? variant : "art",
 		rounds: settings.rounds === "3" ? "3" : "each"
 	};
+}
+/** Cards in a Fact or Fib game; unknown values become 10. */
+function factFibCards(raw) {
+	const n = Number(raw);
+	return CARD_OPTIONS.includes(n) ? n : 10;
 }
 /** Words in a Hangman game; unknown values become 3. */
 function hangmanRounds(raw) {
@@ -7500,6 +8851,28 @@ var GAMES = [
 			}, {
 				id: "on",
 				label: "Partners (4 players)"
+			}]
+		}]
+	},
+	{
+		id: "factfib",
+		name: "Fact or Fib",
+		tagline: "'80s, '90s and 2000s claims. Call it on your phone, in secret.",
+		minPlayers: 2,
+		maxPlayers: 4,
+		theme: "theme-factfib",
+		turnSeconds: 20,
+		ready: true,
+		settings: [{
+			id: "cards",
+			label: "Cards",
+			hint: "Highest score after the last card wins. Ties go to sudden death.",
+			options: [{
+				id: "10",
+				label: "10 cards"
+			}, {
+				id: "20",
+				label: "20 cards"
 			}]
 		}]
 	},

@@ -16,8 +16,9 @@ import { MorrisScreen } from '../games/morris/MorrisScreen';
 import { LudiScreen } from '../games/ludi/LudiScreen';
 import { DominoScreen } from '../games/dominoes/DominoScreen';
 import { HangmanScreen } from '../games/hangman/HangmanScreen';
+import { FactFibScreen } from '../games/factfib/FactFibScreen';
 import { BingoScreen } from '../games/bingo/BingoScreen';
-import { bingoPattern, dominoTarget, hangmanRounds } from '../online/registry';
+import { bingoPattern, dominoTarget, factFibCards, hangmanRounds } from '../online/registry';
 import { WarScreen } from '../games/war/WarScreen';
 import { warLength } from '../games/war/rules';
 import { TttScreen } from '../games/ttt/TttScreen';
@@ -526,6 +527,8 @@ function GameFor({ view, online, onExit }: { view: SeatView; online: OnlineHandl
       return <FourScreen {...common} />;
     case 'ludi':
       return <LudiScreen {...common} />;
+    case 'factfib':
+      return <FactFibScreen {...common} cards={factFibCards(config.settings?.cards)} />;
     case 'hangman':
       return <HangmanScreen {...common} rounds={hangmanRounds(config.settings?.rounds)} />;
     case 'bingo':

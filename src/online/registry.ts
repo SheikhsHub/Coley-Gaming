@@ -12,6 +12,7 @@ import { morrisRules } from '../games/morris/rules';
 import { fourRules } from '../games/four/rules';
 import { tttRules } from '../games/ttt/rules';
 import { ludiRules } from '../games/ludi/rules';
+import { CARD_OPTIONS, factFibRules, redactFactFib, type FactFibState } from '../games/factfib/rules';
 import { hangmanRules, redactHangman, ROUND_OPTIONS, type HangmanState } from '../games/hangman/rules';
 import { bingoRules, PATTERNS, type BingoPattern } from '../games/bingo/rules';
 import { TARGETS, dominoRules, redactDominoes, type DominoState } from '../games/dominoes/rules';
@@ -100,6 +101,17 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
   morris: { rules: morrisRules, turnSeconds: 15, options: () => ({}), redact: same },
   four: { rules: fourRules, turnSeconds: 15, options: () => ({}), redact: same },
   ludi: { rules: ludiRules, turnSeconds: 15, options: () => ({}), redact: same },
+  factfib: {
+    rules: factFibRules,
+    turnSeconds: 20,
+    options: (c) => ({ cards: factFibCards(c.settings?.cards) }),
+    // Each player's call stays secret until everyone has called.
+    redact: (state, seat, over) => redactFactFib(state as FactFibState, seat, over),
+    // Everyone calls at once.
+    concurrent: true,
+    // Time to read the answer before the next card's clock starts.
+    pauseAfter: (events) => (events.some((e) => e.kind === 'reveal') ? 4500 : 0),
+  },
   hangman: {
     rules: hangmanRules,
     turnSeconds: 30,
@@ -176,6 +188,12 @@ export function mysteryOptions(variant: string | undefined, names: string[] = []
 /** Imposter options from the host's setup; unknown values fall back to the defaults. */
 export function imposterOptions(variant: string | undefined, settings: Record<string, string> = {}): ImposterOptions {
   return { pack: PACK_OPTIONS.some((p) => p.id === variant) ? variant : ART_ID, rounds: settings.rounds === '3' ? '3' : 'each' };
+}
+
+/** Cards in a Fact or Fib game; unknown values become 10. */
+export function factFibCards(raw: unknown): number {
+  const n = Number(raw);
+  return (CARD_OPTIONS as readonly number[]).includes(n) ? n : 10;
 }
 
 /** Words in a Hangman game; unknown values become 3. */

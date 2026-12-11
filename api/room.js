@@ -327,7 +327,7 @@ var MINES_PER_REGION = {
 	nine: 1,
 	grid: 2
 };
-function createState$16(players, mineMap) {
+function createState$17(players, mineMap) {
 	const mode = players === 2 ? "nine" : "grid";
 	return {
 		mode,
@@ -382,7 +382,7 @@ function gridFourAt(cells, cell) {
 	}
 	return null;
 }
-function legalMoves$15(s) {
+function legalMoves$16(s) {
 	if (s.result.kind !== "playing") return [];
 	const out = [];
 	if (s.mode === "grid") {
@@ -412,7 +412,7 @@ function advanceTurn(s, events) {
 	}
 	s.turn = seat;
 }
-function settle$2(s) {
+function settle$3(s) {
 	if (s.mode === "grid") {
 		if (s.cells.every((c) => c !== null)) s.result = { kind: "draw" };
 		return;
@@ -453,10 +453,10 @@ function clone$1(s) {
 		mines: s.mines.slice()
 	};
 }
-function applyMove$18(state, seat, cell, rng) {
+function applyMove$19(state, seat, cell, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	if (!legalMoves$15(state).includes(cell)) throw new Error(`illegal move ${cell}`);
+	if (!legalMoves$16(state).includes(cell)) throw new Error(`illegal move ${cell}`);
 	const s = clone$1(state);
 	const events = [{
 		kind: "place",
@@ -490,21 +490,21 @@ function applyMove$18(state, seat, cell, rng) {
 				board: b
 			});
 		}
-		settle$2(s);
+		settle$3(s);
 	} else {
 		const w = gridFourAt(s.cells, cell);
 		if (w !== null) s.result = {
 			kind: "won",
 			winners: [w]
 		};
-		else settle$2(s);
+		else settle$3(s);
 	}
 	if (s.result.kind === "playing") {
 		setForced(s, cell);
 		advanceTurn(s, events);
-		if (legalMoves$15(s).length === 0) {
+		if (legalMoves$16(s).length === 0) {
 			s.forced = null;
-			if (legalMoves$15(s).length === 0) s.result = { kind: "draw" };
+			if (legalMoves$16(s).length === 0) s.result = { kind: "draw" };
 		}
 	}
 	if (s.result.kind === "won") events.push({
@@ -516,7 +516,7 @@ function applyMove$18(state, seat, cell, rng) {
 		events
 	};
 }
-function onTimeout$15(state, seat) {
+function onTimeout$16(state, seat) {
 	if (seat !== state.turn) return {
 		state,
 		events: []
@@ -598,8 +598,8 @@ function scoreMove(s, cell, seat) {
 	score += local === 4 ? 15 : local % 2 === 0 ? 8 : 0;
 	return score;
 }
-function chooseMove$16(s, seat, level, rng) {
-	const moves = legalMoves$15(s);
+function chooseMove$17(s, seat, level, rng) {
+	const moves = legalMoves$16(s);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") return moves.find((m) => wouldWinGame(s, m, seat)) ?? moves[randomInt(rng, moves.length)];
 	let best = -1e400;
@@ -619,14 +619,14 @@ var utttRules = {
 	maxPlayers: 4,
 	setup: (players, _options, rng) => {
 		const mode = players === 2 ? "nine" : "grid";
-		return createState$16(players, placeBalancedMines(mineRegions(mode), MINES_PER_REGION[mode], rng).cells);
+		return createState$17(players, placeBalancedMines(mineRegions(mode), MINES_PER_REGION[mode], rng).cells);
 	},
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => seat === s.turn ? legalMoves$15(s) : [],
-	applyMove: applyMove$18,
-	onTimeout: onTimeout$15,
+	legalMoves: (s, seat) => seat === s.turn ? legalMoves$16(s) : [],
+	applyMove: applyMove$19,
+	onTimeout: onTimeout$16,
 	status: (s) => s.result,
-	chooseMove: chooseMove$16
+	chooseMove: chooseMove$17
 };
 // src/games/checkers/rules.ts
 var TRAPS = [
@@ -652,7 +652,7 @@ function trapRegions() {
 	for (let sq = 0; sq < 64; sq++) if (isDark(sq)) regions[(rowOf(sq) < 4 ? 0 : 2) + (colOf(sq) < 4 ? 0 : 1)].push(sq);
 	return regions;
 }
-function createState$15(variant, trapMap = []) {
+function createState$16(variant, trapMap = []) {
 	const board = Array(64).fill(null);
 	for (let sq = 0; sq < 64; sq++) {
 		if (!isDark(sq)) continue;
@@ -777,7 +777,7 @@ function stepsFrom(board, from, flying = false) {
 	}
 	return out;
 }
-function legalMoves$14(s, seat = s.turn) {
+function legalMoves$15(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	const mine = [];
 	for (let sq = 0; sq < 64; sq++) if (s.board[sq]?.seat === seat && s.frozen[seat] !== sq) mine.push(sq);
@@ -827,10 +827,10 @@ function finishTurn(s, mover, events) {
 		winners: [mover]
 	};
 	else if (s.pliesSinceCapture >= 80) s.result = { kind: "draw" };
-	else if (legalMoves$14(s).length === 0) {
+	else if (legalMoves$15(s).length === 0) {
 		const frozenSq = s.frozen[next];
 		if (frozenSq !== null && frozenSq !== void 0) {
-			if (legalMoves$14({
+			if (legalMoves$15({
 				...s,
 				frozen: s.frozen.map((f, i) => i === next ? null : f)
 			}).length > 0) {
@@ -840,7 +840,7 @@ function finishTurn(s, mover, events) {
 				});
 				s.frozen[next] = null;
 				s.turn = mover;
-				if (legalMoves$14(s).length === 0) s.result = { kind: "draw" };
+				if (legalMoves$15(s).length === 0) s.result = { kind: "draw" };
 				return;
 			}
 		}
@@ -892,10 +892,10 @@ function moveCore(state, seat, move) {
 		crowned
 	};
 }
-function applyMove$17(state, seat, move, rng) {
+function applyMove$18(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	const legal = legalMoves$14(state).find((m) => sameMove$1(m, move));
+	const legal = legalMoves$15(state).find((m) => sameMove$1(m, move));
 	if (!legal) throw new Error("illegal move");
 	const { s, events } = moveCore(state, seat, legal);
 	const to = legal.path[legal.path.length - 1];
@@ -932,7 +932,7 @@ function applyMove$17(state, seat, move, rng) {
 		events
 	};
 }
-function onTimeout$14(state, seat) {
+function onTimeout$15(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -961,7 +961,7 @@ function evaluate$2(board, seat) {
 	return score;
 }
 function search$2(s, depth, alpha, beta, me) {
-	const moves = legalMoves$14(s);
+	const moves = legalMoves$15(s);
 	if (moves.length === 0) return s.turn === me ? -1e5 - depth : 1e5 + depth;
 	if (depth === 0) return evaluate$2(s.board, me);
 	const maximizing = s.turn === me;
@@ -982,8 +982,8 @@ function search$2(s, depth, alpha, beta, me) {
 	}
 	return best;
 }
-function chooseMove$15(s, seat, level, rng) {
-	const moves = legalMoves$14(s, seat);
+function chooseMove$16(s, seat, level, rng) {
+	const moves = legalMoves$15(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") {
 		const most = Math.max(...moves.map((m) => m.captures.length));
@@ -1013,13 +1013,13 @@ var checkersRules = {
 	id: "checkers",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: (_players, options, rng) => createState$15(options.variant, options.variant === "modern" ? placeBalancedMines(trapRegions(), 1, rng).cells : []),
+	setup: (_players, options, rng) => createState$16(options.variant, options.variant === "modern" ? placeBalancedMines(trapRegions(), 1, rng).cells : []),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$14(s, seat),
-	applyMove: applyMove$17,
-	onTimeout: onTimeout$14,
+	legalMoves: (s, seat) => legalMoves$15(s, seat),
+	applyMove: applyMove$18,
+	onTimeout: onTimeout$15,
 	status: (s) => s.result,
-	chooseMove: chooseMove$15
+	chooseMove: chooseMove$16
 };
 var MILLS = (() => {
 	const m = [];
@@ -1061,7 +1061,7 @@ var ADJ = (() => {
 	}
 	return adj;
 })();
-function createState$14() {
+function createState$15() {
 	return {
 		points: Array(24).fill(null),
 		inHand: [9, 9],
@@ -1108,7 +1108,7 @@ function makesMill(points, seat, from, to) {
 	next[to] = seat;
 	return inMill(next, to);
 }
-function legalMoves$13(s, seat = s.turn) {
+function legalMoves$14(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	const out = [];
 	for (const [from, to] of baseMoves(s, seat)) {
@@ -1155,22 +1155,22 @@ function rawApply(state, seat, move) {
 	s.turn = 1 - seat;
 	return s;
 }
-function settle$1(s, mover) {
+function settle$2(s, mover) {
 	const opp = 1 - mover;
 	if (onBoard(s, opp) + s.inHand[opp] < 3) s.result = {
 		kind: "won",
 		winners: [mover]
 	};
-	else if (legalMoves$13(s, opp).length === 0) s.result = {
+	else if (legalMoves$14(s, opp).length === 0) s.result = {
 		kind: "won",
 		winners: [mover]
 	};
 	else if (s.pliesSinceRemoval >= 100) s.result = { kind: "draw" };
 }
-function applyMove$16(state, seat, move) {
+function applyMove$17(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	if (!legalMoves$13(state).some((m) => sameMove(m, move))) throw new Error("illegal move");
+	if (!legalMoves$14(state).some((m) => sameMove(m, move))) throw new Error("illegal move");
 	const s = rawApply(state, seat, move);
 	const events = [{
 		kind: move.from === null ? "place" : "move",
@@ -1187,7 +1187,7 @@ function applyMove$16(state, seat, move) {
 		seat,
 		point: move.remove
 	});
-	settle$1(s, seat);
+	settle$2(s, seat);
 	if (s.result.kind === "won") events.push({
 		kind: "win",
 		winners: s.result.winners
@@ -1197,7 +1197,7 @@ function applyMove$16(state, seat, move) {
 		events
 	};
 }
-function onTimeout$13(state, seat) {
+function onTimeout$14(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1207,7 +1207,7 @@ function onTimeout$13(state, seat) {
 		turn: 1 - seat,
 		pliesSinceRemoval: state.pliesSinceRemoval + 1
 	};
-	if (legalMoves$13(s).length === 0) s.result = {
+	if (legalMoves$14(s).length === 0) s.result = {
 		kind: "won",
 		winners: [seat]
 	};
@@ -1218,7 +1218,7 @@ function onTimeout$13(state, seat) {
 }
 /** Moves that make a mill right now. */
 function millMoves(s, seat) {
-	return legalMoves$13(s, seat).filter((m) => makesMill(s.points, seat, m.from, m.to));
+	return legalMoves$14(s, seat).filter((m) => makesMill(s.points, seat, m.from, m.to));
 }
 function evaluate$1(s, me) {
 	if (s.result.kind === "won") return s.result.winners[0] === me ? 1e5 : -1e5;
@@ -1238,12 +1238,12 @@ function evaluate$1(s, me) {
 }
 function search$1(s, depth, alpha, beta, me) {
 	if (depth === 0 || s.result.kind !== "playing") return evaluate$1(s, me);
-	const moves = legalMoves$13(s);
+	const moves = legalMoves$14(s);
 	const maximizing = s.turn === me;
 	let best = maximizing ? -1e400 : 1e400;
 	for (const m of moves) {
 		const next = rawApply(s, s.turn, m);
-		settle$1(next, s.turn);
+		settle$2(next, s.turn);
 		const v = search$1(next, depth - 1, alpha, beta, me);
 		if (maximizing) {
 			best = Math.max(best, v);
@@ -1256,8 +1256,8 @@ function search$1(s, depth, alpha, beta, me) {
 	}
 	return best;
 }
-function chooseMove$14(s, seat, level, rng) {
-	const moves = legalMoves$13(s, seat);
+function chooseMove$15(s, seat, level, rng) {
+	const moves = legalMoves$14(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") {
 		const mills = millMoves(s, seat);
@@ -1269,7 +1269,7 @@ function chooseMove$14(s, seat, level, rng) {
 	const depth = phaseOf(s, seat) === "flying" || phaseOf(s, 1 - seat) === "flying" ? 2 : 3;
 	for (const m of moves) {
 		const next = rawApply(s, seat, m);
-		settle$1(next, seat);
+		settle$2(next, seat);
 		const v = search$1(next, depth - 1, -1e400, 1e400, seat) + (m.remove !== null ? 5 : 0);
 		if (v > best) {
 			best = v;
@@ -1282,15 +1282,15 @@ var morrisRules = {
 	id: "morris",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: () => createState$14(),
+	setup: () => createState$15(),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$13(s, seat),
-	applyMove: (s, seat, m) => applyMove$16(s, seat, m),
-	onTimeout: onTimeout$13,
+	legalMoves: (s, seat) => legalMoves$14(s, seat),
+	applyMove: (s, seat, m) => applyMove$17(s, seat, m),
+	onTimeout: onTimeout$14,
 	status: (s) => s.result,
-	chooseMove: chooseMove$14
+	chooseMove: chooseMove$15
 };
-function createState$13() {
+function createState$14() {
 	return {
 		cells: Array(42).fill(null),
 		turn: 0,
@@ -1304,7 +1304,7 @@ function dropCell(cells, col) {
 	for (let r = 5; r >= 0; r--) if (cells[r * 7 + col] === null) return r * 7 + col;
 	return -1;
 }
-function legalMoves$12(s, seat = s.turn) {
+function legalMoves$13(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	return Array.from({ length: 7 }, (_, c) => c).filter((c) => s.cells[c] === null);
 }
@@ -1335,7 +1335,7 @@ function lineThrough(cells, cell) {
 	}
 	return [];
 }
-function applyMove$15(state, seat, col) {
+function applyMove$16(state, seat, col) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!Number.isInteger(col) || col < 0 || col >= 7) throw new Error("bad column");
@@ -1375,7 +1375,7 @@ function applyMove$15(state, seat, col) {
 	};
 }
 /** Time ran out: the player loses that turn (brief default). */
-function onTimeout$12(state, seat) {
+function onTimeout$13(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1442,8 +1442,8 @@ function search(cells, turn, me, depth, alpha, beta) {
 	}
 	return best;
 }
-function chooseMove$13(s, seat, level, rng) {
-	const moves = legalMoves$12(s, seat);
+function chooseMove$14(s, seat, level, rng) {
+	const moves = legalMoves$13(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	const cells = s.cells.slice();
 	const wins = (col, who) => {
@@ -1476,16 +1476,16 @@ var fourRules = {
 	id: "four",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: () => createState$13(),
+	setup: () => createState$14(),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$12(s, seat),
-	applyMove: (s, seat, move) => applyMove$15(s, seat, move),
-	onTimeout: onTimeout$12,
+	legalMoves: (s, seat) => legalMoves$13(s, seat),
+	applyMove: (s, seat, move) => applyMove$16(s, seat, move),
+	onTimeout: onTimeout$13,
 	status: (s) => s.result,
-	chooseMove: chooseMove$13
+	chooseMove: chooseMove$14
 };
 // src/games/ttt/rules.ts
-function createState$12(players, variant = "classic") {
+function createState$13(players, variant = "classic") {
 	const v = players > 2 ? "modern" : variant;
 	const size = v === "classic" ? 3 : 6;
 	return {
@@ -1526,11 +1526,11 @@ function winLine(s, cells, cell) {
 	if (who === null || who === void 0) return [];
 	return lines(s.size, s.need).find((l) => l.includes(cell) && l.every((i) => cells[i] === who)) ?? [];
 }
-function legalMoves$11(s, seat = s.turn) {
+function legalMoves$12(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	return s.cells.flatMap((c, i) => c === null ? [i] : []);
 }
-function applyMove$14(state, seat, cell) {
+function applyMove$15(state, seat, cell) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!Number.isInteger(cell) || cell < 0 || cell >= state.cells.length || state.cells[cell] !== null) throw new Error("That square is taken.");
@@ -1569,7 +1569,7 @@ function applyMove$14(state, seat, cell) {
 	};
 }
 /** Time ran out: the player loses that turn. */
-function onTimeout$11(state, seat) {
+function onTimeout$12(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1620,8 +1620,8 @@ function cellValue(s, cell, me) {
 	}
 	return v;
 }
-function chooseMove$12(s, seat, level, rng) {
-	const moves = legalMoves$11(s, seat);
+function chooseMove$13(s, seat, level, rng) {
+	const moves = legalMoves$12(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	const pick = (xs) => xs[randomInt(rng, xs.length)];
 	const win = moves.filter((c) => wins(s, c, seat));
@@ -1655,13 +1655,13 @@ var tttRules = {
 	id: "ttt",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, o) => createState$12(players, o?.variant ?? "classic"),
+	setup: (players, o) => createState$13(players, o?.variant ?? "classic"),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$11(s, seat),
-	applyMove: (s, seat, move) => applyMove$14(s, seat, move),
-	onTimeout: onTimeout$11,
+	legalMoves: (s, seat) => legalMoves$12(s, seat),
+	applyMove: (s, seat, move) => applyMove$15(s, seat, move),
+	onTimeout: onTimeout$12,
 	status: (s) => s.result,
-	chooseMove: chooseMove$12
+	chooseMove: chooseMove$13
 };
 /** Absolute squares where pieces cannot be captured: starts and stars. */
 var SAFE = /* @__PURE__ */ new Set([
@@ -1678,7 +1678,7 @@ var SAFE = /* @__PURE__ */ new Set([
 function armsFor(players) {
 	return players === 2 ? [0, 2] : Array.from({ length: players }, (_, i) => i);
 }
-function createState$11(players) {
+function createState$12(players) {
 	if (players < 2 || players > 4) throw new Error("Ludi needs 2–4 players");
 	return {
 		players,
@@ -1711,7 +1711,7 @@ function movable(s, seat) {
 	if (s.phase !== "move" || s.die === null || seat !== s.turn) return [];
 	return s.pieces[seat].flatMap((p, i) => target(p, s.die) !== null ? [i] : []);
 }
-function legalMoves$10(s, seat) {
+function legalMoves$11(s, seat) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	if (s.phase === "roll") return [{ kind: "roll" }];
 	return movable(s, seat).map((piece) => ({
@@ -1720,7 +1720,7 @@ function legalMoves$10(s, seat) {
 	}));
 }
 var next$1 = (s, seat) => (seat + 1) % s.players;
-function applyMove$13(state, seat, move, rng) {
+function applyMove$14(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	const events = [];
@@ -1848,7 +1848,7 @@ function applyMove$13(state, seat, move, rng) {
 	};
 }
 /** Time ran out: the player loses the turn. */
-function onTimeout$10(state, seat) {
+function onTimeout$11(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1879,8 +1879,8 @@ function threatened(s, seat, sq, pieces) {
 		});
 	});
 }
-function chooseMove$11(s, seat, level, rng) {
-	const moves = legalMoves$10(s, seat);
+function chooseMove$12(s, seat, level, rng) {
+	const moves = legalMoves$11(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (moves[0].kind === "roll" || level === "simple") return moves[randomInt(rng, moves.length)];
 	const arm = s.arms[seat];
@@ -1910,14 +1910,1960 @@ var ludiRules = {
 	id: "ludi",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players) => createState$11(players),
+	setup: (players) => createState$12(players),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
+	legalMoves: legalMoves$11,
+	applyMove: applyMove$14,
+	onTimeout: onTimeout$11,
+	status: (s) => s.result,
+	chooseMove: chooseMove$12
+};
+// src/games/answers.ts
+/** Shared helpers for games where players type answers. */
+/** Lowercase letters and digits only, without a leading "a", "an", "the" or "your". */
+function norm(text) {
+	return String(text).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/&/g, " and ").replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ").trim().replace(/^(a|an|the|your|its|it is|its a|its an|is it|i am|im)\s+/, "").replace(/^(a|an|the)\s+/, "");
+}
+/** Typos: insertions, deletions, swaps of one letter, and two letters typed the wrong way round. */
+function editDistance$1(a, b) {
+	const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => i === 0 ? j : j === 0 ? i : 0));
+	for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+		const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+		d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+		if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+	}
+	return d[a.length][b.length];
+}
+/** Same words, ignoring spaces, or a small typo on a longer word. */
+function closeEnough(guess, target) {
+	if (!guess || !target) return false;
+	if (guess === target || guess.replace(/ /g, "") === target.replace(/ /g, "")) return true;
+	return target.length >= 5 && editDistance$1(guess, target) <= (target.length >= 9 ? 2 : 1);
+}
+// src/games/bidprove/lists.ts
+var LISTS = [
+	{
+		"cat": "TV",
+		"topic": "Name the six main characters on Friends",
+		"answers": [
+			"Rachel",
+			"Monica",
+			"Phoebe",
+			"Joey",
+			"Chandler",
+			"Ross"
+		],
+		"note": ""
+	},
+	{
+		"cat": "TV",
+		"topic": "Name characters on The Fresh Prince of Bel-Air",
+		"answers": [
+			"Will",
+			"Carlton",
+			"Hilary",
+			"Ashley",
+			"Uncle Phil",
+			"Aunt Vivian",
+			"Geoffrey",
+			"Nicky",
+			"Jazz",
+			"Lisa",
+			"Jackie",
+			"Vy Smith (Will's mom)",
+			"Hattie (Grandma)"
+		],
+		"note": ""
+	},
+	{
+		"cat": "TV",
+		"topic": "Name characters on Martin",
+		"answers": [
+			"Martin Payne",
+			"Gina",
+			"Pam",
+			"Tommy",
+			"Cole",
+			"Sheneneh",
+			"Jerome",
+			"Otis",
+			"Edna (Mama Payne)",
+			"Bruh-Man",
+			"Dragonfly Jones",
+			"Roscoe",
+			"Mr. Waller",
+			"Stan",
+			"Laura (Gina's mom)"
+		],
+		"note": "Martin Lawrence played several of these himself."
+	},
+	{
+		"cat": "TV",
+		"topic": "Name the main characters on Living Single",
+		"answers": [
+			"Khadijah",
+			"Synclaire",
+			"Regine",
+			"Maxine",
+			"Overton",
+			"Kyle",
+			"Russell",
+			"Ivan"
+		],
+		"note": "The first six are the core cast."
+	},
+	{
+		"cat": "TV",
+		"topic": "Name characters on Family Matters",
+		"answers": [
+			"Carl Winslow",
+			"Harriette",
+			"Eddie",
+			"Laura",
+			"Judy",
+			"Steve Urkel",
+			"Rachel",
+			"Richie",
+			"Estelle (Mother Winslow)",
+			"Waldo",
+			"3J",
+			"Myra",
+			"Stefan Urquelle",
+			"Maxine",
+			"Lt. Murtaugh"
+		],
+		"note": ""
+	},
+	{
+		"cat": "TV",
+		"topic": "Name characters on Saved by the Bell",
+		"answers": [
+			"Zack Morris",
+			"Kelly Kapowski",
+			"A.C. Slater",
+			"Lisa Turtle",
+			"Jessie Spano",
+			"Screech",
+			"Mr. Belding",
+			"Tori",
+			"Max",
+			"Stacey Carosi"
+		],
+		"note": ""
+	},
+	{
+		"cat": "TV",
+		"topic": "Name characters on Seinfeld",
+		"answers": [
+			"Jerry",
+			"George",
+			"Elaine",
+			"Kramer",
+			"Newman",
+			"Frank Costanza",
+			"Estelle Costanza",
+			"Uncle Leo",
+			"J. Peterman",
+			"Puddy",
+			"The Soup Nazi",
+			"Susan",
+			"Mr. Pitt",
+			"George Steinbrenner",
+			"Jackie Chiles",
+			"Morty Seinfeld",
+			"Helen Seinfeld"
+		],
+		"note": ""
+	},
+	{
+		"cat": "TV",
+		"topic": "Name shows that aired on ABC's TGIF lineup",
+		"answers": [
+			"Full House",
+			"Family Matters",
+			"Perfect Strangers",
+			"Step by Step",
+			"Boy Meets World",
+			"Sabrina the Teenage Witch",
+			"Hangin' with Mr. Cooper",
+			"Dinosaurs",
+			"Just the Ten of Us",
+			"Sister, Sister",
+			"Two of a Kind",
+			"Teen Angel",
+			"You Wish",
+			"Clueless",
+			"Going Places",
+			"Getting By",
+			"Meego",
+			"Odd Man Out"
+		],
+		"note": ""
+	},
+	{
+		"cat": "TV",
+		"topic": "Name original Nicktoons from the 1990s",
+		"answers": [
+			"Doug",
+			"Rugrats",
+			"The Ren & Stimpy Show",
+			"Rocko's Modern Life",
+			"Aaahh!!! Real Monsters",
+			"Hey Arnold!",
+			"The Angry Beavers",
+			"CatDog",
+			"The Wild Thornberrys",
+			"Oh Yeah! Cartoons",
+			"SpongeBob SquarePants",
+			"Rocket Power"
+		],
+		"note": ""
+	},
+	{
+		"cat": "TV",
+		"topic": "Name Cartoon Network \"Cartoon Cartoons\" shows",
+		"answers": [
+			"Dexter's Laboratory",
+			"Johnny Bravo",
+			"Cow and Chicken",
+			"I Am Weasel",
+			"The Powerpuff Girls",
+			"Ed, Edd n Eddy",
+			"Courage the Cowardly Dog",
+			"Mike, Lu & Og",
+			"Sheep in the Big City",
+			"Time Squad",
+			"Codename: Kids Next Door",
+			"Grim & Evil",
+			"Megas XLR",
+			"Camp Lazlo",
+			"The Grim Adventures of Billy & Mandy"
+		],
+		"note": "Samurai Jack and Space Ghost Coast to Coast are fair Cartoon Network originals too."
+	},
+	{
+		"cat": "TV",
+		"topic": "Name Nickelodeon game shows",
+		"answers": [
+			"Double Dare",
+			"Family Double Dare",
+			"Legends of the Hidden Temple",
+			"GUTS",
+			"Global GUTS",
+			"Figure It Out",
+			"Nick Arcade",
+			"Get the Picture",
+			"Finders Keepers",
+			"Wild & Crazy Kids",
+			"Think Fast",
+			"Make the Grade",
+			"Nickelodeon Arena",
+			"Slime Time Live",
+			"Scaredy Camp"
+		],
+		"note": ""
+	},
+	{
+		"cat": "TV",
+		"topic": "Name Rugrats characters",
+		"answers": [
+			"Tommy",
+			"Chuckie",
+			"Phil",
+			"Lil",
+			"Angelica",
+			"Susie",
+			"Dil",
+			"Kimi",
+			"Stu",
+			"Didi",
+			"Grandpa Lou",
+			"Spike",
+			"Reptar",
+			"Chas",
+			"Betty",
+			"Drew",
+			"Charlotte",
+			"Howard"
+		],
+		"note": "Reptar counts. He is a character in the show."
+	},
+	{
+		"cat": "TV",
+		"topic": "Name SpongeBob SquarePants characters",
+		"answers": [
+			"SpongeBob",
+			"Patrick",
+			"Squidward",
+			"Mr. Krabs",
+			"Sandy",
+			"Plankton",
+			"Karen",
+			"Gary",
+			"Pearl",
+			"Mrs. Puff",
+			"Larry the Lobster",
+			"Mermaid Man",
+			"Barnacle Boy",
+			"The Flying Dutchman",
+			"Squilliam",
+			"Patchy the Pirate",
+			"Potty",
+			"King Neptune",
+			"DoodleBob",
+			"Bubble Bass"
+		],
+		"note": ""
+	},
+	{
+		"cat": "TV",
+		"topic": "Name Mighty Morphin Power Rangers characters",
+		"answers": [
+			"Jason",
+			"Zack",
+			"Billy",
+			"Trini",
+			"Kimberly",
+			"Tommy",
+			"Rocky",
+			"Adam",
+			"Aisha",
+			"Zordon",
+			"Alpha 5",
+			"Rita Repulsa",
+			"Lord Zedd",
+			"Goldar",
+			"Bulk",
+			"Skull",
+			"Finster",
+			"Squatt",
+			"Baboo"
+		],
+		"note": ""
+	},
+	{
+		"cat": "TV",
+		"topic": "Name characters from the 1990s X-Men cartoon",
+		"answers": [
+			"Cyclops",
+			"Wolverine",
+			"Rogue",
+			"Storm",
+			"Beast",
+			"Gambit",
+			"Jubilee",
+			"Jean Grey",
+			"Professor X",
+			"Morph",
+			"Bishop",
+			"Magneto",
+			"Sabretooth",
+			"Mystique",
+			"Apocalypse",
+			"Mr. Sinister",
+			"Juggernaut",
+			"Cable",
+			"Sentinels"
+		],
+		"note": "The first nine are the main team."
+	},
+	{
+		"cat": "TV",
+		"topic": "Name characters on The Simpsons",
+		"answers": [
+			"Homer",
+			"Marge",
+			"Bart",
+			"Lisa",
+			"Maggie",
+			"Grandpa Abe",
+			"Mr. Burns",
+			"Smithers",
+			"Ned Flanders",
+			"Moe",
+			"Barney",
+			"Apu",
+			"Krusty",
+			"Sideshow Bob",
+			"Milhouse",
+			"Nelson",
+			"Ralph Wiggum",
+			"Chief Wiggum",
+			"Principal Skinner",
+			"Mrs. Krabappel",
+			"Lenny",
+			"Carl",
+			"Otto",
+			"Comic Book Guy",
+			"Patty",
+			"Selma",
+			"Dr. Hibbert",
+			"Groundskeeper Willie",
+			"Mayor Quimby",
+			"Troy McClure"
+		],
+		"note": ""
+	},
+	{
+		"cat": "TV",
+		"topic": "Name Looney Tunes characters",
+		"answers": [
+			"Bugs Bunny",
+			"Daffy Duck",
+			"Porky Pig",
+			"Elmer Fudd",
+			"Tweety",
+			"Sylvester",
+			"Yosemite Sam",
+			"Foghorn Leghorn",
+			"Pepé Le Pew",
+			"Marvin the Martian",
+			"Wile E. Coyote",
+			"Road Runner",
+			"Speedy Gonzales",
+			"Tasmanian Devil",
+			"Granny",
+			"Lola Bunny",
+			"Gossamer",
+			"Michigan J. Frog",
+			"Henery Hawk",
+			"Barnyard Dawg",
+			"Pete Puma",
+			"Sam Sheepdog"
+		],
+		"note": ""
+	},
+	{
+		"cat": "TV",
+		"topic": "Name Teenage Mutant Ninja Turtles characters, heroes or villains",
+		"answers": [
+			"Leonardo",
+			"Donatello",
+			"Raphael",
+			"Michelangelo",
+			"Splinter",
+			"April O'Neil",
+			"Casey Jones",
+			"Shredder",
+			"Krang",
+			"Bebop",
+			"Rocksteady",
+			"Baxter Stockman",
+			"Irma",
+			"Vernon",
+			"Foot Clan",
+			"Leatherhead"
+		],
+		"note": ""
+	},
+	{
+		"cat": "TV",
+		"topic": "Name Disney Channel Original Movies",
+		"answers": [
+			"Zenon: Girl of the 21st Century",
+			"Halloweentown",
+			"Halloweentown II",
+			"Smart House",
+			"Johnny Tsunami",
+			"Motocrossed",
+			"Brink!",
+			"The Thirteenth Year",
+			"Life-Size",
+			"Luck of the Irish",
+			"Cadet Kelly",
+			"Gotta Kick It Up!",
+			"The Cheetah Girls",
+			"Twitches",
+			"High School Musical",
+			"Jump In!",
+			"Camp Rock",
+			"Get a Clue",
+			"Read It and Weep",
+			"Stuck in the Suburbs",
+			"Double Teamed",
+			"Tru Confessions",
+			"Pixel Perfect",
+			"Go Figure",
+			"Under Wraps",
+			"Phantom of the Megaplex",
+			"Can of Worms",
+			"Quints",
+			"Genius",
+			"Horse Sense",
+			"Up, Up and Away",
+			"The Other Me",
+			"Model Behavior",
+			"Rip Girls",
+			"Princess Protection Program",
+			"Starstruck",
+			"Lemonade Mouth"
+		],
+		"note": ""
+	},
+	{
+		"cat": "TV",
+		"topic": "Name Kardashian or Jenner family members",
+		"answers": [
+			"Kim",
+			"Kourtney",
+			"Khloé",
+			"Kris",
+			"Kendall",
+			"Kylie",
+			"Rob",
+			"Caitlyn",
+			"Robert Kardashian Sr.",
+			"North",
+			"Mason",
+			"Penelope",
+			"Reign",
+			"True",
+			"Stormi",
+			"Saint",
+			"Chicago",
+			"Psalm",
+			"Dream"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Music",
+		"topic": "Name the members of New Edition",
+		"answers": [
+			"Ricky Bell",
+			"Michael Bivins",
+			"Bobby Brown",
+			"Ronnie DeVoe",
+			"Ralph Tresvant",
+			"Johnny Gill"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Music",
+		"topic": "Name the Spice Girls (nicknames or real names)",
+		"answers": [
+			"Scary Spice (Mel B)",
+			"Sporty Spice (Mel C)",
+			"Baby Spice (Emma Bunton)",
+			"Ginger Spice (Geri Halliwell)",
+			"Posh Spice (Victoria Beckham)"
+		],
+		"note": "Accept the nickname or the real name. Each person counts once."
+	},
+	{
+		"cat": "Music",
+		"topic": "Name the Backstreet Boys and NSYNC members",
+		"answers": [
+			"AJ McLean",
+			"Howie Dorough",
+			"Nick Carter",
+			"Kevin Richardson",
+			"Brian Littrell",
+			"Justin Timberlake",
+			"JC Chasez",
+			"Chris Kirkpatrick",
+			"Joey Fatone",
+			"Lance Bass"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Music",
+		"topic": "Name anyone who was ever in Destiny's Child",
+		"answers": [
+			"Beyoncé",
+			"Kelly Rowland",
+			"Michelle Williams",
+			"LeToya Luckett",
+			"LaTavia Roberson",
+			"Farrah Franklin"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Music",
+		"topic": "Name the members of the Wu-Tang Clan",
+		"answers": [
+			"RZA",
+			"GZA",
+			"Method Man",
+			"Raekwon",
+			"Ghostface Killah",
+			"Inspectah Deck",
+			"U-God",
+			"Masta Killa",
+			"Ol' Dirty Bastard",
+			"Cappadonna"
+		],
+		"note": "Cappadonna became an official member later."
+	},
+	{
+		"cat": "Music",
+		"topic": "Name the members of the Jackson 5",
+		"answers": [
+			"Jackie",
+			"Tito",
+			"Jermaine",
+			"Marlon",
+			"Michael",
+			"Randy"
+		],
+		"note": "Randy replaced Jermaine in the Jacksons era. Accept him."
+	},
+	{
+		"cat": "Music",
+		"topic": "Name Michael Jackson's No. 1 hits on the Billboard Hot 100",
+		"answers": [
+			"Ben",
+			"Don't Stop 'Til You Get Enough",
+			"Rock with You",
+			"Billie Jean",
+			"Beat It",
+			"Say Say Say",
+			"I Just Can't Stop Loving You",
+			"Bad",
+			"The Way You Make Me Feel",
+			"Man in the Mirror",
+			"Dirty Diana",
+			"Black or White",
+			"You Are Not Alone"
+		],
+		"note": "That is all 13 of his solo-credited No. 1s."
+	},
+	{
+		"cat": "Music",
+		"topic": "Name members of Boyz II Men or Jodeci",
+		"answers": [
+			"Nathan Morris",
+			"Wanya Morris",
+			"Shawn Stockman",
+			"Michael McCary",
+			"K-Ci",
+			"JoJo",
+			"DeVante Swing",
+			"Mr. Dalvin"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Music",
+		"topic": "Name hip-hop duos",
+		"answers": [
+			"OutKast",
+			"Mobb Deep",
+			"Kris Kross",
+			"Eric B. & Rakim",
+			"DJ Jazzy Jeff & the Fresh Prince",
+			"Gang Starr",
+			"Black Star",
+			"Clipse",
+			"EPMD",
+			"Pete Rock & CL Smooth",
+			"UGK",
+			"Method Man & Redman",
+			"Kid 'n Play",
+			"Tag Team",
+			"Ying Yang Twins",
+			"Big Tymers",
+			"Capone-N-Noreaga",
+			"Nice & Smooth",
+			"Das EFX",
+			"Eightball & MJG",
+			"Camp Lo",
+			"Rae Sremmurd",
+			"Run the Jewels",
+			"Rob Base & DJ E-Z Rock"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Music",
+		"topic": "Name 1990s R&B groups",
+		"answers": [
+			"Boyz II Men",
+			"Jodeci",
+			"Dru Hill",
+			"Jagged Edge",
+			"112",
+			"Blackstreet",
+			"SWV",
+			"En Vogue",
+			"Xscape",
+			"TLC",
+			"Destiny's Child",
+			"Total",
+			"702",
+			"Allure",
+			"Silk",
+			"H-Town",
+			"Shai",
+			"Az Yet",
+			"Next",
+			"Mint Condition",
+			"Color Me Badd",
+			"Tony! Toni! Toné!",
+			"Hi-Five",
+			"Immature",
+			"Changing Faces",
+			"Brownstone",
+			"Zhané",
+			"Jade",
+			"Intro",
+			"K-Ci & JoJo",
+			"Ideal",
+			"Profyle",
+			"Troop",
+			"Guy",
+			"Bell Biv DeVoe"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Music",
+		"topic": "Name artists signed to Bad Boy Records",
+		"answers": [
+			"The Notorious B.I.G.",
+			"Puff Daddy",
+			"Mase",
+			"Faith Evans",
+			"112",
+			"Total",
+			"Craig Mack",
+			"The LOX",
+			"Carl Thomas",
+			"Black Rob",
+			"Shyne",
+			"G. Dep",
+			"Loon",
+			"Mario Winans",
+			"Danity Kane",
+			"Day26",
+			"Cassie",
+			"Yung Joc",
+			"Machine Gun Kelly",
+			"French Montana"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Music",
+		"topic": "Name artists who recorded for Death Row Records",
+		"answers": [
+			"Dr. Dre",
+			"Snoop Doggy Dogg",
+			"2Pac",
+			"Tha Dogg Pound",
+			"Kurupt",
+			"Daz Dillinger",
+			"Nate Dogg",
+			"The Lady of Rage",
+			"Danny Boy",
+			"Michel'le",
+			"Jewell",
+			"MC Hammer",
+			"The Outlawz"
+		],
+		"note": "Warren G was never signed to Death Row."
+	},
+	{
+		"cat": "Music",
+		"topic": "Name Whitney Houston songs",
+		"answers": [
+			"I Wanna Dance with Somebody",
+			"How Will I Know",
+			"Greatest Love of All",
+			"Saving All My Love for You",
+			"I Will Always Love You",
+			"I'm Every Woman",
+			"I Have Nothing",
+			"Run to You",
+			"Exhale (Shoop Shoop)",
+			"My Love Is Your Love",
+			"It's Not Right but It's Okay",
+			"Heartbreak Hotel",
+			"I'm Your Baby Tonight",
+			"All the Man That I Need",
+			"So Emotional",
+			"Where Do Broken Hearts Go",
+			"Didn't We Almost Have It All",
+			"One Moment in Time",
+			"Queen of the Night",
+			"Step by Step",
+			"Count on Me",
+			"I Look to You",
+			"You Give Good Love"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Music",
+		"topic": "Name Missy Elliott songs",
+		"answers": [
+			"The Rain (Supa Dupa Fly)",
+			"Get Ur Freak On",
+			"Work It",
+			"One Minute Man",
+			"Lose Control",
+			"Gossip Folks",
+			"Hot Boyz",
+			"Pass That Dutch",
+			"Sock It 2 Me",
+			"Beep Me 911",
+			"We Run This",
+			"I'm Really Hot",
+			"Ching-a-Ling",
+			"4 My People",
+			"Take Away",
+			"Throw It Up"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Movies",
+		"topic": "Name Pixar movies released through 2010",
+		"answers": [
+			"Toy Story",
+			"A Bug's Life",
+			"Toy Story 2",
+			"Monsters, Inc.",
+			"Finding Nemo",
+			"The Incredibles",
+			"Cars",
+			"Ratatouille",
+			"WALL-E",
+			"Up",
+			"Toy Story 3"
+		],
+		"note": "All 11 Pixar features from 1995 to 2010."
+	},
+	{
+		"cat": "Movies",
+		"topic": "Name Disney animated films from 1989 to 1999",
+		"answers": [
+			"The Little Mermaid",
+			"The Rescuers Down Under",
+			"Beauty and the Beast",
+			"Aladdin",
+			"The Lion King",
+			"Pocahontas",
+			"The Hunchback of Notre Dame",
+			"Hercules",
+			"Mulan",
+			"Tarzan"
+		],
+		"note": "The Disney Renaissance. The Nightmare Before Christmas and Toy Story were not Walt Disney Animation films."
+	},
+	{
+		"cat": "Movies",
+		"topic": "Name Marvel Cinematic Universe movies, from Iron Man through Endgame",
+		"answers": [
+			"Iron Man",
+			"The Incredible Hulk",
+			"Iron Man 2",
+			"Thor",
+			"Captain America: The First Avenger",
+			"The Avengers",
+			"Iron Man 3",
+			"Thor: The Dark World",
+			"Captain America: The Winter Soldier",
+			"Guardians of the Galaxy",
+			"Avengers: Age of Ultron",
+			"Ant-Man",
+			"Captain America: Civil War",
+			"Doctor Strange",
+			"Guardians of the Galaxy Vol. 2",
+			"Spider-Man: Homecoming",
+			"Thor: Ragnarok",
+			"Black Panther",
+			"Avengers: Infinity War",
+			"Ant-Man and the Wasp",
+			"Captain Marvel",
+			"Avengers: Endgame"
+		],
+		"note": "All 22 films of the Infinity Saga."
+	},
+	{
+		"cat": "Movies",
+		"topic": "Name Will Smith movies",
+		"answers": [
+			"Bad Boys",
+			"Independence Day",
+			"Men in Black",
+			"Enemy of the State",
+			"Wild Wild West",
+			"The Legend of Bagger Vance",
+			"Ali",
+			"Men in Black II",
+			"Bad Boys II",
+			"I, Robot",
+			"Shark Tale",
+			"Hitch",
+			"The Pursuit of Happyness",
+			"I Am Legend",
+			"Hancock",
+			"Seven Pounds",
+			"Men in Black 3",
+			"After Earth",
+			"Focus",
+			"Concussion",
+			"Suicide Squad",
+			"Collateral Beauty",
+			"Bright",
+			"Aladdin",
+			"Gemini Man",
+			"Bad Boys for Life",
+			"King Richard",
+			"Emancipation",
+			"Six Degrees of Separation",
+			"Made in America",
+			"Where the Day Takes You",
+			"Spies in Disguise",
+			"Bad Boys: Ride or Die"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Movies",
+		"topic": "Name Denzel Washington movies",
+		"answers": [
+			"Glory",
+			"Malcolm X",
+			"Philadelphia",
+			"The Pelican Brief",
+			"Crimson Tide",
+			"Devil in a Blue Dress",
+			"Courage Under Fire",
+			"The Preacher's Wife",
+			"He Got Game",
+			"The Siege",
+			"The Bone Collector",
+			"The Hurricane",
+			"Remember the Titans",
+			"Training Day",
+			"John Q",
+			"Antwone Fisher",
+			"Out of Time",
+			"Man on Fire",
+			"The Manchurian Candidate",
+			"Inside Man",
+			"Déjà Vu",
+			"American Gangster",
+			"The Great Debaters",
+			"The Taking of Pelham 123",
+			"The Book of Eli",
+			"Unstoppable",
+			"Safe House",
+			"Flight",
+			"2 Guns",
+			"The Equalizer",
+			"The Magnificent Seven",
+			"Fences",
+			"Roman J. Israel, Esq.",
+			"The Equalizer 2",
+			"The Little Things",
+			"The Tragedy of Macbeth",
+			"The Equalizer 3",
+			"Gladiator II",
+			"Mo' Better Blues",
+			"Mississippi Masala",
+			"Ricochet",
+			"Cry Freedom",
+			"Fallen",
+			"Virtuosity",
+			"Much Ado About Nothing"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Movies",
+		"topic": "Name Tyler Perry movies with Madea",
+		"answers": [
+			"Diary of a Mad Black Woman",
+			"Madea's Family Reunion",
+			"Meet the Browns",
+			"Madea Goes to Jail",
+			"I Can Do Bad All by Myself",
+			"Madea's Big Happy Family",
+			"Madea's Witness Protection",
+			"A Madea Christmas",
+			"Boo! A Madea Halloween",
+			"Boo 2! A Madea Halloween",
+			"A Madea Family Funeral",
+			"A Madea Homecoming",
+			"Madea's Destination Wedding"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Movies",
+		"topic": "Name Fast & Furious movies",
+		"answers": [
+			"The Fast and the Furious",
+			"2 Fast 2 Furious",
+			"Tokyo Drift",
+			"Fast & Furious",
+			"Fast Five",
+			"Fast & Furious 6",
+			"Furious 7",
+			"The Fate of the Furious",
+			"Hobbs & Shaw",
+			"F9",
+			"Fast X"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Movies",
+		"topic": "Name actors who have played James Bond",
+		"answers": [
+			"Sean Connery",
+			"George Lazenby",
+			"Roger Moore",
+			"Timothy Dalton",
+			"Pierce Brosnan",
+			"Daniel Craig",
+			"David Niven",
+			"Barry Nelson"
+		],
+		"note": "Niven (1967 spoof) and Nelson (1954 TV) are the deep cuts."
+	},
+	{
+		"cat": "Movies",
+		"topic": "Name actors who played Batman in live action",
+		"answers": [
+			"Adam West",
+			"Michael Keaton",
+			"Val Kilmer",
+			"George Clooney",
+			"Christian Bale",
+			"Ben Affleck",
+			"Robert Pattinson",
+			"Lewis Wilson",
+			"Robert Lowery"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Movies",
+		"topic": "Name actors who played Superman or Spider-Man",
+		"answers": [
+			"Christopher Reeve",
+			"Brandon Routh",
+			"Henry Cavill",
+			"George Reeves",
+			"Kirk Alyn",
+			"Dean Cain",
+			"Tom Welling",
+			"Tyler Hoechlin",
+			"David Corenswet",
+			"Tobey Maguire",
+			"Andrew Garfield",
+			"Tom Holland",
+			"Nicholas Hammond"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Movies",
+		"topic": "Name Best Picture winners for films released 1990–1999",
+		"answers": [
+			"Dances with Wolves",
+			"The Silence of the Lambs",
+			"Unforgiven",
+			"Schindler's List",
+			"Forrest Gump",
+			"Braveheart",
+			"The English Patient",
+			"Titanic",
+			"Shakespeare in Love",
+			"American Beauty"
+		],
+		"note": "One per year, 1990 to 1999."
+	},
+	{
+		"cat": "Movies",
+		"topic": "Name Eddie Murphy movies",
+		"answers": [
+			"48 Hrs.",
+			"Trading Places",
+			"Beverly Hills Cop",
+			"Beverly Hills Cop II",
+			"Beverly Hills Cop III",
+			"The Golden Child",
+			"Coming to America",
+			"Harlem Nights",
+			"Another 48 Hrs.",
+			"Boomerang",
+			"The Distinguished Gentleman",
+			"The Nutty Professor",
+			"Metro",
+			"Doctor Dolittle",
+			"Mulan",
+			"Life",
+			"Bowfinger",
+			"Nutty Professor II: The Klumps",
+			"Shrek",
+			"Dr. Dolittle 2",
+			"Showtime",
+			"I Spy",
+			"Daddy Day Care",
+			"The Haunted Mansion",
+			"Dreamgirls",
+			"Norbit",
+			"Tower Heist",
+			"Dolemite Is My Name",
+			"Coming 2 America",
+			"Vampire in Brooklyn",
+			"Holy Man",
+			"The Adventures of Pluto Nash",
+			"Meet Dave",
+			"Imagine That",
+			"A Thousand Words",
+			"You People",
+			"Candy Cane Lane"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Sports",
+		"topic": "Name members of the 1992 Olympic Dream Team",
+		"answers": [
+			"Michael Jordan",
+			"Magic Johnson",
+			"Larry Bird",
+			"Scottie Pippen",
+			"Charles Barkley",
+			"Karl Malone",
+			"John Stockton",
+			"Patrick Ewing",
+			"David Robinson",
+			"Chris Mullin",
+			"Clyde Drexler",
+			"Christian Laettner"
+		],
+		"note": "All 12."
+	},
+	{
+		"cat": "Sports",
+		"topic": "Name players on the 1990s Chicago Bulls title teams",
+		"answers": [
+			"Michael Jordan",
+			"Scottie Pippen",
+			"Dennis Rodman",
+			"Horace Grant",
+			"Toni Kukoč",
+			"Ron Harper",
+			"Steve Kerr",
+			"John Paxson",
+			"B.J. Armstrong",
+			"Bill Cartwright",
+			"Luc Longley",
+			"Bill Wennington",
+			"Scott Williams",
+			"Stacey King",
+			"Will Perdue",
+			"Jud Buechler",
+			"Randy Brown",
+			"Jason Caffey",
+			"Dickey Simpkins",
+			"Craig Hodges",
+			"Cliff Levingston",
+			"Scott Burrell",
+			"Joe Kleine",
+			"Robert Parish",
+			"Rusty LaRue",
+			"Dennis Hopson"
+		],
+		"note": "Phil Jackson coached; he does not count as a player."
+	},
+	{
+		"cat": "Sports",
+		"topic": "Name the 32 current NFL teams",
+		"answers": [
+			"Arizona Cardinals",
+			"Atlanta Falcons",
+			"Baltimore Ravens",
+			"Buffalo Bills",
+			"Carolina Panthers",
+			"Chicago Bears",
+			"Cincinnati Bengals",
+			"Cleveland Browns",
+			"Dallas Cowboys",
+			"Denver Broncos",
+			"Detroit Lions",
+			"Green Bay Packers",
+			"Houston Texans",
+			"Indianapolis Colts",
+			"Jacksonville Jaguars",
+			"Kansas City Chiefs",
+			"Las Vegas Raiders",
+			"Los Angeles Chargers",
+			"Los Angeles Rams",
+			"Miami Dolphins",
+			"Minnesota Vikings",
+			"New England Patriots",
+			"New Orleans Saints",
+			"New York Giants",
+			"New York Jets",
+			"Philadelphia Eagles",
+			"Pittsburgh Steelers",
+			"San Francisco 49ers",
+			"Seattle Seahawks",
+			"Tampa Bay Buccaneers",
+			"Tennessee Titans",
+			"Washington Commanders"
+		],
+		"note": "Nickname alone is fine."
+	},
+	{
+		"cat": "Games",
+		"topic": "Name Super Mario characters",
+		"answers": [
+			"Mario",
+			"Luigi",
+			"Princess Peach",
+			"Bowser",
+			"Toad",
+			"Yoshi",
+			"Wario",
+			"Waluigi",
+			"Donkey Kong",
+			"Daisy",
+			"Koopa Troopa",
+			"Goomba",
+			"Boo",
+			"Shy Guy",
+			"Birdo",
+			"Diddy Kong",
+			"Kamek",
+			"Lakitu",
+			"Bowser Jr.",
+			"Toadette",
+			"Rosalina",
+			"Dry Bones",
+			"Chain Chomp",
+			"Piranha Plant",
+			"King Boo",
+			"Bullet Bill",
+			"Hammer Bro",
+			"Blooper",
+			"Cheep Cheep",
+			"Thwomp",
+			"Toadsworth"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Games",
+		"topic": "Name Nintendo game consoles and handhelds",
+		"answers": [
+			"NES",
+			"Super Nintendo",
+			"Nintendo 64",
+			"GameCube",
+			"Wii",
+			"Wii U",
+			"Switch",
+			"Game Boy",
+			"Game Boy Pocket",
+			"Game Boy Color",
+			"Game Boy Advance",
+			"Game Boy Advance SP",
+			"Game Boy Micro",
+			"Virtual Boy",
+			"Nintendo DS",
+			"DS Lite",
+			"DSi",
+			"3DS",
+			"2DS",
+			"Game & Watch",
+			"Famicom",
+			"Switch Lite",
+			"Switch 2"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Games",
+		"topic": "Name Sega game consoles",
+		"answers": [
+			"SG-1000",
+			"Master System",
+			"Genesis",
+			"Mega Drive",
+			"Game Gear",
+			"Sega CD",
+			"32X",
+			"Saturn",
+			"Dreamcast",
+			"Nomad",
+			"Pico"
+		],
+		"note": "Genesis and Mega Drive are the same machine. Count them once."
+	},
+	{
+		"cat": "Games",
+		"topic": "Name Street Fighter II characters",
+		"answers": [
+			"Ryu",
+			"Ken",
+			"Chun-Li",
+			"Guile",
+			"Blanka",
+			"E. Honda",
+			"Zangief",
+			"Dhalsim",
+			"M. Bison",
+			"Balrog",
+			"Vega",
+			"Sagat",
+			"Cammy",
+			"T. Hawk",
+			"Fei Long",
+			"Dee Jay",
+			"Akuma"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Games",
+		"topic": "Name Mortal Kombat characters (first two games)",
+		"answers": [
+			"Liu Kang",
+			"Johnny Cage",
+			"Sonya Blade",
+			"Raiden",
+			"Scorpion",
+			"Sub-Zero",
+			"Kano",
+			"Goro",
+			"Shang Tsung",
+			"Reptile",
+			"Kitana",
+			"Mileena",
+			"Jax",
+			"Kung Lao",
+			"Baraka",
+			"Shao Kahn",
+			"Kintaro",
+			"Noob Saibot",
+			"Smoke",
+			"Jade"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Games",
+		"topic": "Name Mario Kart items",
+		"answers": [
+			"Banana",
+			"Green Shell",
+			"Red Shell",
+			"Spiny Shell (Blue Shell)",
+			"Mushroom",
+			"Triple Mushroom",
+			"Golden Mushroom",
+			"Star",
+			"Lightning",
+			"Bob-omb",
+			"Bullet Bill",
+			"Boo",
+			"Fake Item Box",
+			"Blooper",
+			"POW Block",
+			"Feather",
+			"Coin",
+			"Super Horn",
+			"Fire Flower",
+			"Mega Mushroom",
+			"Thunder Cloud",
+			"Piranha Plant",
+			"Boomerang Flower",
+			"Super Leaf",
+			"Lucky Seven"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Games",
+		"topic": "Name Pokémon types",
+		"answers": [
+			"Normal",
+			"Fire",
+			"Water",
+			"Grass",
+			"Electric",
+			"Ice",
+			"Fighting",
+			"Poison",
+			"Ground",
+			"Flying",
+			"Psychic",
+			"Bug",
+			"Rock",
+			"Ghost",
+			"Dragon",
+			"Dark",
+			"Steel",
+			"Fairy"
+		],
+		"note": "18 types today."
+	},
+	{
+		"cat": "Games",
+		"topic": "Name first-generation Pokémon starters and their evolutions, plus Pikachu and Raichu",
+		"answers": [
+			"Bulbasaur",
+			"Ivysaur",
+			"Venusaur",
+			"Charmander",
+			"Charmeleon",
+			"Charizard",
+			"Squirtle",
+			"Wartortle",
+			"Blastoise",
+			"Pikachu",
+			"Raichu"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Games",
+		"topic": "Name Monopoly tokens, past or present",
+		"answers": [
+			"Thimble",
+			"Top hat",
+			"Iron",
+			"Boot",
+			"Battleship",
+			"Cannon",
+			"Race car",
+			"Scottie dog",
+			"Wheelbarrow",
+			"Horse and rider",
+			"Cat",
+			"Money bag",
+			"T-Rex",
+			"Rubber duck",
+			"Penguin"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Toys",
+		"topic": "Name cereal mascots",
+		"answers": [
+			"Tony the Tiger",
+			"Toucan Sam",
+			"Trix Rabbit",
+			"Lucky the Leprechaun",
+			"Cap'n Crunch",
+			"Snap, Crackle and Pop",
+			"Sonny the Cuckoo Bird",
+			"Count Chocula",
+			"Franken Berry",
+			"Boo Berry",
+			"Buzz the Honey Nut Cheerios Bee",
+			"Dig'em Frog",
+			"Sugar Bear",
+			"Chip the Dog",
+			"Wendell the Baker",
+			"Cornelius the Corn Flakes Rooster",
+			"Fred and Barney"
+		],
+		"note": "Snap, Crackle and Pop count as three if named separately."
+	},
+	{
+		"cat": "Toys",
+		"topic": "Name fast-food mascots",
+		"answers": [
+			"Ronald McDonald",
+			"Grimace",
+			"Hamburglar",
+			"Birdie",
+			"Mayor McCheese",
+			"Officer Big Mac",
+			"The Fry Kids",
+			"The Burger King",
+			"Wendy",
+			"Jack (Jack in the Box)",
+			"Colonel Sanders",
+			"The Taco Bell Chihuahua",
+			"Little Caesar",
+			"Big Boy",
+			"Captain Crook",
+			"Speedee"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Toys",
+		"topic": "Name Girl Scout cookies, past or present",
+		"answers": [
+			"Thin Mints",
+			"Samoas (Caramel deLites)",
+			"Tagalongs (Peanut Butter Patties)",
+			"Do-si-dos (Peanut Butter Sandwich)",
+			"Trefoils (Shortbread)",
+			"Lemonades",
+			"Savannah Smiles",
+			"Toffee-tastic",
+			"Girl Scout S'mores",
+			"Adventurefuls",
+			"Thanks-A-Lot",
+			"Lemon-Ups",
+			"Toast-Yay!",
+			"Exploremores",
+			"Daisy Go Rounds",
+			"Cartwheels"
+		],
+		"note": "Bakery names count as the same cookie."
+	},
+	{
+		"cat": "Family",
+		"topic": "Name Jamaican dishes",
+		"answers": [
+			"Ackee and saltfish",
+			"Jerk chicken",
+			"Jerk pork",
+			"Curry goat",
+			"Curry chicken",
+			"Oxtail",
+			"Rice and peas",
+			"Festival",
+			"Bammy",
+			"Callaloo",
+			"Escovitch fish",
+			"Beef patty",
+			"Brown stew chicken",
+			"Rundown",
+			"Mannish water",
+			"Cow foot",
+			"Fried dumpling",
+			"Hard dough bread",
+			"Bulla",
+			"Gizzada",
+			"Toto",
+			"Sweet potato pudding",
+			"Fried plantain",
+			"Steamed cabbage",
+			"Stamp and go (saltfish fritters)",
+			"Pepper pot soup",
+			"Red pea soup",
+			"Chicken foot soup",
+			"Coco bread",
+			"Stew peas",
+			"Blue draws (tie-a-leaf)",
+			"Grater cake",
+			"Coconut drops",
+			"Peanut punch",
+			"Sorrel",
+			"Fish tea",
+			"Saltfish fritters",
+			"Steamed fish"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Family",
+		"topic": "Name the Seven Dwarfs",
+		"answers": [
+			"Doc",
+			"Grumpy",
+			"Happy",
+			"Sleepy",
+			"Bashful",
+			"Sneezy",
+			"Dopey"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Family",
+		"topic": "Name the Weasley family members in Harry Potter",
+		"answers": [
+			"Arthur",
+			"Molly",
+			"Bill",
+			"Charlie",
+			"Percy",
+			"Fred",
+			"George",
+			"Ron",
+			"Ginny"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Family",
+		"topic": "Name the seven Harry Potter books",
+		"answers": [
+			"Sorcerer's Stone",
+			"Chamber of Secrets",
+			"Prisoner of Azkaban",
+			"Goblet of Fire",
+			"Order of the Phoenix",
+			"Half-Blood Prince",
+			"Deathly Hallows"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Family",
+		"topic": "Name U.S. states that start with M",
+		"answers": [
+			"Maine",
+			"Maryland",
+			"Massachusetts",
+			"Michigan",
+			"Minnesota",
+			"Mississippi",
+			"Missouri",
+			"Montana"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Family",
+		"topic": "Name Japanese car brands",
+		"answers": [
+			"Toyota",
+			"Honda",
+			"Nissan",
+			"Mazda",
+			"Subaru",
+			"Mitsubishi",
+			"Suzuki",
+			"Lexus",
+			"Acura",
+			"Infiniti",
+			"Isuzu",
+			"Daihatsu",
+			"Datsun",
+			"Scion"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Family",
+		"topic": "Name the planets in our solar system",
+		"answers": [
+			"Mercury",
+			"Venus",
+			"Earth",
+			"Mars",
+			"Jupiter",
+			"Saturn",
+			"Uranus",
+			"Neptune"
+		],
+		"note": "Pluto does not count anymore."
+	},
+	{
+		"cat": "Family",
+		"topic": "Name Apple iPod models",
+		"answers": [
+			"iPod Classic",
+			"iPod Mini",
+			"iPod Nano",
+			"iPod Shuffle",
+			"iPod Touch",
+			"iPod Photo",
+			"iPod U2 Special Edition"
+		],
+		"note": ""
+	},
+	{
+		"cat": "Family",
+		"topic": "Name social media apps or sites from 2000 to 2012",
+		"answers": [
+			"Friendster",
+			"MySpace",
+			"Facebook",
+			"Twitter",
+			"LinkedIn",
+			"Hi5",
+			"Bebo",
+			"Orkut",
+			"Xanga",
+			"LiveJournal",
+			"Tumblr",
+			"Instagram",
+			"Pinterest",
+			"Snapchat",
+			"Vine",
+			"Google+",
+			"Foursquare",
+			"Flickr",
+			"YouTube",
+			"Reddit",
+			"Digg",
+			"Black Planet",
+			"MiGente",
+			"Tagged",
+			"Ning"
+		],
+		"note": "Black Planet launched in 1999; accept it."
+	}
+];
+// src/games/bidprove/rules.ts
+var ROUND_OPTIONS$1 = [5, 8];
+/** Categories whose answers are people or characters: a first or last name alone counts. */
+var NAME_CATS = /* @__PURE__ */ new Set([
+	"TV",
+	"Music",
+	"Sports",
+	"Games"
+]);
+var listOf = (s) => LISTS[s.deck[s.round]];
+var maxBid = (l) => Math.min(20, l.answers.length);
+/** The forms of an answer we accept: the whole thing, the part before or inside brackets, and for names a first or last name. */
+function forms(l, answer) {
+	const out = [answer, answer.split("(")[0]];
+	const inside = answer.match(/\(([^)]+)\)/);
+	if (inside) out.push(inside[1]);
+	if (NAME_CATS.has(l.cat)) {
+		const words = norm(answer.split("(")[0]).split(" ");
+		if (words.length >= 2 && words.length <= 3) {
+			if (words[0].length >= 3 && !/^(mr|mrs|dr|lt|uncle|aunt|the|king|grandpa|mama|big)$/.test(words[0])) out.push(words[0]);
+			if (words[words.length - 1].length >= 4) out.push(words[words.length - 1]);
+		}
+	}
+	return [...new Set(out.map(norm).filter(Boolean))];
+}
+/** Which answer a guess names, or -1. Answers already found do not count again. */
+function matchAnswer(l, text, found) {
+	const g = norm(text);
+	if (!g) return -1;
+	for (const strict of [true, false]) for (let i = 0; i < l.answers.length; i++) {
+		if (found.includes(i)) continue;
+		if (forms(l, l.answers[i]).some((f) => strict ? f === g || f.replace(/ /g, "") === g.replace(/ /g, "") : closeEnough(g, f))) return i;
+	}
+	return -1;
+}
+function createState$11(players, options, rng) {
+	if (players < 2 || players > 4) throw new Error("Bid & Prove needs 2–4 players");
+	const rounds = ROUND_OPTIONS$1.includes(options.rounds) ? options.rounds : 5;
+	const seats = Array.from({ length: players }, (_, i) => i);
+	return {
+		players,
+		deck: shuffle$2(LISTS.map((_, i) => i), rng).slice(0, rounds),
+		rounds,
+		round: 0,
+		phase: "bid",
+		bids: seats.map(() => null),
+		order: [],
+		holder: null,
+		bid: 0,
+		found: [],
+		misses: [],
+		scores: seats.map(() => 0),
+		last: null,
+		result: { kind: "playing" }
+	};
+}
+var allSeats = (s) => s.scores.map((_, i) => i);
+var waitingBids = (s) => allSeats(s).filter((i) => !s.order.includes(i));
+/** Everyone has bid (or time ran out): the highest bid proves it. */
+function startProve(s, events) {
+	const l = listOf(s);
+	const bidders = s.order.length ? s.order : [s.round % s.players];
+	const bids = s.bids.map((b, i) => b === null && !s.order.length && i === bidders[0] ? 2 : b);
+	let holder = bidders[0];
+	for (const i of bidders) if ((bids[i] ?? 0) > (bids[holder] ?? 0)) holder = i;
+	const bid = Math.min(maxBid(l), bids[holder] ?? 2);
+	events.push({
+		kind: "prove",
+		seat: holder,
+		bid
+	});
+	return {
+		...s,
+		bids,
+		phase: "prove",
+		holder,
+		bid
+	};
+}
+function settle$1(s, ok, events) {
+	const holder = s.holder;
+	const gains = s.scores.map(() => 0);
+	if (ok) gains[holder] = s.bid * 100;
+	else {
+		const rivals = allSeats(s).filter((i) => i !== holder);
+		const each = Math.round(s.bid * 50 / rivals.length / 10) * 10;
+		for (const i of rivals) gains[i] = each;
+	}
+	const scores = s.scores.map((n, i) => n + gains[i]);
+	const last = {
+		list: s.deck[s.round],
+		holder,
+		bid: s.bid,
+		found: s.found,
+		ok,
+		gains,
+		bids: s.bids
+	};
+	events.push({
+		kind: "settled",
+		seat: holder,
+		ok
+	});
+	const round = s.round + 1;
+	const base = {
+		...s,
+		scores,
+		last,
+		round,
+		phase: "bid",
+		bids: s.bids.map(() => null),
+		order: [],
+		holder: null,
+		bid: 0,
+		found: [],
+		misses: []
+	};
+	if (round >= s.rounds) {
+		const best = Math.max(...scores);
+		const winners = allSeats(s).filter((i) => scores[i] === best);
+		events.push({
+			kind: "win",
+			winners
+		});
+		return {
+			...base,
+			round: s.round,
+			result: {
+				kind: "won",
+				winners
+			}
+		};
+	}
+	return base;
+}
+function canMove$3(s, seat) {
+	if (s.result.kind !== "playing") return false;
+	return s.phase === "bid" ? waitingBids(s).includes(seat) : s.holder === seat;
+}
+function legalMoves$10(s, seat) {
+	if (!canMove$3(s, seat)) return [];
+	if (s.phase === "prove") return [{ kind: "stop" }];
+	return Array.from({ length: maxBid(listOf(s)) - 2 + 1 }, (_, i) => ({
+		kind: "bid",
+		n: 2 + i
+	}));
+}
+function applyMove$13(state, seat, move) {
+	if (state.result.kind !== "playing") throw new Error("game over");
+	if (!canMove$3(state, seat)) throw new Error(state.phase === "bid" ? "You already bid." : "Only the high bidder names answers.");
+	const events = [];
+	if (state.phase === "bid") {
+		const n = move?.kind === "bid" ? move.n : NaN;
+		if (!Number.isInteger(n) || n < 2 || n > maxBid(listOf(state))) throw new Error("Pick a bid.");
+		const s = {
+			...state,
+			bids: state.bids.map((b, i) => i === seat ? n : b),
+			order: [...state.order, seat]
+		};
+		events.push({
+			kind: "locked",
+			seat
+		});
+		return {
+			state: waitingBids(s).length === 0 ? startProve(s, events) : s,
+			events
+		};
+	}
+	if (move?.kind === "stop") return {
+		state: settle$1(state, false, events),
+		events
+	};
+	if (move?.kind !== "name" || typeof move.text !== "string" || !move.text.trim()) throw new Error("Type an answer.");
+	if (move.round !== void 0 && move.round !== state.round) throw new Error("Too late: that round is over.");
+	const text = move.text.trim().slice(0, 60);
+	const i = matchAnswer(listOf(state), text, state.found);
+	if (i < 0) {
+		events.push({
+			kind: "miss",
+			seat,
+			text
+		});
+		return {
+			state: {
+				...state,
+				misses: [...state.misses, text].slice(-6)
+			},
+			events
+		};
+	}
+	const s = {
+		...state,
+		found: [...state.found, i]
+	};
+	events.push({
+		kind: "hit",
+		seat,
+		answer: listOf(state).answers[i]
+	});
+	return {
+		state: s.found.length >= s.bid ? settle$1(s, true, events) : s,
+		events
+	};
+}
+/** Bidding time is up: bid as it stands. Proving time is up: fell short. */
+function onTimeout$10(state) {
+	if (state.result.kind !== "playing") return {
+		state,
+		events: []
+	};
+	const events = [];
+	return {
+		state: state.phase === "bid" ? startProve(state, events) : settle$1(state, false, events),
+		events
+	};
+}
+/** The computer bids what it thinks it knows, then names answers it knows. */
+function chooseMove$11(s, _seat, level, rng) {
+	const l = listOf(s);
+	const know = level === "simple" ? .35 : .6;
+	if (s.phase === "bid") {
+		const guess = Math.round(l.answers.length * know * (.6 + rng() * .6));
+		return {
+			kind: "bid",
+			n: Math.max(2, Math.min(maxBid(l), guess))
+		};
+	}
+	const left = l.answers.map((_, i) => i).filter((i) => !s.found.includes(i));
+	if (!left.length || rng() > know + .25) return { kind: "stop" };
+	return {
+		kind: "name",
+		text: l.answers[left[Math.floor(rng() * left.length)]],
+		round: s.round
+	};
+}
+var bidProveRules = {
+	id: "bidprove",
+	minPlayers: 2,
+	maxPlayers: 4,
+	setup: (players, options, rng) => createState$11(players, options ?? {}, rng),
+	currentSeat: (s) => s.result.kind !== "playing" ? null : s.phase === "bid" ? waitingBids(s)[0] ?? null : s.holder,
+	canMove: canMove$3,
+	turnKey: (s) => `${s.round}:${s.phase}`,
 	legalMoves: legalMoves$10,
-	applyMove: applyMove$13,
-	onTimeout: onTimeout$10,
+	applyMove: (s, seat, move) => applyMove$13(s, seat, move),
+	onTimeout: (s) => onTimeout$10(s),
 	status: (s) => s.result,
 	chooseMove: chooseMove$11
 };
+/** Hide other players' bids until everyone has bid. */
+function redactBidProve(s, seat, over) {
+	if (over || s.phase !== "bid") return s;
+	return {
+		...s,
+		bids: s.bids.map((b, i) => i === seat ? b : null)
+	};
+}
 // src/games/riddles/riddles.ts
 var RIDDLES = [
 	{
@@ -3497,20 +5443,6 @@ var isSudden$1 = (s) => s.idx >= s.total;
 var isSphinx = (s) => s.idx === s.total - 1;
 /** The riddle's base value, doubled for the Sphinx riddle. */
 var baseOf = (s) => riddleOf(s).v * (isSphinx(s) ? 2 : 1);
-/** Lowercase letters and digits only, without a leading "a", "an", "the" or "your". */
-function norm(text) {
-	return String(text).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/&/g, " and ").replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ").trim().replace(/^(a|an|the|your|its|it is|its a|its an|is it|i am|im)\s+/, "").replace(/^(a|an|the)\s+/, "");
-}
-/** Typos: insertions, deletions, swaps of one letter, and two letters typed the wrong way round. */
-function editDistance$1(a, b) {
-	const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => i === 0 ? j : j === 0 ? i : 0));
-	for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
-		const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-		d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
-		if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
-	}
-	return d[a.length][b.length];
-}
 /** Answers we accept: the answer (and its short form before ":" or ";"), plus the alternates. */
 function accepted(r) {
 	const short = r.a.split(/[:;(]/)[0];
@@ -13314,6 +15246,14 @@ var ONLINE_GAMES = {
 		concurrent: true,
 		pauseAfter: (events) => events.some((e) => e.kind === "reveal") ? 4500 : 0
 	},
+	bidprove: {
+		rules: bidProveRules,
+		turnSeconds: 45,
+		options: (c) => ({ rounds: bidRounds(c.settings?.rounds) }),
+		redact: (state, seat, over) => redactBidProve(state, seat, over),
+		concurrent: true,
+		pauseAfter: (events) => events.some((e) => e.kind === "settled") ? 5e3 : 0
+	},
 	riddles: {
 		rules: riddleRules,
 		turnSeconds: 15,
@@ -13436,6 +15376,11 @@ function imposterOptions(variant, settings = {}) {
 function factFibCards(raw) {
 	const n = Number(raw);
 	return CARD_OPTIONS.includes(n) ? n : 10;
+}
+/** Topics in a Bid & Prove game; unknown values become 5. */
+function bidRounds(raw) {
+	const n = Number(raw);
+	return ROUND_OPTIONS$1.includes(n) ? n : 5;
 }
 /** Riddles in a Riddle Me This game; unknown values become 8. */
 function riddleCount(raw) {
@@ -13689,6 +15634,28 @@ var GAMES = [
 					label: "Now (2010–2025)"
 				}
 			]
+		}]
+	},
+	{
+		id: "bidprove",
+		name: "Bid & Prove",
+		tagline: "How many can you name? Bid high, then prove it.",
+		minPlayers: 2,
+		maxPlayers: 4,
+		theme: "theme-bidprove",
+		turnSeconds: 45,
+		ready: true,
+		settings: [{
+			id: "rounds",
+			label: "Topics",
+			hint: "Most points after the last topic wins.",
+			options: [{
+				id: "5",
+				label: "5 topics"
+			}, {
+				id: "8",
+				label: "8 topics"
+			}]
 		}]
 	},
 	{

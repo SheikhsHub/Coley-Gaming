@@ -79,6 +79,10 @@ export const GAMES: readonly GameInfo[] = [
       { id: 'events', label: 'Events', hint: 'Highest score after the last event wins. The last one is worth double; ties go to sudden death.', options: [{ id: '12', label: '12 events' }, { id: '8', label: '8 events' }] },
       { id: 'era', label: 'Years', hint: 'Classic is the 1980s to early 2010s. Now is 2010 to 2025, for the kids.', options: [{ id: 'all', label: 'All years' }, { id: 'classic', label: 'Classic (1984–2014)' }, { id: 'now', label: 'Now (2010–2025)' }] },
     ] },
+  { id: 'bidprove', name: 'Bid & Prove', tagline: 'How many can you name? Bid high, then prove it.', minPlayers: 2, maxPlayers: 4, theme: 'theme-bidprove', turnSeconds: 45, ready: true,
+    settings: [
+      { id: 'rounds', label: 'Topics', hint: 'Most points after the last topic wins.', options: [{ id: '5', label: '5 topics' }, { id: '8', label: '8 topics' }] },
+    ] },
   { id: 'riddles', name: 'Riddle Me This', tagline: 'One line at a time. Answer early for double.', minPlayers: 2, maxPlayers: 4, theme: 'theme-riddles', turnSeconds: 15, ready: true,
     settings: [
       { id: 'riddles', label: 'Riddles', hint: 'The last riddle, the Sphinx, is worth double. Ties go to sudden death.', options: [{ id: '8', label: '8 riddles' }, { id: '12', label: '12 riddles' }] },

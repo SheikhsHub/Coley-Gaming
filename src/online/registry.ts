@@ -12,6 +12,7 @@ import { morrisRules } from '../games/morris/rules';
 import { fourRules } from '../games/four/rules';
 import { tttRules } from '../games/ttt/rules';
 import { ludiRules } from '../games/ludi/rules';
+import { ROUND_OPTIONS as BID_ROUNDS, bidProveRules, redactBidProve, type BidProveState } from '../games/bidprove/rules';
 import { LEVELS, RIDDLE_COUNTS, riddleRules, type RiddleLevel } from '../games/riddles/rules';
 import { ERAS, EVENT_OPTIONS, redactTimeCapsule, timeCapsuleRules, type Era, type TimeCapsuleState } from '../games/timecapsule/rules';
 import { CARD_OPTIONS, factFibRules, redactFactFib, type FactFibState } from '../games/factfib/rules';
@@ -114,6 +115,15 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
     // Time to read the answer before the next card's clock starts.
     pauseAfter: (events) => (events.some((e) => e.kind === 'reveal') ? 4500 : 0),
   },
+  bidprove: {
+    rules: bidProveRules,
+    turnSeconds: 45,
+    options: (c) => ({ rounds: bidRounds(c.settings?.rounds) }),
+    // Bids stay secret until everyone has bid.
+    redact: (state, seat, over) => redactBidProve(state as BidProveState, seat, over),
+    concurrent: true,
+    pauseAfter: (events) => (events.some((e) => e.kind === 'settled') ? 5000 : 0),
+  },
   riddles: {
     rules: riddleRules,
     turnSeconds: 15,
@@ -214,6 +224,12 @@ export function imposterOptions(variant: string | undefined, settings: Record<st
 export function factFibCards(raw: unknown): number {
   const n = Number(raw);
   return (CARD_OPTIONS as readonly number[]).includes(n) ? n : 10;
+}
+
+/** Topics in a Bid & Prove game; unknown values become 5. */
+export function bidRounds(raw: unknown): number {
+  const n = Number(raw);
+  return (BID_ROUNDS as readonly number[]).includes(n) ? n : 5;
 }
 
 /** Riddles in a Riddle Me This game; unknown values become 8. */

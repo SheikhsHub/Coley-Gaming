@@ -38958,6 +38958,7 @@ function isOnlineGame(id) {
 var GAMES = [
 	{
 		id: "spades",
+		category: "cards",
 		name: "Spades",
 		tagline: "Cookout rules. Partners across.",
 		minPlayers: 4,
@@ -39019,6 +39020,7 @@ var GAMES = [
 	},
 	{
 		id: "ultimate-ttt",
+		category: "board",
 		name: "Ultimate Tic Tac Toe",
 		tagline: "Nine boards, hidden mines.",
 		minPlayers: 2,
@@ -39028,6 +39030,7 @@ var GAMES = [
 	},
 	{
 		id: "checkers",
+		category: "board",
 		name: "Checkers",
 		tagline: "Classic or Modern with traps.",
 		minPlayers: 2,
@@ -39046,6 +39049,7 @@ var GAMES = [
 	},
 	{
 		id: "ttt",
+		category: "board",
 		name: "Tic Tac Toe",
 		tagline: "Classic 3×3, or Modern 6×6 for up to four.",
 		minPlayers: 2,
@@ -39065,6 +39069,7 @@ var GAMES = [
 	},
 	{
 		id: "ludi",
+		category: "board",
 		name: "Ludi",
 		tagline: "Roll a six to come out. Send them home.",
 		minPlayers: 2,
@@ -39074,6 +39079,7 @@ var GAMES = [
 	},
 	{
 		id: "dominoes",
+		category: "cards",
 		name: "Dominoes",
 		tagline: "Match the ends. Domino!",
 		minPlayers: 2,
@@ -39114,6 +39120,7 @@ var GAMES = [
 	},
 	{
 		id: "factfib",
+		category: "trivia",
 		name: "Fact or Fib",
 		tagline: "'80s, '90s and 2000s claims. Call it on your phone, in secret.",
 		minPlayers: 2,
@@ -39136,6 +39143,7 @@ var GAMES = [
 	},
 	{
 		id: "timecapsule",
+		category: "trivia",
 		name: "Time Capsule",
 		tagline: "Guess the year it happened. Closest wins, exact pays double.",
 		minPlayers: 2,
@@ -39176,6 +39184,7 @@ var GAMES = [
 	},
 	{
 		id: "timeline",
+		category: "trivia",
 		name: "Timeline Wars",
 		tagline: "Put each event in its place. Bank it or push your luck.",
 		minPlayers: 2,
@@ -39216,6 +39225,7 @@ var GAMES = [
 	},
 	{
 		id: "auction",
+		category: "trivia",
 		name: "Auction House",
 		tagline: "Bid on the category before you see the question.",
 		minPlayers: 2,
@@ -39282,6 +39292,7 @@ var GAMES = [
 	},
 	{
 		id: "feud",
+		category: "trivia",
 		name: "Era Feud",
 		tagline: "Millennials, Gen Z, Gen Alpha: name the top answers.",
 		minPlayers: 2,
@@ -39348,6 +39359,7 @@ var GAMES = [
 	},
 	{
 		id: "bluff",
+		category: "trivia",
 		name: "Bluff Master",
 		tagline: "Write a fake answer. Fool your family. Spot the truth.",
 		minPlayers: 2,
@@ -39388,6 +39400,7 @@ var GAMES = [
 	},
 	{
 		id: "hiddenlink",
+		category: "trivia",
 		name: "Hidden Link",
 		tagline: "Nine tiles, three hidden groups, one red herring.",
 		minPlayers: 2,
@@ -39410,6 +39423,7 @@ var GAMES = [
 	},
 	{
 		id: "bidprove",
+		category: "trivia",
 		name: "Bid & Prove",
 		tagline: "How many can you name? Bid high, then prove it.",
 		minPlayers: 2,
@@ -39432,6 +39446,7 @@ var GAMES = [
 	},
 	{
 		id: "riddles",
+		category: "trivia",
 		name: "Riddle Me This",
 		tagline: "One line at a time. Answer early for double.",
 		minPlayers: 2,
@@ -39476,6 +39491,7 @@ var GAMES = [
 	},
 	{
 		id: "hangman",
+		category: "trivia",
 		name: "Hangman",
 		tagline: "Call letters. Solve the word before the gallows fills.",
 		minPlayers: 2,
@@ -39498,6 +39514,7 @@ var GAMES = [
 	},
 	{
 		id: "bingo",
+		category: "cards",
 		name: "Bingo",
 		tagline: "Take turns calling. First to the pattern wins.",
 		minPlayers: 2,
@@ -39538,6 +39555,7 @@ var GAMES = [
 	},
 	{
 		id: "war",
+		category: "cards",
 		name: "War",
 		tagline: "Flip. Highest card takes them all.",
 		minPlayers: 2,
@@ -39571,6 +39589,7 @@ var GAMES = [
 	},
 	{
 		id: "gofish",
+		category: "cards",
 		name: "Go Fish",
 		tagline: "Got any sevens? Collect the most books.",
 		minPlayers: 2,
@@ -39581,6 +39600,7 @@ var GAMES = [
 	},
 	{
 		id: "four",
+		category: "board",
 		name: "Four in a Row",
 		tagline: "Drop discs. Line up four.",
 		minPlayers: 2,
@@ -39590,6 +39610,7 @@ var GAMES = [
 	},
 	{
 		id: "morris",
+		category: "board",
 		name: "Nine Men's Morris",
 		tagline: "Make a mill, take a piece.",
 		minPlayers: 2,
@@ -39599,6 +39620,7 @@ var GAMES = [
 	},
 	{
 		id: "go",
+		category: "board",
 		name: "Go",
 		tagline: "Surround to capture.",
 		minPlayers: 2,
@@ -39626,6 +39648,7 @@ var GAMES = [
 	},
 	{
 		id: "sketch",
+		category: "party",
 		name: "Sketch It",
 		tagline: "Draw it. Guess it. Fast.",
 		minPlayers: 2,
@@ -39680,6 +39703,7 @@ var GAMES = [
 	},
 	{
 		id: "imposter",
+		category: "party",
 		name: "Imposter",
 		tagline: "One of you is faking it. Find them.",
 		minPlayers: 3,
@@ -39746,6 +39770,7 @@ var GAMES = [
 	},
 	{
 		id: "mystery",
+		category: "party",
 		name: "Murder Mystery",
 		tagline: "Someone here did it. Find out who.",
 		minPlayers: 4,
@@ -39759,6 +39784,7 @@ var GAMES = [
 	},
 	{
 		id: "cornered",
+		category: "board",
 		name: "Cornered",
 		tagline: "Corners only. Never sides.",
 		minPlayers: 2,

@@ -131,14 +131,21 @@ describe('online rooms', () => {
     expect(us.lock).toMatchObject({ secret: null, map: null });
     expect(JSON.stringify(store.views.get(`${u.code}:0`))).not.toContain(full.mineMap.join(','));
 
-    // Modern Checkers traps.
+    // Modern Checkers mines: each player sees only their own.
     const c = ok(await svc.handle('h', { action: 'create', config: config('checkers', ['remote', 'remote'], { variant: 'modern' }), name: 'A' }));
     ok(await svc.handle('g', { action: 'join', code: c.code, name: 'B' }));
     const cs = ok(await svc.handle('h', { action: 'start', code: c.code }));
-    expect((store.rooms.get(c.code)!.session!.game as CheckersState).traps).toHaveLength(4);
-    expect((cs.game as CheckersState).traps).toEqual([]);
-    expect((cs.game as CheckersState).trapMap).toEqual([]);
-    expect(cs.lock?.hash).toMatch(/^[0-9a-f]{64}$/);
+    expect((cs.game as CheckersState).phase).toBe('plant');
+    // Both plant at once: neither move is turned down as stale.
+    ok(await svc.handle('g', { action: 'move', code: c.code, version: cs.version, move: { kind: 'plant', squares: [1, 3] } }));
+    const both = ok(await svc.handle('h', { action: 'move', code: c.code, version: cs.version, move: { kind: 'plant', squares: [40, 42] } }));
+    const ckReal = store.rooms.get(c.code)!.session!.game as CheckersState;
+    expect(ckReal.mines).toEqual([[40, 42], [1, 3]]);
+    const mine = both.game as CheckersState;
+    expect(mine.phase).toBe('play');
+    expect(mine.mines).toEqual([[40, 42], []]);
+    expect(mine.planted[1]).toEqual([-1, -1]);
+    expect(JSON.stringify(store.views.get(`${c.code}:1`))).not.toContain('[40,42]');
 
     // Spades hands and seed.
     const sp = ok(await svc.handle('h', { action: 'create', config: config('spades', ['remote', 'remote', 'simple', 'simple']), name: 'A' }));

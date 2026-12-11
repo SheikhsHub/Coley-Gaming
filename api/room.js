@@ -258,7 +258,7 @@ var PLAYER_COLOURS = [
 	}
 ];
 // src/games/uttt/rules.ts
-var TRAPS$1 = [
+var TRAPS = [
 	"flip",
 	"skip",
 	"wipe"
@@ -468,7 +468,7 @@ function applyMove$24(state, seat, cell, rng) {
 	const mineIdx = s.mines.indexOf(cell);
 	if (mineIdx >= 0) {
 		s.mines.splice(mineIdx, 1);
-		const trap = TRAPS$1[randomInt(rng, TRAPS$1.length)];
+		const trap = TRAPS[randomInt(rng, TRAPS.length)];
 		events.push({
 			kind: "mine",
 			seat,
@@ -628,12 +628,7 @@ var utttRules = {
 	status: (s) => s.result,
 	chooseMove: chooseMove$22
 };
-// src/games/checkers/rules.ts
-var TRAPS = [
-	"remove",
-	"freeze",
-	"home"
-];
+var isPlant = (m) => m.kind === "plant";
 var rowOf = (sq) => Math.floor(sq / 8);
 var colOf = (sq) => sq % 8;
 var isDark = (sq) => (rowOf(sq) + colOf(sq)) % 2 === 1;
@@ -641,18 +636,27 @@ var at = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8 ? r * 8 + c : -1;
 var forward = (seat) => seat === 0 ? -1 : 1;
 var homeRow = (seat) => seat === 0 ? 7 : 0;
 var kingRow = (seat) => seat === 0 ? 0 : 7;
-/** One trap per quarter of the board, on dark squares. */
-function trapRegions() {
-	const regions = [
-		[],
-		[],
-		[],
-		[]
-	];
-	for (let sq = 0; sq < 64; sq++) if (isDark(sq)) regions[(rowOf(sq) < 4 ? 0 : 2) + (colOf(sq) < 4 ? 0 : 1)].push(sq);
-	return regions;
+/** Dark squares in a seat's own half: where it may plant mines. */
+function plantSquares(seat) {
+	const out = [];
+	for (let sq = 0; sq < 64; sq++) if (isDark(sq) && (seat === 0 ? rowOf(sq) >= 4 : rowOf(sq) <= 3)) out.push(sq);
+	return out;
 }
-function createState$21(variant, trapMap = []) {
+function randomPlant(seat, rng) {
+	const pool = plantSquares(seat);
+	const squares = [];
+	while (squares.length < 2) {
+		const sq = pool.splice(randomInt(rng, pool.length), 1)[0];
+		squares.push(sq);
+	}
+	return {
+		kind: "plant",
+		squares: squares.sort((a, b) => a - b)
+	};
+}
+/** Seats still to plant. */
+var toPlant = (s) => s.phase === "plant" ? [0, 1].filter((seat) => s.planted[seat].length < 2) : [];
+function createState$21(variant) {
 	const board = Array(64).fill(null);
 	for (let sq = 0; sq < 64; sq++) {
 		if (!isDark(sq)) continue;
@@ -669,9 +673,12 @@ function createState$21(variant, trapMap = []) {
 		variant,
 		board,
 		turn: 0,
-		traps: [...trapMap],
-		trapMap: [...trapMap],
-		frozen: [null, null],
+		phase: variant === "modern" ? "plant" : "play",
+		mines: [[], []],
+		planted: [[], []],
+		blown: [],
+		shieldUsed: [false, false],
+		shielded: [null, null],
 		pliesSinceCapture: 0,
 		lastMove: null,
 		result: { kind: "playing" }
@@ -689,7 +696,7 @@ function dirs(p) {
 /** Squares a piece may occupy mid-move: empty, or the square it started on. */
 var open = (board, sq, from) => sq === from || !board[sq];
 /** Flying-king jumps from `sq`: [captured square, landing square] pairs. */
-function flyingJumps(board, seat, from, sq, captures) {
+function flyingJumps(board, seat, from, sq, captures, guard) {
 	const out = [];
 	for (const [dr, dc] of [
 		[-1, -1],
@@ -704,7 +711,7 @@ function flyingJumps(board, seat, from, sq, captures) {
 			c += dc;
 		}
 		const victim = at(r, c);
-		if (victim < 0 || board[victim].seat === seat || captures.includes(victim)) continue;
+		if (victim < 0 || board[victim].seat === seat || captures.includes(victim) || victim === guard) continue;
 		r += dr;
 		c += dc;
 		while (at(r, c) >= 0 && open(board, at(r, c), from)) {
@@ -715,14 +722,14 @@ function flyingJumps(board, seat, from, sq, captures) {
 	}
 	return out;
 }
-/** All jump sequences for the piece on `from` (American rules; flying kings in Modern). */
-function jumpsFrom(board, from, flying = false) {
+/** All jump sequences for the piece on `from` (American rules; flying kings in Modern). `guard` is a shielded enemy piece. */
+function jumpsFrom(board, from, flying = false, guard = null) {
 	const piece = board[from];
 	const out = [];
 	const walk = (sq, path, captures, king) => {
 		let extended = false;
 		if (king && flying) {
-			for (const [mid, land] of flyingJumps(board, piece.seat, from, sq, captures)) {
+			for (const [mid, land] of flyingJumps(board, piece.seat, from, sq, captures, guard)) {
 				extended = true;
 				walk(land, [...path, land], [...captures, mid], king);
 			}
@@ -741,7 +748,7 @@ function jumpsFrom(board, from, flying = false) {
 			const land = at(rowOf(sq) + 2 * dr, colOf(sq) + 2 * dc);
 			if (mid < 0 || land < 0) continue;
 			const victim = board[mid];
-			if (!victim || victim.seat === piece.seat || captures.includes(mid)) continue;
+			if (!victim || victim.seat === piece.seat || captures.includes(mid) || mid === guard) continue;
 			if (board[land] && land !== from) continue;
 			const nextPath = [...path, land];
 			const nextCaps = [...captures, mid];
@@ -778,11 +785,12 @@ function stepsFrom(board, from, flying = false) {
 	return out;
 }
 function legalMoves$20(s, seat = s.turn) {
-	if (s.result.kind !== "playing" || seat !== s.turn) return [];
+	if (s.result.kind !== "playing" || s.phase !== "play" || seat !== s.turn) return [];
 	const mine = [];
-	for (let sq = 0; sq < 64; sq++) if (s.board[sq]?.seat === seat && s.frozen[seat] !== sq) mine.push(sq);
+	for (let sq = 0; sq < 64; sq++) if (s.board[sq]?.seat === seat) mine.push(sq);
 	const flying = s.variant === "modern";
-	const jumps = mine.flatMap((sq) => jumpsFrom(s.board, sq, flying));
+	const guard = s.shielded[(seat + 1) % 2] ?? null;
+	const jumps = mine.flatMap((sq) => jumpsFrom(s.board, sq, flying, guard));
 	if (jumps.length) return jumps;
 	return mine.flatMap((sq) => stepsFrom(s.board, sq, flying));
 }
@@ -796,28 +804,18 @@ function clone(s) {
 	return {
 		...s,
 		board: s.board.slice(),
-		traps: s.traps.slice(),
-		frozen: s.frozen.slice()
+		mines: s.mines.map((m) => m.slice()),
+		planted: s.planted.map((m) => m.slice()),
+		blown: s.blown.slice(),
+		shieldUsed: s.shieldUsed.slice(),
+		shielded: s.shielded.slice()
 	};
-}
-/** Nearest empty dark square on the seat's home row, then the rows inward. */
-function homeSquare(board, seat, nearCol) {
-	const home = homeRow(seat);
-	for (let k = 0; k < 8; k++) {
-		const r = home - forward(seat) * k;
-		const options = [];
-		for (let c = 0; c < 8; c++) {
-			const sq = r * 8 + c;
-			if (isDark(sq) && !board[sq]) options.push(sq);
-		}
-		if (options.length) return options.sort((a, b) => Math.abs(colOf(a) - nearCol) - Math.abs(colOf(b) - nearCol) || a - b)[0];
-	}
-	return null;
 }
 /** Ends the turn: hands over, checks for a win or draw. */
 function finishTurn(s, mover, events) {
 	const next = (mover + 1) % 2;
 	s.turn = next;
+	s.shielded[next] = null;
 	if (pieceCount(s.board, mover) === 0) s.result = {
 		kind: "won",
 		winners: [next]
@@ -827,34 +825,16 @@ function finishTurn(s, mover, events) {
 		winners: [mover]
 	};
 	else if (s.pliesSinceCapture >= 80) s.result = { kind: "draw" };
-	else if (legalMoves$20(s).length === 0) {
-		const frozenSq = s.frozen[next];
-		if (frozenSq !== null && frozenSq !== void 0) {
-			if (legalMoves$20({
-				...s,
-				frozen: s.frozen.map((f, i) => i === next ? null : f)
-			}).length > 0) {
-				events.push({
-					kind: "frozen-pass",
-					seat: next
-				});
-				s.frozen[next] = null;
-				s.turn = mover;
-				if (legalMoves$20(s).length === 0) s.result = { kind: "draw" };
-				return;
-			}
-		}
-		s.result = {
-			kind: "won",
-			winners: [mover]
-		};
-	}
+	else if (legalMoves$20(s).length === 0) s.result = {
+		kind: "won",
+		winners: [mover]
+	};
 	if (s.result.kind === "won") events.push({
 		kind: "win",
 		winners: s.result.winners
 	});
 }
-/** Moves without traps. Used by play (before the trap check) and by the computer's lookahead. */
+/** Moves without mines. Used by play (before the mine check) and by the computer's lookahead. */
 function moveCore(state, seat, move) {
 	const s = clone(state);
 	const piece = s.board[move.from];
@@ -866,7 +846,6 @@ function moveCore(state, seat, move) {
 		seat,
 		king: piece.king || crowned
 	};
-	for (let o = 0; o < 2; o++) if (s.frozen[o] !== null && move.captures.includes(s.frozen[o])) s.frozen[o] = null;
 	s.pliesSinceCapture = move.captures.length ? 0 : s.pliesSinceCapture + 1;
 	s.lastMove = move;
 	const events = [{
@@ -892,40 +871,65 @@ function moveCore(state, seat, move) {
 		crowned
 	};
 }
-function applyMove$23(state, seat, move, rng) {
+function plant(state, seat, move) {
+	if (!toPlant(state).includes(seat)) throw new Error("Your mines are already planted.");
+	const allowed = plantSquares(seat);
+	const squares = [...new Set(move.squares)];
+	if (squares.length !== 2 || !squares.every((sq) => Number.isInteger(sq) && allowed.includes(sq))) throw new Error(`Pick 2 dark squares in your own half.`);
+	const s = clone(state);
+	s.planted[seat] = squares.sort((a, b) => a - b);
+	s.mines[seat] = s.planted[seat].slice();
+	const events = [{
+		kind: "planted",
+		seat
+	}];
+	if (toPlant(s).length === 0) {
+		s.phase = "play";
+		events.push({ kind: "start" });
+	}
+	return {
+		state: s,
+		events
+	};
+}
+function applyMove$23(state, seat, move, _rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
+	if (isPlant(move)) return plant(state, seat, move);
+	if (state.phase !== "play") throw new Error("Plant your mines first.");
 	if (seat !== state.turn) throw new Error("not your turn");
 	const legal = legalMoves$20(state).find((m) => sameMove$1(m, move));
 	if (!legal) throw new Error("illegal move");
 	const { s, events } = moveCore(state, seat, legal);
 	const to = legal.path[legal.path.length - 1];
-	const trapIdx = s.traps.indexOf(to);
-	if (trapIdx >= 0) {
-		s.traps.splice(trapIdx, 1);
-		const trap = TRAPS[randomInt(rng, TRAPS.length)];
+	if (move.shield && state.variant === "modern") {
+		if (state.shieldUsed[seat]) throw new Error("Your shield is already used.");
+		s.shieldUsed[seat] = true;
+		s.shielded[seat] = to;
 		events.push({
-			kind: "trap",
+			kind: "shield",
 			seat,
-			square: to,
-			trap
+			square: to
 		});
-		if (trap === "remove") s.board[to] = null;
-		else if (trap === "freeze") s.frozen[seat] = to;
+	}
+	const planter = (seat + 1) % 2;
+	const mineIdx = s.mines[planter].indexOf(to);
+	if (mineIdx >= 0) {
+		s.mines[planter].splice(mineIdx, 1);
+		s.blown.push(to);
+		if (s.shielded[seat] === to) events.push({
+			kind: "mine-blocked",
+			seat,
+			square: to
+		});
 		else {
-			const piece = s.board[to];
 			s.board[to] = null;
-			const home = homeSquare(s.board, seat, colOf(to));
-			if (home !== null) s.board[home] = piece;
 			events.push({
-				kind: "sent-home",
+				kind: "mine",
 				seat,
-				from: to,
-				to: home
+				square: to
 			});
 		}
 	}
-	const served = state.frozen[seat];
-	if (served !== null && served !== void 0 && s.frozen[seat] === served) s.frozen[seat] = null;
 	finishTurn(s, seat, events);
 	return {
 		state: s,
@@ -933,12 +937,19 @@ function applyMove$23(state, seat, move, rng) {
 	};
 }
 function onTimeout$20(state, seat) {
-	if (seat !== state.turn || state.result.kind !== "playing") return {
+	if (state.result.kind !== "playing") return {
+		state,
+		events: []
+	};
+	if (state.phase === "plant") return toPlant(state).includes(seat) ? plant(state, seat, randomPlant(seat, cryptoRng())) : {
+		state,
+		events: []
+	};
+	if (seat !== state.turn) return {
 		state,
 		events: []
 	};
 	const s = clone(state);
-	s.frozen[seat] = null;
 	s.pliesSinceCapture += 1;
 	const events = [];
 	finishTurn(s, seat, events);
@@ -969,7 +980,7 @@ function search$2(s, depth, alpha, beta, me) {
 	for (const m of moves) {
 		const { s: next } = moveCore(s, s.turn, m);
 		next.turn = (s.turn + 1) % 2;
-		next.frozen = [null, null];
+		next.shielded = [null, null];
 		const v = search$2(next, depth - 1, alpha, beta, me);
 		if (maximizing) {
 			best = Math.max(best, v);
@@ -982,40 +993,54 @@ function search$2(s, depth, alpha, beta, me) {
 	}
 	return best;
 }
+/** Would the piece that `m` moves be jumpable on the reply? */
+function exposed(s, seat, m) {
+	const { s: next } = moveCore(s, seat, m);
+	next.turn = (seat + 1) % 2;
+	next.shielded = [null, null];
+	const to = m.path[m.path.length - 1];
+	return legalMoves$20(next).some((r) => r.captures.includes(to));
+}
 function chooseMove$21(s, seat, level, rng) {
+	if (s.phase === "plant") return randomPlant(seat, rng);
 	const moves = legalMoves$20(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
+	let pick;
 	if (level === "simple") {
 		const most = Math.max(...moves.map((m) => m.captures.length));
 		const pool = most > 0 ? moves.filter((m) => m.captures.length === most) : moves;
-		return pool[randomInt(rng, pool.length)];
+		pick = pool[randomInt(rng, pool.length)];
+	} else {
+		let best = -1e400;
+		let picks = [];
+		for (const m of moves) {
+			const { s: next } = moveCore(s, seat, m);
+			next.turn = (seat + 1) % 2;
+			next.shielded = [null, null];
+			const v = search$2(next, 4, -1e400, 1e400, seat);
+			if (v > best) {
+				best = v;
+				picks = [m];
+			} else if (v === best) picks.push(m);
+		}
+		pick = picks[randomInt(rng, picks.length)];
 	}
-	const blind = {
-		...s,
-		traps: [],
-		trapMap: []
-	};
-	let best = -1e400;
-	let picks = [];
-	for (const m of moves) {
-		const { s: next } = moveCore(blind, seat, m);
-		next.turn = (seat + 1) % 2;
-		next.frozen = [null, null];
-		const v = search$2(next, 4, -1e400, 1e400, seat);
-		if (v > best) {
-			best = v;
-			picks = [m];
-		} else if (v === best) picks.push(m);
-	}
-	return picks[randomInt(rng, picks.length)];
+	return s.variant === "modern" && !s.shieldUsed[seat] && (pick.captures.length > 0 || s.board[pick.from].king) && exposed(s, seat, pick) ? {
+		...pick,
+		shield: true
+	} : pick;
 }
 var checkersRules = {
 	id: "checkers",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: (_players, options, rng) => createState$21(options.variant, options.variant === "modern" ? placeBalancedMines(trapRegions(), 1, rng).cells : []),
-	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$20(s, seat),
+	setup: (_players, options) => createState$21(options.variant),
+	currentSeat: (s) => s.result.kind !== "playing" ? null : s.phase === "plant" ? toPlant(s)[0] ?? null : s.turn,
+	canMove: (s, seat) => s.result.kind === "playing" && (s.phase === "plant" ? toPlant(s).includes(seat) : s.turn === seat),
+	legalMoves: (s, seat) => s.phase === "plant" ? toPlant(s).includes(seat) ? [{
+		kind: "plant",
+		squares: plantSquares(seat).slice(0, 2)
+	}] : [] : legalMoves$20(s, seat),
 	applyMove: applyMove$23,
 	onTimeout: onTimeout$20,
 	status: (s) => s.result,
@@ -38640,18 +38665,18 @@ var ONLINE_GAMES = {
 		rules: checkersRules,
 		turnSeconds: 15,
 		options: (c) => ({ variant: c.variant === "modern" ? "modern" : "classic" }),
-		redact: (state, _seat, over) => {
+		redact: (state, seat, over) => {
 			const s = state;
-			return over ? s : {
+			if (over) return s;
+			const own = (m) => m.map((x, i) => i === seat ? x : []);
+			const planted = s.planted.map((x, i) => i === seat ? x : x.map(() => -1));
+			return {
 				...s,
-				traps: [],
-				trapMap: s.trapMap.filter((c) => !s.traps.includes(c))
+				mines: own(s.mines),
+				planted
 			};
 		},
-		hiddenMap: (state) => {
-			const s = state;
-			return s.variant === "modern" ? s.trapMap : [];
-		}
+		concurrent: true
 	},
 	morris: {
 		rules: morrisRules,
@@ -39032,7 +39057,7 @@ var GAMES = [
 		id: "checkers",
 		category: "board",
 		name: "Checkers",
-		tagline: "Classic or Modern with traps.",
+		tagline: "Classic, or Modern with mines and a shield.",
 		minPlayers: 2,
 		maxPlayers: 2,
 		theme: "theme-checkers",
@@ -39044,7 +39069,7 @@ var GAMES = [
 		}, {
 			id: "modern",
 			label: "Modern",
-			hint: "Flying kings that slide the whole diagonal, plus four hidden traps, one per quarter of the board."
+			hint: "Flying kings, 2 secret mines each that you plant in your own half, and one shield per game."
 		}]
 	},
 	{

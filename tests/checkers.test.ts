@@ -3,30 +3,27 @@ import {
   applyMove,
   checkersRules,
   chooseMove,
+  choosePlay,
   createState,
   DRAW_PLIES,
   legalMoves,
   onTimeout,
-  trapRegions,
+  isDark,
   type CheckersMove,
   type CheckersState,
   type Piece,
 } from '../src/games/checkers/rules';
 import { seededRng } from '../src/engine/rng';
-import type { Rng } from '../src/engine/types';
 
 const rng = seededRng(5);
-const REMOVE: Rng = () => 0.1;
-const FREEZE: Rng = () => 0.5;
-const HOME: Rng = () => 0.9;
 
 const sq = (r: number, c: number) => r * 8 + c;
 const man = (seat: number): Piece => ({ seat, king: false });
 const king = (seat: number): Piece => ({ seat, king: true });
 
 /** Empty board with the given pieces. */
-function board(pieces: [number, Piece][], patch: Partial<CheckersState> = {}, traps: number[] = []): CheckersState {
-  const s = createState(traps.length ? 'modern' : 'classic', traps);
+function board(pieces: [number, Piece][], patch: Partial<CheckersState> = {}): CheckersState {
+  const s = createState('classic');
   s.board = Array(64).fill(null);
   for (const [at, p] of pieces) s.board[at] = p;
   return { ...s, ...patch };
@@ -141,64 +138,81 @@ describe('end of game', () => {
   });
 });
 
-describe('Modern traps', () => {
-  it('places one trap in each quarter of the board, on dark squares', () => {
-    for (let seed = 1; seed <= 50; seed++) {
-      const s = checkersRules.setup(2, { variant: 'modern' }, seededRng(seed));
-      expect(s.trapMap).toHaveLength(4);
-      for (const region of trapRegions()) expect(s.trapMap.filter((t) => region.includes(t))).toHaveLength(1);
-    }
-    expect(checkersRules.setup(2, { variant: 'classic' }, rng).trapMap).toEqual([]);
+describe('Modern mines and shield', () => {
+  it('starts with secret planting: two mines each, in your own half', () => {
+    const s = checkersRules.setup(2, { variant: 'modern' }, rng);
+    expect(s.phase).toBe('plant');
+    expect(checkersRules.currentSeat(s)).toBe(0);
+    expect(checkersRules.canMove!(s, 1)).toBe(true);
+    expect(legalMoves(s, 0)).toEqual([]);
+    expect(() => applyMove(s, 0, { kind: 'plant', squares: [sq(2, 1), sq(5, 0)] })).toThrow(/own half/);
+    expect(() => applyMove(s, 0, { kind: 'plant', squares: [sq(5, 0), sq(5, 0)] })).toThrow();
+    expect(() => applyMove(s, 0, { from: sq(5, 0), path: [sq(4, 1)], captures: [] })).toThrow(/Plant/);
+    let t = applyMove(s, 1, { kind: 'plant', squares: [sq(3, 2), sq(0, 1)] }).state;
+    expect(t.phase).toBe('plant');
+    expect(checkersRules.canMove!(t, 1)).toBe(false);
+    expect(() => applyMove(t, 1, { kind: 'plant', squares: [sq(3, 4), sq(0, 3)] })).toThrow(/already/);
+    const done = applyMove(t, 0, { kind: 'plant', squares: [sq(4, 1), sq(7, 0)] });
+    t = done.state;
+    expect(t.phase).toBe('play');
+    expect(done.events).toContainEqual({ kind: 'start' });
+    expect(t.mines).toEqual([[sq(4, 1), sq(7, 0)], [sq(0, 1), sq(3, 2)]]);
+    expect(checkersRules.currentSeat(t)).toBe(0);
+    expect(createState('classic').phase).toBe('play');
   });
 
-  const trapAt = sq(4, 3);
-  const base = () => board([[sq(5, 2), man(0)], [sq(1, 0), man(1)], [sq(0, 7), man(1)]], {}, [trapAt]);
-  const step: CheckersMove = { from: sq(5, 2), path: [trapAt], captures: [] };
-
-  it('remove: the piece that lands is taken off', () => {
-    const t = applyMove(base(), 0, step, REMOVE);
-    expect(t.state.board[trapAt]).toBeNull();
-    expect(t.events).toContainEqual({ kind: 'trap', seat: 0, square: trapAt, trap: 'remove' });
-    expect(t.state.traps).toEqual([]);
-    expect(t.state.result).toEqual({ kind: 'won', winners: [1] }); // seat 0 has nothing left
+  it('a slow planter gets random mines in their half', () => {
+    const s = checkersRules.setup(2, { variant: 'modern' }, rng);
+    const t = onTimeout(s, 0).state;
+    expect(t.planted[0]).toHaveLength(2);
+    expect(t.planted[0]!.every((x) => isDark(x) && x >= 32)).toBe(true);
+    expect(t.phase).toBe('plant');
   });
 
-  it('freeze: the piece cannot move on its owner’s next turn, then thaws', () => {
-    const s = board([[sq(5, 2), man(0)], [sq(6, 7), man(0)], [sq(1, 0), man(1)]], {}, [trapAt]);
-    let t = applyMove(s, 0, step, FREEZE).state;
-    expect(t.frozen[0]).toBe(trapAt);
-    t = applyMove(t, 1, { from: sq(1, 0), path: [sq(2, 1)], captures: [] }, rng).state;
-    expect(legalMoves(t).every((m) => m.from !== trapAt)).toBe(true);
-    t = applyMove(t, 0, { from: sq(6, 7), path: [sq(5, 6)], captures: [] }, rng).state;
-    expect(t.frozen[0]).toBeNull();
-    t = applyMove(t, 1, { from: sq(2, 1), path: [sq(3, 0)], captures: [] }, rng).state;
-    expect(legalMoves(t).some((m) => m.from === trapAt)).toBe(true);
+  const minedAt = sq(4, 3);
+  const mined = (patch: Partial<CheckersState> = {}) =>
+    board([[sq(5, 2), man(0)], [sq(6, 5), man(0)], [sq(1, 0), man(1)], [sq(0, 7), man(1)]], { variant: 'modern', mines: [[], [minedAt]], ...patch });
+  const step: CheckersMove = { from: sq(5, 2), path: [minedAt], captures: [] };
+
+  it('an enemy mine blows the piece off and is then public', () => {
+    const t = applyMove(mined(), 0, step, rng);
+    expect(t.state.board[minedAt]).toBeNull();
+    expect(t.events).toContainEqual({ kind: 'mine', seat: 0, square: minedAt });
+    expect(t.state.mines[1]).toEqual([]);
+    expect(t.state.blown).toEqual([minedAt]);
+    expect(t.state.turn).toBe(1);
   });
 
-  it('freeze on your only piece makes you sit out a turn, not lose', () => {
-    let t = applyMove(base(), 0, step, FREEZE).state;
-    const events = applyMove(t, 1, { from: sq(1, 0), path: [sq(2, 1)], captures: [] }, rng);
-    t = events.state;
-    expect(events.events).toContainEqual({ kind: 'frozen-pass', seat: 0 });
-    expect(t.result.kind).toBe('playing');
-    expect(t.turn).toBe(1);
-    expect(t.frozen[0]).toBeNull();
-  });
-
-  it('home: the piece goes back to the nearest empty square on its home row', () => {
-    const t = applyMove(base(), 0, step, HOME).state;
-    expect(t.board[trapAt]).toBeNull();
-    expect(t.board[sq(7, 2)]).toEqual(man(0));
-  });
-
-  it('a trap fires only once and only where a move ends', () => {
-    const s = board([[sq(5, 2), man(0)], [sq(4, 3), man(1)], [sq(2, 5), man(1)], [sq(0, 7), man(1)]], {}, [sq(3, 4)]);
-    // Jump passes through 3,4 and ends on 1,6: no trap.
+  it('your own mines never hurt you, and mines only fire where a move ends', () => {
+    const own = applyMove(mined({ mines: [[minedAt], []] }), 0, step, rng);
+    expect(own.state.board[minedAt]).toEqual(man(0));
+    expect(own.state.mines[0]).toEqual([minedAt]);
+    const s = board([[sq(5, 2), man(0)], [sq(4, 3), man(1)], [sq(2, 5), man(1)], [sq(0, 7), man(1)]], { variant: 'modern', mines: [[], [sq(3, 4)]] });
     const jump = legalMoves(s)[0]!;
     expect(jump.path).toEqual([sq(3, 4), sq(1, 6)]);
-    const t = applyMove(s, 0, jump, REMOVE);
-    expect(t.events.some((e) => e.kind === 'trap')).toBe(false);
-    expect(t.state.traps).toEqual([sq(3, 4)]);
+    const t = applyMove(s, 0, jump, rng);
+    expect(t.events.some((e) => e.kind === 'mine')).toBe(false);
+    expect(t.state.mines[1]).toEqual([sq(3, 4)]);
+  });
+
+  it('a shield defuses a mine, blocks jumps until your next turn, and works once', () => {
+    let t = applyMove(mined(), 0, { ...step, shield: true }, rng);
+    expect(t.state.board[minedAt]).toEqual(man(0));
+    expect(t.events).toContainEqual({ kind: 'mine-blocked', seat: 0, square: minedAt });
+    expect(t.state.blown).toEqual([minedAt]);
+    expect(t.state.shieldUsed[0]).toBe(true);
+    expect(() => applyMove(t.state, 1, { from: sq(1, 0), path: [sq(2, 1)], captures: [] }, rng)).not.toThrow();
+    const next = applyMove(t.state, 1, { from: sq(1, 0), path: [sq(2, 1)], captures: [] }, rng).state;
+    expect(() => applyMove(next, 0, { from: sq(6, 5), path: [sq(5, 4)], captures: [], shield: true }, rng)).toThrow(/already/);
+
+    // Black to move, next to a shielded white piece with an empty square behind it.
+    const pos = board([[sq(4, 3), man(0)], [sq(7, 6), man(0)], [sq(3, 2), man(1)], [sq(0, 7), man(1)]], { variant: 'modern', turn: 1 });
+    expect(legalMoves(pos).some((m) => m.captures.includes(sq(4, 3)))).toBe(true);
+    const guarded = { ...pos, shielded: [sq(4, 3), null] };
+    expect(legalMoves(guarded).some((m) => m.captures.length > 0)).toBe(false);
+    // The shield ends when its owner's turn comes round again.
+    const after = applyMove(guarded, 1, { from: sq(0, 7), path: [sq(1, 6)], captures: [] }, rng).state;
+    expect(after.shielded[0]).toBeNull();
   });
 });
 
@@ -209,9 +223,11 @@ describe('computer opponent', () => {
         const r = seededRng(11);
         let s = checkersRules.setup(2, { variant }, r);
         for (let i = 0; i < 400 && s.result.kind === 'playing'; i++) {
-          const m = chooseMove(s, s.turn, level, r);
-          expect(legalMoves(s).some((x) => x.from === m.from && x.path.join() === m.path.join())).toBe(true);
-          s = applyMove(s, s.turn, m, r).state;
+          const seat = checkersRules.currentSeat(s)!;
+          const m = chooseMove(s, seat, level, r);
+          if ('kind' in m) expect(m.squares).toHaveLength(2);
+          else expect(legalMoves(s).some((x) => x.from === m.from && x.path.join() === m.path.join())).toBe(true);
+          s = applyMove(s, seat, m, r).state;
         }
         expect(s.result.kind).not.toBe('playing');
       }
@@ -220,7 +236,7 @@ describe('computer opponent', () => {
 
   it('challenging takes a free piece and avoids giving one away', () => {
     const s = board([[sq(5, 2), man(0)], [sq(4, 3), man(1)], [sq(0, 1), man(1)]]);
-    expect(chooseMove(s, 0, 'challenging', rng).captures).toHaveLength(1);
+    expect(choosePlay(s, 0, 'challenging', rng).captures).toHaveLength(1);
     // Moving 5,4 -> 4,5 would be jumped by 3,6; 5,4 -> 4,3 is safe.
     const t = board([[sq(5, 4), man(0)], [sq(3, 6), man(1)], [sq(7, 6), man(0)]]);
     expect(chooseMove(t, 0, 'challenging', rng)).not.toEqual({ from: sq(5, 4), path: [sq(4, 5)], captures: [] });
@@ -281,7 +297,10 @@ describe('Modern flying kings', () => {
   it('the computer can play Modern games with flying kings to the end', () => {
     let s = checkersRules.setup(2, { variant: 'modern' }, seededRng(11));
     const r = seededRng(12);
-    for (let i = 0; i < 400 && s.result.kind === 'playing'; i++) s = applyMove(s, s.turn, chooseMove(s, s.turn, i % 2 ? 'simple' : 'challenging', r), r).state;
+    for (let i = 0; i < 400 && s.result.kind === 'playing'; i++) {
+      const seat = checkersRules.currentSeat(s)!;
+      s = applyMove(s, seat, chooseMove(s, seat, i % 2 ? 'simple' : 'challenging', r), r).state;
+    }
     expect(s.result.kind).not.toBe('playing');
   }, 30_000);
 });

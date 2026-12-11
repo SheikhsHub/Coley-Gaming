@@ -264,14 +264,19 @@ fieldset.variants { flex-wrap: wrap; }
 .ck-sq.selected .ck-piece { transform: translateY(-4px) scale(1.06); }
 .ck-piece.king { box-shadow: 0 4px 0 color-mix(in srgb, var(--mark) 60%, black), 0 8px 0 color-mix(in srgb, var(--mark) 45%, black), 0 10px 12px rgba(0, 0, 0, 0.35), inset 0 0 0 4px #f7c948; }
 .ck-crown { color: #fde68a; font-size: clamp(14px, 4vw, 26px); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
-.ck-piece.frozen { filter: saturate(0.3) brightness(1.15); }
-.ck-ice { position: absolute; top: -6px; right: -6px; font-size: clamp(12px, 3vw, 20px); }
-.ck-piece.slide { animation: slide 320ms cubic-bezier(0.25, 0.8, 0.3, 1); }
-@keyframes slide { from { transform: translate(calc(var(--dx) * 128%), calc(var(--dy) * 128%)); } to { transform: none; } }
-.ck-ghost { position: absolute; width: 78%; height: 78%; border-radius: 50%; background: rgba(60, 60, 60, 0.55); animation: ghost 500ms ease forwards; }
+.ck-ghost { position: absolute; width: 78%; height: 78%; border-radius: 50%; background: var(--mark, #3c3c3c); opacity: 0.6; animation: ghost 360ms ease forwards; }
+.ck-ghost.held { animation: none; opacity: 0.35; filter: grayscale(0.6); }
 @keyframes ghost { to { transform: scale(1.4); opacity: 0; } }
-.ck-trap { position: absolute; bottom: 2px; right: 4px; color: #fde047; font-size: clamp(12px, 3vw, 18px); text-shadow: 0 0 4px #7f1d1d; z-index: 2; }
-.ck-trap.spent { color: #9ca3af; }
+.ck-mine { position: absolute; top: 4%; left: 4%; width: 38%; height: 38%; display: grid; place-items: center; border-radius: 50%; background: #450a0a; color: #fde047; font-size: clamp(11px, 3.4vw, 19px); line-height: 1; box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.6); z-index: 2; pointer-events: none; }
+.ck-mine.spent { background: #3f3f46; color: #d4d4d8; box-shadow: none; }
+.ck-board.planting .ck-sq.dark { opacity: 0.55; }
+.ck-board.planting .ck-sq.pickable { opacity: 1; cursor: pointer; box-shadow: inset 0 0 0 3px rgba(253, 224, 71, 0.55); }
+.ck-board.planting .ck-sq.picked { background: #7f1d1d; box-shadow: inset 0 0 0 3px #fde047; }
+.ck-board.planting .ck-sq.picked .ck-mine { top: 18%; left: 18%; width: 64%; height: 64%; font-size: clamp(18px, 5vw, 30px); }
+.ck-piece.shielded { outline: 3px solid #93c5fd; outline-offset: 3px; }
+.ck-shield { position: absolute; top: -8px; right: -8px; font-size: clamp(12px, 3vw, 20px); }
+.ck-tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.ck-plant-note { margin: 0; text-align: center; font-weight: 700; }
 
 /* ---------- Nine Men's Morris ---------- */
 .mm-wrap { display: grid; gap: 10px; }

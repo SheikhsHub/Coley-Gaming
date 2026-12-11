@@ -93,18 +93,22 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       ],
     },
     {
-      title: 'Modern rules: flying kings and hidden traps',
+      title: 'Modern rules: flying kings, planted mines and a shield',
       items: [
         'Kings fly: a king slides any distance along an open diagonal, and can jump a piece several squares away if nothing is in between, landing on any empty square beyond it.',
         'Men still move and jump forward only.',
-        'One hidden trap per board quarter (four in all). A trap fires once, when a piece ends its move on it.',
-        'It either removes the piece, freezes it for its owner’s next turn, or sends it back to its home row.',
-        'The lock code proves the traps were set before play. The map is revealed at the end.',
+        'Before the first move, each player secretly plants 2 mines on dark squares in their own half. Under your own pieces is fine.',
+        'Only enemy pieces set your mines off. A piece that ends its move on an enemy mine is blown off the board, and the mine is then shown to both players.',
+        'Each player has one shield per game. Switch it on before a move: the piece that moves survives a mine and cannot be jumped until your next turn.',
+        'All the mines are shown at the end.',
       ],
     },
     {
       title: 'Tips',
-      items: ['Keep your back row filled as long as you can — it stops the other side getting kings.'],
+      items: [
+        'Keep your back row filled as long as you can — it stops the other side getting kings.',
+        'Modern: mine the squares your opponent must cross to crown, and save your shield for a king.',
+      ],
     },
   ],
   ludi: [

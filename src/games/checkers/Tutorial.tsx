@@ -9,8 +9,12 @@ const sq = (r: number, c: number) => r * 8 + c;
 const man = (seat: number): Piece => ({ seat, king: false });
 const HOME: Rng = () => 0.9;
 
-function position(pieces: [number, Piece][], traps: number[] = []): CheckersState {
-  const s = createState(traps.length ? 'modern' : 'classic', traps);
+/** A position; `mines` are the friend's mines (shown here, hidden in a real game). */
+function position(pieces: [number, Piece][], mines: number[] = []): CheckersState {
+  const s = createState(mines.length ? 'modern' : 'classic');
+  s.phase = 'play';
+  s.mines = [[], mines];
+  s.planted = [[], mines.slice()];
   s.board = Array(64).fill(null);
   for (const [at, p] of pieces) s.board[at] = p;
   return s;
@@ -21,7 +25,10 @@ interface Step {
   ask: string;
   after: string;
   build: () => CheckersState;
-  showTraps?: boolean;
+  showMines?: boolean;
+  shield?: boolean;
+  /** Only moves ending on this square are offered. */
+  only?: number;
 }
 
 const STEPS: Step[] = [
@@ -50,12 +57,22 @@ const STEPS: Step[] = [
     build: () => position([[sq(1, 2), man(0)], [sq(6, 3), man(0)], [sq(4, 7), man(1)]]),
   },
   {
-    title: 'Modern: hidden traps',
-    ask: 'Modern Checkers hides four traps, one in each quarter of the board. You cannot see them in a real game — here one is shown (✹). Step onto it.',
+    title: 'Modern: planted mines',
+    ask: 'In Modern, each player secretly plants 2 mines in their own half before the game. You never see your friend’s mines — here one is shown (✹). Step onto it.',
+    after: 'Boom! An enemy mine blows your piece off the board. Your own mines never hurt you — only your friend’s pieces.',
+    build: () => position([[sq(5, 2), man(0)], [sq(6, 5), man(0)], [sq(1, 0), man(1)]], [sq(4, 3)]),
+    showMines: true,
+    only: sq(4, 3),
+  },
+  {
+    title: 'Modern: your shield',
+    ask: 'Once per game you can switch on your shield (🛡) before a move. It is on for this move. Step onto the mine again.',
     after:
-      'Sprung! A trap does one thing at random: removes the piece, freezes it for one turn, or sends it back to your home row. A lock code at the start proves the traps never move.',
-    build: () => position([[sq(5, 2), man(0)], [sq(1, 0), man(1)]], [sq(4, 3)]),
-    showTraps: true,
+      'Defused! A shielded piece survives a mine, and it cannot be jumped until your next turn. You only get one shield per game, so save it for a king or a risky jump.',
+    build: () => position([[sq(5, 2), man(0)], [sq(6, 5), man(0)], [sq(1, 0), man(1)]], [sq(4, 3)]),
+    showMines: true,
+    shield: true,
+    only: sq(4, 3),
   },
 ];
 
@@ -94,14 +111,14 @@ export function CheckersTutorial({ onDone }: { onDone: () => void }) {
         <CheckersBoard
           state={state}
           profiles={PROFILES}
-          moves={done ? [] : legalMoves(state)}
-          showTraps={step.showTraps}
+          moves={done ? [] : legalMoves(state).filter((m) => step.only === undefined || m.path[m.path.length - 1] === step.only)}
+          mines={step.showMines ? state.mines[1] : []}
           onMove={(m) => {
-            const t = applyMove(state, 0, m, HOME);
+            const t = applyMove(state, 0, step.shield ? { ...m, shield: true } : m, HOME);
             setState(t.state);
             setDone(true);
             const kinds = t.events.map((e) => e.kind);
-            play(kinds.includes('trap') ? 'explosion' : kinds.includes('capture') || kinds.includes('crown') ? 'capture' : 'move');
+            play(kinds.includes('mine') ? 'explosion' : kinds.includes('capture') || kinds.includes('crown') ? 'capture' : 'move');
           }}
         />
       </div>

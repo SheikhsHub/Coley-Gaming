@@ -97,14 +97,17 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
     rules: checkersRules,
     turnSeconds: 15,
     options: (c) => ({ variant: (c.variant === 'modern' ? 'modern' : 'classic') as Variant }),
-    redact: (state, _seat, over) => {
+    // Each player sees only their own mines until the game is over.
+    redact: (state, seat, over) => {
       const s = state as CheckersState;
-      return over ? s : ({ ...s, traps: [], trapMap: s.trapMap.filter((c) => !s.traps.includes(c)) } satisfies CheckersState);
+      if (over) return s;
+      const own = (m: number[][]) => m.map((x, i) => (i === seat ? x : []));
+      // Keep how many the other player has planted, so the screen can say who is still planting.
+      const planted = s.planted.map((x, i) => (i === seat ? x : x.map(() => -1)));
+      return { ...s, mines: own(s.mines), planted } satisfies CheckersState;
     },
-    hiddenMap: (state) => {
-      const s = state as CheckersState;
-      return s.variant === 'modern' ? s.trapMap : [];
-    },
+    // Both players plant at the same time; the rules check every move against the live state.
+    concurrent: true,
   },
   morris: { rules: morrisRules, turnSeconds: 15, options: () => ({}), redact: same },
   four: { rules: fourRules, turnSeconds: 15, options: () => ({}), redact: same },

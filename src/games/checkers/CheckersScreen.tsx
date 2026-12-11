@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { GameEvent } from '../../engine/types';
+import type { GameEvent, Seat } from '../../engine/types';
 import type { SeatController } from '../../engine/session';
-import { LockBadge, PlayerBar, ResultPanel, TurnTimer } from '../../ui/GameChrome';
+import { PlayerBar, ResultPanel, TurnTimer } from '../../ui/GameChrome';
 import type { PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
-import { useFairLock, useGame, type OnlineHandle } from '../../online/useGame';
+import { useGame, type OnlineHandle } from '../../online/useGame';
 import { CheckersBoard } from './Board';
-import { checkersRules, legalMoves, type Trap, type Variant } from './rules';
+import { checkersRules, legalMoves, MINES, plantSquares, toPlant, type CheckersMove, type Variant } from './rules';
 
 export function soundFor(e: GameEvent): SoundName | null {
   switch (e.kind) {
@@ -14,8 +14,10 @@ export function soundFor(e: GameEvent): SoundName | null {
       return 'move';
     case 'capture':
     case 'crown':
+    case 'shield':
+    case 'mine-blocked':
       return 'capture';
-    case 'trap':
+    case 'mine':
       return 'explosion';
     case 'win':
       return 'win';
@@ -24,10 +26,19 @@ export function soundFor(e: GameEvent): SoundName | null {
   }
 }
 
-export function trapMessage(trap: Trap, who: string): string {
-  if (trap === 'remove') return `Trap! ${who}'s piece was taken off the board.`;
-  if (trap === 'freeze') return `Trap! ${who}'s piece is frozen for one turn.`;
-  return `Trap! ${who}'s piece was sent back home.`;
+/** The banner line for a turn's events, or null. */
+export function eventMessage(events: GameEvent[], name: (seat: Seat) => string): string | null {
+  const find = (kind: string) => events.find((e) => e.kind === kind);
+  const mine = find('mine');
+  if (mine) return `Boom! ${name(mine.seat as Seat)}'s piece hit a mine.`;
+  const blocked = find('mine-blocked');
+  if (blocked) return `${name(blocked.seat as Seat)}'s shield defused a mine!`;
+  const shield = find('shield');
+  if (shield) return `${name(shield.seat as Seat)} shielded a piece until their next turn.`;
+  if (find('start')) return `Mines are planted. ${name(0)} moves first.`;
+  const timeout = find('timeout');
+  if (timeout) return find('planted') ? `Time's up — ${name(timeout.seat as Seat)}'s mines went in at random.` : `Time's up — ${name(timeout.seat as Seat)} loses the turn.`;
+  return null;
 }
 
 export function CheckersScreen({
@@ -48,34 +59,83 @@ export function CheckersScreen({
   /** Remote room: the server referees and this device is one seat. */
   online?: OnlineHandle;
 }) {
+  const humans = seats.flatMap((c, i) => (c.kind === 'human' ? [i] : []));
+  // One screen with two people: planting is secret, so pass the device behind a curtain.
+  const [curtain, setCurtain] = useState<Seat | null>(null);
+  const [picks, setPicks] = useState<number[]>([]);
+  const [armed, setArmed] = useState(false);
   const config = useMemo(() => ({ seats, options: { variant }, timerOn, turnSeconds, soundFor }), [seats, variant, timerOn, turnSeconds]);
-  const game = useGame(checkersRules, config, false, online);
+  const game = useGame(checkersRules, config, !online && curtain !== null, online);
   const s = game.session.game;
   const over = game.session.status.kind !== 'playing';
-  const fair = useFairLock(s.trapMap, game);
-  const lock = fair.lock;
-  const bottomSeat = seats[0]?.kind === 'computer' && seats[1]?.kind === 'human' ? 1 : 0;
+  const name = (seat: Seat) => profiles[seat]?.name ?? `Player ${seat + 1}`;
+  const bottomSeat = online ? online.mySeat : seats[0]?.kind === 'computer' && seats[1]?.kind === 'human' ? 1 : 0;
+
+  // Who is acting on this device right now.
+  const actor: Seat | null = online
+    ? checkersRules.canMove!(s, online.mySeat)
+      ? online.mySeat
+      : null
+    : game.isHumanTurn
+      ? game.seat
+      : null;
+  const planting = s.phase === 'plant' && actor !== null && curtain === null;
+
+  // Put the curtain up whenever a person on a shared screen is due to plant.
+  const sharedScreen = !online && humans.length > 1;
+  const planter = s.phase === 'plant' && !online && game.isHumanTurn ? game.seat : null;
+  useEffect(() => {
+    setPicks([]);
+    if (sharedScreen && planter !== null) setCurtain(planter);
+  }, [sharedScreen, planter]);
+  useEffect(() => setArmed(false), [s.lastMove, s.turn]);
 
   const [banner, setBanner] = useState<{ text: string; key: number } | null>(null);
   useEffect(() => {
-    const ev = game.session.lastEvents;
-    const trap = ev.find((e) => e.kind === 'trap');
-    const timeout = ev.find((e) => e.kind === 'timeout');
-    const pass = ev.find((e) => e.kind === 'frozen-pass');
-    let text: string | null = null;
-    if (trap) text = trapMessage(trap.trap as Trap, profiles[trap.seat as number]!.name);
-    else if (pass) text = `${profiles[pass.seat as number]!.name}'s only movable piece is frozen — turn passes.`;
-    else if (timeout) text = `Time's up — ${profiles[timeout.seat as number]!.name} loses the turn.`;
+    const text = eventMessage(game.session.lastEvents, name);
     if (!text) return;
     setBanner({ text, key: Date.now() });
     const id = setTimeout(() => setBanner(null), 2800);
     return () => clearTimeout(id);
-  }, [game.session.lastEvents, profiles]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- names change only between games
+  }, [game.session.lastEvents]);
+
+  // Mines this device may show: your own (online, or the one person playing a computer), all at the end.
+  const viewer: Seat | null = online ? online.mySeat : humans.length === 1 ? humans[0]! : null;
+  const mines = over ? s.planted.flat().filter((x) => x >= 0) : viewer !== null ? (s.mines[viewer] ?? []) : [];
 
   const counts = [0, 1].map((seat) => s.board.filter((p) => p?.seat === seat).length);
-  const badges: Record<number, string> = { 0: `${counts[0]} pieces`, 1: `${counts[1]} pieces` };
-  const moves = game.isHumanTurn ? legalMoves(s) : [];
+  const badges: Record<number, string> = {
+    0: `${counts[0]} pieces${variant === 'modern' && s.shieldUsed[0] ? '' : variant === 'modern' ? ' · 🛡' : ''}`,
+    1: `${counts[1]} pieces${variant === 'modern' && s.shieldUsed[1] ? '' : variant === 'modern' ? ' · 🛡' : ''}`,
+  };
+  const moves = actor !== null && s.phase === 'play' ? legalMoves(s, actor) : [];
   const mustCapture = moves.length > 0 && moves[0]!.captures.length > 0;
+  const canShield = variant === 'modern' && actor !== null && s.phase === 'play' && !s.shieldUsed[actor];
+
+  const move = (m: CheckersMove) => {
+    if (actor === null) return;
+    game.humanMove(actor, armed ? { ...m, shield: true } : m);
+  };
+  const tapPlant = (sq: number) => setPicks((p) => (p.includes(sq) ? p.filter((x) => x !== sq) : p.length < MINES ? [...p, sq] : [p[1]!, sq]));
+  const confirmPlant = () => {
+    if (actor === null || picks.length !== MINES) return;
+    game.humanMove(actor, { kind: 'plant', squares: picks });
+    setPicks([]);
+  };
+
+  const waitingFor = toPlant(s).filter((seat) => seat !== actor);
+  const line = over
+    ? 'Game over'
+    : s.phase === 'plant'
+      ? planting
+        ? `${name(actor!)}, tap ${MINES} squares in your half to hide your mines. Only enemy pieces set them off.`
+        : curtain !== null
+          ? 'Planting mines in secret…'
+          : `Waiting for ${waitingFor.map(name).join(' and ')} to plant…`
+      : actor !== null
+        ? `${name(actor)}, ${mustCapture ? 'you must jump — tap a glowing piece' : 'tap a piece, then where it goes'}`
+        : `${name(s.turn)} is ${seats[s.turn]?.kind === 'computer' ? 'thinking' : 'moving'}…`;
 
   return (
     <main className="play theme-checkers">
@@ -85,26 +145,34 @@ export function CheckersScreen({
         </button>
         <h1>Checkers · {variant === 'modern' ? 'Modern' : 'Classic'}</h1>
       </div>
-      <PlayerBar profiles={profiles} seats={seats} active={game.seat} badges={badges} />
-      <TurnTimer remaining={game.remaining} total={turnSeconds * 1000} />
+      <PlayerBar profiles={profiles} seats={seats} active={s.phase === 'plant' ? null : game.seat} badges={badges} />
+      <TurnTimer remaining={curtain !== null ? null : game.remaining} total={turnSeconds * 1000} />
       <p className="turn-line" aria-live="polite">
-        {over
-          ? 'Game over'
-          : game.isHumanTurn
-            ? `${profiles[game.seat!]!.name}, ${mustCapture ? 'you must jump — tap a glowing piece' : 'tap a piece, then where it goes'}`
-            : `${profiles[game.seat!]!.name} is thinking…`}
+        {line}
       </p>
       <ResultPanel status={game.session.status} profiles={profiles} onAgain={game.restart} onExit={onExit}>
-        {variant === 'modern' && <p className="result-sub">Traps are now shown on the board (✹). Open the trap lock to check them.</p>}
+        {variant === 'modern' && <p className="result-sub">Every mine is now shown on the board (✹).</p>}
       </ResultPanel>
+
+      {curtain !== null && (
+        <section className="sk-card im-curtain">
+          <h2>Pass the device to {name(curtain)}</h2>
+          <p>Everyone else, look away while the mines go in.</p>
+          <button className="primary" onClick={() => setCurtain(null)}>
+            I'm {name(curtain)} — plant my mines
+          </button>
+        </section>
+      )}
+
       <div className="board-wrap">
         <CheckersBoard
           state={s}
           profiles={profiles}
           moves={moves}
-          onMove={(m) => game.humanMove(game.seat!, m)}
-          showTraps={over}
-          bottomSeat={bottomSeat}
+          onMove={move}
+          mines={planting ? [] : mines}
+          plant={planting ? { allowed: plantSquares(actor!), picked: picks, onTap: tapPlant } : undefined}
+          bottomSeat={planting ? (actor === 1 ? 1 : 0) : bottomSeat}
         />
         {banner && (
           <div key={banner.key} className="banner" role="alert">
@@ -112,7 +180,21 @@ export function CheckersScreen({
           </div>
         )}
       </div>
-      {variant === 'modern' && <LockBadge lock={lock} mineMap={fair.map} revealed={over} noun="trap" />}
+
+      {planting && (
+        <div className="ck-tools">
+          <button className="primary" disabled={picks.length !== MINES} onClick={confirmPlant}>
+            {picks.length === MINES ? 'Hide my mines' : `Pick ${MINES - picks.length} more`}
+          </button>
+        </div>
+      )}
+      {canShield && (
+        <div className="ck-tools">
+          <button className={`chip ${armed ? 'on' : ''}`} aria-pressed={armed} onClick={() => setArmed((a) => !a)}>
+            🛡 {armed ? 'Shield on — your next move is protected' : 'Use my shield on this move'}
+          </button>
+        </div>
+      )}
     </main>
   );
 }

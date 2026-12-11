@@ -6,6 +6,7 @@ import { CheckersScreen } from '../games/checkers/CheckersScreen';
 import { CheckersTutorial } from '../games/checkers/Tutorial';
 import type { Variant } from '../games/checkers/rules';
 import { MorrisScreen } from '../games/morris/MorrisScreen';
+import { WarScreen } from '../games/war/WarScreen';
 import { TttScreen } from '../games/ttt/TttScreen';
 import { FourScreen } from '../games/four/FourScreen';
 import { GoFishScreen } from '../games/gofish/GoFishScreen';
@@ -162,6 +163,8 @@ function playFor(game: GameInfo, setup: SetupResult, onExit: () => void) {
       return <MorrisScreen {...common} />;
     case 'four':
       return <FourScreen {...common} />;
+    case 'war':
+      return <WarScreen {...common} length={setup.settings?.length === 'full' ? 'full' : 'quick'} />;
     case 'ttt':
       return <TttScreen {...common} variant={setup.variant === 'modern' ? 'modern' : 'classic'} />;
     case 'gofish':

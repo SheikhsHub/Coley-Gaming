@@ -35,6 +35,7 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .theme-imposter { --accent: #e11d48; --accent-2: #facc15; --surface: #1e1b4b; }
 .theme-mystery  { --accent: #9f1239; --accent-2: #b45309; --surface: #1c1917; }
 .theme-gofish   { --accent: #0284c7; --accent-2: #fb923c; --surface: #0c4a6e; }
+.theme-war      { --accent: #b91c1c; --accent-2: #f59e0b; --surface: #292524; }
 .theme-ttt      { --accent: #c026d3; --accent-2: #22d3ee; --surface: #4a044e; }
 .theme-four     { --accent: #1d4ed8; --accent-2: #facc15; --surface: #172554; }
 
@@ -708,3 +709,22 @@ button.small { min-height: 36px; padding: 0 12px; font-size: 0.85rem; margin-lef
 @keyframes t3-pop { from { transform: scale(0.3); } to { transform: none; } }
 .t3-cell.win { background: #fef08a; }
 .t3-cell.win .t3-mark { animation: f4-win 900ms ease-in-out infinite; }
+
+/* ---------- War ---------- */
+.wr-count { margin: 2px 0 6px; text-align: center; font-weight: 700; color: var(--grey); }
+.turn-line.wr-war { color: #b91c1c; font-size: 1.25rem; animation: f4-win 700ms ease-in-out 2; }
+.wr-table { list-style: none; margin: 10px 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.wr-seat { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 8px; background: var(--white); border-radius: 16px; border-top: 6px solid var(--seat); box-shadow: var(--shadow); transition: transform 200ms; }
+.wr-seat.active { box-shadow: 0 0 0 3px var(--accent-2), var(--shadow); }
+.wr-seat.won { transform: translateY(-4px); box-shadow: 0 0 0 3px #16a34a, var(--shadow); }
+.wr-seat.out { opacity: 0.45; }
+.wr-seat.sitout .wr-slot { opacity: 0.35; filter: grayscale(1); }
+.wr-name { display: flex; align-items: center; gap: 6px; font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wr-slot { height: 92px; display: grid; place-items: center; }
+.wr-slot .sp-card { width: 62px; height: 90px; }
+.wr-flip { animation: wr-flip 280ms ease-out; }
+@keyframes wr-flip { from { transform: rotateY(90deg) translateY(10px); } to { transform: none; } }
+.wr-empty { width: 62px; height: 90px; border-radius: 8px; border: 2px dashed #d6d3d1; display: block; }
+.wr-pile { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; color: var(--grey); font-weight: 700; }
+.wr-action { display: flex; justify-content: center; margin: 8px 0; }
+.wr-btn { width: 100%; max-width: 380px; font-size: 1.2rem; padding: 16px; }

@@ -107,6 +107,23 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: ['Keep your back row filled as long as you can — it stops the other side getting kings.'],
     },
   ],
+  war: [
+    {
+      title: 'Rules',
+      items: [
+        'The deck is dealt out evenly, face down. Aces are high.',
+        'Everyone flips their top card. The highest card takes all the flipped cards.',
+        'A tie for highest is war: the tied players lay three cards face down and flip one more. Highest takes the whole pile. Tie again? War again.',
+        'Run out of cards and you are out.',
+        'Quick game: most cards after 40 battles wins. Full game: play until one player has every card.',
+        'With the timer on, running out of time flips your card for you.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: ['There are no choices in War, so it is all luck. It is a great first card game for little ones learning which card is higher.'],
+    },
+  ],
   ttt: [
     {
       title: 'Rules',

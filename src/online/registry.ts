@@ -11,6 +11,7 @@ import { checkersRules, type CheckersState, type Variant } from '../games/checke
 import { morrisRules } from '../games/morris/rules';
 import { fourRules } from '../games/four/rules';
 import { tttRules } from '../games/ttt/rules';
+import { redactWar, warRules, type WarState } from '../games/war/rules';
 import { goFishRules, redactGoFish, type GoFishState } from '../games/gofish/rules';
 import { goRules, type BoardSize } from '../games/go/rules';
 import { corneredRules } from '../games/cornered/rules';
@@ -94,6 +95,14 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
   },
   morris: { rules: morrisRules, turnSeconds: 15, options: () => ({}), redact: same },
   four: { rules: fourRules, turnSeconds: 15, options: () => ({}), redact: same },
+  war: {
+    rules: warRules,
+    turnSeconds: 10,
+    options: (c) => ({ length: c.settings?.length === 'full' ? 'full' : 'quick' }),
+    // Pile order and face-down war cards stay on the server.
+    redact: (state) => redactWar(state as WarState, HIDDEN_CARD),
+    pauseAfter: (events) => (events.some((e) => e.kind === 'battle') ? 1400 : events.some((e) => e.kind === 'war') ? 1200 : 0),
+  },
   // Classic needs exactly two seats; the rules switch more players to Modern.
   ttt: { rules: tttRules, turnSeconds: 15, options: (c) => ({ variant: c.variant === 'modern' ? 'modern' : 'classic' }), redact: same },
   gofish: {

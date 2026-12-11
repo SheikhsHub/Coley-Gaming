@@ -64,6 +64,10 @@ export const GAMES: readonly GameInfo[] = [
     { id: 'classic', label: 'Classic', hint: '3×3, three in a row. Two players.', maxPlayers: 2 },
     { id: 'modern', label: 'Modern', hint: '6×6, four in a row. Two to four players.' },
   ] },
+  { id: 'war', name: 'War', tagline: 'Flip. Highest card takes them all.', minPlayers: 2, maxPlayers: 4, theme: 'theme-war', turnSeconds: 10, ready: true,
+    settings: [
+      { id: 'length', label: 'Game length', hint: 'Quick is about 10 minutes. Full can run a long time.', options: [{ id: 'quick', label: 'Quick · 40 battles' }, { id: 'full', label: 'Full · until one has every card' }] },
+    ] },
   { id: 'gofish', name: 'Go Fish', tagline: 'Got any sevens? Collect the most books.', minPlayers: 2, maxPlayers: 4, theme: 'theme-gofish', turnSeconds: 20, ready: true },
   { id: 'four', name: 'Four in a Row', tagline: 'Drop discs. Line up four.', minPlayers: 2, maxPlayers: 2, theme: 'theme-four', ready: true },
   { id: 'morris', name: "Nine Men's Morris", tagline: 'Make a mill, take a piece.', minPlayers: 2, maxPlayers: 2, theme: 'theme-morris', ready: true },

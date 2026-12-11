@@ -9,18 +9,25 @@
  *
  * Patterns: a line (any row, column or diagonal), the four corners, or the
  * full card. Nothing is hidden: the balls are drawn when called.
+ *
+ * Mark it yourself: cards are not daubed for you and nobody wins automatically.
+ * Tap the called numbers on your own card and race to call "Bingo!" first. A
+ * false Bingo locks you out of calling it again until the next ball.
  */
 import type { GameEvent, GameRules, GameStatus, Rng, Seat, Transition } from '../../engine/types';
 import { cryptoRng, randomInt, shuffle } from '../../engine/rng';
 
 export type BingoPattern = 'line' | 'corners' | 'full';
 export const PATTERNS: BingoPattern[] = ['line', 'corners', 'full'];
+export type Daub = 'auto' | 'self';
+export const DAUBS: Daub[] = ['auto', 'self'];
 export const LETTERS = 'BINGO';
 /** The free centre square is stored as 0. */
 export const FREE = 0;
 
 export interface BingoOptions {
   pattern?: BingoPattern;
+  daub?: Daub;
 }
 
 export interface BingoState {
@@ -30,10 +37,14 @@ export interface BingoState {
   cards: number[][];
   called: number[];
   turn: Seat;
+  daub: Daub;
+  /** Balls called when each seat last called a false Bingo (locked out until the next ball). */
+  falseAt: (number | null)[];
   result: GameStatus;
 }
 
-export type BingoMove = { kind: 'call' };
+/** `at` is how many balls had been called, so a double tap can't call two. */
+export type BingoMove = { kind: 'call'; at?: number } | { kind: 'bingo' };
 
 export const letterOf = (n: number) => LETTERS[Math.floor((n - 1) / 15)]!;
 
@@ -71,22 +82,42 @@ export function winningSquares(card: readonly number[], called: readonly number[
 export function createState(players: number, options: BingoOptions, rng: Rng): BingoState {
   if (players < 2 || players > 4) throw new Error('Bingo needs 2–4 players');
   const pattern = PATTERNS.includes(options.pattern as BingoPattern) ? options.pattern! : 'line';
-  return { players, pattern, cards: Array.from({ length: players }, () => makeCard(rng)), called: [], turn: 0, result: { kind: 'playing' } };
+  const daub = DAUBS.includes(options.daub as Daub) ? options.daub! : 'auto';
+  return { players, pattern, cards: Array.from({ length: players }, () => makeCard(rng)), called: [], turn: 0, daub, falseAt: Array.from({ length: players }, () => null), result: { kind: 'playing' } };
+}
+
+/** May this seat call "Bingo!" right now? */
+export const canClaim = (s: BingoState, seat: Seat) => s.daub === 'self' && s.result.kind === 'playing' && s.falseAt[seat] !== s.called.length;
+
+/** The caller calls; when marking it yourself, anyone may call Bingo at any time. */
+export function canMove(s: BingoState, seat: Seat): boolean {
+  return s.result.kind === 'playing' && (seat === s.turn || (s.daub === 'self' && seat >= 0 && seat < s.players));
 }
 
 export function legalMoves(s: BingoState, seat: Seat): BingoMove[] {
-  return s.result.kind === 'playing' && seat === s.turn && s.called.length < 75 ? [{ kind: 'call' }] : [];
+  if (s.result.kind !== 'playing') return [];
+  const moves: BingoMove[] = seat === s.turn && s.called.length < 75 ? [{ kind: 'call' }] : [];
+  if (canClaim(s, seat) && needs(s.cards[seat]!, s.called, s.pattern) === 0) moves.unshift({ kind: 'bingo' });
+  return moves;
 }
 
 export function applyMove(s: BingoState, seat: Seat, move: BingoMove, rng: Rng): Transition<BingoState> {
   if (s.result.kind !== 'playing') throw new Error('game over');
+  if (move?.kind === 'bingo') {
+    if (!canClaim(s, seat)) throw new Error(s.daub === 'self' ? 'Wait for the next ball before calling Bingo again.' : 'Cards are checked for you.');
+    if (needs(s.cards[seat]!, s.called, s.pattern) === 0) {
+      return { state: { ...s, result: { kind: 'won', winners: [seat] } }, events: [{ kind: 'bingo', seat }, { kind: 'win', winners: [seat] }] };
+    }
+    return { state: { ...s, falseAt: s.falseAt.map((f, i) => (i === seat ? s.called.length : f)) }, events: [{ kind: 'false-bingo', seat }] };
+  }
   if (seat !== s.turn) throw new Error('not your turn');
   if (move?.kind !== 'call' || s.called.length >= 75) throw new Error('Tap Call to draw a ball.');
+  if (move.at !== undefined && move.at !== s.called.length) throw new Error('That ball was already called.');
   const left = Array.from({ length: 75 }, (_, i) => i + 1).filter((n) => !s.called.includes(n));
   const ball = left[randomInt(rng, left.length)]!;
   const called = [...s.called, ball];
   const events: GameEvent[] = [{ kind: 'call', seat, ball }];
-  const winners = s.cards.flatMap((card, i) => (needs(card, called, s.pattern) === 0 ? [i] : []));
+  const winners = s.daub === 'self' ? [] : s.cards.flatMap((card, i) => (needs(card, called, s.pattern) === 0 ? [i] : []));
   if (winners.length) {
     events.push({ kind: 'win', winners });
     return { state: { ...s, called, result: { kind: 'won', winners } }, events };
@@ -97,6 +128,11 @@ export function applyMove(s: BingoState, seat: Seat, move: BingoMove, rng: Rng):
 /** Time ran out: the ball is called for you, so the game never stalls. */
 export function onTimeout(s: BingoState, seat: Seat): Transition<BingoState> {
   if (seat !== s.turn || s.result.kind !== 'playing') return { state: s, events: [] };
+  if (s.called.length >= 75) {
+    // Every ball is out and nobody called it: every finished card shares the win.
+    const winners = s.cards.flatMap((card, i) => (needs(card, s.called, s.pattern) === 0 ? [i] : []));
+    return { state: { ...s, result: { kind: 'won', winners } }, events: [{ kind: 'win', winners }] };
+  }
   // onTimeout gets no random source; the draw must still be unpredictable.
   return applyMove(s, seat, { kind: 'call' }, cryptoRng());
 }
@@ -107,9 +143,12 @@ export const bingoRules: GameRules<BingoState, BingoMove, BingoOptions> = {
   maxPlayers: 4,
   setup: (players, options, rng) => createState(players, options ?? {}, rng),
   currentSeat: (s) => (s.result.kind === 'playing' ? s.turn : null),
+  canMove,
+  // Marks and Bingo calls don't restart the caller's clock.
+  turnKey: (s) => `${s.called.length}`,
   legalMoves,
   applyMove,
   onTimeout,
   status: (s) => s.result,
-  chooseMove: () => ({ kind: 'call' }),
+  chooseMove: (s, seat) => (canClaim(s, seat) && needs(s.cards[seat]!, s.called, s.pattern) === 0 ? { kind: 'bingo' } : { kind: 'call', at: s.called.length }),
 };

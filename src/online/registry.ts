@@ -22,7 +22,7 @@ import { LEVELS, RIDDLE_COUNTS, riddleRules, type RiddleLevel } from '../games/r
 import { ERAS, EVENT_OPTIONS, redactTimeCapsule, timeCapsuleRules, type Era, type TimeCapsuleState } from '../games/timecapsule/rules';
 import { CARD_OPTIONS, factFibRules, redactFactFib, type FactFibState } from '../games/factfib/rules';
 import { hangmanRules, redactHangman, ROUND_OPTIONS, type HangmanState } from '../games/hangman/rules';
-import { bingoRules, PATTERNS, type BingoPattern } from '../games/bingo/rules';
+import { bingoRules, DAUBS, PATTERNS, type BingoPattern, type Daub } from '../games/bingo/rules';
 import { TARGETS, dominoRules, redactDominoes, type DominoState } from '../games/dominoes/rules';
 import { redactWar, warLength, warRules, type WarState } from '../games/war/rules';
 import { goFishRules, redactGoFish, type GoFishState } from '../games/gofish/rules';
@@ -200,7 +200,14 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
     redact: (state, _seat, over) => redactHangman(state as HangmanState, over),
     pauseAfter: (events) => (events.some((e) => e.kind === 'round') ? 2500 : 0),
   },
-  bingo: { rules: bingoRules, turnSeconds: 10, options: (c) => ({ pattern: bingoPattern(c.settings?.pattern) }), redact: same },
+  bingo: {
+    rules: bingoRules,
+    turnSeconds: 10,
+    options: (c) => ({ pattern: bingoPattern(c.settings?.pattern), daub: bingoDaub(c.settings?.daub) }),
+    redact: same,
+    // Marking it yourself, anyone may call Bingo at any time; calls carry the ball count.
+    concurrent: true,
+  },
   dominoes: {
     rules: dominoRules,
     turnSeconds: 20,
@@ -363,6 +370,11 @@ export function capsuleEra(raw: unknown): Era {
 export function hangmanRounds(raw: unknown): number {
   const n = Number(raw);
   return (ROUND_OPTIONS as readonly number[]).includes(n) ? n : 3;
+}
+
+/** Bingo marking; unknown values become automatic. */
+export function bingoDaub(raw: unknown): Daub {
+  return DAUBS.includes(raw as Daub) ? (raw as Daub) : 'auto';
 }
 
 /** Bingo winning pattern; unknown values become a line. */

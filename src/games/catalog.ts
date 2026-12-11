@@ -120,7 +120,8 @@ export const GAMES: readonly GameInfo[] = [
     ] },
   { id: 'bingo', name: 'Bingo', tagline: 'Take turns calling. First to the pattern wins.', minPlayers: 2, maxPlayers: 4, theme: 'theme-bingo', turnSeconds: 10, ready: true,
     settings: [
-      { id: 'pattern', label: 'Win with', hint: 'Cards are daubed for you, so nobody misses a number.', options: [{ id: 'line', label: 'A line' }, { id: 'corners', label: 'Four corners' }, { id: 'full', label: 'Full card' }] },
+      { id: 'pattern', label: 'Win with', hint: 'Any row, column or diagonal; the four corners; or every square.', options: [{ id: 'line', label: 'A line' }, { id: 'corners', label: 'Four corners' }, { id: 'full', label: 'Full card' }] },
+      { id: 'daub', label: 'Marking', hint: 'Automatic daubs every card and spots the winner. Mark it yourself: tap your own numbers and race to call Bingo! A false call sits you out until the next ball.', options: [{ id: 'auto', label: 'Automatic' }, { id: 'self', label: 'Mark it yourself' }] },
     ] },
   { id: 'war', name: 'War', tagline: 'Flip. Highest card takes them all.', minPlayers: 2, maxPlayers: 4, theme: 'theme-war', turnSeconds: 10, ready: true,
     settings: [

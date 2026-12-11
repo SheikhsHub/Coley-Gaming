@@ -26,7 +26,7 @@ import { BidProveScreen } from '../games/bidprove/BidProveScreen';
 import { RiddleScreen } from '../games/riddles/RiddleScreen';
 import { TimeCapsuleScreen } from '../games/timecapsule/TimeCapsuleScreen';
 import { BingoScreen } from '../games/bingo/BingoScreen';
-import { auctionLevel, auctionLots, auctionPack, feudEra, feudLevel, feudRounds, bluffLevel, bluffRounds, bidRounds, bingoPattern, linkPuzzles, timelineTurns, capsuleEra, capsuleEvents, riddleCount, riddleLevel, dominoTarget, factFibCards, hangmanRounds } from '../online/registry';
+import { bingoDaub, auctionLevel, auctionLots, auctionPack, feudEra, feudLevel, feudRounds, bluffLevel, bluffRounds, bidRounds, bingoPattern, linkPuzzles, timelineTurns, capsuleEra, capsuleEvents, riddleCount, riddleLevel, dominoTarget, factFibCards, hangmanRounds } from '../online/registry';
 import { WarScreen } from '../games/war/WarScreen';
 import { warLength } from '../games/war/rules';
 import { TttScreen } from '../games/ttt/TttScreen';
@@ -556,7 +556,7 @@ function GameFor({ view, online, onExit }: { view: SeatView; online: OnlineHandl
     case 'hangman':
       return <HangmanScreen {...common} rounds={hangmanRounds(config.settings?.rounds)} />;
     case 'bingo':
-      return <BingoScreen {...common} pattern={bingoPattern(config.settings?.pattern)} />;
+      return <BingoScreen {...common} pattern={bingoPattern(config.settings?.pattern)} daub={bingoDaub(config.settings?.daub)} />;
     case 'dominoes':
       return <DominoScreen {...common} target={dominoTarget(config.settings?.target)} partners={config.settings?.partners === 'on'} />;
     case 'war':

@@ -6,10 +6,10 @@ import { Icon } from '../../ui/Icon';
 import type { PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
 import { useGame, type OnlineHandle } from '../../online/useGame';
-import { FREE, LETTERS, bingoRules, isMarked, letterOf, needs, winningSquares, type BingoPattern } from './rules';
+import { FREE, LETTERS, bingoRules, canClaim, isMarked, letterOf, needs, winningSquares, type BingoPattern, type Daub } from './rules';
 
 export function soundFor(e: GameEvent): SoundName | null {
-  return e.kind === 'call' ? 'move' : e.kind === 'win' ? 'win' : null;
+  return e.kind === 'call' ? 'move' : e.kind === 'false-bingo' ? 'timeout' : e.kind === 'win' ? 'win' : null;
 }
 
 const PATTERN_NAME: Record<BingoPattern, string> = { line: 'a line', corners: 'the four corners', full: 'the full card' };
@@ -22,6 +22,7 @@ export function BingoScreen({
   onExit,
   online,
   pattern,
+  daub,
 }: {
   profiles: PlayerProfile[];
   seats: SeatController[];
@@ -30,8 +31,9 @@ export function BingoScreen({
   onExit: () => void;
   online?: OnlineHandle;
   pattern: BingoPattern;
+  daub: Daub;
 }) {
-  const config = useMemo(() => ({ seats, options: { pattern }, timerOn, turnSeconds, soundFor }), [seats, pattern, timerOn, turnSeconds]);
+  const config = useMemo(() => ({ seats, options: { pattern, daub }, timerOn, turnSeconds, soundFor }), [seats, pattern, daub, timerOn, turnSeconds]);
   const game = useGame(bingoRules, config, false, online);
   const s = game.session.game;
   const over = game.session.status.kind !== 'playing';
@@ -44,6 +46,22 @@ export function BingoScreen({
     if (!online && game.isHumanTurn && game.seat !== null) setViewer(game.seat);
   }, [online, game.isHumanTurn, game.seat]);
 
+  const self = s.daub === 'self';
+  // Marking it yourself, each card's marks live on this device: a visual aid, the win is checked against the called balls.
+  const [marks, setMarks] = useState<Record<number, number[]>>({});
+  // A new game deals new cards: clear the marks. Online every update is a fresh copy, so compare the numbers.
+  const deal = s.cards.map((c) => c.join(',')).join('|');
+  useEffect(() => setMarks({}), [deal]);
+  const marked = (seat: Seat, n: number) => (self ? n === FREE || (marks[seat] ?? []).includes(n) : isMarked(s.called, n));
+  const isHuman = (i: Seat) => (online ? i === online.mySeat : seats[i]?.kind === 'human');
+  const toggle = (seat: Seat, n: number) => {
+    if (!self || over || n === FREE || !s.called.includes(n) || !isHuman(seat)) return;
+    setMarks((m) => {
+      const cur = m[seat] ?? [];
+      return { ...m, [seat]: cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n] };
+    });
+  };
+  const lastFalse = game.session.lastEvents.find((e) => e.kind === 'false-bingo');
   const card = s.cards[viewer]!;
   const ball = s.called[s.called.length - 1];
   const won = new Set(over ? winningSquares(card, s.called, s.pattern) : []);
@@ -61,6 +79,7 @@ export function BingoScreen({
       <ul className="dm-seats">
         {profiles.map((p, i) => {
           const n = needs(s.cards[i]!, s.called, s.pattern);
+          const sub = self ? (s.falseAt[i] === s.called.length ? 'false Bingo! sits out' : seats[i]?.kind === 'computer' ? 'checks on its turn' : online && i !== online.mySeat ? 'marking…' : `${(marks[i] ?? []).length} marked`) : n === 0 ? 'BINGO!' : `needs ${n}`;
           return (
             <li key={i} className={`dm-seat bg-seat ${s.turn === i && !over ? 'active' : ''} ${viewer === i ? 'viewing' : ''}`} style={seatStyle(p)}>
               <button className="bg-seat-btn" onClick={() => setViewer(i)} aria-pressed={viewer === i} aria-label={`Show ${p.name}'s card`}>
@@ -69,7 +88,7 @@ export function BingoScreen({
                 </span>
                 <span className="dm-seat-text">
                   <span className="chip-name">{p.name}</span>
-                  <span className="chip-sub">{n === 0 ? 'BINGO!' : `needs ${n}`}</span>
+                  <span className="chip-sub">{over || !self ? (n === 0 ? 'BINGO!' : `needs ${n}`) : sub}</span>
                 </span>
               </button>
             </li>
@@ -78,7 +97,13 @@ export function BingoScreen({
       </ul>
       <TurnTimer remaining={game.remaining} total={turnSeconds * 1000} />
       <p className="turn-line" aria-live="polite">
-        {over ? 'Bingo!' : mine ? `${names[game.seat!]}, you're calling` : `${names[s.turn]} is calling…`}
+        {over
+          ? 'Bingo!'
+          : lastFalse && lastFalse.seat !== undefined
+            ? `${names[lastFalse.seat]} called a false Bingo! Sits out until the next ball.`
+            : mine
+              ? `${names[game.seat!]}, you're calling`
+              : `${names[s.turn]} is calling…`}
       </p>
       <ResultPanel status={game.session.status} profiles={profiles} onAgain={game.restart} onExit={onExit}>
         <p className="result-sub">
@@ -106,7 +131,7 @@ export function BingoScreen({
           ))}
         </div>
         {mine && !over && (
-          <button className="primary bg-call" onClick={() => game.humanMove(game.seat!, { kind: 'call' })}>
+          <button className="primary bg-call" onClick={() => game.humanMove(game.seat!, { kind: 'call', at: s.called.length })}>
             Call
           </button>
         )}
@@ -122,12 +147,24 @@ export function BingoScreen({
               {l}
             </span>
           ))}
-          {card.map((n, i) => (
-            <span key={i} className={`bg-sq ${isMarked(s.called, n) ? 'on' : ''} ${n === ball ? 'new' : ''} ${won.has(i) ? 'won' : ''}`}>
-              {n === FREE ? 'FREE' : n}
-            </span>
-          ))}
+          {card.map((n, i) =>
+            self && isHuman(viewer) && !over ? (
+              <button key={i} className={`bg-sq ${marked(viewer, n) ? 'on' : ''} ${n === ball ? 'new' : ''}`} onClick={() => toggle(viewer, n)} aria-pressed={marked(viewer, n)}>
+                {n === FREE ? 'FREE' : n}
+              </button>
+            ) : (
+              <span key={i} className={`bg-sq ${marked(viewer, n) || (over && isMarked(s.called, n)) ? 'on' : ''} ${n === ball ? 'new' : ''} ${won.has(i) ? 'won' : ''}`}>
+                {n === FREE ? 'FREE' : n}
+              </span>
+            ),
+          )}
         </div>
+        {self && isHuman(viewer) && !over && (
+          <button className="primary bg-bingo" disabled={!canClaim(s, viewer)} onClick={() => game.humanMove(viewer, { kind: 'bingo' })}>
+            {canClaim(s, viewer) ? 'BINGO!' : 'Sit out until the next ball'}
+          </button>
+        )}
+        {self && !over && <p className="bg-hint">Tap called numbers to mark them. Only called numbers can be marked.</p>}
       </section>
     </main>
   );

@@ -4748,11 +4748,11 @@ function reveal$3(s, events) {
 	return base;
 }
 /** Everyone still to guess this event may guess at once. */
-function canMove$7(s, seat) {
+function canMove$8(s, seat) {
 	return s.result.kind === "playing" && s.inPlay.includes(seat) && !s.order.includes(seat);
 }
 function legalMoves$15(s, seat) {
-	if (!canMove$7(s, seat)) return [];
+	if (!canMove$8(s, seat)) return [];
 	const [lo, hi] = yearRange(s.era);
 	return Array.from({ length: hi - lo + 1 }, (_, i) => ({
 		kind: "guess",
@@ -4761,7 +4761,7 @@ function legalMoves$15(s, seat) {
 }
 function applyMove$18(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
-	if (!canMove$7(state, seat)) throw new Error("You already locked in.");
+	if (!canMove$8(state, seat)) throw new Error("You already locked in.");
 	const y = move?.year;
 	if (move?.kind !== "guess" || !Number.isInteger(y) || y < 1980 || y > 2025) throw new Error("Pick a year.");
 	const guesses = state.guesses.map((g, i) => i === seat ? y : g);
@@ -4807,7 +4807,7 @@ var timeCapsuleRules = {
 	maxPlayers: 4,
 	setup: (players, options, rng) => createState$16(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind === "playing" ? waiting$5(s)[0] ?? null : null,
-	canMove: canMove$7,
+	canMove: canMove$8,
 	turnKey: (s) => `${s.idx}`,
 	legalMoves: legalMoves$15,
 	applyMove: (s, seat, move) => applyMove$18(s, seat, move),
@@ -21822,11 +21822,11 @@ function wrong(s, text, events) {
 	});
 	return next;
 }
-function canMove$6(s, seat) {
+function canMove$7(s, seat) {
 	return waiting$4(s).includes(seat);
 }
 function legalMoves$13(s, seat) {
-	if (!canMove$6(s, seat)) return [];
+	if (!canMove$7(s, seat)) return [];
 	if (s.phase === "bid") return nextBid(s) <= capOf(s, seat) ? [{ kind: "pass" }, { kind: "raise" }] : [{ kind: "pass" }];
 	const q = questionOf(s);
 	if (s.phase === "answer") return [{
@@ -21841,7 +21841,7 @@ function legalMoves$13(s, seat) {
 function applyMove$16(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (move?.at !== void 0 && move.at !== atOf$4(state)) throw new Error("Too late, the auction moved on.");
-	if (!canMove$6(state, seat)) throw new Error(state.phase === "steal" ? "You already locked in." : "It’s not your turn.");
+	if (!canMove$7(state, seat)) throw new Error(state.phase === "steal" ? "You already locked in." : "It’s not your turn.");
 	const events = [];
 	const clean = (t) => typeof t === "string" ? t.replace(/\s+/g, " ").trim().slice(0, 60) : "";
 	if (state.phase === "bid") {
@@ -21972,7 +21972,7 @@ var auctionRules = {
 	maxPlayers: 4,
 	setup: (players, options, rng) => createState$14(players, options ?? {}, rng),
 	currentSeat: (s) => waiting$4(s)[0] ?? null,
-	canMove: canMove$6,
+	canMove: canMove$7,
 	turnKey: (s) => atOf$4(s),
 	legalMoves: legalMoves$13,
 	applyMove: (s, seat, move) => applyMove$16(s, seat, move),
@@ -25387,11 +25387,11 @@ function strike(s, miss, events) {
 		guesses: s.guesses.map(() => null)
 	} : next;
 }
-function canMove$5(s, seat) {
+function canMove$6(s, seat) {
 	return waiting$3(s).includes(seat);
 }
 function legalMoves$12(s, seat) {
-	if (!canMove$5(s, seat)) return [];
+	if (!canMove$6(s, seat)) return [];
 	return surveyOf(s).ans.slice(0, boardSize(s)).filter((_, i) => s.found[i] === null).map((a) => ({
 		kind: "guess",
 		text: a.t
@@ -25400,7 +25400,7 @@ function legalMoves$12(s, seat) {
 function applyMove$15(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (move?.at !== void 0 && move.at !== atOf$3(state)) throw new Error("Too late, the board moved on.");
-	if (!canMove$5(state, seat)) throw new Error(state.phase === "play" ? "It’s not your turn." : "You already locked in.");
+	if (!canMove$6(state, seat)) throw new Error(state.phase === "play" ? "It’s not your turn." : "You already locked in.");
 	if (move?.kind !== "guess" || typeof move.text !== "string") throw new Error("Type an answer.");
 	const text = move.text.replace(/\s+/g, " ").trim().slice(0, 60);
 	if (!norm(text)) throw new Error("Type an answer.");
@@ -25484,7 +25484,7 @@ var feudRules = {
 	maxPlayers: 4,
 	setup: (players, options, rng) => createState$13(players, options ?? {}, rng),
 	currentSeat: (s) => waiting$3(s)[0] ?? null,
-	canMove: canMove$5,
+	canMove: canMove$6,
 	turnKey: (s) => atOf$3(s),
 	legalMoves: legalMoves$12,
 	applyMove: (s, seat, move) => applyMove$15(s, seat, move),
@@ -26569,11 +26569,11 @@ function reveal$1(s, events) {
 		idx: s.idx + 1
 	};
 }
-function canMove$4(s, seat) {
+function canMove$5(s, seat) {
 	return s.result.kind === "playing" && waiting$2(s).includes(seat);
 }
 function legalMoves$11(s, seat) {
-	if (!canMove$4(s, seat)) return [];
+	if (!canMove$5(s, seat)) return [];
 	if (s.phase === "write") return borrowed(s).slice(0, 3).map((text) => ({
 		kind: "fake",
 		text
@@ -26587,7 +26587,7 @@ function legalMoves$11(s, seat) {
 function applyMove$14(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (move?.at !== void 0 && move.at !== atOf$2(state)) throw new Error("Too late, the round moved on.");
-	if (!canMove$4(state, seat)) throw new Error("You already locked in.");
+	if (!canMove$5(state, seat)) throw new Error("You already locked in.");
 	const events = [{
 		kind: "locked",
 		seat
@@ -26663,7 +26663,7 @@ var bluffRules = {
 	maxPlayers: 4,
 	setup: (players, options, rng) => createState$12(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind === "playing" ? waiting$2(s)[0] ?? null : null,
-	canMove: canMove$4,
+	canMove: canMove$5,
 	turnKey: (s) => atOf$2(s),
 	legalMoves: legalMoves$11,
 	applyMove: applyMove$14,
@@ -28000,11 +28000,11 @@ function finish$4(s, linker, events) {
 		turn: idx % s.players
 	};
 }
-function canMove$3(s, seat) {
+function canMove$4(s, seat) {
 	return s.result.kind === "playing" && eligible(s).includes(seat);
 }
 function legalMoves$10(s, seat) {
-	if (!canMove$3(s, seat)) return [];
+	if (!canMove$4(s, seat)) return [];
 	const at = atOf$1(s);
 	if (s.phase === "link") return s.options.map((pick) => ({
 		kind: "link",
@@ -28031,7 +28031,7 @@ function legalMoves$10(s, seat) {
 }
 function applyMove$13(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
-	if (!canMove$3(state, seat)) throw new Error("You sit this one out.");
+	if (!canMove$4(state, seat)) throw new Error("You sit this one out.");
 	if (move?.at !== void 0 && move.at !== atOf$1(state)) throw new Error("Too late: the board has changed.");
 	const events = [];
 	const v = puzzleOf(state).v;
@@ -28205,7 +28205,7 @@ var hiddenLinkRules = {
 	maxPlayers: 4,
 	setup: (players, options, rng) => createState$11(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind !== "playing" ? null : eligible(s).includes(s.turn) ? s.turn : eligible(s)[0] ?? null,
-	canMove: canMove$3,
+	canMove: canMove$4,
 	turnKey: (s) => `${s.idx}:${s.phase}`,
 	legalMoves: legalMoves$10,
 	applyMove: applyMove$13,
@@ -30015,12 +30015,12 @@ function settle$1(s, ok, events) {
 	}
 	return base;
 }
-function canMove$2(s, seat) {
+function canMove$3(s, seat) {
 	if (s.result.kind !== "playing") return false;
 	return s.phase === "bid" ? waitingBids(s).includes(seat) : s.holder === seat;
 }
 function legalMoves$9(s, seat) {
-	if (!canMove$2(s, seat)) return [];
+	if (!canMove$3(s, seat)) return [];
 	if (s.phase === "prove") return [{ kind: "stop" }];
 	return Array.from({ length: maxBid(listOf(s)) - 2 + 1 }, (_, i) => ({
 		kind: "bid",
@@ -30029,7 +30029,7 @@ function legalMoves$9(s, seat) {
 }
 function applyMove$12(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
-	if (!canMove$2(state, seat)) throw new Error(state.phase === "bid" ? "You already bid." : "Only the high bidder names answers.");
+	if (!canMove$3(state, seat)) throw new Error(state.phase === "bid" ? "You already bid." : "Only the high bidder names answers.");
 	const events = [];
 	if (state.phase === "bid") {
 		const n = move?.kind === "bid" ? move.n : NaN;
@@ -30121,7 +30121,7 @@ var bidProveRules = {
 	maxPlayers: 4,
 	setup: (players, options, rng) => createState$10(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind !== "playing" ? null : s.phase === "bid" ? waitingBids(s)[0] ?? null : s.holder,
-	canMove: canMove$2,
+	canMove: canMove$3,
 	turnKey: (s) => `${s.round}:${s.phase}`,
 	legalMoves: legalMoves$9,
 	applyMove: (s, seat, move) => applyMove$12(s, seat, move),
@@ -31847,11 +31847,11 @@ function advance(s, events) {
 		passed: []
 	};
 }
-function canMove$1(s, seat) {
+function canMove$2(s, seat) {
 	return s.result.kind === "playing" && waiting$1(s).includes(seat);
 }
 function legalMoves$8(s, seat) {
-	return canMove$1(s, seat) ? [{
+	return canMove$2(s, seat) ? [{
 		kind: "pass",
 		at: atOf(s)
 	}, {
@@ -31862,7 +31862,7 @@ function legalMoves$8(s, seat) {
 }
 function applyMove$11(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
-	if (!canMove$1(state, seat)) throw new Error(state.out.includes(seat) ? "You are out for this riddle." : "Wait for the next line.");
+	if (!canMove$2(state, seat)) throw new Error(state.out.includes(seat) ? "You are out for this riddle." : "Wait for the next line.");
 	if (move?.at !== void 0 && move.at !== atOf(state)) {
 		if (move.kind === "pass" || move.at.split(":")[0] !== String(state.idx)) throw new Error("Too late: that one has moved on.");
 	}
@@ -31945,7 +31945,7 @@ var riddleRules = {
 	maxPlayers: 4,
 	setup: (players, options, rng) => createState$9(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind === "playing" ? waiting$1(s)[0] ?? null : null,
-	canMove: canMove$1,
+	canMove: canMove$2,
 	turnKey: atOf,
 	legalMoves: legalMoves$8,
 	applyMove: (s, seat, move) => applyMove$11(s, seat, move),
@@ -33219,7 +33219,7 @@ function reveal(s, events) {
 	return base;
 }
 function legalMoves$7(s, seat) {
-	return canMove(s, seat) ? [{
+	return canMove$1(s, seat) ? [{
 		kind: "call",
 		fact: true
 	}, {
@@ -33228,12 +33228,12 @@ function legalMoves$7(s, seat) {
 	}] : [];
 }
 /** Everyone still to call this card may call at once. */
-function canMove(s, seat) {
+function canMove$1(s, seat) {
 	return s.result.kind === "playing" && s.inPlay.includes(seat) && !s.order.includes(seat);
 }
 function applyMove$10(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
-	if (!canMove(state, seat)) throw new Error("You already called this one.");
+	if (!canMove$1(state, seat)) throw new Error("You already called this one.");
 	if (move?.kind !== "call" || typeof move.fact !== "boolean") throw new Error("Call Fact or Fib.");
 	const picks = state.picks.map((p, i) => i === seat ? move.fact : p);
 	const s = {
@@ -33275,7 +33275,7 @@ var factFibRules = {
 	maxPlayers: 4,
 	setup: (players, options, rng) => createState$8(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind === "playing" ? waiting(s)[0] ?? null : null,
-	canMove,
+	canMove: canMove$1,
 	turnKey: (s) => `${s.idx}`,
 	legalMoves: legalMoves$7,
 	applyMove: (s, seat, move) => applyMove$10(s, seat, move),
@@ -33733,6 +33733,7 @@ var PATTERNS = [
 	"corners",
 	"full"
 ];
+var DAUBS = ["auto", "self"];
 function makeCard(rng) {
 	const columns = Array.from({ length: 5 }, (_, c) => shuffle$2(Array.from({ length: 15 }, (_, i) => c * 15 + i + 1), rng).slice(0, 5));
 	const card = Array.from({ length: 25 }, (_, i) => columns[i % 5][Math.floor(i / 5)]);
@@ -33785,22 +33786,65 @@ function needs(card, called, pattern) {
 }
 function createState$6(players, options, rng) {
 	if (players < 2 || players > 4) throw new Error("Bingo needs 2–4 players");
+	const pattern = PATTERNS.includes(options.pattern) ? options.pattern : "line";
+	const daub = DAUBS.includes(options.daub) ? options.daub : "auto";
 	return {
 		players,
-		pattern: PATTERNS.includes(options.pattern) ? options.pattern : "line",
+		pattern,
 		cards: Array.from({ length: players }, () => makeCard(rng)),
 		called: [],
 		turn: 0,
+		daub,
+		falseAt: Array.from({ length: players }, () => null),
 		result: { kind: "playing" }
 	};
 }
+/** May this seat call "Bingo!" right now? */
+var canClaim = (s, seat) => s.daub === "self" && s.result.kind === "playing" && s.falseAt[seat] !== s.called.length;
+/** The caller calls; when marking it yourself, anyone may call Bingo at any time. */
+function canMove(s, seat) {
+	return s.result.kind === "playing" && (seat === s.turn || s.daub === "self" && seat >= 0 && seat < s.players);
+}
 function legalMoves$5(s, seat) {
-	return s.result.kind === "playing" && seat === s.turn && s.called.length < 75 ? [{ kind: "call" }] : [];
+	if (s.result.kind !== "playing") return [];
+	const moves = seat === s.turn && s.called.length < 75 ? [{ kind: "call" }] : [];
+	if (canClaim(s, seat) && needs(s.cards[seat], s.called, s.pattern) === 0) moves.unshift({ kind: "bingo" });
+	return moves;
 }
 function applyMove$8(s, seat, move, rng) {
 	if (s.result.kind !== "playing") throw new Error("game over");
+	if (move?.kind === "bingo") {
+		if (!canClaim(s, seat)) throw new Error(s.daub === "self" ? "Wait for the next ball before calling Bingo again." : "Cards are checked for you.");
+		if (needs(s.cards[seat], s.called, s.pattern) === 0) return {
+			state: {
+				...s,
+				result: {
+					kind: "won",
+					winners: [seat]
+				}
+			},
+			events: [{
+				kind: "bingo",
+				seat
+			}, {
+				kind: "win",
+				winners: [seat]
+			}]
+		};
+		return {
+			state: {
+				...s,
+				falseAt: s.falseAt.map((f, i) => i === seat ? s.called.length : f)
+			},
+			events: [{
+				kind: "false-bingo",
+				seat
+			}]
+		};
+	}
 	if (seat !== s.turn) throw new Error("not your turn");
 	if (move?.kind !== "call" || s.called.length >= 75) throw new Error("Tap Call to draw a ball.");
+	if (move.at !== void 0 && move.at !== s.called.length) throw new Error("That ball was already called.");
 	const left = Array.from({ length: 75 }, (_, i) => i + 1).filter((n) => !s.called.includes(n));
 	const ball = left[randomInt(rng, left.length)];
 	const called = [...s.called, ball];
@@ -33809,7 +33853,7 @@ function applyMove$8(s, seat, move, rng) {
 		seat,
 		ball
 	}];
-	const winners = s.cards.flatMap((card, i) => needs(card, called, s.pattern) === 0 ? [i] : []);
+	const winners = s.daub === "self" ? [] : s.cards.flatMap((card, i) => needs(card, called, s.pattern) === 0 ? [i] : []);
 	if (winners.length) {
 		events.push({
 			kind: "win",
@@ -33842,6 +33886,22 @@ function onTimeout$5(s, seat) {
 		state: s,
 		events: []
 	};
+	if (s.called.length >= 75) {
+		const winners = s.cards.flatMap((card, i) => needs(card, s.called, s.pattern) === 0 ? [i] : []);
+		return {
+			state: {
+				...s,
+				result: {
+					kind: "won",
+					winners
+				}
+			},
+			events: [{
+				kind: "win",
+				winners
+			}]
+		};
+	}
 	return applyMove$8(s, seat, { kind: "call" }, cryptoRng());
 }
 var bingoRules = {
@@ -33850,11 +33910,16 @@ var bingoRules = {
 	maxPlayers: 4,
 	setup: (players, options, rng) => createState$6(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
+	canMove,
+	turnKey: (s) => `${s.called.length}`,
 	legalMoves: legalMoves$5,
 	applyMove: applyMove$8,
 	onTimeout: onTimeout$5,
 	status: (s) => s.result,
-	chooseMove: () => ({ kind: "call" })
+	chooseMove: (s, seat) => canClaim(s, seat) && needs(s.cards[seat], s.called, s.pattern) === 0 ? { kind: "bingo" } : {
+		kind: "call",
+		at: s.called.length
+	}
 };
 // src/games/dominoes/rules.ts
 var TARGETS = [
@@ -38706,8 +38771,12 @@ var ONLINE_GAMES = {
 	bingo: {
 		rules: bingoRules,
 		turnSeconds: 10,
-		options: (c) => ({ pattern: bingoPattern(c.settings?.pattern) }),
-		redact: same
+		options: (c) => ({
+			pattern: bingoPattern(c.settings?.pattern),
+			daub: bingoDaub(c.settings?.daub)
+		}),
+		redact: same,
+		concurrent: true
 	},
 	dominoes: {
 		rules: dominoRules,
@@ -38869,6 +38938,10 @@ function capsuleEra(raw) {
 function hangmanRounds(raw) {
 	const n = Number(raw);
 	return ROUND_OPTIONS.includes(n) ? n : 3;
+}
+/** Bingo marking; unknown values become automatic. */
+function bingoDaub(raw) {
+	return DAUBS.includes(raw) ? raw : "auto";
 }
 /** Bingo winning pattern; unknown values become a line. */
 function bingoPattern(raw) {
@@ -39435,7 +39508,7 @@ var GAMES = [
 		settings: [{
 			id: "pattern",
 			label: "Win with",
-			hint: "Cards are daubed for you, so nobody misses a number.",
+			hint: "Any row, column or diagonal; the four corners; or every square.",
 			options: [
 				{
 					id: "line",
@@ -39450,6 +39523,17 @@ var GAMES = [
 					label: "Full card"
 				}
 			]
+		}, {
+			id: "daub",
+			label: "Marking",
+			hint: "Automatic daubs every card and spots the winner. Mark it yourself: tap your own numbers and race to call Bingo! A false call sits you out until the next ball.",
+			options: [{
+				id: "auto",
+				label: "Automatic"
+			}, {
+				id: "self",
+				label: "Mark it yourself"
+			}]
 		}]
 	},
 	{

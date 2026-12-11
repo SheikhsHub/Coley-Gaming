@@ -290,7 +290,7 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: [
         'Everyone gets a 5×5 card: B 1–15, I 16–30, N 31–45 with a free centre, G 46–60, O 61–75.',
         'Players take turns as the caller. Tap Call to draw a ball.',
-        'Cards are daubed for you, so nobody misses a number.',
+        'Automatic marking daubs every card for you. Mark it yourself: tap the called numbers on your own card and race to tap Bingo! first. A false Bingo sits you out until the next ball.',
         'First card to complete the pattern (a line, four corners or the full card) wins. Two cards finishing together share the win.',
         'Tap a player to look at their card and see how many squares they still need.',
       ],

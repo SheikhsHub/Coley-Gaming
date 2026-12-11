@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { GameEvent, GameRules, Rng, Seat } from '../engine/types';
-import { playComputerTurn, playMove, startSession, tick, type SeatController, type SessionState } from '../engine/session';
+import { mayMove, playComputerTurn, playMove, startSession, tick, type SeatController, type SessionState } from '../engine/session';
 import { createTimer, remainingMs, startTurn } from '../engine/timer';
 import { cryptoRng } from '../engine/rng';
 import { play, type SoundName } from './sound';
@@ -79,7 +79,7 @@ export function useLocalGame<S, M, O>(rules: GameRules<S, M, O>, config: LocalGa
   const humanMove = useCallback(
     (by: Seat, move: M) => {
       setSession((s) => {
-        if (s.status.kind !== 'playing' || rules.currentSeat(s.game) !== by || s.seats[by]?.kind !== 'human') return s;
+        if (s.status.kind !== 'playing' || !mayMove(rules, s.game, by) || s.seats[by]?.kind !== 'human') return s;
         // Ignore a move the rules reject (e.g. a stale tap) instead of crashing.
         try {
           return playMove(rules, s, by, move, rng, Date.now());

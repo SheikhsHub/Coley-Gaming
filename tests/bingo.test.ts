@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyMove, bingoRules, createState, FREE, makeCard, needs, onTimeout, winningSquares, type BingoState } from '../src/games/bingo/rules';
+import { applyMove, bingoRules, canClaim, createState, FREE, makeCard, needs, onTimeout, winningSquares, type BingoState } from '../src/games/bingo/rules';
 import { seededRng } from '../src/engine/rng';
 
 const r = () => seededRng(5);
@@ -52,5 +52,38 @@ describe('Bingo', () => {
     let g = s;
     for (let i = 0; i < 80 && g.result.kind === 'playing'; i++) g = bingoRules.applyMove(g, g.turn, bingoRules.chooseMove(g, g.turn, 'simple', r()), seededRng(i)).state;
     expect(g.result.kind).toBe('won');
+  });
+});
+
+describe('Bingo, marking it yourself', () => {
+  it('never wins automatically, punishes a false Bingo until the next ball, and pays a true one', () => {
+    const rng = seededRng(2);
+    let s = createState(2, { pattern: 'corners', daub: 'self' }, rng);
+    expect(bingoRules.canMove!(s, 1)).toBe(true);
+    const t = applyMove(s, 1, { kind: 'bingo' }, rng);
+    expect(t.events[0]!.kind).toBe('false-bingo');
+    s = t.state;
+    expect(canClaim(s, 1)).toBe(false);
+    expect(() => applyMove(s, 1, { kind: 'bingo' }, rng)).toThrow(/next ball/);
+    s = applyMove(s, 0, { kind: 'call', at: 0 }, rng).state;
+    expect(canClaim(s, 1)).toBe(true);
+    expect(() => applyMove(s, 1, { kind: 'call', at: 0 }, rng)).toThrow();
+    // Call balls until a card is done: nobody wins until they claim it.
+    while (needs(s.cards[0]!, s.called, 'corners') > 0 && needs(s.cards[1]!, s.called, 'corners') > 0) s = applyMove(s, s.turn, { kind: 'call', at: s.called.length }, rng).state;
+    expect(s.result.kind).toBe('playing');
+    const done = needs(s.cards[0]!, s.called, 'corners') === 0 ? 0 : 1;
+    const w = applyMove(s, done, { kind: 'bingo' }, rng).state;
+    expect(w.result).toEqual({ kind: 'won', winners: [done] });
+  });
+
+  it('a computer claims its own Bingo when it is its turn', () => {
+    const rng = seededRng(6);
+    let s = bingoRules.setup(3, { pattern: 'line', daub: 'self' }, rng);
+    let guard = 0;
+    while (s.result.kind === 'playing' && guard++ < 400) {
+      const seat = bingoRules.currentSeat(s)!;
+      s = bingoRules.applyMove(s, seat, bingoRules.chooseMove(s, seat, 'simple', rng), rng).state;
+    }
+    expect(s.result.kind).toBe('won');
   });
 });

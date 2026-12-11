@@ -58,6 +58,10 @@ export type RoomRequest =
   | { action: 'join'; code: string; name: string }
   | { action: 'view'; code: string }
   | { action: 'start'; code: string }
+  /** Ends the current game; everyone returns to the room lobby. */
+  | { action: 'lobby'; code: string }
+  /** In the lobby: choose another game for the same people. */
+  | { action: 'switch'; code: string; config: Pick<RoomConfig, 'game' | 'variant' | 'settings'> & { timerOn?: boolean } }
   | { action: 'move'; code: string; version: number; move: unknown }
   | { action: 'tick'; code: string }
   | { action: 'step'; code: string };

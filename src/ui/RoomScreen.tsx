@@ -3,7 +3,7 @@
  * the room until the host starts, then play with this device as one seat.
  */
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { gameById, turnSeconds } from '../games/catalog';
+import { GAMES, gameById, turnSeconds, type GameInfo } from '../games/catalog';
 import type { SeatController } from '../engine/session';
 import { UtttScreen } from '../games/uttt/UtttScreen';
 import { CheckersScreen } from '../games/checkers/CheckersScreen';
@@ -18,7 +18,7 @@ import { CorneredScreen } from '../games/cornered/CorneredScreen';
 import { SpadesScreen } from '../games/spades/SpadesScreen';
 import { roomCall } from '../online/client';
 import { CODE_RE, type RoomConfig, type SeatView } from '../online/protocol';
-import { imposterOptions, mysteryOptions, spadesSettings } from '../online/registry';
+import { imposterOptions, isOnlineGame, mysteryOptions, spadesSettings } from '../online/registry';
 import { seatControllers, useRoomView, type OnlineHandle } from '../online/useOnlineGame';
 import { Icon } from './Icon';
 import { colourHex } from './players';
@@ -154,35 +154,46 @@ export function JoinRoom({
   );
 }
 
-/** A created or joined room: the waiting room, then the game. */
+/**
+ * A created or joined room. The room outlives each game: from a game anyone
+ * can take everyone back to the room lobby, pick another game, and start it.
+ */
 export function RoomScreen({
   initial,
   onExit: leave,
-  confirmLeave,
+  onGame,
 }: {
   initial: SeatView;
   onExit: () => void;
-  confirmLeave?: (message: string, then: () => void) => () => void;
+  /** Tells the app which game the room is on (for the rules button). */
+  onGame?: (game: string) => void;
 }) {
   useEffect(() => rememberRoom(initial.code), [initial.code]);
   const onExit = useCallback(() => {
     rememberRoom(null);
     leave();
   }, [leave]);
-  const [started, setStarted] = useState<SeatView | null>(initial.phase === 'lobby' ? null : initial);
-  const leaveGame = confirmLeave ? confirmLeave('Leave this room? You can rejoin with the same code.', onExit) : onExit;
-  if (started) return <RoomGame view={started} onExit={leaveGame} />;
-  return <WaitingRoom initial={initial} onStarted={setStarted} onExit={onExit} />;
+  // The view this screen was last switched by: a game start, a return to the lobby, or a new seat.
+  const [current, setCurrent] = useState<SeatView>(initial);
+  const [game, setGame] = useState(initial.config.game);
+  useEffect(() => onGame?.(game), [game, onGame]);
+  const onLobbyView = useCallback(
+    (v: SeatView) => {
+      setGame(v.config.game);
+      if (v.phase !== 'lobby' || v.seat !== current.seat) setCurrent(v);
+    },
+    [current.seat],
+  );
+  if (current.phase !== 'lobby') return <RoomGame key={`game-${current.version}`} view={current} onLobby={setCurrent} onExit={onExit} />;
+  return <WaitingRoom key={`lobby-${current.seat}`} initial={current} onView={onLobbyView} onExit={onExit} />;
 }
 
-function WaitingRoom({ initial, onStarted, onExit }: { initial: SeatView; onStarted: (v: SeatView) => void; onExit: () => void }) {
-  const onView = useCallback((v: SeatView) => v.phase !== 'lobby' && onStarted(v), [onStarted]);
+function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (v: SeatView) => void; onExit: () => void }) {
   const { view, live, accept } = useRoomView(initial.code, initial.seat, initial, onView);
+  const [picking, setPicking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const game = gameById(view.config.game);
-  const me = view.members.find((m) => m.seat === view.seat);
-  const iAmHost = me?.userId === view.host;
   const waitingFor = view.config.seats.filter((s) => s === 'remote').length - view.members.length;
   const link = roomLink(view.code);
 
@@ -226,6 +237,16 @@ function WaitingRoom({ initial, onStarted, onExit }: { initial: SeatView; onStar
         <span className={`live ${live ? 'on' : ''}`}>{live ? 'Connected' : 'Connecting…'}</span>
       </section>
 
+      <section className="room-game" aria-label="Game">
+        <p>
+          Playing next: <strong>{game?.name ?? view.config.game}</strong>
+          {variantLabel(game, view.config.variant) && <span> · {variantLabel(game, view.config.variant)}</span>}
+        </p>
+        <button className="secondary" onClick={() => setPicking(true)}>
+          Pick another game
+        </button>
+      </section>
+
       <ol className="seats">
         {view.config.profiles.map((p, i) => {
           const kind = view.config.seats[i];
@@ -251,29 +272,185 @@ function WaitingRoom({ initial, onStarted, onExit }: { initial: SeatView; onStar
 
       {error && <p className="warn">{error}</p>}
       <div className="actions">
-        {iAmHost ? (
-          <button className="primary" disabled={waitingFor > 0} onClick={() => void start()}>
-            {waitingFor > 0 ? `Waiting for ${waitingFor} more` : 'Start game'}
-          </button>
-        ) : (
-          <p className="note">Waiting for the host to start the game.</p>
-        )}
+        <button className="primary" disabled={waitingFor > 0} onClick={() => void start()}>
+          {waitingFor > 0 ? `Waiting for ${waitingFor} more` : 'Start game'}
+        </button>
       </div>
+      <p className="note">Anyone in the room can pick the game or start it. New people can join with the code while you are here.</p>
+      {picking && (
+        <GamePicker
+          people={view.members.length}
+          current={view.config}
+          onClose={() => setPicking(false)}
+          onPick={async (config) => {
+            const r = await roomCall({ action: 'switch', code: view.code, config });
+            if (!r.ok) return r.error;
+            accept(r.view);
+            setPicking(false);
+            return null;
+          }}
+        />
+      )}
     </main>
   );
 }
 
-function RoomGame({ view, onExit }: { view: SeatView; onExit: () => void }) {
+function variantLabel(game: GameInfo | undefined, variant: string | undefined): string | null {
+  return game?.variants?.find((v) => v.id === variant)?.label ?? null;
+}
+
+/** Games this many people can play together online (computers fill missing seats where allowed). */
+function roomGames(people: number): GameInfo[] {
+  return GAMES.filter((g) => g.ready && isOnlineGame(g.id) && people <= g.maxPlayers && (!g.humansOnly || people >= g.minPlayers));
+}
+
+function GamePicker({
+  people,
+  current,
+  onPick,
+  onClose,
+}: {
+  people: number;
+  current: RoomConfig;
+  onPick: (config: { game: RoomConfig['game']; variant?: string; settings?: Record<string, string> }) => Promise<string | null>;
+  onClose: () => void;
+}) {
+  const games = roomGames(people);
+  const [id, setId] = useState<string>(games.some((g) => g.id === current.game) ? current.game : (games[0]?.id ?? ''));
+  const game = games.find((g) => g.id === id);
+  const variants = (game?.variants ?? []).filter((v) => v.id !== game?.wordsInputVariant);
+  const [variant, setVariant] = useState<string | undefined>(id === current.game ? current.variant : undefined);
+  const [settings, setSettings] = useState<Record<string, string>>(id === current.game ? (current.settings ?? {}) : {});
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const chosenVariant = variants.some((v) => v.id === variant) ? variant : variants[0]?.id;
+  const filled = game ? Math.max(0, game.minPlayers - people) : 0;
+
+  return (
+    <div className="sheet-backdrop" onClick={onClose}>
+      <section className="sheet" role="dialog" aria-modal="true" aria-label="Pick a game" onClick={(e) => e.stopPropagation()}>
+        <div className="sheet-head">
+          <h2>Pick a game</h2>
+          <button className="ghost" onClick={onClose}>
+            Close
+          </button>
+        </div>
+        <p className="note">
+          {people} {people === 1 ? 'person' : 'people'} in the room. Games that fit are shown.
+        </p>
+        <div className="chips room-pick">
+          {games.map((g) => (
+            <button
+              key={g.id}
+              className={`chip wide ${g.id === id ? 'on' : ''}`}
+              aria-pressed={g.id === id}
+              onClick={() => {
+                setId(g.id);
+                setVariant(undefined);
+                setSettings({});
+                setError(null);
+              }}
+            >
+              {g.name}
+            </button>
+          ))}
+        </div>
+        {game && (
+          <>
+            <p className="note">{game.tagline}</p>
+            {variants.length > 0 && (
+              <div className="sheet-section">
+                <h3>Version</h3>
+                <div className="chips">
+                  {variants.map((v) => (
+                    <button key={v.id} className={`chip wide ${v.id === chosenVariant ? 'on' : ''}`} aria-pressed={v.id === chosenVariant} onClick={() => setVariant(v.id)}>
+                      {v.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {(game.settings ?? []).map((st) => {
+              const value = settings[st.id] ?? st.options[0]!.id;
+              return (
+                <div className="sheet-section" key={st.id}>
+                  <h3>{st.label}</h3>
+                  <div className="chips">
+                    {st.options.map((o) => (
+                      <button key={o.id} className={`chip wide ${o.id === value ? 'on' : ''}`} aria-pressed={o.id === value} onClick={() => setSettings({ ...settings, [st.id]: o.id })}>
+                        {o.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+            {filled > 0 && <p className="note">Needs {game.minPlayers} players: {filled === 1 ? 'a computer takes' : `${filled} computers take`} the empty {filled === 1 ? 'seat' : 'seats'} until someone joins.</p>}
+          </>
+        )}
+        {error && <p className="warn">{error}</p>}
+        <div className="actions">
+          <button
+            className="primary"
+            disabled={!game || busy}
+            onClick={async () => {
+              if (!game || !isOnlineGame(game.id)) return;
+              setBusy(true);
+              const err = await onPick({ game: game.id, variant: chosenVariant, settings });
+              setBusy(false);
+              setError(err);
+            }}
+          >
+            {busy ? 'Choosing…' : `Choose ${game?.name ?? ''}`}
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function RoomGame({ view, onLobby, onExit }: { view: SeatView; onLobby: (v: SeatView) => void; onExit: () => void }) {
+  const [menu, setMenu] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<{ text: string; key: number } | null>(null);
   const onError = useCallback((text: string) => {
     const key = Date.now();
     setToast({ text, key });
     setTimeout(() => setToast((t) => (t?.key === key ? null : t)), 4000);
   }, []);
-  const [online] = useState(() => ({ code: view.code, mySeat: view.seat, initial: view, onError }));
+  const onView = useCallback((v: SeatView) => v.phase === 'lobby' && onLobby(v), [onLobby]);
+  const [online] = useState(() => ({ code: view.code, mySeat: view.seat, initial: view, onError, onView }));
+  const over = () => Boolean(document.querySelector('.result'));
+  const backToLobby = async () => {
+    setBusy(true);
+    const r = await roomCall({ action: 'lobby', code: view.code });
+    setBusy(false);
+    if (r.ok) onLobby(r.view);
+    else onError(r.error);
+  };
   return (
     <>
-      <GameFor view={view} online={online} onExit={onExit} />
+      <GameFor view={view} online={online} onExit={() => setMenu(true)} />
+      {menu && (
+        <div className="sheet-backdrop" onClick={() => setMenu(false)}>
+          <section className="sheet room-menu" role="dialog" aria-modal="true" aria-label="Leave this game" onClick={(e) => e.stopPropagation()}>
+            <div className="sheet-head">
+              <h2>Room {view.code}</h2>
+            </div>
+            <button className="primary" disabled={busy} onClick={() => void backToLobby()}>
+              Back to room lobby
+            </button>
+            <p className="note">{over() ? 'Everyone goes back to the room to pick the next game.' : 'Ends this game for everyone. You all stay in the room and can pick another game.'}</p>
+            <button className="secondary" onClick={onExit}>
+              Leave the room
+            </button>
+            <p className="note">Just you. You can rejoin with the code.</p>
+            <button className="ghost" onClick={() => setMenu(false)}>
+              Keep playing
+            </button>
+          </section>
+        </div>
+      )}
       {toast && (
         <p className="room-toast" role="alert">
           {toast.text}

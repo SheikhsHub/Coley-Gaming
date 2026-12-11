@@ -52,17 +52,56 @@ describe('online rooms', () => {
     expect(await svc.handle('a', { action: 'create', config: config('morris', ['remote', 'remote', 'remote']), name: 'A' })).toMatchObject({ ok: false });
   });
 
-  it('only the host starts, and only once everyone has joined', async () => {
+  it('any member starts, only once everyone has joined', async () => {
     const { svc } = setup();
     const v = ok(await svc.handle('host', { action: 'create', config: config('go', ['remote', 'remote'], { variant: '9' }), name: 'A' }));
     expect(await svc.handle('host', { action: 'start', code: v.code })).toMatchObject({ ok: false, error: expect.stringContaining('Waiting') });
     ok(await svc.handle('g', { action: 'join', code: v.code, name: 'B' }));
-    expect(await svc.handle('g', { action: 'start', code: v.code })).toMatchObject({ ok: false, error: expect.stringContaining('host') });
-    const s = ok(await svc.handle('host', { action: 'start', code: v.code }));
+    expect(await svc.handle('stranger', { action: 'start', code: v.code })).toMatchObject({ ok: false });
+    const s = ok(await svc.handle('g', { action: 'start', code: v.code }));
+    // A second Start while running changes nothing.
+    expect(ok(await svc.handle('host', { action: 'start', code: v.code })).version).toBe(s.version);
     expect(s.phase).toBe('playing');
     expect(s.turnSeat).toBe(0);
     expect(s.deadline).toBe(s.serverNow + 30_000);
     expect(await svc.handle('late', { action: 'join', code: v.code, name: 'C' })).toMatchObject({ ok: false, error: expect.stringContaining('started') });
+  });
+
+  it('goes back to the room lobby and switches game with the same people', async () => {
+    const { svc } = setup();
+    const v = ok(await svc.handle('h', { action: 'create', config: config('spades', ['remote', 'simple', 'remote', 'simple']), name: 'Omar' }));
+    ok(await svc.handle('g', { action: 'join', code: v.code, name: 'Bev' }));
+    ok(await svc.handle('h', { action: 'start', code: v.code }));
+    expect(await svc.handle('g', { action: 'switch', code: v.code, config: { game: 'morris' } })).toMatchObject({ ok: false, error: expect.stringContaining('lobby') });
+    expect(await svc.handle('x', { action: 'lobby', code: v.code })).toMatchObject({ ok: false });
+    const l = ok(await svc.handle('g', { action: 'lobby', code: v.code }));
+    expect([l.phase, l.game, l.seat]).toEqual(['lobby', null, 2]);
+    // Too many people for Morris? No: two people fit. Mystery needs 4, so computers fill.
+    const m = ok(await svc.handle('g', { action: 'switch', code: v.code, config: { game: 'morris' } }));
+    expect(m.config.game).toBe('morris');
+    expect(m.config.seats).toEqual(['remote', 'remote']);
+    expect(m.members.map((x) => [x.seat, x.name])).toEqual([[0, 'Omar'], [1, 'Bev']]);
+    expect(m.seat).toBe(1);
+    expect(m.config.profiles.map((p) => p.name)).toEqual(['Omar', 'Bev']);
+    const c = ok(await svc.handle('h', { action: 'switch', code: v.code, config: { game: 'checkers', variant: 'modern' } }));
+    expect(c.config.variant).toBe('modern');
+    // People-only games need enough people.
+    expect(await svc.handle('h', { action: 'switch', code: v.code, config: { game: 'imposter' } })).toMatchObject({ ok: false, error: expect.stringContaining('3 people') });
+    // A late arrival joins in the lobby: a seat is added when the game allows it.
+    ok(await svc.handle('h', { action: 'switch', code: v.code, config: { game: 'ultimate-ttt' } }));
+    const late = ok(await svc.handle('late', { action: 'join', code: v.code, name: 'Cee' }));
+    expect(late.seat).toBe(2);
+    expect(late.config.seats).toEqual(['remote', 'remote', 'remote']);
+    expect(new Set(late.config.profiles.map((p) => p.icon)).size).toBe(3);
+    const s = ok(await svc.handle('late', { action: 'start', code: v.code }));
+    expect(s.phase).toBe('playing');
+    // Spades needs 4: computers fill the empty seat; a newcomer later takes a computer's place.
+    ok(await svc.handle('h', { action: 'lobby', code: v.code }));
+    const sp = ok(await svc.handle('h', { action: 'switch', code: v.code, config: { game: 'spades' } }));
+    expect(sp.config.seats).toEqual(['remote', 'remote', 'remote', 'simple']);
+    const d = ok(await svc.handle('d', { action: 'join', code: v.code, name: 'Dee' }));
+    expect([d.seat, d.config.seats[3], d.config.profiles[3]!.name]).toEqual([3, 'remote', 'Dee']);
+    expect(await svc.handle('e', { action: 'join', code: v.code, name: 'Eve' })).toEqual({ ok: false, error: 'This room is full.' });
   });
 
   it('applies moves only for the seat whose turn it is, with version checks', async () => {

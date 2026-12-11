@@ -636,3 +636,10 @@ fieldset.variants { flex-wrap: wrap; }
 .mx-legend summary { cursor: pointer; font-weight: 700; }
 .mx-legend p { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 0; }
 .mx-dossier .mx-persona { padding-right: 40px; }
+
+/* Room lobby: the game the room plays next, the game picker, the in-game room menu */
+.room-game { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; margin-bottom: 16px; border-radius: 18px; background: var(--white); box-shadow: var(--shadow); }
+.room-game p { margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.room-menu { display: grid; gap: 8px; }
+.room-menu .note { margin: 0 0 8px; }

@@ -54,12 +54,14 @@ export function App() {
   const [screen, setScreen] = useState<Screen>(firstScreen);
   const [muted, setMutedState] = useState(isMuted);
   const [rulesOpen, setRulesOpen] = useState(false);
+  // The game a room is on now (it can change while the room stays open).
+  const [roomGame, setRoomGame] = useState<string | null>(null);
   // The game whose rules the "?" button shows, on screens where a game is in play.
   const rulesGame =
     screen.name === 'play' || screen.name === 'practice' || screen.name === 'setup'
       ? screen.game
       : screen.name === 'room'
-        ? gameById(screen.view.config.game)
+        ? gameById(roomGame ?? screen.view.config.game)
         : undefined;
   const toSetup = (game: GameInfo) => setScreen({ name: 'setup', game });
   const toLobby = () => setScreen({ name: 'lobby' });
@@ -90,7 +92,7 @@ export function App() {
       {rulesOpen && rulesGame && <RulesSheet gameId={rulesGame.id} title={rulesGame.name} onClose={() => setRulesOpen(false)} />}
       {screen.name === 'lobby' && <Lobby onPick={toSetup} onJoin={onlineAvailable ? () => setScreen({ name: 'join' }) : undefined} />}
       {screen.name === 'join' && <JoinRoom code={screen.code} resume={screen.resume} onBack={toLobby} onJoined={(view) => setScreen({ name: 'room', view })} />}
-      {screen.name === 'room' && <RoomScreen key={screen.view.code} initial={screen.view} onExit={toLobby} confirmLeave={confirmLeave} />}
+      {screen.name === 'room' && <RoomScreen key={screen.view.code} initial={screen.view} onExit={toLobby} onGame={setRoomGame} />}
       {screen.name === 'setup' && (
         <Setup
           game={screen.game}

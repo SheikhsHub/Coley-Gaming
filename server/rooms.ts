@@ -16,6 +16,7 @@ import { cryptoRng } from '../src/engine/rng';
 import type { Rng, Seat } from '../src/engine/types';
 import { PLAYER_COLOURS, PLAYER_ICONS, type PlayerProfile } from '../src/ui/players';
 import { ONLINE_GAMES, isOnlineGame } from '../src/online/registry';
+import { gameById } from '../src/games/catalog';
 import {
   CODE_ALPHABET,
   CODE_RE,
@@ -97,6 +98,37 @@ function cleanConfig(raw: unknown): RoomConfig {
     variant: typeof c.variant === 'string' ? c.variant.slice(0, 20) : undefined,
     settings,
   };
+}
+
+/** A profile for a new seat: an icon and colour no other seat uses. */
+function freshProfile(taken: PlayerProfile[], name: string): PlayerProfile {
+  const icon = PLAYER_ICONS.map((i) => i.id).find((id) => !taken.some((p) => p.icon === id)) ?? PLAYER_ICONS[0]!.id;
+  const colour = PLAYER_COLOURS.map((c) => c.id).find((id) => !taken.some((p) => p.colour === id)) ?? PLAYER_COLOURS[0]!.id;
+  return { name, icon, colour } as PlayerProfile;
+}
+
+/**
+ * Moves the room to another game while everyone stays in it. People keep
+ * their order, name, icon and colour; seats left open by people who never
+ * joined are dropped; computers fill up to the new game's minimum.
+ */
+function switchConfig(room: RoomRecord, raw: unknown): { config: RoomConfig; members: Member[] } {
+  const c = (raw ?? {}) as Partial<RoomConfig>;
+  if (typeof c.game !== 'string' || !isOnlineGame(c.game)) fail('That game cannot be played online.');
+  const game = ONLINE_GAMES[c.game as RoomConfig['game']];
+  const people = [...room.members].sort((a, b) => a.seat - b.seat);
+  if (people.length > game.rules.maxPlayers) fail(`That game is for up to ${game.rules.maxPlayers} players.`);
+  // People-only at setup (catalog) stays people-only here: no computers fill in.
+  const humansOnly = game.humansOnly || gameById(c.game as string)?.humansOnly;
+  if (humansOnly && people.length < game.rules.minPlayers) fail(`That game needs at least ${game.rules.minPlayers} people.`);
+  const profiles: PlayerProfile[] = people.map((m) => ({ ...room.config.profiles[m.seat]!, name: m.name }));
+  const seats: RoomConfig['seats'] = people.map(() => 'remote');
+  while (seats.length < game.rules.minPlayers) {
+    profiles.push(freshProfile(profiles, `Computer ${seats.length + 1 - people.length}`));
+    seats.push('simple');
+  }
+  const config = cleanConfig({ game: c.game, profiles, seats, timerOn: typeof c.timerOn === 'boolean' ? c.timerOn : room.config.timerOn, variant: c.variant, settings: c.settings });
+  return { config, members: people.map((m, i) => ({ ...m, seat: i })) };
 }
 
 function controllers(config: RoomConfig): SeatController[] {
@@ -214,19 +246,29 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
             const me = memberOf(room, userId);
             // Rejoining (reconnect, new tab): same seat, nothing to change.
             if (me) return null;
-            if (room.phase !== 'lobby') fail('This game has already started.');
+            if (room.phase !== 'lobby') fail('This game has already started. You can join when they are back in the room lobby.');
             const taken = new Set(room.members.map((m) => m.seat));
-            const seat = room.config.seats.findIndex((s, i) => s === 'remote' && !taken.has(i));
-            if (seat < 0) fail('This room is full.');
-            const profiles = room.config.profiles.map((p, i) => (i === seat ? { ...p, name } : p));
-            return { ...room, config: { ...room.config, profiles }, members: [...room.members, { userId, seat, name }] };
+            let seats = room.config.seats;
+            let profiles = room.config.profiles;
+            let seat = seats.findIndex((s, i) => s === 'remote' && !taken.has(i));
+            // No open seat: a person takes a computer's place, or a seat is added if the game allows.
+            if (seat < 0) seat = seats.findIndex((s) => s !== 'remote');
+            if (seat >= 0) seats = seats.map((s, i) => (i === seat ? 'remote' : s));
+            else if (seats.length < ONLINE_GAMES[room.config.game].rules.maxPlayers) {
+              seat = seats.length;
+              seats = [...seats, 'remote'];
+              profiles = [...profiles, freshProfile(profiles, name)];
+            } else fail('This room is full.');
+            profiles = profiles.map((p, i) => (i === seat ? { ...p, name } : p));
+            return { ...room, config: { ...room.config, seats, profiles }, members: [...room.members, { userId, seat, name }] };
           });
         }
 
         case 'start':
           return await mutate(req.code, userId, async (room, now) => {
-            if (room.host !== userId) fail('Only the host can start the game.');
-            if (room.phase === 'playing') fail('The game is already running.');
+            memberOf(room, userId) ?? fail('You are not in this room.');
+            // Two people pressing Start at once: the second just gets the running game.
+            if (room.phase === 'playing') return null;
             const remote = room.config.seats.filter((s) => s === 'remote').length;
             if (room.members.length < remote) fail('Waiting for everyone to join.');
             const game = ONLINE_GAMES[room.config.game];
@@ -239,6 +281,20 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
               lock = { hash: (await commit({ cells: map }, secret)).hash, secret, map: [...map].sort((a, b) => a - b) };
             }
             return { ...room, session, lock, phase: 'playing', resumeAt: now };
+          });
+
+        case 'lobby':
+          return await mutate(req.code, userId, (room, now) => {
+            memberOf(room, userId) ?? fail('You are not in this room.');
+            if (room.phase === 'lobby') return null;
+            return { ...room, phase: 'lobby', session: null, lock: null, resumeAt: now };
+          });
+
+        case 'switch':
+          return await mutate(req.code, userId, (room) => {
+            memberOf(room, userId) ?? fail('You are not in this room.');
+            if (room.phase !== 'lobby') fail('Go back to the room lobby first.');
+            return { ...room, ...switchConfig(room, req.config) };
           });
 
         case 'move': {

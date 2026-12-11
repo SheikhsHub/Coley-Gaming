@@ -5282,6 +5282,277 @@ function imposterOptions(variant, settings = {}) {
 function isOnlineGame(id) {
 	return Object.prototype.hasOwnProperty.call(ONLINE_GAMES, id);
 }
+var GAMES = [
+	{
+		id: "spades",
+		name: "Spades",
+		tagline: "Cookout rules. Partners across.",
+		minPlayers: 4,
+		maxPlayers: 4,
+		theme: "theme-spades",
+		featured: true,
+		ready: true,
+		settings: [
+			{
+				id: "removed",
+				label: "2s taken out for the Jokers",
+				hint: "Two Jokers join the deck as the strongest spades, so two 2s come out.",
+				options: [
+					{
+						id: "CH",
+						label: "2♣ & 2♥"
+					},
+					{
+						id: "CD",
+						label: "2♣ & 2♦"
+					},
+					{
+						id: "HD",
+						label: "2♥ & 2♦"
+					}
+				]
+			},
+			{
+				id: "bagPenalty",
+				label: "Bags",
+				hint: "A bag is a book won beyond your team’s bid.",
+				options: [{
+					id: "100",
+					label: "10 bags = −100"
+				}, {
+					id: "0",
+					label: "No bag penalty"
+				}]
+			},
+			{
+				id: "target",
+				label: "Play to",
+				hint: "300 is a shorter game.",
+				options: [{
+					id: "500",
+					label: "500"
+				}, {
+					id: "300",
+					label: "300"
+				}]
+			}
+		],
+		seatLabels: [
+			"Team 1 · partners with the 3rd seat",
+			"Team 2 · partners with the 4th seat",
+			"Team 1 · partners with the 1st seat",
+			"Team 2 · partners with the 2nd seat"
+		]
+	},
+	{
+		id: "ultimate-ttt",
+		name: "Ultimate Tic Tac Toe",
+		tagline: "Nine boards, hidden mines.",
+		minPlayers: 2,
+		maxPlayers: 4,
+		theme: "theme-uttt",
+		ready: true
+	},
+	{
+		id: "checkers",
+		name: "Checkers",
+		tagline: "Classic or Modern with traps.",
+		minPlayers: 2,
+		maxPlayers: 2,
+		theme: "theme-checkers",
+		ready: true,
+		variants: [{
+			id: "classic",
+			label: "Classic",
+			hint: "Standard American rules."
+		}, {
+			id: "modern",
+			label: "Modern",
+			hint: "Classic plus four hidden traps, one per quarter of the board."
+		}]
+	},
+	{
+		id: "morris",
+		name: "Nine Men's Morris",
+		tagline: "Make a mill, take a piece.",
+		minPlayers: 2,
+		maxPlayers: 2,
+		theme: "theme-morris",
+		ready: true
+	},
+	{
+		id: "go",
+		name: "Go",
+		tagline: "Surround to capture.",
+		minPlayers: 2,
+		maxPlayers: 2,
+		theme: "theme-go",
+		turnSeconds: 30,
+		ready: true,
+		variants: [
+			{
+				id: "9",
+				label: "9×9",
+				hint: "Quick game, about 15 minutes. Best for learning."
+			},
+			{
+				id: "13",
+				label: "13×13",
+				hint: "Medium game."
+			},
+			{
+				id: "19",
+				label: "19×19",
+				hint: "Full-size board. Long game; best on a big screen."
+			}
+		]
+	},
+	{
+		id: "sketch",
+		name: "Sketch It",
+		tagline: "Draw it. Guess it. Fast.",
+		minPlayers: 2,
+		maxPlayers: 4,
+		theme: "theme-sketch",
+		ready: true,
+		humansOnly: true,
+		timerLabel: "60-second drawing timer",
+		wordsInputVariant: "custom",
+		variants: [
+			{
+				id: "mix",
+				label: "Mix of all",
+				hint: "Words from every pack."
+			},
+			{
+				id: "90s",
+				label: "90s nostalgia",
+				hint: "Game Boy, Tamagotchi, pager, Walkman…"
+			},
+			{
+				id: "cookout",
+				label: "Cookout and family",
+				hint: "Grandma, the uncle on the grill, folding chairs…"
+			},
+			{
+				id: "modern",
+				label: "Modern life",
+				hint: "Ozempic, Ring doorbell, air fryer, group chat…"
+			},
+			{
+				id: "crew",
+				label: "Our crew",
+				hint: "Blow dryer, salon chair, lace front, slam dunk…"
+			},
+			{
+				id: "jamaica",
+				label: "Jamaican yard",
+				hint: "Jerk chicken on a drum grill, ackee and saltfish, dutch pot…"
+			},
+			{
+				id: "classics",
+				label: "Black American classics",
+				hint: "Soul Train line, durag, Sunday dinner, step show…"
+			},
+			{
+				id: "custom",
+				label: "Custom",
+				hint: "Type your own words below."
+			}
+		]
+	},
+	{
+		id: "imposter",
+		name: "Imposter",
+		tagline: "One of you is faking it. Find them.",
+		minPlayers: 3,
+		maxPlayers: 8,
+		theme: "theme-imposter",
+		ready: true,
+		humansOnly: true,
+		turnSeconds: 40,
+		timerLabel: "40-second turn timer",
+		variants: [
+			{
+				id: "art",
+				label: "Art gallery",
+				hint: "Easels, murals, the museum gift shop…"
+			},
+			{
+				id: "mix",
+				label: "Mix of everything",
+				hint: "Gallery words plus every Sketch It pack."
+			},
+			{
+				id: "90s",
+				label: "90s nostalgia",
+				hint: "The Sketch It 90s pack."
+			},
+			{
+				id: "cookout",
+				label: "Cookout and family",
+				hint: "The Sketch It cookout pack."
+			},
+			{
+				id: "modern",
+				label: "Modern life",
+				hint: "The Sketch It modern pack."
+			},
+			{
+				id: "crew",
+				label: "Our crew",
+				hint: "The Sketch It crew pack."
+			},
+			{
+				id: "jamaica",
+				label: "Jamaican yard",
+				hint: "The Sketch It Jamaica pack."
+			},
+			{
+				id: "classics",
+				label: "Black American classics",
+				hint: "The Sketch It classics pack."
+			}
+		],
+		settings: [{
+			id: "rounds",
+			label: "Rounds",
+			hint: "Everyone gets a turn as the imposter, or play a quick three.",
+			options: [{
+				id: "each",
+				label: "One each"
+			}, {
+				id: "3",
+				label: "Quick 3"
+			}]
+		}]
+	},
+	{
+		id: "mystery",
+		name: "Murder Mystery",
+		tagline: "Someone here did it. Find out who.",
+		minPlayers: 4,
+		maxPlayers: 8,
+		theme: "theme-mystery",
+		ready: true,
+		humansOnly: true,
+		turnSeconds: 60,
+		timerLabel: "60-second turn timer",
+		variants: CASE_OPTIONS
+	},
+	{
+		id: "cornered",
+		name: "Cornered",
+		tagline: "Corners only. Never sides.",
+		minPlayers: 2,
+		maxPlayers: 4,
+		theme: "theme-cornered",
+		ready: true
+	}
+];
+function gameById(id) {
+	return GAMES.find((g) => g.id === id);
+}
 // src/online/protocol.ts
 /** Unambiguous letters and digits (no 0/O, 1/I/L). */
 var CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -5322,6 +5593,50 @@ function cleanConfig(raw) {
 		timerOn: c.timerOn !== false,
 		variant: typeof c.variant === "string" ? c.variant.slice(0, 20) : void 0,
 		settings
+	};
+}
+/** A profile for a new seat: an icon and colour no other seat uses. */
+function freshProfile(taken, name) {
+	return {
+		name,
+		icon: PLAYER_ICONS.map((i) => i.id).find((id) => !taken.some((p) => p.icon === id)) ?? PLAYER_ICONS[0].id,
+		colour: PLAYER_COLOURS.map((c) => c.id).find((id) => !taken.some((p) => p.colour === id)) ?? PLAYER_COLOURS[0].id
+	};
+}
+/**
+* Moves the room to another game while everyone stays in it. People keep
+* their order, name, icon and colour; seats left open by people who never
+* joined are dropped; computers fill up to the new game's minimum.
+*/
+function switchConfig(room, raw) {
+	const c = raw ?? {};
+	if (typeof c.game !== "string" || !isOnlineGame(c.game)) fail("That game cannot be played online.");
+	const game = ONLINE_GAMES[c.game];
+	const people = [...room.members].sort((a, b) => a.seat - b.seat);
+	if (people.length > game.rules.maxPlayers) fail(`That game is for up to ${game.rules.maxPlayers} players.`);
+	if ((game.humansOnly || gameById(c.game)?.humansOnly) && people.length < game.rules.minPlayers) fail(`That game needs at least ${game.rules.minPlayers} people.`);
+	const profiles = people.map((m) => ({
+		...room.config.profiles[m.seat],
+		name: m.name
+	}));
+	const seats = people.map(() => "remote");
+	while (seats.length < game.rules.minPlayers) {
+		profiles.push(freshProfile(profiles, `Computer ${seats.length + 1 - people.length}`));
+		seats.push("simple");
+	}
+	return {
+		config: cleanConfig({
+			game: c.game,
+			profiles,
+			seats,
+			timerOn: typeof c.timerOn === "boolean" ? c.timerOn : room.config.timerOn,
+			variant: c.variant,
+			settings: c.settings
+		}),
+		members: people.map((m, i) => ({
+			...m,
+			seat: i
+		}))
 	};
 }
 function controllers(config) {
@@ -5451,11 +5766,19 @@ function createRoomService(store, deps = {
 					const name = cleanName(req.name);
 					return await mutate(req.code, userId, (room) => {
 						if (memberOf(room, userId)) return null;
-						if (room.phase !== "lobby") fail("This game has already started.");
+						if (room.phase !== "lobby") fail("This game has already started. You can join when they are back in the room lobby.");
 						const taken = new Set(room.members.map((m) => m.seat));
-						const seat = room.config.seats.findIndex((s, i) => s === "remote" && !taken.has(i));
-						if (seat < 0) fail("This room is full.");
-						const profiles = room.config.profiles.map((p, i) => i === seat ? {
+						let seats = room.config.seats;
+						let profiles = room.config.profiles;
+						let seat = seats.findIndex((s, i) => s === "remote" && !taken.has(i));
+						if (seat < 0) seat = seats.findIndex((s) => s !== "remote");
+						if (seat >= 0) seats = seats.map((s, i) => i === seat ? "remote" : s);
+						else if (seats.length < ONLINE_GAMES[room.config.game].rules.maxPlayers) {
+							seat = seats.length;
+							seats = [...seats, "remote"];
+							profiles = [...profiles, freshProfile(profiles, name)];
+						} else fail("This room is full.");
+						profiles = profiles.map((p, i) => i === seat ? {
 							...p,
 							name
 						} : p);
@@ -5463,6 +5786,7 @@ function createRoomService(store, deps = {
 							...room,
 							config: {
 								...room.config,
+								seats,
 								profiles
 							},
 							members: [...room.members, {
@@ -5474,8 +5798,8 @@ function createRoomService(store, deps = {
 					});
 				}
 				case "start": return await mutate(req.code, userId, async (room, now) => {
-					if (room.host !== userId) fail("Only the host can start the game.");
-					if (room.phase === "playing") fail("The game is already running.");
+					memberOf(room, userId) ?? fail("You are not in this room.");
+					if (room.phase === "playing") return null;
 					const remote = room.config.seats.filter((s) => s === "remote").length;
 					if (room.members.length < remote) fail("Waiting for everyone to join.");
 					const game = ONLINE_GAMES[room.config.game];
@@ -5497,6 +5821,25 @@ function createRoomService(store, deps = {
 						lock,
 						phase: "playing",
 						resumeAt: now
+					};
+				});
+				case "lobby": return await mutate(req.code, userId, (room, now) => {
+					memberOf(room, userId) ?? fail("You are not in this room.");
+					if (room.phase === "lobby") return null;
+					return {
+						...room,
+						phase: "lobby",
+						session: null,
+						lock: null,
+						resumeAt: now
+					};
+				});
+				case "switch": return await mutate(req.code, userId, (room) => {
+					memberOf(room, userId) ?? fail("You are not in this room.");
+					if (room.phase !== "lobby") fail("Go back to the room lobby first.");
+					return {
+						...room,
+						...switchConfig(room, req.config)
 					};
 				});
 				case "move":

@@ -442,7 +442,7 @@ export function capsuleEra(raw: unknown): Era {
   return (ERAS as readonly unknown[]).includes(raw) ? (raw as Era) : 'all';
 }
 
-/** Words in a Hangman game; unknown values become 3. */
+/** Words in a Balloon Pop game; unknown values become 3. */
 export function hangmanRounds(raw: unknown): number {
   const n = Number(raw);
   return (ROUND_OPTIONS as readonly number[]).includes(n) ? n : 3;

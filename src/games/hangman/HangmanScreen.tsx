@@ -25,25 +25,24 @@ export function soundFor(e: GameEvent): SoundName | null {
 
 const ROWS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
 
-/** The gallows: base, post and beam always; one body part per miss. */
-function Gallows({ misses }: { misses: number }) {
-  const parts = [
-    <circle key="h" cx="70" cy="34" r="10" />,
-    <line key="b" x1="70" y1="44" x2="70" y2="74" />,
-    <line key="la" x1="70" y1="52" x2="58" y2="64" />,
-    <line key="ra" x1="70" y1="52" x2="82" y2="64" />,
-    <line key="ll" x1="70" y1="74" x2="60" y2="90" />,
-    <line key="rl" x1="70" y1="74" x2="80" y2="90" />,
-  ];
+/** A bunch of six balloons on strings; each miss pops one, leaving a faint outline. */
+const BALLOONS: [number, number][] = [
+  [32, 24], [52, 16], [72, 24], [24, 46], [50, 40], [76, 46],
+];
+function Balloons({ misses }: { misses: number }) {
   return (
-    <svg className="hm-gallows" viewBox="0 0 100 104" aria-label={`${misses} of ${MAX_MISSES} misses`} role="img">
-      <g className="frame">
-        <line x1="10" y1="100" x2="60" y2="100" />
-        <line x1="25" y1="100" x2="25" y2="8" />
-        <line x1="25" y1="8" x2="70" y2="8" />
-        <line x1="70" y1="8" x2="70" y2="24" />
-      </g>
-      <g className="body">{parts.slice(0, misses)}</g>
+    <svg className="hm-balloons" viewBox="0 0 100 104" aria-label={`${MAX_MISSES - Math.min(misses, MAX_MISSES)} of ${MAX_MISSES} balloons left`} role="img">
+      {BALLOONS.map(([x, y], i) => {
+        const popped = i >= MAX_MISSES - misses;
+        return (
+          <g key={i} className={popped ? 'popped' : i % 2 ? 'b2' : 'b1'}>
+            {!popped && <path className="string" d={`M${x} ${y + 12} Q${(x + 50) / 2 + (i % 2 ? 4 : -4)} ${(y + 96) / 2} 50 96`} />}
+            <ellipse cx={x} cy={y} rx="9" ry="11" />
+            {!popped && <path className="knot" d={`M${x - 2} ${y + 13} L${x} ${y + 10} L${x + 2} ${y + 13} Z`} />}
+            {!popped && <ellipse className="shine" cx={x - 3} cy={y - 4} rx="2" ry="3.2" />}
+          </g>
+        );
+      })}
     </svg>
   );
 }
@@ -104,7 +103,7 @@ export function HangmanScreen({
         <button className="ghost" onClick={onExit}>
           ← Games
         </button>
-        <h1>Hangman</h1>
+        <h1>Balloon Pop</h1>
       </div>
       <ul className="dm-seats">
         {profiles.map((p, i) => (
@@ -130,12 +129,12 @@ export function HangmanScreen({
       </ResultPanel>
       {fresh && !over && (
         <p className="dm-handover">
-          Word {lr.round} was {lr.word}. {lr.solver === null ? 'The gallows filled up.' : `${names[lr.solver]} finished it.`}
+          Word {lr.round} was {lr.word}. {lr.solver === null ? 'Every balloon popped.' : `${names[lr.solver]} finished it.`}
         </p>
       )}
 
       <section className="hm-stage">
-        <Gallows misses={over ? Math.min(s.misses, MAX_MISSES) : s.misses} />
+        <Balloons misses={over ? Math.min(s.misses, MAX_MISSES) : s.misses} />
         <div className="hm-side">
           <p className="hm-cat">
             {s.category} · word {s.round} of {s.rounds}

@@ -1,4 +1,4 @@
-/** Hangman words: single words, A–Z only, family friendly. */
+/** Balloon Pop words: single words, A–Z only, family friendly. */
 export const WORD_CATEGORIES: Record<string, string[]> = {
   Animals: [
     'GIRAFFE', 'ELEPHANT', 'PENGUIN', 'KANGAROO', 'DOLPHIN', 'OCTOPUS', 'CHEETAH', 'HAMSTER', 'FLAMINGO', 'TORTOISE',

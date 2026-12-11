@@ -1,10 +1,10 @@
 /**
- * Hangman, 2–4 players taking turns on one shared word.
+ * Balloon Pop (a Hangman-style word game), 2–4 players taking turns on one shared word.
  *
  * A word is picked from a category (the category is shown). On your turn,
  * call a letter or try to solve:
  * - Letter in the word: 1 point per time it appears, and you go again.
- * - Letter not in the word: a miss is added to the gallows and the turn passes.
+ * - Letter not in the word: a miss pops a balloon and the turn passes.
  * - Whoever reveals the last letter gets a 3-point bonus.
  * - Solve correctly: 5 points, plus 1 per letter still hidden. Wrong: a miss.
  * Six misses and the round ends with no bonus. Play the chosen number of
@@ -55,7 +55,7 @@ export const hiddenCount = (s: Pick<HangmanState, 'word' | 'guessed'>) => [...s.
 export const pattern = (s: Pick<HangmanState, 'word' | 'guessed'>) => [...s.word].map((c) => (s.guessed.includes(c) ? c : HIDDEN));
 
 export function createState(players: number, options: HangmanOptions, rng: Rng): HangmanState {
-  if (players < 2 || players > 4) throw new Error('Hangman needs 2–4 players');
+  if (players < 2 || players > 4) throw new Error('Balloon Pop needs 2–4 players');
   const rounds = ROUND_OPTIONS.includes(options.rounds as (typeof ROUND_OPTIONS)[number]) ? options.rounds! : 3;
   const { category, word } = pickWord([], rng);
   return { players, rounds, round: 1, category, word, guessed: [], misses: 0, scores: Array(players).fill(0), turn: 0, used: [word], lastRound: null, result: { kind: 'playing' } };

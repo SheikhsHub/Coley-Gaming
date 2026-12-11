@@ -151,7 +151,7 @@ export const GAMES: readonly GameInfo[] = [
       { id: 'riddles', label: 'Riddles', hint: 'The last riddle, the Sphinx, is worth double. Ties go to sudden death.', options: [{ id: '8', label: '8 riddles' }, { id: '12', label: '12 riddles' }] },
       { id: 'level', label: 'Difficulty', hint: 'The Climb starts medium and ends hard.', options: [{ id: 'climb', label: 'The Climb' }, { id: '200', label: 'Medium' }, { id: '400', label: 'Challenging' }, { id: '600', label: 'Hard' }] },
     ] },
-  { id: 'hangman', category: 'expression', name: 'Hangman', tagline: 'Call letters. Solve the word before the gallows fills.', minPlayers: 2, maxPlayers: 4, theme: 'theme-hangman', turnSeconds: 30, ready: true,
+  { id: 'hangman', category: 'expression', name: 'Balloon Pop', tagline: 'Call letters. Solve the word before the last balloon pops.', minPlayers: 2, maxPlayers: 4, theme: 'theme-hangman', turnSeconds: 30, ready: true,
     settings: [
       { id: 'rounds', label: 'Words', hint: 'Most points after this many words wins.', options: [{ id: '3', label: '3 words' }, { id: '5', label: '5 words' }] },
     ] },

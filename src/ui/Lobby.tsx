@@ -27,7 +27,7 @@ export function Lobby({ onPick, onJoin, onStats }: { onPick: (game: GameInfo) =>
   return (
     <main className="lobby">
       <header className="lobby-head">
-        <h1>All Here</h1>
+        <h1>Porchlight</h1>
         <p>Play together on one screen, or create a room so family can join from their own phones.</p>
         <div className="lobby-actions">
           {onJoin && (

@@ -8,13 +8,13 @@ const base = (word: string, patch: Partial<HangmanState> = {}): HangmanState => 
   players: 2, rounds: 3, round: 1, category: 'Animals', word, guessed: [], misses: 0, scores: [0, 0], turn: 0, used: [word], lastRound: null, result: { kind: 'playing' }, ...patch,
 });
 
-describe('Hangman', () => {
+describe('Balloon Pop', () => {
   it('words are A–Z only and unique', () => {
     expect(ALL_WORDS.every((w) => /^[A-Z]+$/.test(w))).toBe(true);
     expect(new Set(ALL_WORDS).size).toBe(ALL_WORDS.length);
   });
 
-  it('a hit scores per letter and goes again; a miss passes and grows the gallows', () => {
+  it('a hit scores per letter and goes again; a miss passes and pops a balloon', () => {
     let s = base('ZEBRA');
     s = applyMove(s, 0, { kind: 'letter', letter: 'e' }, r()).state;
     expect(s.scores).toEqual([1, 0]);

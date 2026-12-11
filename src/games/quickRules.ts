@@ -326,7 +326,7 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: [
         'Everyone shares one hidden word. The category is shown.',
         'On your turn, call a letter. If it is in the word you get a point for each time it appears, and you go again.',
-        'A wrong letter adds a part to the gallows and the turn passes. Six misses and the word is lost.',
+        'A wrong letter pops one of the six balloons and the turn passes. When the last balloon pops, the word is lost.',
         'Whoever fills in the last letter gets 3 bonus points.',
         'Solve it outright for 5 points plus 1 for every letter still hidden. A wrong solve counts as a miss.',
         'Most points after the chosen number of words wins.',
@@ -334,7 +334,7 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
     },
     {
       title: 'Tips',
-      items: ['Start with common letters like E, A and R. Solving early pays more, but a wrong guess helps fill the gallows.'],
+      items: ['Start with common letters like E, A and R. Solving early pays more, but a wrong guess pops a balloon.'],
     },
   ],
   bingo: [

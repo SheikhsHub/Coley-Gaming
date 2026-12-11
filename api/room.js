@@ -73673,7 +73673,7 @@ function redactFactFib(s, seat, over) {
 	};
 }
 // src/games/hangman/words.ts
-/** Hangman words: single words, A–Z only, family friendly. */
+/** Balloon Pop words: single words, A–Z only, family friendly. */
 var WORD_CATEGORIES = {
 	Animals: [
 		"GIRAFFE",
@@ -73883,7 +73883,7 @@ var hiddenCount = (s) => [...s.word].filter((c) => !s.guessed.includes(c)).lengt
 /** The word as everyone sees it: called letters shown, the rest blank. */
 var pattern = (s) => [...s.word].map((c) => s.guessed.includes(c) ? c : "_");
 function createState$7(players, options, rng) {
-	if (players < 2 || players > 4) throw new Error("Hangman needs 2–4 players");
+	if (players < 2 || players > 4) throw new Error("Balloon Pop needs 2–4 players");
 	const rounds = ROUND_OPTIONS.includes(options.rounds) ? options.rounds : 3;
 	const { category, word } = pickWord([], rng);
 	return {
@@ -79385,7 +79385,7 @@ function capsuleEvents(raw) {
 function capsuleEra(raw) {
 	return ERAS.includes(raw) ? raw : "all";
 }
-/** Words in a Hangman game; unknown values become 3. */
+/** Words in a Balloon Pop game; unknown values become 3. */
 function hangmanRounds(raw) {
 	const n = Number(raw);
 	return ROUND_OPTIONS.includes(n) ? n : 3;
@@ -80161,8 +80161,8 @@ var GAMES = [
 	{
 		id: "hangman",
 		category: "expression",
-		name: "Hangman",
-		tagline: "Call letters. Solve the word before the gallows fills.",
+		name: "Balloon Pop",
+		tagline: "Call letters. Solve the word before the last balloon pops.",
 		minPlayers: 2,
 		maxPlayers: 4,
 		theme: "theme-hangman",

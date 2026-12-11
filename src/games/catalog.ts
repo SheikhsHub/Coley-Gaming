@@ -26,7 +26,7 @@ export interface GameInfo {
   theme: string;
   featured?: boolean;
   /** Rule variants offered at setup; the first is the default. */
-  variants?: { id: string; label: string; hint: string }[];
+  variants?: { id: string; label: string; hint: string; maxPlayers?: number }[];
   /** Seconds per turn when the timer is on. Default 15 (brief §3); Go uses 30 (owner decision 2026-12-10). */
   turnSeconds?: number;
   /** Text for the timer switch at setup; default "N-second turn timer". */
@@ -42,6 +42,11 @@ export interface GameInfo {
   ready: boolean;
 }
 
+/** The variants that fit `players`; the first is the default. */
+export function variantsFor(game: GameInfo, players: number): NonNullable<GameInfo['variants']> {
+  return (game.variants ?? []).filter((v) => !v.maxPlayers || players <= v.maxPlayers);
+}
+
 export const GAMES: readonly GameInfo[] = [
   { id: 'spades', name: 'Spades', tagline: 'Cookout rules. Partners across.', minPlayers: 4, maxPlayers: 4, theme: 'theme-spades', featured: true, ready: true,
     settings: [
@@ -54,6 +59,10 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'checkers', name: 'Checkers', tagline: 'Classic or Modern with traps.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', ready: true, variants: [
     { id: 'classic', label: 'Classic', hint: 'Standard American rules.' },
     { id: 'modern', label: 'Modern', hint: 'Flying kings that slide the whole diagonal, plus four hidden traps, one per quarter of the board.' },
+  ] },
+  { id: 'ttt', name: 'Tic Tac Toe', tagline: 'Classic 3×3, or Modern 6×6 for up to four.', minPlayers: 2, maxPlayers: 4, theme: 'theme-ttt', ready: true, variants: [
+    { id: 'classic', label: 'Classic', hint: '3×3, three in a row. Two players.', maxPlayers: 2 },
+    { id: 'modern', label: 'Modern', hint: '6×6, four in a row. Two to four players.' },
   ] },
   { id: 'gofish', name: 'Go Fish', tagline: 'Got any sevens? Collect the most books.', minPlayers: 2, maxPlayers: 4, theme: 'theme-gofish', turnSeconds: 20, ready: true },
   { id: 'four', name: 'Four in a Row', tagline: 'Drop discs. Line up four.', minPlayers: 2, maxPlayers: 2, theme: 'theme-four', ready: true },

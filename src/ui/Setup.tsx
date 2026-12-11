@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import { turnSeconds, type GameInfo } from '../games/catalog';
+import { turnSeconds, variantsFor, type GameInfo } from '../games/catalog';
 import type { SeatController } from '../engine/session';
 import { Icon } from './Icon';
 import { parseCustomWords } from '../games/sketch/words';
@@ -59,7 +59,9 @@ export function Setup({
   );
   const [creating, setCreating] = useState(false);
   const [roomError, setRoomError] = useState<string | null>(null);
-  const needWords = !!game.wordsInputVariant && variant === game.wordsInputVariant;
+  const shownVariants = variantsFor(game, count);
+  const chosen = shownVariants.some((v) => v.id === variant) ? variant : shownVariants[0]?.id;
+  const needWords = !!game.wordsInputVariant && chosen === game.wordsInputVariant;
   const typed = parseCustomWords(wordText);
   const minWords = count * 2 + 1;
 
@@ -71,7 +73,7 @@ export function Setup({
     profiles: active,
     seats: game.humansOnly ? active.map(() => ({ kind: 'human' as const })) : controllers.slice(0, count).map(toController),
     timerOn,
-    variant,
+    variant: chosen,
     words: needWords ? typed : undefined,
     settings: game.settings ? settings : undefined,
   });
@@ -98,12 +100,12 @@ export function Setup({
       {game.variants && (
         <fieldset className="row variants">
           <legend>Rules</legend>
-          {game.variants.map((v) => (
-            <button key={v.id} className={`chip wide ${v.id === variant ? 'on' : ''}`} aria-pressed={v.id === variant} onClick={() => setVariant(v.id)}>
+          {shownVariants.map((v) => (
+            <button key={v.id} className={`chip wide ${v.id === chosen ? 'on' : ''}`} aria-pressed={v.id === chosen} onClick={() => setVariant(v.id)}>
               {v.label}
             </button>
           ))}
-          <p className="variant-hint">{game.variants.find((v) => v.id === variant)?.hint}</p>
+          <p className="variant-hint">{shownVariants.find((v) => v.id === chosen)?.hint}</p>
           {needWords && (
             <label className="words-input">
               Your words — one per line or separated by commas ({typed.length} of at least {minWords})

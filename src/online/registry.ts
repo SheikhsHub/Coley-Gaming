@@ -10,6 +10,7 @@ import { utttRules, type UtttState } from '../games/uttt/rules';
 import { checkersRules, type CheckersState, type Variant } from '../games/checkers/rules';
 import { morrisRules } from '../games/morris/rules';
 import { fourRules } from '../games/four/rules';
+import { tttRules } from '../games/ttt/rules';
 import { goFishRules, redactGoFish, type GoFishState } from '../games/gofish/rules';
 import { goRules, type BoardSize } from '../games/go/rules';
 import { corneredRules } from '../games/cornered/rules';
@@ -93,6 +94,8 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
   },
   morris: { rules: morrisRules, turnSeconds: 15, options: () => ({}), redact: same },
   four: { rules: fourRules, turnSeconds: 15, options: () => ({}), redact: same },
+  // Classic needs exactly two seats; the rules switch more players to Modern.
+  ttt: { rules: tttRules, turnSeconds: 15, options: (c) => ({ variant: c.variant === 'modern' ? 'modern' : 'classic' }), redact: same },
   gofish: {
     rules: goFishRules,
     turnSeconds: 20,

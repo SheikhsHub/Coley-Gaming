@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Portal } from './Portal';
-import { GAMES, gameById, turnSeconds, type GameInfo } from '../games/catalog';
+import { GAMES, gameById, turnSeconds, variantsFor, type GameInfo } from '../games/catalog';
 import type { SeatController } from '../engine/session';
 import { UtttScreen } from '../games/uttt/UtttScreen';
 import { CheckersScreen } from '../games/checkers/CheckersScreen';
@@ -13,6 +13,7 @@ import { MysteryScreen } from '../games/mystery/MysteryScreen';
 import { SketchRoomScreen } from '../games/sketch/SketchRoomScreen';
 import type { Variant } from '../games/checkers/rules';
 import { MorrisScreen } from '../games/morris/MorrisScreen';
+import { TttScreen } from '../games/ttt/TttScreen';
 import { FourScreen } from '../games/four/FourScreen';
 import { GoFishScreen } from '../games/gofish/GoFishScreen';
 import { GoScreen } from '../games/go/GoScreen';
@@ -352,7 +353,7 @@ function GamePicker({
   const games = roomGames(people);
   const [id, setId] = useState<string>(games.some((g) => g.id === current.game) ? current.game : (games[0]?.id ?? ''));
   const game = games.find((g) => g.id === id);
-  const variants = (game?.variants ?? []).filter((v) => v.id !== game?.wordsInputVariant);
+  const variants = (game ? variantsFor(game, Math.max(people, game.minPlayers)) : []).filter((v) => v.id !== game?.wordsInputVariant);
   const [variant, setVariant] = useState<string | undefined>(id === current.game ? current.variant : undefined);
   const [settings, setSettings] = useState<Record<string, string>>(id === current.game ? (current.settings ?? {}) : {});
   const [busy, setBusy] = useState(false);
@@ -516,6 +517,8 @@ function GameFor({ view, online, onExit }: { view: SeatView; online: OnlineHandl
       return <MorrisScreen {...common} />;
     case 'four':
       return <FourScreen {...common} />;
+    case 'ttt':
+      return <TttScreen {...common} variant={config.variant === 'modern' ? 'modern' : 'classic'} />;
     case 'gofish':
       return <GoFishScreen {...common} />;
     case 'go':

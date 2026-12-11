@@ -35,6 +35,7 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .theme-imposter { --accent: #e11d48; --accent-2: #facc15; --surface: #1e1b4b; }
 .theme-mystery  { --accent: #9f1239; --accent-2: #b45309; --surface: #1c1917; }
 .theme-gofish   { --accent: #0284c7; --accent-2: #fb923c; --surface: #0c4a6e; }
+.theme-ttt      { --accent: #c026d3; --accent-2: #22d3ee; --surface: #4a044e; }
 .theme-four     { --accent: #1d4ed8; --accent-2: #facc15; --surface: #172554; }
 
 .mute {
@@ -694,3 +695,16 @@ button.small { min-height: 36px; padding: 0 12px; font-size: 0.85rem; margin-lef
 .gf-group.up { transform: translateY(-10px); }
 .gf-group.up .sp-card { box-shadow: 0 0 0 3px var(--accent), 0 8px 18px rgba(0, 0, 0, 0.25); }
 .gf-books { margin: 4px 0; font-weight: 700; }
+
+/* ---------- Tic Tac Toe ---------- */
+.t3-board { display: grid; gap: 6px; width: min(100%, 460px); margin: 0 auto; aspect-ratio: 1; padding: 8px; background: var(--surface); border-radius: 18px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25); }
+.t3-board.modern { gap: 4px; padding: 6px; }
+.t3-cell { position: relative; min-width: 0; min-height: 0; border: 0; border-radius: 12px; background: #fdf4ff; display: grid; place-items: center; padding: 0; }
+.t3-board.modern .t3-cell { border-radius: 8px; }
+.t3-cell:disabled { opacity: 1; cursor: default; }
+.t3-cell.can:hover, .t3-cell.can:focus-visible { background: #f5d0fe; }
+.t3-mark { width: 78%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: var(--seat); color: #fff; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.2); }
+.t3-cell.last .t3-mark { animation: t3-pop 260ms cubic-bezier(0.3, 1.4, 0.6, 1); }
+@keyframes t3-pop { from { transform: scale(0.3); } to { transform: none; } }
+.t3-cell.win { background: #fef08a; }
+.t3-cell.win .t3-mark { animation: f4-win 900ms ease-in-out infinite; }

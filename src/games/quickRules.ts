@@ -107,6 +107,21 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: ['Keep your back row filled as long as you can — it stops the other side getting kings.'],
     },
   ],
+  ttt: [
+    {
+      title: 'Rules',
+      items: [
+        'Classic: a 3×3 board for two players. Three in a row wins.',
+        'Modern: a 6×6 board for two to four players. Four in a row wins: across, up and down, or on a slant.',
+        'Take turns marking one empty square. A full board with no line is a draw.',
+        'With the timer on, running out of time loses that turn.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: ['In Modern, build two open lines at once. They can block one, not both.', 'With three or four players, watch everyone, not just the player after you.'],
+    },
+  ],
   gofish: [
     {
       title: 'Rules',

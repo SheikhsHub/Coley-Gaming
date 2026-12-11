@@ -355,7 +355,7 @@ function variantLabel(game: GameInfo | undefined, variant: string | undefined): 
 
 /** Games this many people can play together online (computers fill missing seats where allowed). */
 function roomGames(people: number): GameInfo[] {
-  return GAMES.filter((g) => g.ready && isOnlineGame(g.id) && people <= g.maxPlayers && (!g.humansOnly || people >= g.minPlayers));
+  return GAMES.filter((g) => g.ready && !g.hidden && isOnlineGame(g.id) && people <= g.maxPlayers && (!g.humansOnly || people >= g.minPlayers));
 }
 
 function GamePicker({

@@ -38,6 +38,8 @@ export interface GameInfo {
   /** CSS class carrying the game's own colour theme. */
   theme: string;
   featured?: boolean;
+  /** Taken off the lobby for now (owner decision 2026-12-11); the game itself is kept. */
+  hidden?: boolean;
   /** Rule variants offered at setup; the first is the default. */
   variants?: { id: string; label: string; hint: string; maxPlayers?: number }[];
   /** Seconds per turn when the timer is on. Default 15 (brief §3); Go uses 30 (owner decision 2026-12-10). */
@@ -85,33 +87,33 @@ export const GAMES: readonly GameInfo[] = [
       { id: 'target', label: 'Play to', hint: 'First to win this many hands wins the game.', options: [{ id: '6', label: 'Six love · 6 hands' }, { id: '3', label: '3 hands' }, { id: '1', label: '1 hand' }] },
       { id: 'partners', label: 'Partners', hint: 'Four players only. Partners sit across: Players 1 & 3 against Players 2 & 4, and a hand won by either counts for both.', options: [{ id: 'off', label: 'Every player for themselves' }, { id: 'on', label: 'Partners (4 players)' }] },
     ] },
-  { id: 'factfib', category: 'expression', name: 'Fact or Fib', tagline: "'80s, '90s and 2000s claims. Call it on your phone, in secret.", minPlayers: 2, maxPlayers: 4, theme: 'theme-factfib', turnSeconds: 20, ready: true,
+  { id: 'factfib', category: 'expression', hidden: true, name: 'Fact or Fib', tagline: "'80s, '90s and 2000s claims. Call it on your phone, in secret.", minPlayers: 2, maxPlayers: 4, theme: 'theme-factfib', turnSeconds: 20, ready: true,
     settings: [
       { id: 'cards', label: 'Cards', hint: 'Highest score after the last card wins. Ties go to sudden death.', options: [{ id: '10', label: '10 cards' }, { id: '20', label: '20 cards' }] },
     ] },
-  { id: 'timecapsule', category: 'expression', name: 'Time Capsule', tagline: 'Guess the year it happened. Closest wins, exact pays double.', minPlayers: 2, maxPlayers: 4, theme: 'theme-timecapsule', turnSeconds: 25, ready: true,
+  { id: 'timecapsule', category: 'expression', hidden: true, name: 'Time Capsule', tagline: 'Guess the year it happened. Closest wins, exact pays double.', minPlayers: 2, maxPlayers: 4, theme: 'theme-timecapsule', turnSeconds: 25, ready: true,
     settings: [
       { id: 'events', label: 'Events', hint: 'Highest score after the last event wins. The last one is worth double; ties go to sudden death.', options: [{ id: '12', label: '12 events' }, { id: '8', label: '8 events' }] },
       { id: 'era', label: 'Years', hint: 'Classic is the 1980s to early 2010s. Now is 2010 to 2025, for the kids.', options: [{ id: 'all', label: 'All years' }, { id: 'classic', label: 'Classic (1984–2014)' }, { id: 'now', label: 'Now (2010–2025)' }] },
     ] },
-  { id: 'timeline', category: 'expression', name: 'Timeline Wars', tagline: 'Put each event in its place. Bank it or push your luck.', minPlayers: 2, maxPlayers: 4, theme: 'theme-timeline', turnSeconds: 30, ready: true,
+  { id: 'timeline', category: 'expression', hidden: true, name: 'Timeline Wars', tagline: 'Put each event in its place. Bank it or push your luck.', minPlayers: 2, maxPlayers: 4, theme: 'theme-timeline', turnSeconds: 30, ready: true,
     settings: [
       { id: 'turns', label: 'Turns each', hint: 'Every player gets the same number of turns. Highest score wins.', options: [{ id: '4', label: '4 turns each' }, { id: '6', label: '6 turns each' }] },
       { id: 'era', label: 'Years', hint: 'Classic is the 1980s to early 2010s. Now is 2010 to 2025, for the kids.', options: [{ id: 'all', label: 'All years' }, { id: 'classic', label: 'Classic (1984–2014)' }, { id: 'now', label: 'Now (2010–2025)' }] },
     ] },
-  { id: 'auction', category: 'expression', name: 'Auction House', tagline: 'Bid on the category before you see the question.', minPlayers: 2, maxPlayers: 4, theme: 'theme-auction', turnSeconds: 20, ready: true,
+  { id: 'auction', category: 'expression', hidden: true, name: 'Auction House', tagline: 'Bid on the category before you see the question.', minPlayers: 2, maxPlayers: 4, theme: 'theme-auction', turnSeconds: 20, ready: true,
     settings: [
       { id: 'pack', label: 'Questions', hint: 'Brain is quick math and punctuation.', options: [{ id: 'all', label: 'Everything' }, { id: 'nostalgia', label: '’90s & 2000s' }, { id: 'now', label: 'Gen Z & now' }, { id: 'brain', label: 'Brain' }] },
       { id: 'level', label: 'Difficulty', hint: 'Medium opens at 200 (+100 a raise). Challenging opens at 400 (+200). Hard opens at 600 (+300) with the hardest questions.', options: [{ id: 'medium', label: 'Medium' }, { id: 'challenging', label: 'Challenging' }, { id: 'hard', label: 'Hard' }] },
       { id: 'lots', label: 'Lots', hint: 'Every 4th lot is a Mystery Lot; the last is the Grand Lot and pays double.', options: [{ id: '8', label: '8 lots' }, { id: '12', label: '12 lots' }] },
     ] },
-  { id: 'feud', category: 'expression', name: 'Era Feud', tagline: 'Millennials, Gen Z, Gen Alpha: name the top answers.', minPlayers: 2, maxPlayers: 4, theme: 'theme-feud', turnSeconds: 25, ready: true,
+  { id: 'feud', category: 'expression', hidden: true, name: 'Era Feud', tagline: 'Millennials, Gen Z, Gen Alpha: name the top answers.', minPlayers: 2, maxPlayers: 4, theme: 'theme-feud', turnSeconds: 25, ready: true,
     settings: [
       { id: 'era', label: 'Generation', hint: 'Rotate gives every round a different generation.', options: [{ id: 'rotate', label: 'Rotate' }, { id: 'mil', label: 'Millennials' }, { id: 'genz', label: 'Gen Z' }, { id: 'alpha', label: 'Gen Alpha' }] },
       { id: 'level', label: 'Difficulty', hint: 'Medium: top 6 answers, 3 strikes. Challenging: top 7, 3 strikes. Hard: all 8, 2 strikes.', options: [{ id: 'medium', label: 'Medium' }, { id: 'challenging', label: 'Challenging' }, { id: 'hard', label: 'Hard' }] },
       { id: 'rounds', label: 'Rounds', hint: 'The second-to-last round pays double, the last pays triple.', options: [{ id: '4', label: '4 rounds' }, { id: '6', label: '6 rounds' }] },
     ] },
-  { id: 'bluff', category: 'expression', name: 'Bluff Master', tagline: 'Write a fake answer. Fool your family. Spot the truth.', minPlayers: 2, maxPlayers: 4, theme: 'theme-bluff', turnSeconds: 45, ready: true,
+  { id: 'bluff', category: 'expression', hidden: true, name: 'Bluff Master', tagline: 'Write a fake answer. Fool your family. Spot the truth.', minPlayers: 2, maxPlayers: 4, theme: 'theme-bluff', turnSeconds: 45, ready: true,
     settings: [
       { id: 'rounds', label: 'Facts', hint: 'Highest score after the last fact wins. The last one is worth double.', options: [{ id: '5', label: '5 facts' }, { id: '8', label: '8 facts' }] },
       { id: 'level', label: 'Difficulty', hint: 'Easier keeps to 200 and 400 facts. Harder keeps to 400 and 600.', options: [{ id: 'all', label: 'Mixed' }, { id: 'easier', label: 'Easier' }, { id: 'harder', label: 'Harder' }] },
@@ -190,6 +192,9 @@ export const GAMES: readonly GameInfo[] = [
     humansOnly: true, turnSeconds: 60, timerLabel: '60-second turn timer', variants: CASE_OPTIONS },
   { id: 'cornered', category: 'board', name: 'Cornered', tagline: 'Corners only. Never sides.', minPlayers: 2, maxPlayers: 4, theme: 'theme-cornered', ready: true },
 ];
+
+/** The games the lobby offers: everything not taken off for now. */
+export const LOBBY_GAMES: readonly GameInfo[] = GAMES.filter((g) => !g.hidden);
 
 export function gameById(id: string): GameInfo | undefined {
   return GAMES.find((g) => g.id === id);

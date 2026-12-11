@@ -79619,6 +79619,7 @@ var GAMES = [
 	{
 		id: "factfib",
 		category: "expression",
+		hidden: true,
 		name: "Fact or Fib",
 		tagline: "'80s, '90s and 2000s claims. Call it on your phone, in secret.",
 		minPlayers: 2,
@@ -79642,6 +79643,7 @@ var GAMES = [
 	{
 		id: "timecapsule",
 		category: "expression",
+		hidden: true,
 		name: "Time Capsule",
 		tagline: "Guess the year it happened. Closest wins, exact pays double.",
 		minPlayers: 2,
@@ -79683,6 +79685,7 @@ var GAMES = [
 	{
 		id: "timeline",
 		category: "expression",
+		hidden: true,
 		name: "Timeline Wars",
 		tagline: "Put each event in its place. Bank it or push your luck.",
 		minPlayers: 2,
@@ -79724,6 +79727,7 @@ var GAMES = [
 	{
 		id: "auction",
 		category: "expression",
+		hidden: true,
 		name: "Auction House",
 		tagline: "Bid on the category before you see the question.",
 		minPlayers: 2,
@@ -79791,6 +79795,7 @@ var GAMES = [
 	{
 		id: "feud",
 		category: "expression",
+		hidden: true,
 		name: "Era Feud",
 		tagline: "Millennials, Gen Z, Gen Alpha: name the top answers.",
 		minPlayers: 2,
@@ -79858,6 +79863,7 @@ var GAMES = [
 	{
 		id: "bluff",
 		category: "expression",
+		hidden: true,
 		name: "Bluff Master",
 		tagline: "Write a fake answer. Fool your family. Spot the truth.",
 		minPlayers: 2,
@@ -80415,6 +80421,7 @@ var GAMES = [
 		ready: true
 	}
 ];
+GAMES.filter((g) => !g.hidden);
 function gameById(id) {
 	return GAMES.find((g) => g.id === id);
 }

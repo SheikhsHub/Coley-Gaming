@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { CATEGORIES, GAMES, type GameCategory, type GameInfo } from '../games/catalog';
+import { CATEGORIES, LOBBY_GAMES as GAMES, type GameCategory, type GameInfo } from '../games/catalog';
 
 type Shelf = 'all' | GameCategory;
 
@@ -97,6 +97,7 @@ export function Lobby({ onPick, onJoin, onStats }: { onPick: (game: GameInfo) =>
                       <span key={g.id} className={`fan-cover ${g.theme}`} style={{ '--k': k, '--n': top.length } as CSSProperties}>
                         <span className="fan-mark">{markOf(g)}</span>
                         <span className="fan-name">{g.name}</span>
+                        <Art game={g} />
                       </span>
                     ))}
                     <Folder cat={c.id} className={`fan-folder ${themeOf(c.id)}`} />
@@ -180,6 +181,7 @@ function FolderStack({ cat, onPick, onClose }: { cat: GameCategory; onPick: (g: 
               <button key={g.id} ref={i === 0 ? first : undefined} className={`stack-item ${g.theme}`} style={place(i)} onClick={() => onPick(g)}>
                 <span className="stack-cover">
                   <span className="fan-mark">{markOf(g)}</span>
+                  <Art game={g} />
                 </span>
                 <span className="stack-pill">{g.name}</span>
               </button>
@@ -193,6 +195,7 @@ function FolderStack({ cat, onPick, onClose }: { cat: GameCategory; onPick: (g: 
                   <span className="stack-pill">{g.name}</span>
                   <span className="stack-cover small">
                     <span className="fan-mark">{markOf(g)}</span>
+                    <Art game={g} />
                   </span>
                 </button>
               </li>
@@ -208,6 +211,14 @@ function FolderStack({ cat, onPick, onClose }: { cat: GameCategory; onPick: (g: 
   );
 }
 
+/**
+ * A real picture of the game in play (public/covers, captured from the app).
+ * It sits over the monogram, which shows through if the picture fails to load.
+ */
+function Art({ game }: { game: GameInfo }) {
+  return <img className="cover-art" src={`/covers/${game.id}.webp`} alt="" loading="lazy" decoding="async" onError={(e) => e.currentTarget.remove()} />;
+}
+
 /** A monogram for a game cover: first letters of the first two words, or the first letter. */
 function markOf(g: GameInfo): string {
   const all = g.name.replace(/[^A-Za-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
@@ -221,8 +232,9 @@ function Covers({ games, onPick }: { games: readonly GameInfo[]; onPick: (g: Gam
     <div className="tile-grid">
       {games.map((g, i) => (
         <button key={g.id} className={`tile ${g.theme}`} style={{ '--i': i, '--r': `${((i % 3) - 1) * 9}deg` } as CSSProperties} onClick={() => onPick(g)}>
-          <span className="tile-mark" aria-hidden>
-            {markOf(g)}
+          <span className="tile-art" aria-hidden>
+            <span className="tile-mark">{markOf(g)}</span>
+            <Art game={g} />
           </span>
           <span className="tile-name">{g.name}</span>
           <span className="tile-tag">{g.tagline}</span>

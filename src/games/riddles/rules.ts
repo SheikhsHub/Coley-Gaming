@@ -16,9 +16,8 @@ import { editDistance, norm } from '../answers';
 
 export { norm };
 
-export const RIDDLE_COUNTS = [8, 12] as const;
-export const LEVELS = ['climb', '200', '400', '600'] as const;
-export type RiddleLevel = (typeof LEVELS)[number];
+import { RIDDLE_COUNTS, RIDDLE_LEVELS as LEVELS, type RiddleLevel } from '../options';
+export { RIDDLE_COUNTS, LEVELS, RiddleLevel };
 export const LINE_MULT = [2, 1.5, 1] as const;
 
 export interface RiddleOptions {

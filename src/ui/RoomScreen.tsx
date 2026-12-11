@@ -6,38 +6,16 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { Portal } from './Portal';
 import { GAMES, gameById, turnSeconds, variantsFor, type GameInfo } from '../games/catalog';
 import type { SeatController } from '../engine/session';
-import { UtttScreen } from '../games/uttt/UtttScreen';
-import { CheckersScreen } from '../games/checkers/CheckersScreen';
-import { ImposterScreen } from '../games/imposter/ImposterScreen';
-import { MysteryScreen } from '../games/mystery/MysteryScreen';
-import { SketchRoomScreen } from '../games/sketch/SketchRoomScreen';
 import type { Variant } from '../games/checkers/rules';
-import { MorrisScreen } from '../games/morris/MorrisScreen';
-import { LudiScreen } from '../games/ludi/LudiScreen';
-import { DominoScreen } from '../games/dominoes/DominoScreen';
-import { HangmanScreen } from '../games/hangman/HangmanScreen';
-import { HiddenLinkScreen } from '../games/hiddenlink/HiddenLinkScreen';
-import { RiddleScreen } from '../games/riddles/RiddleScreen';
-import { ThinkScreen } from '../games/thinktwice/ThinkScreen';
-import { ClockClashScreen } from '../games/clockclash/ClockClashScreen';
-import { TugScreen } from '../games/tug/TugScreen';
-import { BingoScreen } from '../games/bingo/BingoScreen';
-import { bingoDaub, bingoPattern, linkPuzzles, riddleCount, riddleLevel, thinkCount, dominoTarget, hangmanRounds, clockRounds, clockBank, clockPack, tugLimit, tugLevel, tugKinds } from '../online/registry';
-import { WarScreen } from '../games/war/WarScreen';
+import { bingoDaub, bingoPattern, linkPuzzles, riddleCount, riddleLevel, thinkCount, dominoTarget, hangmanRounds, clockRounds, clockBank, clockPack, tugLimit, tugLevel, tugKinds, isOnlineGame, imposterOptions, mysteryOptions, spadesSettings } from '../games/options';
 import { warLength } from '../games/war/rules';
-import { TttScreen } from '../games/ttt/TttScreen';
-import { FourScreen } from '../games/four/FourScreen';
-import { GoFishScreen } from '../games/gofish/GoFishScreen';
-import { GoScreen } from '../games/go/GoScreen';
 import type { BoardSize } from '../games/go/rules';
-import { CorneredScreen } from '../games/cornered/CorneredScreen';
-import { SpadesScreen } from '../games/spades/SpadesScreen';
 import { roomCall } from '../online/client';
 import { LockInSheet, StatsSheet } from './Stats';
 import { CODE_RE, isTableSeat, type RoomConfig, type SeatView } from '../online/protocol';
-import { imposterOptions, isOnlineGame, mysteryOptions, spadesSettings } from '../online/registry';
 import { seatControllers, useRoomView, type OnlineHandle } from '../online/useOnlineGame';
 import { Icon } from './Icon';
+import { GameLoader, UtttScreen, CheckersScreen, ImposterScreen, MysteryScreen, SketchRoomScreen, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, HiddenLinkScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, GoScreen, CorneredScreen, SpadesScreen } from './screens';
 import { colourHex } from './players';
 
 const NAME_KEY = 'coley-gaming.name';
@@ -498,7 +476,9 @@ function RoomGame({ view, onLobby, onExit }: { view: SeatView; onLobby: (v: Seat
   };
   return (
     <>
-      <GameFor view={view} online={online} onExit={() => setMenu(true)} />
+      <GameLoader onExit={() => setMenu(true)}>
+        <GameFor view={view} online={online} onExit={() => setMenu(true)} />
+      </GameLoader>
       {menu && (
         <Portal theme={gameById(view.config.game)?.theme}>
         <div className="sheet-backdrop" onClick={() => setMenu(false)}>

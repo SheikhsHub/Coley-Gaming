@@ -15,7 +15,8 @@ import type { AiLevel, GameEvent, GameRules, GameStatus, Rng, Seat, Transition }
 import { shuffle } from '../../engine/rng';
 import { PUZZLES, type LinkPuzzle } from './puzzles';
 
-export const PUZZLE_COUNTS = [4, 6] as const;
+import { LINK_PUZZLE_COUNTS as PUZZLE_COUNTS } from '../options';
+export { PUZZLE_COUNTS };
 
 export interface HiddenLinkOptions {
   puzzles?: number;

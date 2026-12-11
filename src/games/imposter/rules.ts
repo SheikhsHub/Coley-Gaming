@@ -42,12 +42,8 @@ export const ART_WORDS = [
   'glitter', 'disco ball', 'balloon animal',
 ];
 
-export const ART_ID = 'art';
-export const PACK_OPTIONS = [
-  { id: ART_ID, label: 'Art gallery' },
-  ...PACKS.map((p) => ({ id: p.id, label: p.label })),
-  { id: MIX_ID, label: 'Mix of everything' },
-];
+import { ART_ID, PACK_OPTIONS } from '../options';
+export { ART_ID, PACK_OPTIONS };
 
 export function wordPool(packId: string): string[] {
   if (packId === ART_ID) return ART_WORDS;

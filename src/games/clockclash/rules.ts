@@ -14,10 +14,8 @@ import { cryptoRng, shuffle } from '../../engine/rng';
 import { norm } from '../answers';
 import { PACKS, PACK_IDS, PICTURE_IDS, WORD_IDS, type Card, type PackId } from './packs';
 
-export const ROUND_OPTIONS = [3, 5] as const;
-export const CLOCK_OPTIONS = [30, 60] as const;
-export type PackChoice = 'mixed' | 'mixed-words' | 'mixed-pictures' | PackId;
-export const PACK_CHOICES: readonly PackChoice[] = ['mixed', 'mixed-words', 'mixed-pictures', ...PACK_IDS];
+import { CLOCK_ROUNDS as ROUND_OPTIONS, CLOCK_OPTIONS, PACK_CHOICES, type PackChoice } from '../options';
+export { ROUND_OPTIONS, CLOCK_OPTIONS, PACK_CHOICES, PackChoice };
 export const WRONG_MS = 3000;
 
 export interface ClockOptions {

@@ -37,7 +37,8 @@ export interface DominoOptions {
   partners?: boolean;
 }
 
-export const TARGETS = [1, 3, 6] as const;
+import { DOMINO_TARGETS as TARGETS } from '../options';
+export { TARGETS };
 /** Slams each player gets per game. */
 export const SLAMS = 2;
 

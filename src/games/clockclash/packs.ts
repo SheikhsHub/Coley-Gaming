@@ -28,11 +28,8 @@ export interface Pack {
 }
 
 import { PICTURE_PACKS } from './picturePacks';
-
-export const WORD_IDS = ['phrase', 'acronyms', 'symbols', 'times', 'roman', 'games', 'names'] as const;
-export const PICTURE_IDS = Object.keys(PICTURE_PACKS) as (keyof typeof PICTURE_PACKS)[];
-export type PackId = (typeof WORD_IDS)[number] | keyof typeof PICTURE_PACKS;
-export const PACK_IDS: PackId[] = [...WORD_IDS, ...PICTURE_IDS];
+import { WORD_IDS, PICTURE_IDS, PACK_IDS, type PackId } from './packIndex';
+export { WORD_IDS, PICTURE_IDS, PACK_IDS, type PackId };
 
 const rows = (list: Row[], hint?: string): Card[] => list.map(([q, a, alt = [], h]) => ({ q, a, alt, hint: h || hint }));
 

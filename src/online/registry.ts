@@ -12,22 +12,21 @@ import { morrisRules } from '../games/morris/rules';
 import { fourRules } from '../games/four/rules';
 import { tttRules } from '../games/ttt/rules';
 import { ludiRules } from '../games/ludi/rules';
-import { PUZZLE_COUNTS, hiddenLinkRules } from '../games/hiddenlink/rules';
-import { LEVELS, RIDDLE_COUNTS, riddleRules, type RiddleLevel } from '../games/riddles/rules';
-import { PUZZLE_COUNTS as THINK_COUNTS, thinkRules } from '../games/thinktwice/rules';
-import { KINDS as TUG_KINDS, LEVELS as TUG_LEVELS, LIMIT_OPTIONS as TUG_LIMITS, tugRules, type TugKinds, type TugLevel } from '../games/tug/rules';
-import { CLOCK_OPTIONS, PACK_CHOICES, ROUND_OPTIONS as CLOCK_ROUNDS, clockRules, type PackChoice } from '../games/clockclash/rules';
-import { hangmanRules, redactHangman, ROUND_OPTIONS, type HangmanState } from '../games/hangman/rules';
-import { bingoRules, DAUBS, PATTERNS, type BingoPattern, type Daub } from '../games/bingo/rules';
-import { TARGETS, dominoRules, redactDominoes, type DominoState } from '../games/dominoes/rules';
+import { hiddenLinkRules } from '../games/hiddenlink/rules';
+import { riddleRules } from '../games/riddles/rules';
+import { thinkRules } from '../games/thinktwice/rules';
+import { tugRules } from '../games/tug/rules';
+import { clockRules } from '../games/clockclash/rules';
+import { hangmanRules, redactHangman, type HangmanState } from '../games/hangman/rules';
+import { bingoRules } from '../games/bingo/rules';
+import { dominoRules, redactDominoes, type DominoState } from '../games/dominoes/rules';
 import { redactWar, warLength, warRules, type WarState } from '../games/war/rules';
 import { goFishRules, redactGoFish, type GoFishState } from '../games/gofish/rules';
 import { goRules, type BoardSize } from '../games/go/rules';
 import { corneredRules } from '../games/cornered/rules';
-import { spadesRules, type SpadesSettings, type SpadesState } from '../games/spades/rules';
-import { ART_ID, PACK_OPTIONS, imposterRules, redactImposter, type ImposterOptions, type ImposterState } from '../games/imposter/rules';
-import { mysteryRules, redactMystery, type MysteryOptions, type MysteryState } from '../games/mystery/rules';
-import { CASE_OPTIONS } from '../games/mystery/cases';
+import { spadesRules, type SpadesState } from '../games/spades/rules';
+import { imposterRules, redactImposter, type ImposterState } from '../games/imposter/rules';
+import { mysteryRules, redactMystery, type MysteryState } from '../games/mystery/rules';
 import { redactSketch, sketchRoomOptions, sketchRoomRules, type SketchRoomState } from '../games/sketch/room';
 import type { OnlineGameId, RoomConfig } from './protocol';
 
@@ -51,14 +50,6 @@ export interface OnlineGame {
   tableView?: boolean;
 }
 
-export function spadesSettings(raw: Record<string, string> = {}): Partial<SpadesSettings> {
-  const removed = ['CH', 'CD', 'HD'].includes(raw.removed ?? '') ? (raw.removed as SpadesSettings['removed']) : 'CH';
-  return {
-    removed,
-    bagPenalty: raw.bagPenalty === '0' ? 0 : 100,
-    target: raw.target === '300' ? 300 : 500,
-  };
-}
 
 export const HIDDEN_CARD = '??';
 
@@ -230,108 +221,15 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
   },
 };
 
-/** Murder Mystery options from the host's setup; unknown cases become a random one. */
-export function mysteryOptions(variant: string | undefined, names: string[] = []): MysteryOptions {
-  return { caseId: CASE_OPTIONS.some((c) => c.id === variant) ? variant : 'random', names: names.map((n) => String(n).slice(0, 40)) };
-}
-
-/** Imposter options from the host's setup; unknown values fall back to the defaults. */
-export function imposterOptions(variant: string | undefined, settings: Record<string, string> = {}): ImposterOptions {
-  return { pack: PACK_OPTIONS.some((p) => p.id === variant) ? variant : ART_ID, rounds: settings.rounds === '3' ? '3' : 'each' };
-}
-
-
-
-/** Puzzles in a Hidden Link game; unknown values become 6. */
-export function linkPuzzles(raw: unknown): number {
-  const n = Number(raw);
-  return (PUZZLE_COUNTS as readonly number[]).includes(n) ? n : 6;
-}
-
-
-/** Riddles in a Riddle Me This game; unknown values become 8. */
-export function riddleCount(raw: unknown): number {
-  const n = Number(raw);
-  return (RIDDLE_COUNTS as readonly number[]).includes(n) ? n : 8;
-}
-
-/** Puzzles in a Think Twice game; unknown values become 8. */
-export function thinkCount(raw: unknown): number {
-  const n = Number(raw);
-  return (THINK_COUNTS as readonly number[]).includes(n) ? n : 8;
-}
-
-/** Tug of War puzzle limit; unknown values become 15. */
-export function tugLimit(raw: unknown): number {
-  const n = Number(raw);
-  return (TUG_LIMITS as readonly number[]).includes(n) ? n : 15;
-}
-
-/** Tug of War level; unknown values become Mixed. */
-export function tugLevel(raw: unknown): TugLevel {
-  return (TUG_LEVELS as readonly unknown[]).includes(raw) ? (raw as TugLevel) : 'mixed';
-}
-
-/** Tug of War puzzle kinds; unknown values become All. */
-export function tugKinds(raw: unknown): TugKinds {
-  return (TUG_KINDS as readonly unknown[]).includes(raw) ? (raw as TugKinds) : 'all';
-}
-
-
-/** Clock Clash rounds; unknown values become 3. */
-export function clockRounds(raw: unknown): number {
-  const n = Number(raw);
-  return (CLOCK_ROUNDS as readonly number[]).includes(n) ? n : 3;
-}
-
-/** Clock Clash seconds per bank; unknown values become 30. */
-export function clockBank(raw: unknown): number {
-  const n = Number(raw);
-  return (CLOCK_OPTIONS as readonly number[]).includes(n) ? n : 30;
-}
-
-/** Clock Clash pack; unknown values become Mixed. */
-export function clockPack(raw: unknown): PackChoice {
-  return (PACK_CHOICES as readonly unknown[]).includes(raw) ? (raw as PackChoice) : 'mixed';
-}
-
-/** Riddle difficulty; unknown values become The Climb. */
-export function riddleLevel(raw: unknown): RiddleLevel {
-  return (LEVELS as readonly unknown[]).includes(raw) ? (raw as RiddleLevel) : 'climb';
-}
 
 
 
 
-
-
-
-
-
-
-
-/** Words in a Balloon Pop game; unknown values become 3. */
-export function hangmanRounds(raw: unknown): number {
-  const n = Number(raw);
-  return (ROUND_OPTIONS as readonly number[]).includes(n) ? n : 3;
-}
-
-/** Bingo marking; unknown values become automatic. */
-export function bingoDaub(raw: unknown): Daub {
-  return DAUBS.includes(raw as Daub) ? (raw as Daub) : 'auto';
-}
-
-/** Bingo winning pattern; unknown values become a line. */
-export function bingoPattern(raw: unknown): BingoPattern {
-  return PATTERNS.includes(raw as BingoPattern) ? (raw as BingoPattern) : 'line';
-}
-
-/** Hands to win a Dominoes game; unknown values become 6 (six love). */
-export function dominoTarget(raw: unknown): number {
-  const n = Number(raw);
-  return (TARGETS as readonly number[]).includes(n) ? n : 6;
-}
-
-export function isOnlineGame(id: string): id is OnlineGameId {
-  return Object.prototype.hasOwnProperty.call(ONLINE_GAMES, id);
-}
+export {
+  linkPuzzles, riddleCount, riddleLevel, thinkCount, tugLimit, tugLevel, tugKinds, clockRounds, clockBank, clockPack,
+  hangmanRounds, bingoDaub, bingoPattern, dominoTarget, isOnlineGame, spadesSettings, mysteryOptions, imposterOptions,
+} from '../games/options';
+import {
+  linkPuzzles, riddleCount, riddleLevel, thinkCount, tugLimit, tugLevel, tugKinds, clockRounds, clockBank, clockPack,
+  hangmanRounds, bingoDaub, bingoPattern, dominoTarget, spadesSettings, mysteryOptions, imposterOptions,
+} from '../games/options';

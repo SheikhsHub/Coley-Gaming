@@ -17,7 +17,8 @@ import { randomInt } from '../../engine/rng';
 import { ALL_WORDS, WORD_CATEGORIES } from './words';
 
 export const MAX_MISSES = 6;
-export const ROUND_OPTIONS = [3, 5] as const;
+import { HANGMAN_ROUNDS as ROUND_OPTIONS } from '../options';
+export { ROUND_OPTIONS };
 export const HIDDEN = '_';
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 

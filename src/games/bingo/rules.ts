@@ -17,10 +17,8 @@
 import type { GameEvent, GameRules, GameStatus, Rng, Seat, Transition } from '../../engine/types';
 import { cryptoRng, randomInt, shuffle } from '../../engine/rng';
 
-export type BingoPattern = 'line' | 'corners' | 'full';
-export const PATTERNS: BingoPattern[] = ['line', 'corners', 'full'];
-export type Daub = 'auto' | 'self';
-export const DAUBS: Daub[] = ['auto', 'self'];
+import { PATTERNS, DAUBS, type BingoPattern, type Daub } from '../options';
+export { PATTERNS, DAUBS, BingoPattern, Daub };
 export const LETTERS = 'BINGO';
 /** The free centre square is stored as 0. */
 export const FREE = 0;

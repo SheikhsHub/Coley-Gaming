@@ -25,7 +25,8 @@ function numberTiles(svg: string): string {
   return svg.replace(/<\/svg>$/, `${labels}</svg>`);
 }
 export const PUZZLES: Puzzle[] = bank.map((p) => (p.mechanic.startsWith('split word') ? { ...p, art: numberTiles(p.art), reveal: numberTiles(p.reveal) } : p));
-export const PUZZLE_COUNTS = [8, 12] as const;
+import { THINK_COUNTS as PUZZLE_COUNTS } from '../options';
+export { PUZZLE_COUNTS };
 export const VALUE = [0, 100, 200, 300] as const;
 
 

@@ -1,45 +1,16 @@
 import { useState, type JSX } from 'react';
 import { gameById, turnSeconds, type GameInfo } from '../games/catalog';
-import { UtttScreen } from '../games/uttt/UtttScreen';
-import { UtttTutorial } from '../games/uttt/Tutorial';
-import { CheckersScreen } from '../games/checkers/CheckersScreen';
-import { CheckersTutorial } from '../games/checkers/Tutorial';
 import type { Variant } from '../games/checkers/rules';
-import { MorrisScreen } from '../games/morris/MorrisScreen';
-import { LudiScreen } from '../games/ludi/LudiScreen';
-import { DominoScreen } from '../games/dominoes/DominoScreen';
-import { HangmanScreen } from '../games/hangman/HangmanScreen';
-import { HiddenLinkScreen } from '../games/hiddenlink/HiddenLinkScreen';
-import { RiddleScreen } from '../games/riddles/RiddleScreen';
-import { ThinkScreen } from '../games/thinktwice/ThinkScreen';
-import { ClockClashScreen } from '../games/clockclash/ClockClashScreen';
-import { TugScreen } from '../games/tug/TugScreen';
-import { BingoScreen } from '../games/bingo/BingoScreen';
-import { bingoDaub, bingoPattern, linkPuzzles, riddleCount, riddleLevel, thinkCount, dominoTarget, hangmanRounds, clockRounds, clockBank, clockPack, tugLimit, tugLevel, tugKinds } from '../online/registry';
-import { WarScreen } from '../games/war/WarScreen';
+import { bingoDaub, bingoPattern, linkPuzzles, riddleCount, riddleLevel, thinkCount, dominoTarget, hangmanRounds, clockRounds, clockBank, clockPack, tugLimit, tugLevel, tugKinds, isOnlineGame, imposterOptions, mysteryOptions, spadesSettings } from '../games/options';
 import { warLength } from '../games/war/rules';
-import { TttScreen } from '../games/ttt/TttScreen';
-import { FourScreen } from '../games/four/FourScreen';
-import { GoFishScreen } from '../games/gofish/GoFishScreen';
-import { MorrisTutorial } from '../games/morris/Tutorial';
-import { GoScreen } from '../games/go/GoScreen';
-import { GoTutorial } from '../games/go/Tutorial';
 import type { BoardSize } from '../games/go/rules';
-import { SketchScreen } from '../games/sketch/SketchScreen';
-import { SketchTutorial } from '../games/sketch/Tutorial';
 import { wordsFor } from '../games/sketch/words';
-import { CorneredScreen } from '../games/cornered/CorneredScreen';
-import { CorneredTutorial } from '../games/cornered/Tutorial';
-import { SpadesScreen } from '../games/spades/SpadesScreen';
-import { ImposterScreen } from '../games/imposter/ImposterScreen';
-import { MysteryScreen } from '../games/mystery/MysteryScreen';
-import { SpadesTutorial } from '../games/spades/Tutorial';
 import type { SpadesSettings } from '../games/spades/rules';
 import { onlineAvailable, roomCall } from '../online/client';
 import type { SeatView } from '../online/protocol';
-import { imposterOptions, isOnlineGame, mysteryOptions, spadesSettings } from '../online/registry';
 import { defaultProfile } from './players';
 import { Lobby } from './Lobby';
+import { GameLoader, UtttScreen, UtttTutorial, CheckersScreen, CheckersTutorial, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, HiddenLinkScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, MorrisTutorial, GoScreen, GoTutorial, SketchScreen, SketchTutorial, CorneredScreen, CorneredTutorial, SpadesScreen, ImposterScreen, MysteryScreen, SpadesTutorial } from './screens';
 import { Setup, type SetupResult } from './Setup';
 import { RulesSheet } from './RulesSheet';
 import { StatsSheet } from './Stats';
@@ -133,13 +104,17 @@ export function App() {
           }
         />
       )}
-      {screen.name === 'tutorial' &&
-        tutorialFor(screen.game)?.(
-          () => toSetup(screen.game),
-          () => setScreen({ name: 'practice', game: screen.game }),
-        )}
-      {screen.name === 'practice' && practiceFor(screen.game, () => toSetup(screen.game))}
-      {screen.name === 'play' && playFor(screen.game, screen.setup, confirmLeave('Leave this game? It will end for everyone on this screen.', () => toSetup(screen.game)))}
+      {(screen.name === 'tutorial' || screen.name === 'practice' || screen.name === 'play') && (
+        <GameLoader key={screen.name} onExit={() => toSetup(screen.game)}>
+          {screen.name === 'tutorial' &&
+            tutorialFor(screen.game)?.(
+              () => toSetup(screen.game),
+              () => setScreen({ name: 'practice', game: screen.game }),
+            )}
+          {screen.name === 'practice' && practiceFor(screen.game, () => toSetup(screen.game))}
+          {screen.name === 'play' && playFor(screen.game, screen.setup, confirmLeave('Leave this game? It will end for everyone on this screen.', () => toSetup(screen.game)))}
+        </GameLoader>
+      )}
     </>
   );
 }

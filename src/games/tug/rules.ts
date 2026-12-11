@@ -16,11 +16,8 @@ import { closeEnough, norm } from '../answers';
 import { TUG_PUZZLES, TUG_TYPES } from './puzzles';
 
 export const LINE = 5;
-export const LIMIT_OPTIONS = [15, 25] as const;
-export const LEVELS = ['mixed', '1', '2', '3'] as const;
-export type TugLevel = (typeof LEVELS)[number];
-export const KINDS = ['all', 'words', 'pictures'] as const;
-export type TugKinds = (typeof KINDS)[number];
+import { TUG_LIMITS as LIMIT_OPTIONS, TUG_LEVELS as LEVELS, TUG_KINDS as KINDS, type TugLevel, type TugKinds } from '../options';
+export { LIMIT_OPTIONS, LEVELS, KINDS, TugLevel, TugKinds };
 const PICTURE_TYPES = ['photo', 'rebus'];
 
 export interface Puzzle {

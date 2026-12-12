@@ -66,6 +66,8 @@ export interface DominoState {
   handNo: number;
   /** Passes in a row (a full round of passes blocks the hand). */
   passes: number;
+  /** Tiles played on the left end this hand, so the screen can keep the opening tile in place. Absent in older saved games. */
+  leftPlays?: number;
   lastHand: { winner: Seat | null; blocked: boolean; pips: number[]; handNo: number } | null;
   result: GameStatus;
 }
@@ -93,8 +95,8 @@ function fits(s: Pick<DominoState, 'line'>, tile: Tile): End[] {
   const out: End[] = [];
   if (x === e[0] || y === e[0]) out.push('L');
   if (x === e[1] || y === e[1]) out.push('R');
-  // Same open number at both ends: one choice is enough.
-  return e[0] === e[1] && out.length === 2 ? ['R'] : out;
+  // Same number at both ends still offers both: the player chooses where the chain grows.
+  return out;
 }
 
 const playable = (s: DominoState, seat: Seat) => s.hands[seat]!.some((t) => fits(s, t).length > 0);
@@ -171,7 +173,7 @@ function endHand(s: DominoState, domino: Seat | null, events: GameEvent[], rng: 
   // Next hand: the winner leads (on a tied block, the same leader as before leads again).
   const { hands, boneyard } = deal(s.players, rng);
   const lead = winner ?? s.turn;
-  const fresh: DominoState = { ...s, hands, boneyard, line: [], wins, handNo: s.handNo + 1, passes: 0, mustOpen: null, lastHand, turn: lead };
+  const fresh: DominoState = { ...s, hands, boneyard, line: [], wins, handNo: s.handNo + 1, passes: 0, leftPlays: 0, mustOpen: null, lastHand, turn: lead };
   return settle(fresh, lead, events, rng);
 }
 
@@ -181,7 +183,7 @@ export function createState(players: number, options: DominoOptions, rng: Rng): 
   const partners = players === 4 && options.partners === true;
   const { hands, boneyard } = deal(players, rng);
   const open = opener(hands);
-  return { players, target, partners, hands, boneyard, line: [], turn: open.seat, mustOpen: open.tile, wins: Array(players).fill(0), slams: Array(players).fill(SLAMS), handNo: 1, passes: 0, lastHand: null, result: { kind: 'playing' } };
+  return { players, target, partners, hands, boneyard, line: [], turn: open.seat, mustOpen: open.tile, wins: Array(players).fill(0), slams: Array(players).fill(SLAMS), handNo: 1, passes: 0, leftPlays: 0, lastHand: null, result: { kind: 'playing' } };
 }
 
 export function legalMoves(s: DominoState, seat: Seat): DominoMove[] {
@@ -206,7 +208,8 @@ export function applyMove(state: DominoState, seat: Seat, move: DominoMove, rng:
   const hands = state.hands.map((h, i) => (i === seat ? h.filter((t) => t !== move.tile) : h));
   const events: GameEvent[] = [{ kind: 'play', seat, tile: move.tile, end: move.end, ...(slam ? { slam: true } : {}) }];
   const slams = slam ? (state.slams ?? []).map((n, i) => (i === seat ? n - 1 : n)) : state.slams;
-  const s: DominoState = { ...state, hands, line, slams, mustOpen: null, passes: 0 };
+  const leftPlays = (state.leftPlays ?? 0) + (e && move.end === 'L' ? 1 : 0);
+  const s: DominoState = { ...state, hands, line, slams, mustOpen: null, passes: 0, leftPlays };
   const after = hands[seat]!.length === 0 ? endHand(s, seat, events, rng) : settle(s, (seat + 1) % state.players, events, rng);
   return { state: after, events };
 }

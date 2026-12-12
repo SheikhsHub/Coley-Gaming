@@ -84,8 +84,8 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'ludi', category: 'dice', name: 'Ludi', tagline: 'Roll a six to come out. Send them home.', minPlayers: 2, maxPlayers: 4, theme: 'theme-ludi', ready: true },
   { id: 'dominoes', category: 'dice', name: 'Dominoes', tagline: 'Match the ends. Domino!', minPlayers: 2, maxPlayers: 4, theme: 'theme-dominoes', turnSeconds: 20, ready: true,
     settings: [
-      { id: 'target', label: 'Play to', hint: 'First to win this many hands wins the game.', options: [{ id: '6', label: 'Six love · 6 hands' }, { id: '3', label: '3 hands' }, { id: '1', label: '1 hand' }] },
-      { id: 'partners', label: 'Partners', hint: 'Four players only. Partners sit across: Players 1 & 3 against Players 2 & 4, and a hand won by either counts for both.', options: [{ id: 'off', label: 'Every player for themselves' }, { id: 'on', label: 'Partners (4 players)' }] },
+      // New games are six love or partners, both to six hands. Older rooms saved with 3 or 1 hands still load and play.
+      { id: 'partners', label: 'Mode', hint: 'Six love: everyone for themselves, first to win six hands. Partners: four players, partners sit across (Players 1 & 3 against 2 & 4), first team to six hands.', options: [{ id: 'off', label: 'Six love' }, { id: 'on', label: 'Partners (4 players)' }] },
     ] },
   { id: 'hiddenlink', category: 'brain', name: 'Hidden Link', tagline: 'Nine tiles, three hidden groups, one red herring.', minPlayers: 2, maxPlayers: 4, theme: 'theme-hiddenlink', turnSeconds: 90, ready: true,
     settings: [

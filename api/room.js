@@ -44333,7 +44333,7 @@ function fits(s, tile) {
 	const out = [];
 	if (x === e[0] || y === e[0]) out.push("L");
 	if (x === e[1] || y === e[1]) out.push("R");
-	return e[0] === e[1] && out.length === 2 ? ["R"] : out;
+	return out;
 }
 var playable = (s, seat) => s.hands[seat].some((t) => fits(s, t).length > 0);
 function sortTiles(h) {
@@ -44453,6 +44453,7 @@ function endHand(s, domino, events, rng) {
 		wins,
 		handNo: s.handNo + 1,
 		passes: 0,
+		leftPlays: 0,
 		mustOpen: null,
 		lastHand,
 		turn: lead
@@ -44477,6 +44478,7 @@ function createState$5(players, options, rng) {
 		slams: Array(players).fill(2),
 		handNo: 1,
 		passes: 0,
+		leftPlays: 0,
 		lastHand: null,
 		result: { kind: "playing" }
 	};
@@ -44534,13 +44536,15 @@ function applyMove$7(state, seat, move, rng) {
 		...slam ? { slam: true } : {}
 	}];
 	const slams = slam ? (state.slams ?? []).map((n, i) => i === seat ? n - 1 : n) : state.slams;
+	const leftPlays = (state.leftPlays ?? 0) + (e && move.end === "L" ? 1 : 0);
 	const s = {
 		...state,
 		hands,
 		line,
 		slams,
 		mustOpen: null,
-		passes: 0
+		passes: 0,
+		leftPlays
 	};
 	return {
 		state: hands[seat].length === 0 ? endHand(s, seat, events, rng) : settle(s, (seat + 1) % state.players, events, rng),
@@ -48250,30 +48254,12 @@ var GAMES = [
 		turnSeconds: 20,
 		ready: true,
 		settings: [{
-			id: "target",
-			label: "Play to",
-			hint: "First to win this many hands wins the game.",
-			options: [
-				{
-					id: "6",
-					label: "Six love · 6 hands"
-				},
-				{
-					id: "3",
-					label: "3 hands"
-				},
-				{
-					id: "1",
-					label: "1 hand"
-				}
-			]
-		}, {
 			id: "partners",
-			label: "Partners",
-			hint: "Four players only. Partners sit across: Players 1 & 3 against Players 2 & 4, and a hand won by either counts for both.",
+			label: "Mode",
+			hint: "Six love: everyone for themselves, first to win six hands. Partners: four players, partners sit across (Players 1 & 3 against 2 & 4), first team to six hands.",
 			options: [{
 				id: "off",
-				label: "Every player for themselves"
+				label: "Six love"
 			}, {
 				id: "on",
 				label: "Partners (4 players)"

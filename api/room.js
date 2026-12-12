@@ -49374,6 +49374,13 @@ function redactWar(s, hidden) {
 		pot: s.pot.map(() => hidden)
 	};
 }
+/**
+* How long a room waits after a tie: three face-down cards per tied player
+* land, then a short beat. The computer and the turn clock wait this long.
+*/
+function warDealPause(tied) {
+	return 600 + tied * 3 * 450;
+}
 // src/games/gofish/rules.ts
 var RANKS$1 = [
 	"2",
@@ -52617,7 +52624,11 @@ var ONLINE_GAMES = {
 		turnSeconds: 10,
 		options: (c) => ({ length: warLength(c.settings?.length) }),
 		redact: (state) => redactWar(state, "??"),
-		pauseAfter: (events) => events.some((e) => e.kind === "battle") ? 1400 : events.some((e) => e.kind === "war") ? 1200 : 0
+		pauseAfter: (events) => {
+			if (events.some((e) => e.kind === "battle")) return 1400;
+			const war = events.find((e) => e.kind === "war");
+			return war ? warDealPause(war.seats?.length ?? 2) : 0;
+		}
 	},
 	ttt: {
 		rules: tttRules,
@@ -53307,7 +53318,7 @@ var ALL_GAMES = [
 	{
 		id: "war",
 		category: "cards",
-		name: "War",
+		name: "I Declare War",
 		tagline: "Flip. Highest card takes them all.",
 		minPlayers: 2,
 		maxPlayers: 4,
@@ -53316,7 +53327,7 @@ var ALL_GAMES = [
 		ready: true,
 		settings: [{
 			id: "length",
-			label: "I declare war",
+			label: "Game length",
 			hint: "Timed: when time is up, most cards wins. Unlimited: play until one player has every card — can run long into the night.",
 			options: [
 				{

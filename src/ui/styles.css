@@ -808,6 +808,14 @@ button.small { min-height: 36px; padding: 0 12px; font-size: 0.85rem; margin-lef
 .wr-slot .sp-card { width: 62px; height: 90px; }
 .wr-flip { animation: wr-flip 280ms ease-out; }
 @keyframes wr-flip { from { transform: rotateY(90deg) translateY(10px); } to { transform: none; } }
+.wr-down { display: flex; align-items: center; justify-content: center; min-height: 46px; gap: 0; }
+.wr-down-card { display: inline-block; margin-left: -14px; animation: wr-land 360ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both; }
+.wr-down-card:first-child { margin-left: 0; }
+.wr-down-card .sp-card.small { width: 30px; height: 44px; border-radius: 5px; }
+.wr-earlier { margin-left: 6px; font-size: 0.8rem; font-weight: 800; color: var(--grey); }
+@keyframes wr-land { from { transform: translateY(46px) scale(0.8); opacity: 0; } to { transform: none; opacity: 1; } }
+.wr-dealing { font-weight: 800; color: #b91c1c; }
+@media (prefers-reduced-motion: reduce) { .wr-down-card, .wr-flip, .turn-line.wr-war { animation: none; } }
 .wr-empty { width: 62px; height: 90px; border-radius: 8px; border: 2px dashed #d6d3d1; display: block; }
 .wr-pile { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; color: var(--grey); font-weight: 700; }
 .wr-action { display: flex; justify-content: center; margin: 8px 0; }

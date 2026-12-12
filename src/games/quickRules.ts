@@ -330,7 +330,8 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: [
         'The deck is dealt out evenly, face down. Aces are high.',
         'Everyone flips their top card. The highest card takes all the flipped cards.',
-        'A tie for highest is war: the tied players lay three cards face down and flip one more. Highest takes the whole pile. Tie again? War again.',
+        'A tie for highest means I declare war: three cards from each tied player\'s own stack land face down on the table, one at a time. Then each tied player taps to reveal a fourth card. Highest takes the whole pile. Tie again? War again.',
+        'Short on cards in a war? You lay down all but your last card face down, and your last card decides it. No cards left to reveal and you lose the war.',
         'Run out of cards and you are out.',
         'Timed game (15, 30 or 60 minutes): when time is up, the battle in progress finishes, then most cards wins. Unlimited: play until one player has every card.',
         'With the timer on, running out of time flips your card for you.',
@@ -338,7 +339,7 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
     },
     {
       title: 'Tips',
-      items: ['There are no choices in War, so it is all luck. It is a great first card game for little ones learning which card is higher.'],
+      items: ['There are no choices in I Declare War, so it is all luck. It is a great first card game for little ones learning which card is higher.'],
     },
   ],
   ttt: [

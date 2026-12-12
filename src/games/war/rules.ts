@@ -181,3 +181,14 @@ export const warRules: GameRules<WarState, WarMove, WarOptions> = {
 export function redactWar(s: WarState, hidden: Card): WarState {
   return { ...s, piles: s.piles.map((p) => p.map(() => hidden)), pot: s.pot.map(() => hidden) };
 }
+
+/** The screen lands a tie's face-down cards one at a time, this far apart. */
+export const WAR_DEAL_MS = 450;
+
+/**
+ * How long a room waits after a tie: three face-down cards per tied player
+ * land, then a short beat. The computer and the turn clock wait this long.
+ */
+export function warDealPause(tied: number): number {
+  return 600 + tied * 3 * WAR_DEAL_MS;
+}

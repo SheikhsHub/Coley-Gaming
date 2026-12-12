@@ -23,7 +23,7 @@ import { memoryVaultRoomRules, redactMemoryVault, type MvRoomState } from '../ga
 import { hangmanRules, redactHangman, type HangmanState } from '../games/hangman/rules';
 import { bingoRules } from '../games/bingo/rules';
 import { dominoRules, redactDominoes, type DominoState } from '../games/dominoes/rules';
-import { redactWar, warLength, warRules, type WarState } from '../games/war/rules';
+import { redactWar, warDealPause, warLength, warRules, type WarState } from '../games/war/rules';
 import { goFishRules, redactGoFish, type GoFishState } from '../games/gofish/rules';
 import { goRules, type BoardSize } from '../games/go/rules';
 import { corneredRules } from '../games/cornered/rules';
@@ -209,7 +209,12 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
     options: (c) => ({ length: warLength(c.settings?.length) }),
     // Pile order and face-down war cards stay on the server.
     redact: (state) => redactWar(state as WarState, HIDDEN_CARD),
-    pauseAfter: (events) => (events.some((e) => e.kind === 'battle') ? 1400 : events.some((e) => e.kind === 'war') ? 1200 : 0),
+    // After a tie, wait while every tied player's face-down cards land on screen.
+    pauseAfter: (events) => {
+      if (events.some((e) => e.kind === 'battle')) return 1400;
+      const war = events.find((e) => e.kind === 'war') as { seats?: number[] } | undefined;
+      return war ? warDealPause(war.seats?.length ?? 2) : 0;
+    },
   },
   // Classic needs exactly two seats; the rules switch more players to Modern.
   ttt: { rules: tttRules, turnSeconds: 15, options: (c) => ({ variant: c.variant === 'modern' ? 'modern' : 'classic' }), redact: same },

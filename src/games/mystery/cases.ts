@@ -822,9 +822,9 @@ const FAMILY_CASES: CaseFile[] = [
   {
     id: "dits",
     title: "Last Call at Dit’s Restaurant & Grill",
-    tagline: "Oxtail on the stove. A body in the walk-in.",
+    tagline: "Short ribs on the stove. A body in the walk-in.",
     intro:
-      "Saturday night at Dit’s Restaurant & Grill: a full house, jerk smoke rolling off the grill, and the family’s long table booked for a birthday dinner. Just before the cake came out, the restaurant’s new investor, Mr. Bartholomew Crane, was found locked in the walk-in freezer. The front door was bolted for the private party. Whoever did it is still sitting at the table.",
+      "Saturday night at Dit’s Restaurant & Grill: a full house, barbecue smoke rolling off the grill, and the family’s long table booked for a birthday dinner. Just before the cake came out, the restaurant’s new investor, Mr. Bartholomew Crane, was found locked in the walk-in freezer. The front door was bolted for the private party. Whoever did it is still sitting at the table.",
     victim: "Mr. Crane",
     victimNote:
       "Bought half of Dit’s last month. Wanted to change the recipes, shrink the portions and raise the prices.",
@@ -842,9 +842,9 @@ const FAMILY_CASES: CaseFile[] = [
       },
       {
         name: "Grill Line",
-        look: "Jerk chicken smoking, flames jumping, a ticket rail full of orders.",
+        look: "Barbecue chicken smoking, flames jumping, a ticket rail full of orders.",
         herrings: [
-          "A burnt festival with one bite out of it.",
+          "A burnt corn muffin with one bite out of it.",
           "A bottle of scotch bonnet sauce with the cap missing.",
         ],
       },
@@ -858,7 +858,7 @@ const FAMILY_CASES: CaseFile[] = [
       },
       {
         name: "Bar",
-        look: "Sorrel on tap and a TV replaying the cricket highlights.",
+        look: "Sweet tea on tap and a TV replaying the game highlights.",
         herrings: [
           "A bar tab left open under a fake name.",
           "A lime wedge squeezed completely dry.",
@@ -874,7 +874,7 @@ const FAMILY_CASES: CaseFile[] = [
       },
       {
         name: "Patio",
-        look: "String lights, dominoes slapping the table, and old reggae on the speaker.",
+        look: "String lights, dominoes slapping the table, and old soul on the speaker.",
         herrings: [
           "A domino game stopped on a double six.",
           "Sunglasses left on a chair — at night.",
@@ -885,12 +885,12 @@ const FAMILY_CASES: CaseFile[] = [
       Dorian: "Booked the private party. Got into it with Crane over the bill.",
       Niah: "Guest of honor. Crane cut the cake order in half.",
       Donyah: "Waited tables here for years. Crane wanted to cut the staff.",
-      Terry: "Runs the grill. Crane wanted to change the jerk recipe.",
+      Terry: "Runs the grill. Crane wanted to change the barbecue sauce recipe.",
       Shaheen:
         "Keeps the books at Dit’s. Found numbers in Crane’s papers that don’t add up.",
       Eli: "Won every domino game on the patio. Had a clear view of the back door.",
       "Grandma Yvonne":
-        "Gave Dit’s the original oxtail recipe. Crane wanted it off the menu.",
+        "Gave Dit’s the original short rib recipe. Crane wanted it off the menu.",
       Sheikh: "Gave a toast before dinner. Disappeared right after.",
       Cicero:
         "Brought a cooler of their own drinks. Crane made them leave it outside.",
@@ -902,7 +902,7 @@ const FAMILY_CASES: CaseFile[] = [
       Phil: "Fixed the freezer door last week. Knows exactly how the latch sticks.",
     }),
     weapons: [
-      "cast-iron Dutch pot",
+      "cast-iron stockpot",
       "meat cleaver",
       "rolling pin",
       "bottle of rum",
@@ -912,7 +912,7 @@ const FAMILY_CASES: CaseFile[] = [
     motives: [
       "Crane was going to fire the whole staff and close Dit’s for a remodel.",
       "Crane found out they had been taking food home without paying.",
-      "Crane was going to sell the family oxtail recipe to a restaurant chain.",
+      "Crane was going to sell the family short rib recipe to a restaurant chain.",
       "Crane had proof they still owed him money from an old bet.",
     ],
   },
@@ -921,7 +921,7 @@ const FAMILY_CASES: CaseFile[] = [
     title: "Heist Night at Island Bank",
     tagline: "The vault was locked. The manager wasn’t so lucky.",
     intro:
-      "The family was invited to an after-hours gala in the grand hall of Island Bank in Kingston. Halfway through the speeches the alarms blared and the lights went red. When the guards got the doors open again, vault manager Mr. Augustus Pryce was dead beside the vault — and one gold bar was gone. The building went into lockdown. Nobody has left.",
+      "The family was invited to an after-hours gala in the grand hall of Island Bank downtown. Halfway through the speeches the alarms blared and the lights went red. When the guards got the doors open again, vault manager Mr. Augustus Pryce was dead beside the vault — and one gold bar was gone. The building went into lockdown. Nobody has left.",
     victim: "Mr. Pryce",
     victimNote:
       "Ran the vault for twenty years. Knew every combination. Kept a black notebook of everybody’s debts.",
@@ -934,7 +934,7 @@ const FAMILY_CASES: CaseFile[] = [
         look: "Marble floors, a chandelier, and rows of chairs facing an empty podium.",
         herrings: [
           "A speech with the last page missing.",
-          "A champagne glass with a tiny Jamaican flag pin dropped inside.",
+          "A champagne glass with a tiny flag pin dropped inside.",
         ],
       },
       {
@@ -947,7 +947,7 @@ const FAMILY_CASES: CaseFile[] = [
       },
       {
         name: "Money Museum",
-        look: "Glass cases of old banknotes and coins, and a display about Jamaica’s first dollar.",
+        look: "Glass cases of old banknotes and coins, and a display about the bank’s first dollar.",
         herrings: [
           "A fingerprint smudge on a display case — from a school trip this morning.",
           "A museum brochure folded into a paper airplane.",
@@ -958,7 +958,7 @@ const FAMILY_CASES: CaseFile[] = [
         look: "A wall of screens, half of them showing nothing but static.",
         herrings: [
           "A guard’s crossword, finished in pen.",
-          "A cold cup of Blue Mountain coffee.",
+          "A cold cup of black coffee.",
         ],
       },
       {
@@ -971,7 +971,7 @@ const FAMILY_CASES: CaseFile[] = [
       },
       {
         name: "Rooftop Terrace",
-        look: "Kingston lights, a cool breeze, and the harbour far below.",
+        look: "City lights, a cool breeze, and the harbour far below.",
         herrings: [
           "Cigar ash on the railing, hours old.",
           "A dropped earring shaped like a hummingbird.",

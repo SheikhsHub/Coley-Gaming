@@ -60,19 +60,6 @@ export const PACKS: WordPack[] = [
     ],
   },
   {
-    id: 'jamaica',
-    label: 'Jamaican yard',
-    words: [
-      'jerk chicken', 'ackee and saltfish', 'beef patty', 'bun and cheese', 'slamming a domino',
-      'dutch pot', 'sorrel', 'route taxi', 'Red Stripe', 'cricket', 'rice and peas',
-      'fried dumpling', 'festival', 'bammy', 'oxtail', 'curry goat', 'escovitch fish', 'fried plantain', 'breadfruit',
-      'coconut water', 'sugar cane', 'mango tree', 'hammock', 'sound system', 'Jamaican flag', 'Blue Mountains',
-      'waterfall', 'beach', 'zinc fence', 'verandah', 'tamarind ball', 'grater cake', 'Scotch bonnet pepper',
-      'coconut tree', 'callaloo', 'black cake', 'peanut porridge', 'sprinter pose', 'bobsled', 'market stall',
-      'church hat', 'June plum', 'goat in the road', 'rum cake',
-    ],
-  },
-  {
     id: 'classics',
     label: 'Black American classics',
     words: [
@@ -131,9 +118,9 @@ const SCENES: WordPack = {
  */
 export const HARD_TO_DRAW = new Set([
   'red velvet cake', 'Sunday dinner', 'potluck', 'sweet potato pie', 'peach cobbler', 'collard greens', 'cornbread',
-  'bowl of grits', 'deviled eggs', 'mac and cheese', 'baked beans', 'potato salad', 'sweet tea', 'ackee and saltfish',
-  'bammy', 'callaloo', 'peanut porridge', 'escovitch fish', 'curry goat', 'oxtail', 'rice and peas', 'black cake',
-  'rum cake', 'bun and cheese', 'festival', 'fried dumpling', 'grater cake', 'tamarind ball', 'sorrel', 'June plum',
+  'bowl of grits', 'deviled eggs', 'mac and cheese', 'baked beans', 'potato salad', 'sweet tea',
+ 
+  'rum cake',
   'Juneteenth', 'Easter speech', 'Electric Slide', 'Cupid Shuffle', 'praise dance', 'password', 'group chat', 'Wi-Fi',
   'influencer', 'binge-watching', 'working from home', 'all-nighter', 'roommate', 'spring break', 'hair appointment',
   'Ozempic', 'podcast', 'voice note', 'food delivery', 'edge control', 'crossover', 'Gak',

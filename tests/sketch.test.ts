@@ -21,8 +21,8 @@ const WORDS = Array.from({ length: 20 }, (_, i) => `word${i}`);
 const game = (players = 3) => createGame(players, WORDS, seededRng(1));
 
 describe('sketch word packs', () => {
-  it('has six packs of at least 40 unique words each (brief §6.5)', () => {
-    expect(PACKS).toHaveLength(6);
+  it('has five packs of at least 40 unique words each (brief §6.5, Jamaica pack removed 2026-12)', () => {
+    expect(PACKS).toHaveLength(5);
     for (const p of PACKS) {
       expect(new Set(p.words.map((w) => w.toLowerCase())).size, p.label).toBe(p.words.length);
       expect(p.words.length, p.label).toBeGreaterThanOrEqual(40);
@@ -32,8 +32,8 @@ describe('sketch word packs', () => {
     // 'the potato salad nobody trusts' became 'potato salad' after the 2026-12 playtest (undrawable qualifier).
     // Sketch leaves out the hard-to-draw ones (Ozempic, Electric Slide); Imposter still has them.
     const shared = PACKS.flatMap((p) => p.words);
-    for (const w of ['Game Boy', 'potato salad', 'Ozempic', 'lace front', 'dutch pot', 'Electric Slide']) expect(shared).toContain(w);
-    for (const w of ['Game Boy', 'lace front', 'dutch pot']) expect(wordsFor(MIX_ID)).toContain(w);
+    for (const w of ['Game Boy', 'potato salad', 'Ozempic', 'lace front', 'Electric Slide']) expect(shared).toContain(w);
+    for (const w of ['Game Boy', 'lace front']) expect(wordsFor(MIX_ID)).toContain(w);
   });
   it('parses custom words from lines or commas, dropping blanks and repeats', () => {
     expect(parseCustomWords('cat, dog\n\n  cat \nAunt Pat')).toEqual(['cat', 'dog', 'Aunt Pat']);

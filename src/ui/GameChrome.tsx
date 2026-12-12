@@ -15,16 +15,19 @@ export function PlayerBar({
   seats,
   active,
   badges = {},
+  activeLabel,
 }: {
   profiles: PlayerProfile[];
   seats: SeatController[];
   active: Seat | null;
   badges?: Record<number, string>;
+  /** Opt-in strong highlight: the active card turns gold and shows this label (e.g. "Your turn"). */
+  activeLabel?: (seat: Seat) => string;
 }) {
   return (
-    <ul className="player-bar">
+    <ul className={`player-bar ${activeLabel ? 'strong-turn' : ''}`}>
       {profiles.map((p, i) => (
-        <li key={i} className={`player-chip ${active === i ? 'active' : ''}`} style={seatStyle(p)} aria-current={active === i}>
+        <li key={i} className={`player-chip ${active === i ? 'active' : ''}`} style={seatStyle(p)} aria-current={active === i ? 'step' : undefined}>
           <span className="seat-badge small">
             <Icon id={p.icon} size={20} />
           </span>
@@ -34,6 +37,7 @@ export function PlayerBar({
               {seats[i]?.kind === 'computer' ? (seats[i].level === 'simple' ? 'Computer · Simple' : 'Computer · Challenging') : 'Person'}
             </span>
             {badges[i] && <span className="chip-badge">{badges[i]}</span>}
+            {activeLabel && active === i && <span className="chip-turn">{activeLabel(i)}</span>}
           </span>
         </li>
       ))}

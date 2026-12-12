@@ -182,6 +182,15 @@ fieldset.row legend { float: left; margin-right: 8px; font-weight: 700; }
 .chip-text { display: flex; flex-direction: column; min-width: 0; }
 .chip-name { font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chip-sub { font-size: 0.75rem; color: var(--grey); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player-bar.strong-turn .player-chip.active { border: 2px solid #c99700; background: color-mix(in srgb, #f7c948 26%, var(--white)); transform: none; box-shadow: 0 0 0 3px color-mix(in srgb, #f7c948 45%, transparent); }
+.player-bar.strong-turn .player-chip.active::after { display: none; }
+.chip-turn { align-self: flex-start; margin-top: 3px; font-size: 0.74rem; font-weight: 800; padding: 1px 9px; border-radius: 999px; background: #f7c948; color: #1a1a1a; white-space: nowrap; }
+.chip-turn::before { content: '▶ '; font-size: 0.65rem; }
+/* Notices under the board: reserved space, so the board never moves and nothing covers it. */
+.board-notice { min-height: 2.8em; margin: 8px 0 0; text-align: center; font-size: 0.92rem; font-weight: 700; line-height: 1.35; color: var(--ink); }
+.board-notice span { display: inline-block; padding: 4px 12px; border-radius: 999px; background: color-mix(in srgb, #f7c948 30%, var(--white)); animation: notice-in 220ms ease-out; }
+@keyframes notice-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .board-notice span { animation: none; } }
 .chip-badge { align-self: flex-start; margin-top: 3px; font-size: 0.72rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--seat) 18%, var(--white)); color: var(--ink); white-space: nowrap; }
 
 .turn-timer { position: relative; height: 22px; border-radius: 999px; background: var(--grey-soft); overflow: hidden; }

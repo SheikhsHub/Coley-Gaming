@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import type { PlayerProfile as Profile } from '../../ui/players';
 import type { GameEvent } from '../../engine/types';
 import type { SeatController } from '../../engine/session';
 import { LockBadge, PlayerBar, ResultPanel, TurnTimer } from '../../ui/GameChrome';
@@ -29,6 +30,25 @@ export function trapMessage(trap: Trap, who: string, next: string): string {
   return `Mine! ${who}'s mark was wiped out.`;
 }
 
+/**
+ * The notice for a move's mine, timeout or lost turn, or null. Shown in a
+ * status line under the board; it never covers the board or holds up play.
+ */
+export function noticeFor(events: readonly GameEvent[], profiles: Profile[]): { text: string; boom: number | null } | null {
+  const mine = events.find((e) => e.kind === 'mine');
+  const timeout = events.find((e) => e.kind === 'timeout');
+  const skipped = events.filter((e) => e.kind === 'skipped');
+  const parts: string[] = [];
+  let boom: number | null = null;
+  if (mine) {
+    const seat = mine.seat as number;
+    parts.push(trapMessage(mine.trap as Trap, profiles[seat]!.name, profiles[(seat + 1) % profiles.length]!.name));
+    boom = mine.cell as number;
+  } else if (timeout) parts.push(`Time's up — ${profiles[timeout.seat as number]!.name} loses the turn.`);
+  for (const sk of skipped) parts.push(`${profiles[sk.seat as number]!.name} sits this turn out.`);
+  return parts.length ? { text: parts.join(' '), boom } : null;
+}
+
 export function UtttScreen({
   profiles,
   seats,
@@ -52,26 +72,14 @@ export function UtttScreen({
   const lock = fair.lock;
   const over = game.session.status.kind !== 'playing';
 
-  // Banner for traps and lost turns, shown for a few seconds.
+  // Mine, timeout and lost-turn notices sit in a status line under the board until the next move.
+  // Turn and board eligibility come straight from the game state, so the next move is never held up.
   const [banner, setBanner] = useState<{ text: string; key: number; boom: number | null } | null>(null);
   useEffect(() => {
-    const ev = game.session.lastEvents;
-    const mine = ev.find((e) => e.kind === 'mine');
-    const timeout = ev.find((e) => e.kind === 'timeout');
-    const skipped = ev.find((e) => e.kind === 'skipped');
-    let text: string | null = null;
-    let boom: number | null = null;
-    if (mine) {
-      const seat = mine.seat as number;
-      text = trapMessage(mine.trap as Trap, profiles[seat]!.name, profiles[(seat + 1) % profiles.length]!.name);
-      boom = mine.cell as number;
-    } else if (timeout) text = `Time's up — ${profiles[timeout.seat as number]!.name} loses the turn.`;
-    else if (skipped) text = `${profiles[skipped.seat as number]!.name} sits this turn out.`;
-    if (!text) return;
-    setBanner({ text, key: Date.now(), boom });
-    const id = setTimeout(() => setBanner(null), 2800);
-    return () => clearTimeout(id);
+    const n = noticeFor(game.session.lastEvents, profiles);
+    setBanner(n ? { ...n, key: Date.now() } : null);
   }, [game.session.lastEvents, profiles]);
+  const mine = (seat: number) => (online ? seat === online.mySeat : seats[seat]?.kind === 'human');
 
   const boardsWon = profiles.map((_, i) => s.boards.filter((b) => b === i).length);
   const badges: Record<number, string> = {};
@@ -90,7 +98,7 @@ export function UtttScreen({
         </button>
         <h1>{s.mode === 'nine' ? 'Ultimate Tic Tac Toe' : 'Four in a Row'}</h1>
       </div>
-      <PlayerBar profiles={profiles} seats={seats} active={game.seat} badges={badges} />
+      <PlayerBar profiles={profiles} seats={seats} active={over ? null : game.seat} badges={badges} activeLabel={(i) => (mine(i) ? 'Your turn' : 'Active')} />
       <TurnTimer remaining={game.remaining} total={turnSeconds * 1000} />
       <p className="turn-line" aria-live="polite">
         {over
@@ -118,12 +126,10 @@ export function UtttScreen({
           boom={banner?.boom ?? null}
           boomKey={banner?.key}
         />
-        {banner && (
-          <div key={banner.key} className="banner" role="alert">
-            {banner.text}
-          </div>
-        )}
       </div>
+      <p className="board-notice" role="status" aria-live="polite">
+        {banner && <span key={banner.key}>✹ {banner.text}</span>}
+      </p>
       <LockBadge lock={lock} mineMap={fair.map} revealed={over} />
     </main>
   );

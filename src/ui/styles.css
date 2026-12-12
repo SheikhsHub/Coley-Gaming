@@ -104,6 +104,21 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .tile.featured .tile-kicker { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
 .tile.featured .tile-name { font-size: clamp(1.9rem, 5vw, 2.6rem); letter-spacing: -0.03em; }
 .tile.featured .tile-tag, .tile.featured .tile-players { color: color-mix(in srgb, var(--paper) 62%, var(--ink)); }
+.featured-row { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 4px; }
+.featured-row .tile.featured { margin-bottom: 0; }
+/* The second card: compact on phones (picture beside the words), a column beside the lead card on wider screens. */
+.tile.featured-second { flex-direction: row; align-items: center; gap: 14px; min-height: 0; padding: 12px; }
+.featured-second .featured-art { position: relative; flex: none; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 12px; overflow: hidden; background: color-mix(in srgb, var(--accent, var(--ink)) 14%, var(--white)); border: 1px solid var(--line); }
+.featured-second .featured-art .tile-mark { margin: 0; }
+.featured-second .featured-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.featured-second .tile-kicker { font-size: .68rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: color-mix(in srgb, var(--accent, var(--ink)) 55%, var(--ink)); }
+.featured-second .tile-name { padding-right: 0; }
+.featured-second .tile-players { padding-top: 2px; }
+@media (min-width: 640px) {
+  .featured-row { grid-template-columns: 2fr 1fr; }
+  .tile.featured-second { flex-direction: column; align-items: stretch; padding: 16px; }
+  .featured-second .featured-art { width: 100%; height: auto; flex: 1; min-height: 96px; }
+}
 .tile.featured .suit { position: absolute; right: 24px; bottom: -8px; font-size: 150px; line-height: 1; color: var(--paper); opacity: .1; }
 
 @keyframes tile-in { from { opacity: 0; transform: translateY(10px) scale(.985); } }

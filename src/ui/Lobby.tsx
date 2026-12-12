@@ -21,7 +21,8 @@ export function Lobby({ onPick, onCreateRoom, onJoin, onStats }: { onPick: (game
   const [query, setQuery] = useState('');
   const results = useMemo(() => searchGames(query), [query]);
   const searching = query.trim().length > 0;
-  const featured = GAMES.find((g) => g.featured)!;
+  const featured = GAMES.find((g) => g.featured === 'lead')!;
+  const second = GAMES.find((g) => g.featured === 'second')!;
   const [stack, setStack] = useState<GameCategory | null>(null);
   // The folder button that opened the stack gets focus back when it closes.
   const launcher = useRef<HTMLElement | null>(null);
@@ -88,15 +89,29 @@ export function Lobby({ onPick, onCreateRoom, onJoin, onStats }: { onPick: (game
         </section>
       ) : shelf === 'all' ? (
         <div className="shelves">
-          <button className={`tile featured ${featured.theme}`} onClick={() => onPick(featured)}>
-            <span className="suit" aria-hidden>
-              ♠
-            </span>
-            <span className="tile-kicker">Featured</span>
-            <span className="tile-name">{featured.name}</span>
-            <span className="tile-tag">{featured.tagline}</span>
-            <Players game={featured} />
-          </button>
+          <div className="featured-row">
+            <button className={`tile featured ${featured.theme}`} onClick={() => onPick(featured)}>
+              <span className="suit" aria-hidden>
+                ♠
+              </span>
+              <span className="tile-kicker">Featured</span>
+              <span className="tile-name">{featured.name}</span>
+              <span className="tile-tag">{featured.tagline}</span>
+              <Players game={featured} />
+            </button>
+            <button className={`tile featured-second ${second.theme}`} onClick={() => onPick(second)}>
+              <span className="featured-art" aria-hidden>
+                <span className="tile-mark">{markOf(second)}</span>
+                <Art game={second} />
+              </span>
+              <span className="featured-text">
+                <span className="tile-kicker">Also featured</span>
+                <span className="tile-name">{second.name}</span>
+                <span className="tile-tag">{second.tagline}</span>
+                <Players game={second} />
+              </span>
+            </button>
+          </div>
           <div className="fans">
             {CATEGORIES.map((c, i) => {
               const games = GAMES.filter((g) => g.category === c.id);

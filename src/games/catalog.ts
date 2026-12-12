@@ -36,7 +36,8 @@ export interface GameInfo {
   category: GameCategory;
   /** CSS class carrying the game's own colour theme. */
   theme: string;
-  featured?: boolean;
+  /** Shown above the category folders: one lead card and one smaller second card. The game stays in its folder too. */
+  featured?: 'lead' | 'second';
   /** Rule variants offered at setup; the first is the default. */
   variants?: { id: string; label: string; hint: string; maxPlayers?: number }[];
   /** Seconds per turn when the timer is on. Default 15 (brief §3); Go uses 30 (owner decision 2026-12-10). */
@@ -64,7 +65,7 @@ export function variantsFor(game: GameInfo, players: number): NonNullable<GameIn
 }
 
 export const GAMES: readonly GameInfo[] = [
-  { id: 'spades', category: 'cards', name: 'Spades', tagline: 'Cookout rules. Partners across.', minPlayers: 4, maxPlayers: 4, theme: 'theme-spades', featured: true, ready: true, privateHands: true,
+  { id: 'spades', category: 'cards', name: 'Spades', tagline: 'Cookout rules. Partners across.', minPlayers: 4, maxPlayers: 4, theme: 'theme-spades', featured: 'lead', ready: true, privateHands: true,
     settings: [
       { id: 'removed', label: '2s taken out for the Jokers', hint: 'Two Jokers join the deck as the strongest spades, so two 2s come out.', options: [{ id: 'CH', label: '2♣ & 2♥' }, { id: 'CD', label: '2♣ & 2♦' }, { id: 'HD', label: '2♥ & 2♦' }] },
       { id: 'bagPenalty', label: 'Bags', hint: 'A bag is a book won beyond your team’s bid.', options: [{ id: '100', label: '10 bags = −100' }, { id: '0', label: 'No bag penalty' }] },
@@ -72,7 +73,7 @@ export const GAMES: readonly GameInfo[] = [
     ],
     seatLabels: ['Team 1 · partners with the 3rd seat', 'Team 2 · partners with the 4th seat', 'Team 1 · partners with the 1st seat', 'Team 2 · partners with the 2nd seat'] },
   { id: 'ultimate-ttt', category: 'board', name: 'Ultimate Tic Tac Toe', tagline: 'Nine boards, hidden mines.', minPlayers: 2, maxPlayers: 4, theme: 'theme-uttt', ready: true },
-  { id: 'checkers', category: 'board', name: 'Checkers', tagline: 'Classic, or Modern with mines and a shield.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', ready: true, variants: [
+  { id: 'checkers', category: 'board', name: 'Checkers', tagline: 'Classic, or Modern with mines and a shield.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', featured: 'second', ready: true, variants: [
     { id: 'classic', label: 'Classic', hint: 'Standard American rules.' },
     { id: 'modern', label: 'Modern', hint: 'Flying kings, 2 secret mines each that you plant in your own half, and one shield per game.' },
   ] },

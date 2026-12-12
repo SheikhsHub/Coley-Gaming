@@ -15391,15 +15391,6 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		1,
-		"You bastards!",
-		["You bastards"],
-		"",
-		"p-toons/182",
-		"South Park"
-	],
-	[
-		"photo",
-		1,
 		"Timmy!",
 		["Timmy"],
 		"",
@@ -44617,10 +44608,10 @@ var LB_PHRASES = [
 		"p": "WAZZUP!"
 	},
 	{
-		"id": "lb-oh-my-god-they-killed-kenny-you-bastards",
+		"id": "lb-oh-my-god-they-killed-kenny",
 		"lv": "challenging",
 		"cat": "South Park",
-		"p": "OH MY GOD, THEY KILLED KENNY! YOU BASTARDS!"
+		"p": "OH MY GOD, THEY KILLED KENNY!"
 	},
 	{
 		"id": "lb-screw-you-guys-i-m-going-home",

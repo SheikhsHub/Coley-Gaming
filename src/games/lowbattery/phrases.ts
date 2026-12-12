@@ -102,7 +102,7 @@ export const LB_PHRASES: LbPhrase[] = [
   {"id": "lb-bazinga", "lv": "hard", "cat": "Catchphrases", "p": "BAZINGA!"},
   {"id": "lb-cash-me-ousside-how-bow-dah", "lv": "hard", "cat": "Catchphrases", "p": "CASH ME OUSSIDE, HOW BOW DAH?"},
   {"id": "lb-wazzup", "lv": "challenging", "cat": "Catchphrases", "p": "WAZZUP!"},
-  {"id": "lb-oh-my-god-they-killed-kenny-you-bastards", "lv": "challenging", "cat": "South Park", "p": "OH MY GOD, THEY KILLED KENNY! YOU BASTARDS!"},
+  {"id": "lb-oh-my-god-they-killed-kenny", "lv": "challenging", "cat": "South Park", "p": "OH MY GOD, THEY KILLED KENNY!"},
   {"id": "lb-screw-you-guys-i-m-going-home", "lv": "challenging", "cat": "South Park", "p": "SCREW YOU GUYS, I'M GOING HOME!"},
   {"id": "lb-respect-my-authoritah", "lv": "hard", "cat": "South Park", "p": "RESPECT MY AUTHORITAH!"},
   {"id": "lb-i-m-not-your-buddy-guy", "lv": "hard", "cat": "South Park", "p": "I'M NOT YOUR BUDDY, GUY!"},

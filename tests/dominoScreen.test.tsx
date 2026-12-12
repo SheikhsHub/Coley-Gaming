@@ -47,7 +47,7 @@ const faceUp = () => [...document.querySelectorAll('.dm-tile[role=img]')].map((e
 const label = (t: string) => pips(t).join(' and ');
 
 describe('Dominoes on two phones', () => {
-  it('each phone shows its own seven tiles face up and the other hand only as backs and a count', async () => {
+  it('each phone shows its own seven tiles face up and the other hand only as a count', async () => {
     const code = await startedRoom();
     for (const [user, other] of [['p0', 'p1'], ['p1', 'p0']] as const) {
       const v = await call(user, { action: 'view', code });
@@ -57,8 +57,9 @@ describe('Dominoes on two phones', () => {
       expect(theirs.every((t) => !/^\d-\d$/.test(t))).toBe(true);
       await act(async () => void mount(v, user));
       expect(faceUp().sort()).toEqual(mine.map(label).sort());
-      expect(document.querySelectorAll('.dm-backs .dm-tile.back')).toHaveLength(7);
-      expect(screen.getByLabelText('7 tiles, hidden')).toBeTruthy();
+      // The other hand appears only as a count on that player's chip.
+      expect(screen.getByLabelText(/7 tiles, hidden/)).toBeTruthy();
+      expect(document.querySelectorAll('.dm-tile[role=img]')).toHaveLength(mine.length);
       void other;
       cleanup();
     }
@@ -71,7 +72,7 @@ describe('Dominoes on two phones', () => {
     const opener = g.turn === v.seat ? 'p0' : 'p1';
     v = await call(opener, { action: 'view', code });
     await act(async () => void mount(v, opener));
-    expect(screen.getByText('Your turn')).toBeTruthy();
+    expect(screen.getByText(/▶ Your turn/)).toBeTruthy();
     const tile = (v.game as DominoState).mustOpen!;
     fireEvent.click(screen.getByRole('button', { name: `Pick ${label(tile)}` }));
     expect(((await call(opener, { action: 'view', code })).game as DominoState).line).toHaveLength(0); // not played yet
@@ -88,7 +89,7 @@ describe('Dominoes on two phones', () => {
     if (moves.length) {
       const t = moves[0]!.tile;
       fireEvent.click(screen.getByRole('button', { name: `Pick ${label(t)}` }));
-      const endButtons = screen.getAllByRole('button', { name: /^(Left|Right) end · / });
+      const endButtons = screen.getAllByRole('button', { name: /^(← Play Left|Play Right) \(/ });
       expect(endButtons).toHaveLength(moves.filter((m) => m.tile === t).length);
       // Only the legal ends light up on the table.
       expect(document.querySelectorAll('.dm-endpick')).toHaveLength(moves.filter((m) => m.tile === t).length);
@@ -109,6 +110,6 @@ describe('Dominoes on two phones', () => {
     expect((back.game as DominoState).slams[1 - v.seat]).toBe(2);
     await act(async () => void mount(back, opener));
     expect(screen.getByText(/1 slam left/)).toBeTruthy();
-    expect(screen.getByText(/2 slams left/)).toBeTruthy();
+    expect(screen.getByLabelText(/2 slams left/)).toBeTruthy();
   });
 });

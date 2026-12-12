@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import type { GameEvent, Seat } from '../../engine/types';
 import type { SeatController } from '../../engine/session';
 import { ResultPanel, TurnTimer, seatStyle } from '../../ui/GameChrome';
-import { Icon } from '../../ui/Icon';
 import type { PlayerProfile } from '../../ui/players';
 import { isMuted, type SoundName } from '../../ui/sound';
 import { useGame, type OnlineHandle } from '../../online/useGame';
@@ -67,9 +66,13 @@ function useWidth<T extends HTMLElement>(): [React.RefObject<T | null>, number] 
   return [ref, w];
 }
 
+/** Open-end markers: left is sky blue, right is amber, on the felt and in the hand. */
+const END_NAME: Record<End, string> = { L: 'Left', R: 'Right' };
+
 /**
- * The line of play as one chain bending back across the felt. When a tile is
- * picked, only its legal ends light up; tapping one plays there.
+ * The line of play as one chain bending back across the felt, with a dashed
+ * slot and a label at each open end. When a picked tile fits an end, that
+ * end's slot lights up and tapping it plays there.
  */
 function Table({ s, legalEnds, onEnd, impact }: { s: DominoState; legalEnds: End[]; onEnd: (e: End) => void; impact: string | null }) {
   const [ref, px] = useWidth<HTMLDivElement>();
@@ -77,50 +80,72 @@ function Table({ s, legalEnds, onEnd, impact }: { s: DominoState; legalEnds: End
   const unit = (px || 320) / cols;
   const { tiles, height } = useMemo(() => layoutLine(s.line, s.leftPlays ?? 0, cols), [s.line, s.leftPlays, cols]);
   const open = ends(s);
-  const endsOf = (i: number): End[] => (tiles.length === 1 ? ['L', 'R'] : i === 0 ? ['L'] : i === tiles.length - 1 ? ['R'] : []);
+  const pad = 2.4; // room above and below the chain for the end labels
+  // Where each open end's slot goes: one unit beyond the end tile, in the direction the chain runs there.
+  const slot = (e: End) => {
+    const t = e === 'L' ? tiles[0]! : tiles[tiles.length - 1]!;
+    const n = tiles.length > 1 ? (e === 'L' ? tiles[1]! : tiles[tiles.length - 2]!) : null;
+    const cx = t.x + t.w / 2;
+    const cy = t.y + t.h / 2;
+    let dx = e === 'L' ? -1 : 1;
+    let dy = 0;
+    const val = open ? open[e === 'L' ? 0 : 1] : null;
+    const [h0, h1] = t.halves;
+    if (h0.v !== h1.v && (h0.v === val || h1.v === val)) {
+      // The open half shows which way the chain continues from this tile.
+      const [o, q] = h0.v === val ? [h0, h1] : [h1, h0];
+      [dx, dy] = [Math.sign(o.x - q.x), Math.sign(o.y - q.y)];
+    } else if (n) {
+      const ddx = cx - (n.x + n.w / 2);
+      const ddy = cy - (n.y + n.h / 2);
+      if (Math.abs(ddy) > Math.abs(ddx) + 0.01) [dx, dy] = [0, Math.sign(ddy)];
+      else [dx, dy] = [Math.sign(ddx) || dx, 0];
+    }
+    let x = dx ? (dx > 0 ? t.x + t.w : t.x - 1) : cx - 0.5;
+    let y = dy ? (dy > 0 ? t.y + t.h : t.y - 1) : cy - 0.5;
+    // No room beside the end tile: the slot turns the corner the way that arm winds (left up, right down).
+    if (x < 0 || x > cols - 1) {
+      x = Math.max(0, Math.min(cols - 1, cx - 0.5));
+      y = e === 'L' ? t.y - 1 : t.y + t.h;
+    }
+    return { x, y };
+  };
   return (
-    <div ref={ref} className="dm-chain" style={{ height: Math.max(height, 2) * unit }}>
-      {tiles.map((t, i) => {
-        const here = endsOf(i).filter((e) => legalEnds.includes(e));
-        const style = { left: t.x * unit, top: t.y * unit, width: t.w * unit, height: t.h * unit } as CSSProperties;
+    <div ref={ref} className="dm-chain" style={{ height: (Math.max(height, 1) + pad * 2) * unit }}>
+      {tiles.map((t) => {
+        const style = { left: t.x * unit, top: (t.y + pad) * unit, width: t.w * unit, height: t.h * unit } as CSSProperties;
         return (
           <span key={t.tile} className="dm-at" style={style}>
-            <Domino a={t.first} b={t.second} lying={!t.vertical} className={`${here.length ? 'target' : ''} ${impact === t.tile ? 'impact' : ''}`} />
-            {here.map((e) => (
-              <button key={e} className={`dm-endpick ${e} ${here.length > 1 ? 'pair' : ''}`} onClick={() => onEnd(e)} aria-label={`Play on the ${e === 'L' ? 'left' : 'right'} end (${open?.[e === 'L' ? 0 : 1]})`}>
-                {e === 'L' ? 'Left' : 'Right'}
-              </button>
-            ))}
+            <Domino a={t.first} b={t.second} lying={!t.vertical} className={impact === t.tile ? 'impact' : ''} />
           </span>
         );
       })}
-    </div>
-  );
-}
-
-/** A player around the table: name, a gold "Your turn"/"Active" label when it's theirs, tiles as backs and a count. */
-function SeatPanel({ spot, name, count, wins, target, slams, active, label, style, icon }: { spot: 'top' | 'left' | 'right' | 'me'; name: string; count: number; wins: number; target: number; slams: number; active: boolean; label: string; style: CSSProperties; icon: PlayerProfile['icon'] }) {
-  return (
-    <div className={`dm-seatpanel ${spot} ${active ? 'active' : ''}`} style={style} aria-current={active ? 'step' : undefined}>
-      <span className="dm-who">
-        <span className="seat-badge small">
-          <Icon id={icon} size={16} />
-        </span>
-        <span className="chip-name">{name}</span>
-        {active && <span className="chip-turn">{label}</span>}
-      </span>
-      {spot !== 'me' && (
-        <span className="dm-backs" aria-label={`${count} ${count === 1 ? 'tile' : 'tiles'}, hidden`}>
-          {Array.from({ length: Math.min(count, 7) }, (_, i) => (
-            <Domino key={i} hidden />
-          ))}
-          {count > 7 && <span className="dm-more">+{count - 7}</span>}
-        </span>
-      )}
-      <span className="chip-sub">
-        {spot !== 'me' ? `${count} ${count === 1 ? 'tile' : 'tiles'} · ` : ''}
-        {wins} of {target} hands · {slams} {slams === 1 ? 'slam' : 'slams'} left
-      </span>
+      {open &&
+        (['L', 'R'] as const).map((e) => {
+          const { x, y } = slot(e);
+          const v = open[e === 'L' ? 0 : 1];
+          const legal = legalEnds.includes(e);
+          const top = (y + pad) * unit;
+          const pillW = 104;
+          const pillLeft = Math.max(0, Math.min((px || 320) - pillW, (x + 0.5) * unit - pillW / 2));
+          const above = e === 'L';
+          return (
+            <span key={e} className={`dm-end ${e} ${legal ? 'legal' : ''}`}>
+              {legal ? (
+                <button className="dm-endpick dm-slot" style={{ left: x * unit, top, width: unit, height: unit }} onClick={() => onEnd(e)} aria-label={`Play on the ${END_NAME[e].toLowerCase()} end (${v})`}>
+                  {v}
+                </button>
+              ) : (
+                <span className="dm-slot" style={{ left: x * unit, top, width: unit, height: unit }} aria-hidden>
+                  {v}
+                </span>
+              )}
+              <span className="dm-endlabel" style={{ left: pillLeft, width: pillW, top: above ? top - unit * 1.3 : top + unit * 1.55 }}>
+                <b>{e === 'L' ? `← Left · ${v}` : `Right · ${v} →`}</b>
+              </span>
+            </span>
+          );
+        })}
     </div>
   );
 }
@@ -188,9 +213,8 @@ export function DominoScreen({
   const hand = s.hands[viewer] ?? [];
   const hideHand = curtainFor !== null || (shared && lastViewer.current === null);
 
-  // Concealed opponents sit around the table edges, in turn order from the viewer.
-  const SPOTS: Record<number, ('top' | 'left' | 'right')[]> = { 2: ['top'], 3: ['left', 'right'], 4: ['left', 'top', 'right'] };
-  const opponents = (SPOTS[profiles.length] ?? []).map((spot, k) => ({ seat: (viewer + 1 + k) % profiles.length, spot }));
+  // Opponents, in turn order from the viewer, appear only as a name and a tile count.
+  const opponents = profiles.map((_, k) => (viewer + 1 + k) % profiles.length).filter((seat) => seat !== viewer);
   const ev = game.session.lastEvents;
   // A slam shakes the table on every screen, and buzzes phones that can.
   const slammer = ev.find((e) => e.kind === 'play' && e.slam);
@@ -216,21 +240,44 @@ export function DominoScreen({
             : `${names[viewer]}, tap a tile to play`
         : `${names[s.turn]}'s turn`;
 
+  // "Last played" comes from the real play events, cleared when a new hand starts.
+  const [last, setLast] = useState<{ seat: number; tile: Tile } | null>(null);
+  useEffect(() => {
+    const p = [...ev].reverse().find((e) => e.kind === 'play');
+    if (p) setLast({ seat: p.seat as number, tile: p.tile as Tile });
+  }, [ev]);
+  useEffect(() => {
+    if (s.line.length === 0) setLast(null);
+  }, [s.line.length]);
+
+  const playable = hand.filter((t) => moves.some((m) => m.tile === t)).length;
+  const score = s.partners ? `Us ${s.wins[viewer]} · Them ${s.wins[(viewer + 1) % 4]}` : `You ${s.wins[viewer]} of ${s.target}`;
+  const pickedPips = picked ? pips(picked) : null;
+  const fits = !picked ? '' : !open ? 'opens the table' : legalEnds.length === 2 ? 'fits both ends' : legalEnds[0] === 'L' ? 'fits the left end' : 'fits the right end';
+
   return (
-    <main className="play theme-dominoes">
-      <div className="play-bar">
-        <button className="ghost" onClick={onExit}>
-          ← Games
+    <main className="play theme-dominoes dm-page">
+      <div className="play-bar dm-topbar">
+        <button className="dm-leave" onClick={onExit}>
+          ‹ Leave
         </button>
         <h1>Dominoes</h1>
       </div>
-      {s.partners && (
-        <p className="dm-teams">
-          Partners: {names[0]} & {names[2]} vs {names[1]} & {names[3]}
-        </p>
-      )}
+      <div className="dm-chips" role="list" aria-label="Players">
+        <span className="dm-chip score" role="listitem" title={s.partners ? `Partners: ${names[0]} & ${names[2]} vs ${names[1]} & ${names[3]}` : undefined}>
+          {score}
+        </span>
+        {opponents.map((seat) => (
+          <span key={seat} role="listitem" className={`dm-chip ${!over && s.turn === seat ? 'active' : ''}`} style={seatStyle(profiles[seat]!)} aria-label={`${names[seat]}: ${s.hands[seat]!.length} tiles, hidden · ${s.wins[seat]} of ${s.target} hands · ${s.slams?.[seat] ?? 0} slams left`}>
+            {names[seat]} · {s.hands[seat]!.length}
+          </span>
+        ))}
+        <span role="listitem" className={`dm-chip turn ${myTurn ? 'mine' : ''}`}>
+          {over ? 'Game over' : myTurn ? '▶ Your turn' : curtainFor !== null ? 'Passing…' : `▶ ${names[s.turn]}'s turn`}
+        </span>
+      </div>
       <TurnTimer remaining={game.remaining} total={turnSeconds * 1000} />
-      <p className="turn-line" aria-live="polite">
+      <p className="turn-line dm-line" aria-live="polite">
         {line}
       </p>
       {slammer && <p className="dm-slam-note">{names[slammer.seat as number]} slams it down!</p>}
@@ -248,44 +295,51 @@ export function DominoScreen({
         <p className="result-sub">{profiles.map((p, i) => `${p.name} ${s.wins[i]}`).join(' · ')} hands</p>
       </ResultPanel>
 
-      <section key={shakeId} className={`dm-felt n${profiles.length} ${shakeId ? 'slam' : ''}`} aria-label="The table">
-        {opponents.map(({ seat, spot }) => (
-          <SeatPanel key={seat} spot={spot} name={names[seat]!} count={s.hands[seat]!.length} wins={s.wins[seat]!} target={s.target} slams={s.slams?.[seat] ?? 0} active={!over && s.turn === seat} label="Active" style={seatStyle(profiles[seat]!)} icon={profiles[seat]!.icon} />
-        ))}
+      <section key={shakeId} className={`dm-felt ${shakeId ? 'slam' : ''}`} aria-label="The table">
+        <div className="dm-felthead">
+          <span className="dm-feltlabel">Blue felt · First to {s.target}</span>
+          {open && (
+            <span className="dm-endpill" aria-label={`Open ends: left ${open[0]}, right ${open[1]}`}>
+              <i className="L" /> {open[0]} <b>|</b> <i className="R" /> {open[1]}
+            </span>
+          )}
+        </div>
         <div className="dm-table" aria-label="The line of play">
           {s.line.length === 0 ? <p className="note">{picked ? 'Tap Play below to open.' : 'The table is empty.'}</p> : <Table s={s} legalEnds={legalEnds} onEnd={(e) => picked && play(picked, e)} impact={slammer ? (slammer.tile as string) : null} />}
-          <p className="dm-meta">
-            {open ? `Left end ${open[0]} · right end ${open[1]}` : ''}
+        </div>
+        <div className="dm-feltfoot">
+          <span>{last ? `Last played: ${names[last.seat]} · ${pips(last.tile).join('-')}` : 'No tiles played yet'}</span>
+          <span>
+            {s.line.length} {s.line.length === 1 ? 'tile' : 'tiles'} on felt
             {s.boneyard.length > 0 ? ` · Boneyard ${s.boneyard.length}` : ''}
-          </p>
+          </span>
         </div>
       </section>
 
-      {picked && (
-        <div className="dm-ends" role="group" aria-label="Where to play">
-          {!open ? (
-            <button className="primary" onClick={() => play(picked, 'R')}>
-              Play {pips(picked).join('–')}
-            </button>
-          ) : (
-            (['L', 'R'] as const)
-              .filter((e) => legalEnds.includes(e))
-              .map((e) => (
-                <button key={e} className="primary" onClick={() => play(picked, e)}>
-                  {e === 'L' ? `Left end · ${open[0]}` : `Right end · ${open[1]}`}
-                </button>
-              ))
-          )}
-          <button className="secondary" onClick={() => setPicked(null)}>
-            Cancel
-          </button>
+      {picked && pickedPips && (
+        <div className="dm-place" role="group" aria-label="Where to play">
+          <div className="dm-placehead">
+            <span className="dm-placeeyebrow">
+              Tile {pickedPips.join('-')} {fits}
+            </span>
+            <span className="dm-placetitle">{open ? 'Choose where to play' : 'Open the table'}</span>
+          </div>
+          <div className="dm-placebtns">
+            {!open ? (
+              <button className="dm-playbtn open" onClick={() => play(picked, 'R')}>
+                Play {pickedPips.join('–')}
+              </button>
+            ) : (
+              (['L', 'R'] as const)
+                .filter((e) => legalEnds.includes(e))
+                .map((e) => (
+                  <button key={e} className={`dm-playbtn ${e}`} onClick={() => play(picked, e)}>
+                    {e === 'L' ? `← Play Left (${open[0]})` : `Play Right (${open[1]}) →`}
+                  </button>
+                ))
+            )}
+          </div>
         </div>
-      )}
-
-      {myTurn && slamsLeft > 0 && moves.length > 0 && (
-        <button className={`dm-slam ${armed ? 'on' : ''}`} aria-pressed={armed} onClick={() => setArmed(!armed)}>
-          {armed ? 'Slam ready: tap your tile!' : `Slam it · ${slamsLeft} left`}
-        </button>
       )}
 
       {curtainFor !== null && (
@@ -306,19 +360,39 @@ export function DominoScreen({
       )}
 
       {!hideHand && (
-        <section className="dm-mine">
-          <SeatPanel spot="me" name={shared || online ? `${names[viewer]}'s tiles` : 'Your tiles'} count={hand.length} wins={s.wins[viewer]!} target={s.target} slams={slamsLeft} active={!over && s.turn === viewer} label={myTurn ? 'Your turn' : 'Active'} style={seatStyle(profiles[viewer]!)} icon={profiles[viewer]!.icon} />
+        <section className="dm-mine dm-dock" aria-label={shared || online ? `${names[viewer]}'s tiles` : 'Your tiles'}>
+          <div className="dm-dockhead">
+            <span className="dm-docktitle">
+              <span aria-hidden>🔒</span> {shared || online ? `${names[viewer]}'s hand` : 'Your hand'} · Private
+            </span>
+            <span className="dm-dockcount">
+              {hand.length} {hand.length === 1 ? 'tile' : 'tiles'}
+              {myTurn ? ` · ${playable} playable` : ''} · {slamsLeft} {slamsLeft === 1 ? 'slam' : 'slams'} left
+            </span>
+          </div>
           <div className="dm-hand">
             {hand.map((t) => {
               const can = moves.some((m) => m.tile === t);
               const [a, b] = pips(t);
+              const fitsL = can && moves.some((m) => m.tile === t && m.end === 'L') && !!open;
+              const fitsR = can && moves.some((m) => m.tile === t && m.end === 'R') && !!open;
               return (
-                <button key={t} className={`dm-pick ${can ? 'legal' : ''} ${picked === t ? 'up' : ''}`} disabled={!can} aria-pressed={picked === t} onClick={() => choose(t)} aria-label={`${picked === t ? 'Selected: ' : 'Pick '}${a} and ${b}`}>
+                <button key={t} className={`dm-pick ${can ? 'legal' : ''} ${myTurn && !can ? 'dead' : ''} ${picked === t ? 'up' : ''}`} disabled={!can} aria-pressed={picked === t} onClick={() => choose(t)} aria-label={`${picked === t ? 'Selected: ' : 'Pick '}${a} and ${b}`}>
+                  <span className="dm-fitdots" aria-hidden>
+                    {fitsL && <i className="L" />}
+                    {fitsR && <i className="R" />}
+                  </span>
+                  {picked === t && <span className="dm-picklabel">{a}-{b}</span>}
                   <Domino a={a} b={b} />
                 </button>
               );
             })}
           </div>
+          {myTurn && slamsLeft > 0 && moves.length > 0 && (
+            <button className={`dm-slam ${armed ? 'on' : ''}`} aria-pressed={armed} onClick={() => setArmed(!armed)}>
+              {armed ? 'Slam ready: tap your tile!' : `Slam it · ${slamsLeft} left`}
+            </button>
+          )}
         </section>
       )}
     </main>

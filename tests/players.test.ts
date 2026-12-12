@@ -19,8 +19,8 @@ describe('player identity', () => {
 });
 
 describe('game catalogue', () => {
-  it('lists the twenty-two games with Spades featured, all within 1–4 players except the party games (up to 8)', () => {
-    expect(GAMES).toHaveLength(22);
+  it('lists the twenty-four games with Spades featured, all within 1–4 players except the party games (up to 8)', () => {
+    expect(GAMES).toHaveLength(24);
     expect(GAMES.filter((g) => g.featured === 'lead').map((g) => g.id)).toEqual(['spades']);
     expect(GAMES.filter((g) => g.featured === 'second').map((g) => g.id)).toEqual(['checkers']);
     for (const g of GAMES) {

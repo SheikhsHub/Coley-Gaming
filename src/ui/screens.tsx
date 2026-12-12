@@ -16,6 +16,8 @@ export const FourScreen = lazy(() => import('../games/four/FourScreen').then((m)
 export const GoScreen = lazy(() => import('../games/go/GoScreen').then((m) => ({ default: m.GoScreen })));
 export const GoTutorial = lazy(() => import('../games/go/Tutorial').then((m) => ({ default: m.GoTutorial })));
 export const GoFishScreen = lazy(() => import('../games/gofish/GoFishScreen').then((m) => ({ default: m.GoFishScreen })));
+export const GrammarScreen = lazy(() => import('../games/grammar/GrammarScreen').then((m) => ({ default: m.GrammarScreen })));
+export const MemoryVaultScreen = lazy(() => import('../games/memoryvault/MemoryVaultScreen').then((m) => ({ default: m.MemoryVaultScreen })));
 export const LowBatteryScreen = lazy(() => import('../games/lowbattery/LowBatteryScreen').then((m) => ({ default: m.LowBatteryScreen })));
 export const HangmanScreen = lazy(() => import('../games/hangman/HangmanScreen').then((m) => ({ default: m.HangmanScreen })));
 export const HiddenLinkScreen = lazy(() => import('../games/hiddenlink/HiddenLinkScreen').then((m) => ({ default: m.HiddenLinkScreen })));

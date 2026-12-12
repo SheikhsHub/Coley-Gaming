@@ -35,6 +35,10 @@ export const PACK_CHOICES: readonly PackChoice[] = ['mixed', 'mixed-words', 'mix
 export const HANGMAN_ROUNDS = [3, 5] as const;
 export const LB_ROUNDS = [8, 5, 12] as const;
 export const LB_LEVELS = ['medium', 'challenging', 'hard'] as const;
+export const GS_CARDS = [16, 10, 24] as const;
+export const GS_MODES = ['matched', '1', '2', '3', 'climb'] as const;
+export const MV_CARDS_OPT = [9, 6, 12] as const;
+export const MV_STUDY = [15, 10, 20] as const;
 export type BingoPattern = 'line' | 'corners' | 'full';
 export const PATTERNS: BingoPattern[] = ['line', 'corners', 'full'];
 export type Daub = 'auto' | 'self';
@@ -79,6 +83,14 @@ export const hangmanRounds = (raw: unknown): number => pick(HANGMAN_ROUNDS, raw,
 export const lbRounds = (raw: unknown): number => pick(LB_ROUNDS, raw, 8);
 /** Low Battery difficulty; unknown values become Medium. */
 export const lbLevel = (raw: unknown): (typeof LB_LEVELS)[number] => pickText(LB_LEVELS, raw, 'medium');
+/** Questions in a Grammar & Spelling match; unknown values become 16. */
+export const gsCards = (raw: unknown): number => pick(GS_CARDS, raw, 16);
+/** Grammar & Spelling difficulty; unknown values become matched levels. */
+export const gsMode = (raw: unknown): (typeof GS_MODES)[number] => pickText(GS_MODES, raw, 'matched');
+/** Cards in a Memory Vault match; unknown values become 9. */
+export const mvCards = (raw: unknown): number => pick(MV_CARDS_OPT, raw, 9);
+/** Memory Vault study seconds; unknown values become 15. */
+export const mvStudy = (raw: unknown): number => pick(MV_STUDY, raw, 15);
 /** Bingo marking; unknown values become automatic. */
 export const bingoDaub = (raw: unknown): Daub => pickText(DAUBS, raw, 'auto');
 /** Bingo winning pattern; unknown values become a line. */

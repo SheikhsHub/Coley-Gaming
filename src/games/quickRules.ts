@@ -208,6 +208,38 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: ['Small typos are forgiven. If you are fairly sure on line 1, answer: the double is worth the risk.'],
     },
   ],
+  grammar: [
+    {
+      title: 'Rules',
+      items: [
+        'One device is the Game Master. A sentence, paragraph or word appears. Buzz and fix it out loud. Medium 200, Challenging 400, Hard 600.',
+        'Right or wrong? Some sentences are already correct. Say "right" only if you are sure. If it is wrong, say the whole sentence correctly.',
+        'Fix the paragraph: catch every mistake. A partial answer scores for each mistake found and ends the question. Finish the phrase: pick the word that belongs. Spot the mistake: say what is wrong and fix it.',
+        'Wrong: lose half and you are locked out. The others get a steal for half; a wrong steal loses half.',
+        'Matched levels: questions rotate between players at each one’s level, and that player gets a head start before the other buzzers go live.',
+        'Double Down once per match, before a question shows: that question counts double, right or wrong. The last question is the Red Pen Finale, worth double. Ties go to sudden death.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: ['On a paragraph, buzz only when you have found them all, or take the partial points.'],
+    },
+  ],
+  memoryvault: [
+    {
+      title: 'Rules',
+      items: [
+        'One device is the Game Master. Nine labeled pictures from one category appear. Everyone studies them until the clock runs out. No notes, no phones.',
+        'The vault closes and one of three tests appears: What’s missing? (200), What was in the glowing square? (400), or Two pictures swapped, name both (600).',
+        'Buzz to answer. Right: full value. Wrong: lose half, and anyone still in may steal for half. A wrong steal loses half too.',
+        'Highest score after the last card wins. A tie goes to sudden-death glowing squares: first right answer wins.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: ['Say the names to yourself in order, left to right, top to bottom.'],
+    },
+  ],
   lowbattery: [
     {
       title: 'Rules',

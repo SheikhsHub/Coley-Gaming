@@ -122,6 +122,18 @@ export const ALL_GAMES: readonly GameInfo[] = [
       { id: 'level', label: 'Difficulty', hint: 'Medium: 7 bars, 25 a letter, solve 200 + 100 a bar. Challenging: 6 bars, 50 a letter, 400 + 100 a bar. Hard: 5 bars, 75 a letter, 600 + 100 a bar.', options: [{ id: 'medium', label: 'Medium' }, { id: 'challenging', label: 'Challenging' }, { id: 'hard', label: 'Hard' }] },
       { id: 'rounds', label: 'Puzzles', hint: 'Most points after the last puzzle wins; a tie plays sudden death.', options: [{ id: '8', label: '8 puzzles' }, { id: '5', label: '5 puzzles' }, { id: '12', label: '12 puzzles' }] },
     ] },
+  { id: 'grammar', category: 'brain', name: 'Grammar & Spelling', tagline: 'Red-pen buzzer battle. Fix it out loud.', minPlayers: 2, maxPlayers: 3, theme: 'theme-grammar', turnSeconds: 25, ready: true,
+    humansOnly: true, timerLabel: '25 seconds to buzz, 15 to answer, 10 to steal',
+    settings: [
+      { id: 'level', label: 'Difficulty', hint: 'Matched levels: set each player’s level before the first question; questions rotate between players and that player gets a 3-second head start. The Climb starts Medium and ends Hard.', options: [{ id: 'matched', label: 'Matched levels' }, { id: '1', label: 'Medium' }, { id: '2', label: 'Challenging' }, { id: '3', label: 'Hard' }, { id: 'climb', label: 'The Climb' }] },
+      { id: 'cards', label: 'Questions', hint: 'The last question is the Red Pen Finale, worth double. Ties go to sudden death.', options: [{ id: '16', label: '16 questions' }, { id: '10', label: '10 questions' }, { id: '24', label: '24 questions' }] },
+    ] },
+  { id: 'memoryvault', category: 'brain', name: 'Memory Vault', tagline: 'Study nine pictures. Then something changes.', minPlayers: 2, maxPlayers: 3, theme: 'theme-memoryvault', turnSeconds: 20, ready: true,
+    humansOnly: true, timerLabel: '20 seconds to answer (the study clock always runs)',
+    settings: [
+      { id: 'cards', label: 'Cards', hint: 'The match runs What’s missing? (200), then the glowing square (400), then two pictures swapped (600).', options: [{ id: '9', label: '9 cards' }, { id: '6', label: '6 cards' }, { id: '12', label: '12 cards' }] },
+      { id: 'study', label: 'Study time', hint: 'Seconds everyone gets to study the nine pictures.', options: [{ id: '15', label: '15 seconds' }, { id: '10', label: '10 seconds' }, { id: '20', label: '20 seconds' }] },
+    ] },
   { id: 'hangman', category: 'expression', name: 'Balloon Pop', tagline: 'Call letters. Solve the word before the last balloon pops.', minPlayers: 2, maxPlayers: 4, theme: 'theme-hangman', turnSeconds: 30, ready: true, retired: true,
     settings: [
       { id: 'rounds', label: 'Words', hint: 'Most points after this many words wins.', options: [{ id: '3', label: '3 words' }, { id: '5', label: '5 words' }] },

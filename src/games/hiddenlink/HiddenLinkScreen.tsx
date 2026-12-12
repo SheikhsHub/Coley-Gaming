@@ -87,33 +87,70 @@ export function HiddenLinkScreen({
 
   const toggle = (t: number) => setPicked((cur) => (cur.includes(t) ? cur.filter((x) => x !== t) : cur.length < 3 ? [...cur, t] : cur));
 
+  // Who plays after the current turn on one screen (rooms let anyone eligible pick).
+  const upNext = online ? [] : (() => {
+    const el = s.inPlay.filter((i) => !s.locked.includes(i) && i !== s.turn);
+    return [...el.filter((i) => i > s.turn), ...el.filter((i) => i < s.turn)].slice(0, 2);
+  })();
+  const turnPill = over
+    ? 'Game over'
+    : shown
+      ? 'Round result'
+      : online
+        ? actor !== null
+          ? '▶ Your turn'
+          : me !== undefined && s.locked.includes(me)
+            ? 'Sitting out'
+            : 'Waiting'
+        : `▶ ${names[s.turn]}’s turn`;
+
   return (
-    <main className="play theme-hiddenlink">
-      <div className="play-bar">
-        <button className="ghost" onClick={onExit}>
-          ← Games
+    <main className="play theme-hiddenlink hl-page">
+      <div className="play-bar hl-bar">
+        <button className="re-back" onClick={onExit}>
+          ‹ {online ? 'Room' : 'Games'}
         </button>
         <h1>Hidden Link</h1>
       </div>
-      <ul className="dm-seats">
-        {profiles.map((pr, i) => (
-          <li key={i} className={`dm-seat ${!over && !shown && (online ? canMove(s, i) : game.seat === i) ? 'active' : ''}`} style={seatStyle(pr)}>
-            <span className="seat-badge small">
-              <Icon id={pr.icon} size={18} />
-            </span>
-            <span className="dm-seat-text">
-              <span className="chip-name">{pr.name}</span>
-              <span className="chip-sub">
-                {s.scores[i]}
-                {over || shown ? '' : !s.inPlay.includes(i) ? ' · sits out' : s.locked.includes(i) ? ' · sitting out' : ''}
+      <div className="hl-turnrow">
+        <span className={`hl-turnpill ${!over && !shown && (online ? actor !== null : true) ? 'on' : ''}`}>
+          <i aria-hidden /> {turnPill}
+        </span>
+        {upNext.length > 0 && !over && !shown && (
+          <span className="hl-next">
+            Next:
+            {upNext.map((i) => (
+              <span key={i} className="hl-nextchip">
+                {names[i]}
               </span>
-              {!online && !over && !shown && game.seat === i && <TurnTag text={turnLabel(i, seats)} />}
-            </span>
-          </li>
-        ))}
-      </ul>
+            ))}
+          </span>
+        )}
+      </div>
+      <details className="sk-panel hl-scores">
+        <summary>
+          Scores <span>{profiles.map((pr, i) => `${pr.name} ${s.scores[i]}`).join(' · ')}</span>
+        </summary>
+        <ul className="dm-seats">
+          {profiles.map((pr, i) => (
+            <li key={i} className={`dm-seat ${!over && !shown && (online ? canMove(s, i) : game.seat === i) ? 'active' : ''}`} style={seatStyle(pr)}>
+              <span className="seat-badge small">
+                <Icon id={pr.icon} size={18} />
+              </span>
+              <span className="dm-seat-text">
+                <span className="chip-name">{pr.name}</span>
+                <span className="chip-sub">
+                  {s.scores[i]}
+                  {over || shown ? '' : !s.inPlay.includes(i) ? ' · sits out' : s.locked.includes(i) ? ' · sitting out' : ''}
+                </span>
+                {!online && !over && !shown && game.seat === i && <TurnTag text={turnLabel(i, seats)} />}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </details>
       <TurnTimer remaining={game.remaining} total={turnSeconds * 1000} />
-      <p className="turn-line" aria-live="polite">
+      <p className="turn-line hl-line" aria-live="polite">
         {line}
       </p>
       <ResultPanel status={game.session.status} profiles={profiles} onAgain={game.restart ? () => { newMatch(); game.restart?.(); } : undefined} onExit={onExit}>
@@ -125,11 +162,34 @@ export function HiddenLinkScreen({
       ) : (
         !over && (
           <>
-            <p className="ff-kicker hl-kicker">
-              {isSudden(s) ? 'Sudden death' : `Puzzle ${s.idx + 1} of ${s.total}`} · {p.v} a group
-            </p>
-            {s.solved.map((f) => (
-              <div key={f.g} className="hl-solved" style={seatStyle(profiles[f.seat]!)}>
+            <section className="hl-tracker" aria-label="Four groups of three">
+              <div className="hl-trackhead">
+                <span className="hl-eyebrow">Four groups of three</span>
+                <span className="hl-found">
+                  {s.solved.length} of 4 found
+                </span>
+              </div>
+              <div className="hl-chips">
+                {[0, 1, 2, 3].map((k) => (
+                  <span key={k} className={`hl-gchip ${k < s.solved.length ? 'done' : ''}`}>
+                    <span className="hl-dots" aria-hidden>
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                    {k < s.solved.length ? '✓ ' : ''}Group {k + 1}
+                  </span>
+                ))}
+              </div>
+              <p className="ff-kicker hl-kicker">
+                {isSudden(s) ? 'Sudden death' : `Puzzle ${s.idx + 1} of ${s.total}`} · {p.v} a group
+              </p>
+            </section>
+            {s.solved.map((f, k) => (
+              <div key={f.g} className="hl-solved hl-banner">
+                <span className="hl-bannerhead">
+                  ✓ Group {k + 1} · Found by {names[f.seat]}
+                </span>
                 <b>{p.groups[f.g]!.link}</b>
                 <span>{p.groups[f.g]!.items.join(' · ')}</span>
               </div>
@@ -149,13 +209,24 @@ export function HiddenLinkScreen({
                   </button>
                 ))}
             </div>
+            {picked.length > 0 && s.phase === 'groups' && (
+              <div className="hl-selected">
+                <span>
+                  Selected: <b>{picked.map((t) => tileText(p, t)).join(' · ')}</b>
+                </span>
+                <button onClick={() => setPicked([])}>Clear</button>
+              </div>
+            )}
             {actor !== null && s.phase === 'groups' && (
               <div className="rm-buttons hl-actions">
-                <button className="rm-pass" onClick={() => game.humanMove(actor, { kind: 'pass', at })}>
-                  Pass
+                <button className="rm-pass hl-pass" onClick={() => game.humanMove(actor, { kind: 'pass', at })}>
+                  <span aria-hidden>↱ </span>Pass
                 </button>
-                <button className="primary" disabled={picked.length !== 3} onClick={() => game.humanMove(actor, { kind: 'group', tiles: picked, at })}>
-                  {picked.length === 3 ? 'Lock in these three' : `Pick ${3 - picked.length} more`}
+                <button className="primary hl-pick" disabled={picked.length !== 3} aria-label={picked.length === 3 ? 'Pick these three' : `Pick three: ${picked.length} of 3 chosen`} onClick={() => game.humanMove(actor, { kind: 'group', tiles: picked, at })}>
+                  <span>Pick Three</span>
+                  <span className={`hl-count ${picked.length === 3 ? 'full' : ''}`}>
+                    {picked.length}/3{picked.length === 3 ? ' ✓' : ''}
+                  </span>
                 </button>
               </div>
             )}

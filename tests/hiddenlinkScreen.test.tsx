@@ -20,7 +20,7 @@ describe('Hidden Link screen', () => {
     const bar = document.querySelector('.hl-actions')!;
     const [left, right] = within(bar as HTMLElement).getAllByRole('button');
     expect(left!.textContent).toMatch(/Pass/);
-    expect(right!.textContent).toMatch(/Pick 3 more/);
+    expect(right!.textContent).toMatch(/Pick Three\s*0\/3/);
     expect((right as HTMLButtonElement).disabled).toBe(true);
     // Tapping where Pass used to be (the right) with no tiles picked does nothing.
     fireEvent.click(right!);

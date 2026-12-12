@@ -1495,3 +1495,11 @@ button.bg-sq.on { color: #fff; }
 .hl-pick:disabled { opacity: .55; }
 .hl-count { padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.12); font-size: .9rem; }
 .hl-count.full { background: #14532d; color: #86efac; }
+/* Dominoes: closer to screen 07 */
+.dm-place { background: rgba(10, 24, 44, .9); color: #fff; border: 1.5px solid #2f6db0; box-shadow: none; }
+.dm-placeeyebrow { color: #bcd3ee; }
+.dm-placetitle { color: #dbe6f5; font-weight: 700; font-size: .85rem; }
+.dm-page .dm-place ~ .dm-line, .dm-page:has(.dm-place) .dm-line { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; }
+.dm-hand { flex-wrap: nowrap; gap: 4px; }
+.dm-pick { flex: 0 1 58px; min-width: 0; padding: 4px 2px; }
+.dm-pick .dm-tile { width: 100%; height: auto; aspect-ratio: 1 / 1.9; }

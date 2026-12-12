@@ -9132,8 +9132,8 @@ var TUG_PUZZLES = [
 	],
 	[
 		"rebus",
-		2,
-		"Taylor Swift",
+		1,
+		"Snoop Dogg",
 		[],
 		"",
 		"p-puzzles/4",
@@ -9142,7 +9142,7 @@ var TUG_PUZZLES = [
 	[
 		"rebus",
 		1,
-		"Snoop Dogg",
+		"Chris Rock",
 		[],
 		"",
 		"p-puzzles/5",
@@ -9151,7 +9151,7 @@ var TUG_PUZZLES = [
 	[
 		"rebus",
 		2,
-		"Bruno Mars",
+		"Will Smith",
 		[],
 		"",
 		"p-puzzles/6",
@@ -9160,28 +9160,10 @@ var TUG_PUZZLES = [
 	[
 		"rebus",
 		1,
-		"Chris Rock",
-		[],
-		"",
-		"p-puzzles/7",
-		""
-	],
-	[
-		"rebus",
-		2,
-		"Will Smith",
-		[],
-		"",
-		"p-puzzles/8",
-		""
-	],
-	[
-		"rebus",
-		1,
 		"Jay-Z",
 		["Jay Z"],
 		"",
-		"p-puzzles/9",
+		"p-puzzles/7",
 		""
 	],
 	[
@@ -9190,7 +9172,7 @@ var TUG_PUZZLES = [
 		"Beyoncé",
 		["Beyonce"],
 		"",
-		"p-puzzles/10",
+		"p-puzzles/8",
 		""
 	],
 	[
@@ -9199,7 +9181,7 @@ var TUG_PUZZLES = [
 		"Ice Cube",
 		[],
 		"",
-		"p-puzzles/11",
+		"p-puzzles/9",
 		""
 	],
 	[
@@ -9208,7 +9190,7 @@ var TUG_PUZZLES = [
 		"Justin Bieber",
 		[],
 		"",
-		"p-puzzles/12",
+		"p-puzzles/10",
 		""
 	],
 	[
@@ -9217,7 +9199,7 @@ var TUG_PUZZLES = [
 		"Ice-T",
 		["Ice T"],
 		"",
-		"p-puzzles/13",
+		"p-puzzles/11",
 		""
 	],
 	[
@@ -9226,7 +9208,7 @@ var TUG_PUZZLES = [
 		"Druski",
 		[],
 		"",
-		"p-puzzles/14",
+		"p-puzzles/12",
 		""
 	],
 	[
@@ -9235,7 +9217,7 @@ var TUG_PUZZLES = [
 		"Lil Wayne",
 		[],
 		"",
-		"p-puzzles/15",
+		"p-puzzles/13",
 		""
 	],
 	[
@@ -9244,7 +9226,7 @@ var TUG_PUZZLES = [
 		"Nicki Minaj",
 		[],
 		"",
-		"p-puzzles/16",
+		"p-puzzles/14",
 		""
 	],
 	[
@@ -9253,7 +9235,7 @@ var TUG_PUZZLES = [
 		"21 Savage",
 		[],
 		"",
-		"p-puzzles/17",
+		"p-puzzles/15",
 		""
 	],
 	[
@@ -9262,7 +9244,7 @@ var TUG_PUZZLES = [
 		"Metro Boomin",
 		[],
 		"",
-		"p-puzzles/18",
+		"p-puzzles/16",
 		""
 	],
 	[
@@ -9271,7 +9253,7 @@ var TUG_PUZZLES = [
 		"Eminem",
 		[],
 		"",
-		"p-puzzles/19",
+		"p-puzzles/17",
 		""
 	],
 	[
@@ -9280,7 +9262,7 @@ var TUG_PUZZLES = [
 		"Ice Spice",
 		[],
 		"",
-		"p-puzzles/20",
+		"p-puzzles/18",
 		""
 	],
 	[
@@ -9289,7 +9271,7 @@ var TUG_PUZZLES = [
 		"Lil Baby",
 		[],
 		"",
-		"p-puzzles/21",
+		"p-puzzles/19",
 		""
 	],
 	[
@@ -9298,7 +9280,7 @@ var TUG_PUZZLES = [
 		"Future",
 		[],
 		"",
-		"p-puzzles/22",
+		"p-puzzles/20",
 		""
 	],
 	[
@@ -9307,7 +9289,7 @@ var TUG_PUZZLES = [
 		"Lil Yachty",
 		[],
 		"",
-		"p-puzzles/23",
+		"p-puzzles/21",
 		""
 	],
 	[
@@ -9316,7 +9298,7 @@ var TUG_PUZZLES = [
 		"Playboi Carti",
 		["Playboy Carti"],
 		"",
-		"p-puzzles/24",
+		"p-puzzles/22",
 		""
 	],
 	[
@@ -9325,7 +9307,7 @@ var TUG_PUZZLES = [
 		"Kendrick Lamar",
 		["Kendrick"],
 		"",
-		"p-puzzles/25",
+		"p-puzzles/23",
 		""
 	],
 	[
@@ -9334,16 +9316,7 @@ var TUG_PUZZLES = [
 		"Touch grass",
 		[],
 		"",
-		"p-puzzles/26",
-		""
-	],
-	[
-		"rebus",
-		2,
-		"Spill the tea",
-		[],
-		"",
-		"p-puzzles/27",
+		"p-puzzles/24",
 		""
 	],
 	[
@@ -9352,7 +9325,7 @@ var TUG_PUZZLES = [
 		"Rent free",
 		[],
 		"",
-		"p-puzzles/28",
+		"p-puzzles/25",
 		""
 	],
 	[
@@ -9361,7 +9334,7 @@ var TUG_PUZZLES = [
 		"Slay",
 		[],
 		"",
-		"p-puzzles/29",
+		"p-puzzles/26",
 		""
 	],
 	[
@@ -9370,7 +9343,7 @@ var TUG_PUZZLES = [
 		"Rizz",
 		[],
 		"",
-		"p-puzzles/30",
+		"p-puzzles/27",
 		""
 	],
 	[
@@ -9379,7 +9352,7 @@ var TUG_PUZZLES = [
 		"Brainrot",
 		["Brain rot"],
 		"",
-		"p-puzzles/31",
+		"p-puzzles/28",
 		""
 	],
 	[
@@ -9388,7 +9361,7 @@ var TUG_PUZZLES = [
 		"Let him cook",
 		["Let 'em cook"],
 		"",
-		"p-puzzles/32",
+		"p-puzzles/29",
 		""
 	],
 	[
@@ -9397,7 +9370,7 @@ var TUG_PUZZLES = [
 		"No cap",
 		[],
 		"",
-		"p-puzzles/33",
+		"p-puzzles/30",
 		""
 	],
 	[
@@ -9406,7 +9379,7 @@ var TUG_PUZZLES = [
 		"GOAT",
 		["Greatest of All Time"],
 		"",
-		"p-puzzles/34",
+		"p-puzzles/31",
 		""
 	],
 	[
@@ -9415,7 +9388,7 @@ var TUG_PUZZLES = [
 		"I understand",
 		["Understand"],
 		"",
-		"p-puzzles/35",
+		"p-puzzles/32",
 		""
 	],
 	[
@@ -9424,7 +9397,7 @@ var TUG_PUZZLES = [
 		"Mind over matter",
 		[],
 		"",
-		"p-puzzles/36",
+		"p-puzzles/33",
 		""
 	],
 	[
@@ -9433,7 +9406,7 @@ var TUG_PUZZLES = [
 		"Reading between the lines",
 		["Read between the lines"],
 		"",
-		"p-puzzles/37",
+		"p-puzzles/34",
 		""
 	],
 	[
@@ -9442,7 +9415,7 @@ var TUG_PUZZLES = [
 		"Head over heels",
 		[],
 		"",
-		"p-puzzles/38",
+		"p-puzzles/35",
 		""
 	],
 	[
@@ -9451,7 +9424,7 @@ var TUG_PUZZLES = [
 		"Once upon a time",
 		[],
 		"",
-		"p-puzzles/39",
+		"p-puzzles/36",
 		""
 	],
 	[
@@ -9460,7 +9433,7 @@ var TUG_PUZZLES = [
 		"Tricycle",
 		[],
 		"",
-		"p-puzzles/40",
+		"p-puzzles/37",
 		""
 	],
 	[
@@ -9469,7 +9442,7 @@ var TUG_PUZZLES = [
 		"Travel overseas",
 		["Travel over seas"],
 		"",
-		"p-puzzles/41",
+		"p-puzzles/38",
 		""
 	],
 	[
@@ -9478,7 +9451,7 @@ var TUG_PUZZLES = [
 		"Crossroads",
 		["Crossroad"],
 		"",
-		"p-puzzles/42",
+		"p-puzzles/39",
 		""
 	],
 	[
@@ -9487,7 +9460,7 @@ var TUG_PUZZLES = [
 		"About face",
 		[],
 		"",
-		"p-puzzles/43",
+		"p-puzzles/40",
 		""
 	],
 	[
@@ -9496,7 +9469,7 @@ var TUG_PUZZLES = [
 		"Split level",
 		["Split-level"],
 		"",
-		"p-puzzles/44",
+		"p-puzzles/41",
 		""
 	],
 	[
@@ -9505,7 +9478,7 @@ var TUG_PUZZLES = [
 		"Coffee break",
 		[],
 		"",
-		"p-puzzles/45",
+		"p-puzzles/42",
 		""
 	],
 	[
@@ -9514,7 +9487,7 @@ var TUG_PUZZLES = [
 		"Scrambled eggs",
 		[],
 		"",
-		"p-puzzles/46",
+		"p-puzzles/43",
 		""
 	],
 	[
@@ -9523,7 +9496,7 @@ var TUG_PUZZLES = [
 		"One in a million",
 		[],
 		"",
-		"p-puzzles/47",
+		"p-puzzles/44",
 		""
 	],
 	[
@@ -9532,7 +9505,7 @@ var TUG_PUZZLES = [
 		"Made in China",
 		[],
 		"",
-		"p-puzzles/48",
+		"p-puzzles/45",
 		""
 	],
 	[
@@ -9541,7 +9514,7 @@ var TUG_PUZZLES = [
 		"He's beside himself",
 		["Beside himself"],
 		"",
-		"p-puzzles/49",
+		"p-puzzles/46",
 		""
 	],
 	[
@@ -9550,7 +9523,7 @@ var TUG_PUZZLES = [
 		"Robin Hood",
 		[],
 		"",
-		"p-puzzles/50",
+		"p-puzzles/47",
 		""
 	],
 	[
@@ -9559,7 +9532,7 @@ var TUG_PUZZLES = [
 		"Get it together",
 		[],
 		"",
-		"p-puzzles/51",
+		"p-puzzles/48",
 		""
 	],
 	[
@@ -9568,7 +9541,7 @@ var TUG_PUZZLES = [
 		"History repeats itself",
 		[],
 		"",
-		"p-puzzles/52",
+		"p-puzzles/49",
 		""
 	],
 	[
@@ -9577,7 +9550,7 @@ var TUG_PUZZLES = [
 		"Paradise",
 		["Pair of dice"],
 		"",
-		"p-puzzles/53",
+		"p-puzzles/50",
 		""
 	],
 	[
@@ -9586,7 +9559,7 @@ var TUG_PUZZLES = [
 		"Paradox",
 		["Pair of docs"],
 		"",
-		"p-puzzles/54",
+		"p-puzzles/51",
 		""
 	],
 	[
@@ -9595,7 +9568,7 @@ var TUG_PUZZLES = [
 		"Big deal",
 		[],
 		"",
-		"p-puzzles/55",
+		"p-puzzles/52",
 		""
 	],
 	[
@@ -9604,7 +9577,7 @@ var TUG_PUZZLES = [
 		"Walk in the park",
 		["A walk in the park"],
 		"",
-		"p-puzzles/56",
+		"p-puzzles/53",
 		""
 	],
 	[
@@ -9613,7 +9586,7 @@ var TUG_PUZZLES = [
 		"Just between you and me",
 		["Between you and me"],
 		"",
-		"p-puzzles/57",
+		"p-puzzles/54",
 		""
 	],
 	[
@@ -9622,7 +9595,7 @@ var TUG_PUZZLES = [
 		"You're under arrest",
 		["Under arrest"],
 		"",
-		"p-puzzles/58",
+		"p-puzzles/55",
 		""
 	],
 	[
@@ -9631,7 +9604,7 @@ var TUG_PUZZLES = [
 		"Six feet underground",
 		["Six feet under"],
 		"",
-		"p-puzzles/59",
+		"p-puzzles/56",
 		""
 	],
 	[
@@ -9640,7 +9613,7 @@ var TUG_PUZZLES = [
 		"Man overboard",
 		[],
 		"",
-		"p-puzzles/60",
+		"p-puzzles/57",
 		""
 	],
 	[
@@ -9649,7 +9622,7 @@ var TUG_PUZZLES = [
 		"Misunderstood",
 		[],
 		"",
-		"p-puzzles/61",
+		"p-puzzles/58",
 		""
 	],
 	[
@@ -9658,7 +9631,7 @@ var TUG_PUZZLES = [
 		"Feeling under the weather",
 		["Under the weather"],
 		"",
-		"p-puzzles/62",
+		"p-puzzles/59",
 		""
 	],
 	[
@@ -9667,7 +9640,7 @@ var TUG_PUZZLES = [
 		"Long underwear",
 		[],
 		"",
-		"p-puzzles/63",
+		"p-puzzles/60",
 		""
 	],
 	[
@@ -9676,7 +9649,7 @@ var TUG_PUZZLES = [
 		"Three degrees below zero",
 		["3 degrees below zero"],
 		"",
-		"p-puzzles/64",
+		"p-puzzles/61",
 		""
 	],
 	[
@@ -9685,7 +9658,7 @@ var TUG_PUZZLES = [
 		"Hole in one",
 		["Hole-in-one"],
 		"",
-		"p-puzzles/65",
+		"p-puzzles/62",
 		""
 	],
 	[
@@ -9694,7 +9667,7 @@ var TUG_PUZZLES = [
 		"Downtown",
 		[],
 		"",
-		"p-puzzles/66",
+		"p-puzzles/63",
 		""
 	],
 	[
@@ -9703,7 +9676,7 @@ var TUG_PUZZLES = [
 		"Square meal",
 		[],
 		"",
-		"p-puzzles/67",
+		"p-puzzles/64",
 		""
 	],
 	[
@@ -9712,7 +9685,7 @@ var TUG_PUZZLES = [
 		"Mixed feelings",
 		[],
 		"",
-		"p-puzzles/68",
+		"p-puzzles/65",
 		""
 	],
 	[
@@ -9721,7 +9694,7 @@ var TUG_PUZZLES = [
 		"Little League",
 		[],
 		"",
-		"p-puzzles/69",
+		"p-puzzles/66",
 		""
 	],
 	[
@@ -12025,7 +11998,7 @@ var TUG_PUZZLES = [
 		"Stitch",
 		[],
 		"",
-		"p-toons/83",
+		"p-toons/80",
 		"Cartoons"
 	],
 	[
@@ -12034,7 +12007,7 @@ var TUG_PUZZLES = [
 		"Olaf",
 		[],
 		"",
-		"p-toons/60",
+		"p-toons/58",
 		"Cartoons"
 	],
 	[
@@ -12043,7 +12016,7 @@ var TUG_PUZZLES = [
 		"Moana",
 		[],
 		"",
-		"p-toons/54",
+		"p-toons/52",
 		"Cartoons"
 	],
 	[
@@ -12052,7 +12025,7 @@ var TUG_PUZZLES = [
 		"Rapunzel",
 		[],
 		"",
-		"p-toons/70",
+		"p-toons/68",
 		"Cartoons"
 	],
 	[
@@ -12061,7 +12034,7 @@ var TUG_PUZZLES = [
 		"Gru",
 		[],
 		"",
-		"p-toons/33",
+		"p-toons/32",
 		"Cartoons"
 	],
 	[
@@ -12070,7 +12043,7 @@ var TUG_PUZZLES = [
 		"Po",
 		[],
 		"",
-		"p-toons/66",
+		"p-toons/64",
 		"Cartoons"
 	],
 	[
@@ -12079,7 +12052,7 @@ var TUG_PUZZLES = [
 		"Shrek",
 		[],
 		"",
-		"p-toons/76",
+		"p-toons/73",
 		"Cartoons"
 	],
 	[
@@ -12088,7 +12061,7 @@ var TUG_PUZZLES = [
 		"Donkey",
 		[],
 		"",
-		"p-toons/20",
+		"p-toons/19",
 		"Cartoons"
 	],
 	[
@@ -12097,7 +12070,7 @@ var TUG_PUZZLES = [
 		"Puss in Boots",
 		["Puss"],
 		"",
-		"p-toons/69",
+		"p-toons/67",
 		"Cartoons"
 	],
 	[
@@ -12106,7 +12079,7 @@ var TUG_PUZZLES = [
 		"Princess Fiona",
 		["Princess"],
 		"",
-		"p-toons/68",
+		"p-toons/66",
 		"Cartoons"
 	],
 	[
@@ -12115,7 +12088,7 @@ var TUG_PUZZLES = [
 		"Mike Wazowski",
 		["Mike"],
 		"",
-		"p-toons/51",
+		"p-toons/50",
 		"Cartoons"
 	],
 	[
@@ -12124,7 +12097,7 @@ var TUG_PUZZLES = [
 		"Dory",
 		[],
 		"",
-		"p-toons/21",
+		"p-toons/20",
 		"Cartoons"
 	],
 	[
@@ -12133,7 +12106,7 @@ var TUG_PUZZLES = [
 		"Lincoln Loud",
 		["Lincoln"],
 		"",
-		"p-toons/43",
+		"p-toons/42",
 		"Cartoons"
 	],
 	[
@@ -12142,7 +12115,7 @@ var TUG_PUZZLES = [
 		"Luna Loud",
 		["Luna"],
 		"",
-		"p-toons/45",
+		"p-toons/44",
 		"Cartoons"
 	],
 	[
@@ -12151,7 +12124,7 @@ var TUG_PUZZLES = [
 		"Dipper Pines",
 		["Dipper"],
 		"",
-		"p-toons/18",
+		"p-toons/17",
 		"Cartoons"
 	],
 	[
@@ -12160,7 +12133,7 @@ var TUG_PUZZLES = [
 		"Mabel Pines",
 		["Mabel"],
 		"",
-		"p-toons/47",
+		"p-toons/46",
 		"Cartoons"
 	],
 	[
@@ -12169,7 +12142,7 @@ var TUG_PUZZLES = [
 		"Grunkle Stan",
 		["Grunkle"],
 		"",
-		"p-toons/34",
+		"p-toons/33",
 		"Cartoons"
 	],
 	[
@@ -12178,7 +12151,7 @@ var TUG_PUZZLES = [
 		"Luz Noceda",
 		["Luz"],
 		"",
-		"p-toons/46",
+		"p-toons/45",
 		"Cartoons"
 	],
 	[
@@ -12205,7 +12178,7 @@ var TUG_PUZZLES = [
 		"Phineas Flynn",
 		["Phineas"],
 		"",
-		"p-toons/64",
+		"p-toons/62",
 		"Cartoons"
 	],
 	[
@@ -12214,7 +12187,7 @@ var TUG_PUZZLES = [
 		"Dr. Heinz Doofenshmirtz",
 		["Dr."],
 		"",
-		"p-toons/22",
+		"p-toons/21",
 		"Cartoons"
 	],
 	[
@@ -12223,7 +12196,7 @@ var TUG_PUZZLES = [
 		"WALL-E",
 		[],
 		"",
-		"p-toons/89",
+		"p-toons/86",
 		"Cartoons"
 	],
 	[
@@ -12232,7 +12205,7 @@ var TUG_PUZZLES = [
 		"Carl Fredricksen",
 		["Carl"],
 		"",
-		"p-toons/11",
+		"p-toons/10",
 		"Cartoons"
 	],
 	[
@@ -12241,7 +12214,7 @@ var TUG_PUZZLES = [
 		"Mr. Incredible",
 		[],
 		"",
-		"p-toons/56",
+		"p-toons/54",
 		"Cartoons"
 	],
 	[
@@ -12250,7 +12223,7 @@ var TUG_PUZZLES = [
 		"Edna Mode",
 		["Edna"],
 		"",
-		"p-toons/23",
+		"p-toons/22",
 		"Cartoons"
 	],
 	[
@@ -12259,7 +12232,7 @@ var TUG_PUZZLES = [
 		"Tiana",
 		["Princess Tiana"],
 		"",
-		"p-toons/86",
+		"p-toons/83",
 		"Cartoons"
 	],
 	[
@@ -12268,7 +12241,7 @@ var TUG_PUZZLES = [
 		"Pikachu",
 		[],
 		"",
-		"p-toons/65",
+		"p-toons/63",
 		"Cartoons"
 	],
 	[
@@ -12277,7 +12250,7 @@ var TUG_PUZZLES = [
 		"SpongeBob SquarePants",
 		["SpongeBob"],
 		"",
-		"p-toons/79",
+		"p-toons/76",
 		"Cartoons"
 	],
 	[
@@ -12286,7 +12259,7 @@ var TUG_PUZZLES = [
 		"Patrick Star",
 		["Patrick"],
 		"",
-		"p-toons/61",
+		"p-toons/59",
 		"Cartoons"
 	],
 	[
@@ -12295,7 +12268,7 @@ var TUG_PUZZLES = [
 		"Squidward Tentacles",
 		["Squidward"],
 		"",
-		"p-toons/80",
+		"p-toons/77",
 		"Cartoons"
 	],
 	[
@@ -12304,7 +12277,7 @@ var TUG_PUZZLES = [
 		"Mr. Krabs",
 		["Mr."],
 		"",
-		"p-toons/57",
+		"p-toons/55",
 		"Cartoons"
 	],
 	[
@@ -12313,7 +12286,7 @@ var TUG_PUZZLES = [
 		"Sandy Cheeks",
 		["Sandy"],
 		"",
-		"p-toons/72",
+		"p-toons/70",
 		"Cartoons"
 	],
 	[
@@ -12322,7 +12295,7 @@ var TUG_PUZZLES = [
 		"Mrs. Puff",
 		["Mrs."],
 		"",
-		"p-toons/58",
+		"p-toons/56",
 		"Cartoons"
 	],
 	[
@@ -12331,7 +12304,7 @@ var TUG_PUZZLES = [
 		"Pearl Krabs",
 		["Pearl"],
 		"",
-		"p-toons/62",
+		"p-toons/60",
 		"Cartoons"
 	],
 	[
@@ -12349,7 +12322,7 @@ var TUG_PUZZLES = [
 		"Finn the Human",
 		["Finn"],
 		"",
-		"p-toons/26",
+		"p-toons/25",
 		"Cartoons"
 	],
 	[
@@ -12358,7 +12331,7 @@ var TUG_PUZZLES = [
 		"Jake the Dog",
 		["Jake"],
 		"",
-		"p-toons/38",
+		"p-toons/37",
 		"Cartoons"
 	],
 	[
@@ -12367,7 +12340,7 @@ var TUG_PUZZLES = [
 		"Ice King",
 		["Ice"],
 		"",
-		"p-toons/37",
+		"p-toons/36",
 		"Cartoons"
 	],
 	[
@@ -12376,7 +12349,7 @@ var TUG_PUZZLES = [
 		"Steven Universe",
 		["Steven"],
 		"",
-		"p-toons/81",
+		"p-toons/78",
 		"Cartoons"
 	],
 	[
@@ -12385,7 +12358,7 @@ var TUG_PUZZLES = [
 		"Garnet",
 		[],
 		"",
-		"p-toons/30",
+		"p-toons/29",
 		"Cartoons"
 	],
 	[
@@ -12394,7 +12367,7 @@ var TUG_PUZZLES = [
 		"Pearl",
 		[],
 		"",
-		"p-toons/63",
+		"p-toons/61",
 		"Cartoons"
 	],
 	[
@@ -12412,7 +12385,7 @@ var TUG_PUZZLES = [
 		"Eric Cartman",
 		["Cartman"],
 		"",
-		"p-toons/25",
+		"p-toons/24",
 		"South Park"
 	],
 	[
@@ -12439,7 +12412,7 @@ var TUG_PUZZLES = [
 		"Gambit",
 		[],
 		"",
-		"p-heroes/32",
+		"p-heroes/30",
 		"Marvel"
 	],
 	[
@@ -12448,7 +12421,7 @@ var TUG_PUZZLES = [
 		"Scarlet Witch",
 		[],
 		"",
-		"p-heroes/76",
+		"p-heroes/70",
 		"Marvel"
 	],
 	[
@@ -12457,7 +12430,7 @@ var TUG_PUZZLES = [
 		"Spider-Man",
 		["Spiderman"],
 		"",
-		"p-heroes/85",
+		"p-heroes/79",
 		"Marvel"
 	],
 	[
@@ -12475,7 +12448,7 @@ var TUG_PUZZLES = [
 		"War Machine",
 		[],
 		"",
-		"p-heroes/94",
+		"p-heroes/88",
 		"Marvel"
 	],
 	[
@@ -12502,7 +12475,7 @@ var TUG_PUZZLES = [
 		"Venom",
 		[],
 		"",
-		"p-heroes/141",
+		"p-heroes/133",
 		"Marvel"
 	],
 	[
@@ -12511,7 +12484,7 @@ var TUG_PUZZLES = [
 		"Hawkeye",
 		[],
 		"",
-		"p-heroes/37",
+		"p-heroes/35",
 		"Marvel"
 	],
 	[
@@ -12520,7 +12493,7 @@ var TUG_PUZZLES = [
 		"Doctor Strange",
 		["Dr. Strange"],
 		"",
-		"p-heroes/24",
+		"p-heroes/22",
 		"Marvel"
 	],
 	[
@@ -12529,7 +12502,7 @@ var TUG_PUZZLES = [
 		"Mysterio",
 		[],
 		"",
-		"p-heroes/125",
+		"p-heroes/118",
 		"Marvel"
 	],
 	[
@@ -12538,7 +12511,7 @@ var TUG_PUZZLES = [
 		"Wolverine",
 		[],
 		"",
-		"p-heroes/98",
+		"p-heroes/92",
 		"Marvel"
 	],
 	[
@@ -12547,16 +12520,7 @@ var TUG_PUZZLES = [
 		"Jubilee",
 		[],
 		"",
-		"p-heroes/48",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Hulk",
-		[],
-		"",
-		"p-heroes/41",
+		"p-heroes/44",
 		"Marvel"
 	],
 	[
@@ -12565,7 +12529,7 @@ var TUG_PUZZLES = [
 		"Ghost Rider",
 		[],
 		"",
-		"p-heroes/34",
+		"p-heroes/32",
 		"Marvel"
 	],
 	[
@@ -12574,7 +12538,7 @@ var TUG_PUZZLES = [
 		"Nightcrawler",
 		[],
 		"",
-		"p-heroes/65",
+		"p-heroes/59",
 		"Marvel"
 	],
 	[
@@ -12583,7 +12547,7 @@ var TUG_PUZZLES = [
 		"Rogue",
 		[],
 		"",
-		"p-heroes/74",
+		"p-heroes/68",
 		"Marvel"
 	],
 	[
@@ -12610,7 +12574,7 @@ var TUG_PUZZLES = [
 		"Moon Knight",
 		[],
 		"",
-		"p-heroes/58",
+		"p-heroes/53",
 		"Marvel"
 	],
 	[
@@ -12619,7 +12583,7 @@ var TUG_PUZZLES = [
 		"Luke Cage",
 		["Power Man"],
 		"",
-		"p-heroes/51",
+		"p-heroes/47",
 		"Marvel"
 	],
 	[
@@ -12628,7 +12592,7 @@ var TUG_PUZZLES = [
 		"Doctor Octopus",
 		["Doc Ock"],
 		"",
-		"p-heroes/143",
+		"p-heroes/135",
 		"Marvel"
 	],
 	[
@@ -12637,7 +12601,7 @@ var TUG_PUZZLES = [
 		"Loki",
 		[],
 		"",
-		"p-heroes/120",
+		"p-heroes/113",
 		"Marvel"
 	],
 	[
@@ -12646,7 +12610,7 @@ var TUG_PUZZLES = [
 		"Red Skull",
 		[],
 		"",
-		"p-heroes/130",
+		"p-heroes/122",
 		"Marvel"
 	],
 	[
@@ -12655,7 +12619,7 @@ var TUG_PUZZLES = [
 		"Magneto",
 		[],
 		"",
-		"p-heroes/121",
+		"p-heroes/114",
 		"Marvel"
 	],
 	[
@@ -12664,7 +12628,7 @@ var TUG_PUZZLES = [
 		"Green Goblin",
 		[],
 		"",
-		"p-heroes/113",
+		"p-heroes/106",
 		"Marvel"
 	],
 	[
@@ -12673,7 +12637,7 @@ var TUG_PUZZLES = [
 		"Punisher",
 		["The Punisher"],
 		"",
-		"p-heroes/71",
+		"p-heroes/65",
 		"Marvel"
 	],
 	[
@@ -12682,16 +12646,7 @@ var TUG_PUZZLES = [
 		"Iron Man",
 		[],
 		"",
-		"p-heroes/46",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Daredevil",
-		[],
-		"",
-		"p-heroes/19",
+		"p-heroes/42",
 		"Marvel"
 	],
 	[
@@ -12700,7 +12655,7 @@ var TUG_PUZZLES = [
 		"Storm",
 		[],
 		"",
-		"p-heroes/88",
+		"p-heroes/82",
 		"Marvel"
 	],
 	[
@@ -12709,7 +12664,7 @@ var TUG_PUZZLES = [
 		"Deadpool",
 		[],
 		"",
-		"p-heroes/22",
+		"p-heroes/20",
 		"Marvel"
 	],
 	[
@@ -12718,7 +12673,7 @@ var TUG_PUZZLES = [
 		"Iron Fist",
 		[],
 		"",
-		"p-heroes/45",
+		"p-heroes/41",
 		"Marvel"
 	],
 	[
@@ -12727,16 +12682,7 @@ var TUG_PUZZLES = [
 		"Thor",
 		[],
 		"",
-		"p-heroes/91",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Mystique",
-		[],
-		"",
-		"p-heroes/126",
+		"p-heroes/85",
 		"Marvel"
 	],
 	[
@@ -12754,7 +12700,7 @@ var TUG_PUZZLES = [
 		"Groot",
 		[],
 		"",
-		"p-heroes/35",
+		"p-heroes/33",
 		"Marvel"
 	],
 	[
@@ -12763,7 +12709,7 @@ var TUG_PUZZLES = [
 		"Thanos",
 		[],
 		"",
-		"p-heroes/137",
+		"p-heroes/129",
 		"Marvel"
 	],
 	[
@@ -12772,7 +12718,7 @@ var TUG_PUZZLES = [
 		"Rocket Raccoon",
 		["Rocket"],
 		"",
-		"p-heroes/73",
+		"p-heroes/67",
 		"Marvel"
 	],
 	[
@@ -12781,7 +12727,7 @@ var TUG_PUZZLES = [
 		"Star-Lord",
 		["Peter Quill"],
 		"",
-		"p-heroes/87",
+		"p-heroes/81",
 		"Marvel"
 	],
 	[
@@ -12790,7 +12736,7 @@ var TUG_PUZZLES = [
 		"She-Hulk",
 		[],
 		"",
-		"p-heroes/79",
+		"p-heroes/73",
 		"Marvel"
 	],
 	[
@@ -12799,7 +12745,7 @@ var TUG_PUZZLES = [
 		"Human Torch",
 		["Johnny Storm"],
 		"",
-		"p-heroes/42",
+		"p-heroes/38",
 		"Marvel"
 	],
 	[
@@ -12808,7 +12754,7 @@ var TUG_PUZZLES = [
 		"Silver Surfer",
 		[],
 		"",
-		"p-heroes/83",
+		"p-heroes/77",
 		"Marvel"
 	],
 	[
@@ -12817,7 +12763,7 @@ var TUG_PUZZLES = [
 		"Professor X",
 		["Charles Xavier", "Professor Xavier"],
 		"",
-		"p-heroes/69",
+		"p-heroes/63",
 		"Marvel"
 	],
 	[
@@ -12826,7 +12772,7 @@ var TUG_PUZZLES = [
 		"Nick Fury",
 		[],
 		"",
-		"p-heroes/64",
+		"p-heroes/58",
 		"Marvel"
 	],
 	[
@@ -12835,7 +12781,7 @@ var TUG_PUZZLES = [
 		"Falcon",
 		["Sam Wilson"],
 		"",
-		"p-heroes/29",
+		"p-heroes/27",
 		"Marvel"
 	],
 	[
@@ -12844,7 +12790,7 @@ var TUG_PUZZLES = [
 		"Doctor Doom",
 		["Dr. Doom"],
 		"",
-		"p-heroes/109",
+		"p-heroes/103",
 		"Marvel"
 	],
 	[
@@ -12853,7 +12799,7 @@ var TUG_PUZZLES = [
 		"Gamora",
 		[],
 		"",
-		"p-heroes/33",
+		"p-heroes/31",
 		"Marvel"
 	],
 	[
@@ -12862,7 +12808,7 @@ var TUG_PUZZLES = [
 		"Hela",
 		[],
 		"",
-		"p-heroes/114",
+		"p-heroes/107",
 		"Marvel"
 	],
 	[
@@ -12871,7 +12817,7 @@ var TUG_PUZZLES = [
 		"Winter Soldier",
 		["Bucky", "Bucky Barnes"],
 		"",
-		"p-heroes/96",
+		"p-heroes/90",
 		"Marvel"
 	],
 	[
@@ -12880,7 +12826,7 @@ var TUG_PUZZLES = [
 		"Ultron",
 		[],
 		"",
-		"p-heroes/138",
+		"p-heroes/130",
 		"Marvel"
 	],
 	[
@@ -12889,7 +12835,7 @@ var TUG_PUZZLES = [
 		"Mister Fantastic",
 		["Mr. Fantastic", "Reed Richards"],
 		"",
-		"p-heroes/55",
+		"p-heroes/50",
 		"Marvel"
 	],
 	[
@@ -12898,7 +12844,7 @@ var TUG_PUZZLES = [
 		"Invisible Woman",
 		["Sue Storm"],
 		"",
-		"p-heroes/44",
+		"p-heroes/40",
 		"Marvel"
 	],
 	[
@@ -12907,7 +12853,7 @@ var TUG_PUZZLES = [
 		"Kingpin",
 		[],
 		"",
-		"p-heroes/117",
+		"p-heroes/110",
 		"Marvel"
 	],
 	[
@@ -12916,7 +12862,7 @@ var TUG_PUZZLES = [
 		"Carnage",
 		[],
 		"",
-		"p-heroes/108",
+		"p-heroes/102",
 		"Marvel"
 	],
 	[
@@ -12925,16 +12871,7 @@ var TUG_PUZZLES = [
 		"Drax the Destroyer",
 		["Drax"],
 		"",
-		"p-heroes/26",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Galactus",
-		[],
-		"",
-		"p-heroes/112",
+		"p-heroes/24",
 		"Marvel"
 	],
 	[
@@ -12952,7 +12889,7 @@ var TUG_PUZZLES = [
 		"Juggernaut",
 		[],
 		"",
-		"p-heroes/116",
+		"p-heroes/109",
 		"Marvel"
 	],
 	[
@@ -12961,7 +12898,7 @@ var TUG_PUZZLES = [
 		"Iceman",
 		[],
 		"",
-		"p-heroes/43",
+		"p-heroes/39",
 		"Marvel"
 	],
 	[
@@ -12970,7 +12907,7 @@ var TUG_PUZZLES = [
 		"Quicksilver",
 		[],
 		"",
-		"p-heroes/72",
+		"p-heroes/66",
 		"Marvel"
 	],
 	[
@@ -12979,7 +12916,7 @@ var TUG_PUZZLES = [
 		"Sabretooth",
 		[],
 		"",
-		"p-heroes/132",
+		"p-heroes/124",
 		"Marvel"
 	],
 	[
@@ -12988,7 +12925,7 @@ var TUG_PUZZLES = [
 		"Wasp",
 		["The Wasp", "Janet van Dyne"],
 		"",
-		"p-heroes/95",
+		"p-heroes/89",
 		"Marvel"
 	],
 	[
@@ -12997,7 +12934,7 @@ var TUG_PUZZLES = [
 		"Elektra",
 		[],
 		"",
-		"p-heroes/27",
+		"p-heroes/25",
 		"Marvel"
 	],
 	[
@@ -13006,7 +12943,7 @@ var TUG_PUZZLES = [
 		"Emma Frost",
 		["White Queen"],
 		"",
-		"p-heroes/28",
+		"p-heroes/26",
 		"Marvel"
 	],
 	[
@@ -13015,7 +12952,7 @@ var TUG_PUZZLES = [
 		"Nebula",
 		[],
 		"",
-		"p-heroes/62",
+		"p-heroes/57",
 		"Marvel"
 	],
 	[
@@ -13024,7 +12961,7 @@ var TUG_PUZZLES = [
 		"Mantis",
 		[],
 		"",
-		"p-heroes/52",
+		"p-heroes/48",
 		"Marvel"
 	],
 	[
@@ -13033,7 +12970,7 @@ var TUG_PUZZLES = [
 		"Odin",
 		[],
 		"",
-		"p-heroes/127",
+		"p-heroes/119",
 		"Marvel"
 	],
 	[
@@ -13042,7 +12979,7 @@ var TUG_PUZZLES = [
 		"Shang-Chi",
 		[],
 		"",
-		"p-heroes/78",
+		"p-heroes/72",
 		"Marvel"
 	],
 	[
@@ -13051,7 +12988,7 @@ var TUG_PUZZLES = [
 		"Spider-Gwen",
 		["Ghost-Spider", "Gwen Stacy"],
 		"",
-		"p-heroes/84",
+		"p-heroes/78",
 		"Marvel"
 	],
 	[
@@ -13060,7 +12997,7 @@ var TUG_PUZZLES = [
 		"Spider-Woman",
 		["Jessica Drew"],
 		"",
-		"p-heroes/86",
+		"p-heroes/80",
 		"Marvel"
 	],
 	[
@@ -13069,7 +13006,7 @@ var TUG_PUZZLES = [
 		"Rhino",
 		[],
 		"",
-		"p-heroes/131",
+		"p-heroes/123",
 		"Marvel"
 	],
 	[
@@ -13078,7 +13015,7 @@ var TUG_PUZZLES = [
 		"Sandman",
 		[],
 		"",
-		"p-heroes/133",
+		"p-heroes/125",
 		"Marvel"
 	],
 	[
@@ -13087,7 +13024,7 @@ var TUG_PUZZLES = [
 		"Electro",
 		[],
 		"",
-		"p-heroes/111",
+		"p-heroes/105",
 		"Marvel"
 	],
 	[
@@ -13096,7 +13033,7 @@ var TUG_PUZZLES = [
 		"Vulture",
 		[],
 		"",
-		"p-heroes/139",
+		"p-heroes/131",
 		"Marvel"
 	],
 	[
@@ -13105,7 +13042,7 @@ var TUG_PUZZLES = [
 		"Lizard",
 		["The Lizard"],
 		"",
-		"p-heroes/119",
+		"p-heroes/112",
 		"Marvel"
 	],
 	[
@@ -13114,7 +13051,7 @@ var TUG_PUZZLES = [
 		"Psylocke",
 		[],
 		"",
-		"p-heroes/70",
+		"p-heroes/64",
 		"Marvel"
 	],
 	[
@@ -13123,7 +13060,7 @@ var TUG_PUZZLES = [
 		"Shadowcat",
 		["Kitty Pryde"],
 		"",
-		"p-heroes/134",
+		"p-heroes/126",
 		"Marvel"
 	],
 	[
@@ -13132,7 +13069,7 @@ var TUG_PUZZLES = [
 		"Apocalypse",
 		[],
 		"",
-		"p-heroes/105",
+		"p-heroes/99",
 		"Marvel"
 	],
 	[
@@ -13141,7 +13078,7 @@ var TUG_PUZZLES = [
 		"Mister Sinister",
 		["Mr. Sinister"],
 		"",
-		"p-heroes/123",
+		"p-heroes/116",
 		"Marvel"
 	],
 	[
@@ -13150,7 +13087,7 @@ var TUG_PUZZLES = [
 		"X-23",
 		["Laura Kinney", "Wolverine"],
 		"",
-		"p-heroes/100",
+		"p-heroes/94",
 		"Marvel"
 	],
 	[
@@ -13159,7 +13096,7 @@ var TUG_PUZZLES = [
 		"Iron Monger",
 		["Obadiah Stane"],
 		"",
-		"p-heroes/115",
+		"p-heroes/108",
 		"Marvel"
 	],
 	[
@@ -13168,7 +13105,7 @@ var TUG_PUZZLES = [
 		"Namor",
 		["Sub-Mariner"],
 		"",
-		"p-heroes/61",
+		"p-heroes/56",
 		"Marvel"
 	],
 	[
@@ -13177,7 +13114,7 @@ var TUG_PUZZLES = [
 		"Domino",
 		[],
 		"",
-		"p-heroes/25",
+		"p-heroes/23",
 		"Marvel"
 	],
 	[
@@ -13186,7 +13123,7 @@ var TUG_PUZZLES = [
 		"Taskmaster",
 		[],
 		"",
-		"p-heroes/136",
+		"p-heroes/128",
 		"Marvel"
 	],
 	[
@@ -13195,7 +13132,7 @@ var TUG_PUZZLES = [
 		"Medusa",
 		[],
 		"",
-		"p-heroes/53",
+		"p-heroes/49",
 		"Marvel"
 	],
 	[
@@ -13213,7 +13150,7 @@ var TUG_PUZZLES = [
 		"Havok",
 		[],
 		"",
-		"p-heroes/36",
+		"p-heroes/34",
 		"Marvel"
 	],
 	[
@@ -13222,7 +13159,7 @@ var TUG_PUZZLES = [
 		"Pyro",
 		[],
 		"",
-		"p-heroes/128",
+		"p-heroes/120",
 		"Marvel"
 	],
 	[
@@ -13231,7 +13168,7 @@ var TUG_PUZZLES = [
 		"Mephisto",
 		[],
 		"",
-		"p-heroes/122",
+		"p-heroes/115",
 		"Marvel"
 	],
 	[
@@ -13240,7 +13177,7 @@ var TUG_PUZZLES = [
 		"Dormammu",
 		[],
 		"",
-		"p-heroes/110",
+		"p-heroes/104",
 		"Marvel"
 	],
 	[
@@ -13249,7 +13186,7 @@ var TUG_PUZZLES = [
 		"Abomination",
 		[],
 		"",
-		"p-heroes/102",
+		"p-heroes/96",
 		"Marvel"
 	],
 	[
@@ -13258,7 +13195,7 @@ var TUG_PUZZLES = [
 		"MODOK",
 		["M.O.D.O.K."],
 		"",
-		"p-heroes/124",
+		"p-heroes/117",
 		"Marvel"
 	],
 	[
@@ -13273,19 +13210,10 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Dagger",
-		[],
-		"",
-		"p-heroes/18",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
 		"Shocker",
 		[],
 		"",
-		"p-heroes/135",
+		"p-heroes/127",
 		"Marvel"
 	],
 	[
@@ -13294,7 +13222,7 @@ var TUG_PUZZLES = [
 		"Warner Bros.",
 		["Warner Brothers", "WB"],
 		"",
-		"p-logos/58",
+		"p-logos/41",
 		"Brands"
 	],
 	[
@@ -13303,7 +13231,7 @@ var TUG_PUZZLES = [
 		"Adidas",
 		[],
 		"",
-		"p-logos/59",
+		"p-logos/42",
 		"Brands"
 	],
 	[
@@ -13312,7 +13240,7 @@ var TUG_PUZZLES = [
 		"Barclays",
 		[],
 		"",
-		"p-logos/60",
+		"p-logos/43",
 		"Brands"
 	],
 	[
@@ -13321,7 +13249,7 @@ var TUG_PUZZLES = [
 		"Mitsubishi",
 		[],
 		"",
-		"p-logos/61",
+		"p-logos/44",
 		"Brands"
 	],
 	[
@@ -13330,7 +13258,7 @@ var TUG_PUZZLES = [
 		"Ericsson",
 		[],
 		"",
-		"p-logos/62",
+		"p-logos/45",
 		"Brands"
 	],
 	[
@@ -13339,7 +13267,7 @@ var TUG_PUZZLES = [
 		"T-Mobile",
 		[],
 		"",
-		"p-logos/42",
+		"p-logos/29",
 		"Brands"
 	],
 	[
@@ -13348,7 +13276,7 @@ var TUG_PUZZLES = [
 		"Wikipedia",
 		[],
 		"",
-		"p-logos/63",
+		"p-logos/46",
 		"Brands"
 	],
 	[
@@ -13357,7 +13285,7 @@ var TUG_PUZZLES = [
 		"Bank of America",
 		["BofA"],
 		"",
-		"p-logos/4",
+		"p-logos/2",
 		"Brands"
 	],
 	[
@@ -13366,7 +13294,7 @@ var TUG_PUZZLES = [
 		"NVIDIA",
 		[],
 		"",
-		"p-logos/31",
+		"p-logos/19",
 		"Brands"
 	],
 	[
@@ -13375,7 +13303,7 @@ var TUG_PUZZLES = [
 		"HSBC",
 		[],
 		"",
-		"p-logos/64",
+		"p-logos/47",
 		"Brands"
 	],
 	[
@@ -13384,25 +13312,7 @@ var TUG_PUZZLES = [
 		"Puma",
 		[],
 		"",
-		"p-logos/65",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"Apple",
-		[],
-		"",
-		"p-logos/2",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"Taco Bell",
-		[],
-		"",
-		"p-logos/43",
+		"p-logos/48",
 		"Brands"
 	],
 	[
@@ -13411,7 +13321,7 @@ var TUG_PUZZLES = [
 		"Pepsi",
 		[],
 		"",
-		"p-logos/66",
+		"p-logos/49",
 		"Brands"
 	],
 	[
@@ -13420,7 +13330,7 @@ var TUG_PUZZLES = [
 		"Atari",
 		[],
 		"",
-		"p-logos/67",
+		"p-logos/50",
 		"Brands"
 	],
 	[
@@ -13429,7 +13339,7 @@ var TUG_PUZZLES = [
 		"PlayStation",
 		[],
 		"",
-		"p-logos/68",
+		"p-logos/51",
 		"Brands"
 	],
 	[
@@ -13438,25 +13348,7 @@ var TUG_PUZZLES = [
 		"Dolby",
 		[],
 		"",
-		"p-logos/69",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"Nike",
-		[],
-		"",
-		"p-logos/29",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"McDonald's",
-		["McDonalds"],
-		"",
-		"p-logos/25",
+		"p-logos/52",
 		"Brands"
 	],
 	[
@@ -13465,43 +13357,7 @@ var TUG_PUZZLES = [
 		"CBS",
 		[],
 		"",
-		"p-logos/70",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Unilever",
-		[],
-		"",
-		"p-logos/71",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Kodak",
-		[],
-		"",
-		"p-logos/72",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"Beats",
-		["Beats by Dre"],
-		"",
-		"p-logos/73",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"YouTube",
-		[],
-		"",
-		"p-logos/56",
+		"p-logos/53",
 		"Brands"
 	],
 	[
@@ -13510,7 +13366,7 @@ var TUG_PUZZLES = [
 		"Quiksilver",
 		[],
 		"",
-		"p-logos/74",
+		"p-logos/54",
 		"Brands"
 	],
 	[
@@ -13519,16 +13375,7 @@ var TUG_PUZZLES = [
 		"Rolex",
 		[],
 		"",
-		"p-logos/75",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Fruit of the Loom",
-		[],
-		"",
-		"p-logos/76",
+		"p-logos/55",
 		"Brands"
 	],
 	[
@@ -13537,25 +13384,7 @@ var TUG_PUZZLES = [
 		"Motorola",
 		[],
 		"",
-		"p-logos/77",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Linux",
-		["Tux"],
-		"",
-		"p-logos/78",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"NBC",
-		[],
-		"",
-		"p-logos/79",
+		"p-logos/56",
 		"Brands"
 	],
 	[
@@ -13564,7 +13393,7 @@ var TUG_PUZZLES = [
 		"Chanel",
 		[],
 		"",
-		"p-logos/80",
+		"p-logos/57",
 		"Brands"
 	],
 	[
@@ -13573,16 +13402,7 @@ var TUG_PUZZLES = [
 		"Wendy's",
 		[],
 		"",
-		"p-logos/81",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"Pizza Hut",
-		[],
-		"",
-		"p-logos/82",
+		"p-logos/58",
 		"Brands"
 	],
 	[
@@ -13591,7 +13411,7 @@ var TUG_PUZZLES = [
 		"Baskin-Robbins",
 		[],
 		"",
-		"p-logos/83",
+		"p-logos/59",
 		"Brands"
 	],
 	[
@@ -13600,16 +13420,7 @@ var TUG_PUZZLES = [
 		"Chipotle",
 		["Chipotle Mexican Grill"],
 		"",
-		"p-logos/84",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Quaker Oats",
-		["Quaker"],
-		"",
-		"p-logos/85",
+		"p-logos/60",
 		"Brands"
 	],
 	[
@@ -13618,7 +13429,7 @@ var TUG_PUZZLES = [
 		"Carrefour",
 		[],
 		"",
-		"p-logos/86",
+		"p-logos/61",
 		"Brands"
 	],
 	[
@@ -13627,52 +13438,7 @@ var TUG_PUZZLES = [
 		"KFC",
 		[],
 		"",
-		"p-logos/87",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"Domino's",
-		[],
-		"",
-		"p-logos/12",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Quiznos",
-		[],
-		"",
-		"p-logos/88",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"Dunkin'",
-		["Dunkin' Donuts", "Dunkin"],
-		"",
-		"p-logos/89",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Panera Bread",
-		["Panera"],
-		"",
-		"p-logos/90",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"Little Caesars",
-		[],
-		"",
-		"p-logos/91",
+		"p-logos/62",
 		"Brands"
 	],
 	[
@@ -13681,7 +13447,7 @@ var TUG_PUZZLES = [
 		"British Airways",
 		[],
 		"",
-		"p-logos/6",
+		"p-logos/4",
 		"Brands"
 	],
 	[
@@ -13690,34 +13456,7 @@ var TUG_PUZZLES = [
 		"Chase",
 		["JPMorgan Chase"],
 		"",
-		"p-logos/8",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"Chevrolet",
-		[],
-		"",
-		"p-logos/9",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Discord",
-		[],
-		"",
-		"p-logos/11",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"Microsoft",
-		[],
-		"",
-		"p-logos/27",
+		"p-logos/6",
 		"Brands"
 	],
 	[
@@ -13726,7 +13465,7 @@ var TUG_PUZZLES = [
 		"Reddit",
 		[],
 		"",
-		"p-logos/34",
+		"p-logos/22",
 		"Brands"
 	],
 	[
@@ -13735,7 +13474,7 @@ var TUG_PUZZLES = [
 		"Roblox",
 		[],
 		"",
-		"p-logos/37",
+		"p-logos/25",
 		"Brands"
 	],
 	[
@@ -13744,7 +13483,7 @@ var TUG_PUZZLES = [
 		"Snapchat",
 		[],
 		"",
-		"p-logos/38",
+		"p-logos/26",
 		"Brands"
 	],
 	[
@@ -13753,7 +13492,7 @@ var TUG_PUZZLES = [
 		"Steam",
 		[],
 		"",
-		"p-logos/41",
+		"p-logos/28",
 		"Brands"
 	],
 	[
@@ -13762,7 +13501,7 @@ var TUG_PUZZLES = [
 		"Tripadvisor",
 		[],
 		"",
-		"p-logos/48",
+		"p-logos/32",
 		"Brands"
 	],
 	[
@@ -13771,7 +13510,7 @@ var TUG_PUZZLES = [
 		"USPS",
 		["Postal Service", "US Postal Service"],
 		"",
-		"p-logos/51",
+		"p-logos/35",
 		"Brands"
 	],
 	[
@@ -13780,16 +13519,7 @@ var TUG_PUZZLES = [
 		"Applebee's",
 		[],
 		"",
-		"p-logos/92",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Arby's",
-		[],
-		"",
-		"p-logos/93",
+		"p-logos/63",
 		"Brands"
 	],
 	[
@@ -13798,7 +13528,7 @@ var TUG_PUZZLES = [
 		"Chili's",
 		[],
 		"",
-		"p-logos/94",
+		"p-logos/64",
 		"Brands"
 	],
 	[
@@ -13807,7 +13537,7 @@ var TUG_PUZZLES = [
 		"LongHorn Steakhouse",
 		[],
 		"",
-		"p-logos/95",
+		"p-logos/65",
 		"Brands"
 	],
 	[
@@ -13816,7 +13546,7 @@ var TUG_PUZZLES = [
 		"Olive Garden",
 		[],
 		"",
-		"p-logos/96",
+		"p-logos/66",
 		"Brands"
 	],
 	[
@@ -13825,7 +13555,7 @@ var TUG_PUZZLES = [
 		"ASICS",
 		[],
 		"",
-		"p-logos/98",
+		"p-logos/68",
 		"Brands"
 	],
 	[
@@ -13834,16 +13564,7 @@ var TUG_PUZZLES = [
 		"Lacoste",
 		[],
 		"",
-		"p-logos/100",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Louis Vuitton",
-		[],
-		"",
-		"p-logos/101",
+		"p-logos/69",
 		"Brands"
 	],
 	[
@@ -13852,7 +13573,7 @@ var TUG_PUZZLES = [
 		"Audi",
 		[],
 		"",
-		"p-logos/106",
+		"p-logos/73",
 		"Brands"
 	],
 	[
@@ -13861,7 +13582,7 @@ var TUG_PUZZLES = [
 		"Bentley",
 		[],
 		"",
-		"p-logos/107",
+		"p-logos/74",
 		"Brands"
 	],
 	[
@@ -13870,16 +13591,7 @@ var TUG_PUZZLES = [
 		"Buick",
 		[],
 		"",
-		"p-logos/108",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Cadillac",
-		[],
-		"",
-		"p-logos/109",
+		"p-logos/75",
 		"Brands"
 	],
 	[
@@ -13888,7 +13600,7 @@ var TUG_PUZZLES = [
 		"Citroën",
 		["Citroen"],
 		"",
-		"p-logos/110",
+		"p-logos/76",
 		"Brands"
 	],
 	[
@@ -13897,43 +13609,7 @@ var TUG_PUZZLES = [
 		"Honda",
 		[],
 		"",
-		"p-logos/113",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"Hyundai",
-		[],
-		"",
-		"p-logos/19",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Jaguar",
-		[],
-		"",
-		"p-logos/114",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Lexus",
-		[],
-		"",
-		"p-logos/22",
-		"Brands"
-	],
-	[
-		"photo",
-		3,
-		"Maserati",
-		[],
-		"",
-		"p-logos/118",
+		"p-logos/79",
 		"Brands"
 	],
 	[
@@ -13942,7 +13618,7 @@ var TUG_PUZZLES = [
 		"Mazda",
 		[],
 		"",
-		"p-logos/120",
+		"p-logos/83",
 		"Brands"
 	],
 	[
@@ -13951,7 +13627,7 @@ var TUG_PUZZLES = [
 		"Mercedes-Benz",
 		["Mercedes"],
 		"",
-		"p-logos/121",
+		"p-logos/84",
 		"Brands"
 	],
 	[
@@ -13960,7 +13636,7 @@ var TUG_PUZZLES = [
 		"Peugeot",
 		[],
 		"",
-		"p-logos/125",
+		"p-logos/88",
 		"Brands"
 	],
 	[
@@ -13969,7 +13645,7 @@ var TUG_PUZZLES = [
 		"Pontiac",
 		[],
 		"",
-		"p-logos/127",
+		"p-logos/90",
 		"Brands"
 	],
 	[
@@ -13978,7 +13654,7 @@ var TUG_PUZZLES = [
 		"Ram",
 		[],
 		"",
-		"p-logos/129",
+		"p-logos/92",
 		"Brands"
 	],
 	[
@@ -13987,7 +13663,7 @@ var TUG_PUZZLES = [
 		"Renault",
 		[],
 		"",
-		"p-logos/130",
+		"p-logos/93",
 		"Brands"
 	],
 	[
@@ -13996,7 +13672,7 @@ var TUG_PUZZLES = [
 		"Saturn",
 		[],
 		"",
-		"p-logos/132",
+		"p-logos/95",
 		"Brands"
 	],
 	[
@@ -14005,7 +13681,7 @@ var TUG_PUZZLES = [
 		"Subaru",
 		[],
 		"",
-		"p-logos/136",
+		"p-logos/99",
 		"Brands"
 	],
 	[
@@ -14014,16 +13690,7 @@ var TUG_PUZZLES = [
 		"Suzuki",
 		[],
 		"",
-		"p-logos/137",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"Tesla",
-		[],
-		"",
-		"p-logos/45",
+		"p-logos/100",
 		"Brands"
 	],
 	[
@@ -14032,7 +13699,7 @@ var TUG_PUZZLES = [
 		"Toyota",
 		[],
 		"",
-		"p-logos/138",
+		"p-logos/101",
 		"Brands"
 	],
 	[
@@ -14041,7 +13708,7 @@ var TUG_PUZZLES = [
 		"Volkswagen",
 		["VW"],
 		"",
-		"p-logos/53",
+		"p-logos/37",
 		"Brands"
 	],
 	[
@@ -14050,16 +13717,7 @@ var TUG_PUZZLES = [
 		"DreamWorks",
 		[],
 		"",
-		"p-logos/204",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"MGM",
-		["Metro-Goldwyn-Mayer"],
-		"",
-		"p-logos/209",
+		"p-logos/163",
 		"Brands"
 	],
 	[
@@ -14068,16 +13726,7 @@ var TUG_PUZZLES = [
 		"Touchstone Pictures",
 		[],
 		"",
-		"p-logos/213",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"Disney",
-		["Walt Disney Pictures"],
-		"",
-		"p-logos/217",
+		"p-logos/166",
 		"Brands"
 	],
 	[
@@ -14086,7 +13735,7 @@ var TUG_PUZZLES = [
 		"BlackBerry",
 		["CrackBerry"],
 		"",
-		"p-stuff/81",
+		"p-stuff/72",
 		"Gadgets"
 	],
 	[
@@ -14095,7 +13744,7 @@ var TUG_PUZZLES = [
 		"Motorola Razr",
 		["Razr"],
 		"",
-		"p-stuff/104",
+		"p-stuff/90",
 		"Gadgets"
 	],
 	[
@@ -14104,7 +13753,7 @@ var TUG_PUZZLES = [
 		"iPhone",
 		["Original iPhone"],
 		"",
-		"p-stuff/95",
+		"p-stuff/82",
 		"Gadgets"
 	],
 	[
@@ -14113,7 +13762,7 @@ var TUG_PUZZLES = [
 		"iPod Nano",
 		["iPod"],
 		"",
-		"p-stuff/98",
+		"p-stuff/84",
 		"Gadgets"
 	],
 	[
@@ -14122,7 +13771,7 @@ var TUG_PUZZLES = [
 		"Wii",
 		["Nintendo Wii"],
 		"",
-		"p-stuff/126",
+		"p-stuff/110",
 		"Gadgets"
 	],
 	[
@@ -14131,7 +13780,7 @@ var TUG_PUZZLES = [
 		"Nintendo DS",
 		["DS"],
 		"",
-		"p-stuff/108",
+		"p-stuff/93",
 		"Gadgets"
 	],
 	[
@@ -14140,7 +13789,7 @@ var TUG_PUZZLES = [
 		"iPad",
 		["Original iPad"],
 		"",
-		"p-stuff/94",
+		"p-stuff/81",
 		"Gadgets"
 	],
 	[
@@ -14149,16 +13798,7 @@ var TUG_PUZZLES = [
 		"iPod Shuffle",
 		["Shuffle"],
 		"",
-		"p-stuff/99",
-		"Gadgets"
-	],
-	[
-		"photo",
-		2,
-		"Flip Video",
-		["Flip camera", "Flip"],
-		"",
-		"p-stuff/87",
+		"p-stuff/85",
 		"Gadgets"
 	],
 	[
@@ -14167,7 +13807,7 @@ var TUG_PUZZLES = [
 		"Kinect",
 		["Xbox Kinect"],
 		"",
-		"p-stuff/101",
+		"p-stuff/87",
 		"Gadgets"
 	],
 	[
@@ -14176,7 +13816,7 @@ var TUG_PUZZLES = [
 		"Kindle",
 		["Amazon Kindle"],
 		"",
-		"p-stuff/100",
+		"p-stuff/86",
 		"Gadgets"
 	],
 	[
@@ -14185,7 +13825,7 @@ var TUG_PUZZLES = [
 		"Sidekick",
 		["T-Mobile Sidekick", "Hiptop"],
 		"",
-		"p-stuff/121",
+		"p-stuff/106",
 		"Gadgets"
 	],
 	[
@@ -14194,7 +13834,7 @@ var TUG_PUZZLES = [
 		"Netbook",
 		["Netbooks"],
 		"",
-		"p-stuff/106",
+		"p-stuff/91",
 		"Gadgets"
 	],
 	[
@@ -14203,7 +13843,7 @@ var TUG_PUZZLES = [
 		"MacBook Air",
 		["MacBook"],
 		"",
-		"p-stuff/102",
+		"p-stuff/88",
 		"Gadgets"
 	],
 	[
@@ -14212,7 +13852,7 @@ var TUG_PUZZLES = [
 		"Zune",
 		["Microsoft Zune"],
 		"",
-		"p-stuff/129",
+		"p-stuff/113",
 		"Gadgets"
 	],
 	[
@@ -14221,16 +13861,7 @@ var TUG_PUZZLES = [
 		"PSP",
 		["PlayStation Portable"],
 		"",
-		"p-stuff/115",
-		"Gadgets"
-	],
-	[
-		"photo",
-		2,
-		"Fitbit",
-		[],
-		"",
-		"p-stuff/86",
+		"p-stuff/100",
 		"Gadgets"
 	],
 	[
@@ -14239,16 +13870,7 @@ var TUG_PUZZLES = [
 		"GoPro",
 		[],
 		"",
-		"p-stuff/91",
-		"Gadgets"
-	],
-	[
-		"photo",
-		3,
-		"Google Glass",
-		[],
-		"",
-		"p-stuff/90",
+		"p-stuff/78",
 		"Gadgets"
 	],
 	[
@@ -14257,16 +13879,7 @@ var TUG_PUZZLES = [
 		"Chromecast",
 		[],
 		"",
-		"p-stuff/83",
-		"Gadgets"
-	],
-	[
-		"photo",
-		3,
-		"Nest",
-		["Nest Thermostat"],
-		"",
-		"p-stuff/105",
+		"p-stuff/73",
 		"Gadgets"
 	],
 	[
@@ -14275,7 +13888,7 @@ var TUG_PUZZLES = [
 		"AirPods",
 		[],
 		"",
-		"p-stuff/76",
+		"p-stuff/67",
 		"Gadgets"
 	],
 	[
@@ -14284,7 +13897,7 @@ var TUG_PUZZLES = [
 		"Nintendo Switch",
 		["Switch"],
 		"",
-		"p-stuff/109",
+		"p-stuff/94",
 		"Gadgets"
 	],
 	[
@@ -14293,7 +13906,7 @@ var TUG_PUZZLES = [
 		"Amazon Echo",
 		["Echo", "Alexa"],
 		"",
-		"p-stuff/77",
+		"p-stuff/68",
 		"Gadgets"
 	],
 	[
@@ -14302,7 +13915,7 @@ var TUG_PUZZLES = [
 		"Hoverboard",
 		[],
 		"",
-		"p-stuff/119",
+		"p-stuff/104",
 		"Gadgets"
 	],
 	[
@@ -14311,7 +13924,7 @@ var TUG_PUZZLES = [
 		"Apple Watch",
 		[],
 		"",
-		"p-stuff/79",
+		"p-stuff/70",
 		"Gadgets"
 	],
 	[
@@ -14320,7 +13933,7 @@ var TUG_PUZZLES = [
 		"Galaxy Note 7",
 		["Note 7"],
 		"",
-		"p-stuff/133",
+		"p-stuff/117",
 		"Gadgets"
 	],
 	[
@@ -14329,7 +13942,7 @@ var TUG_PUZZLES = [
 		"Spectacles",
 		["Snap Spectacles"],
 		"",
-		"p-stuff/120",
+		"p-stuff/105",
 		"Gadgets"
 	],
 	[
@@ -14338,7 +13951,7 @@ var TUG_PUZZLES = [
 		"Oculus",
 		["Oculus Rift", "Meta Quest"],
 		"",
-		"p-stuff/112",
+		"p-stuff/97",
 		"Gadgets"
 	],
 	[
@@ -14347,7 +13960,7 @@ var TUG_PUZZLES = [
 		"Skittles",
 		[],
 		"",
-		"p-food/128",
+		"p-food/109",
 		"Candy & snacks"
 	],
 	[
@@ -14356,16 +13969,7 @@ var TUG_PUZZLES = [
 		"Sour Patch Kids",
 		[],
 		"",
-		"p-food/123",
-		"Candy & snacks"
-	],
-	[
-		"photo",
-		1,
-		"Gushers",
-		[],
-		"",
-		"p-food/107",
+		"p-food/104",
 		"Candy & snacks"
 	],
 	[
@@ -14374,7 +13978,7 @@ var TUG_PUZZLES = [
 		"Twix",
 		[],
 		"",
-		"p-food/127",
+		"p-food/108",
 		"Candy & snacks"
 	],
 	[
@@ -14383,7 +13987,7 @@ var TUG_PUZZLES = [
 		"Starburst",
 		[],
 		"",
-		"p-food/124",
+		"p-food/105",
 		"Candy & snacks"
 	],
 	[
@@ -14392,7 +13996,7 @@ var TUG_PUZZLES = [
 		"Kit Kat",
 		["KitKat"],
 		"",
-		"p-food/132",
+		"p-food/113",
 		"Candy & snacks"
 	],
 	[
@@ -14401,7 +14005,7 @@ var TUG_PUZZLES = [
 		"Reese's",
 		["Reese's Peanut Butter Cups"],
 		"",
-		"p-food/120",
+		"p-food/102",
 		"Candy & snacks"
 	],
 	[
@@ -14410,7 +14014,7 @@ var TUG_PUZZLES = [
 		"M&M's",
 		["M&Ms"],
 		"",
-		"p-food/113",
+		"p-food/96",
 		"Candy & snacks"
 	],
 	[
@@ -14419,7 +14023,7 @@ var TUG_PUZZLES = [
 		"Pixy Stix",
 		[],
 		"",
-		"p-food/118",
+		"p-food/100",
 		"Candy & snacks"
 	],
 	[
@@ -14428,7 +14032,7 @@ var TUG_PUZZLES = [
 		"Blow Pop",
 		[],
 		"",
-		"p-food/130",
+		"p-food/111",
 		"Candy & snacks"
 	],
 	[
@@ -14437,7 +14041,7 @@ var TUG_PUZZLES = [
 		"Kim Possible",
 		["Kim"],
 		"",
-		"p-toons/41",
+		"p-toons/40",
 		"Cartoons"
 	],
 	[
@@ -14446,7 +14050,7 @@ var TUG_PUZZLES = [
 		"Jimmy Neutron",
 		[],
 		"",
-		"p-toons/40",
+		"p-toons/39",
 		"Cartoons"
 	],
 	[
@@ -14455,890 +14059,8 @@ var TUG_PUZZLES = [
 		"Stewie Griffin",
 		["Stewie"],
 		"",
-		"p-toons/82",
+		"p-toons/79",
 		"Cartoons"
-	],
-	[
-		"photo",
-		3,
-		"Rudy",
-		[],
-		"",
-		"p-toons/103",
-		"Sesame Street"
-	],
-	[
-		"photo",
-		1,
-		"Screw you guys, I'm going home",
-		["Screw you guys"],
-		"",
-		"p-toons/134",
-		"South Park"
-	],
-	[
-		"photo",
-		1,
-		"Timmy!",
-		["Timmy"],
-		"",
-		"p-toons/138",
-		"South Park"
-	],
-	[
-		"photo",
-		2,
-		"Hamburgers",
-		["Oh hamburgers"],
-		"",
-		"p-toons/141",
-		"South Park"
-	],
-	[
-		"photo",
-		2,
-		"Too much pressure!",
-		["Too much pressure"],
-		"",
-		"p-toons/140",
-		"South Park"
-	],
-	[
-		"photo",
-		2,
-		"This is pretty f**ked up right here",
-		["Pretty messed up right here"],
-		"",
-		"p-toons/135",
-		"South Park"
-	],
-	[
-		"photo",
-		2,
-		"I learned something today",
-		["I've learned something today"],
-		"",
-		"p-toons/136",
-		"South Park"
-	],
-	[
-		"photo",
-		3,
-		"Very much",
-		["Very much!"],
-		"",
-		"p-toons/139",
-		"South Park"
-	],
-	[
-		"photo",
-		1,
-		"MrBeast",
-		["Jimmy Donaldson", "Mr Beast"],
-		"",
-		"p-faces/208",
-		"Social media"
-	],
-	[
-		"photo",
-		1,
-		"Khaby Lame",
-		["Khaby"],
-		"",
-		"p-faces/226",
-		"Social media"
-	],
-	[
-		"photo",
-		1,
-		"Charli D'Amelio",
-		["Charli"],
-		"",
-		"p-faces/218",
-		"Social media"
-	],
-	[
-		"photo",
-		1,
-		"Jake Paul",
-		[],
-		"",
-		"p-faces/212",
-		"Social media"
-	],
-	[
-		"photo",
-		1,
-		"Logan Paul",
-		[],
-		"",
-		"p-faces/217",
-		"Social media"
-	],
-	[
-		"photo",
-		1,
-		"IShowSpeed",
-		["Speed"],
-		"",
-		"p-faces/207",
-		"Social media"
-	],
-	[
-		"photo",
-		1,
-		"Ms. Rachel",
-		["Miss Rachel"],
-		"",
-		"p-faces/227",
-		"Social media"
-	],
-	[
-		"photo",
-		1,
-		"JoJo Siwa",
-		["JoJo"],
-		"",
-		"p-faces/202",
-		"Social media"
-	],
-	[
-		"photo",
-		1,
-		"Billie Eilish",
-		[],
-		"",
-		"p-faces/197",
-		"Social media"
-	],
-	[
-		"photo",
-		1,
-		"Millie Bobby Brown",
-		["Eleven"],
-		"",
-		"p-faces/204",
-		"Social media"
-	],
-	[
-		"photo",
-		1,
-		"Olivia Rodrigo",
-		[],
-		"",
-		"p-faces/203",
-		"Social media"
-	],
-	[
-		"photo",
-		1,
-		"Simone Biles",
-		[],
-		"",
-		"p-faces/184",
-		"Social media"
-	],
-	[
-		"photo",
-		2,
-		"Dixie D'Amelio",
-		["Dixie"],
-		"",
-		"p-faces/211",
-		"Social media"
-	],
-	[
-		"photo",
-		2,
-		"Brent Rivera",
-		[],
-		"",
-		"p-faces/213",
-		"Social media"
-	],
-	[
-		"photo",
-		2,
-		"Stokes Twins",
-		["Alan and Alex Stokes"],
-		"",
-		"p-faces/225",
-		"Social media"
-	],
-	[
-		"photo",
-		2,
-		"Mark Rober",
-		[],
-		"",
-		"p-faces/222",
-		"Social media"
-	],
-	[
-		"photo",
-		2,
-		"Emma Chamberlain",
-		[],
-		"",
-		"p-faces/223",
-		"Social media"
-	],
-	[
-		"photo",
-		2,
-		"Dhar Mann",
-		[],
-		"",
-		"p-faces/210",
-		"Social media"
-	],
-	[
-		"photo",
-		2,
-		"Dream",
-		[],
-		"",
-		"p-faces/191",
-		"Social media"
-	],
-	[
-		"photo",
-		2,
-		"TommyInnit",
-		["Tommy"],
-		"",
-		"p-faces/206",
-		"Social media"
-	],
-	[
-		"photo",
-		2,
-		"Jenna Ortega",
-		["Wednesday"],
-		"",
-		"p-faces/198",
-		"Social media"
-	],
-	[
-		"photo",
-		2,
-		"Finn Wolfhard",
-		["Mike Wheeler"],
-		"",
-		"p-faces/199",
-		"Social media"
-	],
-	[
-		"photo",
-		2,
-		"Gaten Matarazzo",
-		["Dustin"],
-		"",
-		"p-faces/201",
-		"Social media"
-	],
-	[
-		"photo",
-		2,
-		"Noah Schnapp",
-		["Will Byers"],
-		"",
-		"p-faces/205",
-		"Social media"
-	],
-	[
-		"photo",
-		2,
-		"Ice Spice",
-		[],
-		"",
-		"p-faces/193",
-		"Social media"
-	],
-	[
-		"photo",
-		2,
-		"Lil Nas X",
-		[],
-		"",
-		"p-faces/190",
-		"Social media"
-	],
-	[
-		"photo",
-		2,
-		"Shawn Mendes",
-		[],
-		"",
-		"p-faces/185",
-		"Social media"
-	],
-	[
-		"photo",
-		2,
-		"Kylie Jenner",
-		[],
-		"",
-		"p-faces/180",
-		"Social media"
-	],
-	[
-		"photo",
-		2,
-		"Skai Jackson",
-		[],
-		"",
-		"p-faces/200",
-		"Social media"
-	],
-	[
-		"photo",
-		2,
-		"Halle Bailey",
-		["Ariel"],
-		"",
-		"p-faces/195",
-		"Social media"
-	],
-	[
-		"photo",
-		2,
-		"Jungkook",
-		["Jung Kook", "BTS"],
-		"",
-		"p-faces/181",
-		"Social media"
-	],
-	[
-		"photo",
-		3,
-		"Druski",
-		[],
-		"",
-		"p-faces/224",
-		"Social media"
-	],
-	[
-		"photo",
-		3,
-		"Marques Brownlee",
-		["MKBHD"],
-		"",
-		"p-faces/221",
-		"Social media"
-	],
-	[
-		"photo",
-		3,
-		"Rhett & Link",
-		["Rhett and Link", "Good Mythical Morning"],
-		"",
-		"p-faces/214",
-		"Social media"
-	],
-	[
-		"photo",
-		3,
-		"Alex Cooper",
-		["Call Her Daddy"],
-		"",
-		"p-faces/216",
-		"Social media"
-	],
-	[
-		"photo",
-		3,
-		"Matt Rife",
-		[],
-		"",
-		"p-faces/220",
-		"Social media"
-	],
-	[
-		"photo",
-		3,
-		"Nick DiGiovanni",
-		[],
-		"",
-		"p-faces/219",
-		"Social media"
-	],
-	[
-		"photo",
-		3,
-		"Dani Austin",
-		[],
-		"",
-		"p-faces/215",
-		"Social media"
-	],
-	[
-		"photo",
-		3,
-		"Steven Bartlett",
-		["Diary of a CEO"],
-		"",
-		"p-faces/209",
-		"Social media"
-	],
-	[
-		"photo",
-		3,
-		"James Charles",
-		[],
-		"",
-		"p-faces/189",
-		"Social media"
-	],
-	[
-		"photo",
-		3,
-		"Camila Cabello",
-		[],
-		"",
-		"p-faces/182",
-		"Social media"
-	],
-	[
-		"photo",
-		3,
-		"Bella Thorne",
-		[],
-		"",
-		"p-faces/183",
-		"Social media"
-	],
-	[
-		"photo",
-		3,
-		"Jaden Smith",
-		[],
-		"",
-		"p-faces/186",
-		"Social media"
-	],
-	[
-		"photo",
-		3,
-		"Willow Smith",
-		["Willow"],
-		"",
-		"p-faces/196",
-		"Social media"
-	],
-	[
-		"photo",
-		3,
-		"Jack Harlow",
-		[],
-		"",
-		"p-faces/188",
-		"Social media"
-	],
-	[
-		"photo",
-		3,
-		"Kylian Mbappé",
-		["Mbappe"],
-		"",
-		"p-faces/187",
-		"Social media"
-	],
-	[
-		"photo",
-		3,
-		"Madison Beer",
-		[],
-		"",
-		"p-faces/192",
-		"Social media"
-	],
-	[
-		"photo",
-		3,
-		"Lil Pump",
-		[],
-		"",
-		"p-faces/194",
-		"Social media"
-	],
-	[
-		"photo",
-		1,
-		"Teddy",
-		[],
-		"",
-		"p-toons/91",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		1,
-		"Jimmy Pesto",
-		[],
-		"",
-		"p-toons/92",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		1,
-		"Jimmy Jr.",
-		["Jimmy Junior"],
-		"",
-		"p-toons/98",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		1,
-		"Zeke",
-		[],
-		"",
-		"p-toons/99",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		1,
-		"Tammy",
-		[],
-		"",
-		"p-toons/101",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		1,
-		"Mr. Frond",
-		["Frond"],
-		"",
-		"p-toons/110",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		1,
-		"Aunt Gayle",
-		["Gayle"],
-		"",
-		"p-toons/114",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		1,
-		"Mort",
-		[],
-		"",
-		"p-toons/93",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		1,
-		"Mr. Fischoeder",
-		["Calvin Fischoeder"],
-		"",
-		"p-toons/94",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		2,
-		"Andy and Ollie",
-		["Andy & Ollie"],
-		"",
-		"p-toons/102",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		2,
-		"Jocelyn",
-		[],
-		"",
-		"p-toons/100",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		2,
-		"Darryl",
-		[],
-		"",
-		"p-toons/104",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		2,
-		"Courtney",
-		[],
-		"",
-		"p-toons/105",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		2,
-		"Logan",
-		[],
-		"",
-		"p-toons/106",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		2,
-		"Millie",
-		[],
-		"",
-		"p-toons/107",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		2,
-		"Hugo",
-		[],
-		"",
-		"p-toons/120",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		2,
-		"Boyz 4 Now",
-		[],
-		"",
-		"p-toons/126",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		2,
-		"Edith and Harold",
-		["Edith & Harold"],
-		"",
-		"p-toons/95",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		2,
-		"Trev",
-		[],
-		"",
-		"p-toons/96",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		2,
-		"Ms. LaBonz",
-		[],
-		"",
-		"p-toons/111",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		2,
-		"Officer Bosco",
-		["Bosco"],
-		"",
-		"p-toons/124",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		3,
-		"Reggie",
-		[],
-		"",
-		"p-toons/97",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		3,
-		"Henry",
-		[],
-		"",
-		"p-toons/108",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		3,
-		"Sasha",
-		[],
-		"",
-		"p-toons/109",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		3,
-		"Mr. Branca",
-		[],
-		"",
-		"p-toons/112",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		3,
-		"Mr. Ambrose",
-		[],
-		"",
-		"p-toons/113",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		3,
-		"Ms. Schnur",
-		[],
-		"",
-		"p-toons/115",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		3,
-		"Ms. Selbo",
-		[],
-		"",
-		"p-toons/116",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		3,
-		"Mr. Grant",
-		[],
-		"",
-		"p-toons/117",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		3,
-		"Ms. Merkin",
-		[],
-		"",
-		"p-toons/118",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		3,
-		"Al and Gloria",
-		["Al & Gloria"],
-		"",
-		"p-toons/119",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		3,
-		"Mike the Mailman",
-		["Mike"],
-		"",
-		"p-toons/121",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		3,
-		"Gretchen",
-		[],
-		"",
-		"p-toons/122",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		3,
-		"Ron",
-		[],
-		"",
-		"p-toons/123",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		3,
-		"Felix Fischoeder",
-		["Felix"],
-		"",
-		"p-toons/125",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		3,
-		"Dr. Yap",
-		[],
-		"",
-		"p-toons/127",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		3,
-		"Mickey",
-		[],
-		"",
-		"p-toons/128",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		3,
-		"Randy",
-		[],
-		"",
-		"p-toons/129",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		3,
-		"Yuli",
-		[],
-		"",
-		"p-toons/130",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		3,
-		"Gus",
-		[],
-		"",
-		"p-toons/131",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		3,
-		"Critter",
-		[],
-		"",
-		"p-toons/132",
-		"Bob's Burgers"
-	],
-	[
-		"photo",
-		3,
-		"Nat",
-		[],
-		"",
-		"p-toons/133",
-		"Bob's Burgers"
 	],
 	[
 		"photo",
@@ -15346,7 +14068,7 @@ var TUG_PUZZLES = [
 		"iPod (Classic)",
 		["iPod"],
 		"",
-		"p-stuff/96",
+		"p-stuff/83",
 		"Gadgets"
 	],
 	[
@@ -15355,7 +14077,7 @@ var TUG_PUZZLES = [
 		"Nokia 3310",
 		["3310"],
 		"",
-		"p-stuff/110",
+		"p-stuff/95",
 		"Gadgets"
 	],
 	[
@@ -15364,7 +14086,7 @@ var TUG_PUZZLES = [
 		"PalmPilot",
 		["Palm Pilot", "Palm"],
 		"",
-		"p-stuff/113",
+		"p-stuff/98",
 		"Gadgets"
 	],
 	[
@@ -15373,7 +14095,7 @@ var TUG_PUZZLES = [
 		"Game Boy Color",
 		["GBC"],
 		"",
-		"p-stuff/89",
+		"p-stuff/77",
 		"Gadgets"
 	],
 	[
@@ -15382,7 +14104,7 @@ var TUG_PUZZLES = [
 		"Discman",
 		["Sony Discman", "CD Walkman"],
 		"",
-		"p-stuff/84",
+		"p-stuff/74",
 		"Gadgets"
 	],
 	[
@@ -15391,7 +14113,7 @@ var TUG_PUZZLES = [
 		"iMac G3",
 		["iMac"],
 		"",
-		"p-stuff/93",
+		"p-stuff/80",
 		"Gadgets"
 	],
 	[
@@ -15400,7 +14122,7 @@ var TUG_PUZZLES = [
 		"Zip drive",
 		["Zip disk", "Iomega Zip"],
 		"",
-		"p-stuff/128",
+		"p-stuff/112",
 		"Gadgets"
 	],
 	[
@@ -15409,7 +14131,7 @@ var TUG_PUZZLES = [
 		"TiVo",
 		["DVR"],
 		"",
-		"p-stuff/130",
+		"p-stuff/114",
 		"Gadgets"
 	],
 	[
@@ -15418,7 +14140,7 @@ var TUG_PUZZLES = [
 		"Dial-up modem",
 		["Modem", "56K modem"],
 		"",
-		"p-stuff/132",
+		"p-stuff/116",
 		"Gadgets"
 	],
 	[
@@ -15427,7 +14149,7 @@ var TUG_PUZZLES = [
 		"USB flash drive",
 		["Thumb drive", "Jump drive"],
 		"",
-		"p-stuff/123",
+		"p-stuff/108",
 		"Gadgets"
 	],
 	[
@@ -15440,25 +14162,7 @@ var TUG_PUZZLES = [
 			"TomTom"
 		],
 		"",
-		"p-stuff/92",
-		"Gadgets"
-	],
-	[
-		"photo",
-		2,
-		"Bluetooth headset",
-		["Bluetooth earpiece"],
-		"",
-		"p-stuff/82",
-		"Gadgets"
-	],
-	[
-		"photo",
-		2,
-		"iPod Mini",
-		["Mini"],
-		"",
-		"p-stuff/97",
+		"p-stuff/79",
 		"Gadgets"
 	],
 	[
@@ -15467,7 +14171,7 @@ var TUG_PUZZLES = [
 		"Xbox (original)",
 		["Xbox"],
 		"",
-		"p-stuff/127",
+		"p-stuff/111",
 		"Gadgets"
 	],
 	[
@@ -15476,7 +14180,7 @@ var TUG_PUZZLES = [
 		"Dreamcast",
 		["Sega Dreamcast"],
 		"",
-		"p-stuff/85",
+		"p-stuff/75",
 		"Gadgets"
 	],
 	[
@@ -15485,7 +14189,7 @@ var TUG_PUZZLES = [
 		"Nintendo 64",
 		["N64"],
 		"",
-		"p-stuff/107",
+		"p-stuff/92",
 		"Gadgets"
 	],
 	[
@@ -15494,7 +14198,7 @@ var TUG_PUZZLES = [
 		"Segway",
 		["Segway PT"],
 		"",
-		"p-stuff/118",
+		"p-stuff/103",
 		"Gadgets"
 	],
 	[
@@ -15503,7 +14207,7 @@ var TUG_PUZZLES = [
 		"Nokia 8110",
 		["Matrix phone", "Banana phone"],
 		"",
-		"p-stuff/111",
+		"p-stuff/96",
 		"Gadgets"
 	],
 	[
@@ -15512,7 +14216,7 @@ var TUG_PUZZLES = [
 		"Talkboy",
 		["Tiger Talkboy"],
 		"",
-		"p-stuff/122",
+		"p-stuff/107",
 		"Gadgets"
 	],
 	[
@@ -15521,16 +14225,7 @@ var TUG_PUZZLES = [
 		"Roomba",
 		[],
 		"",
-		"p-stuff/116",
-		"Gadgets"
-	],
-	[
-		"photo",
-		2,
-		"Wii Balance Board",
-		["Balance Board"],
-		"",
-		"p-stuff/125",
+		"p-stuff/101",
 		"Gadgets"
 	],
 	[
@@ -15539,7 +14234,7 @@ var TUG_PUZZLES = [
 		"AIBO",
 		["Sony Aibo"],
 		"",
-		"p-stuff/75",
+		"p-stuff/66",
 		"Gadgets"
 	],
 	[
@@ -15548,7 +14243,7 @@ var TUG_PUZZLES = [
 		"Apple Newton",
 		["Newton", "MessagePad"],
 		"",
-		"p-stuff/78",
+		"p-stuff/69",
 		"Gadgets"
 	],
 	[
@@ -15557,7 +14252,7 @@ var TUG_PUZZLES = [
 		"MiniDisc",
 		["MD"],
 		"",
-		"p-stuff/103",
+		"p-stuff/89",
 		"Gadgets"
 	],
 	[
@@ -15566,7 +14261,7 @@ var TUG_PUZZLES = [
 		"Game Boy Advance",
 		["GBA"],
 		"",
-		"p-stuff/88",
+		"p-stuff/76",
 		"Gadgets"
 	],
 	[
@@ -15575,7 +14270,7 @@ var TUG_PUZZLES = [
 		"PlayStation 2",
 		["PS2"],
 		"",
-		"p-stuff/114",
+		"p-stuff/99",
 		"Gadgets"
 	],
 	[
@@ -15584,7 +14279,7 @@ var TUG_PUZZLES = [
 		"Virtual Boy",
 		[],
 		"",
-		"p-stuff/124",
+		"p-stuff/109",
 		"Gadgets"
 	],
 	[
@@ -15593,7 +14288,7 @@ var TUG_PUZZLES = [
 		"Sega Genesis",
 		["Genesis", "Mega Drive"],
 		"",
-		"p-stuff/117",
+		"p-stuff/102",
 		"Gadgets"
 	],
 	[
@@ -15602,7 +14297,7 @@ var TUG_PUZZLES = [
 		"Heelys",
 		[],
 		"",
-		"p-style/147",
+		"p-style/146",
 		"Fashion"
 	],
 	[
@@ -15611,7 +14306,7 @@ var TUG_PUZZLES = [
 		"UGG boots",
 		["Uggs"],
 		"",
-		"p-style/154",
+		"p-style/153",
 		"Fashion"
 	],
 	[
@@ -15629,7 +14324,7 @@ var TUG_PUZZLES = [
 		"Jelly shoes",
 		["Jellies"],
 		"",
-		"p-style/148",
+		"p-style/147",
 		"Fashion"
 	],
 	[
@@ -15638,7 +14333,7 @@ var TUG_PUZZLES = [
 		"Fanny pack",
 		["Bum bag", "Belt bag"],
 		"",
-		"p-style/144",
+		"p-style/143",
 		"Fashion"
 	],
 	[
@@ -15647,7 +14342,7 @@ var TUG_PUZZLES = [
 		"Starter jacket",
 		["Starter"],
 		"",
-		"p-style/155",
+		"p-style/154",
 		"Fashion"
 	],
 	[
@@ -15665,7 +14360,7 @@ var TUG_PUZZLES = [
 		"Scrunchie",
 		[],
 		"",
-		"p-style/151",
+		"p-style/150",
 		"Fashion"
 	],
 	[
@@ -15674,7 +14369,7 @@ var TUG_PUZZLES = [
 		"Reebok Pump",
 		["The Pump"],
 		"",
-		"p-style/150",
+		"p-style/149",
 		"Fashion"
 	],
 	[
@@ -15701,7 +14396,7 @@ var TUG_PUZZLES = [
 		"Gauchos",
 		["Gaucho pants"],
 		"",
-		"p-style/146",
+		"p-style/145",
 		"Fashion"
 	],
 	[
@@ -15710,7 +14405,7 @@ var TUG_PUZZLES = [
 		"Timberland boots",
 		["Timbs", "Timberland"],
 		"",
-		"p-style/153",
+		"p-style/152",
 		"Fashion"
 	],
 	[
@@ -15728,7 +14423,7 @@ var TUG_PUZZLES = [
 		"Flannel shirt",
 		["Flannel"],
 		"",
-		"p-style/145",
+		"p-style/144",
 		"Fashion"
 	],
 	[
@@ -15737,7 +14432,7 @@ var TUG_PUZZLES = [
 		"Slap bracelet",
 		["Snap bracelet"],
 		"",
-		"p-style/152",
+		"p-style/151",
 		"Fashion"
 	],
 	[
@@ -15746,26 +14441,8 @@ var TUG_PUZZLES = [
 		"Mood ring",
 		[],
 		"",
-		"p-style/149",
+		"p-style/148",
 		"Fashion"
-	],
-	[
-		"photo",
-		2,
-		"DC Shoes",
-		["DC"],
-		"",
-		"p-style/143",
-		"Fashion"
-	],
-	[
-		"photo",
-		1,
-		"Dunkaroos",
-		[],
-		"",
-		"p-food/102",
-		"Candy & snacks"
 	],
 	[
 		"photo",
@@ -15773,7 +14450,7 @@ var TUG_PUZZLES = [
 		"Fruit by the Foot",
 		[],
 		"",
-		"p-food/104",
+		"p-food/89",
 		"Candy & snacks"
 	],
 	[
@@ -15782,7 +14459,7 @@ var TUG_PUZZLES = [
 		"Kinder Surprise",
 		["Kinder Egg"],
 		"",
-		"p-food/110",
+		"p-food/93",
 		"Candy & snacks"
 	],
 	[
@@ -15791,7 +14468,7 @@ var TUG_PUZZLES = [
 		"Airheads",
 		[],
 		"",
-		"p-food/98",
+		"p-food/84",
 		"Candy & snacks"
 	],
 	[
@@ -15800,7 +14477,7 @@ var TUG_PUZZLES = [
 		"Butterfinger",
 		[],
 		"",
-		"p-food/100",
+		"p-food/86",
 		"Candy & snacks"
 	],
 	[
@@ -15809,7 +14486,7 @@ var TUG_PUZZLES = [
 		"Everlasting Gobstopper",
 		["Gobstopper"],
 		"",
-		"p-food/103",
+		"p-food/88",
 		"Candy & snacks"
 	],
 	[
@@ -15818,16 +14495,7 @@ var TUG_PUZZLES = [
 		"Candy necklace",
 		[],
 		"",
-		"p-food/129",
-		"Candy & snacks"
-	],
-	[
-		"photo",
-		3,
-		"Nik-L-Nip",
-		["Wax bottles"],
-		"",
-		"p-food/115",
+		"p-food/110",
 		"Candy & snacks"
 	],
 	[
@@ -15836,7 +14504,7 @@ var TUG_PUZZLES = [
 		"Mike and Ike",
 		[],
 		"",
-		"p-food/114",
+		"p-food/97",
 		"Candy & snacks"
 	],
 	[
@@ -15845,7 +14513,7 @@ var TUG_PUZZLES = [
 		"Swedish Fish",
 		[],
 		"",
-		"p-food/125",
+		"p-food/106",
 		"Candy & snacks"
 	],
 	[
@@ -15854,7 +14522,7 @@ var TUG_PUZZLES = [
 		"Bottle Caps",
 		[],
 		"",
-		"p-food/99",
+		"p-food/85",
 		"Candy & snacks"
 	],
 	[
@@ -15863,16 +14531,7 @@ var TUG_PUZZLES = [
 		"Tootsie Pop",
 		[],
 		"",
-		"p-food/126",
-		"Candy & snacks"
-	],
-	[
-		"photo",
-		1,
-		"Fruit Roll-Ups",
-		[],
-		"",
-		"p-food/105",
+		"p-food/107",
 		"Candy & snacks"
 	],
 	[
@@ -15881,7 +14540,7 @@ var TUG_PUZZLES = [
 		"Candy cigarettes",
 		[],
 		"",
-		"p-food/131",
+		"p-food/112",
 		"Candy & snacks"
 	],
 	[
@@ -15890,7 +14549,7 @@ var TUG_PUZZLES = [
 		"Cookies 'n' Creme",
 		["Hershey's Cookies 'n' Creme"],
 		"",
-		"p-food/101",
+		"p-food/87",
 		"Candy & snacks"
 	],
 	[
@@ -15899,7 +14558,7 @@ var TUG_PUZZLES = [
 		"Snickers",
 		[],
 		"",
-		"p-food/122",
+		"p-food/103",
 		"Candy & snacks"
 	],
 	[
@@ -15908,7 +14567,7 @@ var TUG_PUZZLES = [
 		"100 Grand",
 		["100 Grand Bar"],
 		"",
-		"p-food/97",
+		"p-food/83",
 		"Candy & snacks"
 	],
 	[
@@ -15917,7 +14576,7 @@ var TUG_PUZZLES = [
 		"Jolly Rancher",
 		[],
 		"",
-		"p-food/109",
+		"p-food/92",
 		"Candy & snacks"
 	],
 	[
@@ -15926,7 +14585,7 @@ var TUG_PUZZLES = [
 		"Now and Later",
 		[],
 		"",
-		"p-food/116",
+		"p-food/98",
 		"Candy & snacks"
 	],
 	[
@@ -15935,16 +14594,7 @@ var TUG_PUZZLES = [
 		"Lemonheads",
 		[],
 		"",
-		"p-food/111",
-		"Candy & snacks"
-	],
-	[
-		"photo",
-		2,
-		"Runts",
-		[],
-		"",
-		"p-food/121",
+		"p-food/94",
 		"Candy & snacks"
 	],
 	[
@@ -15953,7 +14603,7 @@ var TUG_PUZZLES = [
 		"Fruit Stripe",
 		[],
 		"",
-		"p-food/106",
+		"p-food/90",
 		"Candy & snacks"
 	],
 	[
@@ -15962,7 +14612,7 @@ var TUG_PUZZLES = [
 		"Life Savers",
 		[],
 		"",
-		"p-food/112",
+		"p-food/95",
 		"Candy & snacks"
 	],
 	[
@@ -15971,7 +14621,7 @@ var TUG_PUZZLES = [
 		"Pez",
 		[],
 		"",
-		"p-food/117",
+		"p-food/99",
 		"Candy & snacks"
 	],
 	[
@@ -15980,7 +14630,7 @@ var TUG_PUZZLES = [
 		"Razzles",
 		[],
 		"",
-		"p-food/119",
+		"p-food/101",
 		"Candy & snacks"
 	],
 	[
@@ -15989,35 +14639,8 @@ var TUG_PUZZLES = [
 		"Hershey's Kisses",
 		["Kisses"],
 		"",
-		"p-food/108",
+		"p-food/91",
 		"Candy & snacks"
-	],
-	[
-		"photo",
-		1,
-		"Furby",
-		[],
-		"",
-		"p-stuff/5",
-		"Toys"
-	],
-	[
-		"photo",
-		1,
-		"Tamagotchi",
-		[],
-		"",
-		"p-stuff/26",
-		"Toys"
-	],
-	[
-		"photo",
-		1,
-		"Tickle Me Elmo",
-		[],
-		"",
-		"p-stuff/28",
-		"Toys"
 	],
 	[
 		"photo",
@@ -16025,16 +14648,7 @@ var TUG_PUZZLES = [
 		"Pogs",
 		["Milk caps"],
 		"",
-		"p-stuff/17",
-		"Toys"
-	],
-	[
-		"photo",
-		1,
-		"Super Soaker",
-		[],
-		"",
-		"p-stuff/25",
+		"p-stuff/15",
 		"Toys"
 	],
 	[
@@ -16052,7 +14666,7 @@ var TUG_PUZZLES = [
 		"Skip-It",
 		[],
 		"",
-		"p-stuff/23",
+		"p-stuff/21",
 		"Toys"
 	],
 	[
@@ -16061,7 +14675,7 @@ var TUG_PUZZLES = [
 		"Nerf",
 		["Nerf blaster"],
 		"",
-		"p-stuff/15",
+		"p-stuff/13",
 		"Toys"
 	],
 	[
@@ -16070,7 +14684,7 @@ var TUG_PUZZLES = [
 		"Koosh ball",
 		["Koosh"],
 		"",
-		"p-stuff/11",
+		"p-stuff/9",
 		"Toys"
 	],
 	[
@@ -16079,16 +14693,7 @@ var TUG_PUZZLES = [
 		"Treasure Trolls",
 		["Troll dolls", "Trolls"],
 		"",
-		"p-stuff/29",
-		"Toys"
-	],
-	[
-		"photo",
-		2,
-		"Tech Deck",
-		["Fingerboard"],
-		"",
-		"p-stuff/27",
+		"p-stuff/23",
 		"Toys"
 	],
 	[
@@ -16097,7 +14702,7 @@ var TUG_PUZZLES = [
 		"Yomega",
 		["Yomega Brain"],
 		"",
-		"p-stuff/31",
+		"p-stuff/25",
 		"Toys"
 	],
 	[
@@ -16106,7 +14711,7 @@ var TUG_PUZZLES = [
 		"Micro Machines",
 		[],
 		"",
-		"p-stuff/13",
+		"p-stuff/11",
 		"Toys"
 	],
 	[
@@ -16115,7 +14720,7 @@ var TUG_PUZZLES = [
 		"Mall Madness",
 		[],
 		"",
-		"p-stuff/12",
+		"p-stuff/10",
 		"Toys"
 	],
 	[
@@ -16124,7 +14729,7 @@ var TUG_PUZZLES = [
 		"Giga Pets",
 		[],
 		"",
-		"p-stuff/6",
+		"p-stuff/5",
 		"Toys"
 	],
 	[
@@ -16133,7 +14738,7 @@ var TUG_PUZZLES = [
 		"K'NEX",
 		[],
 		"",
-		"p-stuff/10",
+		"p-stuff/8",
 		"Toys"
 	],
 	[
@@ -16151,7 +14756,7 @@ var TUG_PUZZLES = [
 		"Crazy Bones",
 		[],
 		"",
-		"p-stuff/32",
+		"p-stuff/26",
 		"Toys"
 	],
 	[
@@ -16160,16 +14765,7 @@ var TUG_PUZZLES = [
 		"Hacky sack",
 		["Footbag"],
 		"",
-		"p-stuff/8",
-		"Toys"
-	],
-	[
-		"photo",
-		1,
-		"Digimon",
-		["Digivice", "Digital Monster"],
-		"",
-		"p-stuff/33",
+		"p-stuff/7",
 		"Toys"
 	],
 	[
@@ -16187,7 +14783,7 @@ var TUG_PUZZLES = [
 		"Rollerblades",
 		["Inline skates"],
 		"",
-		"p-stuff/21",
+		"p-stuff/19",
 		"Toys"
 	],
 	[
@@ -16196,7 +14792,7 @@ var TUG_PUZZLES = [
 		"Razor scooter",
 		["Razor"],
 		"",
-		"p-stuff/20",
+		"p-stuff/18",
 		"Toys"
 	],
 	[
@@ -16205,7 +14801,7 @@ var TUG_PUZZLES = [
 		"Mr. Bucket",
 		[],
 		"",
-		"p-stuff/14",
+		"p-stuff/12",
 		"Toys"
 	],
 	[
@@ -16214,7 +14810,7 @@ var TUG_PUZZLES = [
 		"Woody doll",
 		["Sheriff Woody", "Woody"],
 		"",
-		"p-stuff/30",
+		"p-stuff/24",
 		"Toys"
 	],
 	[
@@ -16232,7 +14828,7 @@ var TUG_PUZZLES = [
 		"Pokémon Pikachu",
 		["Pocket Pikachu"],
 		"",
-		"p-stuff/18",
+		"p-stuff/16",
 		"Toys"
 	],
 	[
@@ -16241,7 +14837,7 @@ var TUG_PUZZLES = [
 		"Groovy Girls",
 		[],
 		"",
-		"p-stuff/7",
+		"p-stuff/6",
 		"Toys"
 	],
 	[
@@ -16250,7 +14846,7 @@ var TUG_PUZZLES = [
 		"Poo-Chi",
 		[],
 		"",
-		"p-stuff/19",
+		"p-stuff/17",
 		"Toys"
 	],
 	[
@@ -16268,35 +14864,8 @@ var TUG_PUZZLES = [
 		"Super Scope",
 		[],
 		"",
-		"p-stuff/24",
+		"p-stuff/22",
 		"Toys"
-	],
-	[
-		"photo",
-		3,
-		"Hoppity Hop",
-		["Space hopper"],
-		"",
-		"p-stuff/9",
-		"Toys"
-	],
-	[
-		"photo",
-		1,
-		"Guitar Hero",
-		[],
-		"",
-		"p-toons/143",
-		"Video games"
-	],
-	[
-		"photo",
-		1,
-		"Minecraft",
-		[],
-		"",
-		"p-toons/144",
-		"Video games"
 	],
 	[
 		"photo",
@@ -16304,16 +14873,7 @@ var TUG_PUZZLES = [
 		"Angry Birds",
 		[],
 		"",
-		"p-toons/142",
-		"Video games"
-	],
-	[
-		"photo",
-		2,
-		"Overwatch",
-		[],
-		"",
-		"p-toons/145",
+		"p-toons/88",
 		"Video games"
 	],
 	[
@@ -16322,7 +14882,7 @@ var TUG_PUZZLES = [
 		"Simba",
 		[],
 		"",
-		"p-toons/77",
+		"p-toons/74",
 		"Cartoons"
 	],
 	[
@@ -16340,7 +14900,7 @@ var TUG_PUZZLES = [
 		"Genie",
 		[],
 		"",
-		"p-toons/31",
+		"p-toons/30",
 		"Cartoons"
 	],
 	[
@@ -16358,7 +14918,7 @@ var TUG_PUZZLES = [
 		"Daria",
 		["Daria Morgendorffer"],
 		"",
-		"p-toons/17",
+		"p-toons/16",
 		"Cartoons"
 	],
 	[
@@ -16367,7 +14927,7 @@ var TUG_PUZZLES = [
 		"Hank Hill",
 		[],
 		"",
-		"p-toons/35",
+		"p-toons/34",
 		"Cartoons"
 	],
 	[
@@ -16385,7 +14945,7 @@ var TUG_PUZZLES = [
 		"Rick Sanchez",
 		["Rick"],
 		"",
-		"p-toons/71",
+		"p-toons/69",
 		"Cartoons"
 	],
 	[
@@ -16403,7 +14963,7 @@ var TUG_PUZZLES = [
 		"Archangel",
 		["Angel"],
 		"",
-		"p-heroes/140",
+		"p-heroes/132",
 		"Marvel"
 	],
 	[
@@ -16421,7 +14981,7 @@ var TUG_PUZZLES = [
 		"Bullseye",
 		[],
 		"",
-		"p-heroes/107",
+		"p-heroes/101",
 		"Marvel"
 	],
 	[
@@ -16439,7 +14999,7 @@ var TUG_PUZZLES = [
 		"Kraven the Hunter",
 		["Kraven"],
 		"",
-		"p-heroes/142",
+		"p-heroes/134",
 		"Marvel"
 	],
 	[
@@ -16448,7 +15008,7 @@ var TUG_PUZZLES = [
 		"Sentinel",
 		[],
 		"",
-		"p-heroes/144",
+		"p-heroes/136",
 		"Marvel"
 	],
 	[
@@ -16457,7 +15017,7 @@ var TUG_PUZZLES = [
 		"Weapon X",
 		["Wolverine"],
 		"",
-		"p-heroes/145",
+		"p-heroes/137",
 		"Marvel"
 	],
 	[
@@ -16466,71 +15026,8 @@ var TUG_PUZZLES = [
 		"Red Hulk",
 		["Rulk"],
 		"",
-		"p-heroes/129",
+		"p-heroes/121",
 		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Apple I",
-		["Apple 1"],
-		"",
-		"p-stuff/204",
-		"Apple"
-	],
-	[
-		"photo",
-		1,
-		"AirTag",
-		["AirTags"],
-		"",
-		"p-stuff/205",
-		"Apple"
-	],
-	[
-		"photo",
-		2,
-		"AT&T",
-		["Cingular"],
-		"",
-		"p-stuff/206",
-		"Apple"
-	],
-	[
-		"photo",
-		2,
-		"iPhone 5c",
-		["5c"],
-		"",
-		"p-stuff/207",
-		"Apple"
-	],
-	[
-		"photo",
-		1,
-		"iPhone X",
-		["iPhone 10", "iPhone Ten"],
-		"",
-		"p-stuff/208",
-		"Apple"
-	],
-	[
-		"photo",
-		2,
-		"iPhone XR",
-		["XR"],
-		"",
-		"p-stuff/209",
-		"Apple"
-	],
-	[
-		"photo",
-		2,
-		"iPhone 11 Pro",
-		["11 Pro"],
-		"",
-		"p-stuff/210",
-		"Apple"
 	],
 	[
 		"photo",
@@ -18297,7 +16794,7 @@ var TUG_PUZZLES = [
 		"Annihilus",
 		[],
 		"",
-		"p-heroes/104",
+		"p-heroes/98",
 		"Marvel"
 	],
 	[
@@ -18306,7 +16803,7 @@ var TUG_PUZZLES = [
 		"Azazel",
 		[],
 		"",
-		"p-heroes/106",
+		"p-heroes/100",
 		"Marvel"
 	],
 	[
@@ -18324,7 +16821,7 @@ var TUG_PUZZLES = [
 		"Absorbing Man",
 		[],
 		"",
-		"p-heroes/103",
+		"p-heroes/97",
 		"Marvel"
 	],
 	[
@@ -18333,16 +16830,7 @@ var TUG_PUZZLES = [
 		"Leader",
 		["The Leader"],
 		"",
-		"p-heroes/118",
-		"Marvel"
-	],
-	[
-		"photo",
-		3,
-		"Negasonic Teenage Warhead",
-		["Negasonic"],
-		"",
-		"p-heroes/63",
+		"p-heroes/111",
 		"Marvel"
 	],
 	[
@@ -18351,7 +16839,7 @@ var TUG_PUZZLES = [
 		"Dazzler",
 		[],
 		"",
-		"p-heroes/21",
+		"p-heroes/19",
 		"Marvel"
 	],
 	[
@@ -18360,7 +16848,7 @@ var TUG_PUZZLES = [
 		"Rubik's Cube",
 		["Rubik's"],
 		"",
-		"p-stuff/22",
+		"p-stuff/20",
 		"Toys"
 	],
 	[
@@ -18369,7 +16857,7 @@ var TUG_PUZZLES = [
 		"Stanley tumbler",
 		[],
 		"",
-		"p-stuff/211",
+		"p-stuff/185",
 		"Gen Alpha"
 	],
 	[
@@ -18378,7 +16866,7 @@ var TUG_PUZZLES = [
 		"Skibidi Toilet",
 		[],
 		"",
-		"p-stuff/212",
+		"p-stuff/186",
 		"Gen Alpha"
 	],
 	[
@@ -18387,7 +16875,7 @@ var TUG_PUZZLES = [
 		"VR headset",
 		[],
 		"",
-		"p-stuff/213",
+		"p-stuff/187",
 		"Gen Alpha"
 	],
 	[
@@ -18396,7 +16884,7 @@ var TUG_PUZZLES = [
 		"Minecraft Steve",
 		[],
 		"",
-		"p-stuff/214",
+		"p-stuff/188",
 		"Gen Alpha"
 	],
 	[
@@ -18405,7 +16893,7 @@ var TUG_PUZZLES = [
 		"Energy drink",
 		[],
 		"",
-		"p-stuff/215",
+		"p-stuff/189",
 		"Gen Alpha"
 	],
 	[
@@ -18414,7 +16902,7 @@ var TUG_PUZZLES = [
 		"Wireless headphones",
 		[],
 		"",
-		"p-stuff/216",
+		"p-stuff/190",
 		"Gen Alpha"
 	],
 	[
@@ -18423,7 +16911,7 @@ var TUG_PUZZLES = [
 		"Chunky sneakers",
 		[],
 		"",
-		"p-stuff/217",
+		"p-stuff/191",
 		"Gen Alpha"
 	],
 	[
@@ -18432,7 +16920,7 @@ var TUG_PUZZLES = [
 		"Doge",
 		[],
 		"",
-		"p-stuff/220",
+		"p-stuff/194",
 		"Gen Alpha"
 	],
 	[
@@ -18441,7 +16929,7 @@ var TUG_PUZZLES = [
 		"Chips",
 		[],
 		"",
-		"p-stuff/221",
+		"p-stuff/195",
 		"Gen Alpha"
 	],
 	[
@@ -18450,7 +16938,7 @@ var TUG_PUZZLES = [
 		"The Dab",
 		[],
 		"",
-		"p-stuff/222",
+		"p-stuff/196",
 		"Gen Alpha"
 	],
 	[
@@ -18459,7 +16947,7 @@ var TUG_PUZZLES = [
 		"Smartwatch",
 		[],
 		"",
-		"p-stuff/223",
+		"p-stuff/197",
 		"Gen Alpha"
 	],
 	[
@@ -18468,7 +16956,7 @@ var TUG_PUZZLES = [
 		"Meme emojis",
 		[],
 		"",
-		"p-stuff/224",
+		"p-stuff/198",
 		"Gen Alpha"
 	],
 	[
@@ -18477,7 +16965,7 @@ var TUG_PUZZLES = [
 		"Agent Smith",
 		[],
 		"",
-		"p-heroes/146",
+		"p-heroes/138",
 		"Villains"
 	],
 	[
@@ -18486,7 +16974,7 @@ var TUG_PUZZLES = [
 		"Bellatrix Lestrange",
 		[],
 		"",
-		"p-heroes/147",
+		"p-heroes/139",
 		"Villains"
 	],
 	[
@@ -18495,7 +16983,7 @@ var TUG_PUZZLES = [
 		"Biff Tannen",
 		[],
 		"",
-		"p-heroes/148",
+		"p-heroes/140",
 		"Villains"
 	],
 	[
@@ -18504,7 +16992,7 @@ var TUG_PUZZLES = [
 		"Boba Fett",
 		[],
 		"",
-		"p-heroes/149",
+		"p-heroes/141",
 		"Villains"
 	],
 	[
@@ -18513,7 +17001,7 @@ var TUG_PUZZLES = [
 		"Clubber Lang",
 		[],
 		"",
-		"p-heroes/151",
+		"p-heroes/143",
 		"Villains"
 	],
 	[
@@ -18522,16 +17010,7 @@ var TUG_PUZZLES = [
 		"Cruella de Vil",
 		[],
 		"",
-		"p-heroes/152",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Darth Maul",
-		[],
-		"",
-		"p-heroes/153",
+		"p-heroes/144",
 		"Villains"
 	],
 	[
@@ -18540,7 +17019,7 @@ var TUG_PUZZLES = [
 		"Darth Vader",
 		[],
 		"",
-		"p-heroes/154",
+		"p-heroes/145",
 		"Villains"
 	],
 	[
@@ -18549,7 +17028,7 @@ var TUG_PUZZLES = [
 		"Davy Jones",
 		[],
 		"",
-		"p-heroes/155",
+		"p-heroes/146",
 		"Villains"
 	],
 	[
@@ -18558,16 +17037,7 @@ var TUG_PUZZLES = [
 		"Dolores Umbridge",
 		[],
 		"",
-		"p-heroes/156",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Dr. Evil",
-		[],
-		"",
-		"p-heroes/157",
+		"p-heroes/147",
 		"Villains"
 	],
 	[
@@ -18576,7 +17046,7 @@ var TUG_PUZZLES = [
 		"Draco Malfoy",
 		[],
 		"",
-		"p-heroes/158",
+		"p-heroes/148",
 		"Villains"
 	],
 	[
@@ -18585,7 +17055,7 @@ var TUG_PUZZLES = [
 		"Emperor Palpatine",
 		[],
 		"",
-		"p-heroes/159",
+		"p-heroes/149",
 		"Villains"
 	],
 	[
@@ -18594,7 +17064,7 @@ var TUG_PUZZLES = [
 		"Evil Queen",
 		[],
 		"",
-		"p-heroes/160",
+		"p-heroes/150",
 		"Villains"
 	],
 	[
@@ -18603,7 +17073,7 @@ var TUG_PUZZLES = [
 		"Gaston",
 		[],
 		"",
-		"p-heroes/162",
+		"p-heroes/152",
 		"Villains"
 	],
 	[
@@ -18612,7 +17082,7 @@ var TUG_PUZZLES = [
 		"Grand Moff Tarkin",
 		[],
 		"",
-		"p-heroes/163",
+		"p-heroes/153",
 		"Villains"
 	],
 	[
@@ -18621,7 +17091,7 @@ var TUG_PUZZLES = [
 		"Hector Barbossa",
 		[],
 		"",
-		"p-heroes/165",
+		"p-heroes/155",
 		"Villains"
 	],
 	[
@@ -18630,7 +17100,7 @@ var TUG_PUZZLES = [
 		"Ivan Drago",
 		[],
 		"",
-		"p-heroes/166",
+		"p-heroes/156",
 		"Villains"
 	],
 	[
@@ -18639,7 +17109,7 @@ var TUG_PUZZLES = [
 		"Jabba the Hutt",
 		[],
 		"",
-		"p-heroes/167",
+		"p-heroes/157",
 		"Villains"
 	],
 	[
@@ -18648,7 +17118,7 @@ var TUG_PUZZLES = [
 		"Jafar",
 		[],
 		"",
-		"p-heroes/168",
+		"p-heroes/158",
 		"Villains"
 	],
 	[
@@ -18657,7 +17127,7 @@ var TUG_PUZZLES = [
 		"Joker",
 		[],
 		"",
-		"p-heroes/171",
+		"p-heroes/161",
 		"Villains"
 	],
 	[
@@ -18666,7 +17136,7 @@ var TUG_PUZZLES = [
 		"Lady Tremaine",
 		[],
 		"",
-		"p-heroes/172",
+		"p-heroes/162",
 		"Villains"
 	],
 	[
@@ -18675,7 +17145,7 @@ var TUG_PUZZLES = [
 		"Maleficent",
 		[],
 		"",
-		"p-heroes/174",
+		"p-heroes/164",
 		"Villains"
 	],
 	[
@@ -18684,7 +17154,7 @@ var TUG_PUZZLES = [
 		"Michael Corleone",
 		[],
 		"",
-		"p-heroes/175",
+		"p-heroes/165",
 		"Villains"
 	],
 	[
@@ -18693,7 +17163,7 @@ var TUG_PUZZLES = [
 		"Miranda Priestly",
 		[],
 		"",
-		"p-heroes/177",
+		"p-heroes/166",
 		"Villains"
 	],
 	[
@@ -18702,7 +17172,7 @@ var TUG_PUZZLES = [
 		"Mother Gothel",
 		[],
 		"",
-		"p-heroes/178",
+		"p-heroes/167",
 		"Villains"
 	],
 	[
@@ -18711,16 +17181,7 @@ var TUG_PUZZLES = [
 		"Norman Bates",
 		[],
 		"",
-		"p-heroes/179",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Patrick Bateman",
-		[],
-		"",
-		"p-heroes/180",
+		"p-heroes/168",
 		"Villains"
 	],
 	[
@@ -18729,7 +17190,7 @@ var TUG_PUZZLES = [
 		"Regina George",
 		[],
 		"",
-		"p-heroes/181",
+		"p-heroes/169",
 		"Villains"
 	],
 	[
@@ -18738,16 +17199,7 @@ var TUG_PUZZLES = [
 		"Tony Montana",
 		[],
 		"",
-		"p-heroes/182",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Wicked Witch of the West",
-		[],
-		"",
-		"p-heroes/183",
+		"p-heroes/170",
 		"Villains"
 	],
 	[
@@ -18834,7 +17286,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Benjamin Franklin",
+		"Bob Marley",
 		[],
 		"",
 		"p-faces/9",
@@ -18843,7 +17295,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Bob Marley",
+		"Booker T. Washington",
 		[],
 		"",
 		"p-faces/10",
@@ -18852,7 +17304,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Booker T. Washington",
+		"Buzz Aldrin",
 		[],
 		"",
 		"p-faces/11",
@@ -18861,7 +17313,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Buzz Aldrin",
+		"Carl Sagan",
 		[],
 		"",
 		"p-faces/12",
@@ -18870,7 +17322,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Carl Sagan",
+		"Catherine the Great",
 		[],
 		"",
 		"p-faces/13",
@@ -18879,7 +17331,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Catherine the Great",
+		"Charles Darwin",
 		[],
 		"",
 		"p-faces/14",
@@ -18888,7 +17340,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Charles Darwin",
+		"Charles Dickens",
 		[],
 		"",
 		"p-faces/15",
@@ -18897,7 +17349,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Charles Dickens",
+		"Charlie Chaplin",
 		[],
 		"",
 		"p-faces/16",
@@ -18906,7 +17358,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Charlie Chaplin",
+		"Che Guevara",
 		[],
 		"",
 		"p-faces/17",
@@ -18915,7 +17367,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Che Guevara",
+		"Dalai Lama",
 		[],
 		"",
 		"p-faces/18",
@@ -18924,7 +17376,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Cleopatra",
+		"Desmond Tutu",
 		[],
 		"",
 		"p-faces/19",
@@ -18933,7 +17385,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Dalai Lama",
+		"Eleanor Roosevelt",
 		[],
 		"",
 		"p-faces/20",
@@ -18942,7 +17394,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Desmond Tutu",
+		"Elizabeth I",
 		[],
 		"",
 		"p-faces/21",
@@ -18951,7 +17403,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Eleanor Roosevelt",
+		"Elvis Presley",
 		[],
 		"",
 		"p-faces/22",
@@ -18960,7 +17412,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Elizabeth I",
+		"Emmeline Pankhurst",
 		[],
 		"",
 		"p-faces/23",
@@ -18969,7 +17421,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Elvis Presley",
+		"Fidel Castro",
 		[],
 		"",
 		"p-faces/24",
@@ -18978,7 +17430,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Emmeline Pankhurst",
+		"Florence Nightingale",
 		[],
 		"",
 		"p-faces/25",
@@ -18987,7 +17439,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Fidel Castro",
+		"Frederick Douglass",
 		[],
 		"",
 		"p-faces/26",
@@ -18996,7 +17448,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Florence Nightingale",
+		"Frida Kahlo",
 		[],
 		"",
 		"p-faces/27",
@@ -19005,7 +17457,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Franklin D. Roosevelt",
+		"Geronimo",
 		[],
 		"",
 		"p-faces/28",
@@ -19014,7 +17466,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Frederick Douglass",
+		"Hannibal",
 		[],
 		"",
 		"p-faces/29",
@@ -19023,7 +17475,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Frida Kahlo",
+		"Harriet Tubman",
 		[],
 		"",
 		"p-faces/30",
@@ -19032,7 +17484,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Galileo Galilei",
+		"Hatshepsut",
 		[],
 		"",
 		"p-faces/31",
@@ -19041,7 +17493,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Genghis Khan",
+		"Henry VIII",
 		[],
 		"",
 		"p-faces/32",
@@ -19050,7 +17502,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"George Washington",
+		"Homer",
 		[],
 		"",
 		"p-faces/33",
@@ -19059,7 +17511,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Geronimo",
+		"Ida B. Wells",
 		[],
 		"",
 		"p-faces/34",
@@ -19068,7 +17520,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Hannibal",
+		"Jackie Robinson",
 		[],
 		"",
 		"p-faces/35",
@@ -19077,7 +17529,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Harriet Tubman",
+		"Jane Goodall",
 		[],
 		"",
 		"p-faces/36",
@@ -19086,7 +17538,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Hatshepsut",
+		"Joan of Arc",
 		[],
 		"",
 		"p-faces/37",
@@ -19095,7 +17547,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Helen Keller",
+		"Johann Sebastian Bach",
 		[],
 		"",
 		"p-faces/38",
@@ -19104,7 +17556,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Henry VIII",
+		"John F. Kennedy",
 		[],
 		"",
 		"p-faces/39",
@@ -19113,7 +17565,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Homer",
+		"Julius Caesar",
 		[],
 		"",
 		"p-faces/40",
@@ -19122,7 +17574,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Ida B. Wells",
+		"Katherine Johnson",
 		[],
 		"",
 		"p-faces/41",
@@ -19131,7 +17583,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Isaac Newton",
+		"Leonardo da Vinci",
 		[],
 		"",
 		"p-faces/42",
@@ -19140,7 +17592,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Jackie Robinson",
+		"Louis Armstrong",
 		[],
 		"",
 		"p-faces/43",
@@ -19149,7 +17601,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Jane Goodall",
+		"Louis XIV",
 		[],
 		"",
 		"p-faces/44",
@@ -19158,7 +17610,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Jesse Owens",
+		"Ludwig van Beethoven",
 		[],
 		"",
 		"p-faces/45",
@@ -19167,7 +17619,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Joan of Arc",
+		"Mahatma Gandhi",
 		[],
 		"",
 		"p-faces/46",
@@ -19176,7 +17628,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Johann Sebastian Bach",
+		"Malcolm X",
 		[],
 		"",
 		"p-faces/47",
@@ -19185,7 +17637,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"John Adams",
+		"Mark Twain",
 		[],
 		"",
 		"p-faces/48",
@@ -19194,7 +17646,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"John F. Kennedy",
+		"Martin Luther King Jr.",
 		[],
 		"",
 		"p-faces/49",
@@ -19203,7 +17655,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Julius Caesar",
+		"Mary, Queen of Scots",
 		[],
 		"",
 		"p-faces/50",
@@ -19212,7 +17664,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Katherine Johnson",
+		"Maya Angelou",
 		[],
 		"",
 		"p-faces/51",
@@ -19221,7 +17673,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Leonardo da Vinci",
+		"Michelangelo",
 		[],
 		"",
 		"p-faces/52",
@@ -19230,7 +17682,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Louis Armstrong",
+		"Mother Teresa",
 		[],
 		"",
 		"p-faces/53",
@@ -19239,7 +17691,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Louis XIV",
+		"Muhammad Ali",
 		[],
 		"",
 		"p-faces/54",
@@ -19248,7 +17700,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Ludwig van Beethoven",
+		"Napoleon",
 		[],
 		"",
 		"p-faces/55",
@@ -19257,7 +17709,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Mahatma Gandhi",
+		"Neil Armstrong",
 		[],
 		"",
 		"p-faces/56",
@@ -19266,7 +17718,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Malcolm X",
+		"Nelson Mandela",
 		[],
 		"",
 		"p-faces/57",
@@ -19275,7 +17727,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Marcus Garvey",
+		"Nikola Tesla",
 		[],
 		"",
 		"p-faces/58",
@@ -19284,7 +17736,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Marie Curie",
+		"Pablo Picasso",
 		[],
 		"",
 		"p-faces/59",
@@ -19293,7 +17745,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Marilyn Monroe",
+		"Peter the Great",
 		[],
 		"",
 		"p-faces/60",
@@ -19302,7 +17754,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Mark Twain",
+		"Plato",
 		[],
 		"",
 		"p-faces/61",
@@ -19311,7 +17763,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Martin Luther King Jr.",
+		"Pope John Paul II",
 		[],
 		"",
 		"p-faces/62",
@@ -19320,7 +17772,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Mary, Queen of Scots",
+		"Queen Elizabeth II",
 		[],
 		"",
 		"p-faces/63",
@@ -19329,7 +17781,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Maya Angelou",
+		"Queen Victoria",
 		[],
 		"",
 		"p-faces/64",
@@ -19338,7 +17790,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Michelangelo",
+		"Richard Nixon",
 		[],
 		"",
 		"p-faces/65",
@@ -19347,7 +17799,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Mother Teresa",
+		"Ronald Reagan",
 		[],
 		"",
 		"p-faces/66",
@@ -19356,7 +17808,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Muhammad Ali",
+		"Salvador Dalí",
 		[],
 		"",
 		"p-faces/67",
@@ -19365,7 +17817,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Napoleon",
+		"Simón Bolívar",
 		[],
 		"",
 		"p-faces/68",
@@ -19374,7 +17826,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Neil Armstrong",
+		"Sitting Bull",
 		[],
 		"",
 		"p-faces/69",
@@ -19383,7 +17835,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Nelson Mandela",
+		"Socrates",
 		[],
 		"",
 		"p-faces/70",
@@ -19392,7 +17844,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Nikola Tesla",
+		"Sojourner Truth",
 		[],
 		"",
 		"p-faces/71",
@@ -19401,7 +17853,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Pablo Picasso",
+		"Stephen Hawking",
 		[],
 		"",
 		"p-faces/72",
@@ -19410,7 +17862,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Peter the Great",
+		"Susan B. Anthony",
 		[],
 		"",
 		"p-faces/73",
@@ -19419,7 +17871,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Plato",
+		"Thomas Edison",
 		[],
 		"",
 		"p-faces/74",
@@ -19428,7 +17880,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Pope John Paul II",
+		"Toussaint Louverture",
 		[],
 		"",
 		"p-faces/75",
@@ -19437,7 +17889,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Queen Elizabeth II",
+		"Tutankhamun",
 		[],
 		"",
 		"p-faces/76",
@@ -19446,7 +17898,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Queen Victoria",
+		"Ulysses S. Grant",
 		[],
 		"",
 		"p-faces/77",
@@ -19455,7 +17907,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Rachel Carson",
+		"Vincent van Gogh",
 		[],
 		"",
 		"p-faces/78",
@@ -19464,7 +17916,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Rembrandt",
+		"Wolfgang Amadeus Mozart",
 		[],
 		"",
 		"p-faces/79",
@@ -19473,199 +17925,10 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		3,
-		"Richard Nixon",
-		[],
-		"",
-		"p-faces/80",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Ronald Reagan",
-		[],
-		"",
-		"p-faces/81",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Rosa Parks",
-		[],
-		"",
-		"p-faces/82",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Salvador Dalí",
-		[],
-		"",
-		"p-faces/83",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Simón Bolívar",
-		[],
-		"",
-		"p-faces/84",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Sitting Bull",
-		[],
-		"",
-		"p-faces/85",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Socrates",
-		[],
-		"",
-		"p-faces/86",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Sojourner Truth",
-		[],
-		"",
-		"p-faces/87",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Stephen Hawking",
-		[],
-		"",
-		"p-faces/88",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Susan B. Anthony",
-		[],
-		"",
-		"p-faces/89",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Theodore Roosevelt",
-		[],
-		"",
-		"p-faces/90",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Thomas Edison",
-		[],
-		"",
-		"p-faces/91",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Thomas Jefferson",
-		[],
-		"",
-		"p-faces/92",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Toussaint Louverture",
-		[],
-		"",
-		"p-faces/93",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Tutankhamun",
-		[],
-		"",
-		"p-faces/94",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Ulysses S. Grant",
-		[],
-		"",
-		"p-faces/95",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Vincent van Gogh",
-		[],
-		"",
-		"p-faces/96",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"W. E. B. Du Bois",
-		[],
-		"",
-		"p-faces/97",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"William Shakespeare",
-		[],
-		"",
-		"p-faces/98",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Winston Churchill",
-		[],
-		"",
-		"p-faces/99",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Wolfgang Amadeus Mozart",
-		[],
-		"",
-		"p-faces/100",
-		"History"
-	],
-	[
-		"photo",
-		3,
 		"Yuri Gagarin",
 		[],
 		"",
-		"p-faces/101",
+		"p-faces/80",
 		"History"
 	],
 	[
@@ -21039,7 +19302,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Apple pie",
+		"Baklava",
 		[],
 		"",
 		"p-food/6",
@@ -21048,7 +19311,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Baklava",
+		"Banana split",
 		[],
 		"",
 		"p-food/7",
@@ -21057,7 +19320,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Banana split",
+		"Banoffee pie",
 		[],
 		"",
 		"p-food/8",
@@ -21066,7 +19329,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Banoffee pie",
+		"Beignet",
 		[],
 		"",
 		"p-food/9",
@@ -21075,7 +19338,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Beignet",
+		"Bibingka",
 		[],
 		"",
 		"p-food/10",
@@ -21084,7 +19347,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Bibingka",
+		"Black Forest gateau",
 		[],
 		"",
 		"p-food/11",
@@ -21093,7 +19356,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Black Forest gateau",
+		"Bread and butter pudding",
 		[],
 		"",
 		"p-food/12",
@@ -21102,7 +19365,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Boston cream pie",
+		"Bread pudding",
 		[],
 		"",
 		"p-food/13",
@@ -21111,7 +19374,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Bread and butter pudding",
+		"Bundt cake",
 		[],
 		"",
 		"p-food/14",
@@ -21120,7 +19383,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Bread pudding",
+		"Cake pop",
 		[],
 		"",
 		"p-food/15",
@@ -21129,7 +19392,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Brigadeiro",
+		"Canelé",
 		[],
 		"",
 		"p-food/16",
@@ -21138,7 +19401,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Bundt cake",
+		"Cannoli",
 		[],
 		"",
 		"p-food/17",
@@ -21147,7 +19410,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Cake pop",
+		"Cheesecake",
 		[],
 		"",
 		"p-food/18",
@@ -21156,7 +19419,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Canelé",
+		"Chimney cake",
 		[],
 		"",
 		"p-food/19",
@@ -21165,7 +19428,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Cannoli",
+		"Chocolate brownie",
 		[],
 		"",
 		"p-food/20",
@@ -21174,7 +19437,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Carrot cake",
+		"Chocolate chip cookie",
 		[],
 		"",
 		"p-food/21",
@@ -21183,7 +19446,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Cheesecake",
+		"Chocolate lava cake",
 		[],
 		"",
 		"p-food/22",
@@ -21192,7 +19455,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Chimney cake",
+		"Chocolate truffle",
 		[],
 		"",
 		"p-food/23",
@@ -21201,7 +19464,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Chocolate brownie",
+		"Chocotorta",
 		[],
 		"",
 		"p-food/24",
@@ -21210,7 +19473,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Chocolate chip cookie",
+		"Churro",
 		[],
 		"",
 		"p-food/25",
@@ -21219,7 +19482,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Chocolate lava cake",
+		"Crème brûlée",
 		[],
 		"",
 		"p-food/26",
@@ -21228,7 +19491,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Chocolate mousse",
+		"Crêpe Suzette",
 		[],
 		"",
 		"p-food/27",
@@ -21237,7 +19500,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Chocolate truffle",
+		"Cupcake",
 		[],
 		"",
 		"p-food/28",
@@ -21246,7 +19509,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Chocotorta",
+		"Dango",
 		[],
 		"",
 		"p-food/29",
@@ -21255,7 +19518,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Churro",
+		"Dobos torte",
 		[],
 		"",
 		"p-food/30",
@@ -21264,7 +19527,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Crème brûlée",
+		"Dorayaki",
 		[],
 		"",
 		"p-food/31",
@@ -21273,7 +19536,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Crêpe Suzette",
+		"Doughnut",
 		[],
 		"",
 		"p-food/32",
@@ -21282,7 +19545,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Cupcake",
+		"Éclair",
 		[],
 		"",
 		"p-food/33",
@@ -21291,7 +19554,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Dango",
+		"Egg tart",
 		[],
 		"",
 		"p-food/34",
@@ -21300,7 +19563,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Dobos torte",
+		"Eton mess",
 		[],
 		"",
 		"p-food/35",
@@ -21309,7 +19572,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Dorayaki",
+		"Flan",
 		[],
 		"",
 		"p-food/36",
@@ -21318,7 +19581,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Doughnut",
+		"Fruit salad",
 		[],
 		"",
 		"p-food/37",
@@ -21327,7 +19590,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Éclair",
+		"Fruitcake",
 		[],
 		"",
 		"p-food/38",
@@ -21336,7 +19599,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Egg tart",
+		"Fudge",
 		[],
 		"",
 		"p-food/39",
@@ -21345,7 +19608,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Eton mess",
+		"Funnel cake",
 		[],
 		"",
 		"p-food/40",
@@ -21354,7 +19617,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Flan",
+		"Gulab jamun",
 		[],
 		"",
 		"p-food/41",
@@ -21363,7 +19626,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Fruit salad",
+		"Ice cream sundae",
 		[],
 		"",
 		"p-food/42",
@@ -21372,7 +19635,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Fruitcake",
+		"Jalebi",
 		[],
 		"",
 		"p-food/43",
@@ -21381,7 +19644,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Fudge",
+		"Jell-O",
 		[],
 		"",
 		"p-food/44",
@@ -21390,7 +19653,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Funnel cake",
+		"Key lime pie",
 		[],
 		"",
 		"p-food/45",
@@ -21399,7 +19662,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Gulab jamun",
+		"Knafeh",
 		[],
 		"",
 		"p-food/46",
@@ -21408,7 +19671,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Ice cream sundae",
+		"Kouign-amann",
 		[],
 		"",
 		"p-food/47",
@@ -21417,7 +19680,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Ice pop",
+		"Kugelhopf",
 		[],
 		"",
 		"p-food/48",
@@ -21426,7 +19689,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Jalebi",
+		"Lamington",
 		[],
 		"",
 		"p-food/49",
@@ -21435,7 +19698,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Jell-O",
+		"Linzer torte",
 		[],
 		"",
 		"p-food/50",
@@ -21444,7 +19707,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Key lime pie",
+		"Macaron",
 		[],
 		"",
 		"p-food/51",
@@ -21453,7 +19716,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Kheer",
+		"Madeleine",
 		[],
 		"",
 		"p-food/52",
@@ -21462,7 +19725,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Knafeh",
+		"Marshmallow",
 		[],
 		"",
 		"p-food/53",
@@ -21471,7 +19734,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Kouign-amann",
+		"Mille-feuille",
 		[],
 		"",
 		"p-food/54",
@@ -21480,7 +19743,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Kugelhopf",
+		"Mooncake",
 		[],
 		"",
 		"p-food/55",
@@ -21489,7 +19752,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Kulfi",
+		"Panettone",
 		[],
 		"",
 		"p-food/56",
@@ -21498,7 +19761,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Lamington",
+		"Pastel de nata",
 		[],
 		"",
 		"p-food/57",
@@ -21507,7 +19770,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Lemon meringue pie",
+		"Pavlova",
 		[],
 		"",
 		"p-food/58",
@@ -21516,7 +19779,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Linzer torte",
+		"Peach cobbler",
 		[],
 		"",
 		"p-food/59",
@@ -21525,7 +19788,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Macaron",
+		"Peanut brittle",
 		[],
 		"",
 		"p-food/60",
@@ -21534,7 +19797,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Madeleine",
+		"Pecan pie",
 		[],
 		"",
 		"p-food/61",
@@ -21543,7 +19806,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Mango sticky rice",
+		"Pineapple upside-down cake",
 		[],
 		"",
 		"p-food/62",
@@ -21552,7 +19815,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Marshmallow",
+		"Pound cake",
 		[],
 		"",
 		"p-food/63",
@@ -21561,7 +19824,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Mille-feuille",
+		"Profiterole",
 		[],
 		"",
 		"p-food/64",
@@ -21570,7 +19833,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Mochi ice cream",
+		"Pumpkin pie",
 		[],
 		"",
 		"p-food/65",
@@ -21579,7 +19842,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Mooncake",
+		"Ras malai",
 		[],
 		"",
 		"p-food/66",
@@ -21588,7 +19851,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Panettone",
+		"Red velvet cake",
 		[],
 		"",
 		"p-food/67",
@@ -21597,7 +19860,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Panna cotta",
+		"Rum cake",
 		[],
 		"",
 		"p-food/68",
@@ -21606,7 +19869,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Pastel de nata",
+		"S'more",
 		[],
 		"",
 		"p-food/69",
@@ -21615,7 +19878,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Pavlova",
+		"Sachertorte",
 		[],
 		"",
 		"p-food/70",
@@ -21624,7 +19887,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Peach cobbler",
+		"Semifreddo",
 		[],
 		"",
 		"p-food/71",
@@ -21633,7 +19896,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Peanut brittle",
+		"Sesame ball",
 		[],
 		"",
 		"p-food/72",
@@ -21642,7 +19905,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Pecan pie",
+		"Sorbet",
 		[],
 		"",
 		"p-food/73",
@@ -21651,7 +19914,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Pineapple upside-down cake",
+		"Sticky toffee pudding",
 		[],
 		"",
 		"p-food/74",
@@ -21660,7 +19923,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Pound cake",
+		"Swiss roll",
 		[],
 		"",
 		"p-food/75",
@@ -21669,7 +19932,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Profiterole",
+		"Taiyaki",
 		[],
 		"",
 		"p-food/76",
@@ -21678,7 +19941,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Pumpkin pie",
+		"Tangyuan",
 		[],
 		"",
 		"p-food/77",
@@ -21687,7 +19950,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Ras malai",
+		"Tiramisu",
 		[],
 		"",
 		"p-food/78",
@@ -21696,7 +19959,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Red velvet cake",
+		"Toffee",
 		[],
 		"",
 		"p-food/79",
@@ -21705,7 +19968,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Rice pudding",
+		"Trifle",
 		[],
 		"",
 		"p-food/80",
@@ -21714,7 +19977,7 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Rum cake",
+		"Ube halaya",
 		[],
 		"",
 		"p-food/81",
@@ -21723,136 +19986,10 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"S'more",
-		[],
-		"",
-		"p-food/82",
-		"Desserts"
-	],
-	[
-		"photo",
-		2,
-		"Sachertorte",
-		[],
-		"",
-		"p-food/83",
-		"Desserts"
-	],
-	[
-		"photo",
-		2,
-		"Semifreddo",
-		[],
-		"",
-		"p-food/84",
-		"Desserts"
-	],
-	[
-		"photo",
-		2,
-		"Sesame ball",
-		[],
-		"",
-		"p-food/85",
-		"Desserts"
-	],
-	[
-		"photo",
-		2,
-		"Sorbet",
-		[],
-		"",
-		"p-food/86",
-		"Desserts"
-	],
-	[
-		"photo",
-		2,
-		"Sticky toffee pudding",
-		[],
-		"",
-		"p-food/87",
-		"Desserts"
-	],
-	[
-		"photo",
-		2,
-		"Swiss roll",
-		[],
-		"",
-		"p-food/88",
-		"Desserts"
-	],
-	[
-		"photo",
-		2,
-		"Taiyaki",
-		[],
-		"",
-		"p-food/89",
-		"Desserts"
-	],
-	[
-		"photo",
-		2,
-		"Tangyuan",
-		[],
-		"",
-		"p-food/90",
-		"Desserts"
-	],
-	[
-		"photo",
-		2,
-		"Tiramisu",
-		[],
-		"",
-		"p-food/91",
-		"Desserts"
-	],
-	[
-		"photo",
-		2,
-		"Toffee",
-		[],
-		"",
-		"p-food/92",
-		"Desserts"
-	],
-	[
-		"photo",
-		2,
-		"Tres leches cake",
-		[],
-		"",
-		"p-food/93",
-		"Desserts"
-	],
-	[
-		"photo",
-		2,
-		"Trifle",
-		[],
-		"",
-		"p-food/94",
-		"Desserts"
-	],
-	[
-		"photo",
-		2,
-		"Ube halaya",
-		[],
-		"",
-		"p-food/95",
-		"Desserts"
-	],
-	[
-		"photo",
-		2,
 		"Whoopie pie",
 		[],
 		"",
-		"p-food/96",
+		"p-food/82",
 		"Desserts"
 	],
 	[
@@ -36046,17 +34183,14 @@ var PICTURE_PACKS = {
 			["Allah calligraphy", "Religious Symbols"],
 			["Alpha and Omega", "Religious Symbols"],
 			["Ankh", "Religious Symbols"],
-			["Bagua", "Religious Symbols"],
 			["Celtic cross", "Religious Symbols"],
 			["Chai", "Religious Symbols"],
 			["Chi Rho", "Religious Symbols"],
 			["Christian cross", "Religious Symbols"],
-			["Cross of Saint Peter", "Religious Symbols"],
 			["Dharmachakra", "Religious Symbols"],
 			["Druze star", "Religious Symbols"],
 			["Eastern Orthodox cross", "Religious Symbols"],
 			["Endless knot", "Religious Symbols"],
-			["Ensō", "Religious Symbols"],
 			["Eye of Horus", "Religious Symbols"],
 			["Faravahar", "Religious Symbols"],
 			["Flaming chalice", "Religious Symbols"],
@@ -36066,13 +34200,8 @@ var PICTURE_PACKS = {
 			["Ik Onkar", "Religious Symbols"],
 			["Jain Ahimsa hand", "Religious Symbols"],
 			["Jerusalem cross", "Religious Symbols"],
-			["Kaaba", "Religious Symbols"],
 			["Khanda", "Religious Symbols"],
-			["Kippah", "Religious Symbols"],
-			["Lingam", "Religious Symbols"],
-			["Lotus", "Religious Symbols"],
 			["Menorah", "Religious Symbols"],
-			["Minaret", "Religious Symbols"],
 			["Mitsudomoe", "Religious Symbols"],
 			["Nine-pointed star", "Religious Symbols"],
 			["Nishan Sahib", "Religious Symbols"],
@@ -36080,13 +34209,8 @@ var PICTURE_PACKS = {
 			["Patriarchal cross", "Religious Symbols"],
 			["Pentacle", "Religious Symbols"],
 			["Ringstone symbol", "Religious Symbols"],
-			["Rudraksha", "Religious Symbols"],
-			["Shankha", "Religious Symbols"],
-			["Shofar", "Religious Symbols"],
 			["Star and crescent", "Religious Symbols"],
 			["Star of David", "Religious Symbols"],
-			["Stupa", "Religious Symbols"],
-			["Tallit", "Religious Symbols"],
 			["Torii gate", "Religious Symbols"],
 			["Yin and Yang", "Religious Symbols"]
 		]
@@ -36134,7 +34258,6 @@ var PICTURE_PACKS = {
 			["Grand Canyon", "Iconic American Landmarks"],
 			["Grand Central Terminal", "Iconic American Landmarks"],
 			["Great Sand Dunes National Park", "Iconic American Landmarks"],
-			["Great Smoky Mountains", "Iconic American Landmarks"],
 			["Griffith Observatory", "Iconic American Landmarks"],
 			["Haleakala", "Iconic American Landmarks"],
 			["Half Dome", "Iconic American Landmarks"],
@@ -36183,7 +34306,6 @@ var PICTURE_PACKS = {
 			["Palace of Fine Arts", "Iconic American Landmarks"],
 			["Pearl Harbor", "Iconic American Landmarks"],
 			["Philadelphia Museum of Art", "Iconic American Landmarks"],
-			["Pikes Peak", "Iconic American Landmarks"],
 			["Plymouth Rock", "Iconic American Landmarks"],
 			["Radio City Music Hall", "Iconic American Landmarks"],
 			["Rock and Roll Hall of Fame", "Iconic American Landmarks"],
@@ -36230,28 +34352,23 @@ var PICTURE_PACKS = {
 			["Angel food cake", "Desserts"],
 			["Anzac biscuit", "Desserts"],
 			["Apple crumble", "Desserts"],
-			["Apple pie", "Desserts"],
 			["Baklava", "Desserts"],
 			["Banana split", "Desserts"],
 			["Banoffee pie", "Desserts"],
 			["Beignet", "Desserts"],
 			["Bibingka", "Desserts"],
 			["Black Forest gateau", "Desserts"],
-			["Boston cream pie", "Desserts"],
 			["Bread and butter pudding", "Desserts"],
 			["Bread pudding", "Desserts"],
-			["Brigadeiro", "Desserts"],
 			["Bundt cake", "Desserts"],
 			["Cake pop", "Desserts"],
 			["Canelé", "Desserts"],
 			["Cannoli", "Desserts"],
-			["Carrot cake", "Desserts"],
 			["Cheesecake", "Desserts"],
 			["Chimney cake", "Desserts"],
 			["Chocolate brownie", "Desserts"],
 			["Chocolate chip cookie", "Desserts"],
 			["Chocolate lava cake", "Desserts"],
-			["Chocolate mousse", "Desserts"],
 			["Chocolate truffle", "Desserts"],
 			["Chocotorta", "Desserts"],
 			["Churro", "Desserts"],
@@ -36272,27 +34389,20 @@ var PICTURE_PACKS = {
 			["Funnel cake", "Desserts"],
 			["Gulab jamun", "Desserts"],
 			["Ice cream sundae", "Desserts"],
-			["Ice pop", "Desserts"],
 			["Jalebi", "Desserts"],
 			["Jell-O", "Desserts"],
 			["Key lime pie", "Desserts"],
-			["Kheer", "Desserts"],
 			["Knafeh", "Desserts"],
 			["Kouign-amann", "Desserts"],
 			["Kugelhopf", "Desserts"],
-			["Kulfi", "Desserts"],
 			["Lamington", "Desserts"],
-			["Lemon meringue pie", "Desserts"],
 			["Linzer torte", "Desserts"],
 			["Macaron", "Desserts"],
 			["Madeleine", "Desserts"],
-			["Mango sticky rice", "Desserts"],
 			["Marshmallow", "Desserts"],
 			["Mille-feuille", "Desserts"],
-			["Mochi ice cream", "Desserts"],
 			["Mooncake", "Desserts"],
 			["Panettone", "Desserts"],
-			["Panna cotta", "Desserts"],
 			["Pastel de nata", "Desserts"],
 			["Pavlova", "Desserts"],
 			["Peach cobbler", "Desserts"],
@@ -36304,7 +34414,6 @@ var PICTURE_PACKS = {
 			["Pumpkin pie", "Desserts"],
 			["Ras malai", "Desserts"],
 			["Red velvet cake", "Desserts"],
-			["Rice pudding", "Desserts"],
 			["Rum cake", "Desserts"],
 			["S'more", "Desserts"],
 			["Sachertorte", "Desserts"],
@@ -36317,7 +34426,6 @@ var PICTURE_PACKS = {
 			["Tangyuan", "Desserts"],
 			["Tiramisu", "Desserts"],
 			["Toffee", "Desserts"],
-			["Tres leches cake", "Desserts"],
 			["Trifle", "Desserts"],
 			["Ube halaya", "Desserts"],
 			["Whoopie pie", "Desserts"],
@@ -36326,12 +34434,9 @@ var PICTURE_PACKS = {
 			["Bottle Caps", "Candy"],
 			["Butterfinger", "Candy"],
 			["Cookies 'n' Creme", "Candy"],
-			["Dunkaroos", "Candy"],
 			["Everlasting Gobstopper", "Candy"],
 			["Fruit by the Foot", "Candy"],
-			["Fruit Roll-Ups", "Candy"],
 			["Fruit Stripe", "Candy"],
-			["Gushers", "Candy"],
 			["Hershey's Kisses", "Candy"],
 			["Jolly Rancher", "Candy"],
 			["Kinder Surprise", "Candy"],
@@ -36339,13 +34444,11 @@ var PICTURE_PACKS = {
 			["Life Savers", "Candy"],
 			["M&M's", "Candy"],
 			["Mike and Ike", "Candy"],
-			["Nik-L-Nip", "Candy"],
 			["Now and Later", "Candy"],
 			["Pez", "Candy"],
 			["Pixy Stix", "Candy"],
 			["Razzles", "Candy"],
 			["Reese's Peanut Butter Cups", "Candy"],
-			["Runts", "Candy"],
 			["Snickers", "Candy"],
 			["Sour Patch Kids", "Candy"],
 			["Starburst", "Candy"],
@@ -36365,34 +34468,22 @@ var PICTURE_PACKS = {
 		[
 			["Air Canada", "Company Logos"],
 			["Airbnb", "Company Logos"],
-			["Apple", "Company Logos"],
-			["AT&T", "Company Logos"],
 			["Bank of America", "Company Logos"],
 			["Booking.com", "Company Logos"],
 			["British Airways", "Company Logos"],
 			["Cash App", "Company Logos"],
 			["Chase", "Company Logos"],
-			["Chevrolet", "Company Logos"],
 			["Claude", "Company Logos"],
-			["Discord", "Company Logos"],
-			["Domino's", "Company Logos"],
 			["DoorDash", "Company Logos"],
 			["Dropbox", "Company Logos"],
 			["Etsy", "Company Logos"],
 			["Expedia", "Company Logos"],
 			["Figma", "Company Logos"],
 			["GitHub", "Company Logos"],
-			["Hyundai", "Company Logos"],
 			["Instacart", "Company Logos"],
-			["Instagram", "Company Logos"],
-			["Lexus", "Company Logos"],
 			["Lufthansa", "Company Logos"],
 			["Marriott", "Company Logos"],
-			["McDonald's", "Company Logos"],
 			["Meta", "Company Logos"],
-			["Microsoft", "Company Logos"],
-			["Netflix", "Company Logos"],
-			["Nike", "Company Logos"],
 			["Notion", "Company Logos"],
 			["NVIDIA", "Company Logos"],
 			["Pinterest", "Company Logos"],
@@ -36403,14 +34494,10 @@ var PICTURE_PACKS = {
 			["Roblox", "Company Logos"],
 			["Snapchat", "Company Logos"],
 			["Southwest Airlines", "Company Logos"],
-			["Spotify", "Company Logos"],
 			["Steam", "Company Logos"],
 			["T-Mobile", "Company Logos"],
-			["Taco Bell", "Company Logos"],
 			["Telegram", "Company Logos"],
-			["Tesla", "Company Logos"],
 			["Threads", "Company Logos"],
-			["TikTok", "Company Logos"],
 			["Tripadvisor", "Company Logos"],
 			["Twitch", "Company Logos"],
 			["United Airlines", "Company Logos"],
@@ -36419,7 +34506,6 @@ var PICTURE_PACKS = {
 			["Volkswagen", "Company Logos"],
 			["WhatsApp", "Company Logos"],
 			["X", "Company Logos"],
-			["YouTube", "Company Logos"],
 			["Zelle", "Company Logos"],
 			["Warner Bros.", "Company Logos"],
 			["Adidas", "Company Logos"],
@@ -36434,54 +34520,34 @@ var PICTURE_PACKS = {
 			["PlayStation", "Company Logos"],
 			["Dolby", "Company Logos"],
 			["CBS", "Company Logos"],
-			["Unilever", "Company Logos"],
-			["Kodak", "Company Logos"],
-			["Beats", "Company Logos"],
 			["Quiksilver", "Company Logos"],
 			["Rolex", "Company Logos"],
-			["Fruit of the Loom", "Company Logos"],
 			["Motorola", "Company Logos"],
-			["Linux", "Company Logos"],
-			["NBC", "Company Logos"],
 			["Chanel", "Company Logos"],
 			["Wendy's", "Company Logos"],
-			["Pizza Hut", "Company Logos"],
 			["Baskin-Robbins", "Company Logos"],
 			["Chipotle", "Company Logos"],
-			["Quaker Oats", "Company Logos"],
 			["Carrefour", "Company Logos"],
 			["KFC", "Company Logos"],
-			["Quiznos", "Company Logos"],
-			["Dunkin'", "Company Logos"],
-			["Panera Bread", "Company Logos"],
-			["Little Caesars", "Company Logos"],
 			["Applebee's", "Restaurant Logos"],
-			["Arby's", "Restaurant Logos"],
 			["Chili's", "Restaurant Logos"],
 			["LongHorn Steakhouse", "Restaurant Logos"],
 			["Olive Garden", "Restaurant Logos"],
 			["Waffle House", "Restaurant Logos"],
 			["ASICS", "Clothing Brands & Logos"],
-			["Champion", "Clothing Brands & Logos"],
 			["Lacoste", "Clothing Brands & Logos"],
-			["Louis Vuitton", "Clothing Brands & Logos"],
 			["New Balance", "Clothing Brands & Logos"],
-			["Reebok", "Clothing Brands & Logos"],
 			["Under Armour", "Clothing Brands & Logos"],
 			["Acura", "Automobile Logos"],
 			["Audi", "Automobile Logos"],
 			["Bentley", "Automobile Logos"],
 			["Buick", "Automobile Logos"],
-			["Cadillac", "Automobile Logos"],
 			["Citroen", "Automobile Logos"],
 			["Geely", "Automobile Logos"],
 			["Great Wall", "Automobile Logos"],
 			["Honda", "Automobile Logos"],
-			["Jaguar", "Automobile Logos"],
 			["Koenigsegg", "Automobile Logos"],
-			["Lincoln", "Automobile Logos"],
 			["Mahindra", "Automobile Logos"],
-			["Maserati", "Automobile Logos"],
 			["Maybach", "Automobile Logos"],
 			["Mazda", "Automobile Logos"],
 			["Mercedes Benz", "Automobile Logos"],
@@ -36502,7 +34568,6 @@ var PICTURE_PACKS = {
 			["Subaru", "Automobile Logos"],
 			["Suzuki", "Automobile Logos"],
 			["Toyota", "Automobile Logos"],
-			["Vauxhall", "Automobile Logos"],
 			["Alabama Crimson Tide", "Basketball Team Logos"],
 			["Arizona Wildcats", "Basketball Team Logos"],
 			["Atlanta Dream", "Basketball Team Logos"],
@@ -36564,23 +34629,11 @@ var PICTURE_PACKS = {
 			["Utah Jazz", "Basketball Team Logos"],
 			["Villanova Wildcats", "Basketball Team Logos"],
 			["Washington Wizards", "Basketball Team Logos"],
-			["Bad Robot", "Movie Studio Logos"],
-			["Criterion Collection", "Movie Studio Logos"],
-			["DC Studios", "Movie Studio Logos"],
 			["DreamWorks Animation", "Movie Studio Logos"],
 			["Gaumont Film Company", "Movie Studio Logos"],
-			["Hollywood Pictures", "Movie Studio Logos"],
-			["Legendary Entertainment", "Movie Studio Logos"],
-			["Mandalay Pictures", "Movie Studio Logos"],
-			["Metro-Goldwyn-Mayer", "Movie Studio Logos"],
-			["New Line Cinema", "Movie Studio Logos"],
 			["Screen Gems", "Movie Studio Logos"],
-			["The Weinstein Company", "Movie Studio Logos"],
 			["Touchstone Pictures", "Movie Studio Logos"],
-			["United Artists", "Movie Studio Logos"],
-			["Walden Media", "Movie Studio Logos"],
-			["Walt Disney Animation Studios", "Movie Studio Logos"],
-			["Walt Disney Pictures", "Movie Studio Logos"]
+			["Walden Media", "Movie Studio Logos"]
 		]
 	],
 	"p-toons": [
@@ -36597,7 +34650,6 @@ var PICTURE_PACKS = {
 			["Bart Simpson", "Cartoons"],
 			["Belle", "Cartoons"],
 			["Bob Belcher", "Cartoons"],
-			["Bugs Bunny", "Cartoons"],
 			["Carl Fredricksen", "Cartoons"],
 			["Charlie Brown", "Cartoons"],
 			["Chief Wiggum", "Cartoons"],
@@ -36640,7 +34692,6 @@ var PICTURE_PACKS = {
 			["Mickey Mouse", "Cartoons"],
 			["Mike Wazowski", "Cartoons"],
 			["Milhouse Van Houten", "Cartoons"],
-			["Minnie Mouse", "Cartoons"],
 			["Moana", "Cartoons"],
 			["Mr. Burns", "Cartoons"],
 			["Mr. Incredible", "Cartoons"],
@@ -36661,7 +34712,6 @@ var PICTURE_PACKS = {
 			["Rick Sanchez", "Cartoons"],
 			["Sandy Cheeks", "Cartoons"],
 			["Scooby-Doo", "Cartoons"],
-			["Scrooge McDuck", "Cartoons"],
 			["Shaggy Rogers", "Cartoons"],
 			["Shrek", "Cartoons"],
 			["Simba", "Cartoons"],
@@ -36678,61 +34728,7 @@ var PICTURE_PACKS = {
 			["Tweety", "Cartoons"],
 			["WALL-E", "Cartoons"],
 			["Yosemite Sam", "Cartoons"],
-			["Teddy", "Bob's Burgers"],
-			["Jimmy Pesto", "Bob's Burgers"],
-			["Mort", "Bob's Burgers"],
-			["Mr. Fischoeder", "Bob's Burgers"],
-			["Edith and Harold", "Bob's Burgers"],
-			["Trev", "Bob's Burgers"],
-			["Reggie", "Bob's Burgers"],
-			["Jimmy Jr.", "Bob's Burgers"],
-			["Zeke", "Bob's Burgers"],
-			["Jocelyn", "Bob's Burgers"],
-			["Tammy", "Bob's Burgers"],
-			["Andy and Ollie", "Bob's Burgers"],
-			["Rudy", "Bob's Burgers"],
-			["Darryl", "Bob's Burgers"],
-			["Courtney", "Bob's Burgers"],
-			["Logan", "Bob's Burgers"],
-			["Millie", "Bob's Burgers"],
-			["Henry", "Bob's Burgers"],
-			["Sasha", "Bob's Burgers"],
-			["Mr. Frond", "Bob's Burgers"],
-			["Ms. LaBonz", "Bob's Burgers"],
-			["Mr. Branca", "Bob's Burgers"],
-			["Mr. Ambrose", "Bob's Burgers"],
-			["Gayle", "Bob's Burgers"],
-			["Ms. Schnur", "Bob's Burgers"],
-			["Ms. Selbo", "Bob's Burgers"],
-			["Mr. Grant", "Bob's Burgers"],
-			["Ms. Merkin", "Bob's Burgers"],
-			["Al and Gloria", "Bob's Burgers"],
-			["Hugo", "Bob's Burgers"],
-			["Mike the Mailman", "Bob's Burgers"],
-			["Gretchen", "Bob's Burgers"],
-			["Ron", "Bob's Burgers"],
-			["Officer Bosco", "Bob's Burgers"],
-			["Felix", "Bob's Burgers"],
-			["Boyz 4 Now", "Bob's Burgers"],
-			["Dr. Yap", "Bob's Burgers"],
-			["Mickey", "Bob's Burgers"],
-			["Randy", "Bob's Burgers"],
-			["Yuli", "Bob's Burgers"],
-			["Gus", "Bob's Burgers"],
-			["Critter", "Bob's Burgers"],
-			["Nat", "Bob's Burgers"],
-			["Cartman catchphrase", "South Park"],
-			["Stan catchphrase", "South Park"],
-			["Kyle catchphrase", "South Park"],
-			["Kenny catchphrase", "South Park"],
-			["Timmy catchphrase", "South Park"],
-			["Jimmy catchphrase", "South Park"],
-			["Tweek catchphrase", "South Park"],
-			["Butters catchphrase", "South Park"],
-			["Angry Birds", "Video Games"],
-			["Guitar Hero", "Video Games"],
-			["Minecraft", "Video Games"],
-			["Overwatch", "Video Games"]
+			["Angry Birds", "Video Games"]
 		]
 	],
 	"p-heroes": [
@@ -36757,8 +34753,6 @@ var PICTURE_PACKS = {
 			["Cloak", "Marvel Superheroes"],
 			["Colossus", "Marvel Superheroes"],
 			["Cyclops", "Marvel Superheroes"],
-			["Dagger", "Marvel Superheroes"],
-			["Daredevil", "Marvel Superheroes"],
 			["Darkhawk", "Marvel Superheroes"],
 			["Dazzler", "Marvel Superheroes"],
 			["Deadpool", "Marvel Superheroes"],
@@ -36778,9 +34772,7 @@ var PICTURE_PACKS = {
 			["Havok", "Marvel Superheroes"],
 			["Hawkeye", "Marvel Superheroes"],
 			["Hellcat", "Marvel Superheroes"],
-			["Hercules", "Marvel Superheroes"],
 			["Hope Summers", "Marvel Superheroes"],
-			["Hulk", "Marvel Superheroes"],
 			["Human Torch", "Marvel Superheroes"],
 			["Iceman", "Marvel Superheroes"],
 			["Invisible Woman", "Marvel Superheroes"],
@@ -36793,7 +34785,6 @@ var PICTURE_PACKS = {
 			["Luke Cage", "Marvel Superheroes"],
 			["Mantis", "Marvel Superheroes"],
 			["Medusa", "Marvel Superheroes"],
-			["Miles Morales", "Marvel Superheroes"],
 			["Mister Fantastic", "Marvel Superheroes"],
 			["Mockingbird", "Marvel Superheroes"],
 			["Monica Rambeau", "Marvel Superheroes"],
@@ -36802,7 +34793,6 @@ var PICTURE_PACKS = {
 			["Multiple Man", "Marvel Superheroes"],
 			["Namor", "Marvel Superheroes"],
 			["Nebula", "Marvel Superheroes"],
-			["Negasonic Teenage Warhead", "Marvel Superheroes"],
 			["Nick Fury", "Marvel Superheroes"],
 			["Nightcrawler", "Marvel Superheroes"],
 			["Northstar", "Marvel Superheroes"],
@@ -36851,7 +34841,6 @@ var PICTURE_PACKS = {
 			["Doctor Doom", "Marvel Characters"],
 			["Dormammu", "Marvel Characters"],
 			["Electro", "Marvel Characters"],
-			["Galactus", "Marvel Characters"],
 			["Green Goblin", "Marvel Characters"],
 			["Hela", "Marvel Characters"],
 			["Iron Monger", "Marvel Characters"],
@@ -36865,7 +34854,6 @@ var PICTURE_PACKS = {
 			["Mister Sinister", "Marvel Characters"],
 			["MODOK", "Marvel Characters"],
 			["Mysterio", "Marvel Characters"],
-			["Mystique", "Marvel Characters"],
 			["Odin", "Marvel Characters"],
 			["Pyro", "Marvel Characters"],
 			["Red Hulk", "Marvel Characters"],
@@ -36892,11 +34880,9 @@ var PICTURE_PACKS = {
 			["Chucky", "Famous Villains"],
 			["Clubber Lang", "Famous Villains"],
 			["Cruella de Vil", "Famous Villains"],
-			["Darth Maul", "Famous Villains"],
 			["Darth Vader", "Famous Villains"],
 			["Davy Jones", "Famous Villains"],
 			["Dolores Umbridge", "Famous Villains"],
-			["Dr. Evil", "Famous Villains"],
 			["Draco Malfoy", "Famous Villains"],
 			["Emperor Palpatine", "Famous Villains"],
 			["Evil Queen", "Famous Villains"],
@@ -36915,14 +34901,11 @@ var PICTURE_PACKS = {
 			["Leatherface", "Famous Villains"],
 			["Maleficent", "Famous Villains"],
 			["Michael Corleone", "Famous Villains"],
-			["Michael Myers", "Famous Villains"],
 			["Miranda Priestly", "Famous Villains"],
 			["Mother Gothel", "Famous Villains"],
 			["Norman Bates", "Famous Villains"],
-			["Patrick Bateman", "Famous Villains"],
 			["Regina George", "Famous Villains"],
-			["Tony Montana", "Famous Villains"],
-			["Wicked Witch of the West", "Famous Villains"]
+			["Tony Montana", "Famous Villains"]
 		]
 	],
 	"p-faces": [
@@ -36938,7 +34921,6 @@ var PICTURE_PACKS = {
 			["Audrey Hepburn", "Famous Historical Figures"],
 			["Babe Ruth", "Famous Historical Figures"],
 			["Barack Obama", "Famous Historical Figures"],
-			["Benjamin Franklin", "Famous Historical Figures"],
 			["Bob Marley", "Famous Historical Figures"],
 			["Booker T. Washington", "Famous Historical Figures"],
 			["Buzz Aldrin", "Famous Historical Figures"],
@@ -36948,7 +34930,6 @@ var PICTURE_PACKS = {
 			["Charles Dickens", "Famous Historical Figures"],
 			["Charlie Chaplin", "Famous Historical Figures"],
 			["Che Guevara", "Famous Historical Figures"],
-			["Cleopatra", "Famous Historical Figures"],
 			["Dalai Lama", "Famous Historical Figures"],
 			["Desmond Tutu", "Famous Historical Figures"],
 			["Eleanor Roosevelt", "Famous Historical Figures"],
@@ -36957,27 +34938,19 @@ var PICTURE_PACKS = {
 			["Emmeline Pankhurst", "Famous Historical Figures"],
 			["Fidel Castro", "Famous Historical Figures"],
 			["Florence Nightingale", "Famous Historical Figures"],
-			["Franklin D. Roosevelt", "Famous Historical Figures"],
 			["Frederick Douglass", "Famous Historical Figures"],
 			["Frida Kahlo", "Famous Historical Figures"],
-			["Galileo Galilei", "Famous Historical Figures"],
-			["Genghis Khan", "Famous Historical Figures"],
-			["George Washington", "Famous Historical Figures"],
 			["Geronimo", "Famous Historical Figures"],
 			["Hannibal", "Famous Historical Figures"],
 			["Harriet Tubman", "Famous Historical Figures"],
 			["Hatshepsut", "Famous Historical Figures"],
-			["Helen Keller", "Famous Historical Figures"],
 			["Henry VIII", "Famous Historical Figures"],
 			["Homer", "Famous Historical Figures"],
 			["Ida B. Wells", "Famous Historical Figures"],
-			["Isaac Newton", "Famous Historical Figures"],
 			["Jackie Robinson", "Famous Historical Figures"],
 			["Jane Goodall", "Famous Historical Figures"],
-			["Jesse Owens", "Famous Historical Figures"],
 			["Joan of Arc", "Famous Historical Figures"],
 			["Johann Sebastian Bach", "Famous Historical Figures"],
-			["John Adams", "Famous Historical Figures"],
 			["John F. Kennedy", "Famous Historical Figures"],
 			["Julius Caesar", "Famous Historical Figures"],
 			["Katherine Johnson", "Famous Historical Figures"],
@@ -36987,9 +34960,6 @@ var PICTURE_PACKS = {
 			["Ludwig van Beethoven", "Famous Historical Figures"],
 			["Mahatma Gandhi", "Famous Historical Figures"],
 			["Malcolm X", "Famous Historical Figures"],
-			["Marcus Garvey", "Famous Historical Figures"],
-			["Marie Curie", "Famous Historical Figures"],
-			["Marilyn Monroe", "Famous Historical Figures"],
 			["Mark Twain", "Famous Historical Figures"],
 			["Martin Luther King Jr.", "Famous Historical Figures"],
 			["Mary, Queen of Scots", "Famous Historical Figures"],
@@ -37007,11 +34977,8 @@ var PICTURE_PACKS = {
 			["Pope John Paul II", "Famous Historical Figures"],
 			["Queen Elizabeth II", "Famous Historical Figures"],
 			["Queen Victoria", "Famous Historical Figures"],
-			["Rachel Carson", "Famous Historical Figures"],
-			["Rembrandt", "Famous Historical Figures"],
 			["Richard Nixon", "Famous Historical Figures"],
 			["Ronald Reagan", "Famous Historical Figures"],
-			["Rosa Parks", "Famous Historical Figures"],
 			["Salvador Dalí", "Famous Historical Figures"],
 			["Simón Bolívar", "Famous Historical Figures"],
 			["Sitting Bull", "Famous Historical Figures"],
@@ -37019,21 +34986,15 @@ var PICTURE_PACKS = {
 			["Sojourner Truth", "Famous Historical Figures"],
 			["Stephen Hawking", "Famous Historical Figures"],
 			["Susan B. Anthony", "Famous Historical Figures"],
-			["Theodore Roosevelt", "Famous Historical Figures"],
 			["Thomas Edison", "Famous Historical Figures"],
-			["Thomas Jefferson", "Famous Historical Figures"],
 			["Toussaint Louverture", "Famous Historical Figures"],
 			["Tutankhamun", "Famous Historical Figures"],
 			["Ulysses S. Grant", "Famous Historical Figures"],
 			["Vincent van Gogh", "Famous Historical Figures"],
-			["W. E. B. Du Bois", "Famous Historical Figures"],
-			["William Shakespeare", "Famous Historical Figures"],
-			["Winston Churchill", "Famous Historical Figures"],
 			["Wolfgang Amadeus Mozart", "Famous Historical Figures"],
 			["Yuri Gagarin", "Famous Historical Figures"],
 			["Adolf Hitler", "Famous Leaders & Dictators"],
 			["Andrés Manuel López Obrador", "Famous Leaders & Dictators"],
-			["Andrew Jackson", "Famous Leaders & Dictators"],
 			["Angela Merkel", "Famous Leaders & Dictators"],
 			["Augusto Pinochet", "Famous Leaders & Dictators"],
 			["Benazir Bhutto", "Famous Leaders & Dictators"],
@@ -37048,15 +35009,11 @@ var PICTURE_PACKS = {
 			["David Cameron", "Famous Leaders & Dictators"],
 			["Deng Xiaoping", "Famous Leaders & Dictators"],
 			["Dilma Rousseff", "Famous Leaders & Dictators"],
-			["Dmitry Medvedev", "Famous Leaders & Dictators"],
-			["Donald Trump", "Famous Leaders & Dictators"],
 			["Dwight D. Eisenhower", "Famous Leaders & Dictators"],
 			["Emmanuel Macron", "Famous Leaders & Dictators"],
 			["Enrique Peña Nieto", "Famous Leaders & Dictators"],
 			["Eva Perón", "Famous Leaders & Dictators"],
 			["François Hollande", "Famous Leaders & Dictators"],
-			["François Mitterrand", "Famous Leaders & Dictators"],
-			["Fulgencio Batista", "Famous Leaders & Dictators"],
 			["George H. W. Bush", "Famous Leaders & Dictators"],
 			["George W. Bush", "Famous Leaders & Dictators"],
 			["Gerald Ford", "Famous Leaders & Dictators"],
@@ -37064,13 +35021,9 @@ var PICTURE_PACKS = {
 			["Helmut Kohl", "Famous Leaders & Dictators"],
 			["Hu Jintao", "Famous Leaders & Dictators"],
 			["Hugo Chávez", "Famous Leaders & Dictators"],
-			["Imran Khan", "Famous Leaders & Dictators"],
 			["Indira Gandhi", "Famous Leaders & Dictators"],
 			["Jacques Chirac", "Famous Leaders & Dictators"],
 			["Jair Bolsonaro", "Famous Leaders & Dictators"],
-			["James Madison", "Famous Leaders & Dictators"],
-			["James Monroe", "Famous Leaders & Dictators"],
-			["Javier Milei", "Famous Leaders & Dictators"],
 			["Jawaharlal Nehru", "Famous Leaders & Dictators"],
 			["Jiang Zemin", "Famous Leaders & Dictators"],
 			["Jimmy Carter", "Famous Leaders & Dictators"],
@@ -37078,7 +35031,6 @@ var PICTURE_PACKS = {
 			["John Quincy Adams", "Famous Leaders & Dictators"],
 			["Joseph Stalin", "Famous Leaders & Dictators"],
 			["Juan Perón", "Famous Leaders & Dictators"],
-			["Justin Trudeau", "Famous Leaders & Dictators"],
 			["Keir Starmer", "Famous Leaders & Dictators"],
 			["Kim Jong Il", "Famous Leaders & Dictators"],
 			["Leon Trotsky", "Famous Leaders & Dictators"],
@@ -37092,11 +35044,9 @@ var PICTURE_PACKS = {
 			["Narendra Modi", "Famous Leaders & Dictators"],
 			["Nicolás Maduro", "Famous Leaders & Dictators"],
 			["Nicolas Sarkozy", "Famous Leaders & Dictators"],
-			["Nikita Khrushchev", "Famous Leaders & Dictators"],
 			["Olaf Scholz", "Famous Leaders & Dictators"],
 			["Otto von Bismarck", "Famous Leaders & Dictators"],
 			["Pierre Trudeau", "Famous Leaders & Dictators"],
-			["Rajiv Gandhi", "Famous Leaders & Dictators"],
 			["Raúl Castro", "Famous Leaders & Dictators"],
 			["Rishi Sunak", "Famous Leaders & Dictators"],
 			["Salvador Allende", "Famous Leaders & Dictators"],
@@ -37105,58 +35055,9 @@ var PICTURE_PACKS = {
 			["Tony Blair", "Famous Leaders & Dictators"],
 			["Vladimir Lenin", "Famous Leaders & Dictators"],
 			["Vladimir Putin", "Famous Leaders & Dictators"],
-			["Volodymyr Zelenskyy", "Famous Leaders & Dictators"],
 			["Woodrow Wilson", "Famous Leaders & Dictators"],
 			["Xi Jinping", "Famous Leaders & Dictators"],
-			["Zulfikar Ali Bhutto", "Famous Leaders & Dictators"],
-			["Kylie Jenner", "Gen Z Celebrities"],
-			["Jungkook", "Gen Z Celebrities"],
-			["Camila Cabello", "Gen Z Celebrities"],
-			["Bella Thorne", "Gen Z Celebrities"],
-			["Simone Biles", "Gen Z Celebrities"],
-			["Shawn Mendes", "Gen Z Celebrities"],
-			["Jaden Smith", "Gen Z Celebrities"],
-			["Kylian Mbappé", "Gen Z Celebrities"],
-			["Jack Harlow", "Gen Z Celebrities"],
-			["James Charles", "Gen Z Celebrities"],
-			["Lil Nas X", "Gen Z Celebrities"],
-			["Dream", "Gen Z Celebrities"],
-			["Madison Beer", "Gen Z Celebrities"],
-			["Ice Spice", "Gen Z Celebrities"],
-			["Lil Pump", "Gen Z Celebrities"],
-			["Halle Bailey", "Gen Z Celebrities"],
-			["Willow Smith", "Gen Z Celebrities"],
-			["Billie Eilish", "Gen Z Celebrities"],
-			["Jenna Ortega", "Gen Z Celebrities"],
-			["Finn Wolfhard", "Gen Z Celebrities"],
-			["Skai Jackson", "Gen Z Celebrities"],
-			["Gaten Matarazzo", "Gen Z Celebrities"],
-			["JoJo Siwa", "Gen Z Celebrities"],
-			["Olivia Rodrigo", "Gen Z Celebrities"],
-			["Millie Bobby Brown", "Gen Z Celebrities"],
-			["Noah Schnapp", "Gen Z Celebrities"],
-			["TommyInnit", "Gen Z Celebrities"],
-			["IShowSpeed", "Gen Z Celebrities"],
-			["MrBeast", "Creators"],
-			["Steven Bartlett", "Creators"],
-			["Dhar Mann", "Creators"],
-			["Dixie D'Amelio", "Creators"],
-			["Jake Paul", "Creators"],
-			["Brent Rivera", "Creators"],
-			["Rhett & Link", "Creators"],
-			["Dani Austin", "Creators"],
-			["Alex Cooper", "Creators"],
-			["Logan Paul", "Creators"],
-			["Charli D'Amelio", "Creators"],
-			["Nick DiGiovanni", "Creators"],
-			["Matt Rife", "Creators"],
-			["Marques Brownlee", "Creators"],
-			["Mark Rober", "Creators"],
-			["Emma Chamberlain", "Creators"],
-			["Druski", "Creators"],
-			["Stokes Twins", "Creators"],
-			["Khaby Lame", "Creators"],
-			["Ms. Rachel", "Creators"]
+			["Zulfikar Ali Bhutto", "Famous Leaders & Dictators"]
 		]
 	],
 	"p-style": [
@@ -37306,7 +35207,6 @@ var PICTURE_PACKS = {
 			["Butterfly clips", "Fashion"],
 			["Canadian tuxedo", "Fashion"],
 			["Cargo shorts", "Fashion"],
-			["DC Shoes", "Fashion"],
 			["Fanny pack", "Fashion"],
 			["Flannel shirt", "Fashion"],
 			["Gauchos", "Fashion"],
@@ -37330,11 +35230,9 @@ var PICTURE_PACKS = {
 			["Beyblade", "Toys"],
 			["Bop It", "Toys"],
 			["Buzz Lightyear", "Toys"],
-			["Furby", "Toys"],
 			["Giga Pets", "Toys"],
 			["Groovy Girls", "Toys"],
 			["Hacky sack", "Toys"],
-			["Hoppity Hop", "Toys"],
 			["K'NEX", "Toys"],
 			["Koosh ball", "Toys"],
 			["Mall Madness", "Toys"],
@@ -37350,15 +35248,10 @@ var PICTURE_PACKS = {
 			["Rubik's Cube", "Toys"],
 			["Skip-It", "Toys"],
 			["Super Scope", "Toys"],
-			["Super Soaker", "Toys"],
-			["Tamagotchi", "Toys"],
-			["Tech Deck", "Toys"],
-			["Tickle Me Elmo", "Toys"],
 			["Treasure Trolls", "Toys"],
 			["Woody doll", "Toys"],
 			["Yomega", "Toys"],
 			["Crazy Bones", "Toys"],
-			["Digimon", "Toys"],
 			["Battleship", "Childhood Games"],
 			["Bobbing for apples", "Childhood Games"],
 			["Bouncy castle", "Childhood Games"],
@@ -37393,10 +35286,8 @@ var PICTURE_PACKS = {
 			["Red light, green light", "Childhood Games"],
 			["Sack race", "Childhood Games"],
 			["Slinky", "Childhood Games"],
-			["Spinning top", "Childhood Games"],
 			["Tetherball", "Childhood Games"],
 			["Three-legged race", "Childhood Games"],
-			["Thumb wrestling", "Childhood Games"],
 			["Twister", "Childhood Games"],
 			["Wiffle ball", "Childhood Games"],
 			["Yo-yo", "Childhood Games"],
@@ -37407,22 +35298,17 @@ var PICTURE_PACKS = {
 			["Apple Watch", "Gadgets"],
 			["Beats", "Gadgets"],
 			["BlackBerry", "Gadgets"],
-			["Bluetooth headset", "Gadgets"],
 			["Chromecast", "Gadgets"],
 			["Discman", "Gadgets"],
 			["Dreamcast", "Gadgets"],
-			["Fitbit", "Gadgets"],
-			["Flip Video", "Gadgets"],
 			["Game Boy Advance", "Gadgets"],
 			["Game Boy Color", "Gadgets"],
-			["Google Glass", "Gadgets"],
 			["GoPro", "Gadgets"],
 			["GPS navigator", "Gadgets"],
 			["iMac G3", "Gadgets"],
 			["iPad", "Gadgets"],
 			["iPhone (original)", "Gadgets"],
 			["iPod (Classic)", "Gadgets"],
-			["iPod Mini", "Gadgets"],
 			["iPod Nano", "Gadgets"],
 			["iPod Shuffle", "Gadgets"],
 			["Kindle", "Gadgets"],
@@ -37430,7 +35316,6 @@ var PICTURE_PACKS = {
 			["MacBook Air", "Gadgets"],
 			["MiniDisc", "Gadgets"],
 			["Motorola Razr", "Gadgets"],
-			["Nest Thermostat", "Gadgets"],
 			["Netbook", "Gadgets"],
 			["Nintendo 64", "Gadgets"],
 			["Nintendo DS", "Gadgets"],
@@ -37450,7 +35335,6 @@ var PICTURE_PACKS = {
 			["Talkboy", "Gadgets"],
 			["USB flash drive", "Gadgets"],
 			["Virtual Boy", "Gadgets"],
-			["Wii Balance Board", "Gadgets"],
 			["Wii", "Gadgets"],
 			["Xbox (original)", "Gadgets"],
 			["Zip drive", "Gadgets"],
@@ -37466,7 +35350,6 @@ var PICTURE_PACKS = {
 			["Baby feeding spoons", "Baby Products"],
 			["Baby food containers", "Baby Products"],
 			["Baby food freezer tray", "Baby Products"],
-			["Baby monitor", "Baby Products"],
 			["Baby wrap carrier", "Baby Products"],
 			["Balance bike", "Baby Products"],
 			["Ball pit", "Baby Products"],
@@ -37476,7 +35359,6 @@ var PICTURE_PACKS = {
 			["Bath rinse cup", "Baby Products"],
 			["Bathtub spout cover", "Baby Products"],
 			["Booster seat", "Baby Products"],
-			["Booties", "Baby Products"],
 			["Bottle brush", "Baby Products"],
 			["Bottle drying rack", "Baby Products"],
 			["Burp cloth", "Baby Products"],
@@ -37486,7 +35368,6 @@ var PICTURE_PACKS = {
 			["Diaper bag", "Baby Products"],
 			["Diaper caddy", "Baby Products"],
 			["Diaper cream applicator", "Baby Products"],
-			["Diaper", "Baby Products"],
 			["Finger puppets", "Baby Products"],
 			["Finger toothbrush", "Baby Products"],
 			["Fresh food feeder", "Baby Products"],
@@ -37529,13 +35410,6 @@ var PICTURE_PACKS = {
 			["Wet bag", "Baby Products"],
 			["Wooden puzzle", "Baby Products"],
 			["Zipper pajamas", "Baby Products"],
-			["Apple I", "Apple"],
-			["AirTag", "Apple"],
-			["AT&T", "Apple"],
-			["iPhone 5c", "Apple"],
-			["iPhone X", "Apple"],
-			["iPhone XR", "Apple"],
-			["iPhone 11 Pro", "Apple"],
 			["Stanley tumbler", "Gen Alpha"],
 			["Skibidi Toilet", "Gen Alpha"],
 			["VR headset", "Gen Alpha"],
@@ -37560,9 +35434,7 @@ var PICTURE_PACKS = {
 			["Billie Eilish", "Rebus"],
 			["Cardi B", "Rebus"],
 			["Post Malone", "Rebus"],
-			["Taylor Swift", "Rebus"],
 			["Snoop Dogg", "Rebus"],
-			["Bruno Mars", "Rebus"],
 			["Chris Rock", "Rebus"],
 			["Will Smith", "Rebus"],
 			["Jay-Z", "Rebus"],
@@ -37583,7 +35455,6 @@ var PICTURE_PACKS = {
 			["Playboi Carti", "Rebus"],
 			["Kendrick Lamar", "Rebus"],
 			["Touch grass", "Rebus"],
-			["Spill the tea", "Rebus"],
 			["Rent free", "Rebus"],
 			["Slay", "Rebus"],
 			["Rizz", "Rebus"],
@@ -47141,43 +45012,43 @@ var MV_CATS = [
 		"id": "videogames",
 		"title": "Video Games",
 		"icon": "🎮",
-		"n": 4
+		"n": 1
 	},
 	{
 		"id": "toys",
 		"title": "Toys",
 		"icon": "🧸",
-		"n": 33
+		"n": 26
 	},
 	{
 		"id": "gadgets",
 		"title": "Gadgets",
 		"icon": "📟",
-		"n": 59
+		"n": 52
 	},
 	{
 		"id": "candy",
 		"title": "Candy & Snacks",
 		"icon": "🍬",
-		"n": 36
+		"n": 31
 	},
 	{
 		"id": "fashion",
 		"title": "Fashion",
 		"icon": "👖",
-		"n": 18
+		"n": 17
 	},
 	{
 		"id": "logos",
 		"title": "Logos",
 		"icon": "🏷️",
-		"n": 84
+		"n": 55
 	},
 	{
 		"id": "marvel",
 		"title": "Marvel",
 		"icon": "🦸",
-		"n": 112
+		"n": 106
 	},
 	{
 		"id": "flags",
@@ -47190,52 +45061,52 @@ var MV_CATS = [
 var MV_CARDS = [
 	[
 		"cartoons",
-		"p-toons/79",
+		"p-toons/76",
 		"SpongeBob SquarePants"
 	],
 	[
 		"cartoons",
-		"p-toons/61",
+		"p-toons/59",
 		"Patrick Star"
 	],
 	[
 		"cartoons",
-		"p-toons/57",
+		"p-toons/55",
 		"Mr. Krabs"
 	],
 	[
 		"cartoons",
-		"p-toons/72",
+		"p-toons/70",
 		"Sandy Cheeks"
 	],
 	[
 		"cartoons",
-		"p-toons/80",
+		"p-toons/77",
 		"Squidward Tentacles"
 	],
 	[
 		"cartoons",
-		"p-toons/58",
+		"p-toons/56",
 		"Mrs. Puff"
 	],
 	[
 		"cartoons",
-		"p-toons/62",
+		"p-toons/60",
 		"Pearl Krabs"
 	],
 	[
 		"cartoons",
-		"p-toons/83",
+		"p-toons/80",
 		"Stitch"
 	],
 	[
 		"cartoons",
-		"p-toons/60",
+		"p-toons/58",
 		"Olaf"
 	],
 	[
 		"cartoons",
-		"p-toons/77",
+		"p-toons/74",
 		"Simba"
 	],
 	[
@@ -47245,47 +45116,47 @@ var MV_CARDS = [
 	],
 	[
 		"cartoons",
-		"p-toons/31",
+		"p-toons/30",
 		"Genie"
 	],
 	[
 		"cartoons",
-		"p-toons/70",
+		"p-toons/68",
 		"Rapunzel"
 	],
 	[
 		"cartoons",
-		"p-toons/54",
+		"p-toons/52",
 		"Moana"
 	],
 	[
 		"cartoons",
-		"p-toons/76",
+		"p-toons/73",
 		"Shrek"
 	],
 	[
 		"cartoons",
-		"p-toons/20",
+		"p-toons/19",
 		"Donkey"
 	],
 	[
 		"cartoons",
-		"p-toons/69",
+		"p-toons/67",
 		"Puss in Boots"
 	],
 	[
 		"cartoons",
-		"p-toons/68",
+		"p-toons/66",
 		"Princess Fiona"
 	],
 	[
 		"cartoons",
-		"p-toons/66",
+		"p-toons/64",
 		"Po"
 	],
 	[
 		"cartoons",
-		"p-toons/33",
+		"p-toons/32",
 		"Gru"
 	],
 	[
@@ -47295,27 +45166,27 @@ var MV_CARDS = [
 	],
 	[
 		"cartoons",
-		"p-toons/26",
+		"p-toons/25",
 		"Finn the Human"
 	],
 	[
 		"cartoons",
-		"p-toons/38",
+		"p-toons/37",
 		"Jake the Dog"
 	],
 	[
 		"cartoons",
-		"p-toons/81",
+		"p-toons/78",
 		"Steven Universe"
 	],
 	[
 		"cartoons",
-		"p-toons/30",
+		"p-toons/29",
 		"Garnet"
 	],
 	[
 		"cartoons",
-		"p-toons/63",
+		"p-toons/61",
 		"Pearl"
 	],
 	[
@@ -47325,47 +45196,47 @@ var MV_CARDS = [
 	],
 	[
 		"cartoons",
-		"p-toons/37",
+		"p-toons/36",
 		"Ice King"
 	],
 	[
 		"cartoons",
-		"p-toons/51",
+		"p-toons/50",
 		"Mike Wazowski"
 	],
 	[
 		"cartoons",
-		"p-toons/21",
+		"p-toons/20",
 		"Dory"
 	],
 	[
 		"cartoons",
-		"p-toons/43",
+		"p-toons/42",
 		"Lincoln Loud"
 	],
 	[
 		"cartoons",
-		"p-toons/45",
+		"p-toons/44",
 		"Luna Loud"
 	],
 	[
 		"cartoons",
-		"p-toons/18",
+		"p-toons/17",
 		"Dipper Pines"
 	],
 	[
 		"cartoons",
-		"p-toons/47",
+		"p-toons/46",
 		"Mabel Pines"
 	],
 	[
 		"cartoons",
-		"p-toons/34",
+		"p-toons/33",
 		"Grunkle Stan"
 	],
 	[
 		"cartoons",
-		"p-toons/46",
+		"p-toons/45",
 		"Luz Noceda"
 	],
 	[
@@ -47380,42 +45251,42 @@ var MV_CARDS = [
 	],
 	[
 		"cartoons",
-		"p-toons/64",
+		"p-toons/62",
 		"Phineas Flynn"
 	],
 	[
 		"cartoons",
-		"p-toons/22",
+		"p-toons/21",
 		"Dr. Heinz Doofenshmirtz"
 	],
 	[
 		"cartoons",
-		"p-toons/41",
+		"p-toons/40",
 		"Kim Possible"
 	],
 	[
 		"cartoons",
-		"p-toons/17",
+		"p-toons/16",
 		"Daria"
 	],
 	[
 		"cartoons",
-		"p-toons/82",
+		"p-toons/79",
 		"Stewie Griffin"
 	],
 	[
 		"cartoons",
-		"p-toons/25",
+		"p-toons/24",
 		"Eric Cartman"
 	],
 	[
 		"cartoons",
-		"p-toons/35",
+		"p-toons/34",
 		"Hank Hill"
 	],
 	[
 		"cartoons",
-		"p-toons/40",
+		"p-toons/39",
 		"Jimmy Neutron"
 	],
 	[
@@ -47430,27 +45301,27 @@ var MV_CARDS = [
 	],
 	[
 		"cartoons",
-		"p-toons/71",
+		"p-toons/69",
 		"Rick Sanchez"
 	],
 	[
 		"cartoons",
-		"p-toons/89",
+		"p-toons/86",
 		"WALL-E"
 	],
 	[
 		"cartoons",
-		"p-toons/11",
+		"p-toons/10",
 		"Carl Fredricksen"
 	],
 	[
 		"cartoons",
-		"p-toons/56",
+		"p-toons/54",
 		"Mr. Incredible"
 	],
 	[
 		"cartoons",
-		"p-toons/23",
+		"p-toons/22",
 		"Edna Mode"
 	],
 	[
@@ -47460,58 +45331,23 @@ var MV_CARDS = [
 	],
 	[
 		"cartoons",
-		"p-toons/86",
+		"p-toons/83",
 		"Tiana"
 	],
 	[
 		"cartoons",
-		"p-toons/65",
+		"p-toons/63",
 		"Pikachu"
 	],
 	[
 		"videogames",
-		"p-toons/143",
-		"Guitar Hero"
-	],
-	[
-		"videogames",
-		"p-toons/144",
-		"Minecraft"
-	],
-	[
-		"videogames",
-		"p-toons/142",
+		"p-toons/88",
 		"Angry Birds"
 	],
 	[
-		"videogames",
-		"p-toons/145",
-		"Overwatch"
-	],
-	[
 		"toys",
-		"p-stuff/5",
-		"Furby"
-	],
-	[
-		"toys",
-		"p-stuff/26",
-		"Tamagotchi"
-	],
-	[
-		"toys",
-		"p-stuff/28",
-		"Tickle Me Elmo"
-	],
-	[
-		"toys",
-		"p-stuff/17",
+		"p-stuff/15",
 		"Pogs"
-	],
-	[
-		"toys",
-		"p-stuff/25",
-		"Super Soaker"
 	],
 	[
 		"toys",
@@ -47520,52 +45356,47 @@ var MV_CARDS = [
 	],
 	[
 		"toys",
-		"p-stuff/23",
+		"p-stuff/21",
 		"Skip-It"
 	],
 	[
 		"toys",
-		"p-stuff/15",
+		"p-stuff/13",
 		"Nerf"
 	],
 	[
 		"toys",
-		"p-stuff/11",
+		"p-stuff/9",
 		"Koosh ball"
 	],
 	[
 		"toys",
-		"p-stuff/29",
+		"p-stuff/23",
 		"Treasure Trolls"
 	],
 	[
 		"toys",
-		"p-stuff/27",
-		"Tech Deck"
-	],
-	[
-		"toys",
-		"p-stuff/31",
+		"p-stuff/25",
 		"Yomega"
 	],
 	[
 		"toys",
-		"p-stuff/13",
+		"p-stuff/11",
 		"Micro Machines"
 	],
 	[
 		"toys",
-		"p-stuff/12",
+		"p-stuff/10",
 		"Mall Madness"
 	],
 	[
 		"toys",
-		"p-stuff/6",
+		"p-stuff/5",
 		"Giga Pets"
 	],
 	[
 		"toys",
-		"p-stuff/10",
+		"p-stuff/8",
 		"K'NEX"
 	],
 	[
@@ -47575,18 +45406,13 @@ var MV_CARDS = [
 	],
 	[
 		"toys",
-		"p-stuff/32",
+		"p-stuff/26",
 		"Crazy Bones"
 	],
 	[
 		"toys",
-		"p-stuff/8",
+		"p-stuff/7",
 		"Hacky sack"
-	],
-	[
-		"toys",
-		"p-stuff/33",
-		"Digimon"
 	],
 	[
 		"toys",
@@ -47595,22 +45421,22 @@ var MV_CARDS = [
 	],
 	[
 		"toys",
-		"p-stuff/21",
+		"p-stuff/19",
 		"Rollerblades"
 	],
 	[
 		"toys",
-		"p-stuff/20",
+		"p-stuff/18",
 		"Razor scooter"
 	],
 	[
 		"toys",
-		"p-stuff/14",
+		"p-stuff/12",
 		"Mr. Bucket"
 	],
 	[
 		"toys",
-		"p-stuff/30",
+		"p-stuff/24",
 		"Woody doll"
 	],
 	[
@@ -47620,17 +45446,17 @@ var MV_CARDS = [
 	],
 	[
 		"toys",
-		"p-stuff/18",
+		"p-stuff/16",
 		"Pokémon Pikachu"
 	],
 	[
 		"toys",
-		"p-stuff/7",
+		"p-stuff/6",
 		"Groovy Girls"
 	],
 	[
 		"toys",
-		"p-stuff/19",
+		"p-stuff/17",
 		"Poo-Chi"
 	],
 	[
@@ -47640,502 +45466,437 @@ var MV_CARDS = [
 	],
 	[
 		"toys",
-		"p-stuff/24",
+		"p-stuff/22",
 		"Super Scope"
 	],
 	[
 		"toys",
-		"p-stuff/9",
-		"Hoppity Hop"
-	],
-	[
-		"toys",
-		"p-stuff/22",
+		"p-stuff/20",
 		"Rubik's Cube"
 	],
 	[
 		"gadgets",
-		"p-stuff/96",
+		"p-stuff/83",
 		"iPod (Classic)"
 	],
 	[
 		"gadgets",
-		"p-stuff/110",
+		"p-stuff/95",
 		"Nokia 3310"
 	],
 	[
 		"gadgets",
-		"p-stuff/104",
+		"p-stuff/90",
 		"Motorola Razr"
 	],
 	[
 		"gadgets",
-		"p-stuff/81",
+		"p-stuff/72",
 		"BlackBerry"
 	],
 	[
 		"gadgets",
-		"p-stuff/113",
+		"p-stuff/98",
 		"PalmPilot"
 	],
 	[
 		"gadgets",
-		"p-stuff/89",
+		"p-stuff/77",
 		"Game Boy Color"
 	],
 	[
 		"gadgets",
-		"p-stuff/108",
+		"p-stuff/93",
 		"Nintendo DS"
 	],
 	[
 		"gadgets",
-		"p-stuff/115",
+		"p-stuff/100",
 		"PlayStation Portable"
 	],
 	[
 		"gadgets",
-		"p-stuff/84",
+		"p-stuff/74",
 		"Discman"
 	],
 	[
 		"gadgets",
-		"p-stuff/93",
+		"p-stuff/80",
 		"iMac G3"
 	],
 	[
 		"gadgets",
-		"p-stuff/129",
+		"p-stuff/113",
 		"Zune"
 	],
 	[
 		"gadgets",
-		"p-stuff/95",
+		"p-stuff/82",
 		"iPhone (original)"
 	],
 	[
 		"gadgets",
-		"p-stuff/100",
+		"p-stuff/86",
 		"Kindle"
 	],
 	[
 		"gadgets",
-		"p-stuff/94",
+		"p-stuff/81",
 		"iPad"
 	],
 	[
 		"gadgets",
-		"p-stuff/126",
+		"p-stuff/110",
 		"Wii"
 	],
 	[
 		"gadgets",
-		"p-stuff/101",
+		"p-stuff/87",
 		"Kinect"
 	],
 	[
 		"gadgets",
-		"p-stuff/128",
+		"p-stuff/112",
 		"Zip drive"
 	],
 	[
 		"gadgets",
-		"p-stuff/130",
+		"p-stuff/114",
 		"TiVo"
 	],
 	[
 		"gadgets",
-		"p-stuff/87",
-		"Flip Video"
-	],
-	[
-		"gadgets",
-		"p-stuff/86",
-		"Fitbit"
-	],
-	[
-		"gadgets",
-		"p-stuff/79",
+		"p-stuff/70",
 		"Apple Watch"
 	],
 	[
 		"gadgets",
-		"p-stuff/77",
+		"p-stuff/68",
 		"Amazon Echo"
 	],
 	[
 		"gadgets",
-		"p-stuff/90",
-		"Google Glass"
-	],
-	[
-		"gadgets",
-		"p-stuff/131",
+		"p-stuff/115",
 		"PlayStation"
 	],
 	[
 		"gadgets",
-		"p-stuff/132",
+		"p-stuff/116",
 		"Dial-up modem"
 	],
 	[
 		"gadgets",
-		"p-stuff/123",
+		"p-stuff/108",
 		"USB flash drive"
 	],
 	[
 		"gadgets",
-		"p-stuff/92",
+		"p-stuff/79",
 		"GPS navigator"
 	],
 	[
 		"gadgets",
-		"p-stuff/82",
-		"Bluetooth headset"
-	],
-	[
-		"gadgets",
-		"p-stuff/102",
+		"p-stuff/88",
 		"MacBook Air"
 	],
 	[
 		"gadgets",
-		"p-stuff/106",
+		"p-stuff/91",
 		"Netbook"
 	],
 	[
 		"gadgets",
-		"p-stuff/121",
+		"p-stuff/106",
 		"T-Mobile Sidekick"
 	],
 	[
 		"gadgets",
-		"p-stuff/99",
+		"p-stuff/85",
 		"iPod Shuffle"
 	],
 	[
 		"gadgets",
-		"p-stuff/97",
-		"iPod Mini"
-	],
-	[
-		"gadgets",
-		"p-stuff/98",
+		"p-stuff/84",
 		"iPod Nano"
 	],
 	[
 		"gadgets",
-		"p-stuff/109",
+		"p-stuff/94",
 		"Nintendo Switch"
 	],
 	[
 		"gadgets",
-		"p-stuff/127",
+		"p-stuff/111",
 		"Xbox (original)"
 	],
 	[
 		"gadgets",
-		"p-stuff/85",
+		"p-stuff/75",
 		"Dreamcast"
 	],
 	[
 		"gadgets",
-		"p-stuff/107",
+		"p-stuff/92",
 		"Nintendo 64"
 	],
 	[
 		"gadgets",
-		"p-stuff/112",
+		"p-stuff/97",
 		"Oculus Rift"
 	],
 	[
 		"gadgets",
-		"p-stuff/118",
+		"p-stuff/103",
 		"Segway"
 	],
 	[
 		"gadgets",
-		"p-stuff/119",
+		"p-stuff/104",
 		"Self-balancing scooter"
 	],
 	[
 		"gadgets",
-		"p-stuff/111",
+		"p-stuff/96",
 		"Nokia 8110"
 	],
 	[
 		"gadgets",
-		"p-stuff/122",
+		"p-stuff/107",
 		"Talkboy"
 	],
 	[
 		"gadgets",
-		"p-stuff/91",
+		"p-stuff/78",
 		"GoPro"
 	],
 	[
 		"gadgets",
-		"p-stuff/116",
+		"p-stuff/101",
 		"Roomba"
 	],
 	[
 		"gadgets",
-		"p-stuff/105",
-		"Nest Thermostat"
-	],
-	[
-		"gadgets",
-		"p-stuff/83",
+		"p-stuff/73",
 		"Chromecast"
 	],
 	[
 		"gadgets",
-		"p-stuff/125",
-		"Wii Balance Board"
-	],
-	[
-		"gadgets",
-		"p-stuff/75",
+		"p-stuff/66",
 		"AIBO"
 	],
 	[
 		"gadgets",
-		"p-stuff/78",
+		"p-stuff/69",
 		"Apple Newton"
 	],
 	[
 		"gadgets",
-		"p-stuff/103",
+		"p-stuff/89",
 		"MiniDisc"
 	],
 	[
 		"gadgets",
-		"p-stuff/88",
+		"p-stuff/76",
 		"Game Boy Advance"
 	],
 	[
 		"gadgets",
-		"p-stuff/114",
+		"p-stuff/99",
 		"PlayStation 2"
 	],
 	[
 		"gadgets",
-		"p-stuff/133",
+		"p-stuff/117",
 		"Galaxy Note 7"
 	],
 	[
 		"gadgets",
-		"p-stuff/76",
+		"p-stuff/67",
 		"AirPods"
 	],
 	[
 		"gadgets",
-		"p-stuff/80",
+		"p-stuff/71",
 		"Beats"
 	],
 	[
 		"gadgets",
-		"p-stuff/120",
+		"p-stuff/105",
 		"Spectacles"
 	],
 	[
 		"gadgets",
-		"p-stuff/124",
+		"p-stuff/109",
 		"Virtual Boy"
 	],
 	[
 		"gadgets",
-		"p-stuff/117",
+		"p-stuff/102",
 		"Sega Genesis"
 	],
 	[
 		"candy",
-		"p-food/102",
-		"Dunkaroos"
-	],
-	[
-		"candy",
-		"p-food/107",
-		"Gushers"
-	],
-	[
-		"candy",
-		"p-food/104",
+		"p-food/89",
 		"Fruit by the Foot"
 	],
 	[
 		"candy",
-		"p-food/110",
+		"p-food/93",
 		"Kinder Surprise"
 	],
 	[
 		"candy",
-		"p-food/98",
+		"p-food/84",
 		"Airheads"
 	],
 	[
 		"candy",
-		"p-food/123",
+		"p-food/104",
 		"Sour Patch Kids"
 	],
 	[
 		"candy",
-		"p-food/100",
+		"p-food/86",
 		"Butterfinger"
 	],
 	[
 		"candy",
-		"p-food/128",
+		"p-food/109",
 		"Skittles"
 	],
 	[
 		"candy",
-		"p-food/103",
+		"p-food/88",
 		"Everlasting Gobstopper"
 	],
 	[
 		"candy",
-		"p-food/129",
+		"p-food/110",
 		"Candy necklace"
 	],
 	[
 		"candy",
-		"p-food/115",
-		"Nik-L-Nip"
-	],
-	[
-		"candy",
-		"p-food/118",
+		"p-food/100",
 		"Pixy Stix"
 	],
 	[
 		"candy",
-		"p-food/114",
+		"p-food/97",
 		"Mike and Ike"
 	],
 	[
 		"candy",
-		"p-food/125",
+		"p-food/106",
 		"Swedish Fish"
 	],
 	[
 		"candy",
-		"p-food/99",
+		"p-food/85",
 		"Bottle Caps"
 	],
 	[
 		"candy",
-		"p-food/124",
+		"p-food/105",
 		"Starburst"
 	],
 	[
 		"candy",
-		"p-food/126",
+		"p-food/107",
 		"Tootsie Pop"
 	],
 	[
 		"candy",
-		"p-food/130",
+		"p-food/111",
 		"Blow Pop"
 	],
 	[
 		"candy",
-		"p-food/105",
-		"Fruit Roll-Ups"
-	],
-	[
-		"candy",
-		"p-food/131",
+		"p-food/112",
 		"Candy cigarettes"
 	],
 	[
 		"candy",
-		"p-food/101",
+		"p-food/87",
 		"Cookies 'n' Creme"
 	],
 	[
 		"candy",
-		"p-food/127",
+		"p-food/108",
 		"Twix"
 	],
 	[
 		"candy",
-		"p-food/132",
+		"p-food/113",
 		"Kit Kat"
 	],
 	[
 		"candy",
-		"p-food/113",
+		"p-food/96",
 		"M&M's"
 	],
 	[
 		"candy",
-		"p-food/122",
+		"p-food/103",
 		"Snickers"
 	],
 	[
 		"candy",
-		"p-food/97",
+		"p-food/83",
 		"100 Grand"
 	],
 	[
 		"candy",
-		"p-food/109",
+		"p-food/92",
 		"Jolly Rancher"
 	],
 	[
 		"candy",
-		"p-food/116",
+		"p-food/98",
 		"Now and Later"
 	],
 	[
 		"candy",
-		"p-food/111",
+		"p-food/94",
 		"Lemonheads"
 	],
 	[
 		"candy",
-		"p-food/121",
-		"Runts"
-	],
-	[
-		"candy",
-		"p-food/106",
+		"p-food/90",
 		"Fruit Stripe"
 	],
 	[
 		"candy",
-		"p-food/112",
+		"p-food/95",
 		"Life Savers"
 	],
 	[
 		"candy",
-		"p-food/117",
+		"p-food/99",
 		"Pez"
 	],
 	[
 		"candy",
-		"p-food/119",
+		"p-food/101",
 		"Razzles"
 	],
 	[
 		"candy",
-		"p-food/108",
+		"p-food/91",
 		"Hershey's Kisses"
 	],
 	[
 		"candy",
-		"p-food/120",
+		"p-food/102",
 		"Reese's Peanut Butter Cups"
 	],
 	[
 		"fashion",
-		"p-style/147",
+		"p-style/146",
 		"Heelys"
 	],
 	[
 		"fashion",
-		"p-style/154",
+		"p-style/153",
 		"UGG boots"
 	],
 	[
@@ -48145,17 +45906,17 @@ var MV_CARDS = [
 	],
 	[
 		"fashion",
-		"p-style/148",
+		"p-style/147",
 		"Jelly shoes"
 	],
 	[
 		"fashion",
-		"p-style/144",
+		"p-style/143",
 		"Fanny pack"
 	],
 	[
 		"fashion",
-		"p-style/155",
+		"p-style/154",
 		"Starter jacket"
 	],
 	[
@@ -48165,12 +45926,12 @@ var MV_CARDS = [
 	],
 	[
 		"fashion",
-		"p-style/151",
+		"p-style/150",
 		"Scrunchie"
 	],
 	[
 		"fashion",
-		"p-style/150",
+		"p-style/149",
 		"Reebok Pump"
 	],
 	[
@@ -48185,12 +45946,12 @@ var MV_CARDS = [
 	],
 	[
 		"fashion",
-		"p-style/146",
+		"p-style/145",
 		"Gauchos"
 	],
 	[
 		"fashion",
-		"p-style/153",
+		"p-style/152",
 		"Timberland boots"
 	],
 	[
@@ -48200,442 +45961,292 @@ var MV_CARDS = [
 	],
 	[
 		"fashion",
-		"p-style/145",
+		"p-style/144",
 		"Flannel shirt"
 	],
 	[
 		"fashion",
-		"p-style/152",
+		"p-style/151",
 		"Slap bracelet"
 	],
 	[
 		"fashion",
-		"p-style/149",
+		"p-style/148",
 		"Mood ring"
-	],
-	[
-		"fashion",
-		"p-style/143",
-		"DC Shoes"
-	],
-	[
-		"logos",
-		"p-logos/58",
-		"Warner Bros."
-	],
-	[
-		"logos",
-		"p-logos/59",
-		"Adidas"
-	],
-	[
-		"logos",
-		"p-logos/60",
-		"Barclays"
-	],
-	[
-		"logos",
-		"p-logos/61",
-		"Mitsubishi"
-	],
-	[
-		"logos",
-		"p-logos/62",
-		"Ericsson"
-	],
-	[
-		"logos",
-		"p-logos/42",
-		"T-Mobile"
-	],
-	[
-		"logos",
-		"p-logos/63",
-		"Wikipedia"
-	],
-	[
-		"logos",
-		"p-logos/4",
-		"Bank of America"
-	],
-	[
-		"logos",
-		"p-logos/31",
-		"NVIDIA"
-	],
-	[
-		"logos",
-		"p-logos/64",
-		"HSBC"
-	],
-	[
-		"logos",
-		"p-logos/65",
-		"Puma"
-	],
-	[
-		"logos",
-		"p-logos/2",
-		"Apple"
-	],
-	[
-		"logos",
-		"p-logos/43",
-		"Taco Bell"
-	],
-	[
-		"logos",
-		"p-logos/66",
-		"Pepsi"
-	],
-	[
-		"logos",
-		"p-logos/67",
-		"Atari"
-	],
-	[
-		"logos",
-		"p-logos/68",
-		"PlayStation"
-	],
-	[
-		"logos",
-		"p-logos/69",
-		"Dolby"
-	],
-	[
-		"logos",
-		"p-logos/29",
-		"Nike"
-	],
-	[
-		"logos",
-		"p-logos/25",
-		"McDonald's"
-	],
-	[
-		"logos",
-		"p-logos/70",
-		"CBS"
-	],
-	[
-		"logos",
-		"p-logos/71",
-		"Unilever"
-	],
-	[
-		"logos",
-		"p-logos/72",
-		"Kodak"
-	],
-	[
-		"logos",
-		"p-logos/73",
-		"Beats"
-	],
-	[
-		"logos",
-		"p-logos/56",
-		"YouTube"
-	],
-	[
-		"logos",
-		"p-logos/74",
-		"Quiksilver"
-	],
-	[
-		"logos",
-		"p-logos/75",
-		"Rolex"
-	],
-	[
-		"logos",
-		"p-logos/76",
-		"Fruit of the Loom"
-	],
-	[
-		"logos",
-		"p-logos/77",
-		"Motorola"
-	],
-	[
-		"logos",
-		"p-logos/78",
-		"Linux"
-	],
-	[
-		"logos",
-		"p-logos/79",
-		"NBC"
-	],
-	[
-		"logos",
-		"p-logos/80",
-		"Chanel"
-	],
-	[
-		"logos",
-		"p-logos/81",
-		"Wendy's"
-	],
-	[
-		"logos",
-		"p-logos/82",
-		"Pizza Hut"
-	],
-	[
-		"logos",
-		"p-logos/83",
-		"Baskin-Robbins"
-	],
-	[
-		"logos",
-		"p-logos/84",
-		"Chipotle"
-	],
-	[
-		"logos",
-		"p-logos/85",
-		"Quaker Oats"
-	],
-	[
-		"logos",
-		"p-logos/86",
-		"Carrefour"
-	],
-	[
-		"logos",
-		"p-logos/87",
-		"KFC"
-	],
-	[
-		"logos",
-		"p-logos/12",
-		"Domino's"
-	],
-	[
-		"logos",
-		"p-logos/88",
-		"Quiznos"
-	],
-	[
-		"logos",
-		"p-logos/89",
-		"Dunkin'"
-	],
-	[
-		"logos",
-		"p-logos/90",
-		"Panera Bread"
-	],
-	[
-		"logos",
-		"p-logos/91",
-		"Little Caesars"
-	],
-	[
-		"logos",
-		"p-logos/6",
-		"British Airways"
-	],
-	[
-		"logos",
-		"p-logos/8",
-		"Chase"
-	],
-	[
-		"logos",
-		"p-logos/9",
-		"Chevrolet"
-	],
-	[
-		"logos",
-		"p-logos/11",
-		"Discord"
-	],
-	[
-		"logos",
-		"p-logos/27",
-		"Microsoft"
-	],
-	[
-		"logos",
-		"p-logos/34",
-		"Reddit"
-	],
-	[
-		"logos",
-		"p-logos/37",
-		"Roblox"
-	],
-	[
-		"logos",
-		"p-logos/38",
-		"Snapchat"
 	],
 	[
 		"logos",
 		"p-logos/41",
-		"Steam"
+		"Warner Bros."
 	],
 	[
 		"logos",
-		"p-logos/48",
-		"Tripadvisor"
+		"p-logos/42",
+		"Adidas"
 	],
 	[
 		"logos",
-		"p-logos/51",
-		"USPS"
+		"p-logos/43",
+		"Barclays"
 	],
 	[
 		"logos",
-		"p-logos/92",
-		"Applebee's"
-	],
-	[
-		"logos",
-		"p-logos/93",
-		"Arby's"
-	],
-	[
-		"logos",
-		"p-logos/94",
-		"Chili's"
-	],
-	[
-		"logos",
-		"p-logos/95",
-		"LongHorn Steakhouse"
-	],
-	[
-		"logos",
-		"p-logos/96",
-		"Olive Garden"
-	],
-	[
-		"logos",
-		"p-logos/98",
-		"ASICS"
-	],
-	[
-		"logos",
-		"p-logos/100",
-		"Lacoste"
-	],
-	[
-		"logos",
-		"p-logos/101",
-		"Louis Vuitton"
-	],
-	[
-		"logos",
-		"p-logos/106",
-		"Audi"
-	],
-	[
-		"logos",
-		"p-logos/107",
-		"Bentley"
-	],
-	[
-		"logos",
-		"p-logos/108",
-		"Buick"
-	],
-	[
-		"logos",
-		"p-logos/109",
-		"Cadillac"
-	],
-	[
-		"logos",
-		"p-logos/113",
-		"Honda"
-	],
-	[
-		"logos",
-		"p-logos/19",
-		"Hyundai"
-	],
-	[
-		"logos",
-		"p-logos/114",
-		"Jaguar"
-	],
-	[
-		"logos",
-		"p-logos/22",
-		"Lexus"
-	],
-	[
-		"logos",
-		"p-logos/118",
-		"Maserati"
-	],
-	[
-		"logos",
-		"p-logos/120",
-		"Mazda"
-	],
-	[
-		"logos",
-		"p-logos/121",
-		"Mercedes-Benz"
-	],
-	[
-		"logos",
-		"p-logos/125",
-		"Peugeot"
-	],
-	[
-		"logos",
-		"p-logos/127",
-		"Pontiac"
-	],
-	[
-		"logos",
-		"p-logos/129",
-		"Ram"
-	],
-	[
-		"logos",
-		"p-logos/130",
-		"Renault"
-	],
-	[
-		"logos",
-		"p-logos/132",
-		"Saturn"
-	],
-	[
-		"logos",
-		"p-logos/136",
-		"Subaru"
-	],
-	[
-		"logos",
-		"p-logos/137",
-		"Suzuki"
+		"p-logos/44",
+		"Mitsubishi"
 	],
 	[
 		"logos",
 		"p-logos/45",
-		"Tesla"
+		"Ericsson"
 	],
 	[
 		"logos",
-		"p-logos/138",
-		"Toyota"
+		"p-logos/29",
+		"T-Mobile"
+	],
+	[
+		"logos",
+		"p-logos/46",
+		"Wikipedia"
+	],
+	[
+		"logos",
+		"p-logos/2",
+		"Bank of America"
+	],
+	[
+		"logos",
+		"p-logos/19",
+		"NVIDIA"
+	],
+	[
+		"logos",
+		"p-logos/47",
+		"HSBC"
+	],
+	[
+		"logos",
+		"p-logos/48",
+		"Puma"
+	],
+	[
+		"logos",
+		"p-logos/49",
+		"Pepsi"
+	],
+	[
+		"logos",
+		"p-logos/50",
+		"Atari"
+	],
+	[
+		"logos",
+		"p-logos/51",
+		"PlayStation"
+	],
+	[
+		"logos",
+		"p-logos/52",
+		"Dolby"
 	],
 	[
 		"logos",
 		"p-logos/53",
+		"CBS"
+	],
+	[
+		"logos",
+		"p-logos/54",
+		"Quiksilver"
+	],
+	[
+		"logos",
+		"p-logos/55",
+		"Rolex"
+	],
+	[
+		"logos",
+		"p-logos/56",
+		"Motorola"
+	],
+	[
+		"logos",
+		"p-logos/57",
+		"Chanel"
+	],
+	[
+		"logos",
+		"p-logos/58",
+		"Wendy's"
+	],
+	[
+		"logos",
+		"p-logos/59",
+		"Baskin-Robbins"
+	],
+	[
+		"logos",
+		"p-logos/60",
+		"Chipotle"
+	],
+	[
+		"logos",
+		"p-logos/61",
+		"Carrefour"
+	],
+	[
+		"logos",
+		"p-logos/62",
+		"KFC"
+	],
+	[
+		"logos",
+		"p-logos/4",
+		"British Airways"
+	],
+	[
+		"logos",
+		"p-logos/6",
+		"Chase"
+	],
+	[
+		"logos",
+		"p-logos/22",
+		"Reddit"
+	],
+	[
+		"logos",
+		"p-logos/25",
+		"Roblox"
+	],
+	[
+		"logos",
+		"p-logos/26",
+		"Snapchat"
+	],
+	[
+		"logos",
+		"p-logos/28",
+		"Steam"
+	],
+	[
+		"logos",
+		"p-logos/32",
+		"Tripadvisor"
+	],
+	[
+		"logos",
+		"p-logos/35",
+		"USPS"
+	],
+	[
+		"logos",
+		"p-logos/63",
+		"Applebee's"
+	],
+	[
+		"logos",
+		"p-logos/64",
+		"Chili's"
+	],
+	[
+		"logos",
+		"p-logos/65",
+		"LongHorn Steakhouse"
+	],
+	[
+		"logos",
+		"p-logos/66",
+		"Olive Garden"
+	],
+	[
+		"logos",
+		"p-logos/68",
+		"ASICS"
+	],
+	[
+		"logos",
+		"p-logos/69",
+		"Lacoste"
+	],
+	[
+		"logos",
+		"p-logos/73",
+		"Audi"
+	],
+	[
+		"logos",
+		"p-logos/74",
+		"Bentley"
+	],
+	[
+		"logos",
+		"p-logos/75",
+		"Buick"
+	],
+	[
+		"logos",
+		"p-logos/79",
+		"Honda"
+	],
+	[
+		"logos",
+		"p-logos/83",
+		"Mazda"
+	],
+	[
+		"logos",
+		"p-logos/84",
+		"Mercedes-Benz"
+	],
+	[
+		"logos",
+		"p-logos/88",
+		"Peugeot"
+	],
+	[
+		"logos",
+		"p-logos/90",
+		"Pontiac"
+	],
+	[
+		"logos",
+		"p-logos/92",
+		"Ram"
+	],
+	[
+		"logos",
+		"p-logos/93",
+		"Renault"
+	],
+	[
+		"logos",
+		"p-logos/95",
+		"Saturn"
+	],
+	[
+		"logos",
+		"p-logos/99",
+		"Subaru"
+	],
+	[
+		"logos",
+		"p-logos/100",
+		"Suzuki"
+	],
+	[
+		"logos",
+		"p-logos/101",
+		"Toyota"
+	],
+	[
+		"logos",
+		"p-logos/37",
 		"Volkswagen"
 	],
 	[
 		"logos",
-		"p-logos/213",
+		"p-logos/166",
 		"Touchstone Pictures"
 	],
 	[
@@ -48645,7 +46256,7 @@ var MV_CARDS = [
 	],
 	[
 		"marvel",
-		"p-heroes/140",
+		"p-heroes/132",
 		"Archangel"
 	],
 	[
@@ -48655,17 +46266,17 @@ var MV_CARDS = [
 	],
 	[
 		"marvel",
-		"p-heroes/32",
+		"p-heroes/30",
 		"Gambit"
 	],
 	[
 		"marvel",
-		"p-heroes/76",
+		"p-heroes/70",
 		"Scarlet Witch"
 	],
 	[
 		"marvel",
-		"p-heroes/85",
+		"p-heroes/79",
 		"Spider-Man"
 	],
 	[
@@ -48675,7 +46286,7 @@ var MV_CARDS = [
 	],
 	[
 		"marvel",
-		"p-heroes/94",
+		"p-heroes/88",
 		"War Machine"
 	],
 	[
@@ -48690,22 +46301,22 @@ var MV_CARDS = [
 	],
 	[
 		"marvel",
-		"p-heroes/141",
+		"p-heroes/133",
 		"Venom"
 	],
 	[
 		"marvel",
-		"p-heroes/37",
+		"p-heroes/35",
 		"Hawkeye"
 	],
 	[
 		"marvel",
-		"p-heroes/24",
+		"p-heroes/22",
 		"Doctor Strange"
 	],
 	[
 		"marvel",
-		"p-heroes/125",
+		"p-heroes/118",
 		"Mysterio"
 	],
 	[
@@ -48715,27 +46326,22 @@ var MV_CARDS = [
 	],
 	[
 		"marvel",
-		"p-heroes/98",
+		"p-heroes/92",
 		"Wolverine"
 	],
 	[
 		"marvel",
-		"p-heroes/48",
+		"p-heroes/44",
 		"Jubilee"
 	],
 	[
 		"marvel",
-		"p-heroes/41",
-		"Hulk"
-	],
-	[
-		"marvel",
-		"p-heroes/34",
+		"p-heroes/32",
 		"Ghost Rider"
 	],
 	[
 		"marvel",
-		"p-heroes/107",
+		"p-heroes/101",
 		"Bullseye"
 	],
 	[
@@ -48745,12 +46351,12 @@ var MV_CARDS = [
 	],
 	[
 		"marvel",
-		"p-heroes/65",
+		"p-heroes/59",
 		"Nightcrawler"
 	],
 	[
 		"marvel",
-		"p-heroes/74",
+		"p-heroes/68",
 		"Rogue"
 	],
 	[
@@ -48765,98 +46371,88 @@ var MV_CARDS = [
 	],
 	[
 		"marvel",
-		"p-heroes/142",
+		"p-heroes/134",
 		"Kraven the Hunter"
 	],
 	[
 		"marvel",
-		"p-heroes/58",
+		"p-heroes/53",
 		"Moon Knight"
 	],
 	[
 		"marvel",
-		"p-heroes/51",
+		"p-heroes/47",
 		"Luke Cage"
 	],
 	[
 		"marvel",
-		"p-heroes/143",
+		"p-heroes/135",
 		"Doctor Octopus"
 	],
 	[
 		"marvel",
-		"p-heroes/120",
+		"p-heroes/113",
 		"Loki"
 	],
 	[
 		"marvel",
-		"p-heroes/130",
+		"p-heroes/122",
 		"Red Skull"
 	],
 	[
 		"marvel",
-		"p-heroes/144",
+		"p-heroes/136",
 		"Sentinel"
 	],
 	[
 		"marvel",
-		"p-heroes/121",
+		"p-heroes/114",
 		"Magneto"
 	],
 	[
 		"marvel",
-		"p-heroes/113",
+		"p-heroes/106",
 		"Green Goblin"
 	],
 	[
 		"marvel",
-		"p-heroes/71",
+		"p-heroes/65",
 		"Punisher"
 	],
 	[
 		"marvel",
-		"p-heroes/145",
+		"p-heroes/137",
 		"Weapon X"
 	],
 	[
 		"marvel",
-		"p-heroes/46",
+		"p-heroes/42",
 		"Iron Man"
 	],
 	[
 		"marvel",
-		"p-heroes/19",
-		"Daredevil"
-	],
-	[
-		"marvel",
-		"p-heroes/88",
+		"p-heroes/82",
 		"Storm"
 	],
 	[
 		"marvel",
-		"p-heroes/22",
+		"p-heroes/20",
 		"Deadpool"
 	],
 	[
 		"marvel",
-		"p-heroes/45",
+		"p-heroes/41",
 		"Iron Fist"
 	],
 	[
 		"marvel",
-		"p-heroes/129",
+		"p-heroes/121",
 		"Red Hulk"
 	],
 	[
 		"marvel",
-		"p-heroes/91",
+		"p-heroes/85",
 		"Thor"
-	],
-	[
-		"marvel",
-		"p-heroes/126",
-		"Mystique"
 	],
 	[
 		"marvel",
@@ -48865,108 +46461,103 @@ var MV_CARDS = [
 	],
 	[
 		"marvel",
-		"p-heroes/35",
+		"p-heroes/33",
 		"Groot"
 	],
 	[
 		"marvel",
-		"p-heroes/137",
+		"p-heroes/129",
 		"Thanos"
 	],
 	[
 		"marvel",
-		"p-heroes/73",
+		"p-heroes/67",
 		"Rocket Raccoon"
 	],
 	[
 		"marvel",
-		"p-heroes/87",
+		"p-heroes/81",
 		"Star-Lord"
 	],
 	[
 		"marvel",
-		"p-heroes/79",
+		"p-heroes/73",
 		"She-Hulk"
 	],
 	[
 		"marvel",
-		"p-heroes/42",
+		"p-heroes/38",
 		"Human Torch"
 	],
 	[
 		"marvel",
-		"p-heroes/83",
+		"p-heroes/77",
 		"Silver Surfer"
 	],
 	[
 		"marvel",
-		"p-heroes/69",
+		"p-heroes/63",
 		"Professor X"
 	],
 	[
 		"marvel",
-		"p-heroes/64",
+		"p-heroes/58",
 		"Nick Fury"
 	],
 	[
 		"marvel",
-		"p-heroes/29",
+		"p-heroes/27",
 		"Falcon"
 	],
 	[
 		"marvel",
-		"p-heroes/109",
+		"p-heroes/103",
 		"Doctor Doom"
 	],
 	[
 		"marvel",
-		"p-heroes/33",
+		"p-heroes/31",
 		"Gamora"
 	],
 	[
 		"marvel",
-		"p-heroes/114",
+		"p-heroes/107",
 		"Hela"
 	],
 	[
 		"marvel",
-		"p-heroes/96",
+		"p-heroes/90",
 		"Winter Soldier"
 	],
 	[
 		"marvel",
-		"p-heroes/138",
+		"p-heroes/130",
 		"Ultron"
 	],
 	[
 		"marvel",
-		"p-heroes/55",
+		"p-heroes/50",
 		"Mister Fantastic"
 	],
 	[
 		"marvel",
-		"p-heroes/44",
+		"p-heroes/40",
 		"Invisible Woman"
 	],
 	[
 		"marvel",
-		"p-heroes/117",
+		"p-heroes/110",
 		"Kingpin"
 	],
 	[
 		"marvel",
-		"p-heroes/108",
+		"p-heroes/102",
 		"Carnage"
 	],
 	[
 		"marvel",
-		"p-heroes/26",
+		"p-heroes/24",
 		"Drax the Destroyer"
-	],
-	[
-		"marvel",
-		"p-heroes/112",
-		"Galactus"
 	],
 	[
 		"marvel",
@@ -48975,142 +46566,142 @@ var MV_CARDS = [
 	],
 	[
 		"marvel",
-		"p-heroes/116",
+		"p-heroes/109",
 		"Juggernaut"
 	],
 	[
 		"marvel",
-		"p-heroes/43",
+		"p-heroes/39",
 		"Iceman"
 	],
 	[
 		"marvel",
-		"p-heroes/72",
+		"p-heroes/66",
 		"Quicksilver"
 	],
 	[
 		"marvel",
-		"p-heroes/132",
+		"p-heroes/124",
 		"Sabretooth"
 	],
 	[
 		"marvel",
-		"p-heroes/95",
+		"p-heroes/89",
 		"Wasp"
 	],
 	[
 		"marvel",
-		"p-heroes/27",
+		"p-heroes/25",
 		"Elektra"
 	],
 	[
 		"marvel",
-		"p-heroes/28",
+		"p-heroes/26",
 		"Emma Frost"
 	],
 	[
 		"marvel",
-		"p-heroes/62",
+		"p-heroes/57",
 		"Nebula"
 	],
 	[
 		"marvel",
-		"p-heroes/52",
+		"p-heroes/48",
 		"Mantis"
 	],
 	[
 		"marvel",
-		"p-heroes/127",
+		"p-heroes/119",
 		"Odin"
 	],
 	[
 		"marvel",
-		"p-heroes/78",
+		"p-heroes/72",
 		"Shang-Chi"
 	],
 	[
 		"marvel",
-		"p-heroes/84",
+		"p-heroes/78",
 		"Spider-Gwen"
 	],
 	[
 		"marvel",
-		"p-heroes/86",
+		"p-heroes/80",
 		"Spider-Woman"
 	],
 	[
 		"marvel",
-		"p-heroes/131",
+		"p-heroes/123",
 		"Rhino"
 	],
 	[
 		"marvel",
-		"p-heroes/133",
+		"p-heroes/125",
 		"Sandman"
 	],
 	[
 		"marvel",
-		"p-heroes/111",
+		"p-heroes/105",
 		"Electro"
 	],
 	[
 		"marvel",
-		"p-heroes/139",
+		"p-heroes/131",
 		"Vulture"
 	],
 	[
 		"marvel",
-		"p-heroes/119",
+		"p-heroes/112",
 		"Lizard"
 	],
 	[
 		"marvel",
-		"p-heroes/70",
+		"p-heroes/64",
 		"Psylocke"
 	],
 	[
 		"marvel",
-		"p-heroes/134",
+		"p-heroes/126",
 		"Shadowcat"
 	],
 	[
 		"marvel",
-		"p-heroes/105",
+		"p-heroes/99",
 		"Apocalypse"
 	],
 	[
 		"marvel",
-		"p-heroes/123",
+		"p-heroes/116",
 		"Mister Sinister"
 	],
 	[
 		"marvel",
-		"p-heroes/100",
+		"p-heroes/94",
 		"X-23"
 	],
 	[
 		"marvel",
-		"p-heroes/115",
+		"p-heroes/108",
 		"Iron Monger"
 	],
 	[
 		"marvel",
-		"p-heroes/61",
+		"p-heroes/56",
 		"Namor"
 	],
 	[
 		"marvel",
-		"p-heroes/25",
+		"p-heroes/23",
 		"Domino"
 	],
 	[
 		"marvel",
-		"p-heroes/136",
+		"p-heroes/128",
 		"Taskmaster"
 	],
 	[
 		"marvel",
-		"p-heroes/53",
+		"p-heroes/49",
 		"Medusa"
 	],
 	[
@@ -49120,32 +46711,32 @@ var MV_CARDS = [
 	],
 	[
 		"marvel",
-		"p-heroes/36",
+		"p-heroes/34",
 		"Havok"
 	],
 	[
 		"marvel",
-		"p-heroes/128",
+		"p-heroes/120",
 		"Pyro"
 	],
 	[
 		"marvel",
-		"p-heroes/122",
+		"p-heroes/115",
 		"Mephisto"
 	],
 	[
 		"marvel",
-		"p-heroes/110",
+		"p-heroes/104",
 		"Dormammu"
 	],
 	[
 		"marvel",
-		"p-heroes/102",
+		"p-heroes/96",
 		"Abomination"
 	],
 	[
 		"marvel",
-		"p-heroes/124",
+		"p-heroes/117",
 		"MODOK"
 	],
 	[
@@ -49155,22 +46746,17 @@ var MV_CARDS = [
 	],
 	[
 		"marvel",
-		"p-heroes/18",
-		"Dagger"
-	],
-	[
-		"marvel",
-		"p-heroes/135",
+		"p-heroes/127",
 		"Shocker"
 	],
 	[
 		"marvel",
-		"p-heroes/104",
+		"p-heroes/98",
 		"Annihilus"
 	],
 	[
 		"marvel",
-		"p-heroes/106",
+		"p-heroes/100",
 		"Azazel"
 	],
 	[
@@ -49180,22 +46766,17 @@ var MV_CARDS = [
 	],
 	[
 		"marvel",
-		"p-heroes/103",
+		"p-heroes/97",
 		"Absorbing Man"
 	],
 	[
 		"marvel",
-		"p-heroes/118",
+		"p-heroes/111",
 		"Leader"
 	],
 	[
 		"marvel",
-		"p-heroes/63",
-		"Negasonic Teenage Warhead"
-	],
-	[
-		"marvel",
-		"p-heroes/21",
+		"p-heroes/19",
 		"Dazzler"
 	],
 	[

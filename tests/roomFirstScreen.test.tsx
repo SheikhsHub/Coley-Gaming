@@ -58,7 +58,7 @@ describe('room-first screens', () => {
     await device('guest', `/?room=${code}`);
     expect((screen.getByLabelText('Room code') as HTMLInputElement).value).toBe(code);
     fireEvent.change(screen.getByLabelText('Your name'), { target: { value: 'Tester B' } });
-    await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Join' })));
+    await act(async () => void fireEvent.click(screen.getByRole('button', { name: /^Join room / })));
     expect(screen.getByText('No game yet. Tester A picks the game.')).toBeTruthy();
     expect(screen.getByRole('status').textContent).toBe('Waiting for Tester A to pick a game.');
     expect(screen.queryByRole('button', { name: /Pick/ })).toBeNull();

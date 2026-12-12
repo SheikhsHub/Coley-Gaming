@@ -14,7 +14,7 @@ import { GameLoader, UtttScreen, UtttTutorial, CheckersScreen, CheckersTutorial,
 import { Setup, type SetupResult } from './Setup';
 import { RulesSheet } from './RulesSheet';
 import { StatsSheet } from './Stats';
-import { CreateRoom, JoinRoom, RoomScreen, normaliseCode, roomConfig, savedRoom } from './RoomScreen';
+import { JoinRoom, RoomEntry, RoomScreen, normaliseCode, roomConfig, savedRoom } from './RoomScreen';
 import { isMuted, play, setMuted } from './sound';
 
 type Screen =
@@ -81,8 +81,8 @@ export function App() {
       {rulesOpen && rulesGame && <RulesSheet gameId={rulesGame.id} title={rulesGame.name} onClose={() => setRulesOpen(false)} />}
       {screen.name === 'lobby' && <Lobby onPick={toSetup} onCreateRoom={onlineAvailable ? () => setScreen({ name: 'create' }) : undefined} onJoin={onlineAvailable ? () => setScreen({ name: 'join' }) : undefined} onStats={onlineAvailable ? () => setStatsOpen(true) : undefined} />}
       {statsOpen && <StatsSheet onClose={() => setStatsOpen(false)} />}
-      {screen.name === 'create' && <CreateRoom onBack={toLobby} onCreated={(view) => setScreen({ name: 'room', view })} />}
-      {screen.name === 'join' && <JoinRoom code={screen.code} resume={screen.resume} onBack={toLobby} onJoined={(view) => setScreen({ name: 'room', view })} />}
+      {screen.name === 'create' && <RoomEntry onBack={toLobby} onCreated={(view) => setScreen({ name: 'room', view })} onJoined={(view) => setScreen({ name: 'room', view })} />}
+      {screen.name === 'join' && (screen.resume ? <JoinRoom code={screen.code} resume onBack={toLobby} onJoined={(view) => setScreen({ name: 'room', view })} /> : <RoomEntry code={screen.code} onBack={toLobby} onCreated={(view) => setScreen({ name: 'room', view })} onJoined={(view) => setScreen({ name: 'room', view })} />)}
       {screen.name === 'room' && <RoomScreen key={screen.view.code} initial={screen.view} onExit={toLobby} onGame={setRoomGame} />}
       {screen.name === 'setup' && (
         <Setup

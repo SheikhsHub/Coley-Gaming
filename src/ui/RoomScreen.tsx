@@ -12,9 +12,8 @@ import { warLength } from '../games/war/rules';
 import type { BoardSize } from '../games/go/rules';
 import { roomCall } from '../online/client';
 import { LockInSheet, StatsSheet } from './Stats';
-import { CODE_RE, isOpenRoom, isTableSeat, type OnlineGameId, type RoomConfig, type SeatView } from '../online/protocol';
+import { CODE_RE, OPEN_ROOM_MAX, isOpenRoom, isTableSeat, type OnlineGameId, type RoomConfig, type SeatView } from '../online/protocol';
 import { seatControllers, useRoomView, type OnlineHandle } from '../online/useOnlineGame';
-import { Icon } from './Icon';
 import { GameLoader, UtttScreen, CheckersScreen, ImposterScreen, MysteryScreen, SketchRoomScreen, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, LowBatteryRoomScreen, MemoryVaultRoomScreen, GrammarRoomScreen, HiddenLinkScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, GoScreen, CorneredScreen, SpadesScreen } from './screens';
 import { colourHex } from './players';
 
@@ -66,48 +65,154 @@ export function normaliseCode(raw: string): string {
   return raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
 }
 
-/** Join screen: a code (pre-filled from a link) and the player's name. */
-/** Room first: make a room from the lobby, share the code, pick the game once people are in. */
-export function CreateRoom({ onCreated, onBack }: { onCreated: (v: SeatView) => void; onBack: () => void }) {
+/**
+ * One screen to open a room or join one by code (lobby Create and Join both land here).
+ * "Pass & play" is the existing one-screen mode: it returns to the game list, where
+ * every game offers Play on this screen. Nothing here claims a room before it exists.
+ */
+export function RoomEntry({ code: given, onCreated, onJoined, onBack }: { code?: string; onCreated: (v: SeatView) => void; onJoined: (v: SeatView) => void; onBack: () => void }) {
   const [name, setName] = useState(savedName);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const ready = name.trim().length > 0 && !busy;
+  const [mode, setMode] = useState<'phones' | 'pass'>('phones');
+  const [code, setCode] = useState(given ?? '');
+  const [busy, setBusy] = useState<'create' | 'join' | 'table' | null>(null);
+  const [error, setError] = useState<{ where: 'create' | 'join'; text: string } | null>(null);
+  const clean = normaliseCode(code).slice(0, 5);
+  const named = name.trim().length > 0;
+  const codeOk = CODE_RE.test(clean);
   const create = async () => {
-    setBusy(true);
+    if (mode === 'pass') return onBack();
+    setBusy('create');
     setError(null);
     rememberName(name.trim());
     const r = await roomCall({ action: 'open', name: name.trim() });
-    setBusy(false);
+    setBusy(null);
     if (r.ok) onCreated(r.view);
-    else setError(r.error);
+    else setError({ where: 'create', text: r.error });
   };
+  const join = async (asTable = false) => {
+    setBusy(asTable ? 'table' : 'join');
+    setError(null);
+    if (!asTable) rememberName(name.trim());
+    const r = asTable ? await roomCall({ action: 'watch', code: clean, name: 'Table screen' }) : await roomCall({ action: 'join', code: clean, name: name.trim() || 'Player' });
+    setBusy(null);
+    if (r.ok) onJoined(r.view);
+    else setError({ where: 'join', text: r.error });
+  };
+  const initial = (name.trim()[0] ?? '?').toUpperCase();
   return (
-    <main className="setup room">
-      <div className="setup-bar">
-        <button className="ghost" onClick={onBack}>
-          ← Games
+    <main className="setup room re-page">
+      <div className="setup-bar re-bar">
+        <button className="re-back" onClick={onBack}>
+          ‹ Home
         </button>
-        <h1>Create a room</h1>
+        <span className="re-title">Create or join</span>
       </div>
+      <h1 className="re-h1">Open a room.</h1>
+      <p className="re-sub">Host a private table or enter a 5-character code to join friends right away.</p>
+
       <form
-        className="join-form"
+        className="re-card"
+        aria-label="Create a new room"
         onSubmit={(e) => {
           e.preventDefault();
-          if (ready) void create();
+          if (named && !busy) void create();
         }}
       >
-        <label>
-          Your name
-          <input value={name} maxLength={16} autoComplete="nickname" onChange={(e) => setName(e.target.value)} />
+        <div className="re-cardhead">
+          <div>
+            <span className="re-eyebrow gold">Start fresh</span>
+            <h2>Create a new room</h2>
+          </div>
+          <span className="re-chip">Up to {OPEN_ROOM_MAX}</span>
+        </div>
+        <label className="re-label" htmlFor="re-name">
+          Your display name
         </label>
-        <p className="note">You get a room code and link to share straight away. Once everyone is in, you pick the game and start it.</p>
-        {error && <p className="warn">{error}</p>}
-        <div className="actions">
-          <button className="primary" type="submit" disabled={!ready}>
-            {busy ? 'Creating…' : 'Create room'}
+        <div className="re-name">
+          <span className="re-avatar" aria-hidden>
+            {initial}
+          </span>
+          <input id="re-name" aria-label="Your name" value={name} maxLength={16} autoComplete="nickname" placeholder="Your name" onChange={(e) => setName(e.target.value)} />
+        </div>
+        <span className="re-label" id="re-mode">
+          How you're playing
+        </span>
+        <div className="re-seg" role="radiogroup" aria-labelledby="re-mode">
+          <button type="button" role="radio" aria-checked={mode === 'phones'} className={mode === 'phones' ? 'on' : ''} onClick={() => setMode('phones')}>
+            <svg aria-hidden viewBox="0 0 24 24" width="18" height="18">
+              <rect x="7" y="3" width="10" height="18" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2" />
+              <path d="M11 18h2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+            Own phones
+          </button>
+          <button type="button" role="radio" aria-checked={mode === 'pass'} className={mode === 'pass' ? 'on' : ''} onClick={() => setMode('pass')}>
+            <svg aria-hidden viewBox="0 0 24 24" width="18" height="18">
+              <rect x="3" y="5" width="18" height="12" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
+              <path d="M9 20h6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+            Pass &amp; play
           </button>
         </div>
+        {mode === 'pass' && <p className="re-note">Pass &amp; play needs no room: pick any game and choose Play on this screen.</p>}
+        {error?.where === 'create' && <p className="warn">{error.text}</p>}
+        <button className="re-primary" type="submit" disabled={mode === 'phones' && (!named || busy !== null)}>
+          {mode === 'pass' ? (
+            'Choose a game →'
+          ) : busy === 'create' ? (
+            'Creating…'
+          ) : (
+            <>
+              <span aria-hidden>+ </span>Create room
+            </>
+          )}
+        </button>
+      </form>
+
+      <div className="re-divider" aria-hidden>
+        <span>Or join with code</span>
+      </div>
+
+      <form
+        className="re-card"
+        aria-label="Join an active room"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (codeOk && named && !busy) void join();
+        }}
+      >
+        <div className="re-cardhead">
+          <div>
+            <span className="re-eyebrow">Have an invite?</span>
+            <h2>Join an active room</h2>
+          </div>
+        </div>
+        <div className="re-code">
+          <input
+            aria-label="Room code"
+            value={clean}
+            maxLength={7}
+            autoCapitalize="characters"
+            autoComplete="off"
+            spellCheck={false}
+            inputMode="text"
+            onChange={(e) => setCode(e.target.value)}
+          />
+          <div className="re-boxes" aria-hidden>
+            {[0, 1, 2, 3, 4].map((i) => (
+              <span key={i} className={`re-box ${i === Math.min(clean.length, 4) ? 'cur' : ''} ${clean[i] ? 'full' : ''}`}>
+                {clean[i] ?? ''}
+              </span>
+            ))}
+          </div>
+        </div>
+        {!named && codeOk && <p className="re-note">Add your display name above to join.</p>}
+        {error?.where === 'join' && <p className="warn">{error.text}</p>}
+        <button className="re-outline" type="submit" disabled={!codeOk || !named || busy !== null}>
+          {busy === 'join' ? 'Joining…' : codeOk ? `Join room ${clean} →` : 'Join'}
+        </button>
+        <button className="re-link" type="button" disabled={!codeOk || busy !== null} onClick={() => void join(true)}>
+          Join as the table screen (Spades on a TV or tablet)
+        </button>
       </form>
     </main>
   );
@@ -279,67 +384,129 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
     else setError(r.error);
   };
 
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard blocked: the code is on screen */
+    }
+  };
+  const seatsTotal = open ? OPEN_ROOM_MAX : view.config.seats.length;
+  const filled = open ? players.length : view.config.seats.filter((k, i) => k !== 'remote' || view.members.some((m) => m.seat === i)).length;
+  const rows = open
+    ? players.map((m) => ({ key: m.seat, name: m.name, member: m, kind: 'remote' as const, colour: undefined as string | undefined }))
+    : view.config.profiles.map((p, i) => ({ key: i, name: p.name, member: view.members.find((m) => m.seat === i), kind: view.config.seats[i]!, colour: colourHex(p.colour) }));
+  const variant = variantLabel(game, view.config.variant);
+  // The house rules the host actually chose, as labelled at setup.
+  const ruleLabels = (game?.settings ?? []).flatMap((st) => {
+    const o = st.options.find((x) => x.id === view.config.settings?.[st.id]);
+    return o ? [o.label] : [];
+  });
+  const status = !amHost ? (open ? `Waiting for ${hostName} to pick a game.` : waitingFor > 0 ? `Waiting for ${waitingFor} more to join.` : `Waiting for ${hostName} to start.`) : null;
+
   return (
-    <main className={`setup room ${game?.theme ?? ''}`}>
-      <div className="setup-bar">
-        <button className="ghost" onClick={onExit}>
-          ← Leave
+    <main className={`setup room wr-page ${game?.theme ?? ''}`}>
+      <div className="setup-bar wr-bar">
+        <button className="re-back" onClick={onExit}>
+          ‹ Leave
         </button>
-        <h1>{game?.name ?? 'Room'}</h1>
+        <span className={`wr-live ${live ? 'on' : ''}`}>
+          <i aria-hidden /> {live ? 'Live lobby' : 'Connecting…'}
+        </span>
       </div>
 
-      <section className="room-code" aria-label="Room code">
-        <p>Room code</p>
+      <section className="wr-invite room-code" aria-label="Room code">
+        <span className="wr-eyebrow">Room invite code</span>
         <strong>{view.code}</strong>
-        <button className="secondary" onClick={() => void share()}>
-          {copied ? 'Link copied' : 'Share link'}
-        </button>
-        <span className={`live ${live ? 'on' : ''}`}>{live ? 'Connected' : 'Connecting…'}</span>
+        <span className="wr-link">{link.replace(/^https?:\/\//, '')}</span>
+        <div className="wr-actions">
+          <button className="wr-share" aria-label="Share link" onClick={() => void share()}>
+            <svg aria-hidden viewBox="0 0 24 24" width="18" height="18">
+              <path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Share
+          </button>
+          <button className="wr-copy" onClick={() => void copy()}>
+            <svg aria-hidden viewBox="0 0 24 24" width="18" height="18">
+              <rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
+              <path d="M5 15V6a2 2 0 0 1 2-2h8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+            {copied ? 'Copied' : 'Copy'}
+          </button>
+        </div>
       </section>
 
-      <section className="room-game" aria-label="Game">
-        {open ? (
-          <p>{amHost ? 'No game yet. Share the code, then pick a game when everyone is in.' : `No game yet. ${hostName} picks the game.`}</p>
-        ) : (
-          <p>
-            Playing next: <strong>{game?.name ?? view.config.game}</strong>
-            {variantLabel(game, view.config.variant) && <span> · {variantLabel(game, view.config.variant)}</span>}
-          </p>
-        )}
+      <section className="wr-game room-game" aria-label="Game">
+        <span className="wr-gameicon" aria-hidden>
+          {game ? game.name[0] : '?'}
+        </span>
+        <div className="wr-gametext">
+          <span className="wr-eyebrow blue">{open ? 'No game yet' : 'Queued game'}</span>
+          {open ? (
+            <p>{amHost ? 'No game yet. Share the code, then pick a game when everyone is in.' : `No game yet. ${hostName} picks the game.`}</p>
+          ) : (
+            <>
+              <h1 className="wr-gamename">{game?.name ?? view.config.game}</h1>
+              <span className="wr-gamesub">
+                {[`${view.config.seats.length} players`, variant, ...ruleLabels].filter(Boolean).join(' · ')}
+              </span>
+            </>
+          )}
+        </div>
         {amHost && (
-          <button className={open ? 'primary' : 'secondary'} onClick={() => setPicking(true)}>
-            {open ? 'Pick a game' : 'Pick another game'}
+          <button className={open ? 'wr-pick' : 'wr-change'} onClick={() => setPicking(true)}>
+            {open ? 'Pick a game' : 'Change'}
           </button>
         )}
       </section>
 
-      <ol className="seats">
-        {view.config.profiles.map((p, i) => {
-          const kind = view.config.seats[i];
-          const member = view.members.find((m) => m.seat === i);
-          const who =
+      <div className="wr-listhead">
+        <h2>Players in room</h2>
+        <span>
+          {filled} / {seatsTotal} seats
+        </span>
+      </div>
+      <ol className="wr-list seats">
+        {rows.map(({ key, name, member, kind, colour }) => {
+          const isMe = key === view.seat;
+          const shown = kind === 'remote' ? (member?.name ?? 'Open seat') : name;
+          const sub =
             kind === 'remote'
               ? member
-                ? `${member.name}${i === view.seat ? ' (you)' : ''}${member.userId === view.host ? ' · host' : ''}${member.stats ? ' · stats saved' : ''}`
+                ? [isMe ? 'You' : null, member.stats ? 'Stats saved' : null].filter(Boolean).join(' · ') || 'In the room'
                 : 'Waiting to join…'
               : `Computer · ${kind === 'simple' ? 'Simple' : 'Challenging'}`;
           return (
-            <li key={i} className={`seat room-seat ${kind === 'remote' && !member ? 'empty' : ''}`} style={{ '--seat': colourHex(p.colour) } as CSSProperties}>
-              <div className="seat-head">
-                <span className="seat-badge">
-                  <Icon id={p.icon} title={p.name} />
+            <li key={key} className={`wr-row room-seat ${kind === 'remote' && !member ? 'empty' : ''}`} style={colour ? ({ '--seat': colour } as CSSProperties) : undefined}>
+              <span className={`wr-avatar ${isMe ? 'me' : ''}`} aria-hidden>
+                {shown[0]?.toUpperCase() ?? '?'}
+              </span>
+              <div className="wr-who">
+                <span className="wr-name">
+                  {shown}
+                  {member && member.userId === view.host && <span className="wr-host">★ Host</span>}
                 </span>
-                <span className="room-who">{who}</span>
-                {i === view.seat && member && !member.stats && (
-                  <button className="secondary small" onClick={() => setLocking(true)}>
-                    Save my stats
-                  </button>
-                )}
+                <span className="wr-sub">{sub}</span>
               </div>
+              {isMe && member && !member.stats && (
+                <button className="wr-save" onClick={() => setLocking(true)}>
+                  Save my stats
+                </button>
+              )}
             </li>
           );
         })}
       </ol>
+      {open && players.length < OPEN_ROOM_MAX && (
+        <p className="wr-more">
+          <span>
+            + Up to {OPEN_ROOM_MAX - players.length} more can join with the code
+          </span>
+          <b>{view.code}</b>
+        </p>
+      )}
       {tables.length > 0 && (
         <p className="note table-screens">
           Table screen{tables.length > 1 ? 's' : ''}: {tables.map((t) => (t.seat === view.seat ? `${t.name} (this screen)` : t.name)).join(', ')} · shows the table, never anyone’s cards
@@ -349,18 +516,26 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
 
       {notice && <p className="note good">{notice}</p>}
       {error && <p className="warn">{error}</p>}
-      <div className="actions">
-        <button className="secondary" onClick={() => setShowStats(true)}>
-          Stats
-        </button>
+      <div className="wr-foot">
+        <div className="wr-footline">
+          {status ? (
+            <p className="note room-wait" role="status">
+              {status}
+            </p>
+          ) : (
+            <span>{open ? 'Pick a game to start' : waitingFor > 0 ? `Waiting for ${waitingFor} more to join` : 'Everyone is in'}</span>
+          )}
+          <span>Only the host starts</span>
+        </div>
         {amHost && !open && (
-          <button className="primary" disabled={waitingFor > 0} onClick={() => void start()}>
-            {waitingFor > 0 ? `Waiting for ${waitingFor} more` : 'Start game'}
+          <button className="wr-start" aria-label={waitingFor > 0 ? `Waiting for ${waitingFor} more` : 'Start game'} disabled={waitingFor > 0} onClick={() => void start()}>
+            {waitingFor > 0 ? `Waiting for ${waitingFor} more` : `▶ Start ${game?.name ?? 'game'}`}
           </button>
         )}
+        <button className="re-link" onClick={() => setShowStats(true)}>
+          Player stats
+        </button>
       </div>
-      {!amHost && <p className="note room-wait" role="status">{open ? `Waiting for ${hostName} to pick a game.` : waitingFor > 0 ? `Waiting for ${waitingFor} more to join.` : `Waiting for ${hostName} to start.`}</p>}
-      <p className="note">The host picks the game and starts it. New people can join with the code while you are here.</p>
       {locking && me && (
         <LockInSheet
           theme={game?.theme}

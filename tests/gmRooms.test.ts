@@ -10,7 +10,9 @@ import { defaultProfile } from '../src/ui/players';
 import { isSolve, type LbRoomState } from '../src/games/lowbattery/room';
 import { isRightAnswer, type MvRoomState } from '../src/games/memoryvault/room';
 import { answerOf, type MvCard, type MvPic } from '../src/games/memoryvault/rules';
-import type { GsRoomState } from '../src/games/grammar/room';
+import { answerMs, type GsRoomState } from '../src/games/grammar/room';
+import { openCard } from '../src/games/grammar/judge';
+import { GS_QUESTIONS } from '../src/games/grammar/questions';
 import { cardOf } from '../src/games/grammar/rules';
 import type { GsAnswer } from '../src/games/grammar/judge';
 import type { GsQuestion } from '../src/games/grammar/questions';
@@ -248,6 +250,15 @@ describe('Grammar & Spelling room: the computer is the Game Master', () => {
     rs = (await r.wait()).game as GsRoomState; // seat 1 never answers
     expect(rs.g.phase).toBe('result');
     expect(rs.g.scores[1]).toBe(-v / 2);
+  });
+
+  it('paragraph answer time grows with its length, and a phone shows the same clock as the server', () => {
+    for (const q of GS_QUESTIONS.filter((x) => x.kind === 'para')) {
+      const ms = answerMs(q);
+      expect(ms).toBeGreaterThanOrEqual(90_000);
+      expect(ms).toBeLessThanOrEqual(180_000);
+      expect(answerMs(openCard(q))).toBe(ms);
+    }
   });
 
   it('a paragraph answered in part scores per mistake found', async () => {

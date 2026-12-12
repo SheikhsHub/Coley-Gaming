@@ -40,9 +40,13 @@ export type GsRoomMove =
   | { kind: 'buzz' }
   | { kind: 'answer'; answer: GsAnswer };
 
-/** Seconds to answer once buzzed: typing a paragraph takes longer than tapping a word. */
+/**
+ * Time to answer once buzzed: typing a paragraph takes longer than tapping a word. A paragraph gets
+ * 40 seconds plus 3 a word (90 to 180 seconds), from its length only: the number of mistakes stays
+ * hidden, as the card intends.
+ */
 export function answerMs(q: GsQuestion): number {
-  if (q.kind === 'para') return 75_000;
+  if (q.kind === 'para') return Math.min(180_000, Math.max(90_000, 40_000 + 3000 * (q.show ?? '').trim().split(/\s+/).length));
   if (q.kind === 'rw' || q.t === 'spot') return 45_000;
   if (q.t === 'colloc') return 15_000;
   return 30_000;

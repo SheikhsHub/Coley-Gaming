@@ -51103,9 +51103,13 @@ function act$1(state, a, ctx) {
 var GSR_READY_MS = 6e3;
 var GSR_LEVELS_MS = 2e4;
 var GSR_RESULT_MS = 7e3;
-/** Seconds to answer once buzzed: typing a paragraph takes longer than tapping a word. */
+/**
+* Time to answer once buzzed: typing a paragraph takes longer than tapping a word. A paragraph gets
+* 40 seconds plus 3 a word (90 to 180 seconds), from its length only: the number of mistakes stays
+* hidden, as the card intends.
+*/
 function answerMs(q) {
-	if (q.kind === "para") return 75e3;
+	if (q.kind === "para") return Math.min(18e4, Math.max(9e4, 4e4 + 3e3 * (q.show ?? "").trim().split(/\s+/).length));
 	if (q.kind === "rw" || q.t === "spot") return 45e3;
 	if (q.t === "colloc") return 15e3;
 	return 3e4;

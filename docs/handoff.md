@@ -1,8 +1,43 @@
 # Handoff — Porchlight (Coley-Gaming)
 
-Last updated 2026-12-11. Production commit `c3599e9`.
+Last updated 2026-12-12. Production commit `c3599e9` (unchanged). Review candidate `355c407` on `claude/porchlight-quality`.
 
 Read this first, then `CLAUDE.md`, `docs/build-brief.md` and `docs/decisions.md`.
+
+## Next milestone: private iPhone test build
+
+**Build under test:** `355c407` (branch `claude/porchlight-quality`, not merged, not deployed to production). It adds, on top of production: room-first rooms (Create a room → share code/link → host picks and starts), host-only pick/start, Spades table-screen privacy, lazy-loaded games (initial JS 345 KB), the Hidden Link pass rule, and Spades + Checkers featured cards. Owner sign-off pending on decisions 12–14.
+
+**Evidence on `355c407`:** `npm run verify` passed (39 test files, 334 tests, web and server builds). Room-first, reconnect, back-to-lobby and table privacy pass against the in-memory room server and in jsdom screen tests. Lobby layout, keyboard order and contrast checked at 1280, 390 and 320 px. **Not yet tested:** any real iPhone, two devices, live Supabase updates, saved stats against a real database.
+
+**Shortest path (each step reuses the same web build):**
+
+| Step | What | Needs | Blocked by |
+|---|---|---|---|
+| A | Two iPhones in Safari against a test deployment of `355c407`; run the four tests below | Safe test backend; a link testers can open | Test backend, preview access |
+| B | Same build in a native iOS shell (Capacitor, pointed at the test deployment URL), installed from Xcode onto the two test phones; rerun the four tests plus backgrounding | A Mac with Xcode, a free Apple ID (free provisioning: the app expires after 7 days) | Owner approval to add Capacitor (new dependency) |
+| C | Same shell to family through TestFlight internal testing (no App Review for internal testers; each tester is added as an App Store Connect user) | Apple Developer Program ($99/yr) | Apple enrollment |
+
+The four tests are identical in Safari and in the shell, because both use WebKit and the room logic runs on the server. That is why step A gives credible evidence before any Apple account exists.
+
+**Two-device tests (synthetic names and PINs only; phones A and B):**
+1. *Room-first invite:* A taps Create a room and shares the link by Messages. B opens the link, joins before a game is picked, and sees "Waiting for … to pick a game" with no Pick or Start. A picks a game that doesn't fit (sees ✕ and the reason; nobody leaves), then a fitting one, then starts. Pass: both phones enter the same game.
+2. *Reconnect:* mid-game, B locks the phone for 60 s, then switches apps, then closes the Safari tab and reopens the site. Pass: each time B returns to the same seat and game, and A sees B's next move live.
+3. *Table privacy (Spades):* A joins as a player (computers fill the other seats) and B joins as the table screen. Pass: B shows only card backs, counts, trick and score; A shows only its own hand. Repeat with both as players: each phone shows only its own 13 cards.
+4. *Saved stats:* A and B each tap Save my stats with a synthetic name and PIN, finish one game, then open Stats on both phones. Pass: the win and loss appear for both names. Then reload B and check the stats are still there.
+
+**Blockers and owner actions:**
+- **Safe test backend (blocks A).** Vercel previews currently use the production Supabase project (checked 2026-12-12: `VITE_SUPABASE_URL`, the publishable key and `SUPABASE_SECRET_KEY` are scoped to production *and* preview). Testing on a preview would write rooms and stats into the family's production data. Owner fix: create a second, free Supabase project; run `supabase/setup.sql` there; turn on Anonymous sign-ins; add the three variables as Preview values scoped to the branch `claude/porchlight-quality`; redeploy that branch. Never put the secret key in chat or Git.
+- **Preview access (blocks A).** Previews are behind Vercel login (`ssoProtection: all_except_custom_domains`). Testers need a Vercel share link for that deployment, or a protection setting changed. The owner decides; both are account actions.
+- **Capacitor (blocks B).** This adds `@capacitor/core`, `@capacitor/cli` and `@capacitor/ios` plus an `ios/` project. It needs owner approval. Pointing the shell at the deployment URL means no app code changes for steps B and C.
+- **Apple enrollment (blocks C).** Enroll now: an individual enrollment is usually fastest; an organisation needs a D-U-N-S number, which can take weeks (UNVERIFIED current timing). It costs money, so the owner decides.
+
+**Before App Store preparation on January 15 (known gaps, not for the private test):**
+- App Review rejects thin website wrappers (guideline 4.2). Ship the web build inside the app instead of a remote URL.
+- That requires an absolute API address in place of `fetch('/api/room')`, CORS on `/api/room`, and a fixed web address for invite links (today `roomLink` uses the page origin).
+- Opening invite links straight in the app needs Universal Links, which need enrollment.
+- Still needed: app icon, final name (Porchlight is not trademark-checked), and the privacy answers (anonymous sign-in, saved stats).
+- Open items 4 and 6 must be closed before any public listing: real family names in Murder Mystery, and copyrighted picture packs.
 
 ## Where things are
 
@@ -57,7 +92,7 @@ Read this first, then `CLAUDE.md`, `docs/build-brief.md` and `docs/decisions.md`
 
 ## Verification
 
-- **Gate:** `npm run verify` (tsc + vitest + build) passed on every commit. It currently runs 293 tests.
+- **Gate:** `npm run verify` (tsc + vitest + build) passed on every commit. It runs 293 tests on production `c3599e9` and 334 on review `355c407`.
 - **Browser checks (Playwright):**
   - All 22 games open and play locally with no page errors.
   - The live lobby tabs read: See all 22, Board 7, Cards 4, Dice & Domino 2, Brain Training 5, Expression 4 (corrected 2026-12-11; the counts sum to 22).

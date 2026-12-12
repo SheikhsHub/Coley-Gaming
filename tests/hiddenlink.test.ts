@@ -7,12 +7,17 @@ const r = () => seededRng(21);
 const grp = (g: number) => ({ kind: 'group' as const, tiles: [g * 3, g * 3 + 1, g * 3 + 2] });
 
 describe('Hidden Link', () => {
-  it('has nine tiles in three groups for every puzzle', () => {
+  it('has twelve unique tiles in four groups of three with four different links, for every puzzle', () => {
     expect(PUZZLES.length).toBeGreaterThanOrEqual(40);
     for (const p of PUZZLES) {
-      expect(p.groups).toHaveLength(3);
+      expect(p.groups).toHaveLength(4);
       for (const g of p.groups) expect(g.items).toHaveLength(3);
+      const items = p.groups.flatMap((g) => g.items.map((i) => i.trim().toLowerCase()));
+      expect(new Set(items).size).toBe(12);
+      expect(new Set(p.groups.map((g) => g.link.toLowerCase())).size).toBe(4);
     }
+    const s = createState(2, {}, r());
+    expect([...s.boards[0]!.order].sort((a, b) => a - b)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
   });
 
   it('climbs in difficulty and gives decoy links from other puzzles', () => {
@@ -57,20 +62,24 @@ describe('Hidden Link', () => {
     expect(s.idx).toBe(2);
   });
 
-  it('asks for the last link after two groups and pays half', () => {
+  it('asks for the fourth link after three groups and pays half', () => {
     let s = createState(2, {}, r());
     const v = puzzleOf(s).v;
     s = applyMove(s, 0, grp(0), r()).state;
     s = applyMove(s, 1, grp(2), r()).state;
+    expect(s.phase).toBe('groups'); // two found: still hunting
+    s = applyMove(s, 1, grp(3), r()).state;
     expect(s.phase).toBe('link');
     expect(lastGroup(s)).toBe(1);
+    expect(() => applyMove(s, 0, { kind: 'group', tiles: [3, 4, 5] } as never, r())).toThrow();
     const real = puzzleOf(s).groups[1]!.link;
     expect(s.options).toContain(real);
     const wrong = s.options.find((o) => o !== real)!;
     s = applyMove(s, 0, { kind: 'link', pick: wrong }, r()).state;
     expect(canMove(s, 0)).toBe(false);
     const t = applyMove(s, 1, { kind: 'link', pick: real }, r()).state;
-    expect(t.scores).toEqual([v, v + v / 2]);
+    expect(t.scores).toEqual([v, 2 * v + v / 2]);
+    expect(t.last!.solved.map((f) => f.g).sort()).toEqual([0, 1, 2, 3]);
     expect(t.idx).toBe(1);
   });
 

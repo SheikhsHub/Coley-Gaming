@@ -1,10 +1,11 @@
 /**
  * Hidden Link, 2–4 players.
  *
- * Nine tiles hide three groups of three, and every puzzle has a red herring.
+ * Twelve tiles hide four groups of three. Some tiles look as if they fit a
+ * group they don't; the game never says which, or how many.
  * - Pick three tiles that belong together: +200, 400 or 600 by difficulty.
  * - Wrong: lose half, and sit out until everyone else has tried or a group falls.
- * - When two groups are found, the last three stand alone: first to pick what
+ * - When three groups are found, the last three stand alone: first to pick what
  *   links them wins half. A wrong pick sits you out of that question.
  * If the clock runs out, groups still standing score nothing. Highest score
  * after the last puzzle wins; a tie goes to sudden-death puzzles.
@@ -16,6 +17,10 @@ import { shuffle } from '../../engine/rng';
 import { PUZZLES, type LinkPuzzle } from './puzzles';
 
 import { LINK_PUZZLE_COUNTS as PUZZLE_COUNTS } from '../options';
+
+/** Groups per puzzle, three tiles each. */
+export const GROUPS = 4;
+const ALL = Array.from({ length: GROUPS }, (_, g) => g);
 export { PUZZLE_COUNTS };
 
 export interface HiddenLinkOptions {
@@ -73,11 +78,11 @@ export const isSudden = (s: Pick<HiddenLinkState, 'idx' | 'total'>) => s.idx >= 
 export const tileText = (p: LinkPuzzle, t: number) => p.groups[Math.floor(t / 3)]!.items[t % 3]!;
 export const atOf = (s: Pick<HiddenLinkState, 'idx' | 'phase' | 'solved'>) => `${s.idx}:${s.phase}:${s.solved.length}`;
 /** The group not yet found. */
-export const lastGroup = (s: Pick<HiddenLinkState, 'solved'>) => [0, 1, 2].find((g) => !s.solved.some((f) => f.g === g))!;
+export const lastGroup = (s: Pick<HiddenLinkState, 'solved'>) => ALL.find((g) => !s.solved.some((f) => f.g === g))!;
 
 function makeBoard(p: number, rng: Rng): Board {
   const others = shuffle(PUZZLES.flatMap((q, i) => (i === p ? [] : q.groups.map((g) => g.link))), rng);
-  return { p, order: shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8], rng), decoys: others.slice(0, 2) };
+  return { p, order: shuffle(Array.from({ length: GROUPS * 3 }, (_, t) => t), rng), decoys: others.slice(0, 2) };
 }
 
 export function createState(players: number, options: HiddenLinkOptions, rng: Rng): HiddenLinkState {
@@ -132,7 +137,7 @@ export function legalMoves(s: HiddenLinkState, seat: Seat): HiddenLinkMove[] {
   if (!canMove(s, seat)) return [];
   const at = atOf(s);
   if (s.phase === 'link') return s.options.map((pick) => ({ kind: 'link', pick, at }));
-  const open = [0, 1, 2].filter((g) => !s.solved.some((f) => f.g === g));
+  const open = ALL.filter((g) => !s.solved.some((f) => f.g === g));
   return [{ kind: 'pass', at }, ...open.map((g) => ({ kind: 'group' as const, tiles: [g * 3, g * 3 + 1, g * 3 + 2], at }))];
 }
 
@@ -173,7 +178,7 @@ function play(state: HiddenLinkState, seat: Seat, move: HiddenLinkMove, rng: Rng
   }
 
   const tiles = move?.kind === 'group' ? move.tiles : null;
-  if (!Array.isArray(tiles) || tiles.length !== 3 || new Set(tiles).size !== 3 || tiles.some((t) => !Number.isInteger(t) || t < 0 || t > 8 || state.solved.some((f) => f.g === Math.floor(t / 3)))) {
+  if (!Array.isArray(tiles) || tiles.length !== 3 || new Set(tiles).size !== 3 || tiles.some((t) => !Number.isInteger(t) || t < 0 || t >= GROUPS * 3 || state.solved.some((f) => f.g === Math.floor(t / 3)))) {
     throw new Error('Pick three tiles that are still open.');
   }
   const g = Math.floor(tiles[0]! / 3);
@@ -181,7 +186,7 @@ function play(state: HiddenLinkState, seat: Seat, move: HiddenLinkMove, rng: Rng
     const solved = [...state.solved, { g, seat }];
     events.push({ kind: 'found', seat, g });
     let s: HiddenLinkState = { ...state, scores: score(v), solved, locked: [] };
-    if (solved.length === 2) {
+    if (solved.length === GROUPS - 1) {
       const real = puzzleOf(s).groups[lastGroup(s)]!.link;
       s = { ...s, phase: 'link', options: shuffle([real, ...boardOf(s).decoys], rng) };
       events.push({ kind: 'link' });
@@ -211,7 +216,7 @@ export function chooseMove(s: HiddenLinkState, _seat: Seat, level: AiLevel, rng:
     const wrong = s.options.filter((o) => o !== real);
     return { kind: 'link', pick: rng() < sharp + 0.2 ? real : wrong[Math.floor(rng() * wrong.length)]!, at };
   }
-  const open = [0, 1, 2].filter((g) => !s.solved.some((f) => f.g === g));
+  const open = ALL.filter((g) => !s.solved.some((f) => f.g === g));
   const roll = rng();
   if (roll < sharp) {
     const g = open[Math.floor(rng() * open.length)]!;

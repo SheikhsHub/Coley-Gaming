@@ -1979,6 +1979,14 @@ var PUZZLES$2 = [
 					"Kelly",
 					"Michelle"
 				]
+			},
+			{
+				"link": "TLC members",
+				"items": [
+					"T-Boz",
+					"Left Eye",
+					"Chilli"
+				]
 			}
 		],
 		"herring": "Grumpy sounds like a Spice Girl nickname, but there are only five Spice names and none is Grumpy."
@@ -2008,6 +2016,14 @@ var PUZZLES$2 = [
 					"Razr",
 					"Sidekick",
 					"Chocolate"
+				]
+			},
+			{
+				"link": "Portable music players",
+				"items": [
+					"Walkman",
+					"Discman",
+					"Zune"
 				]
 			}
 		],
@@ -2039,6 +2055,14 @@ var PUZZLES$2 = [
 					"Niles",
 					"Mr. Belvedere"
 				]
+			},
+			{
+				"link": "Sitcom housekeepers",
+				"items": [
+					"Alice",
+					"Florence",
+					"Rosario"
+				]
 			}
 		],
 		"herring": "Monk's is Seinfeld's diner, not a person. Wilson is Tim Taylor's fence neighbor."
@@ -2068,6 +2092,14 @@ var PUZZLES$2 = [
 					"Soaker",
 					"Nintendo",
 					"Bowl"
+				]
+			},
+			{
+				"link": "Play ___",
+				"items": [
+					"Station",
+					"Doh",
+					"Ground"
 				]
 			}
 		],
@@ -2099,6 +2131,14 @@ var PUZZLES$2 = [
 					"Geri",
 					"Emma"
 				]
+			},
+			{
+				"link": "The Beatles",
+				"items": [
+					"John",
+					"Paul",
+					"Ringo"
+				]
 			}
 		],
 		"herring": "Lisa could be Left Eye (Lisa Lopes), but the rappers already have three: Jay-Z, Eminem, 50 Cent."
@@ -2128,6 +2168,14 @@ var PUZZLES$2 = [
 					"Jordan",
 					"Jackson",
 					"Scott"
+				]
+			},
+			{
+				"link": "Famous Kevins",
+				"items": [
+					"Hart",
+					"Bacon",
+					"Garnett"
 				]
 			}
 		],
@@ -2159,6 +2207,14 @@ var PUZZLES$2 = [
 					"Chips Ahoy!",
 					"Nutter Butter"
 				]
+			},
+			{
+				"link": "Candy bars",
+				"items": [
+					"Snickers",
+					"Twix",
+					"Milky Way"
+				]
 			}
 		],
 		"herring": "Chips Ahoy! says chips but it's a cookie."
@@ -2188,6 +2244,14 @@ var PUZZLES$2 = [
 					"Shaq",
 					"Fisher",
 					"Horry"
+				]
+			},
+			{
+				"link": "2004 Pistons champions",
+				"items": [
+					"Billups",
+					"Wallace",
+					"Hamilton"
 				]
 			}
 		],
@@ -2219,6 +2283,14 @@ var PUZZLES$2 = [
 					"Pinky",
 					"Speedy"
 				]
+			},
+			{
+				"link": "Cartoon ducks",
+				"items": [
+					"Donald",
+					"Daffy",
+					"Darkwing"
+				]
 			}
 		],
 		"herring": "Tom and Jerry go together but split up. Pinky is a mouse from Pinky and the Brain."
@@ -2248,6 +2320,14 @@ var PUZZLES$2 = [
 					"Kart",
 					"Party",
 					"Sunshine"
+				]
+			},
+			{
+				"link": "Pokémon Gen 3 games",
+				"items": [
+					"Ruby",
+					"Sapphire",
+					"Emerald"
 				]
 			}
 		],
@@ -2279,6 +2359,14 @@ var PUZZLES$2 = [
 					"Phillip",
 					"Naveen"
 				]
+			},
+			{
+				"link": "Disney princesses",
+				"items": [
+					"Ariel",
+					"Jasmine",
+					"Mulan"
+				]
 			}
 		],
 		"herring": "Abu and Jafar are both from Aladdin."
@@ -2308,6 +2396,14 @@ var PUZZLES$2 = [
 					"NSYNC",
 					"98 Degrees",
 					"O-Town"
+				]
+			},
+			{
+				"link": "'90s hip-hop groups",
+				"items": [
+					"Wu-Tang Clan",
+					"Naughty by Nature",
+					"Bone Thugs-n-Harmony"
 				]
 			}
 		],
@@ -2339,6 +2435,14 @@ var PUZZLES$2 = [
 					"Question",
 					"Shaq Attaq"
 				]
+			},
+			{
+				"link": "Converse sneakers",
+				"items": [
+					"Chuck Taylor",
+					"Weapon",
+					"One Star"
+				]
 			}
 		],
 		"herring": "Shaq Attaq was Reebok, and the Question was Iverson's Reebok."
@@ -2368,6 +2472,14 @@ var PUZZLES$2 = [
 					"Wayne",
 					"Kent",
 					"Prince"
+				]
+			},
+			{
+				"link": "Spider-Man characters' last names",
+				"items": [
+					"Parker",
+					"Osborn",
+					"Watson"
 				]
 			}
 		],
@@ -2399,6 +2511,14 @@ var PUZZLES$2 = [
 					"Sailor Moon",
 					"Gundam Wing"
 				]
+			},
+			{
+				"link": "Fox Kids shows",
+				"items": [
+					"Power Rangers",
+					"Goosebumps",
+					"Batman: The Animated Series"
+				]
 			}
 		],
 		"herring": "Doug later moved to Disney, but it started on Nickelodeon."
@@ -2428,6 +2548,14 @@ var PUZZLES$2 = [
 					"Gushers",
 					"Roll-Ups",
 					"by the Foot"
+				]
+			},
+			{
+				"link": "Gummy ___",
+				"items": [
+					"Bears",
+					"Worms",
+					"Sharks"
 				]
 			}
 		],
@@ -2459,6 +2587,14 @@ var PUZZLES$2 = [
 					"Moon Shoes",
 					"Pogo Ball"
 				]
+			},
+			{
+				"link": "Building toys",
+				"items": [
+					"LEGO",
+					"K'NEX",
+					"Lincoln Logs"
+				]
 			}
 		],
 		"herring": "Mouse Trap and Hungry Hungry Hippos sound like animals."
@@ -2488,6 +2624,14 @@ var PUZZLES$2 = [
 					"Abercrombie",
 					"Gap",
 					"Aéropostale"
+				]
+			},
+			{
+				"link": "Sportswear brands",
+				"items": [
+					"Starter",
+					"Champion",
+					"Fila"
 				]
 			}
 		],
@@ -2519,6 +2663,14 @@ var PUZZLES$2 = [
 					"360",
 					"One"
 				]
+			},
+			{
+				"link": "Movies with number titles",
+				"items": [
+					"300",
+					"2012",
+					"21"
+				]
 			}
 		],
 		"herring": "One looks like a number but it's the Xbox One. Blink-182, Matchbox 20, Sum 41. Nintendo 64, Xbox 360, Xbox One."
@@ -2548,6 +2700,14 @@ var PUZZLES$2 = [
 					"Mustang",
 					"Explorer",
 					"Focus"
+				]
+			},
+			{
+				"link": "Chevy models",
+				"items": [
+					"Impala",
+					"Malibu",
+					"Tahoe"
 				]
 			}
 		],
@@ -2579,6 +2739,14 @@ var PUZZLES$2 = [
 					"Woody",
 					"Captain Miller"
 				]
+			},
+			{
+				"link": "Denzel Washington roles",
+				"items": [
+					"Alonzo Harris",
+					"Malcolm X",
+					"Coach Boone"
+				]
 			}
 		],
 		"herring": "Captain Hiller (Independence Day) and Captain Miller (Saving Private Ryan)."
@@ -2608,6 +2776,14 @@ var PUZZLES$2 = [
 					"Jeezy",
 					"Buck",
 					"MC"
+				]
+			},
+			{
+				"link": "MC ___ rappers",
+				"items": [
+					"Hammer",
+					"Lyte",
+					"Ren"
 				]
 			}
 		],
@@ -2639,6 +2815,14 @@ var PUZZLES$2 = [
 					"Bieber",
 					"Guarini"
 				]
+			},
+			{
+				"link": "Famous Chrises",
+				"items": [
+					"Rock",
+					"Pratt",
+					"Hemsworth"
+				]
 			}
 		],
 		"herring": "Jessica Biel married Justin Timberlake. Justin Guarini was the American Idol runner-up."
@@ -2668,6 +2852,14 @@ var PUZZLES$2 = [
 					"Whopper",
 					"Croissan'wich",
 					"Chicken Fries"
+				]
+			},
+			{
+				"link": "McDonald's",
+				"items": [
+					"Big Mac",
+					"McRib",
+					"Filet-O-Fish"
 				]
 			}
 		],
@@ -2699,6 +2891,14 @@ var PUZZLES$2 = [
 					"Bruce",
 					"Crush"
 				]
+			},
+			{
+				"link": "Monsters, Inc. characters",
+				"items": [
+					"Sulley",
+					"Mike",
+					"Boo"
+				]
 			}
 		],
 		"herring": "Hamm and Donkey are both animals from different movies."
@@ -2728,6 +2928,14 @@ var PUZZLES$2 = [
 					"Alec",
 					"Stephen",
 					"Billy"
+				]
+			},
+			{
+				"link": "Wayans siblings",
+				"items": [
+					"Keenen",
+					"Damon",
+					"Marlon"
 				]
 			}
 		],
@@ -2759,6 +2967,14 @@ var PUZZLES$2 = [
 					"Trelawny",
 					"Portland"
 				]
+			},
+			{
+				"link": "Jamaican sprinters",
+				"items": [
+					"Bolt",
+					"Fraser-Pryce",
+					"Blake"
+				]
 			}
 		],
 		"herring": "Shaggy sounds like Scooby-Doo. Portland sounds like Oregon."
@@ -2788,6 +3004,14 @@ var PUZZLES$2 = [
 					"Ash",
 					"Misty",
 					"Brock"
+				]
+			},
+			{
+				"link": "Street Fighter characters",
+				"items": [
+					"Ryu",
+					"Ken",
+					"Chun-Li"
 				]
 			}
 		],
@@ -2819,6 +3043,14 @@ var PUZZLES$2 = [
 					"Singer",
 					"Planner"
 				]
+			},
+			{
+				"link": "'___ Story' movies",
+				"items": [
+					"Toy",
+					"Love",
+					"West Side"
+				]
 			}
 		],
 		"herring": "Breakfast sounds like it belongs with a day. The Wedding Singer, The Wedding Planner, Wedding Crashers."
@@ -2848,6 +3080,14 @@ var PUZZLES$2 = [
 					"Gmail",
 					"Maps",
 					"Chrome"
+				]
+			},
+			{
+				"link": "Adobe apps",
+				"items": [
+					"Photoshop",
+					"Acrobat",
+					"Illustrator"
 				]
 			}
 		],
@@ -2879,6 +3119,14 @@ var PUZZLES$2 = [
 					"The Patriot",
 					"Brokeback Mountain"
 				]
+			},
+			{
+				"link": "Sarah Michelle Gellar movies",
+				"items": [
+					"Cruel Intentions",
+					"Simply Irresistible",
+					"The Grudge"
+				]
 			}
 		],
 		"herring": "10 Things I Hate About You starred Heath Ledger AND Julia Stiles. Heath already has three."
@@ -2908,6 +3156,14 @@ var PUZZLES$2 = [
 					"Helga",
 					"Gerald",
 					"Phoebe"
+				]
+			},
+			{
+				"link": "Doug characters",
+				"items": [
+					"Patti",
+					"Skeeter",
+					"Porkchop"
 				]
 			}
 		],
@@ -2939,6 +3195,14 @@ var PUZZLES$2 = [
 					"Rakim",
 					"Pepa"
 				]
+			},
+			{
+				"link": "Second half of pop and country duos",
+				"items": [
+					"Oates",
+					"Garfunkel",
+					"Dunn"
+				]
 			}
 		],
 		"herring": "Kenan & Kel, Ren & Stimpy, Drake & Josh. Timon & Pumbaa, Chip 'n' Dale, Lilo & Stitch. Kid 'n Play, Eric B. & Rakim, Salt-N-Pepa."
@@ -2968,6 +3232,14 @@ var PUZZLES$2 = [
 					"The Notorious B.I.G.",
 					"The Fresh Prince",
 					"The Game"
+				]
+			},
+			{
+				"link": "Boxer nicknames",
+				"items": [
+					"The Greatest",
+					"The Real Deal",
+					"The Hitman"
 				]
 			}
 		],
@@ -2999,6 +3271,14 @@ var PUZZLES$2 = [
 					"Cookie Crisp",
 					"Cap'n Crunch"
 				]
+			},
+			{
+				"link": "Snack cakes",
+				"items": [
+					"Twinkies",
+					"Ding Dongs",
+					"Zebra Cakes"
+				]
 			}
 		],
 		"herring": "Crystal Pepsi was clear. Josta was Pepsi's guarana soda."
@@ -3028,6 +3308,14 @@ var PUZZLES$2 = [
 					"Hilary",
 					"Carlton",
 					"Ashley"
+				]
+			},
+			{
+				"link": "Martin characters",
+				"items": [
+					"Gina",
+					"Pam",
+					"Tommy"
 				]
 			}
 		],
@@ -3059,6 +3347,14 @@ var PUZZLES$2 = [
 					"DS",
 					"Game Boy Advance"
 				]
+			},
+			{
+				"link": "Sony consoles",
+				"items": [
+					"PlayStation",
+					"PSP",
+					"PS Vita"
+				]
 			}
 		],
 		"herring": "Saturn and Jaguar sound like cars."
@@ -3088,6 +3384,14 @@ var PUZZLES$2 = [
 					"Jules",
 					"Mace Windu",
 					"Nick Fury"
+				]
+			},
+			{
+				"link": "Morgan Freeman roles",
+				"items": [
+					"Red",
+					"Lucius Fox",
+					"Easy Reader"
 				]
 			}
 		],
@@ -3119,6 +3423,14 @@ var PUZZLES$2 = [
 					"24",
 					"99"
 				]
+			},
+			{
+				"link": "Levi's jeans styles",
+				"items": [
+					"501",
+					"505",
+					"550"
+				]
 			}
 		],
 		"herring": "143 means I love you. 876 is Jamaica. 23 Jordan, 24 Kobe, 99 Gretzky."
@@ -3148,6 +3460,14 @@ var PUZZLES$2 = [
 					"Launch",
 					"Mouse",
 					"Lily"
+				]
+			},
+			{
+				"link": "Words before 'Pack'",
+				"items": [
+					"Six",
+					"Back",
+					"Wolf"
 				]
 			}
 		],
@@ -4735,32 +5055,18 @@ function imposterOptions(variant, settings = {}) {
 		rounds: settings.rounds === "3" ? "3" : "each"
 	};
 }
-// src/games/hiddenlink/rules.ts
+var ALL = Array.from({ length: 4 }, (_, g) => g);
 var boardOf = (s) => s.boards[s.idx];
 var puzzleOf$2 = (s) => PUZZLES$2[boardOf(s).p];
 var isSudden$2 = (s) => s.idx >= s.total;
 var atOf$3 = (s) => `${s.idx}:${s.phase}:${s.solved.length}`;
 /** The group not yet found. */
-var lastGroup = (s) => [
-	0,
-	1,
-	2
-].find((g) => !s.solved.some((f) => f.g === g));
+var lastGroup = (s) => ALL.find((g) => !s.solved.some((f) => f.g === g));
 function makeBoard(p, rng) {
 	const others = shuffle$2(PUZZLES$2.flatMap((q, i) => i === p ? [] : q.groups.map((g) => g.link)), rng);
 	return {
 		p,
-		order: shuffle$2([
-			0,
-			1,
-			2,
-			3,
-			4,
-			5,
-			6,
-			7,
-			8
-		], rng),
+		order: shuffle$2(Array.from({ length: 12 }, (_, t) => t), rng),
 		decoys: others.slice(0, 2)
 	};
 }
@@ -4862,11 +5168,7 @@ function legalMoves$11(s, seat) {
 		pick,
 		at
 	}));
-	const open = [
-		0,
-		1,
-		2
-	].filter((g) => !s.solved.some((f) => f.g === g));
+	const open = ALL.filter((g) => !s.solved.some((f) => f.g === g));
 	return [{
 		kind: "pass",
 		at
@@ -4956,7 +5258,7 @@ function play(state, seat, move, rng) {
 		};
 	}
 	const tiles = move?.kind === "group" ? move.tiles : null;
-	if (!Array.isArray(tiles) || tiles.length !== 3 || new Set(tiles).size !== 3 || tiles.some((t) => !Number.isInteger(t) || t < 0 || t > 8 || state.solved.some((f) => f.g === Math.floor(t / 3)))) throw new Error("Pick three tiles that are still open.");
+	if (!Array.isArray(tiles) || tiles.length !== 3 || new Set(tiles).size !== 3 || tiles.some((t) => !Number.isInteger(t) || t < 0 || t >= 12 || state.solved.some((f) => f.g === Math.floor(t / 3)))) throw new Error("Pick three tiles that are still open.");
 	const g = Math.floor(tiles[0] / 3);
 	if (tiles.every((t) => Math.floor(t / 3) === g)) {
 		const solved = [...state.solved, {
@@ -4974,7 +5276,7 @@ function play(state, seat, move, rng) {
 			solved,
 			locked: []
 		};
-		if (solved.length === 2) {
+		if (solved.length === 3) {
 			const real = puzzleOf$2(s).groups[lastGroup(s)].link;
 			s = {
 				...s,
@@ -5037,11 +5339,7 @@ function chooseMove$12(s, _seat, level, rng) {
 			at
 		};
 	}
-	const open = [
-		0,
-		1,
-		2
-	].filter((g) => !s.solved.some((f) => f.g === g));
+	const open = ALL.filter((g) => !s.solved.some((f) => f.g === g));
 	const roll = rng();
 	if (roll < sharp) {
 		const g = open[Math.floor(rng() * open.length)];
@@ -48270,7 +48568,7 @@ var GAMES = [
 		id: "hiddenlink",
 		category: "brain",
 		name: "Hidden Link",
-		tagline: "Nine tiles, three hidden groups, one red herring.",
+		tagline: "Twelve tiles, four hidden groups of three.",
 		minPlayers: 2,
 		maxPlayers: 4,
 		theme: "theme-hiddenlink",

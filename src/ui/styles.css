@@ -815,6 +815,12 @@ button.small { min-height: 36px; padding: 0 12px; font-size: 0.85rem; margin-lef
 .die { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); width: 56px; height: 56px; padding: 8px; gap: 2px; background: #fff; border-radius: 12px; box-shadow: inset 0 -4px 0 #d6d3d1, 0 3px 8px rgba(0, 0, 0, 0.2); flex: none; }
 .die .pip { background: #1c1917; border-radius: 50%; }
 
+/* ---------- Shared seat list (party and word games) ---------- */
+.dm-seats { list-style: none; margin: 6px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+.dm-seat { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 14px; border: 2px solid transparent; border-left: 6px solid var(--seat); background: var(--white); box-shadow: var(--shadow); border-color: var(--line); }
+.dm-seat.active { border-color: #c99700; border-left-color: var(--seat); background: color-mix(in srgb, #f7c948 22%, var(--white)); box-shadow: 0 0 0 3px rgba(247, 201, 72, .45); }
+.dm-seat-text { display: flex; flex-direction: column; min-width: 0; }
+
 /* ---------- Dominoes ---------- */
 .dm-teams { margin: 2px 0 6px; text-align: center; font-weight: 600; font-size: .9rem; opacity: .8; }
 .dm-note, .dm-handover { margin: 4px 0; text-align: center; font-weight: 700; color: var(--grey); }
@@ -989,7 +995,8 @@ button.small { min-height: 36px; padding: 0 12px; font-size: 0.85rem; margin-lef
 
 .hl-kicker { text-align: center; margin: 4px 0 10px; }
 .hl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.hl-tile { min-height: 72px; padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); font-size: .95rem; font-weight: 800; line-height: 1.15; color: var(--ink); overflow-wrap: anywhere; box-shadow: 0 3px 10px rgba(0,0,0,.06); transition: transform .12s, background .12s; }
+@media (min-width: 640px) { .hl-grid { grid-template-columns: repeat(4, 1fr); } }
+.hl-tile { min-height: 72px; padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); font-size: clamp(.84rem, 4.2vw, .95rem); font-weight: 800; line-height: 1.15; color: var(--ink); overflow-wrap: break-word; hyphens: auto; box-shadow: 0 3px 10px rgba(0,0,0,.06); transition: transform .12s, background .12s; }
 .hl-tile.on { background: var(--accent); border-color: var(--accent); color: #fff; transform: scale(.97); }
 .hl-tile:disabled { opacity: 1; cursor: default; }
 .hl-solved { display: grid; gap: 2px; margin-bottom: 8px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--seat, #6b7280) 18%, var(--white)); border-left: 6px solid var(--seat, #6b7280); text-align: left; animation: rm-in .3s ease-out; }

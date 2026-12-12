@@ -125,7 +125,7 @@ export function HiddenLinkScreen({
         !over && (
           <>
             <p className="ff-kicker hl-kicker">
-              {isSudden(s) ? 'Sudden death' : `Puzzle ${s.idx + 1} of ${s.total}`} · {p.v} a group · one red herring
+              {isSudden(s) ? 'Sudden death' : `Puzzle ${s.idx + 1} of ${s.total}`} · {p.v} a group
             </p>
             {s.solved.map((f) => (
               <div key={f.g} className="hl-solved" style={seatStyle(profiles[f.seat]!)}>
@@ -150,11 +150,11 @@ export function HiddenLinkScreen({
             </div>
             {actor !== null && s.phase === 'groups' && (
               <div className="rm-buttons hl-actions">
-                <button className="primary" disabled={picked.length !== 3} onClick={() => game.humanMove(actor, { kind: 'group', tiles: picked, at })}>
-                  {picked.length === 3 ? 'Lock in group' : `Pick ${3 - picked.length} more`}
-                </button>
                 <button className="rm-pass" onClick={() => game.humanMove(actor, { kind: 'pass', at })}>
                   Pass
+                </button>
+                <button className="primary" disabled={picked.length !== 3} onClick={() => game.humanMove(actor, { kind: 'group', tiles: picked, at })}>
+                  {picked.length === 3 ? 'Lock in these three' : `Pick ${3 - picked.length} more`}
                 </button>
               </div>
             )}
@@ -191,7 +191,6 @@ function ResultCard({ r, profiles, onNext, online }: { r: PuzzleResult; profiles
           </div>
         );
       })}
-      <p className="ff-why">🐟 Red herring: {p.herring}</p>
       {onNext && (
         <button className="primary" onClick={onNext}>
           {online ? 'Got it' : 'Next puzzle'}

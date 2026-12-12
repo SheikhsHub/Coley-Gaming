@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameEvent, Seat } from '../../engine/types';
 import type { SeatController } from '../../engine/session';
-import { ResultPanel, TurnTimer, seatStyle } from '../../ui/GameChrome';
+import { ResultPanel, TurnTag, TurnTimer, seatStyle, turnLabel } from '../../ui/GameChrome';
 import { Icon } from '../../ui/Icon';
 import type { PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
@@ -113,6 +113,7 @@ export function GoFishScreen({
                   <span className="chip-sub">
                     {s.hands[i]!.length} cards · {s.books[i]!.length} {s.books[i]!.length === 1 ? 'book' : 'books'}
                   </span>
+                  {game.seat === i && !over && <TurnTag text={turnLabel(i, seats, online?.mySeat)} />}
                 </span>
               </button>
             </li>

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { GameEvent, Seat } from '../../engine/types';
 import type { SeatController } from '../../engine/session';
-import { ResultPanel, TurnTimer, seatStyle } from '../../ui/GameChrome';
+import { ResultPanel, TurnTag, TurnTimer, seatStyle, turnLabel } from '../../ui/GameChrome';
 import { Icon } from '../../ui/Icon';
 import type { PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
@@ -193,6 +193,7 @@ export function SpadesScreen({
           {bidText(s, seat)}
           {s.phase === 'playing' ? ` · ${s.books[seat]} book${s.books[seat] === 1 ? '' : 's'}` : ''}
         </span>
+        {game.seat === seat && !over && <TurnTag text={turnLabel(seat, seats, online?.mySeat)} />}
       </span>
       {(table || spot(seat, viewer) !== 0) && (
         <span className="sp-backs" aria-label={`${s.hands[seat]!.length} cards`}>

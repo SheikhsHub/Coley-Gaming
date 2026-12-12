@@ -41,7 +41,7 @@ export function FourScreen({
         </button>
         <h1>Four in a Row</h1>
       </div>
-      <PlayerBar profiles={profiles} seats={seats} active={game.seat} />
+      <PlayerBar profiles={profiles} seats={seats} mySeat={online?.mySeat} active={game.seat} />
       <TurnTimer remaining={game.remaining} total={turnSeconds * 1000} />
       <p className="turn-line" aria-live="polite">
         {over

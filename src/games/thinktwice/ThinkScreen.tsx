@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameEvent, Seat } from '../../engine/types';
 import type { SeatController } from '../../engine/session';
-import { ResultPanel, TurnTimer, seatStyle, useNewMatch } from '../../ui/GameChrome';
+import { ResultPanel, TurnTimer, seatStyle, useNewMatch, TurnTag, turnLabel } from '../../ui/GameChrome';
 import { Icon } from '../../ui/Icon';
 import type { PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
@@ -93,6 +93,9 @@ export function ThinkScreen({
     setText('');
   };
 
+  const movers = profiles.flatMap((_, i) => (canMove(s, i) ? [i] : []));
+  const soleMover = movers.length === 1 ? movers[0] : null;
+
   return (
     <main className="play theme-thinktwice">
       <div className="play-bar">
@@ -101,6 +104,7 @@ export function ThinkScreen({
         </button>
         <h1>Think Twice</h1>
       </div>
+      {/* A gold turn label only when exactly one player may act (not while everyone answers at once). */}
       <ul className="dm-seats">
         {profiles.map((pr, i) => (
           <li key={i} className={`dm-seat ${!over && !shown && canMove(s, i) ? 'active' : ''}`} style={seatStyle(pr)}>
@@ -113,6 +117,7 @@ export function ThinkScreen({
                 {s.scores[i]}
                 {over || shown ? '' : ` · ${status(i)}`}
               </span>
+              {!over && !shown && soleMover === i && <TurnTag text={turnLabel(i, seats, online?.mySeat)} />}
             </span>
           </li>
         ))}

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { GameEvent, Seat } from '../../engine/types';
 import type { SeatController } from '../../engine/session';
-import { ResultPanel, TurnTimer, seatStyle } from '../../ui/GameChrome';
+import { ResultPanel, TurnTimer, seatStyle, TurnTag, turnLabel } from '../../ui/GameChrome';
 import { Icon } from '../../ui/Icon';
 import type { PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
@@ -89,6 +89,7 @@ export function BingoScreen({
                 <span className="dm-seat-text">
                   <span className="chip-name">{p.name}</span>
                   <span className="chip-sub">{over || !self ? (n === 0 ? 'BINGO!' : `needs ${n}`) : sub}</span>
+                  {s.turn === i && !over && <TurnTag text={turnLabel(i, seats, online?.mySeat)} />}
                 </span>
               </button>
             </li>

@@ -10,22 +10,41 @@ export function seatStyle(p: PlayerProfile): CSSProperties {
   return { '--seat': colourHex(p.colour) } as CSSProperties;
 }
 
+/**
+ * The label on the active player's card. "Your turn" appears only on that
+ * player's own device in a room, or for a person on a shared screen; everyone
+ * else sees "Active".
+ */
+export function turnLabel(seat: Seat, seats: SeatController[], mySeat?: Seat): string {
+  const mine = mySeat !== undefined ? seat === mySeat : seats[seat]?.kind === 'human';
+  return mine ? 'Your turn' : 'Active';
+}
+
+/** The gold turn pill, for screens with their own seat cards. */
+export function TurnTag({ text }: { text: string }) {
+  return <span className="chip-turn">{text}</span>;
+}
+
 export function PlayerBar({
   profiles,
   seats,
   active,
   badges = {},
+  mySeat,
   activeLabel,
 }: {
   profiles: PlayerProfile[];
   seats: SeatController[];
   active: Seat | null;
   badges?: Record<number, string>;
-  /** Opt-in strong highlight: the active card turns gold and shows this label (e.g. "Your turn"). */
+  /** This device's seat in a room; leave out on one shared screen. */
+  mySeat?: Seat;
+  /** Overrides the label on the active card (default: "Your turn" or "Active"). */
   activeLabel?: (seat: Seat) => string;
 }) {
+  const label = activeLabel ?? ((i: Seat) => turnLabel(i, seats, mySeat));
   return (
-    <ul className={`player-bar ${activeLabel ? 'strong-turn' : ''}`}>
+    <ul className="player-bar strong-turn">
       {profiles.map((p, i) => (
         <li key={i} className={`player-chip ${active === i ? 'active' : ''}`} style={seatStyle(p)} aria-current={active === i ? 'step' : undefined}>
           <span className="seat-badge small">
@@ -37,7 +56,7 @@ export function PlayerBar({
               {seats[i]?.kind === 'computer' ? (seats[i].level === 'simple' ? 'Computer · Simple' : 'Computer · Challenging') : 'Person'}
             </span>
             {badges[i] && <span className="chip-badge">{badges[i]}</span>}
-            {activeLabel && active === i && <span className="chip-turn">{activeLabel(i)}</span>}
+            {active === i && <span className="chip-turn">{label(i)}</span>}
           </span>
         </li>
       ))}

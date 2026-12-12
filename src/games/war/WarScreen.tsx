@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { GameEvent } from '../../engine/types';
 import type { SeatController } from '../../engine/session';
-import { ResultPanel, TurnTimer, seatStyle } from '../../ui/GameChrome';
+import { ResultPanel, TurnTag, TurnTimer, seatStyle, turnLabel } from '../../ui/GameChrome';
 import { Icon } from '../../ui/Icon';
 import type { PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
@@ -104,6 +104,7 @@ export function WarScreen({
                   <Icon id={p.icon} size={18} />
                 </span>
                 {p.name}
+                {game.seat === i && !over && <TurnTag text={turnLabel(i, seats, online?.mySeat)} />}
               </span>
               <span className="wr-slot">{card ? <CardFace key={card} card={card} className="wr-flip" /> : <span className="wr-empty" aria-hidden />}</span>
               <span className="wr-pile" aria-label={`${s.piles[i]!.length} cards left`}>

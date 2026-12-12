@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameEvent, Seat } from '../../engine/types';
 import type { SeatController } from '../../engine/session';
-import { ResultPanel, TurnTimer, seatStyle, useNewMatch } from '../../ui/GameChrome';
+import { ResultPanel, TurnTimer, seatStyle, useNewMatch, TurnTag, turnLabel } from '../../ui/GameChrome';
 import { Icon } from '../../ui/Icon';
 import type { PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
@@ -107,6 +107,7 @@ export function HiddenLinkScreen({
                 {s.scores[i]}
                 {over || shown ? '' : !s.inPlay.includes(i) ? ' · sits out' : s.locked.includes(i) ? ' · sitting out' : ''}
               </span>
+              {!online && !over && !shown && game.seat === i && <TurnTag text={turnLabel(i, seats)} />}
             </span>
           </li>
         ))}

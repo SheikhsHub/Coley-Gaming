@@ -79,7 +79,6 @@ export function UtttScreen({
     const n = noticeFor(game.session.lastEvents, profiles);
     setBanner(n ? { ...n, key: Date.now() } : null);
   }, [game.session.lastEvents, profiles]);
-  const mine = (seat: number) => (online ? seat === online.mySeat : seats[seat]?.kind === 'human');
 
   const boardsWon = profiles.map((_, i) => s.boards.filter((b) => b === i).length);
   const badges: Record<number, string> = {};
@@ -98,7 +97,7 @@ export function UtttScreen({
         </button>
         <h1>{s.mode === 'nine' ? 'Ultimate Tic Tac Toe' : 'Four in a Row'}</h1>
       </div>
-      <PlayerBar profiles={profiles} seats={seats} active={over ? null : game.seat} badges={badges} activeLabel={(i) => (mine(i) ? 'Your turn' : 'Active')} />
+      <PlayerBar profiles={profiles} seats={seats} active={over ? null : game.seat} badges={badges} mySeat={online?.mySeat} />
       <TurnTimer remaining={game.remaining} total={turnSeconds * 1000} />
       <p className="turn-line" aria-live="polite">
         {over

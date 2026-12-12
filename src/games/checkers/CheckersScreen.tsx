@@ -145,7 +145,7 @@ export function CheckersScreen({
         </button>
         <h1>Checkers · {variant === 'modern' ? 'Modern' : 'Classic'}</h1>
       </div>
-      <PlayerBar profiles={profiles} seats={seats} active={s.phase === 'plant' ? null : game.seat} badges={badges} />
+      <PlayerBar profiles={profiles} seats={seats} mySeat={online?.mySeat} active={s.phase === 'plant' ? null : game.seat} badges={badges} />
       <TurnTimer remaining={curtain !== null ? null : game.remaining} total={turnSeconds * 1000} />
       <p className="turn-line" aria-live="polite">
         {line}

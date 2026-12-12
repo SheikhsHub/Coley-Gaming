@@ -115,7 +115,7 @@ export function GoScreen({
         </button>
         <h1>{coach ? 'Practice game' : `Go · ${size}×${size}`}</h1>
       </div>
-      <PlayerBar profiles={profiles} seats={seats} active={game.seat} badges={badges} />
+      <PlayerBar profiles={profiles} seats={seats} mySeat={online?.mySeat} active={game.seat} badges={badges} />
       <TurnTimer remaining={game.remaining} total={turnSeconds * 1000} />
       <p className="turn-line" aria-live="polite">
         {over

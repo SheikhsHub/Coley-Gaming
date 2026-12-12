@@ -107,7 +107,7 @@ export function LudiScreen({
         </button>
         <h1>Ludi</h1>
       </div>
-      <PlayerBar profiles={profiles} seats={seats} active={game.seat} badges={badges} />
+      <PlayerBar profiles={profiles} seats={seats} mySeat={online?.mySeat} active={game.seat} badges={badges} />
       <TurnTimer remaining={game.remaining} total={turnSeconds * 1000} />
       <p className="turn-line" aria-live="polite">
         {line}

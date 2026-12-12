@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameEvent } from '../../engine/types';
 import type { SeatController } from '../../engine/session';
-import { ResultPanel, seatStyle, useNewMatch } from '../../ui/GameChrome';
+import { ResultPanel, seatStyle, useNewMatch, TurnTag, turnLabel } from '../../ui/GameChrome';
 import { Icon } from '../../ui/Icon';
 import type { PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
@@ -109,6 +109,7 @@ export function ClockClashScreen({
                 <span className="chip-sub">
                   {s.roundWins[i] ? `${'★'.repeat(s.roundWins[i]!)} ` : ''}{s.right[i]} ✓
                 </span>
+                {!over && !shown && s.turn === i && s.alive[i] && <TurnTag text={turnLabel(i, seats, online?.mySeat)} />}
               </span>
               <span className={`cc-clock ${s.alive[i] && ms <= 5000 ? 'low' : ''}`} role="timer" aria-label={`${pr.name}: ${Math.ceil(ms / 1000)} seconds`}>
                 {s.alive[i] ? secs(ms) : 'out'}
@@ -143,7 +144,7 @@ export function ClockClashScreen({
           <section className="ff-card cc-card">
             <p className="ff-kicker">
               Round {s.round + 1} of {s.total} · {p.label}
-              {card.hint ? ` · ${card.hint}` : ''}
+              {card.hint && card.hint.toLowerCase() !== p.label.toLowerCase() ? ` · ${card.hint}` : ''}
             </p>
             <p className="cc-ask">{p.ask}</p>
             {card.img ? (

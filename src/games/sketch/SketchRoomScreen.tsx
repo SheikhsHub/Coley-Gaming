@@ -95,7 +95,7 @@ export function SketchRoomScreen({
           Sketch It · Round {Math.min(s.round, s.totalRounds)} of {s.totalRounds}
         </h1>
       </div>
-      <PlayerBar profiles={profiles} seats={seats} active={s.phase === 'over' ? null : s.drawer} badges={badges} />
+      <PlayerBar profiles={profiles} seats={seats} active={s.phase === 'over' ? null : s.drawer} badges={badges} activeLabel={(i) => (i === me ? 'You’re drawing' : 'Drawing')} />
 
       <ResultPanel status={game.session.status} profiles={profiles} onAgain={game.restart} onExit={onExit}>
         <p className="result-sub">{s.scores.map((v, i) => `${name(i)} ${v}`).join(' · ')}</p>

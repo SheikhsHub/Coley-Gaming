@@ -1,13 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameEvent } from '../../engine/types';
 import type { SeatController } from '../../engine/session';
-import { PlayerBar, ResultPanel, TurnTimer } from '../../ui/GameChrome';
+import { PlayerBar, ResultPanel } from '../../ui/GameChrome';
 import type { PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
 import { useGame, type OnlineHandle } from '../../online/useGame';
 import { SketchCanvas, Tools } from './Canvas';
 import { DRAWER_POINTS, ROUND_MS, type Stroke } from './rules';
 import { MAX_GUESS, fromStroke, sketchRoomOptions, sketchRoomRules, toStroke, type RoomStroke, type SketchRoomMove, type SketchRoomState } from './room';
+
+const clock = (ms: number) => {
+  const t = Math.max(0, Math.ceil(ms / 1000));
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+};
 
 function soundFor(e: GameEvent): SoundName | null {
   switch (e.kind) {
@@ -56,6 +61,8 @@ export function SketchRoomScreen({
   const [ink, setInk] = useState('#111827');
   const [brush, setBrush] = useState(0.018);
   const [text, setText] = useState('');
+  // Hiding the prompt only covers it on this phone; guessers never receive the word.
+  const [hidePrompt, setHidePrompt] = useState(false);
   // Strokes this device drew that the server hasn't echoed back yet.
   const [pending, setPending] = useState<RoomStroke[]>([]);
   const nextId = useRef(0);
@@ -87,15 +94,24 @@ export function SketchRoomScreen({
 
   return (
     <main className="play theme-sketch">
-      <div className="play-bar">
-        <button className="ghost" onClick={onExit}>
-          ← Games
+      <div className="play-bar sk-bar">
+        <button className="sk-back" onClick={onExit} aria-label="Back to games">
+          ‹
         </button>
-        <h1>
+        <h1 className="sk-title">
           Sketch It · Round {Math.min(s.round, s.totalRounds)} of {s.totalRounds}
         </h1>
       </div>
-      <PlayerBar profiles={profiles} seats={seats} active={s.phase === 'over' ? null : s.drawer} badges={badges} activeLabel={(i) => (i === me ? 'You’re drawing' : 'Drawing')} />
+      {s.phase === 'drawing' ? (
+        <details className="sk-panel sk-scores">
+          <summary>
+            Scores <span>{s.scores.map((v, i) => `${name(i)} ${v}`).join(' · ')}</span>
+          </summary>
+          <PlayerBar profiles={profiles} seats={seats} active={s.drawer} badges={badges} activeLabel={(i) => (i === me ? 'You’re drawing' : 'Drawing')} />
+        </details>
+      ) : (
+        <PlayerBar profiles={profiles} seats={seats} active={s.phase === 'over' ? null : s.drawer} badges={badges} activeLabel={(i) => (i === me ? 'You’re drawing' : 'Drawing')} />
+      )}
 
       <ResultPanel status={game.session.status} profiles={profiles} onAgain={game.restart} onExit={onExit}>
         <p className="result-sub">{s.scores.map((v, i) => `${name(i)} ${v}`).join(' · ')}</p>
@@ -128,46 +144,52 @@ export function SketchRoomScreen({
 
       {s.phase === 'drawing' && (
         <>
-          <TurnTimer remaining={game.remaining} total={ROUND_MS} />
+          <div className="sk-statusrow">
+            <span className={`sk-turnpill ${drawing ? 'me' : ''}`}>
+              <i aria-hidden /> {drawing ? '✎ Your turn · Draw' : `${name(s.drawer)} is drawing`}
+            </span>
+            {game.remaining !== null && (
+              <span className={`sk-clock ${game.remaining <= 10000 ? 'low' : ''}`} role="timer" aria-label={`${Math.ceil(game.remaining / 1000)} seconds left`}>
+                ◷ {clock(game.remaining)}
+              </span>
+            )}
+          </div>
           {drawing ? (
-            <p className="sk-blanks">
-              Draw: <b>{s.word}</b>
-            </p>
+            <section className="sk-prompt" aria-label="Your word">
+              <div>
+                <span className="sk-label">Draw this prompt</span>
+                <span className={`sk-promptword ${hidePrompt ? 'hidden' : ''}`}>{hidePrompt ? '••••••' : s.word}</span>
+              </div>
+              <button className="sk-hide" aria-pressed={hidePrompt} onClick={() => setHidePrompt(!hidePrompt)}>
+                {hidePrompt ? 'Show' : 'Hide'}
+              </button>
+            </section>
           ) : (
-            <>
-              <div className="sk-status">
-                <span>
-                  <b>{name(s.drawer)}</b> is drawing
-                </span>
-              </div>
-              <p className="sk-blanks" aria-label={`${(s.shape ?? '').replace(/[^_]/g, '').length} letters`}>
-                {s.shape}
-              </p>
-            </>
+            <p className="sk-blanks sk-prompt guess" aria-label={`${(s.shape ?? '').replace(/[^_]/g, '').length} letters`}>
+              {s.shape}
+            </p>
           )}
-          <SketchCanvas strokes={shown} onStroke={drawing ? onStroke : undefined} ink={ink} brush={brush} disabled={!drawing} />
+          <div className="sk-canvaswrap">
+            <span className="sk-canvaspill">
+              Round {Math.min(s.round, s.totalRounds)} / {s.totalRounds} · Sketch It
+            </span>
+            <SketchCanvas strokes={shown} onStroke={drawing ? onStroke : undefined} ink={ink} brush={brush} disabled={!drawing} />
+          </div>
           {drawing ? (
-            <>
-              <Tools
-                ink={ink}
-                brush={brush}
-                onInk={setInk}
-                onBrush={setBrush}
-                onUndo={() => {
-                  setPending([]);
-                  send({ type: 'undo' });
-                }}
-                onClear={() => {
-                  setPending([]);
-                  send({ type: 'clear' });
-                }}
-              />
-              <div className="actions">
-                <button className="secondary" onClick={() => send({ type: 'giveUp' })}>
-                  {s.correct.length ? 'End round' : 'Nobody got it — end round'}
-                </button>
-              </div>
-            </>
+            <Tools
+              ink={ink}
+              brush={brush}
+              onInk={setInk}
+              onBrush={setBrush}
+              onUndo={() => {
+                setPending([]);
+                send({ type: 'undo' });
+              }}
+              onClear={() => {
+                setPending([]);
+                send({ type: 'clear' });
+              }}
+            />
           ) : iGotIt ? (
             <p className="sk-got">You got it! Wait for the others.</p>
           ) : (
@@ -185,17 +207,32 @@ export function SketchRoomScreen({
             </form>
           )}
           {s.feed.length > 0 && (
-            <ul className="sk-feed" aria-live="polite">
-              {s.feed
-                .slice(-6)
-                .reverse()
-                .map((f, i) => (
-                  <li key={s.feed.length - i} className={f.kind}>
-                    <b>{f.seat === me ? 'You' : name(f.seat)}</b>{' '}
-                    {f.kind === 'correct' ? 'got it!' : f.kind === 'close' ? 'is close!' : `guessed “${f.text}”`}
-                  </li>
-                ))}
-            </ul>
+            <details className="sk-panel sk-feedpanel" open>
+              <summary>Guesses · {s.feed.length}</summary>
+              <ul className="sk-feed" aria-live="polite">
+                {s.feed
+                  .slice(-6)
+                  .reverse()
+                  .map((f, i) => {
+                    const pts = f.kind === 'correct' ? s.correct.find((c) => c.seat === f.seat)?.points : undefined;
+                    return (
+                      <li key={s.feed.length - i} className={f.kind}>
+                        <b>{f.seat === me ? 'You' : name(f.seat)}</b>
+                        <span className="sk-feedtext">{f.kind === 'correct' ? '✓ Guessed it!' : f.kind === 'close' ? 'is close' : f.text}</span>
+                        {f.kind === 'close' && <span className="sk-tag close">Close!</span>}
+                        {pts !== undefined && <span className="sk-tag ok">+{pts} pts</span>}
+                      </li>
+                    );
+                  })}
+              </ul>
+            </details>
+          )}
+          {drawing && (
+            <div className="sk-foot">
+              <button className="sk-done" onClick={() => send({ type: 'giveUp' })}>
+                {s.correct.length ? '✓ Done drawing' : 'Nobody got it — end round'}
+              </button>
+            </div>
           )}
         </>
       )}

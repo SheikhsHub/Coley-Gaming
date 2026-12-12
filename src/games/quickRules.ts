@@ -257,7 +257,7 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: [
         'One device is the Game Master. A phrase hides on a phone screen. Players take turns calling a letter out loud and the Game Master taps it in.',
         'Letter in the phrase: +25, 50 or 75 for each one that lights up, and you go again. Not in it: one battery bar drains and your turn ends.',
-        'Vowels are not free: calling one costs 50, 100 or 150, hit or miss.',
+        'Vowels are not free: calling one costs 50, 100 or 150, hit or miss. At −100 points or below you can’t buy a vowel: call consonants only.',
         'Buzz to solve at any time, even on a rival’s turn. Right: 200, 400 or 600 plus 100 for every bar still left. Wrong: lose half the level value, a bar drains, and you are locked out until the next letter lights up.',
         'Battery: Medium 7 bars, Challenging 6, Hard 5. At 0% the phone dies and nobody scores. Running out of time on a call drains a bar too.',
         'The Game Master can type their own phrase, add a bar of charge, reveal a letter as a hint, skip a phrase or undo a tap. Most points wins; a tie plays sudden death.',

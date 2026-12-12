@@ -109,6 +109,9 @@ export const cfgOf = (s: Pick<LbState, 'level'>) => LB_CFG[s.level];
 export const hiddenCount = (s: Pick<LbState, 'p' | 'called'>) => [...s.p].filter((ch) => isLetter(ch) && !s.called.includes(ch)).length;
 export const solveValue = (s: Pick<LbState, 'level' | 'bars'>) => cfgOf(s).v + 100 * s.bars;
 export const vowelCost = (s: Pick<LbState, 'level'>) => cfgOf(s).per * 2;
+/** House rule: at −100 or below a player may not buy a vowel, only call consonants. */
+export const LB_VOWEL_FLOOR = -100;
+export const canBuyVowel = (s: Pick<LbState, 'scores'>, seat: number) => (s.scores[seat] ?? 0) > LB_VOWEL_FLOOR;
 const after = (s: LbState, i: number) => (i + 1) % s.scores.length;
 const falses = (s: LbState) => s.scores.map(() => false);
 
@@ -242,6 +245,7 @@ export function act(state: LbState, a: LbAction, ctx: LbCtx): LbResult {
       if (!isLetter(ch) || ch.length !== 1) return done(false);
       if (s.called.includes(ch)) return { state: { ...state, notice: `${ch} was already called.` }, ok: false, sounds: [] };
       const i = s.turn;
+      if (VOWELS.includes(ch) && !canBuyVowel(s, i)) return { state: { ...state, notice: 'At −100 or below you can’t buy a vowel. Call a consonant.' }, ok: false, sounds: [] };
       s = { ...s, called: [...s.called, ch] };
       const n = [...s.p].filter((c) => c === ch).length;
       if (VOWELS.includes(ch)) award(i, -vowelCost(s), `bought vowel ${ch}`);

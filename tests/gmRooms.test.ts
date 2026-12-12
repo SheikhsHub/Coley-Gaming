@@ -105,6 +105,18 @@ describe('Low Battery room: the computer is the Game Master', () => {
   });
 });
 
+describe('Low Battery room: vowel floor', () => {
+  it('the server refuses a vowel from a player at −100 or below', async () => {
+    const r = await phones('lowbattery', { level: 'medium' });
+    await r.wait();
+    const room = r.secret<LbRoomState>();
+    const t = room.g.turn;
+    room.g = { ...room.g, scores: room.g.scores.map((v, j) => (j === t ? -150 : v)) };
+    expect((await r.move(t, { kind: 'letter', ch: 'E' })).ok).toBe(false);
+    expect(r.secret<LbRoomState>().g.called).not.toContain('E');
+  });
+});
+
 describe('Memory Vault room: the computer is the Game Master', () => {
   const pic = (name: string): MvPic => ['animals', 'x/1', name] as unknown as MvPic;
   const card = (type: MvCard['type'], names: string[], k: number, k2 = 0): MvCard => ({ type, cat: 'animals', pics: names.map(pic), k, k2 });

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { seededRng } from '../src/engine/rng';
 import { LB_PHRASES } from '../src/games/lowbattery/phrases';
-import { ABC, act, createState, hiddenCount, recover, solveValue, tLeft, type LbAction, type LbState } from '../src/games/lowbattery/rules';
+import { ABC, act, canBuyVowel, createState, hiddenCount, recover, solveValue, tLeft, type LbAction, type LbState } from '../src/games/lowbattery/rules';
 import { GAMES, gameById } from '../src/games/catalog';
 
 const names = ['Ann', 'Ben', 'Cy'];
@@ -167,5 +167,22 @@ describe('Low Battery', () => {
     const hard = LB_PHRASES.filter((p) => p.lv === 'hard').map((p) => p.id);
     const fresh = createState(2, { level: 'hard' }, { ...ctx(), seen: new Set(hard.slice(1)) });
     expect(fresh.used[0]).toBe(hard[0]);
+  });
+
+  it('at −100 or below a player may not buy a vowel, only call consonants', () => {
+    let s = withPhrase('NAP TIME');
+    const t = s.turn;
+    s = { ...s, scores: s.scores.map((v, j) => (j === t ? -100 : v)) };
+    expect(canBuyVowel(s, t)).toBe(false);
+    const r = act(s, { kind: 'letter', ch: 'A' }, ctx());
+    expect(r.ok).toBe(false);
+    expect(r.state.notice).toMatch(/vowel/);
+    expect(r.state.called).not.toContain('A');
+    expect(r.state.scores[t]).toBe(-100);
+    s = go(s, { kind: 'letter', ch: 'N' }); // consonants still allowed
+    expect(s.called).toContain('N');
+    // At −50 a vowel can still be bought.
+    s = { ...s, scores: s.scores.map((v, j) => (j === s.turn ? -50 : v)) };
+    expect(canBuyVowel(s, s.turn)).toBe(true);
   });
 });

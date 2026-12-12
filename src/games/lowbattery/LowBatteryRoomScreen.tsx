@@ -7,7 +7,7 @@ import type { PlayerProfile } from '../../ui/players';
 import { useOnlineGame, type OnlineHandle } from '../../online/useOnlineGame';
 import { playLb } from './audio';
 import { Phone } from './LowBatteryScreen';
-import { ABC, LB_CFG, VOWELS, hotSeat, seatTag, solveValue, vowelCost, type LbSound } from './rules';
+import { ABC, LB_CFG, VOWELS, hotSeat, seatTag, solveValue, vowelCost, canBuyVowel, type LbSound } from './rules';
 import { LBR_SOLVE_MS, turnMs, type LbRoomMove, type LbRoomState } from './room';
 
 const SHAPES = ['◆', '●', '▲'];
@@ -45,7 +45,7 @@ export function LowBatteryRoomScreen({
   const hot = hotSeat(s);
   const myTurn = s.phase === 'play' && s.turn === me;
   const solving = s.phase === 'solve' && s.solver === me;
-  const head = (s.sudden ? 'Sudden death' : `Puzzle ${s.r + 1} of ${s.rounds}`) + ` · ${c.label} · ${s.cat}`;
+  const head = `${s.sudden ? 'Sudden death' : `${s.r + 1} of ${s.rounds}`}: ${s.cat}`;
   const status =
     s.phase === 'ready'
       ? `Powering on… ${names[s.turn]} calls first.`
@@ -108,7 +108,7 @@ export function LowBatteryRoomScreen({
           <section className="lb-gm" aria-label="Your controls">
             <span className="ff-kicker">{head}</span>
             <p className="lb-meta">
-              🔋 {s.bars} bar{s.bars === 1 ? '' : 's'} · solve now {solveValue(s)} · letters +{c.per} each · vowels cost {vowelCost(s)}
+              Solve now {solveValue(s)} | Vowels −{vowelCost(s)}{!canBuyVowel(s, me) ? ' (not at −100)' : ''}
             </p>
 
             {s.phase === 'play' && !s.locked[me] && (
@@ -124,7 +124,7 @@ export function LowBatteryRoomScreen({
                   const used = s.called.includes(ch);
                   const hit = used && !s.missed.includes(ch);
                   return (
-                    <button key={ch} className={`${VOWELS.includes(ch) ? 'v' : ''} ${used ? (hit ? 'hit' : 'miss') : ''}`} disabled={used} onClick={() => game.humanMove(me, { kind: 'letter', ch })} aria-label={`${ch}${VOWELS.includes(ch) ? ' (vowel)' : ''}`}>
+                    <button key={ch} className={`${VOWELS.includes(ch) ? 'v' : ''} ${used ? (hit ? 'hit' : 'miss') : ''}`} disabled={used || (VOWELS.includes(ch) && !canBuyVowel(s, me))} onClick={() => game.humanMove(me, { kind: 'letter', ch })} aria-label={`${ch}${VOWELS.includes(ch) ? ' (vowel)' : ''}`}>
                       {ch}
                     </button>
                   );

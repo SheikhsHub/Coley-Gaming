@@ -5,7 +5,7 @@ import { ResultPanel, TurnTag, seatStyle } from '../../ui/GameChrome';
 import { Icon } from '../../ui/Icon';
 import type { PlayerProfile } from '../../ui/players';
 import { playLb } from './audio';
-import { ABC, LB_CFG, VOWELS, act, createState, hiddenCount, hotSeat, isLetter, recover, seatTag, solveValue, tLeft, tRunning, vowelCost, type LbAction, type LbLevel, type LbState } from './rules';
+import { ABC, LB_CFG, VOWELS, act, createState, hotSeat, isLetter, recover, seatTag, solveValue, tLeft, tRunning, vowelCost, canBuyVowel, type LbAction, type LbLevel, type LbState } from './rules';
 
 const SEEN_KEY = 'porchlight.lowbattery.seen';
 const SHAPES = ['◆', '●', '▲'];
@@ -120,7 +120,7 @@ export function LowBatteryScreen({
   const c = LB_CFG[s.level];
   const live = s.phase === 'play' || s.phase === 'paused';
   const hot = hotSeat(s);
-  const head = (s.sudden ? 'Sudden death' : `Puzzle ${s.r + 1} of ${s.rounds}`) + ` · ${c.label} · ${s.cat}`;
+  const head = `${s.sudden ? 'Sudden death' : `${s.r + 1} of ${s.rounds}`}: ${s.cat}`;
   const left = Math.ceil(tLeft(s.timer, Date.now()) / 1000);
   const status =
     s.phase === 'ready'
@@ -192,7 +192,7 @@ export function LowBatteryScreen({
                 {peek ? s.p : 'Hold to peek at the answer'}
               </button>
               <p className="lb-meta">
-                🔋 {s.bars} bar{s.bars === 1 ? '' : 's'} · solve now {solveValue(s)} · {hiddenCount(s)} letters hidden · vowels cost {vowelCost(s)}
+                Solve now {solveValue(s)} | Vowels −{vowelCost(s)}{!canBuyVowel(s, s.turn) ? ' (not at −100)' : ''}
               </p>
             </div>
 
@@ -217,7 +217,7 @@ export function LowBatteryScreen({
                     const used = s.called.includes(ch);
                     const hit = used && s.p.includes(ch);
                     return (
-                      <button key={ch} className={`${VOWELS.includes(ch) ? 'v' : ''} ${used ? (hit ? 'hit' : 'miss') : ''}`} disabled={used} onClick={() => run({ kind: 'letter', ch })} aria-label={`${ch}${VOWELS.includes(ch) ? ' (vowel)' : ''}`}>
+                      <button key={ch} className={`${VOWELS.includes(ch) ? 'v' : ''} ${used ? (hit ? 'hit' : 'miss') : ''}`} disabled={used || (VOWELS.includes(ch) && !canBuyVowel(s, s.turn))} onClick={() => run({ kind: 'letter', ch })} aria-label={`${ch}${VOWELS.includes(ch) ? ' (vowel)' : ''}`}>
                         {ch}
                       </button>
                     );

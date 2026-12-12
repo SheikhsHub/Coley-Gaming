@@ -45433,6 +45433,9 @@ var cfgOf = (s) => LB_CFG[s.level];
 var hiddenCount$1 = (s) => [...s.p].filter((ch) => isLetter(ch) && !s.called.includes(ch)).length;
 var solveValue = (s) => cfgOf(s).v + 100 * s.bars;
 var vowelCost = (s) => cfgOf(s).per * 2;
+/** House rule: at −100 or below a player may not buy a vowel, only call consonants. */
+var LB_VOWEL_FLOOR = -100;
+var canBuyVowel = (s, seat) => (s.scores[seat] ?? 0) > LB_VOWEL_FLOOR;
 var after$1 = (s, i) => (i + 1) % s.scores.length;
 var falses = (s) => s.scores.map(() => false);
 function pick$1(s, ctx) {
@@ -45679,6 +45682,14 @@ function act$2(state, a, ctx) {
 				sounds: []
 			};
 			const i = s.turn;
+			if ("AEIOU".includes(ch) && !canBuyVowel(s, i)) return {
+				state: {
+					...state,
+					notice: "At −100 or below you can’t buy a vowel. Call a consonant."
+				},
+				ok: false,
+				sounds: []
+			};
 			s = {
 				...s,
 				called: [...s.called, ch]

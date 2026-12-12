@@ -18,6 +18,7 @@ import { thinkRules } from '../games/thinktwice/rules';
 import { tugRules } from '../games/tug/rules';
 import { clockRules } from '../games/clockclash/rules';
 import { lowBatteryRoomRules, redactLowBattery, type LbRoomState } from '../games/lowbattery/room';
+import { grammarRoomRules, redactGrammar, type GsRoomState } from '../games/grammar/room';
 import { memoryVaultRoomRules, redactMemoryVault, type MvRoomState } from '../games/memoryvault/room';
 import { hangmanRules, redactHangman, type HangmanState } from '../games/hangman/rules';
 import { bingoRules } from '../games/bingo/rules';
@@ -140,6 +141,16 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
     // Anyone may buzz on anyone's turn.
     concurrent: true,
   },
+  grammar: {
+    rules: grammarRoomRules,
+    turnSeconds: 25,
+    options: (c) => ({ cap: gsCards(c.settings?.cards), mode: gsMode(c.settings?.level), names: c.profiles.map((p) => p.name) }),
+    // The answer stays on the server until the result.
+    redact: (state) => redactGrammar(state as GsRoomState),
+    humansOnly: true,
+    // Anyone may buzz, Double Down or set their level at once.
+    concurrent: true,
+  },
   memoryvault: {
     rules: memoryVaultRoomRules,
     turnSeconds: 20,
@@ -253,5 +264,5 @@ export {
 } from '../games/options';
 import {
   linkPuzzles, riddleCount, riddleLevel, thinkCount, tugLimit, tugLevel, tugKinds, clockRounds, clockBank, clockPack,
-  hangmanRounds, bingoDaub, bingoPattern, dominoTarget, spadesSettings, mysteryOptions, imposterOptions, lbLevel, lbRounds, mvCards, mvStudy,
+  hangmanRounds, bingoDaub, bingoPattern, dominoTarget, spadesSettings, mysteryOptions, imposterOptions, lbLevel, lbRounds, mvCards, mvStudy, gsCards, gsMode,
 } from '../games/options';

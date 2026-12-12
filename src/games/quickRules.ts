@@ -224,6 +224,13 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       title: 'Tips',
       items: ['On a paragraph, buzz only when you have found them all, or take the partial points.'],
     },
+    {
+      title: 'In a room',
+      items: [
+        'The computer is the Game Master and everyone plays on their own phone. Buzz on your phone, then answer there: type the corrected sentence or tap “It’s right”, tap each wrong word in a paragraph and type its fix, type the spelling, or tap a choice.',
+        'Capitals, punctuation and a small typo outside the fix are forgiven; the fix itself must be exact. Spellings must be exact.',
+      ],
+    },
   ],
   memoryvault: [
     {
@@ -238,6 +245,10 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
     {
       title: 'Tips',
       items: ['Say the names to yourself in order, left to right, top to bottom.'],
+    },
+    {
+      title: 'In a room',
+      items: ['The computer is the Game Master and everyone plays on their own phone. Buzz, then type the name (both names for a swap). Small typos are fine, and a distinctive first or last name is enough.'],
     },
   ],
   lowbattery: [
@@ -255,6 +266,10 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
     {
       title: 'Tips',
       items: ['Every bar left is worth 100 on a solve, so buzz early when you are sure.'],
+    },
+    {
+      title: 'In a room',
+      items: ['The computer is the Game Master and everyone plays on their own phone. Tap a letter on your turn; buzz any time and type the whole phrase (30 seconds). Small typos are forgiven on long phrases. The Game Master tools are one-device only.'],
     },
   ],
   hangman: [

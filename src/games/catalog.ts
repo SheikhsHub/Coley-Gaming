@@ -122,7 +122,7 @@ export const ALL_GAMES: readonly GameInfo[] = [
       { id: 'level', label: 'Difficulty', hint: 'Medium: 7 bars, 25 a letter, solve 200 + 100 a bar. Challenging: 6 bars, 50 a letter, 400 + 100 a bar. Hard: 5 bars, 75 a letter, 600 + 100 a bar.', options: [{ id: 'medium', label: 'Medium' }, { id: 'challenging', label: 'Challenging' }, { id: 'hard', label: 'Hard' }] },
       { id: 'rounds', label: 'Puzzles', hint: 'Most points after the last puzzle wins; a tie plays sudden death.', options: [{ id: '8', label: '8 puzzles' }, { id: '5', label: '5 puzzles' }, { id: '12', label: '12 puzzles' }] },
     ] },
-  { id: 'grammar', category: 'brain', name: 'Grammar & Spelling', tagline: 'Red-pen buzzer battle. Fix it out loud.', minPlayers: 2, maxPlayers: 3, theme: 'theme-grammar', turnSeconds: 25, ready: true,
+  { id: 'grammar', category: 'brain', name: 'Grammar & Spelling', tagline: 'Red-pen buzzer battle. Spot it, fix it.', minPlayers: 2, maxPlayers: 3, theme: 'theme-grammar', turnSeconds: 25, ready: true,
     humansOnly: true, timerLabel: '25 seconds to buzz, 15 to answer, 10 to steal',
     settings: [
       { id: 'level', label: 'Difficulty', hint: 'Matched levels: set each player’s level before the first question; questions rotate between players and that player gets a 3-second head start. The Climb starts Medium and ends Hard.', options: [{ id: 'matched', label: 'Matched levels' }, { id: '1', label: 'Medium' }, { id: '2', label: 'Challenging' }, { id: '3', label: 'Hard' }, { id: 'climb', label: 'The Climb' }] },

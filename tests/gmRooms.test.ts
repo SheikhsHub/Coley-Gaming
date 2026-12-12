@@ -10,6 +10,10 @@ import { defaultProfile } from '../src/ui/players';
 import { isSolve, type LbRoomState } from '../src/games/lowbattery/room';
 import { isRightAnswer, type MvRoomState } from '../src/games/memoryvault/room';
 import { answerOf, type MvCard, type MvPic } from '../src/games/memoryvault/rules';
+import type { GsRoomState } from '../src/games/grammar/room';
+import { cardOf } from '../src/games/grammar/rules';
+import type { GsAnswer } from '../src/games/grammar/judge';
+import type { GsQuestion } from '../src/games/grammar/questions';
 
 const ok = (r: RoomResponse): SeatView => {
   if (!r.ok) throw new Error(r.error);
@@ -170,5 +174,94 @@ describe('Memory Vault room: the computer is the Game Master', () => {
     expect(g.scores).toEqual([-100, -100]);
     expect(g.phase).toBe('reveal');
     expect(answerOf(g.cur)).toBe(answerOf(r.secret<MvRoomState>().g.cur));
+  });
+});
+
+/** The right answer to a card, as a phone would send it. */
+function rightAnswer(q: GsQuestion): GsAnswer {
+  if (q.kind === 'para') return { kind: 'edits', edits: [{ at: q.show!.split(/\s+/).map((_, i) => i), text: q.a }] };
+  if (q.t === 'colloc') return { kind: 'pick', i: q.options!.indexOf(q.a) };
+  if (q.options) return { kind: 'pick', i: q.options.indexOf(q.wrong!), text: q.a };
+  return { kind: 'text', text: q.a };
+}
+
+describe('Grammar & Spelling room: the computer is the Game Master', () => {
+  it('the answer never reaches a phone before the result; levels and Double Down are each player\'s own', async () => {
+    const r = await phones('grammar', { level: 'matched', cards: '10' });
+    let v = await r.view(1);
+    let rs = v.game as GsRoomState;
+    expect(rs.g.phase).toBe('ready');
+    expect(rs.g.card).toBe('');
+    expect(rs.g.usedAns).toEqual([]);
+    expect(rs.q!.a).toBe('');
+    const real = cardOf(r.secret<GsRoomState>().g);
+    expect(JSON.stringify(rs)).not.toContain(real.id);
+    // Each phone sets only its own level; seat 1 doubles down.
+    ok(await r.move(0, { kind: 'level', lvl: 1 }));
+    ok(await r.move(1, { kind: 'level', lvl: 2 }));
+    ok(await r.move(1, { kind: 'power' }));
+    rs = (await r.view()).game as GsRoomState;
+    expect(rs.g.sideLvl).toEqual([1, 2]);
+    expect(rs.g.powerNow).toEqual([false, true]);
+    v = await r.wait(); // the question shows by itself
+    rs = v.game as GsRoomState;
+    expect(rs.g.phase).toBe('live');
+    expect(rs.q!.a).toBe('');
+    expect(rs.q!.fixes).toBeUndefined();
+  });
+
+  it('head start, a judged right answer, and the reveal', async () => {
+    const r = await phones('grammar', { level: 'matched', cards: '10' });
+    ok(await r.move(0, { kind: 'level', lvl: 1 }));
+    ok(await r.move(1, { kind: 'level', lvl: 3 }));
+    let rs = (await r.wait()).game as GsRoomState;
+    const aim = rs.g.aim!;
+    expect(aim).not.toBeNull();
+    // During the head start only the aimed player may buzz.
+    expect((await r.move(1 - aim, { kind: 'buzz' })).ok).toBe(false);
+    rs = (await r.wait()).game as GsRoomState; // GO
+    expect(rs.g.hsDone).toBe(true);
+    ok(await r.move(1 - aim, { kind: 'buzz' }));
+    const q = cardOf(r.secret<GsRoomState>().g);
+    ok(await r.move(1 - aim, { kind: 'answer', answer: rightAnswer(q) }));
+    rs = (await r.view()).game as GsRoomState;
+    expect(rs.g.phase).toBe('result');
+    expect(rs.g.scores[1 - aim]).toBe(q.lvl * 200);
+    expect(rs.q!.a).toBe(q.a); // revealed
+    expect(rs.tried!.verdict.kind).toBe('right');
+    rs = (await r.wait()).game as GsRoomState;
+    expect(rs.g.phase).toBe('ready');
+    expect(rs.g.q).toBe(2);
+  });
+
+  it('a wrong answer loses half and opens a steal; running out of answer time counts as wrong', async () => {
+    const r = await phones('grammar', { level: '1', cards: '10' });
+    await r.wait();
+    ok(await r.move(0, { kind: 'buzz' }));
+    ok(await r.move(0, { kind: 'answer', answer: { kind: 'text', text: 'zzz' } }));
+    let rs = (await r.view()).game as GsRoomState;
+    expect(rs.g.phase).toBe('steal');
+    const v = cardOf(r.secret<GsRoomState>().g).lvl * 200;
+    expect(rs.g.scores[0]).toBe(-v / 2);
+    expect((await r.move(0, { kind: 'buzz' })).ok).toBe(false);
+    ok(await r.move(1, { kind: 'buzz' }));
+    rs = (await r.wait()).game as GsRoomState; // seat 1 never answers
+    expect(rs.g.phase).toBe('result');
+    expect(rs.g.scores[1]).toBe(-v / 2);
+  });
+
+  it('a paragraph answered in part scores per mistake found', async () => {
+    const r = await phones('grammar', { level: '1', cards: '10' });
+    // Put a known paragraph on the table (server copy; synthetic test only).
+    const room = r.secret<GsRoomState>();
+    room.g = { ...room.g, card: 'tw-gr-073' };
+    await r.wait();
+    ok(await r.move(0, { kind: 'buzz' }));
+    const show = cardOf(room.g).show!.split(/\s+/);
+    ok(await r.move(0, { kind: 'answer', answer: { kind: 'edits', edits: [{ at: [show.indexOf('goes')], text: 'went' }] } }));
+    const rs = (await r.view()).game as GsRoomState;
+    expect(rs.g.phase).toBe('result');
+    expect(rs.tried!.verdict).toEqual({ kind: 'partial', found: 1, of: 3 });
+    expect(rs.g.scores[0]).toBe(Math.round(200 / 3 / 50) * 50);
   });
 });

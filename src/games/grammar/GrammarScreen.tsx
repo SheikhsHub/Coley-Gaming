@@ -32,8 +32,8 @@ import {
 const SHAPES = ['◆', '●', '▲'];
 const BUZZ_KEYS = ['a', 'l', 'j'];
 /** The original arcade sounds, played with the Party Pack synth. */
-const SOUND: Record<GsSound, LbSound> = { reveal: 'whoosh', buzz: 'buzz', correct: 'stamp', wrong: 'wrong', cash: 'charge', fanfare: 'startup', lockout: 'lockout', drumroll: 'drumroll', level: 'letter' };
-const play = (names: GsSound[]) => playLb(names.map((n) => SOUND[n]));
+export const GS_SOUND: Record<GsSound, LbSound> = { reveal: 'whoosh', buzz: 'buzz', correct: 'stamp', wrong: 'wrong', cash: 'charge', fanfare: 'startup', lockout: 'lockout', drumroll: 'drumroll', level: 'letter' };
+const play = (names: GsSound[]) => playLb(names.map((n) => GS_SOUND[n]));
 const typeOf = (id: string) => GS_TYPES.find((t) => t.id === id)!;
 
 export function GrammarScreen({

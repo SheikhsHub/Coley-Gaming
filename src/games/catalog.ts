@@ -52,6 +52,8 @@ export interface GameInfo {
   privateHands?: boolean;
   /** Variant ids that need a typed word list before starting. */
   wordsInputVariant?: string;
+  /** Kept playable for existing rooms, but not offered in the lobby or for new rooms. */
+  retired?: boolean;
   /** House-rule settings shown at setup; the first option of each is the default. */
   settings?: { id: string; label: string; hint?: string; options: { id: string; label: string }[] }[];
   /** Seat captions at setup, e.g. which seats are partners. */
@@ -64,7 +66,7 @@ export function variantsFor(game: GameInfo, players: number): NonNullable<GameIn
   return (game.variants ?? []).filter((v) => !v.maxPlayers || players <= v.maxPlayers);
 }
 
-export const GAMES: readonly GameInfo[] = [
+export const ALL_GAMES: readonly GameInfo[] = [
   { id: 'spades', category: 'cards', name: 'Spades', tagline: 'Cookout rules. Partners across.', minPlayers: 4, maxPlayers: 4, theme: 'theme-spades', featured: 'lead', ready: true, privateHands: true,
     settings: [
       { id: 'removed', label: '2s taken out for the Jokers', hint: 'Two Jokers join the deck as the strongest spades, so two 2s come out.', options: [{ id: 'CH', label: '2♣ & 2♥' }, { id: 'CD', label: '2♣ & 2♦' }, { id: 'HD', label: '2♥ & 2♦' }] },
@@ -114,7 +116,13 @@ export const GAMES: readonly GameInfo[] = [
     settings: [
       { id: 'puzzles', label: 'Puzzles', hint: 'Puzzles get harder as you go. The last one is worth double; ties go to sudden death.', options: [{ id: '8', label: '8 puzzles' }, { id: '12', label: '12 puzzles' }] },
     ] },
-  { id: 'hangman', category: 'expression', name: 'Balloon Pop', tagline: 'Call letters. Solve the word before the last balloon pops.', minPlayers: 2, maxPlayers: 4, theme: 'theme-hangman', turnSeconds: 30, ready: true,
+  { id: 'lowbattery', category: 'expression', name: 'Low Battery', tagline: 'Light up the phrase before the phone dies.', minPlayers: 2, maxPlayers: 3, theme: 'theme-lowbattery', turnSeconds: 15, ready: true,
+    humansOnly: true, timerLabel: '15 seconds per letter call',
+    settings: [
+      { id: 'level', label: 'Difficulty', hint: 'Medium: 7 bars, 25 a letter, solve 200 + 100 a bar. Challenging: 6 bars, 50 a letter, 400 + 100 a bar. Hard: 5 bars, 75 a letter, 600 + 100 a bar.', options: [{ id: 'medium', label: 'Medium' }, { id: 'challenging', label: 'Challenging' }, { id: 'hard', label: 'Hard' }] },
+      { id: 'rounds', label: 'Puzzles', hint: 'Most points after the last puzzle wins; a tie plays sudden death.', options: [{ id: '8', label: '8 puzzles' }, { id: '5', label: '5 puzzles' }, { id: '12', label: '12 puzzles' }] },
+    ] },
+  { id: 'hangman', category: 'expression', name: 'Balloon Pop', tagline: 'Call letters. Solve the word before the last balloon pops.', minPlayers: 2, maxPlayers: 4, theme: 'theme-hangman', turnSeconds: 30, ready: true, retired: true,
     settings: [
       { id: 'rounds', label: 'Words', hint: 'Most points after this many words wins.', options: [{ id: '3', label: '3 words' }, { id: '5', label: '5 words' }] },
     ] },
@@ -158,8 +166,11 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'cornered', category: 'board', name: 'Cornered', tagline: 'Corners only. Never sides.', minPlayers: 2, maxPlayers: 4, theme: 'theme-cornered', ready: true },
 ];
 
+/** The games on offer: every game except retired ones. */
+export const GAMES: readonly GameInfo[] = ALL_GAMES.filter((g) => !g.retired);
+
 export function gameById(id: string): GameInfo | undefined {
-  return GAMES.find((g) => g.id === id);
+  return ALL_GAMES.find((g) => g.id === id);
 }
 
 export const DEFAULT_TURN_SECONDS = 15;

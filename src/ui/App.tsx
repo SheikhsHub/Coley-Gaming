@@ -1,7 +1,7 @@
 import { useState, type JSX } from 'react';
 import { gameById, turnSeconds, type GameInfo } from '../games/catalog';
 import type { Variant } from '../games/checkers/rules';
-import { bingoDaub, bingoPattern, linkPuzzles, riddleCount, riddleLevel, thinkCount, dominoTarget, hangmanRounds, clockRounds, clockBank, clockPack, tugLimit, tugLevel, tugKinds, isOnlineGame, imposterOptions, mysteryOptions, spadesSettings } from '../games/options';
+import { bingoDaub, bingoPattern, linkPuzzles, riddleCount, riddleLevel, thinkCount, dominoTarget, hangmanRounds, lbRounds, lbLevel, clockRounds, clockBank, clockPack, tugLimit, tugLevel, tugKinds, isOnlineGame, imposterOptions, mysteryOptions, spadesSettings } from '../games/options';
 import { warLength } from '../games/war/rules';
 import type { BoardSize } from '../games/go/rules';
 import { EVERYDAY_ID, wordsFor } from '../games/sketch/words';
@@ -10,7 +10,7 @@ import { onlineAvailable, roomCall } from '../online/client';
 import type { SeatView } from '../online/protocol';
 import { defaultProfile } from './players';
 import { Lobby } from './Lobby';
-import { GameLoader, UtttScreen, UtttTutorial, CheckersScreen, CheckersTutorial, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, HiddenLinkScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, MorrisTutorial, GoScreen, GoTutorial, SketchScreen, SketchTutorial, CorneredScreen, CorneredTutorial, SpadesScreen, ImposterScreen, MysteryScreen, SpadesTutorial } from './screens';
+import { GameLoader, UtttScreen, UtttTutorial, CheckersScreen, CheckersTutorial, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, LowBatteryScreen, HiddenLinkScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, MorrisTutorial, GoScreen, GoTutorial, SketchScreen, SketchTutorial, CorneredScreen, CorneredTutorial, SpadesScreen, ImposterScreen, MysteryScreen, SpadesTutorial } from './screens';
 import { Setup, type SetupResult } from './Setup';
 import { RulesSheet } from './RulesSheet';
 import { StatsSheet } from './Stats';
@@ -165,6 +165,8 @@ function playFor(game: GameInfo, setup: SetupResult, onExit: () => void) {
       return <RiddleScreen {...common} riddles={riddleCount(setup.settings?.riddles)} level={riddleLevel(setup.settings?.level)} />;
     case 'hangman':
       return <HangmanScreen {...common} rounds={hangmanRounds(setup.settings?.rounds)} />;
+    case 'lowbattery':
+      return <LowBatteryScreen {...common} rounds={lbRounds(setup.settings?.rounds)} level={lbLevel(setup.settings?.level)} />;
     case 'bingo':
       return <BingoScreen {...common} pattern={bingoPattern(setup.settings?.pattern)} daub={bingoDaub(setup.settings?.daub)} />;
     case 'dominoes':

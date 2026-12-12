@@ -48417,7 +48417,7 @@ var IMPOSTER_PACKS = [
 		hint: "The Sketch It classics pack."
 	}
 ];
-var GAMES = [
+var ALL_GAMES = [
 	{
 		id: "spades",
 		category: "cards",
@@ -48786,6 +48786,56 @@ var GAMES = [
 		}]
 	},
 	{
+		id: "lowbattery",
+		category: "expression",
+		name: "Low Battery",
+		tagline: "Light up the phrase before the phone dies.",
+		minPlayers: 2,
+		maxPlayers: 3,
+		theme: "theme-lowbattery",
+		turnSeconds: 15,
+		ready: true,
+		humansOnly: true,
+		timerLabel: "15 seconds per letter call",
+		settings: [{
+			id: "level",
+			label: "Difficulty",
+			hint: "Medium: 7 bars, 25 a letter, solve 200 + 100 a bar. Challenging: 6 bars, 50 a letter, 400 + 100 a bar. Hard: 5 bars, 75 a letter, 600 + 100 a bar.",
+			options: [
+				{
+					id: "medium",
+					label: "Medium"
+				},
+				{
+					id: "challenging",
+					label: "Challenging"
+				},
+				{
+					id: "hard",
+					label: "Hard"
+				}
+			]
+		}, {
+			id: "rounds",
+			label: "Puzzles",
+			hint: "Most points after the last puzzle wins; a tie plays sudden death.",
+			options: [
+				{
+					id: "8",
+					label: "8 puzzles"
+				},
+				{
+					id: "5",
+					label: "5 puzzles"
+				},
+				{
+					id: "12",
+					label: "12 puzzles"
+				}
+			]
+		}]
+	},
+	{
 		id: "hangman",
 		category: "expression",
 		name: "Balloon Pop",
@@ -48795,6 +48845,7 @@ var GAMES = [
 		theme: "theme-hangman",
 		turnSeconds: 30,
 		ready: true,
+		retired: true,
 		settings: [{
 			id: "rounds",
 			label: "Words",
@@ -49058,8 +49109,9 @@ var GAMES = [
 		ready: true
 	}
 ];
+ALL_GAMES.filter((g) => !g.retired);
 function gameById(id) {
-	return GAMES.find((g) => g.id === id);
+	return ALL_GAMES.find((g) => g.id === id);
 }
 // server/stats.ts
 var StatsError = class extends Error {};

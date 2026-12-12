@@ -33,6 +33,8 @@ export const CLOCK_OPTIONS = [30, 60] as const;
 export type PackChoice = 'mixed' | 'mixed-words' | 'mixed-pictures' | PackId;
 export const PACK_CHOICES: readonly PackChoice[] = ['mixed', 'mixed-words', 'mixed-pictures', ...PACK_IDS];
 export const HANGMAN_ROUNDS = [3, 5] as const;
+export const LB_ROUNDS = [8, 5, 12] as const;
+export const LB_LEVELS = ['medium', 'challenging', 'hard'] as const;
 export type BingoPattern = 'line' | 'corners' | 'full';
 export const PATTERNS: BingoPattern[] = ['line', 'corners', 'full'];
 export type Daub = 'auto' | 'self';
@@ -73,6 +75,10 @@ export const clockBank = (raw: unknown): number => pick(CLOCK_OPTIONS, raw, 30);
 export const clockPack = (raw: unknown): PackChoice => pickText(PACK_CHOICES, raw, 'mixed');
 /** Words in a Balloon Pop game; unknown values become 3. */
 export const hangmanRounds = (raw: unknown): number => pick(HANGMAN_ROUNDS, raw, 3);
+/** Puzzles in a Low Battery match; unknown values become 8. */
+export const lbRounds = (raw: unknown): number => pick(LB_ROUNDS, raw, 8);
+/** Low Battery difficulty; unknown values become Medium. */
+export const lbLevel = (raw: unknown): (typeof LB_LEVELS)[number] => pickText(LB_LEVELS, raw, 'medium');
 /** Bingo marking; unknown values become automatic. */
 export const bingoDaub = (raw: unknown): Daub => pickText(DAUBS, raw, 'auto');
 /** Bingo winning pattern; unknown values become a line. */

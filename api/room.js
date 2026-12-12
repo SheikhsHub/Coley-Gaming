@@ -4017,7 +4017,7 @@ var PACKS$1 = [
 			"pager",
 			"Walkman",
 			"Blockbuster",
-			"dial-up internet",
+			"dial-up modem",
 			"Super Soaker",
 			"flip phone",
 			"boombox",
@@ -4055,7 +4055,6 @@ var PACKS$1 = [
 			"yo-yo",
 			"Hacky Sack",
 			"Moon Shoes",
-			"beeper code",
 			"Tickle Me Elmo",
 			"frosted tips"
 		]
@@ -4065,10 +4064,10 @@ var PACKS$1 = [
 		label: "Cookout and family",
 		words: [
 			"grandma",
-			"the uncle on the grill",
-			"the potato salad nobody trusts",
+			"uncle at the grill",
+			"potato salad",
 			"folding chairs",
-			"the kids' table",
+			"kids' table",
 			"cooler full of drinks",
 			"paper plates",
 			"foil pan",
@@ -4087,9 +4086,9 @@ var PACKS$1 = [
 			"bug spray",
 			"citronella candle",
 			"Bluetooth speaker",
-			"the DJ cousin",
+			"DJ",
 			"auntie with the camera",
-			"plate to go wrapped in foil",
+			"foil-wrapped plate",
 			"lawn chair",
 			"charcoal bag",
 			"grill smoke",
@@ -4147,16 +4146,16 @@ var PACKS$1 = [
 			"drone",
 			"tablet",
 			"package on the porch",
-			"oat milk latte",
+			"latte",
 			"avocado toast",
 			"fitness tracker",
 			"pickleball",
 			"dance trend",
 			"voice note",
 			"screenshot",
-			"security code text",
-			"reusable water bottle",
-			"charging cable tangle",
+			"text message",
+			"water bottle",
+			"tangled cable",
 			"muted on Zoom"
 		]
 	},
@@ -4205,7 +4204,7 @@ var PACKS$1 = [
 			"spring break",
 			"hair appointment",
 			"mirror selfie",
-			"hair bonnet dryer",
+			"bonnet dryer",
 			"press-on nails",
 			"buzzer beater"
 		]
@@ -4214,14 +4213,14 @@ var PACKS$1 = [
 		id: "jamaica",
 		label: "Jamaican yard",
 		words: [
-			"jerk chicken on a drum grill",
+			"jerk chicken",
 			"ackee and saltfish",
 			"beef patty",
 			"bun and cheese",
 			"slamming a domino",
 			"dutch pot",
-			"sorrel at Christmas",
-			"packed route taxi",
+			"sorrel",
+			"route taxi",
 			"Red Stripe",
 			"cricket",
 			"rice and peas",
@@ -4267,7 +4266,7 @@ var PACKS$1 = [
 			"Soul Train line",
 			"family reunion T-shirts",
 			"durag",
-			"hot comb on the stove",
+			"hot comb",
 			"Sunday dinner",
 			"HBCU marching band",
 			"Electric Slide",
@@ -4303,18 +4302,301 @@ var PACKS$1 = [
 			"deviled eggs",
 			"drumline",
 			"graduation party",
-			"cookout spades game",
-			"grandma’s good china",
-			"pressed Sunday suit",
+			"spades game",
+			"china plates",
+			"Sunday suit",
 			"big family photo",
 			"bowl of grits"
 		]
 	}
 ];
+/**
+* Sketch It's default: familiar objects, animals and simple scenes with a
+* shape you can draw in a few lines. One or two words, no qualifiers; the
+* drawing and the timer set the difficulty.
+*/
+var EVERYDAY_ID = "everyday";
+var SCENES_ID = "scenes";
+var EVERYDAY = {
+	id: EVERYDAY_ID,
+	label: "Everyday things",
+	words: [
+		"kite",
+		"umbrella",
+		"ladder",
+		"spider",
+		"crown",
+		"backpack",
+		"jellyfish",
+		"lighthouse",
+		"roller skates",
+		"water bottle",
+		"bucket",
+		"mailbox",
+		"balloon",
+		"stop sign",
+		"sandcastle",
+		"pirate ship",
+		"traffic light",
+		"snow globe",
+		"treasure chest",
+		"binoculars",
+		"fishing rod",
+		"birthday cake",
+		"key",
+		"light bulb",
+		"candle",
+		"clock",
+		"glasses",
+		"hammer",
+		"toothbrush",
+		"guitar",
+		"drum",
+		"bicycle",
+		"skateboard",
+		"rocket",
+		"airplane",
+		"sailboat",
+		"train",
+		"car",
+		"hot air balloon",
+		"anchor",
+		"teapot",
+		"chair",
+		"lamp",
+		"camera",
+		"envelope",
+		"gift",
+		"trophy",
+		"magnet",
+		"bell",
+		"flashlight",
+		"tent",
+		"castle",
+		"house",
+		"bridge",
+		"windmill",
+		"tractor",
+		"helicopter",
+		"snowman",
+		"rainbow",
+		"tree",
+		"flower",
+		"cactus",
+		"mushroom",
+		"volcano",
+		"mountain",
+		"island",
+		"campfire",
+		"cat",
+		"dog",
+		"fish",
+		"snake",
+		"turtle",
+		"rabbit",
+		"elephant",
+		"giraffe",
+		"octopus",
+		"snail",
+		"butterfly",
+		"bee",
+		"owl",
+		"penguin",
+		"frog",
+		"crab",
+		"shark",
+		"whale",
+		"duck",
+		"pig",
+		"starfish",
+		"ladybug",
+		"dinosaur",
+		"pizza",
+		"ice cream cone",
+		"banana",
+		"apple"
+	]
+};
+var SCENES = {
+	id: SCENES_ID,
+	label: "Silly scenes",
+	words: [
+		"dog on a skateboard",
+		"penguin with a scarf",
+		"cat in a box",
+		"raccoon in a trash can",
+		"fish in a bowl",
+		"bird in a nest",
+		"spider on a web",
+		"frog on a lily pad",
+		"mouse with cheese",
+		"monkey on a bike",
+		"turtle with a crown",
+		"bear with a balloon",
+		"owl with glasses",
+		"duck with an umbrella",
+		"pig in the mud",
+		"cat with a kite",
+		"snail on a skateboard",
+		"elephant in a tutu",
+		"shark wearing sunglasses",
+		"ghost riding a bike",
+		"robot with a flower"
+	]
+};
+/**
+* Themed-pack prompts Sketch It leaves out because a drawing can't show
+* them (plated dishes, ideas, dances). Imposter, where players describe the
+* word instead of drawing it, still uses them.
+*/
+var HARD_TO_DRAW = /* @__PURE__ */ new Set([
+	"red velvet cake",
+	"Sunday dinner",
+	"potluck",
+	"sweet potato pie",
+	"peach cobbler",
+	"collard greens",
+	"cornbread",
+	"bowl of grits",
+	"deviled eggs",
+	"mac and cheese",
+	"baked beans",
+	"potato salad",
+	"sweet tea",
+	"ackee and saltfish",
+	"bammy",
+	"callaloo",
+	"peanut porridge",
+	"escovitch fish",
+	"curry goat",
+	"oxtail",
+	"rice and peas",
+	"black cake",
+	"rum cake",
+	"bun and cheese",
+	"festival",
+	"fried dumpling",
+	"grater cake",
+	"tamarind ball",
+	"sorrel",
+	"June plum",
+	"Juneteenth",
+	"Easter speech",
+	"Electric Slide",
+	"Cupid Shuffle",
+	"praise dance",
+	"password",
+	"group chat",
+	"Wi-Fi",
+	"influencer",
+	"binge-watching",
+	"working from home",
+	"all-nighter",
+	"roommate",
+	"spring break",
+	"hair appointment",
+	"Ozempic",
+	"podcast",
+	"voice note",
+	"food delivery",
+	"edge control",
+	"crossover",
+	"Gak"
+]);
+/** Every Sketch It pack, default first. Imposter shares only the themed packs above. */
+var SKETCH_PACKS = [
+	EVERYDAY,
+	SCENES,
+	...PACKS$1
+];
+/**
+* Other answers that count, keyed by the prompt as written. Case, spaces,
+* articles and simple plurals are already ignored when matching.
+*/
+var ALIASES = {
+	umbrella: ["parasol", "brolly"],
+	"roller skates": ["skates", "roller skate"],
+	backpack: [
+		"bookbag",
+		"rucksack",
+		"knapsack",
+		"school bag"
+	],
+	"water bottle": ["bottle", "drink bottle"],
+	"light bulb": ["bulb", "lightbulb"],
+	glasses: ["spectacles", "eyeglasses"],
+	bicycle: ["bike"],
+	airplane: [
+		"plane",
+		"aeroplane",
+		"jet"
+	],
+	sailboat: ["boat", "sailing boat"],
+	rocket: ["rocket ship", "spaceship"],
+	"hot air balloon": ["air balloon"],
+	car: ["automobile"],
+	mailbox: [
+		"postbox",
+		"letterbox",
+		"mail box"
+	],
+	bucket: ["pail"],
+	"stop sign": ["stop"],
+	sandcastle: ["sand castle"],
+	gift: ["present"],
+	house: ["home"],
+	flashlight: ["torch"],
+	teapot: ["kettle"],
+	campfire: ["bonfire", "fire"],
+	flower: [
+		"rose",
+		"tulip",
+		"daisy"
+	],
+	rabbit: ["bunny"],
+	cat: ["kitty", "kitten"],
+	dog: ["puppy"],
+	turtle: ["tortoise"],
+	frog: ["toad"],
+	bee: ["bumblebee"],
+	ladybug: ["ladybird"],
+	dinosaur: ["dino", "t rex"],
+	starfish: ["sea star"],
+	"ice cream cone": ["ice cream", "cone"],
+	pizza: ["pizza slice", "slice of pizza"],
+	"dog on a skateboard": ["skateboarding dog", "dog skateboarding"],
+	"penguin with a scarf": ["penguin in a scarf", "penguin wearing a scarf"],
+	"raccoon in a trash can": [
+		"raccoon in a garbage can",
+		"raccoon in a bin",
+		"raccoon in the trash"
+	],
+	"fish in a bowl": ["goldfish bowl", "fishbowl"],
+	"spider on a web": ["spider web", "spiderweb"],
+	"water balloons": ["water balloon"],
+	"uncle at the grill": ["uncle on the grill", "uncle grilling"],
+	pager: ["beeper"],
+	"pirate ship": ["pirate boat", "ship"],
+	"traffic light": ["stoplight", "traffic signal"],
+	"snow globe": ["snowglobe"],
+	"treasure chest": ["treasure", "chest"],
+	binoculars: ["field glasses"],
+	"fishing rod": ["fishing pole", "rod"],
+	"birthday cake": ["cake"],
+	"shark wearing sunglasses": ["shark with sunglasses", "shark in sunglasses"],
+	"ghost riding a bike": ["ghost on a bike", "ghost biking"]
+};
 function wordsFor(packId, custom = []) {
 	if (packId === "custom") return custom;
-	if (packId === "mix") return [...new Set(PACKS$1.flatMap((p) => p.words))];
-	return PACKS$1.find((p) => p.id === packId)?.words ?? [];
+	const drawable = (words) => words.filter((w) => !HARD_TO_DRAW.has(w));
+	if (packId === "mix") {
+		const seen = /* @__PURE__ */ new Set();
+		return drawable(SKETCH_PACKS.flatMap((p) => p.words)).filter((w) => {
+			const k = w.toLowerCase();
+			return seen.has(k) ? false : (seen.add(k), true);
+		});
+	}
+	return drawable(SKETCH_PACKS.find((p) => p.id === packId)?.words ?? []);
 }
 var PACK_OPTIONS = [
 	{
@@ -47217,9 +47499,19 @@ function createGame(players, words, rng, turnsEach = 2) {
 		ended: null
 	};
 }
-/** Lower case, letters and digits only, so "Walkman!" matches "walkman". */
+/** Lower case, letters and digits only, no "a", "an" or "the", so "The Walkman!" matches "walkman" and "cat in box" matches "cat in a box". */
 function normalize(text) {
-	return text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/^(the|a|an)\s+/, "").replace(/[^a-z0-9]/g, "");
+	return text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").replace(/\b(the|a|an)\b/g, " ").replace(/\s+/g, "");
+}
+/** Same word, allowing a simple plural either way: kite/kites, box/boxes, ladybug/ladybugs, puppy/puppies. */
+function samePlural(a, b) {
+	const forms = (w) => [
+		w,
+		w + "s",
+		w + "es",
+		w.endsWith("y") ? w.slice(0, -1) + "ies" : w
+	];
+	return forms(a).includes(b) || forms(b).includes(a);
 }
 function editDistance(a, b) {
 	const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
@@ -47232,7 +47524,8 @@ function checkGuess(guess, word) {
 	const g = normalize(guess);
 	const w = normalize(word);
 	if (!g) return "no";
-	if (g === w || g === w + "s" || g + "s" === w) return "yes";
+	if (samePlural(g, w)) return "yes";
+	if ((ALIASES[word.trim()] ?? []).some((a) => samePlural(g, normalize(a)))) return "yes";
 	const dist = editDistance(g, w);
 	if (w.length >= 6 && dist === 1) return "yes";
 	if (dist <= 2 && w.length >= 4) return "close";
@@ -47320,7 +47613,7 @@ var INK_IDS = INKS.map((i) => i.id);
 var BRUSH_WIDTHS = BRUSHES.map((b) => b.width);
 /** Room options from the host's setup. Custom words stay on one screen, so they become the mix. */
 function sketchRoomOptions(variant) {
-	return { pack: PACKS$1.some((p) => p.id === variant) ? variant : "mix" };
+	return { pack: variant === "mix" || SKETCH_PACKS.some((p) => p.id === variant) ? variant : EVERYDAY_ID };
 }
 /** "Game Boy" → "_ _ _ _   _ _ _" so guessers know the shape of the answer. */
 function blanks(word) {
@@ -48379,6 +48672,16 @@ var GAMES = [
 		wordsInputVariant: "custom",
 		variants: [
 			{
+				id: "everyday",
+				label: "Everyday things",
+				hint: "Kite, umbrella, snowman, octopus, pizza…"
+			},
+			{
+				id: "scenes",
+				label: "Silly scenes",
+				hint: "Dog on a skateboard, cat in a box, penguin with a scarf…"
+			},
+			{
 				id: "mix",
 				label: "Mix of all",
 				hint: "Words from every pack."
@@ -48391,7 +48694,7 @@ var GAMES = [
 			{
 				id: "cookout",
 				label: "Cookout and family",
-				hint: "Grandma, the uncle on the grill, folding chairs…"
+				hint: "Grandma, uncle at the grill, folding chairs…"
 			},
 			{
 				id: "modern",
@@ -48406,7 +48709,7 @@ var GAMES = [
 			{
 				id: "jamaica",
 				label: "Jamaican yard",
-				hint: "Jerk chicken on a drum grill, ackee and saltfish, dutch pot…"
+				hint: "Jerk chicken, ackee and saltfish, dutch pot…"
 			},
 			{
 				id: "classics",

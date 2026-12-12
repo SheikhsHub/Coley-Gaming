@@ -4,7 +4,7 @@ import type { Variant } from '../games/checkers/rules';
 import { bingoDaub, bingoPattern, linkPuzzles, riddleCount, riddleLevel, thinkCount, dominoTarget, hangmanRounds, clockRounds, clockBank, clockPack, tugLimit, tugLevel, tugKinds, isOnlineGame, imposterOptions, mysteryOptions, spadesSettings } from '../games/options';
 import { warLength } from '../games/war/rules';
 import type { BoardSize } from '../games/go/rules';
-import { wordsFor } from '../games/sketch/words';
+import { EVERYDAY_ID, wordsFor } from '../games/sketch/words';
 import type { SpadesSettings } from '../games/spades/rules';
 import { onlineAvailable, roomCall } from '../online/client';
 import type { SeatView } from '../online/protocol';
@@ -182,7 +182,7 @@ function playFor(game: GameInfo, setup: SetupResult, onExit: () => void) {
     case 'spades':
       return <SpadesScreen {...common} settings={spadesSettings(setup.settings)} />;
     case 'sketch':
-      return <SketchScreen profiles={setup.profiles} seats={setup.seats} timerOn={setup.timerOn} words={wordsFor(setup.variant ?? 'mix', setup.words)} onExit={onExit} />;
+      return <SketchScreen profiles={setup.profiles} seats={setup.seats} timerOn={setup.timerOn} words={wordsFor(setup.variant ?? EVERYDAY_ID, setup.words)} onExit={onExit} />;
     case 'checkers':
       return <CheckersScreen {...common} variant={(setup.variant ?? 'classic') as Variant} />;
     case 'imposter':

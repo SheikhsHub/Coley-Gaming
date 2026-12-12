@@ -29,8 +29,11 @@ describe('sketch word packs', () => {
     }
   });
   it('keeps the brief’s own example words', () => {
-    for (const w of ['Game Boy', 'the potato salad nobody trusts', 'Ozempic', 'lace front', 'dutch pot', 'Electric Slide'])
-      expect(wordsFor(MIX_ID)).toContain(w);
+    // 'the potato salad nobody trusts' became 'potato salad' after the 2026-12 playtest (undrawable qualifier).
+    // Sketch leaves out the hard-to-draw ones (Ozempic, Electric Slide); Imposter still has them.
+    const shared = PACKS.flatMap((p) => p.words);
+    for (const w of ['Game Boy', 'potato salad', 'Ozempic', 'lace front', 'dutch pot', 'Electric Slide']) expect(shared).toContain(w);
+    for (const w of ['Game Boy', 'lace front', 'dutch pot']) expect(wordsFor(MIX_ID)).toContain(w);
   });
   it('parses custom words from lines or commas, dropping blanks and repeats', () => {
     expect(parseCustomWords('cat, dog\n\n  cat \nAunt Pat')).toEqual(['cat', 'dog', 'Aunt Pat']);

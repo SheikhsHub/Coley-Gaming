@@ -11,7 +11,7 @@
 import type { GameEvent, GameRules, Rng, Seat, Transition } from '../../engine/types';
 import { BRUSHES, INKS } from './Canvas';
 import { createGame, giveUp, guess, nextRound, skipWord, winners, type SketchState, type Stroke } from './rules';
-import { MIX_ID, PACKS, wordsFor } from './words';
+import { EVERYDAY_ID, MIX_ID, SKETCH_PACKS, wordsFor } from './words';
 
 /** One pen stroke, or a piece of a long one. Points are x,y pairs in thousandths of the canvas. */
 export interface RoomStroke {
@@ -60,7 +60,7 @@ const BRUSH_WIDTHS: number[] = BRUSHES.map((b) => b.width);
 
 /** Room options from the host's setup. Custom words stay on one screen, so they become the mix. */
 export function sketchRoomOptions(variant: string | undefined): SketchRoomOptions {
-  return { pack: PACKS.some((p) => p.id === variant) ? variant! : MIX_ID };
+  return { pack: variant === MIX_ID || SKETCH_PACKS.some((p) => p.id === variant) ? variant! : EVERYDAY_ID };
 }
 
 /** "Game Boy" → "_ _ _ _   _ _ _" so guessers know the shape of the answer. */

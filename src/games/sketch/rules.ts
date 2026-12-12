@@ -9,6 +9,7 @@
  */
 import type { Rng, Seat } from '../../engine/types';
 import { shuffle } from '../../engine/rng';
+import { ALIASES } from './words';
 
 export const ROUND_MS = 60_000;
 /** Points for the 1st, 2nd, 3rd correct guesser in a round. */
@@ -68,14 +69,22 @@ export function createGame(players: number, words: string[], rng: Rng, turnsEach
   };
 }
 
-/** Lower case, letters and digits only, so "Walkman!" matches "walkman". */
+/** Lower case, letters and digits only, no "a", "an" or "the", so "The Walkman!" matches "walkman" and "cat in box" matches "cat in a box". */
 export function normalize(text: string): string {
   return text
     .toLowerCase()
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
-    .replace(/^(the|a|an)\s+/, '')
-    .replace(/[^a-z0-9]/g, '');
+    .replace(/[’']/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/\b(the|a|an)\b/g, ' ')
+    .replace(/\s+/g, '');
+}
+
+/** Same word, allowing a simple plural either way: kite/kites, box/boxes, ladybug/ladybugs, puppy/puppies. */
+function samePlural(a: string, b: string): boolean {
+  const forms = (w: string) => [w, w + 's', w + 'es', w.endsWith('y') ? w.slice(0, -1) + 'ies' : w];
+  return forms(a).includes(b) || forms(b).includes(a);
 }
 
 function editDistance(a: string, b: string): number {
@@ -92,7 +101,8 @@ export function checkGuess(guess: string, word: string): 'yes' | 'close' | 'no' 
   const g = normalize(guess);
   const w = normalize(word);
   if (!g) return 'no';
-  if (g === w || g === w + 's' || g + 's' === w) return 'yes';
+  if (samePlural(g, w)) return 'yes';
+  if ((ALIASES[word.trim()] ?? []).some((a) => samePlural(g, normalize(a)))) return 'yes';
   // Allow one typo in longer words.
   const dist = editDistance(g, w);
   if (w.length >= 6 && dist === 1) return 'yes';

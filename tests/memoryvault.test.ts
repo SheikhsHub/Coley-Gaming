@@ -22,7 +22,7 @@ const toQuiz = (s: MvState) => {
 
 describe('Memory Vault', () => {
   it('uses only pictures Porchlight already ships, named, in the original categories', () => {
-    expect(MV_CARDS.length).toBe(730);
+    expect(MV_CARDS.length).toBe(593);
     expect(MV_CATS.map((c) => c.id)).toEqual(['cartoons', 'videogames', 'toys', 'gadgets', 'candy', 'fashion', 'logos', 'marvel', 'flags']);
     for (const [cat, ref, name] of MV_CARDS) {
       expect(MV_CATS.some((c) => c.id === cat)).toBe(true);

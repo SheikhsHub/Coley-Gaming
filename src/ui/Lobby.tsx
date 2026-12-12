@@ -16,7 +16,7 @@ export function searchGames(query: string): readonly GameInfo[] {
   });
 }
 
-export function Lobby({ onPick, onJoin, onStats }: { onPick: (game: GameInfo) => void; onJoin?: () => void; onStats?: () => void }) {
+export function Lobby({ onPick, onCreateRoom, onJoin, onStats }: { onPick: (game: GameInfo) => void; onCreateRoom?: () => void; onJoin?: () => void; onStats?: () => void }) {
   const [shelf, setShelf] = useState<Shelf>('all');
   const [query, setQuery] = useState('');
   const results = useMemo(() => searchGames(query), [query]);
@@ -36,6 +36,11 @@ export function Lobby({ onPick, onJoin, onStats }: { onPick: (game: GameInfo) =>
         <h1>Porchlight</h1>
         <p>Play together on one screen, or create a room so family can join from their own phones.</p>
         <div className="lobby-actions">
+          {onCreateRoom && (
+            <button className="lobby-btn solid" onClick={onCreateRoom}>
+              Create a room
+            </button>
+          )}
           {onJoin && (
             <button className="lobby-btn solid" onClick={onJoin}>
               Join a room

@@ -36,3 +36,10 @@ Decisions that change or fill in the build brief (`docs/build-brief.md`).
     When everyone still in passes in a row, the puzzle ends and the groups
     left score nothing. Before, passing restarted the clock and the puzzle
     could never end.
+14. **Room-first rooms (proposed in review, awaiting owner sign-off).**
+    "Create a room" on the lobby gives a code and link before any game is
+    picked; up to 8 people can wait there. Only the host picks and starts a
+    game, in every room (before, anyone in the room could). A game that
+    doesn't fit the group is marked ✕ with the reason, and nobody is removed.
+    Anyone can still take the room back to its lobby. Known gap: if the host
+    leaves, nobody else can pick or start; the others must make a new room.

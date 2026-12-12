@@ -2,7 +2,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
 import { ONLINE_GAMES } from '../../src/online/registry';
-import type { RoomConfig, RoomRequest, SeatView } from '../../src/online/protocol';
+import type { OnlineGameId, RoomConfig, RoomRequest, SeatView } from '../../src/online/protocol';
 import { defaultProfile } from '../../src/ui/players';
 
 const SITE = 'https://coley-gaming.vercel.app';
@@ -39,7 +39,7 @@ async function playOut(players: Awaited<ReturnType<typeof player>>[], code: stri
     const idx = turn === null ? -1 : seats.indexOf(turn);
     if (idx >= 0) {
       const mine = ok(await players[idx]!.call({ action: 'view', code }));
-      const moves = ONLINE_GAMES[mine.config.game].rules.legalMoves(mine.game as never, turn!);
+      const moves = ONLINE_GAMES[mine.config.game as OnlineGameId].rules.legalMoves(mine.game as never, turn!);
       const move = moves[Math.floor(Math.random() * moves.length)];
       const r = await players[idx]!.call({ action: 'move', code, version: mine.version, move });
       if (!r.ok && r.error !== 'stale') throw new Error(r.error);

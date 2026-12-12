@@ -41,7 +41,8 @@ describe('Spades table screen', () => {
     expect(table.seat).toBe(TABLE_SEAT);
     expect(table.config.seats).toEqual(['remote', 'remote', 'remote', 'simple']);
     expect(table.members.find((m) => m.seat === TABLE_SEAT)?.name).toBe('Living room TV');
-    const s = ok(await svc.handle('tv', { action: 'start', code }));
+    expect(await svc.handle('tv', { action: 'start', code })).toMatchObject({ ok: false, error: 'Only the host can start the game.' });
+    const s = ok(await svc.handle('p0', { action: 'start', code }));
     expect(s.phase).toBe('playing');
   });
 

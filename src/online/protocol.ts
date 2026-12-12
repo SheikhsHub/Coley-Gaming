@@ -10,9 +10,16 @@ import type { PlayerProfile } from '../ui/players';
 
 export type OnlineGameId = 'spades' | 'ultimate-ttt' | 'checkers' | 'morris' | 'go' | 'cornered' | 'imposter' | 'mystery' | 'sketch' | 'gofish' | 'four' | 'ttt' | 'war' | 'ludi' | 'dominoes' | 'hangman' | 'bingo' | 'riddles' | 'thinktwice' | 'hiddenlink' | 'clockclash' | 'tug';
 
+/** A room made from the lobby before anyone picks a game: people gather, then the host picks. */
+export const OPEN_ROOM = 'open' as const;
+/** Most people an open room holds: the biggest online game (Imposter, Murder Mystery). */
+export const OPEN_ROOM_MAX = 8;
+export type RoomGameId = OnlineGameId | typeof OPEN_ROOM;
+export const isOpenRoom = (c: Pick<RoomConfig, 'game'>) => c.game === OPEN_ROOM;
+
 /** What the host chose at setup. Seats of kind 'remote' are filled by people joining. */
 export interface RoomConfig {
-  game: OnlineGameId;
+  game: RoomGameId;
   profiles: PlayerProfile[];
   seats: ('remote' | 'simple' | 'challenging')[];
   timerOn: boolean;
@@ -75,6 +82,8 @@ export interface SeatView<S = unknown> {
 
 export type RoomRequest =
   | { action: 'create'; config: RoomConfig; name: string }
+  /** Room first: a room with no game yet; the host picks one once people have joined. */
+  | { action: 'open'; name: string }
   | { action: 'join'; code: string; name: string }
   /** Join as a table screen or spectator (games with a shared table, such as Spades). */
   | { action: 'watch'; code: string; name: string }
@@ -83,7 +92,7 @@ export type RoomRequest =
   /** Ends the current game; everyone returns to the room lobby. */
   | { action: 'lobby'; code: string }
   /** In the lobby: choose another game for the same people. */
-  | { action: 'switch'; code: string; config: Pick<RoomConfig, 'game' | 'variant' | 'settings'> & { timerOn?: boolean } }
+  | { action: 'switch'; code: string; config: { game: OnlineGameId; variant?: string; settings?: Record<string, string>; timerOn?: boolean } }
   | { action: 'move'; code: string; version: number; move: unknown }
   | { action: 'tick'; code: string }
   /** Lock in this member's name with a 4-digit PIN so their results are saved. */

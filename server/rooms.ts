@@ -22,8 +22,12 @@ import {
   CODE_ALPHABET,
   CODE_RE,
   MAX_TABLE_SCREENS,
+  OPEN_ROOM,
+  OPEN_ROOM_MAX,
   TABLE_SEAT,
+  isOpenRoom,
   isTableSeat,
+  type OnlineGameId,
   type Member,
   type RoomConfig,
   type RoomPhase,
@@ -83,7 +87,7 @@ function cleanName(raw: unknown): string {
 function cleanConfig(raw: unknown): RoomConfig {
   const c = (raw ?? {}) as Partial<RoomConfig>;
   if (typeof c.game !== 'string' || !isOnlineGame(c.game)) fail('That game cannot be played online.');
-  const game = ONLINE_GAMES[c.game as RoomConfig['game']];
+  const game = ONLINE_GAMES[c.game as OnlineGameId];
   const seats = Array.isArray(c.seats) ? c.seats : [];
   if (seats.length < game.rules.minPlayers || seats.length > game.rules.maxPlayers) fail('Wrong number of players for this game.');
   if (!seats.every((s) => s === 'remote' || s === 'simple' || s === 'challenging')) fail('Unknown player type.');
@@ -101,7 +105,7 @@ function cleanConfig(raw: unknown): RoomConfig {
   const settings: Record<string, string> = {};
   for (const [k, v] of Object.entries(c.settings ?? {})) if (typeof v === 'string' && k.length < 20 && v.length < 20) settings[k] = v;
   return {
-    game: c.game as RoomConfig['game'],
+    game: c.game as OnlineGameId,
     profiles: clean,
     seats: seats as RoomConfig['seats'],
     timerOn: c.timerOn !== false,
@@ -125,7 +129,7 @@ function freshProfile(taken: PlayerProfile[], name: string): PlayerProfile {
 function switchConfig(room: RoomRecord, raw: unknown): { config: RoomConfig; members: RoomMember[] } {
   const c = (raw ?? {}) as Partial<RoomConfig>;
   if (typeof c.game !== 'string' || !isOnlineGame(c.game)) fail('That game cannot be played online.');
-  const game = ONLINE_GAMES[c.game as RoomConfig['game']];
+  const game = ONLINE_GAMES[c.game as OnlineGameId];
   const people = playersOf(room.members).sort((a, b) => a.seat - b.seat);
   if (people.length > game.rules.maxPlayers) fail(`That game is for up to ${game.rules.maxPlayers} players.`);
   // People-only at setup (catalog) stays people-only here: no computers fill in.
@@ -143,6 +147,11 @@ function switchConfig(room: RoomRecord, raw: unknown): { config: RoomConfig; mem
   return { config, members: [...people.map((m, i) => ({ ...m, seat: i })), ...tables] };
 }
 
+/** The room's game (never called for an open room: it has no session and cannot start). */
+const gameOf = (room: RoomRecord) => (isOpenRoom(room.config) ? fail('Pick a game first.') : ONLINE_GAMES[room.config.game as OnlineGameId]);
+/** People a room can seat: the game's limit, or the biggest group any game takes while no game is picked. */
+const maxPeople = (room: RoomRecord) => (isOpenRoom(room.config) ? OPEN_ROOM_MAX : gameOf(room).rules.maxPlayers);
+
 /** Seated players (table screens and spectators are members too, but never play). */
 const playersOf = <M extends Member>(members: M[]) => members.filter((m) => !isTableSeat(m.seat));
 const tablesOf = <M extends Member>(members: M[]) => members.filter((m) => isTableSeat(m.seat));
@@ -153,9 +162,10 @@ function controllers(config: RoomConfig): SeatController[] {
 
 /** A seat's view of the room. The only path by which game data leaves the server. */
 export function viewFor(room: RoomRecord, seat: Seat, now: number): SeatView {
-  const game = ONLINE_GAMES[room.config.game];
   const over = room.phase === 'over';
-  const s = room.session;
+  // An open room has no game and so no session.
+  const s = isOpenRoom(room.config) ? null : room.session;
+  const game = s ? ONLINE_GAMES[room.config.game as OnlineGameId] : null;
   return {
     code: room.code,
     seat,
@@ -165,9 +175,9 @@ export function viewFor(room: RoomRecord, seat: Seat, now: number): SeatView {
     members: room.members.map(({ userId, seat: s, name, playerId }) => ({ userId, seat: s, name, ...(playerId ? { stats: true } : {}) })),
     host: room.host,
     // A table screen is nobody's seat: every secret stays hidden.
-    game: s ? game.redact(s.game, isTableSeat(seat) ? null : seat, over) : null,
+    game: s && game ? game.redact(s.game, isTableSeat(seat) ? null : seat, over) : null,
     status: s ? s.status : { kind: 'playing' },
-    turnSeat: s && s.status.kind === 'playing' ? game.rules.currentSeat(s.game) : null,
+    turnSeat: s && game && s.status.kind === 'playing' ? game.rules.currentSeat(s.game) : null,
     deadline: s ? s.timer.deadline : null,
     resumeAt: room.resumeAt,
     lastEvents: s ? s.lastEvents : [],
@@ -229,7 +239,7 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
 
   /** Applies a finished session step: game-over phase and pauses after tricks/hands. */
   function advance(room: RoomRecord, session: SessionState<unknown>, now: number): RoomRecord {
-    const game = ONLINE_GAMES[room.config.game];
+    const game = gameOf(room);
     const pause = game.pauseAfter?.(session.lastEvents) ?? 0;
     const timer = pause && session.timer.deadline !== null ? { ...session.timer, deadline: session.timer.deadline + pause } : session.timer;
     return {
@@ -240,8 +250,9 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
     };
   }
 
-  async function create(userId: string, rawConfig: unknown, rawName: unknown): Promise<RoomResponse> {
-    const config = cleanConfig(rawConfig);
+  /** `built` is a config the server made itself (an open room); anything from a browser goes through cleanConfig. */
+  async function create(userId: string, rawConfig: unknown, rawName: unknown, built?: RoomConfig): Promise<RoomResponse> {
+    const config = built ?? cleanConfig(rawConfig);
     const name = cleanName(rawName);
     const seat = config.seats.indexOf('remote');
     config.profiles[seat] = { ...config.profiles[seat]!, name };
@@ -270,6 +281,12 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
         case 'create':
           return await create(userId, req.config, req.name);
 
+        case 'open': {
+          const name = cleanName(req.name);
+          const host: RoomConfig = { game: OPEN_ROOM, seats: ['remote'], profiles: [freshProfile([], name)], timerOn: true };
+          return await create(userId, null, name, host);
+        }
+
         case 'view': {
           const room = await load(req.code);
           return respond(room, userId, deps.now());
@@ -290,7 +307,7 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
             // No open seat: a person takes a computer's place, or a seat is added if the game allows.
             if (seat < 0) seat = seats.findIndex((s) => s !== 'remote');
             if (seat >= 0) seats = seats.map((s, i) => (i === seat ? 'remote' : s));
-            else if (seats.length < ONLINE_GAMES[room.config.game].rules.maxPlayers) {
+            else if (seats.length < maxPeople(room)) {
               seat = seats.length;
               seats = [...seats, 'remote'];
               profiles = [...profiles, freshProfile(profiles, name)];
@@ -306,7 +323,8 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
             const me = memberOf(room, userId);
             // Reconnect: same seat, table or player.
             if (me) return null;
-            if (!ONLINE_GAMES[room.config.game].tableView) fail('This game has no table screen. Join as a player instead.');
+            // An open room may become Spades; picking a game without a table later sends table screens away.
+            if (!isOpenRoom(room.config) && !gameOf(room).tableView) fail('This game has no table screen. Join as a player instead.');
             const taken = new Set(room.members.map((m) => m.seat));
             const seat = Array.from({ length: MAX_TABLE_SCREENS }, (_, i) => TABLE_SEAT + i).find((x) => !taken.has(x));
             if (seat === undefined) fail('This room already has the most table screens it can take.');
@@ -318,11 +336,13 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
         case 'start':
           return await mutate(req.code, userId, async (room, now) => {
             memberOf(room, userId) ?? fail('You are not in this room.');
-            // Two people pressing Start at once: the second just gets the running game.
+            // A second Start (a double tap) just gets the running game.
             if (room.phase === 'playing') return null;
+            if (userId !== room.host) fail('Only the host can start the game.');
+            if (isOpenRoom(room.config)) fail('Pick a game first.');
             const remote = room.config.seats.filter((s) => s === 'remote').length;
             if (playersOf(room.members).length < remote) fail('Waiting for everyone to join.');
-            const game = ONLINE_GAMES[room.config.game];
+            const game = gameOf(room);
             const timer = createTimer(room.config.timerOn, game.turnSeconds * 1000);
             const session = startSession(game.rules, controllers(room.config), game.options(room.config), timer, deps.rng, now);
             const map = game.hiddenMap?.(session.game) ?? [];
@@ -370,6 +390,7 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
             const me = memberOf(room, userId) ?? fail('You are not in this room.');
             if (isTableSeat(me.seat)) fail('Pick the game on a player’s phone.');
             if (room.phase !== 'lobby') fail('Go back to the room lobby first.');
+            if (userId !== room.host) fail('Only the host can pick the game.');
             return { ...room, ...switchConfig(room, req.config) };
           });
 
@@ -379,7 +400,7 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
             const me = memberOf(room, userId) ?? fail('You are not in this room.');
             if (isTableSeat(me.seat)) fail('The table screen shows the game; moves are made on players’ phones.');
             if (room.phase !== 'playing' || !room.session) fail('The game is not running.');
-            const game = ONLINE_GAMES[room.config.game];
+            const game = gameOf(room);
             // Games where several people act at once accept moves on any version; the rules check them.
             if (!game.concurrent && req.version !== room.version) fail('stale');
             if (!mayMove(game.rules, room.session!.game, me.seat)) fail('It is not your turn.');
@@ -397,7 +418,7 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
           return await mutate(req.code, userId, (room, now) => {
             memberOf(room, userId) ?? fail('You are not in this room.');
             if (room.phase !== 'playing' || !room.session || now < room.resumeAt) return null;
-            const game = ONLINE_GAMES[room.config.game];
+            const game = gameOf(room);
             const session = tick(game.rules, room.session, now);
             return session === room.session ? null : advance(room, session, now);
           });
@@ -407,7 +428,7 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
             memberOf(room, userId) ?? fail('You are not in this room.');
             if (room.phase !== 'playing' || !room.session) return null;
             if (now < room.resumeAt || now < room.updatedAt + COMPUTER_DELAY_MS) return null;
-            const game = ONLINE_GAMES[room.config.game];
+            const game = gameOf(room);
             const session = playComputerTurn(game.rules, room.session, deps.rng, now);
             return session === room.session ? null : advance(room, session, now);
           });

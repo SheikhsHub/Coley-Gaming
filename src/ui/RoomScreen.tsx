@@ -12,7 +12,7 @@ import { warLength } from '../games/war/rules';
 import type { BoardSize } from '../games/go/rules';
 import { roomCall } from '../online/client';
 import { LockInSheet, StatsSheet } from './Stats';
-import { CODE_RE, isTableSeat, type RoomConfig, type SeatView } from '../online/protocol';
+import { CODE_RE, isOpenRoom, isTableSeat, type OnlineGameId, type RoomConfig, type SeatView } from '../online/protocol';
 import { seatControllers, useRoomView, type OnlineHandle } from '../online/useOnlineGame';
 import { Icon } from './Icon';
 import { GameLoader, UtttScreen, CheckersScreen, ImposterScreen, MysteryScreen, SketchRoomScreen, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, HiddenLinkScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, GoScreen, CorneredScreen, SpadesScreen } from './screens';
@@ -67,6 +67,52 @@ export function normaliseCode(raw: string): string {
 }
 
 /** Join screen: a code (pre-filled from a link) and the player's name. */
+/** Room first: make a room from the lobby, share the code, pick the game once people are in. */
+export function CreateRoom({ onCreated, onBack }: { onCreated: (v: SeatView) => void; onBack: () => void }) {
+  const [name, setName] = useState(savedName);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const ready = name.trim().length > 0 && !busy;
+  const create = async () => {
+    setBusy(true);
+    setError(null);
+    rememberName(name.trim());
+    const r = await roomCall({ action: 'open', name: name.trim() });
+    setBusy(false);
+    if (r.ok) onCreated(r.view);
+    else setError(r.error);
+  };
+  return (
+    <main className="setup room">
+      <div className="setup-bar">
+        <button className="ghost" onClick={onBack}>
+          ← Games
+        </button>
+        <h1>Create a room</h1>
+      </div>
+      <form
+        className="join-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (ready) void create();
+        }}
+      >
+        <label>
+          Your name
+          <input value={name} maxLength={16} autoComplete="nickname" onChange={(e) => setName(e.target.value)} />
+        </label>
+        <p className="note">You get a room code and link to share straight away. Once everyone is in, you pick the game and start it.</p>
+        {error && <p className="warn">{error}</p>}
+        <div className="actions">
+          <button className="primary" type="submit" disabled={!ready}>
+            {busy ? 'Creating…' : 'Create room'}
+          </button>
+        </div>
+      </form>
+    </main>
+  );
+}
+
 export function JoinRoom({
   code: given,
   resume = false,
@@ -207,12 +253,15 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
   const amTable = isTableSeat(view.seat);
   const waitingFor = view.config.seats.filter((s) => s === 'remote').length - players.length;
   const link = roomLink(view.code);
+  const open = isOpenRoom(view.config);
+  const amHost = me?.userId === view.host;
+  const hostName = view.members.find((m) => m.userId === view.host)?.name ?? 'the host';
 
   const share = async () => {
     const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> };
     try {
       if (nav.share) {
-        await nav.share({ title: `Join my ${game?.name ?? 'game'}`, text: `Room code ${view.code}`, url: link });
+        await nav.share({ title: game ? `Join my ${game.name}` : 'Join my game room', text: `Room code ${view.code}`, url: link });
         return;
       }
       await navigator.clipboard.writeText(link);
@@ -249,13 +298,17 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
       </section>
 
       <section className="room-game" aria-label="Game">
-        <p>
-          Playing next: <strong>{game?.name ?? view.config.game}</strong>
-          {variantLabel(game, view.config.variant) && <span> · {variantLabel(game, view.config.variant)}</span>}
-        </p>
-        {!amTable && (
-          <button className="secondary" onClick={() => setPicking(true)}>
-            Pick another game
+        {open ? (
+          <p>{amHost ? 'No game yet. Share the code, then pick a game when everyone is in.' : `No game yet. ${hostName} picks the game.`}</p>
+        ) : (
+          <p>
+            Playing next: <strong>{game?.name ?? view.config.game}</strong>
+            {variantLabel(game, view.config.variant) && <span> · {variantLabel(game, view.config.variant)}</span>}
+          </p>
+        )}
+        {amHost && (
+          <button className={open ? 'primary' : 'secondary'} onClick={() => setPicking(true)}>
+            {open ? 'Pick a game' : 'Pick another game'}
           </button>
         )}
       </section>
@@ -300,11 +353,14 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
         <button className="secondary" onClick={() => setShowStats(true)}>
           Stats
         </button>
-        <button className="primary" disabled={waitingFor > 0} onClick={() => void start()}>
-          {waitingFor > 0 ? `Waiting for ${waitingFor} more` : 'Start game'}
-        </button>
+        {amHost && !open && (
+          <button className="primary" disabled={waitingFor > 0} onClick={() => void start()}>
+            {waitingFor > 0 ? `Waiting for ${waitingFor} more` : 'Start game'}
+          </button>
+        )}
       </div>
-      <p className="note">Anyone in the room can pick the game or start it. New people can join with the code while you are here.</p>
+      {!amHost && <p className="note room-wait" role="status">{open ? `Waiting for ${hostName} to pick a game.` : waitingFor > 0 ? `Waiting for ${waitingFor} more to join.` : `Waiting for ${hostName} to start.`}</p>}
+      <p className="note">The host picks the game and starts it. New people can join with the code while you are here.</p>
       {locking && me && (
         <LockInSheet
           theme={game?.theme}
@@ -343,9 +399,14 @@ function variantLabel(game: GameInfo | undefined, variant: string | undefined): 
   return game?.variants?.find((v) => v.id === variant)?.label ?? null;
 }
 
-/** Games this many people can play together online (computers fill missing seats where allowed). */
-function roomGames(people: number): GameInfo[] {
-  return GAMES.filter((g) => g.ready && isOnlineGame(g.id) && people <= g.maxPlayers && (!g.humansOnly || people >= g.minPlayers));
+/** Every game that can be played in a room. */
+const ROOM_GAMES = GAMES.filter((g) => g.ready && isOnlineGame(g.id));
+
+/** Why this group cannot play `g` together (computers fill missing seats where allowed), or null if it can. */
+export function whyNotFit(g: GameInfo, people: number): string | null {
+  if (people > g.maxPlayers) return `${g.name} is for up to ${g.maxPlayers} players, and ${people} people are in the room. Pick another game; nobody has to leave.`;
+  if (g.humansOnly && people < g.minPlayers) return `${g.name} needs at least ${g.minPlayers} people and computers can’t play it. Wait for more people to join, or pick another game.`;
+  return null;
 }
 
 function GamePicker({
@@ -356,12 +417,14 @@ function GamePicker({
 }: {
   people: number;
   current: RoomConfig;
-  onPick: (config: { game: RoomConfig['game']; variant?: string; settings?: Record<string, string> }) => Promise<string | null>;
+  onPick: (config: { game: OnlineGameId; variant?: string; settings?: Record<string, string> }) => Promise<string | null>;
   onClose: () => void;
 }) {
-  const games = roomGames(people);
-  const [id, setId] = useState<string>(games.some((g) => g.id === current.game) ? current.game : (games[0]?.id ?? ''));
-  const game = games.find((g) => g.id === id);
+  const fits = (g: GameInfo) => whyNotFit(g, people) === null;
+  const [id, setId] = useState<string>(ROOM_GAMES.some((g) => g.id === current.game && fits(g)) ? current.game : (ROOM_GAMES.find(fits)?.id ?? ''));
+  const picked = ROOM_GAMES.find((g) => g.id === id);
+  const reason = picked ? whyNotFit(picked, people) : null;
+  const game = reason ? undefined : picked;
   const variants = (game ? variantsFor(game, Math.max(people, game.minPlayers)) : []).filter((v) => v.id !== game?.wordsInputVariant);
   const [variant, setVariant] = useState<string | undefined>(id === current.game ? current.variant : undefined);
   const [settings, setSettings] = useState<Record<string, string>>(id === current.game ? (current.settings ?? {}) : {});
@@ -381,14 +444,15 @@ function GamePicker({
           </button>
         </div>
         <p className="note">
-          {people} {people === 1 ? 'person' : 'people'} in the room. Games that fit are shown.
+          {people} {people === 1 ? 'person' : 'people'} in the room. Games marked ✕ don’t fit this group; tap one to see why.
         </p>
         <div className="chips room-pick">
-          {games.map((g) => (
+          {ROOM_GAMES.map((g) => (
             <button
               key={g.id}
-              className={`chip wide ${g.id === id ? 'on' : ''}`}
+              className={`chip wide ${g.id === id ? 'on' : ''} ${fits(g) ? '' : 'unfit'}`}
               aria-pressed={g.id === id}
+              aria-label={fits(g) ? g.name : `${g.name}, doesn’t fit this group`}
               onClick={() => {
                 setId(g.id);
                 setVariant(undefined);
@@ -396,10 +460,15 @@ function GamePicker({
                 setError(null);
               }}
             >
-              {g.name}
+              {fits(g) ? g.name : `✕ ${g.name}`}
             </button>
           ))}
         </div>
+        {reason && (
+          <p className="warn" role="status">
+            {reason}
+          </p>
+        )}
         {game && (
           <>
             <p className="note">{game.tagline}</p>

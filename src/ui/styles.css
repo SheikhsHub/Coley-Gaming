@@ -121,6 +121,8 @@ fieldset.row { border: 0; padding: 0; margin: 0 0 16px; display: flex; gap: 8px;
 fieldset.row legend { float: left; margin-right: 8px; font-weight: 700; }
 .chip { min-width: 48px; min-height: 48px; border-radius: 999px; border: 1px solid var(--line); background: var(--white); font-weight: 650; }
 .chip.on { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.chip.unfit { border-style: dashed; color: var(--ink-soft, inherit); opacity: 0.75; }
+.chip.unfit.on { background: transparent; color: inherit; border-color: var(--ink); opacity: 1; }
 
 .seats { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 12px; }
 .seat { background: var(--white); border-radius: var(--radius); padding: 14px; border: 1px solid var(--line); border-left: 5px solid var(--seat); }

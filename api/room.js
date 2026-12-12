@@ -48580,6 +48580,10 @@ function createStatsService(store, now = Date.now) {
 		table
 	};
 }
+// src/online/protocol.ts
+/** A room made from the lobby before anyone picks a game: people gather, then the host picks. */
+var OPEN_ROOM = "open";
+var isOpenRoom = (c) => c.game === OPEN_ROOM;
 var isTableSeat = (seat) => seat >= 100;
 /** Unambiguous letters and digits (no 0/O, 1/I/L). */
 var CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -48668,6 +48672,10 @@ function switchConfig(room, raw) {
 		})), ...tables]
 	};
 }
+/** The room's game (never called for an open room: it has no session and cannot start). */
+var gameOf = (room) => isOpenRoom(room.config) ? fail("Pick a game first.") : ONLINE_GAMES[room.config.game];
+/** People a room can seat: the game's limit, or the biggest group any game takes while no game is picked. */
+var maxPeople = (room) => isOpenRoom(room.config) ? 8 : gameOf(room).rules.maxPlayers;
 /** Seated players (table screens and spectators are members too, but never play). */
 var playersOf = (members) => members.filter((m) => !isTableSeat(m.seat));
 var tablesOf = (members) => members.filter((m) => isTableSeat(m.seat));
@@ -48679,9 +48687,9 @@ function controllers(config) {
 }
 /** A seat's view of the room. The only path by which game data leaves the server. */
 function viewFor(room, seat, now) {
-	const game = ONLINE_GAMES[room.config.game];
 	const over = room.phase === "over";
-	const s = room.session;
+	const s = isOpenRoom(room.config) ? null : room.session;
+	const game = s ? ONLINE_GAMES[room.config.game] : null;
 	return {
 		code: room.code,
 		seat,
@@ -48695,9 +48703,9 @@ function viewFor(room, seat, now) {
 			...playerId ? { stats: true } : {}
 		})),
 		host: room.host,
-		game: s ? game.redact(s.game, isTableSeat(seat) ? null : seat, over) : null,
+		game: s && game ? game.redact(s.game, isTableSeat(seat) ? null : seat, over) : null,
 		status: s ? s.status : { kind: "playing" },
-		turnSeat: s && s.status.kind === "playing" ? game.rules.currentSeat(s.game) : null,
+		turnSeat: s && game && s.status.kind === "playing" ? game.rules.currentSeat(s.game) : null,
 		deadline: s ? s.timer.deadline : null,
 		resumeAt: room.resumeAt,
 		lastEvents: s ? s.lastEvents : [],
@@ -48769,7 +48777,7 @@ function createRoomService(store, deps = {
 	}
 	/** Applies a finished session step: game-over phase and pauses after tricks/hands. */
 	function advance(room, session, now) {
-		const pause = ONLINE_GAMES[room.config.game].pauseAfter?.(session.lastEvents) ?? 0;
+		const pause = gameOf(room).pauseAfter?.(session.lastEvents) ?? 0;
 		const timer = pause && session.timer.deadline !== null ? {
 			...session.timer,
 			deadline: session.timer.deadline + pause
@@ -48784,8 +48792,9 @@ function createRoomService(store, deps = {
 			resumeAt: pause ? now + pause : now
 		};
 	}
-	async function create(userId, rawConfig, rawName) {
-		const config = cleanConfig(rawConfig);
+	/** `built` is a config the server made itself (an open room); anything from a browser goes through cleanConfig. */
+	async function create(userId, rawConfig, rawName, built) {
+		const config = built ?? cleanConfig(rawConfig);
 		const name = cleanName(rawName);
 		const seat = config.seats.indexOf("remote");
 		config.profiles[seat] = {
@@ -48819,6 +48828,15 @@ function createRoomService(store, deps = {
 		try {
 			switch (req?.action) {
 				case "create": return await create(userId, req.config, req.name);
+				case "open": {
+					const name = cleanName(req.name);
+					return await create(userId, null, name, {
+						game: OPEN_ROOM,
+						seats: ["remote"],
+						profiles: [freshProfile([], name)],
+						timerOn: true
+					});
+				}
 				case "view": return respond(await load(req.code), userId, deps.now());
 				case "join": {
 					const name = cleanName(req.name);
@@ -48832,7 +48850,7 @@ function createRoomService(store, deps = {
 						let seat = seats.findIndex((s, i) => s === "remote" && !taken.has(i));
 						if (seat < 0) seat = seats.findIndex((s) => s !== "remote");
 						if (seat >= 0) seats = seats.map((s, i) => i === seat ? "remote" : s);
-						else if (seats.length < ONLINE_GAMES[room.config.game].rules.maxPlayers) {
+						else if (seats.length < maxPeople(room)) {
 							seat = seats.length;
 							seats = [...seats, "remote"];
 							profiles = [...profiles, freshProfile(profiles, name)];
@@ -48861,7 +48879,7 @@ function createRoomService(store, deps = {
 					const name = cleanName(req.name);
 					return await mutate(req.code, userId, (room) => {
 						if (memberOf(room, userId)) return null;
-						if (!ONLINE_GAMES[room.config.game].tableView) fail("This game has no table screen. Join as a player instead.");
+						if (!isOpenRoom(room.config) && !gameOf(room).tableView) fail("This game has no table screen. Join as a player instead.");
 						const taken = new Set(room.members.map((m) => m.seat));
 						const seat = Array.from({ length: 4 }, (_, i) => 100 + i).find((x) => !taken.has(x));
 						if (seat === void 0) fail("This room already has the most table screens it can take.");
@@ -48879,9 +48897,11 @@ function createRoomService(store, deps = {
 				case "start": return await mutate(req.code, userId, async (room, now) => {
 					memberOf(room, userId) ?? fail("You are not in this room.");
 					if (room.phase === "playing") return null;
+					if (userId !== room.host) fail("Only the host can start the game.");
+					if (isOpenRoom(room.config)) fail("Pick a game first.");
 					const remote = room.config.seats.filter((s) => s === "remote").length;
 					if (playersOf(room.members).length < remote) fail("Waiting for everyone to join.");
-					const game = ONLINE_GAMES[room.config.game];
+					const game = gameOf(room);
 					const timer = createTimer(room.config.timerOn, game.turnSeconds * 1e3);
 					const session = startSession(game.rules, controllers(room.config), game.options(room.config), timer, deps.rng, now);
 					const map = game.hiddenMap?.(session.game) ?? [];
@@ -48943,6 +48963,7 @@ function createRoomService(store, deps = {
 				case "switch": return await mutate(req.code, userId, (room) => {
 					if (isTableSeat((memberOf(room, userId) ?? fail("You are not in this room.")).seat)) fail("Pick the game on a player’s phone.");
 					if (room.phase !== "lobby") fail("Go back to the room lobby first.");
+					if (userId !== room.host) fail("Only the host can pick the game.");
 					return {
 						...room,
 						...switchConfig(room, req.config)
@@ -48954,7 +48975,7 @@ function createRoomService(store, deps = {
 						const me = memberOf(room, userId) ?? fail("You are not in this room.");
 						if (isTableSeat(me.seat)) fail("The table screen shows the game; moves are made on players’ phones.");
 						if (room.phase !== "playing" || !room.session) fail("The game is not running.");
-						const game = ONLINE_GAMES[room.config.game];
+						const game = gameOf(room);
 						if (!game.concurrent && req.version !== room.version) fail("stale");
 						if (!mayMove(game.rules, room.session.game, me.seat)) fail("It is not your turn.");
 						let session;
@@ -48968,14 +48989,14 @@ function createRoomService(store, deps = {
 				case "tick": return await mutate(req.code, userId, (room, now) => {
 					memberOf(room, userId) ?? fail("You are not in this room.");
 					if (room.phase !== "playing" || !room.session || now < room.resumeAt) return null;
-					const session = tick(ONLINE_GAMES[room.config.game].rules, room.session, now);
+					const session = tick(gameOf(room).rules, room.session, now);
 					return session === room.session ? null : advance(room, session, now);
 				});
 				case "step": return await mutate(req.code, userId, (room, now) => {
 					memberOf(room, userId) ?? fail("You are not in this room.");
 					if (room.phase !== "playing" || !room.session) return null;
 					if (now < room.resumeAt || now < room.updatedAt + 700) return null;
-					const session = playComputerTurn(ONLINE_GAMES[room.config.game].rules, room.session, deps.rng, now);
+					const session = playComputerTurn(gameOf(room).rules, room.session, deps.rng, now);
 					return session === room.session ? null : advance(room, session, now);
 				});
 				default: return fail("Unknown request.");

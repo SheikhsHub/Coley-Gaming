@@ -47831,7 +47831,7 @@ var GAMES = [
 		minPlayers: 4,
 		maxPlayers: 4,
 		theme: "theme-spades",
-		featured: true,
+		featured: "lead",
 		ready: true,
 		privateHands: true,
 		settings: [
@@ -47904,6 +47904,7 @@ var GAMES = [
 		minPlayers: 2,
 		maxPlayers: 2,
 		theme: "theme-checkers",
+		featured: "second",
 		ready: true,
 		variants: [{
 			id: "classic",

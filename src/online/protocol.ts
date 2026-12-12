@@ -8,7 +8,7 @@
 import type { GameEvent, GameStatus, Seat } from '../engine/types';
 import type { PlayerProfile } from '../ui/players';
 
-export type OnlineGameId = 'spades' | 'ultimate-ttt' | 'checkers' | 'morris' | 'go' | 'cornered' | 'imposter' | 'mystery' | 'sketch' | 'gofish' | 'four' | 'ttt' | 'war' | 'ludi' | 'dominoes' | 'hangman' | 'bingo' | 'riddles' | 'thinktwice' | 'hiddenlink' | 'clockclash' | 'tug';
+export type OnlineGameId = 'spades' | 'ultimate-ttt' | 'checkers' | 'morris' | 'go' | 'cornered' | 'imposter' | 'mystery' | 'sketch' | 'gofish' | 'four' | 'ttt' | 'war' | 'ludi' | 'dominoes' | 'hangman' | 'bingo' | 'riddles' | 'thinktwice' | 'hiddenlink' | 'clockclash' | 'tug' | 'lowbattery' | 'memoryvault';
 
 /** A room made from the lobby before anyone picks a game: people gather, then the host picks. */
 export const OPEN_ROOM = 'open' as const;

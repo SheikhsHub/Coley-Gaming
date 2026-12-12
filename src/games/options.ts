@@ -47,7 +47,7 @@ export const DOMINO_TARGETS = [1, 3, 6] as const;
 
 export const ONLINE_GAME_IDS = [
   'spades', 'ultimate-ttt', 'checkers', 'morris', 'go', 'cornered', 'imposter', 'mystery', 'sketch', 'gofish', 'four',
-  'ttt', 'war', 'ludi', 'dominoes', 'hangman', 'bingo', 'riddles', 'thinktwice', 'hiddenlink', 'clockclash', 'tug',
+  'ttt', 'war', 'ludi', 'dominoes', 'hangman', 'bingo', 'riddles', 'thinktwice', 'hiddenlink', 'clockclash', 'tug', 'lowbattery', 'memoryvault',
 ] as const satisfies readonly OnlineGameId[];
 
 export function isOnlineGame(id: string): id is OnlineGameId {

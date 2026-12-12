@@ -265,7 +265,7 @@ export function LowBatteryScreen({
 }
 
 /** The players' view: the phrase on a dying phone. */
-function Phone({ s, names }: { s: LbState; names: string[] }) {
+export function Phone({ s, names }: { s: LbState; names: string[] }) {
   const c = LB_CFG[s.level];
   const pct = Math.round((100 * s.bars) / c.bars);
   const lvl = s.bars <= 1 ? 'crit' : s.bars <= 2 ? 'low' : s.bars <= c.bars / 2 ? 'mid' : 'ok';
@@ -303,7 +303,7 @@ function Phone({ s, names }: { s: LbState; names: string[] }) {
             {s.p.split(' ').map((w, wi) => (
               <span key={wi} className="lb-w">
                 {[...w].map((ch, k) =>
-                  isLetter(ch) ? (
+                  isLetter(ch) || ch === '_' ? (
                     <span key={k} className={`lb-t ${s.called.includes(ch) ? 'on' : ''} ${s.called.includes(ch) && s.lastHit === ch ? 'pop' : ''}`}>
                       {s.called.includes(ch) ? ch : ''}
                     </span>

@@ -335,7 +335,7 @@ var MINES_PER_REGION = {
 	nine: 1,
 	grid: 2
 };
-function createState$18(players, mineMap) {
+function createState$20(players, mineMap) {
 	const mode = players === 2 ? "nine" : "grid";
 	return {
 		mode,
@@ -461,7 +461,7 @@ function clone$1(s) {
 		mines: s.mines.slice()
 	};
 }
-function applyMove$20(state, seat, cell, rng) {
+function applyMove$22(state, seat, cell, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!legalMoves$17(state).includes(cell)) throw new Error(`illegal move ${cell}`);
@@ -524,7 +524,7 @@ function applyMove$20(state, seat, cell, rng) {
 		events
 	};
 }
-function onTimeout$17(state, seat) {
+function onTimeout$19(state, seat) {
 	if (seat !== state.turn) return {
 		state,
 		events: []
@@ -627,12 +627,12 @@ var utttRules = {
 	maxPlayers: 4,
 	setup: (players, _options, rng) => {
 		const mode = players === 2 ? "nine" : "grid";
-		return createState$18(players, placeBalancedMines(mineRegions(mode), MINES_PER_REGION[mode], rng).cells);
+		return createState$20(players, placeBalancedMines(mineRegions(mode), MINES_PER_REGION[mode], rng).cells);
 	},
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
 	legalMoves: (s, seat) => seat === s.turn ? legalMoves$17(s) : [],
-	applyMove: applyMove$20,
-	onTimeout: onTimeout$17,
+	applyMove: applyMove$22,
+	onTimeout: onTimeout$19,
 	status: (s) => s.result,
 	chooseMove: chooseMove$18
 };
@@ -664,7 +664,7 @@ function randomPlant(seat, rng) {
 }
 /** Seats still to plant. */
 var toPlant = (s) => s.phase === "plant" ? [0, 1].filter((seat) => s.planted[seat].length < 2) : [];
-function createState$17(variant) {
+function createState$19(variant) {
 	const board = Array(64).fill(null);
 	for (let sq = 0; sq < 64; sq++) {
 		if (!isDark(sq)) continue;
@@ -900,7 +900,7 @@ function plant(state, seat, move) {
 		events
 	};
 }
-function applyMove$19(state, seat, move, _rng) {
+function applyMove$21(state, seat, move, _rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (isPlant(move)) return plant(state, seat, move);
 	if (state.phase !== "play") throw new Error("Plant your mines first.");
@@ -944,7 +944,7 @@ function applyMove$19(state, seat, move, _rng) {
 		events
 	};
 }
-function onTimeout$16(state, seat) {
+function onTimeout$18(state, seat) {
 	if (state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1042,15 +1042,15 @@ var checkersRules = {
 	id: "checkers",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: (_players, options) => createState$17(options.variant),
+	setup: (_players, options) => createState$19(options.variant),
 	currentSeat: (s) => s.result.kind !== "playing" ? null : s.phase === "plant" ? toPlant(s)[0] ?? null : s.turn,
 	canMove: (s, seat) => s.result.kind === "playing" && (s.phase === "plant" ? toPlant(s).includes(seat) : s.turn === seat),
 	legalMoves: (s, seat) => s.phase === "plant" ? toPlant(s).includes(seat) ? [{
 		kind: "plant",
 		squares: plantSquares(seat).slice(0, 2)
 	}] : [] : legalMoves$16(s, seat),
-	applyMove: applyMove$19,
-	onTimeout: onTimeout$16,
+	applyMove: applyMove$21,
+	onTimeout: onTimeout$18,
 	status: (s) => s.result,
 	chooseMove: chooseMove$17
 };
@@ -1094,7 +1094,7 @@ var ADJ = (() => {
 	}
 	return adj;
 })();
-function createState$16() {
+function createState$18() {
 	return {
 		points: Array(24).fill(null),
 		inHand: [9, 9],
@@ -1200,7 +1200,7 @@ function settle$2(s, mover) {
 	};
 	else if (s.pliesSinceRemoval >= 100) s.result = { kind: "draw" };
 }
-function applyMove$18(state, seat, move) {
+function applyMove$20(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!legalMoves$15(state).some((m) => sameMove(m, move))) throw new Error("illegal move");
@@ -1230,7 +1230,7 @@ function applyMove$18(state, seat, move) {
 		events
 	};
 }
-function onTimeout$15(state, seat) {
+function onTimeout$17(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1315,15 +1315,15 @@ var morrisRules = {
 	id: "morris",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: () => createState$16(),
+	setup: () => createState$18(),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
 	legalMoves: (s, seat) => legalMoves$15(s, seat),
-	applyMove: (s, seat, m) => applyMove$18(s, seat, m),
-	onTimeout: onTimeout$15,
+	applyMove: (s, seat, m) => applyMove$20(s, seat, m),
+	onTimeout: onTimeout$17,
 	status: (s) => s.result,
 	chooseMove: chooseMove$16
 };
-function createState$15() {
+function createState$17() {
 	return {
 		cells: Array(42).fill(null),
 		turn: 0,
@@ -1368,7 +1368,7 @@ function lineThrough(cells, cell) {
 	}
 	return [];
 }
-function applyMove$17(state, seat, col) {
+function applyMove$19(state, seat, col) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!Number.isInteger(col) || col < 0 || col >= 7) throw new Error("bad column");
@@ -1408,7 +1408,7 @@ function applyMove$17(state, seat, col) {
 	};
 }
 /** Time ran out: the player loses that turn (brief default). */
-function onTimeout$14(state, seat) {
+function onTimeout$16(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1422,7 +1422,7 @@ function onTimeout$14(state, seat) {
 	};
 }
 /** Centre columns first: better moves are searched first, so pruning bites. */
-var ORDER = [
+var ORDER$1 = [
 	3,
 	2,
 	4,
@@ -1455,7 +1455,7 @@ function score$1(cells, me) {
 	return total;
 }
 function search(cells, turn, me, depth, alpha, beta) {
-	const cols = ORDER.filter((c) => cells[c] === null);
+	const cols = ORDER$1.filter((c) => cells[c] === null);
 	if (cols.length === 0) return 0;
 	if (depth === 0) return score$1(cells, me);
 	let best = turn === me ? -1e400 : 1e400;
@@ -1493,7 +1493,7 @@ function chooseMove$15(s, seat, level, rng) {
 	if (level === "simple") return moves[randomInt(rng, moves.length)];
 	let best = -1e400;
 	let picks = [];
-	for (const col of ORDER.filter((c) => moves.includes(c))) {
+	for (const col of ORDER$1.filter((c) => moves.includes(c))) {
 		const cell = dropCell(cells, col);
 		cells[cell] = seat;
 		const v = search(cells, (seat + 1) % 2, seat, 5, -1e400, 1e400);
@@ -1509,16 +1509,16 @@ var fourRules = {
 	id: "four",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: () => createState$15(),
+	setup: () => createState$17(),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
 	legalMoves: (s, seat) => legalMoves$14(s, seat),
-	applyMove: (s, seat, move) => applyMove$17(s, seat, move),
-	onTimeout: onTimeout$14,
+	applyMove: (s, seat, move) => applyMove$19(s, seat, move),
+	onTimeout: onTimeout$16,
 	status: (s) => s.result,
 	chooseMove: chooseMove$15
 };
 // src/games/ttt/rules.ts
-function createState$14(players, variant = "classic") {
+function createState$16(players, variant = "classic") {
 	const v = players > 2 ? "modern" : variant;
 	const size = v === "classic" ? 3 : 6;
 	return {
@@ -1563,7 +1563,7 @@ function legalMoves$13(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	return s.cells.flatMap((c, i) => c === null ? [i] : []);
 }
-function applyMove$16(state, seat, cell) {
+function applyMove$18(state, seat, cell) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!Number.isInteger(cell) || cell < 0 || cell >= state.cells.length || state.cells[cell] !== null) throw new Error("That square is taken.");
@@ -1602,7 +1602,7 @@ function applyMove$16(state, seat, cell) {
 	};
 }
 /** Time ran out: the player loses that turn. */
-function onTimeout$13(state, seat) {
+function onTimeout$15(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1688,11 +1688,11 @@ var tttRules = {
 	id: "ttt",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, o) => createState$14(players, o?.variant ?? "classic"),
+	setup: (players, o) => createState$16(players, o?.variant ?? "classic"),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
 	legalMoves: (s, seat) => legalMoves$13(s, seat),
-	applyMove: (s, seat, move) => applyMove$16(s, seat, move),
-	onTimeout: onTimeout$13,
+	applyMove: (s, seat, move) => applyMove$18(s, seat, move),
+	onTimeout: onTimeout$15,
 	status: (s) => s.result,
 	chooseMove: chooseMove$14
 };
@@ -1711,7 +1711,7 @@ var SAFE = /* @__PURE__ */ new Set([
 function armsFor(players) {
 	return players === 2 ? [0, 2] : Array.from({ length: players }, (_, i) => i);
 }
-function createState$13(players) {
+function createState$15(players) {
 	if (players < 2 || players > 4) throw new Error("Ludi needs 2–4 players");
 	return {
 		players,
@@ -1752,8 +1752,8 @@ function legalMoves$12(s, seat) {
 		piece
 	}));
 }
-var next$2 = (s, seat) => (seat + 1) % s.players;
-function applyMove$15(state, seat, move, rng) {
+var next$3 = (s, seat) => (seat + 1) % s.players;
+function applyMove$17(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	const events = [];
@@ -1777,7 +1777,7 @@ function applyMove$15(state, seat, move, rng) {
 					die,
 					sixes: 0,
 					phase: "roll",
-					turn: next$2(state, seat)
+					turn: next$3(state, seat)
 				},
 				events
 			};
@@ -1798,7 +1798,7 @@ function applyMove$15(state, seat, move, rng) {
 					...s,
 					phase: "roll",
 					sixes: die === 6 ? sixes : 0,
-					turn: die === 6 ? seat : next$2(state, seat)
+					turn: die === 6 ? seat : next$3(state, seat)
 				},
 				events
 			};
@@ -1875,13 +1875,13 @@ function applyMove$15(state, seat, move, rng) {
 			phase: "roll",
 			last,
 			sixes: again ? state.sixes : 0,
-			turn: again ? seat : next$2(state, seat)
+			turn: again ? seat : next$3(state, seat)
 		},
 		events
 	};
 }
 /** Time ran out: the player loses the turn. */
-function onTimeout$12(state, seat) {
+function onTimeout$14(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1891,7 +1891,7 @@ function onTimeout$12(state, seat) {
 			...state,
 			phase: "roll",
 			sixes: 0,
-			turn: next$2(state, seat)
+			turn: next$3(state, seat)
 		},
 		events: [{
 			kind: "timeout",
@@ -1943,11 +1943,11 @@ var ludiRules = {
 	id: "ludi",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players) => createState$13(players),
+	setup: (players) => createState$15(players),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
 	legalMoves: legalMoves$12,
-	applyMove: applyMove$15,
-	onTimeout: onTimeout$12,
+	applyMove: applyMove$17,
+	onTimeout: onTimeout$14,
 	status: (s) => s.result,
 	chooseMove: chooseMove$13
 };
@@ -4962,6 +4962,26 @@ var PACK_CHOICES = [
 	...PACK_IDS
 ];
 var HANGMAN_ROUNDS = [3, 5];
+var LB_ROUNDS = [
+	8,
+	5,
+	12
+];
+var LB_LEVELS = [
+	"medium",
+	"challenging",
+	"hard"
+];
+var MV_CARDS_OPT = [
+	9,
+	6,
+	12
+];
+var MV_STUDY = [
+	15,
+	10,
+	20
+];
 var PATTERNS = [
 	"line",
 	"corners",
@@ -4995,41 +5015,51 @@ var ONLINE_GAME_IDS = [
 	"thinktwice",
 	"hiddenlink",
 	"clockclash",
-	"tug"
+	"tug",
+	"lowbattery",
+	"memoryvault"
 ];
 function isOnlineGame(id) {
 	return ONLINE_GAME_IDS.includes(id);
 }
-var pick$1 = (list, raw, fallback) => list.includes(Number(raw)) ? Number(raw) : fallback;
+var pick$2 = (list, raw, fallback) => list.includes(Number(raw)) ? Number(raw) : fallback;
 var pickText = (list, raw, fallback) => list.includes(raw) ? raw : fallback;
 /** Puzzles in a Hidden Link game; unknown values become 6. */
-var linkPuzzles = (raw) => pick$1(LINK_PUZZLE_COUNTS, raw, 6);
+var linkPuzzles = (raw) => pick$2(LINK_PUZZLE_COUNTS, raw, 6);
 /** Riddles in a Riddle Me This game; unknown values become 8. */
-var riddleCount = (raw) => pick$1(RIDDLE_COUNTS, raw, 8);
+var riddleCount = (raw) => pick$2(RIDDLE_COUNTS, raw, 8);
 /** Riddle difficulty; unknown values become The Climb. */
 var riddleLevel = (raw) => pickText(RIDDLE_LEVELS, raw, "climb");
 /** Puzzles in a Think Twice game; unknown values become 8. */
-var thinkCount = (raw) => pick$1(THINK_COUNTS, raw, 8);
+var thinkCount = (raw) => pick$2(THINK_COUNTS, raw, 8);
 /** Tug of War puzzle limit; unknown values become 15. */
-var tugLimit = (raw) => pick$1(TUG_LIMITS, raw, 15);
+var tugLimit = (raw) => pick$2(TUG_LIMITS, raw, 15);
 /** Tug of War level; unknown values become Mixed. */
 var tugLevel = (raw) => pickText(TUG_LEVELS, raw, "mixed");
 /** Tug of War puzzle kinds; unknown values become All. */
 var tugKinds = (raw) => pickText(TUG_KINDS, raw, "all");
 /** Clock Clash rounds; unknown values become 3. */
-var clockRounds = (raw) => pick$1(CLOCK_ROUNDS, raw, 3);
+var clockRounds = (raw) => pick$2(CLOCK_ROUNDS, raw, 3);
 /** Clock Clash seconds per bank; unknown values become 30. */
-var clockBank = (raw) => pick$1(CLOCK_OPTIONS, raw, 30);
+var clockBank = (raw) => pick$2(CLOCK_OPTIONS, raw, 30);
 /** Clock Clash pack; unknown values become Mixed. */
 var clockPack = (raw) => pickText(PACK_CHOICES, raw, "mixed");
 /** Words in a Balloon Pop game; unknown values become 3. */
-var hangmanRounds = (raw) => pick$1(HANGMAN_ROUNDS, raw, 3);
+var hangmanRounds = (raw) => pick$2(HANGMAN_ROUNDS, raw, 3);
+/** Puzzles in a Low Battery match; unknown values become 8. */
+var lbRounds = (raw) => pick$2(LB_ROUNDS, raw, 8);
+/** Low Battery difficulty; unknown values become Medium. */
+var lbLevel = (raw) => pickText(LB_LEVELS, raw, "medium");
+/** Cards in a Memory Vault match; unknown values become 9. */
+var mvCards = (raw) => pick$2(MV_CARDS_OPT, raw, 9);
+/** Memory Vault study seconds; unknown values become 15. */
+var mvStudy = (raw) => pick$2(MV_STUDY, raw, 15);
 /** Bingo marking; unknown values become automatic. */
 var bingoDaub = (raw) => pickText(DAUBS, raw, "auto");
 /** Bingo winning pattern; unknown values become a line. */
 var bingoPattern = (raw) => pickText(PATTERNS, raw, "line");
 /** Hands to win a Dominoes game; unknown values become 6 (six love). */
-var dominoTarget = (raw) => pick$1(DOMINO_TARGETS, raw, 6);
+var dominoTarget = (raw) => pick$2(DOMINO_TARGETS, raw, 6);
 function spadesSettings(raw = {}) {
 	return {
 		removed: [
@@ -5070,7 +5100,7 @@ function makeBoard(p, rng) {
 		decoys: others.slice(0, 2)
 	};
 }
-function createState$12(players, options, rng) {
+function createState$14(players, options, rng) {
 	if (players < 2 || players > 4) throw new Error("Hidden Link needs 2–4 players");
 	const total = LINK_PUZZLE_COUNTS.includes(options.puzzles) ? options.puzzles : 6;
 	const ids = shuffle$2(PUZZLES$2.map((_, i) => i), rng);
@@ -5157,11 +5187,11 @@ function finish$5(s, linker, events) {
 		turn: idx % s.players
 	};
 }
-function canMove$4(s, seat) {
+function canMove$6(s, seat) {
 	return s.result.kind === "playing" && eligible(s).includes(seat);
 }
 function legalMoves$11(s, seat) {
-	if (!canMove$4(s, seat)) return [];
+	if (!canMove$6(s, seat)) return [];
 	const at = atOf$3(s);
 	if (s.phase === "link") return s.options.map((pick) => ({
 		kind: "link",
@@ -5182,7 +5212,7 @@ function legalMoves$11(s, seat) {
 		at
 	}))];
 }
-function applyMove$14(state, seat, move, rng) {
+function applyMove$16(state, seat, move, rng) {
 	const t = play(state, seat, move, rng);
 	return move?.kind === "pass" ? t : {
 		...t,
@@ -5194,7 +5224,7 @@ function applyMove$14(state, seat, move, rng) {
 }
 function play(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
-	if (!canMove$4(state, seat)) throw new Error("You sit this one out.");
+	if (!canMove$6(state, seat)) throw new Error("You sit this one out.");
 	if (move?.at !== void 0 && move.at !== atOf$3(state)) throw new Error("Too late: the board has changed.");
 	const events = [];
 	const v = puzzleOf$2(state).v;
@@ -5315,7 +5345,7 @@ function play(state, seat, move, rng) {
 	};
 }
 /** Time is up: groups still standing score nothing. */
-function onTimeout$11(state) {
+function onTimeout$13(state) {
 	if (state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -5371,13 +5401,13 @@ var hiddenLinkRules = {
 	id: "hiddenlink",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, options, rng) => createState$12(players, options ?? {}, rng),
+	setup: (players, options, rng) => createState$14(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind !== "playing" ? null : eligible(s).includes(s.turn) ? s.turn : eligible(s)[0] ?? null,
-	canMove: canMove$4,
+	canMove: canMove$6,
 	turnKey: (s) => `${s.idx}:${s.phase}`,
 	legalMoves: legalMoves$11,
-	applyMove: applyMove$14,
-	onTimeout: (s) => onTimeout$11(s),
+	applyMove: applyMove$16,
+	onTimeout: (s) => onTimeout$13(s),
 	status: (s) => s.result,
 	chooseMove: chooseMove$12
 };
@@ -7009,7 +7039,7 @@ function buildDeck$1(total, level, rng) {
 	const spare = shuffle$2(ids.filter((i) => !match.includes(i)), rng);
 	return [...match, ...spare];
 }
-function createState$11(players, options, rng) {
+function createState$13(players, options, rng) {
 	if (players < 2 || players > 4) throw new Error("Riddle Me This needs 2–4 players");
 	const total = RIDDLE_COUNTS.includes(options.riddles) ? options.riddles : 8;
 	const level = RIDDLE_LEVELS.includes(options.level) ? options.level : "climb";
@@ -7106,11 +7136,11 @@ function advance(s, events) {
 		passed: []
 	};
 }
-function canMove$3(s, seat) {
+function canMove$5(s, seat) {
 	return s.result.kind === "playing" && waiting$2(s).includes(seat);
 }
 function legalMoves$10(s, seat) {
-	return canMove$3(s, seat) ? [{
+	return canMove$5(s, seat) ? [{
 		kind: "pass",
 		at: atOf$2(s)
 	}, {
@@ -7119,9 +7149,9 @@ function legalMoves$10(s, seat) {
 		at: atOf$2(s)
 	}] : [];
 }
-function applyMove$13(state, seat, move) {
+function applyMove$15(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
-	if (!canMove$3(state, seat)) throw new Error(state.out.includes(seat) ? "You are out for this riddle." : "Wait for the next line.");
+	if (!canMove$5(state, seat)) throw new Error(state.out.includes(seat) ? "You are out for this riddle." : "Wait for the next line.");
 	if (move?.at !== void 0 && move.at !== atOf$2(state)) {
 		if (move.kind === "pass" || move.at.split(":")[0] !== String(state.idx)) throw new Error("Too late: that one has moved on.");
 	}
@@ -7167,7 +7197,7 @@ function applyMove$13(state, seat, move) {
 	};
 }
 /** Time is up on this line: the next line shows (or the riddle ends after line 3). */
-function onTimeout$10(state) {
+function onTimeout$12(state) {
 	if (state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -7202,13 +7232,13 @@ var riddleRules = {
 	id: "riddles",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, options, rng) => createState$11(players, options ?? {}, rng),
+	setup: (players, options, rng) => createState$13(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind === "playing" ? waiting$2(s)[0] ?? null : null,
-	canMove: canMove$3,
+	canMove: canMove$5,
 	turnKey: atOf$2,
 	legalMoves: legalMoves$10,
-	applyMove: (s, seat, move) => applyMove$13(s, seat, move),
-	onTimeout: (s) => onTimeout$10(s),
+	applyMove: (s, seat, move) => applyMove$15(s, seat, move),
+	onTimeout: (s) => onTimeout$12(s),
 	status: (s) => s.result,
 	chooseMove: chooseMove$11
 };
@@ -8758,7 +8788,7 @@ var VALUE = [
 var puzzleOf$1 = (s) => PUZZLES$1[s.deck[s.idx]];
 var isSudden = (s) => s.idx >= s.total;
 var isLast = (s) => s.idx === s.total - 1;
-var valueOf = (s) => VALUE[puzzleOf$1(s).difficulty] * (isLast(s) ? 2 : 1);
+var valueOf$1 = (s) => VALUE[puzzleOf$1(s).difficulty] * (isLast(s) ? 2 : 1);
 var NUMBERS = [
 	"zero",
 	"one",
@@ -8926,7 +8956,7 @@ function buildDeck(total, rng) {
 	const sudden = shuffle$2(PUZZLES$1.map((_, i) => i).filter((i) => PUZZLES$1[i].sudden), rng);
 	return [...match, ...sudden];
 }
-function createState$10(players, options, rng) {
+function createState$12(players, options, rng) {
 	if (players < 2 || players > 4) throw new Error("Think Twice needs 2–4 players");
 	const total = THINK_COUNTS.includes(options.puzzles) ? options.puzzles : 8;
 	const seats = Array.from({ length: players }, (_, i) => i);
@@ -8957,7 +8987,7 @@ function finish$3(s, winner, gain, events) {
 		winner,
 		gain,
 		misses: s.misses,
-		penalty: valueOf(s) / 2,
+		penalty: valueOf$1(s) / 2,
 		sudden: isSudden(s),
 		last: isLast(s)
 	};
@@ -9003,11 +9033,11 @@ function finish$3(s, winner, gain, events) {
 	}
 	return base;
 }
-function canMove$2(s, seat) {
+function canMove$4(s, seat) {
 	return s.result.kind === "playing" && waiting$1(s).includes(seat);
 }
 function legalMoves$9(s, seat) {
-	return canMove$2(s, seat) ? [{
+	return canMove$4(s, seat) ? [{
 		kind: "pass",
 		at: s.idx
 	}, {
@@ -9016,9 +9046,9 @@ function legalMoves$9(s, seat) {
 		at: s.idx
 	}] : [];
 }
-function applyMove$12(state, seat, move) {
+function applyMove$14(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
-	if (!canMove$2(state, seat)) throw new Error(state.out.includes(seat) ? "You are out for this puzzle." : "Wait for the next puzzle.");
+	if (!canMove$4(state, seat)) throw new Error(state.out.includes(seat) ? "You are out for this puzzle." : "Wait for the next puzzle.");
 	if (move?.at !== void 0 && move.at !== state.idx) throw new Error("Too late: that one has moved on.");
 	const events = [];
 	if (move?.kind === "pass") {
@@ -9037,7 +9067,7 @@ function applyMove$12(state, seat, move) {
 	}
 	if (move?.kind !== "answer" || typeof move.text !== "string" || !move.text.trim()) throw new Error("Type an answer.");
 	const text = move.text.trim().slice(0, 80);
-	const value = valueOf(state);
+	const value = valueOf$1(state);
 	if (isRight$1(puzzleOf$1(state), text)) return {
 		state: finish$3(state, seat, value, events),
 		events
@@ -9062,7 +9092,7 @@ function applyMove$12(state, seat, move) {
 	};
 }
 /** Time is up: show the answer, nobody scores. */
-function onTimeout$9(state) {
+function onTimeout$11(state) {
 	if (state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -9090,13 +9120,13 @@ var thinkRules = {
 	id: "thinktwice",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, options, rng) => createState$10(players, options ?? {}, rng),
+	setup: (players, options, rng) => createState$12(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind === "playing" ? waiting$1(s)[0] ?? null : null,
-	canMove: canMove$2,
+	canMove: canMove$4,
 	turnKey: (s) => String(s.idx),
 	legalMoves: legalMoves$9,
-	applyMove: (s, seat, move) => applyMove$12(s, seat, move),
-	onTimeout: (s) => onTimeout$9(s),
+	applyMove: (s, seat, move) => applyMove$14(s, seat, move),
+	onTimeout: (s) => onTimeout$11(s),
 	status: (s) => s.result,
 	chooseMove: chooseMove$10
 };
@@ -38882,7 +38912,7 @@ function isRight(p, text) {
 	const exact = p.t === "spell" || p.t === "pattern" || p.t === "scramble";
 	return targets.some((t) => exact ? g === t || g.replace(/ /g, "") === t.replace(/ /g, "") : closeEnough(g, t));
 }
-function createState$9(players, options, rng) {
+function createState$11(players, options, rng) {
 	if (players !== 2) throw new Error("Tug of War is for 2 players");
 	const limit = TUG_LIMITS.includes(options.limit ?? 0) ? options.limit : 15;
 	const level = TUG_LEVELS.includes(options.level) ? options.level : "mixed";
@@ -38907,7 +38937,7 @@ function createState$9(players, options, rng) {
 }
 var waiting = (s) => [0, 1].filter((i) => !s.out.includes(i) && !s.passed.includes(i));
 /** The puzzle is over. Check for a winner, then move on. */
-function next$1(s, winner, events) {
+function next$2(s, winner, events) {
 	const last = {
 		puzzle: s.deck[s.idx % s.deck.length],
 		winner,
@@ -38957,11 +38987,11 @@ function next$1(s, winner, events) {
 		misses: []
 	};
 }
-function canMove$1(s, seat) {
+function canMove$3(s, seat) {
 	return s.result.kind === "playing" && waiting(s).includes(seat);
 }
 function legalMoves$8(s, seat) {
-	return canMove$1(s, seat) ? [{
+	return canMove$3(s, seat) ? [{
 		kind: "pass",
 		at: atOf$1(s)
 	}, {
@@ -38970,9 +39000,9 @@ function legalMoves$8(s, seat) {
 		at: atOf$1(s)
 	}] : [];
 }
-function applyMove$11(state, seat, move) {
+function applyMove$13(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
-	if (!canMove$1(state, seat)) throw new Error("You are out of this puzzle.");
+	if (!canMove$3(state, seat)) throw new Error("You are out of this puzzle.");
 	if (move?.at !== void 0 && move.at !== atOf$1(state)) throw new Error("Too late: that one has moved on.");
 	const events = [];
 	if (move?.kind === "pass") {
@@ -38985,7 +39015,7 @@ function applyMove$11(state, seat, move) {
 			seat
 		});
 		return {
-			state: waiting(s).length === 0 ? next$1(s, null, events) : s,
+			state: waiting(s).length === 0 ? next$2(s, null, events) : s,
 			events
 		};
 	}
@@ -38997,7 +39027,7 @@ function applyMove$11(state, seat, move) {
 			seat
 		});
 		return {
-			state: next$1({
+			state: next$2({
 				...state,
 				knot: state.knot + toward(seat),
 				pulls: state.pulls.map((n, i) => i === seat ? n + 1 : n)
@@ -39021,7 +39051,7 @@ function applyMove$11(state, seat, move) {
 		}]
 	};
 	if (s.knot <= -5 || s.knot >= 5 || waiting(s).length === 0) return {
-		state: next$1(s, null, events),
+		state: next$2(s, null, events),
 		events
 	};
 	return {
@@ -39029,14 +39059,14 @@ function applyMove$11(state, seat, move) {
 		events
 	};
 }
-function onTimeout$8(state) {
+function onTimeout$10(state) {
 	if (state.result.kind !== "playing") return {
 		state,
 		events: []
 	};
 	const events = [];
 	return {
-		state: next$1(state, null, events),
+		state: next$2(state, null, events),
 		events
 	};
 }
@@ -39062,13 +39092,13 @@ var tugRules = {
 	id: "tug",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: (players, options, rng) => createState$9(players, options ?? {}, rng),
+	setup: (players, options, rng) => createState$11(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind === "playing" ? waiting(s)[0] ?? null : null,
-	canMove: canMove$1,
+	canMove: canMove$3,
 	turnKey: atOf$1,
 	legalMoves: legalMoves$8,
-	applyMove: (s, seat, move) => applyMove$11(s, seat, move),
-	onTimeout: (s) => onTimeout$8(s),
+	applyMove: (s, seat, move) => applyMove$13(s, seat, move),
+	onTimeout: (s) => onTimeout$10(s),
 	status: (s) => s.result,
 	chooseMove: chooseMove$9
 };
@@ -43804,7 +43834,7 @@ function startRound(s, round, rng) {
 		roundRight: seats.map(() => 0)
 	}, rng);
 }
-function createState$8(players, options, rng) {
+function createState$10(players, options, rng) {
 	if (players < 2 || players > 4) throw new Error("Clock Clash needs 2–4 players");
 	const total = CLOCK_ROUNDS.includes(options.rounds ?? 0) ? options.rounds : 3;
 	const clockMs = (CLOCK_OPTIONS.includes(options.clock ?? 0) ? options.clock : 30) * 1e3;
@@ -43905,7 +43935,7 @@ function legalMoves$7(s, seat) {
 		at: atOf(s)
 	}));
 }
-function applyMove$10(state, seat, move, rng, ctx) {
+function applyMove$12(state, seat, move, rng, ctx) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("Not your clock.");
 	if (move?.kind !== "pick" || !Number.isInteger(move.choice) || move.choice < 0 || move.choice >= state.choices.length) throw new Error("Pick an answer.");
@@ -43948,7 +43978,7 @@ function applyMove$10(state, seat, move, rng, ctx) {
 	};
 }
 /** The bank ran out mid-card. */
-function onTimeout$7(state, seat) {
+function onTimeout$9(state, seat) {
 	if (state.result.kind !== "playing" || seat !== state.turn) return {
 		state,
 		events: []
@@ -43981,15 +44011,6266 @@ var clockRules = {
 	id: "clockclash",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, options, rng) => createState$8(players, options ?? {}, rng),
+	setup: (players, options, rng) => createState$10(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
 	turnKey: (s) => `${atOf(s)}:${s.turn}`,
 	turnMs: (s) => s.clocks[s.turn] ?? 0,
 	legalMoves: legalMoves$7,
-	applyMove: applyMove$10,
-	onTimeout: onTimeout$7,
+	applyMove: applyMove$12,
+	onTimeout: onTimeout$9,
 	status: (s) => s.result,
 	chooseMove: chooseMove$8
+};
+// src/games/lowbattery/phrases.ts
+var LB_PHRASES = [
+	{
+		"id": "lb-the-fresh-prince-of-bel-air",
+		"lv": "medium",
+		"cat": "90s & 2000s TV",
+		"p": "THE FRESH PRINCE OF BEL-AIR"
+	},
+	{
+		"id": "lb-saved-by-the-bell",
+		"lv": "medium",
+		"cat": "90s & 2000s TV",
+		"p": "SAVED BY THE BELL"
+	},
+	{
+		"id": "lb-family-matters",
+		"lv": "medium",
+		"cat": "90s & 2000s TV",
+		"p": "FAMILY MATTERS"
+	},
+	{
+		"id": "lb-boy-meets-world",
+		"lv": "medium",
+		"cat": "90s & 2000s TV",
+		"p": "BOY MEETS WORLD"
+	},
+	{
+		"id": "lb-that-s-so-raven",
+		"lv": "medium",
+		"cat": "90s & 2000s TV",
+		"p": "THAT'S SO RAVEN"
+	},
+	{
+		"id": "lb-sister-sister",
+		"lv": "challenging",
+		"cat": "90s & 2000s TV",
+		"p": "SISTER, SISTER"
+	},
+	{
+		"id": "lb-moesha",
+		"lv": "hard",
+		"cat": "90s & 2000s TV",
+		"p": "MOESHA"
+	},
+	{
+		"id": "lb-martin",
+		"lv": "challenging",
+		"cat": "90s & 2000s TV",
+		"p": "MARTIN"
+	},
+	{
+		"id": "lb-living-single",
+		"lv": "challenging",
+		"cat": "90s & 2000s TV",
+		"p": "LIVING SINGLE"
+	},
+	{
+		"id": "lb-a-different-world",
+		"lv": "challenging",
+		"cat": "90s & 2000s TV",
+		"p": "A DIFFERENT WORLD"
+	},
+	{
+		"id": "lb-the-proud-family",
+		"lv": "medium",
+		"cat": "90s & 2000s TV",
+		"p": "THE PROUD FAMILY"
+	},
+	{
+		"id": "lb-kenan-kel",
+		"lv": "challenging",
+		"cat": "90s & 2000s TV",
+		"p": "KENAN & KEL"
+	},
+	{
+		"id": "lb-all-that",
+		"lv": "hard",
+		"cat": "90s & 2000s TV",
+		"p": "ALL THAT"
+	},
+	{
+		"id": "lb-are-you-afraid-of-the-dark",
+		"lv": "challenging",
+		"cat": "90s & 2000s TV",
+		"p": "ARE YOU AFRAID OF THE DARK?"
+	},
+	{
+		"id": "lb-even-stevens",
+		"lv": "challenging",
+		"cat": "90s & 2000s TV",
+		"p": "EVEN STEVENS"
+	},
+	{
+		"id": "lb-lizzie-mcguire",
+		"lv": "challenging",
+		"cat": "90s & 2000s TV",
+		"p": "LIZZIE MCGUIRE"
+	},
+	{
+		"id": "lb-drake-josh",
+		"lv": "medium",
+		"cat": "90s & 2000s TV",
+		"p": "DRAKE & JOSH"
+	},
+	{
+		"id": "lb-icarly",
+		"lv": "hard",
+		"cat": "90s & 2000s TV",
+		"p": "ICARLY"
+	},
+	{
+		"id": "lb-everybody-hates-chris",
+		"lv": "challenging",
+		"cat": "90s & 2000s TV",
+		"p": "EVERYBODY HATES CHRIS"
+	},
+	{
+		"id": "lb-my-wife-and-kids",
+		"lv": "challenging",
+		"cat": "90s & 2000s TV",
+		"p": "MY WIFE AND KIDS"
+	},
+	{
+		"id": "lb-the-bernie-mac-show",
+		"lv": "challenging",
+		"cat": "90s & 2000s TV",
+		"p": "THE BERNIE MAC SHOW"
+	},
+	{
+		"id": "lb-girlfriends",
+		"lv": "challenging",
+		"cat": "90s & 2000s TV",
+		"p": "GIRLFRIENDS"
+	},
+	{
+		"id": "lb-stranger-things",
+		"lv": "medium",
+		"cat": "TV Now",
+		"p": "STRANGER THINGS"
+	},
+	{
+		"id": "lb-squid-game",
+		"lv": "medium",
+		"cat": "TV Now",
+		"p": "SQUID GAME"
+	},
+	{
+		"id": "lb-wednesday",
+		"lv": "challenging",
+		"cat": "TV Now",
+		"p": "WEDNESDAY"
+	},
+	{
+		"id": "lb-parks-and-recreation",
+		"lv": "challenging",
+		"cat": "TV Now",
+		"p": "PARKS AND RECREATION"
+	},
+	{
+		"id": "lb-the-office",
+		"lv": "medium",
+		"cat": "TV Now",
+		"p": "THE OFFICE"
+	},
+	{
+		"id": "lb-abbott-elementary",
+		"lv": "hard",
+		"cat": "TV Now",
+		"p": "ABBOTT ELEMENTARY"
+	},
+	{
+		"id": "lb-all-american",
+		"lv": "challenging",
+		"cat": "TV Now",
+		"p": "ALL AMERICAN"
+	},
+	{
+		"id": "lb-avatar-the-last-airbender",
+		"lv": "hard",
+		"cat": "Cartoons",
+		"p": "AVATAR: THE LAST AIRBENDER"
+	},
+	{
+		"id": "lb-courage-the-cowardly-dog",
+		"lv": "challenging",
+		"cat": "Cartoons",
+		"p": "COURAGE THE COWARDLY DOG"
+	},
+	{
+		"id": "lb-dexter-s-laboratory",
+		"lv": "challenging",
+		"cat": "Cartoons",
+		"p": "DEXTER'S LABORATORY"
+	},
+	{
+		"id": "lb-ed-edd-n-eddy",
+		"lv": "hard",
+		"cat": "Cartoons",
+		"p": "ED, EDD N EDDY"
+	},
+	{
+		"id": "lb-hey-arnold",
+		"lv": "challenging",
+		"cat": "Cartoons",
+		"p": "HEY ARNOLD!"
+	},
+	{
+		"id": "lb-rocko-s-modern-life",
+		"lv": "hard",
+		"cat": "Cartoons",
+		"p": "ROCKO'S MODERN LIFE"
+	},
+	{
+		"id": "lb-the-wild-thornberrys",
+		"lv": "hard",
+		"cat": "Cartoons",
+		"p": "THE WILD THORNBERRYS"
+	},
+	{
+		"id": "lb-jimmy-neutron-boy-genius",
+		"lv": "challenging",
+		"cat": "Cartoons",
+		"p": "JIMMY NEUTRON: BOY GENIUS"
+	},
+	{
+		"id": "lb-the-fairly-oddparents",
+		"lv": "challenging",
+		"cat": "Cartoons",
+		"p": "THE FAIRLY ODDPARENTS"
+	},
+	{
+		"id": "lb-phineas-and-ferb",
+		"lv": "challenging",
+		"cat": "Cartoons",
+		"p": "PHINEAS AND FERB"
+	},
+	{
+		"id": "lb-gravity-falls",
+		"lv": "challenging",
+		"cat": "Cartoons",
+		"p": "GRAVITY FALLS"
+	},
+	{
+		"id": "lb-adventure-time",
+		"lv": "medium",
+		"cat": "Cartoons",
+		"p": "ADVENTURE TIME"
+	},
+	{
+		"id": "lb-the-amazing-world-of-gumball",
+		"lv": "challenging",
+		"cat": "Cartoons",
+		"p": "THE AMAZING WORLD OF GUMBALL"
+	},
+	{
+		"id": "lb-bluey",
+		"lv": "hard",
+		"cat": "Cartoons",
+		"p": "BLUEY"
+	},
+	{
+		"id": "lb-bob-s-burgers",
+		"lv": "medium",
+		"cat": "Cartoons",
+		"p": "BOB'S BURGERS"
+	},
+	{
+		"id": "lb-south-park",
+		"lv": "medium",
+		"cat": "Cartoons",
+		"p": "SOUTH PARK"
+	},
+	{
+		"id": "lb-king-of-the-hill",
+		"lv": "medium",
+		"cat": "Cartoons",
+		"p": "KING OF THE HILL"
+	},
+	{
+		"id": "lb-spongebob-squarepants",
+		"lv": "challenging",
+		"cat": "Cartoons",
+		"p": "SPONGEBOB SQUAREPANTS"
+	},
+	{
+		"id": "lb-the-powerpuff-girls",
+		"lv": "challenging",
+		"cat": "Cartoons",
+		"p": "THE POWERPUFF GIRLS"
+	},
+	{
+		"id": "lb-home-alone",
+		"lv": "medium",
+		"cat": "Movies",
+		"p": "HOME ALONE"
+	},
+	{
+		"id": "lb-jurassic-park",
+		"lv": "medium",
+		"cat": "Movies",
+		"p": "JURASSIC PARK"
+	},
+	{
+		"id": "lb-the-lion-king",
+		"lv": "medium",
+		"cat": "Movies",
+		"p": "THE LION KING"
+	},
+	{
+		"id": "lb-toy-story",
+		"lv": "medium",
+		"cat": "Movies",
+		"p": "TOY STORY"
+	},
+	{
+		"id": "lb-space-jam",
+		"lv": "medium",
+		"cat": "Movies",
+		"p": "SPACE JAM"
+	},
+	{
+		"id": "lb-friday",
+		"lv": "hard",
+		"cat": "Movies",
+		"p": "FRIDAY"
+	},
+	{
+		"id": "lb-bad-boys",
+		"lv": "challenging",
+		"cat": "Movies",
+		"p": "BAD BOYS"
+	},
+	{
+		"id": "lb-men-in-black",
+		"lv": "medium",
+		"cat": "Movies",
+		"p": "MEN IN BLACK"
+	},
+	{
+		"id": "lb-independence-day",
+		"lv": "medium",
+		"cat": "Movies",
+		"p": "INDEPENDENCE DAY"
+	},
+	{
+		"id": "lb-the-matrix",
+		"lv": "challenging",
+		"cat": "Movies",
+		"p": "THE MATRIX"
+	},
+	{
+		"id": "lb-titanic",
+		"lv": "challenging",
+		"cat": "Movies",
+		"p": "TITANIC"
+	},
+	{
+		"id": "lb-mrs-doubtfire",
+		"lv": "hard",
+		"cat": "Movies",
+		"p": "MRS. DOUBTFIRE"
+	},
+	{
+		"id": "lb-the-sixth-sense",
+		"lv": "challenging",
+		"cat": "Movies",
+		"p": "THE SIXTH SENSE"
+	},
+	{
+		"id": "lb-cool-runnings",
+		"lv": "challenging",
+		"cat": "Movies",
+		"p": "COOL RUNNINGS"
+	},
+	{
+		"id": "lb-mean-girls",
+		"lv": "medium",
+		"cat": "Movies",
+		"p": "MEAN GIRLS"
+	},
+	{
+		"id": "lb-napoleon-dynamite",
+		"lv": "challenging",
+		"cat": "Movies",
+		"p": "NAPOLEON DYNAMITE"
+	},
+	{
+		"id": "lb-finding-nemo",
+		"lv": "medium",
+		"cat": "Movies",
+		"p": "FINDING NEMO"
+	},
+	{
+		"id": "lb-shrek",
+		"lv": "hard",
+		"cat": "Movies",
+		"p": "SHREK"
+	},
+	{
+		"id": "lb-the-incredibles",
+		"lv": "medium",
+		"cat": "Movies",
+		"p": "THE INCREDIBLES"
+	},
+	{
+		"id": "lb-high-school-musical",
+		"lv": "medium",
+		"cat": "Movies",
+		"p": "HIGH SCHOOL MUSICAL"
+	},
+	{
+		"id": "lb-black-panther",
+		"lv": "medium",
+		"cat": "Movies",
+		"p": "BLACK PANTHER"
+	},
+	{
+		"id": "lb-spider-man-into-the-spider-verse",
+		"lv": "challenging",
+		"cat": "Movies",
+		"p": "SPIDER-MAN: INTO THE SPIDER-VERSE"
+	},
+	{
+		"id": "lb-avengers-endgame",
+		"lv": "challenging",
+		"cat": "Movies",
+		"p": "AVENGERS: ENDGAME"
+	},
+	{
+		"id": "lb-get-out",
+		"lv": "hard",
+		"cat": "Movies",
+		"p": "GET OUT"
+	},
+	{
+		"id": "lb-frozen",
+		"lv": "hard",
+		"cat": "Movies",
+		"p": "FROZEN"
+	},
+	{
+		"id": "lb-encanto",
+		"lv": "challenging",
+		"cat": "Movies",
+		"p": "ENCANTO"
+	},
+	{
+		"id": "lb-oppenheimer",
+		"lv": "challenging",
+		"cat": "Movies",
+		"p": "OPPENHEIMER"
+	},
+	{
+		"id": "lb-boomerang",
+		"lv": "challenging",
+		"cat": "Movies",
+		"p": "BOOMERANG"
+	},
+	{
+		"id": "lb-clueless",
+		"lv": "challenging",
+		"cat": "Movies",
+		"p": "CLUELESS"
+	},
+	{
+		"id": "lb-the-nutty-professor",
+		"lv": "challenging",
+		"cat": "Movies",
+		"p": "THE NUTTY PROFESSOR"
+	},
+	{
+		"id": "lb-drumline",
+		"lv": "challenging",
+		"cat": "Movies",
+		"p": "DRUMLINE"
+	},
+	{
+		"id": "lb-paid-in-full",
+		"lv": "challenging",
+		"cat": "Movies",
+		"p": "PAID IN FULL"
+	},
+	{
+		"id": "lb-coming-to-america",
+		"lv": "challenging",
+		"cat": "Movies",
+		"p": "COMING TO AMERICA"
+	},
+	{
+		"id": "lb-house-party",
+		"lv": "challenging",
+		"cat": "Movies",
+		"p": "HOUSE PARTY"
+	},
+	{
+		"id": "lb-did-i-do-that",
+		"lv": "medium",
+		"cat": "Catchphrases",
+		"p": "DID I DO THAT?"
+	},
+	{
+		"id": "lb-how-you-doin",
+		"lv": "medium",
+		"cat": "Catchphrases",
+		"p": "HOW YOU DOIN'?"
+	},
+	{
+		"id": "lb-whatchu-talkin-bout-willis",
+		"lv": "hard",
+		"cat": "Catchphrases",
+		"p": "WHATCHU TALKIN' 'BOUT, WILLIS?"
+	},
+	{
+		"id": "lb-boomshakalaka",
+		"lv": "hard",
+		"cat": "Catchphrases",
+		"p": "BOOMSHAKALAKA!"
+	},
+	{
+		"id": "lb-show-me-the-money",
+		"lv": "medium",
+		"cat": "Catchphrases",
+		"p": "SHOW ME THE MONEY!"
+	},
+	{
+		"id": "lb-talk-to-the-hand",
+		"lv": "medium",
+		"cat": "Catchphrases",
+		"p": "TALK TO THE HAND"
+	},
+	{
+		"id": "lb-you-got-it-dude",
+		"lv": "challenging",
+		"cat": "Catchphrases",
+		"p": "YOU GOT IT, DUDE!"
+	},
+	{
+		"id": "lb-where-s-the-beef",
+		"lv": "challenging",
+		"cat": "Catchphrases",
+		"p": "WHERE'S THE BEEF?"
+	},
+	{
+		"id": "lb-i-m-the-king-of-the-world",
+		"lv": "challenging",
+		"cat": "Catchphrases",
+		"p": "I'M THE KING OF THE WORLD!"
+	},
+	{
+		"id": "lb-to-infinity-and-beyond",
+		"lv": "medium",
+		"cat": "Catchphrases",
+		"p": "TO INFINITY AND BEYOND!"
+	},
+	{
+		"id": "lb-hakuna-matata",
+		"lv": "challenging",
+		"cat": "Catchphrases",
+		"p": "HAKUNA MATATA"
+	},
+	{
+		"id": "lb-bazinga",
+		"lv": "hard",
+		"cat": "Catchphrases",
+		"p": "BAZINGA!"
+	},
+	{
+		"id": "lb-cash-me-ousside-how-bow-dah",
+		"lv": "hard",
+		"cat": "Catchphrases",
+		"p": "CASH ME OUSSIDE, HOW BOW DAH?"
+	},
+	{
+		"id": "lb-wazzup",
+		"lv": "challenging",
+		"cat": "Catchphrases",
+		"p": "WAZZUP!"
+	},
+	{
+		"id": "lb-oh-my-god-they-killed-kenny-you-bastards",
+		"lv": "challenging",
+		"cat": "South Park",
+		"p": "OH MY GOD, THEY KILLED KENNY! YOU BASTARDS!"
+	},
+	{
+		"id": "lb-screw-you-guys-i-m-going-home",
+		"lv": "challenging",
+		"cat": "South Park",
+		"p": "SCREW YOU GUYS, I'M GOING HOME!"
+	},
+	{
+		"id": "lb-respect-my-authoritah",
+		"lv": "hard",
+		"cat": "South Park",
+		"p": "RESPECT MY AUTHORITAH!"
+	},
+	{
+		"id": "lb-i-m-not-your-buddy-guy",
+		"lv": "hard",
+		"cat": "South Park",
+		"p": "I'M NOT YOUR BUDDY, GUY!"
+	},
+	{
+		"id": "lb-no-cap",
+		"lv": "hard",
+		"cat": "Gen Z Slang",
+		"p": "NO CAP"
+	},
+	{
+		"id": "lb-it-s-giving",
+		"lv": "challenging",
+		"cat": "Gen Z Slang",
+		"p": "IT'S GIVING"
+	},
+	{
+		"id": "lb-main-character-energy",
+		"lv": "challenging",
+		"cat": "Gen Z Slang",
+		"p": "MAIN CHARACTER ENERGY"
+	},
+	{
+		"id": "lb-understood-the-assignment",
+		"lv": "challenging",
+		"cat": "Gen Z Slang",
+		"p": "UNDERSTOOD THE ASSIGNMENT"
+	},
+	{
+		"id": "lb-living-rent-free",
+		"lv": "challenging",
+		"cat": "Gen Z Slang",
+		"p": "LIVING RENT FREE"
+	},
+	{
+		"id": "lb-go-touch-grass",
+		"lv": "challenging",
+		"cat": "Gen Z Slang",
+		"p": "GO TOUCH GRASS"
+	},
+	{
+		"id": "lb-let-him-cook",
+		"lv": "challenging",
+		"cat": "Gen Z Slang",
+		"p": "LET HIM COOK"
+	},
+	{
+		"id": "lb-skibidi-toilet",
+		"lv": "challenging",
+		"cat": "Gen Z Slang",
+		"p": "SKIBIDI TOILET"
+	},
+	{
+		"id": "lb-the-ick",
+		"lv": "hard",
+		"cat": "Gen Z Slang",
+		"p": "THE ICK"
+	},
+	{
+		"id": "lb-delulu-is-the-solulu",
+		"lv": "hard",
+		"cat": "Gen Z Slang",
+		"p": "DELULU IS THE SOLULU"
+	},
+	{
+		"id": "lb-bussin",
+		"lv": "hard",
+		"cat": "Gen Z Slang",
+		"p": "BUSSIN"
+	},
+	{
+		"id": "lb-glow-up",
+		"lv": "challenging",
+		"cat": "Gen Z Slang",
+		"p": "GLOW UP"
+	},
+	{
+		"id": "lb-spill-the-tea",
+		"lv": "medium",
+		"cat": "Gen Z Slang",
+		"p": "SPILL THE TEA"
+	},
+	{
+		"id": "lb-low-key",
+		"lv": "challenging",
+		"cat": "Gen Z Slang",
+		"p": "LOW-KEY"
+	},
+	{
+		"id": "lb-doing-it-for-the-plot",
+		"lv": "challenging",
+		"cat": "Gen Z Slang",
+		"p": "DOING IT FOR THE PLOT"
+	},
+	{
+		"id": "lb-rizz",
+		"lv": "hard",
+		"cat": "Gen Z Slang",
+		"p": "RIZZ"
+	},
+	{
+		"id": "lb-road-work-ahead",
+		"lv": "challenging",
+		"cat": "Gen Z Slang",
+		"p": "ROAD WORK AHEAD"
+	},
+	{
+		"id": "lb-super-mario-bros",
+		"lv": "medium",
+		"cat": "Video Games",
+		"p": "SUPER MARIO BROS."
+	},
+	{
+		"id": "lb-the-legend-of-zelda",
+		"lv": "medium",
+		"cat": "Video Games",
+		"p": "THE LEGEND OF ZELDA"
+	},
+	{
+		"id": "lb-grand-theft-auto",
+		"lv": "medium",
+		"cat": "Video Games",
+		"p": "GRAND THEFT AUTO"
+	},
+	{
+		"id": "lb-call-of-duty",
+		"lv": "medium",
+		"cat": "Video Games",
+		"p": "CALL OF DUTY"
+	},
+	{
+		"id": "lb-mortal-kombat",
+		"lv": "challenging",
+		"cat": "Video Games",
+		"p": "MORTAL KOMBAT"
+	},
+	{
+		"id": "lb-street-fighter",
+		"lv": "medium",
+		"cat": "Video Games",
+		"p": "STREET FIGHTER"
+	},
+	{
+		"id": "lb-sonic-the-hedgehog",
+		"lv": "medium",
+		"cat": "Video Games",
+		"p": "SONIC THE HEDGEHOG"
+	},
+	{
+		"id": "lb-crash-bandicoot",
+		"lv": "challenging",
+		"cat": "Video Games",
+		"p": "CRASH BANDICOOT"
+	},
+	{
+		"id": "lb-donkey-kong-country",
+		"lv": "challenging",
+		"cat": "Video Games",
+		"p": "DONKEY KONG COUNTRY"
+	},
+	{
+		"id": "lb-goldeneye-007",
+		"lv": "hard",
+		"cat": "Video Games",
+		"p": "GOLDENEYE 007"
+	},
+	{
+		"id": "lb-animal-crossing",
+		"lv": "challenging",
+		"cat": "Video Games",
+		"p": "ANIMAL CROSSING"
+	},
+	{
+		"id": "lb-among-us",
+		"lv": "challenging",
+		"cat": "Video Games",
+		"p": "AMONG US"
+	},
+	{
+		"id": "lb-rocket-league",
+		"lv": "challenging",
+		"cat": "Video Games",
+		"p": "ROCKET LEAGUE"
+	},
+	{
+		"id": "lb-minecraft",
+		"lv": "challenging",
+		"cat": "Video Games",
+		"p": "MINECRAFT"
+	},
+	{
+		"id": "lb-flappy-bird",
+		"lv": "challenging",
+		"cat": "Video Games",
+		"p": "FLAPPY BIRD"
+	},
+	{
+		"id": "lb-dance-dance-revolution",
+		"lv": "challenging",
+		"cat": "Video Games",
+		"p": "DANCE DANCE REVOLUTION"
+	},
+	{
+		"id": "lb-tony-hawk-s-pro-skater",
+		"lv": "challenging",
+		"cat": "Video Games",
+		"p": "TONY HAWK'S PRO SKATER"
+	},
+	{
+		"id": "lb-halo-combat-evolved",
+		"lv": "hard",
+		"cat": "Video Games",
+		"p": "HALO: COMBAT EVOLVED"
+	},
+	{
+		"id": "lb-pokemon-red-and-blue",
+		"lv": "challenging",
+		"cat": "Video Games",
+		"p": "POKEMON RED AND BLUE"
+	},
+	{
+		"id": "lb-roblox",
+		"lv": "challenging",
+		"cat": "Video Games",
+		"p": "ROBLOX"
+	},
+	{
+		"id": "lb-ackee-and-saltfish",
+		"lv": "medium",
+		"cat": "Jamaican Food",
+		"p": "ACKEE AND SALTFISH"
+	},
+	{
+		"id": "lb-jerk-chicken",
+		"lv": "medium",
+		"cat": "Jamaican Food",
+		"p": "JERK CHICKEN"
+	},
+	{
+		"id": "lb-curry-goat",
+		"lv": "challenging",
+		"cat": "Jamaican Food",
+		"p": "CURRY GOAT"
+	},
+	{
+		"id": "lb-oxtail-and-butter-beans",
+		"lv": "challenging",
+		"cat": "Jamaican Food",
+		"p": "OXTAIL AND BUTTER BEANS"
+	},
+	{
+		"id": "lb-beef-patty-and-coco-bread",
+		"lv": "challenging",
+		"cat": "Jamaican Food",
+		"p": "BEEF PATTY AND COCO BREAD"
+	},
+	{
+		"id": "lb-rice-and-peas",
+		"lv": "medium",
+		"cat": "Jamaican Food",
+		"p": "RICE AND PEAS"
+	},
+	{
+		"id": "lb-fried-plantain",
+		"lv": "challenging",
+		"cat": "Jamaican Food",
+		"p": "FRIED PLANTAIN"
+	},
+	{
+		"id": "lb-bammy",
+		"lv": "hard",
+		"cat": "Jamaican Food",
+		"p": "BAMMY"
+	},
+	{
+		"id": "lb-festival",
+		"lv": "hard",
+		"cat": "Jamaican Food",
+		"p": "FESTIVAL"
+	},
+	{
+		"id": "lb-escovitch-fish",
+		"lv": "hard",
+		"cat": "Jamaican Food",
+		"p": "ESCOVITCH FISH"
+	},
+	{
+		"id": "lb-stew-peas",
+		"lv": "challenging",
+		"cat": "Jamaican Food",
+		"p": "STEW PEAS"
+	},
+	{
+		"id": "lb-gizzada",
+		"lv": "hard",
+		"cat": "Jamaican Food",
+		"p": "GIZZADA"
+	},
+	{
+		"id": "lb-blue-drawers",
+		"lv": "hard",
+		"cat": "Jamaican Food",
+		"p": "BLUE DRAWERS"
+	},
+	{
+		"id": "lb-callaloo",
+		"lv": "challenging",
+		"cat": "Jamaican Food",
+		"p": "CALLALOO"
+	},
+	{
+		"id": "lb-breadfruit",
+		"lv": "challenging",
+		"cat": "Jamaican Food",
+		"p": "BREADFRUIT"
+	},
+	{
+		"id": "lb-dunkaroos",
+		"lv": "hard",
+		"cat": "Snacks",
+		"p": "DUNKAROOS"
+	},
+	{
+		"id": "lb-fruit-by-the-foot",
+		"lv": "medium",
+		"cat": "Snacks",
+		"p": "FRUIT BY THE FOOT"
+	},
+	{
+		"id": "lb-lunchables",
+		"lv": "challenging",
+		"cat": "Snacks",
+		"p": "LUNCHABLES"
+	},
+	{
+		"id": "lb-bagel-bites",
+		"lv": "challenging",
+		"cat": "Snacks",
+		"p": "BAGEL BITES"
+	},
+	{
+		"id": "lb-takis",
+		"lv": "hard",
+		"cat": "Snacks",
+		"p": "TAKIS"
+	},
+	{
+		"id": "lb-flamin-hot-cheetos",
+		"lv": "challenging",
+		"cat": "Snacks",
+		"p": "FLAMIN' HOT CHEETOS"
+	},
+	{
+		"id": "lb-crunchwrap-supreme",
+		"lv": "challenging",
+		"cat": "Snacks",
+		"p": "CRUNCHWRAP SUPREME"
+	},
+	{
+		"id": "lb-pizza-rolls",
+		"lv": "challenging",
+		"cat": "Snacks",
+		"p": "PIZZA ROLLS"
+	},
+	{
+		"id": "lb-capri-sun",
+		"lv": "challenging",
+		"cat": "Snacks",
+		"p": "CAPRI SUN"
+	},
+	{
+		"id": "lb-sunny-d",
+		"lv": "hard",
+		"cat": "Snacks",
+		"p": "SUNNY D"
+	},
+	{
+		"id": "lb-gushers",
+		"lv": "challenging",
+		"cat": "Snacks",
+		"p": "GUSHERS"
+	},
+	{
+		"id": "lb-michael-jordan",
+		"lv": "medium",
+		"cat": "Famous People",
+		"p": "MICHAEL JORDAN"
+	},
+	{
+		"id": "lb-shaquille-o-neal",
+		"lv": "challenging",
+		"cat": "Famous People",
+		"p": "SHAQUILLE O'NEAL"
+	},
+	{
+		"id": "lb-serena-williams",
+		"lv": "medium",
+		"cat": "Famous People",
+		"p": "SERENA WILLIAMS"
+	},
+	{
+		"id": "lb-usain-bolt",
+		"lv": "challenging",
+		"cat": "Famous People",
+		"p": "USAIN BOLT"
+	},
+	{
+		"id": "lb-bob-marley",
+		"lv": "medium",
+		"cat": "Famous People",
+		"p": "BOB MARLEY"
+	},
+	{
+		"id": "lb-sean-paul",
+		"lv": "challenging",
+		"cat": "Famous People",
+		"p": "SEAN PAUL"
+	},
+	{
+		"id": "lb-beyonce-knowles",
+		"lv": "challenging",
+		"cat": "Famous People",
+		"p": "BEYONCE KNOWLES"
+	},
+	{
+		"id": "lb-will-smith",
+		"lv": "medium",
+		"cat": "Famous People",
+		"p": "WILL SMITH"
+	},
+	{
+		"id": "lb-denzel-washington",
+		"lv": "challenging",
+		"cat": "Famous People",
+		"p": "DENZEL WASHINGTON"
+	},
+	{
+		"id": "lb-oprah-winfrey",
+		"lv": "challenging",
+		"cat": "Famous People",
+		"p": "OPRAH WINFREY"
+	},
+	{
+		"id": "lb-steve-harvey",
+		"lv": "challenging",
+		"cat": "Famous People",
+		"p": "STEVE HARVEY"
+	},
+	{
+		"id": "lb-kevin-hart",
+		"lv": "challenging",
+		"cat": "Famous People",
+		"p": "KEVIN HART"
+	},
+	{
+		"id": "lb-mrbeast",
+		"lv": "hard",
+		"cat": "Famous People",
+		"p": "MRBEAST"
+	},
+	{
+		"id": "lb-taylor-swift",
+		"lv": "medium",
+		"cat": "Famous People",
+		"p": "TAYLOR SWIFT"
+	},
+	{
+		"id": "lb-lebron-james",
+		"lv": "medium",
+		"cat": "Famous People",
+		"p": "LEBRON JAMES"
+	},
+	{
+		"id": "lb-michael-jackson",
+		"lv": "medium",
+		"cat": "Famous People",
+		"p": "MICHAEL JACKSON"
+	},
+	{
+		"id": "lb-whitney-houston",
+		"lv": "challenging",
+		"cat": "Famous People",
+		"p": "WHITNEY HOUSTON"
+	},
+	{
+		"id": "lb-missy-elliott",
+		"lv": "challenging",
+		"cat": "Famous People",
+		"p": "MISSY ELLIOTT"
+	},
+	{
+		"id": "lb-tupac-shakur",
+		"lv": "challenging",
+		"cat": "Famous People",
+		"p": "TUPAC SHAKUR"
+	},
+	{
+		"id": "lb-ice-spice",
+		"lv": "hard",
+		"cat": "Famous People",
+		"p": "ICE SPICE"
+	},
+	{
+		"id": "lb-kai-cenat",
+		"lv": "hard",
+		"cat": "Famous People",
+		"p": "KAI CENAT"
+	},
+	{
+		"id": "lb-dwayne-the-rock-johnson",
+		"lv": "challenging",
+		"cat": "Famous People",
+		"p": "DWAYNE \"THE ROCK\" JOHNSON"
+	},
+	{
+		"id": "lb-barack-obama",
+		"lv": "medium",
+		"cat": "Famous People",
+		"p": "BARACK OBAMA"
+	},
+	{
+		"id": "lb-shelly-ann-fraser-pryce",
+		"lv": "hard",
+		"cat": "Famous People",
+		"p": "SHELLY-ANN FRASER-PRYCE"
+	},
+	{
+		"id": "lb-the-tv-remote",
+		"lv": "challenging",
+		"cat": "Around the House",
+		"p": "THE TV REMOTE"
+	},
+	{
+		"id": "lb-the-junk-drawer",
+		"lv": "challenging",
+		"cat": "Around the House",
+		"p": "THE JUNK DRAWER"
+	},
+	{
+		"id": "lb-a-bag-full-of-plastic-bags",
+		"lv": "hard",
+		"cat": "Around the House",
+		"p": "A BAG FULL OF PLASTIC BAGS"
+	},
+	{
+		"id": "lb-the-good-scissors",
+		"lv": "challenging",
+		"cat": "Around the House",
+		"p": "THE GOOD SCISSORS"
+	},
+	{
+		"id": "lb-a-phone-on-one-percent",
+		"lv": "challenging",
+		"cat": "Around the House",
+		"p": "A PHONE ON ONE PERCENT"
+	},
+	{
+		"id": "lb-the-thermostat",
+		"lv": "challenging",
+		"cat": "Around the House",
+		"p": "THE THERMOSTAT"
+	},
+	{
+		"id": "lb-a-butter-tub-full-of-leftovers",
+		"lv": "hard",
+		"cat": "Around the House",
+		"p": "A BUTTER TUB FULL OF LEFTOVERS"
+	},
+	{
+		"id": "lb-the-family-group-chat",
+		"lv": "challenging",
+		"cat": "Around the House",
+		"p": "THE FAMILY GROUP CHAT"
+	},
+	{
+		"id": "lb-say-my-name",
+		"lv": "challenging",
+		"cat": "Song Titles",
+		"p": "SAY MY NAME"
+	},
+	{
+		"id": "lb-no-scrubs",
+		"lv": "medium",
+		"cat": "Song Titles",
+		"p": "NO SCRUBS"
+	},
+	{
+		"id": "lb-waterfalls",
+		"lv": "hard",
+		"cat": "Song Titles",
+		"p": "WATERFALLS"
+	},
+	{
+		"id": "lb-crazy-in-love",
+		"lv": "medium",
+		"cat": "Song Titles",
+		"p": "CRAZY IN LOVE"
+	},
+	{
+		"id": "lb-hotline-bling",
+		"lv": "challenging",
+		"cat": "Song Titles",
+		"p": "HOTLINE BLING"
+	},
+	{
+		"id": "lb-old-town-road",
+		"lv": "medium",
+		"cat": "Song Titles",
+		"p": "OLD TOWN ROAD"
+	},
+	{
+		"id": "lb-uptown-funk",
+		"lv": "challenging",
+		"cat": "Song Titles",
+		"p": "UPTOWN FUNK"
+	},
+	{
+		"id": "lb-gangnam-style",
+		"lv": "challenging",
+		"cat": "Song Titles",
+		"p": "GANGNAM STYLE"
+	},
+	{
+		"id": "lb-bad-and-boujee",
+		"lv": "hard",
+		"cat": "Song Titles",
+		"p": "BAD AND BOUJEE"
+	},
+	{
+		"id": "lb-gin-and-juice",
+		"lv": "challenging",
+		"cat": "Song Titles",
+		"p": "GIN AND JUICE"
+	},
+	{
+		"id": "lb-regulate",
+		"lv": "hard",
+		"cat": "Song Titles",
+		"p": "REGULATE"
+	},
+	{
+		"id": "lb-it-wasn-t-me",
+		"lv": "medium",
+		"cat": "Song Titles",
+		"p": "IT WASN'T ME"
+	},
+	{
+		"id": "lb-one-love",
+		"lv": "challenging",
+		"cat": "Song Titles",
+		"p": "ONE LOVE"
+	},
+	{
+		"id": "lb-buffalo-soldier",
+		"lv": "challenging",
+		"cat": "Song Titles",
+		"p": "BUFFALO SOLDIER"
+	},
+	{
+		"id": "lb-temperature",
+		"lv": "challenging",
+		"cat": "Song Titles",
+		"p": "TEMPERATURE"
+	},
+	{
+		"id": "lb-boombastic",
+		"lv": "hard",
+		"cat": "Song Titles",
+		"p": "BOOMBASTIC"
+	},
+	{
+		"id": "lb-promiscuous",
+		"lv": "hard",
+		"cat": "Song Titles",
+		"p": "PROMISCUOUS"
+	},
+	{
+		"id": "lb-umbrella",
+		"lv": "hard",
+		"cat": "Song Titles",
+		"p": "UMBRELLA"
+	},
+	{
+		"id": "lb-single-ladies",
+		"lv": "challenging",
+		"cat": "Song Titles",
+		"p": "SINGLE LADIES"
+	},
+	{
+		"id": "lb-air-force-ones",
+		"lv": "challenging",
+		"cat": "Brands",
+		"p": "AIR FORCE ONES"
+	},
+	{
+		"id": "lb-juicy-couture",
+		"lv": "challenging",
+		"cat": "Brands",
+		"p": "JUICY COUTURE"
+	},
+	{
+		"id": "lb-abercrombie-fitch",
+		"lv": "challenging",
+		"cat": "Brands",
+		"p": "ABERCROMBIE & FITCH"
+	},
+	{
+		"id": "lb-tommy-hilfiger",
+		"lv": "challenging",
+		"cat": "Brands",
+		"p": "TOMMY HILFIGER"
+	},
+	{
+		"id": "lb-fubu",
+		"lv": "hard",
+		"cat": "Brands",
+		"p": "FUBU"
+	},
+	{
+		"id": "lb-baby-phat",
+		"lv": "hard",
+		"cat": "Brands",
+		"p": "BABY PHAT"
+	},
+	{
+		"id": "lb-rocawear",
+		"lv": "hard",
+		"cat": "Brands",
+		"p": "ROCAWEAR"
+	},
+	{
+		"id": "lb-playstation",
+		"lv": "challenging",
+		"cat": "Brands",
+		"p": "PLAYSTATION"
+	},
+	{
+		"id": "lb-chuck-e-cheese",
+		"lv": "challenging",
+		"cat": "Brands",
+		"p": "CHUCK E. CHEESE"
+	}
+];
+// src/games/lowbattery/rules.ts
+var LB_CFG = {
+	medium: {
+		bars: 7,
+		per: 25,
+		v: 200,
+		label: "Medium"
+	},
+	challenging: {
+		bars: 6,
+		per: 50,
+		v: 400,
+		label: "Challenging"
+	},
+	hard: {
+		bars: 5,
+		per: 75,
+		v: 600,
+		label: "Hard"
+	}
+};
+/** Which banks a level draws from, in order of preference. */
+var ORDER = {
+	medium: ["medium", "challenging"],
+	challenging: [
+		"challenging",
+		"medium",
+		"hard"
+	],
+	hard: ["hard", "challenging"]
+};
+var VOWELS = "AEIOU";
+var ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+var isLetter = (ch) => ch >= "A" && ch <= "Z";
+var normPhrase = (p) => p.toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+var tMake = (ms) => ({
+	total: ms,
+	left: ms,
+	at: null
+});
+var tLeft = (t, now) => t.at !== null ? Math.max(0, t.left - (now - t.at)) : t.left;
+var tStart = (t, now) => t.at === null ? {
+	...t,
+	at: now
+} : t;
+var tStop = (t, now) => t.at !== null ? {
+	...t,
+	left: tLeft(t, now),
+	at: null
+} : t;
+var cfgOf = (s) => LB_CFG[s.level];
+var hiddenCount$1 = (s) => [...s.p].filter((ch) => isLetter(ch) && !s.called.includes(ch)).length;
+var solveValue = (s) => cfgOf(s).v + 100 * s.bars;
+var vowelCost = (s) => cfgOf(s).per * 2;
+var after$1 = (s, i) => (i + 1) % s.scores.length;
+var falses = (s) => s.scores.map(() => false);
+function pick$1(s, ctx) {
+	const used = new Set(s.used);
+	for (const l of ORDER[s.level]) {
+		const cands = LB_PHRASES.filter((c) => c.lv === l && !used.has(c.id));
+		if (!cands.length) continue;
+		const fresh = cands.filter((c) => !ctx.seen?.has(c.id));
+		const pool = fresh.length ? fresh : cands;
+		return pool[Math.floor(ctx.rng() * pool.length)];
+	}
+	return shuffle$2(LB_PHRASES, ctx.rng)[0];
+}
+function newPuzzle(s, ctx, custom) {
+	let p, cat, used = s.used;
+	if (custom) {
+		p = normPhrase(custom.p);
+		cat = custom.cat?.trim() || "Game Master’s pick";
+	} else {
+		const c = pick$1(s, ctx);
+		p = normPhrase(c.p);
+		cat = c.cat;
+		used = [...used, c.id];
+	}
+	return {
+		...s,
+		used,
+		p,
+		cat,
+		custom: !!custom,
+		called: [],
+		missed: [],
+		bars: cfgOf(s).bars,
+		turn: s.starter,
+		locked: falses(s),
+		solver: null,
+		res: null,
+		lastHit: null,
+		timer: tMake(s.sec * 1e3),
+		phase: "ready"
+	};
+}
+function createState$9(players, opts, ctx) {
+	if (players < 2 || players > 3) throw new Error("Low Battery needs 2 or 3 players");
+	const level = opts.level && LB_CFG[opts.level] ? opts.level : "medium";
+	return newPuzzle({
+		level,
+		rounds: opts.rounds ?? 8,
+		sec: opts.sec ?? 15,
+		r: 0,
+		starter: 0,
+		sudden: false,
+		scores: Array.from({ length: players }, () => 0),
+		log: [],
+		used: [],
+		phase: "ready",
+		p: "",
+		cat: "",
+		custom: false,
+		called: [],
+		missed: [],
+		bars: LB_CFG[level].bars,
+		turn: 0,
+		locked: Array.from({ length: players }, () => false),
+		solver: null,
+		res: null,
+		lastHit: null,
+		timer: tMake((opts.sec ?? 15) * 1e3),
+		winner: null,
+		notice: ""
+	}, ctx);
+}
+var hasLetters = (p) => /[A-Za-z]/.test(normPhrase(p));
+/** Applies one Game Master action. ok is false when the action does nothing in this phase. */
+function act$1(state, a, ctx) {
+	const now = ctx.now;
+	const sounds = [];
+	let s = {
+		...state,
+		notice: a.kind === "tick" ? state.notice : ""
+	};
+	const name = (i) => ctx.names[i] ?? `Player ${i + 1}`;
+	const award = (i, n, label) => {
+		if (!n) return;
+		s = {
+			...s,
+			scores: s.scores.map((x, j) => j === i ? x + n : x),
+			log: [...s.log, {
+				who: i,
+				n,
+				label
+			}]
+		};
+	};
+	const die = () => {
+		s = {
+			...s,
+			timer: tStop(s.timer, now),
+			res: { who: null },
+			called: ABC.split(""),
+			phase: "dead"
+		};
+		sounds.push("phonedead");
+	};
+	const drain = (why) => {
+		s = {
+			...s,
+			bars: Math.max(0, s.bars - 1)
+		};
+		if (s.bars <= 0) return die();
+		sounds.push(s.bars <= 2 ? "lowbatt" : "drain");
+		if (why) s = {
+			...s,
+			notice: why
+		};
+	};
+	const freshTimer = (run) => {
+		const t = tMake(s.sec * 1e3);
+		s = {
+			...s,
+			timer: run ? tStart(t, now) : t
+		};
+	};
+	const live = s.phase === "play" || s.phase === "paused";
+	const done = (ok = true) => ({
+		state: ok ? s : state,
+		ok,
+		sounds: ok ? sounds : []
+	});
+	switch (a.kind) {
+		case "tick":
+			if (s.phase !== "play" || tLeft(s.timer, now) > 0) return done(false);
+			sounds.push("lockout");
+			drain(`${name(s.turn)} ran out of time.`);
+			if (s.phase === "play") {
+				s = {
+					...s,
+					turn: after$1(s, s.turn)
+				};
+				freshTimer(true);
+			}
+			return done();
+		case "space":
+		case "next":
+			if (s.phase === "ready") {
+				s = {
+					...s,
+					timer: tStart(s.timer, now),
+					phase: "play"
+				};
+				sounds.push("startup");
+				return done();
+			}
+			if (s.phase === "play" && a.kind === "space") {
+				s = {
+					...s,
+					timer: tStop(s.timer, now),
+					phase: "paused"
+				};
+				return done();
+			}
+			if (s.phase === "paused") {
+				s = {
+					...s,
+					timer: tStart(s.timer, now),
+					phase: "play"
+				};
+				return done();
+			}
+			if ((s.phase === "solved" || s.phase === "dead") && a.kind === "next") {
+				const custom = a.custom && a.custom.p.trim() ? a.custom : void 0;
+				if (custom && !hasLetters(custom.p)) {
+					s = {
+						...state,
+						notice: "Your phrase needs letters."
+					};
+					return {
+						state: s,
+						ok: false,
+						sounds: []
+					};
+				}
+				if (s.sudden || s.r + 1 >= s.rounds) {
+					const best = Math.max(...s.scores);
+					const top = s.scores.flatMap((v, i) => v === best ? [i] : []);
+					if (top.length === 1) {
+						s = {
+							...s,
+							phase: "done",
+							winner: top[0]
+						};
+						return done();
+					}
+					s = {
+						...s,
+						sudden: true,
+						notice: "Tied! Sudden-death puzzle."
+					};
+					sounds.push("drumroll");
+				}
+				const notice = s.notice;
+				s = newPuzzle({
+					...s,
+					r: s.r + 1,
+					starter: after$1(s, s.starter)
+				}, ctx, custom);
+				s = {
+					...s,
+					notice
+				};
+				return done();
+			}
+			return done(false);
+		case "custom":
+			if (s.phase !== "ready") return done(false);
+			if (!a.p.trim() || !hasLetters(a.p)) return {
+				state: {
+					...state,
+					notice: "Type a phrase with letters first."
+				},
+				ok: false,
+				sounds: []
+			};
+			s = newPuzzle(s, ctx, {
+				p: a.p.trim(),
+				cat: a.cat
+			});
+			s = {
+				...s,
+				notice: "Your phrase is loaded. Tap Power on to start."
+			};
+			sounds.push("stamp");
+			return done();
+		case "letter": {
+			if (!live) return done(false);
+			const ch = String(a.ch).toUpperCase();
+			if (!isLetter(ch) || ch.length !== 1) return done(false);
+			if (s.called.includes(ch)) return {
+				state: {
+					...state,
+					notice: `${ch} was already called.`
+				},
+				ok: false,
+				sounds: []
+			};
+			const i = s.turn;
+			s = {
+				...s,
+				called: [...s.called, ch]
+			};
+			const n = [...s.p].filter((c) => c === ch).length;
+			if ("AEIOU".includes(ch)) award(i, -vowelCost(s), `bought vowel ${ch}`);
+			if (n) {
+				award(i, n * cfgOf(s).per, `${n}× ${ch}`);
+				s = {
+					...s,
+					lastHit: ch,
+					locked: falses(s)
+				};
+				sounds.push("letter");
+				if (!hiddenCount$1(s)) {
+					s = {
+						...s,
+						notice: "Every letter is lit. Say the phrase to take the solve.",
+						solver: i,
+						timer: tStop(s.timer, now),
+						phase: "solve"
+					};
+					return done();
+				}
+				freshTimer(s.phase === "play");
+			} else {
+				s = {
+					...s,
+					missed: [...s.missed, ch]
+				};
+				drain(`No ${ch}.`);
+				if (s.phase === "dead") return done();
+				s = {
+					...s,
+					turn: after$1(s, s.turn)
+				};
+				freshTimer(s.phase === "play");
+			}
+			return done();
+		}
+		case "buzz":
+			if (!live || s.locked[a.seat] || a.seat < 0 || a.seat >= s.scores.length) return done(false);
+			s = {
+				...s,
+				timer: tStop(s.timer, now),
+				solver: a.seat,
+				phase: "solve"
+			};
+			sounds.push("buzz");
+			return done();
+		case "correct": {
+			if (s.phase !== "solve" || s.solver === null) return done(false);
+			const who = s.solver;
+			const v = solveValue(s);
+			award(who, v, `solved ${s.cat}`);
+			s = {
+				...s,
+				timer: tStop(s.timer, now),
+				res: {
+					who,
+					v
+				},
+				called: ABC.split(""),
+				phase: "solved"
+			};
+			sounds.push("charge");
+			return done();
+		}
+		case "wrong": {
+			if (s.phase !== "solve" || s.solver === null) return done(false);
+			const i = s.solver;
+			award(i, -cfgOf(s).v / 2, "wrong solve");
+			sounds.push("wrong");
+			s = {
+				...s,
+				locked: s.locked.map((l, j) => l || j === i),
+				solver: null
+			};
+			drain(`${name(i)} is locked out until the next letter lights up.`);
+			if (s.phase === "dead") return done();
+			if (!hiddenCount$1(s)) {
+				die();
+				return done();
+			}
+			if (s.locked.every(Boolean)) s = {
+				...s,
+				locked: falses(s)
+			};
+			if (s.turn === i) s = {
+				...s,
+				turn: after$1(s, i)
+			};
+			s = {
+				...s,
+				phase: "play"
+			};
+			freshTimer(true);
+			return done();
+		}
+		case "charge":
+			if (!(live || s.phase === "ready")) return done(false);
+			s = {
+				...s,
+				bars: Math.min(cfgOf(s).bars + 2, s.bars + 1),
+				notice: "The Game Master plugged in the charger: +1 bar."
+			};
+			sounds.push("charge");
+			return done();
+		case "hint": {
+			if (!live) return done(false);
+			const open = [...new Set([...s.p].filter((c) => isLetter(c) && !s.called.includes(c)))];
+			const consonants = open.filter((c) => !VOWELS.includes(c));
+			const pool = consonants.length ? consonants : open;
+			if (!pool.length) return done(false);
+			const ch = pool[Math.floor(ctx.rng() * pool.length)];
+			s = {
+				...s,
+				called: [...s.called, ch],
+				lastHit: ch,
+				notice: `Hint from the Game Master: ${ch} (no points).`
+			};
+			sounds.push("letter");
+			if (!hiddenCount$1(s)) s = {
+				...s,
+				solver: s.turn,
+				timer: tStop(s.timer, now),
+				phase: "solve"
+			};
+			return done();
+		}
+		case "skip":
+			if (!(live || s.phase === "ready")) return done(false);
+			s = {
+				...s,
+				timer: tStop(s.timer, now),
+				res: {
+					who: null,
+					skipped: true
+				},
+				called: ABC.split(""),
+				phase: "dead"
+			};
+			sounds.push("whoosh");
+			return done();
+	}
+}
+// src/games/lowbattery/room.ts
+var LBR_READY_MS = 4e3;
+var LBR_SOLVE_MS = 3e4;
+var LBR_REVEAL_MS = 5e3;
+var letters = (p) => normPhrase(p).replace(/[^A-Z]/g, "");
+/** The whole phrase, letters only; one slip forgiven every 12 letters. */
+function isSolve(phrase, text) {
+	const a = letters(phrase);
+	const g = letters(text);
+	if (!g) return false;
+	return g === a || editDistance$1(g, a) <= Math.floor(a.length / 12);
+}
+var ctxOf = (s, rng) => ({
+	rng,
+	now: 0,
+	names: s.names
+});
+function step$1(s, a, rng, events) {
+	const r = act$1(s.g, a, ctxOf(s, rng));
+	if (!r.ok) throw new Error(r.state.notice || "Not now.");
+	for (const sound of r.sounds) events.push({ kind: sound });
+	const g = r.state;
+	const result = g.phase === "done" && g.winner !== null ? {
+		kind: "won",
+		winners: [g.winner]
+	} : { kind: "playing" };
+	if (result.kind === "won") events.push({
+		kind: "win",
+		winners: result.winners
+	});
+	return {
+		...s,
+		g,
+		result
+	};
+}
+function setupRoom$1(players, o, rng) {
+	const names = Array.from({ length: players }, (_, i) => o.names?.[i] ?? `Player ${i + 1}`);
+	return {
+		g: createState$9(players, {
+			level: o.level,
+			rounds: o.rounds,
+			sec: 15
+		}, {
+			rng,
+			now: 0,
+			names
+		}),
+		names,
+		tried: null,
+		result: { kind: "playing" }
+	};
+}
+var live = (s) => s.g.phase === "play";
+function canMove$2(s, seat) {
+	if (s.result.kind !== "playing") return false;
+	if (s.g.phase === "solve") return s.g.solver === seat;
+	return live(s) && (s.g.turn === seat || !s.g.locked[seat]);
+}
+function applyMove$11(state, seat, move, rng) {
+	if (!canMove$2(state, seat)) throw new Error("Not now.");
+	const events = [];
+	let s = { ...state };
+	switch (move?.kind) {
+		case "letter": {
+			if (!live(s) || s.g.turn !== seat) throw new Error("Wait for your turn to call a letter.");
+			const ch = String(move.ch ?? "").toUpperCase();
+			if (ch.length !== 1 || !isLetter(ch)) throw new Error("Pick a letter.");
+			s = step$1(s, {
+				kind: "letter",
+				ch
+			}, rng, events);
+			break;
+		}
+		case "buzz":
+			if (!live(s) || s.g.locked[seat]) throw new Error("You are locked out until the next letter lights up.");
+			s = {
+				...step$1(s, {
+					kind: "buzz",
+					seat
+				}, rng, events),
+				tried: null
+			};
+			break;
+		case "solve": {
+			if (s.g.phase !== "solve" || s.g.solver !== seat) throw new Error("Buzz first.");
+			const text = String(move.text ?? "").slice(0, 90);
+			const ok = isSolve(s.g.p, text);
+			s = {
+				...step$1(s, { kind: ok ? "correct" : "wrong" }, rng, events),
+				tried: {
+					seat,
+					text,
+					ok
+				}
+			};
+			break;
+		}
+		default: throw new Error("Unknown move.");
+	}
+	return {
+		state: s,
+		events
+	};
+}
+/** The clock is the Game Master. */
+function onTimeout$8(state) {
+	if (state.result.kind !== "playing") return {
+		state,
+		events: []
+	};
+	const events = [];
+	const g = state.g;
+	const rng = Math.random;
+	switch (g.phase) {
+		case "ready": return {
+			state: step$1(state, { kind: "space" }, rng, events),
+			events
+		};
+		case "play": return {
+			state: step$1({
+				...state,
+				g: {
+					...g,
+					timer: {
+						...g.timer,
+						left: 0,
+						at: null
+					}
+				}
+			}, { kind: "tick" }, rng, events),
+			events
+		};
+		case "solve": return {
+			state: {
+				...step$1(state, { kind: "wrong" }, rng, events),
+				tried: {
+					seat: g.solver,
+					text: "",
+					ok: false
+				}
+			},
+			events
+		};
+		case "solved":
+		case "dead": return next$1(state);
+		default: return {
+			state,
+			events
+		};
+	}
+}
+/** After the reveal, the next phrase. */
+function next$1(state, rng = Math.random) {
+	const events = [];
+	return {
+		state: {
+			...step$1(state, { kind: "next" }, rng, events),
+			tried: null
+		},
+		events
+	};
+}
+var turnKey$1 = (s) => `${s.g.r}:${s.g.phase}:${s.g.called.length}:${s.g.turn}:${s.g.bars}:${s.g.solver}`;
+function turnMs$1(s) {
+	switch (s.g.phase) {
+		case "ready": return LBR_READY_MS;
+		case "play": return s.g.sec * 1e3;
+		case "solve": return LBR_SOLVE_MS;
+		default: return LBR_REVEAL_MS;
+	}
+}
+function currentSeat$1(s) {
+	if (s.result.kind !== "playing") return null;
+	return s.g.phase === "solve" ? s.g.solver : s.g.turn;
+}
+/** What a seat may see: unlit letters stay on the server until the phrase is over. */
+function redactLowBattery(s) {
+	const p = s.g.phase === "solved" || s.g.phase === "dead" || s.g.phase === "done" ? s.g.p : [...s.g.p].map((ch) => isLetter(ch) && !s.g.called.includes(ch) ? "_" : ch).join("");
+	return {
+		...s,
+		g: {
+			...s.g,
+			p,
+			used: [],
+			log: []
+		}
+	};
+}
+var lowBatteryRoomRules = {
+	id: "lowbattery",
+	minPlayers: 2,
+	maxPlayers: 3,
+	setup: (players, options, rng) => setupRoom$1(players, options ?? {}, rng),
+	currentSeat: currentSeat$1,
+	canMove: canMove$2,
+	turnKey: turnKey$1,
+	turnMs: turnMs$1,
+	legalMoves: (s, seat) => canMove$2(s, seat) ? s.g.phase === "solve" ? [{
+		kind: "solve",
+		text: s.g.p
+	}] : s.g.turn === seat ? [{
+		kind: "letter",
+		ch: "E"
+	}] : [{ kind: "buzz" }] : [],
+	applyMove: (s, seat, move, rng) => applyMove$11(s, seat, move, rng),
+	onTimeout: (s) => onTimeout$8(s),
+	status: (s) => s.result,
+	chooseMove: () => {
+		throw new Error("Low Battery rooms are people only.");
+	}
+};
+// src/engine/pauseClock.ts
+var pcMake = (ms) => ({
+	total: ms,
+	left: ms,
+	at: null
+});
+var pcLeft = (c, now) => c.at !== null ? Math.max(0, c.left - (now - c.at)) : c.left;
+var pcStart = (c, now) => c.at === null ? {
+	...c,
+	at: now
+} : c;
+var pcStop = (c, now) => c.at !== null ? {
+	...c,
+	left: pcLeft(c, now),
+	at: null
+} : c;
+var pcRunning = (c) => c.at !== null;
+var pcDone = (c, now) => pcLeft(c, now) <= 0;
+// src/games/memoryvault/library.ts
+/** Memory Vault picture library: the original Pixel Rewind cards (content/pixel-rewind), matched by name
+* to pictures Porchlight already ships under /pics. A picture is /pics/<ref>.webp. Generated; do not edit by hand. */
+var MV_CATS = [
+	{
+		"id": "cartoons",
+		"title": "Cartoon Characters",
+		"icon": "📺",
+		"n": 66
+	},
+	{
+		"id": "videogames",
+		"title": "Video Games",
+		"icon": "🎮",
+		"n": 45
+	},
+	{
+		"id": "toys",
+		"title": "Toys",
+		"icon": "🧸",
+		"n": 37
+	},
+	{
+		"id": "gadgets",
+		"title": "Gadgets",
+		"icon": "📟",
+		"n": 61
+	},
+	{
+		"id": "candy",
+		"title": "Candy & Snacks",
+		"icon": "🍬",
+		"n": 44
+	},
+	{
+		"id": "fashion",
+		"title": "Fashion",
+		"icon": "👖",
+		"n": 42
+	},
+	{
+		"id": "logos",
+		"title": "Logos",
+		"icon": "🏷️",
+		"n": 131
+	},
+	{
+		"id": "marvel",
+		"title": "Marvel",
+		"icon": "🦸",
+		"n": 113
+	},
+	{
+		"id": "flags",
+		"title": "Flags of the World",
+		"icon": "🏳️",
+		"n": 191
+	}
+];
+/** [category, picture ref, name] */
+var MV_CARDS = [
+	[
+		"cartoons",
+		"p-toons/89",
+		"SpongeBob SquarePants"
+	],
+	[
+		"cartoons",
+		"p-toons/67",
+		"Patrick Star"
+	],
+	[
+		"cartoons",
+		"p-toons/63",
+		"Mr. Krabs"
+	],
+	[
+		"cartoons",
+		"p-toons/81",
+		"Sandy Cheeks"
+	],
+	[
+		"cartoons",
+		"p-toons/90",
+		"Squidward Tentacles"
+	],
+	[
+		"cartoons",
+		"p-toons/64",
+		"Mrs. Puff"
+	],
+	[
+		"cartoons",
+		"p-toons/68",
+		"Pearl Krabs"
+	],
+	[
+		"cartoons",
+		"p-toons/93",
+		"Stitch"
+	],
+	[
+		"cartoons",
+		"p-toons/66",
+		"Olaf"
+	],
+	[
+		"cartoons",
+		"p-toons/86",
+		"Simba"
+	],
+	[
+		"cartoons",
+		"p-toons/1",
+		"Aladdin"
+	],
+	[
+		"cartoons",
+		"p-toons/34",
+		"Genie"
+	],
+	[
+		"cartoons",
+		"p-toons/79",
+		"Rapunzel"
+	],
+	[
+		"cartoons",
+		"p-toons/60",
+		"Moana"
+	],
+	[
+		"cartoons",
+		"p-toons/85",
+		"Shrek"
+	],
+	[
+		"cartoons",
+		"p-toons/22",
+		"Donkey"
+	],
+	[
+		"cartoons",
+		"p-toons/78",
+		"Puss in Boots"
+	],
+	[
+		"cartoons",
+		"p-toons/77",
+		"Princess Fiona"
+	],
+	[
+		"cartoons",
+		"p-toons/75",
+		"Po"
+	],
+	[
+		"cartoons",
+		"p-toons/36",
+		"Gru"
+	],
+	[
+		"cartoons",
+		"p-toons/88",
+		"Sonic the Hedgehog"
+	],
+	[
+		"cartoons",
+		"p-toons/57",
+		"Miles \"Tails\" Prower"
+	],
+	[
+		"cartoons",
+		"p-toons/11",
+		"Bob Belcher"
+	],
+	[
+		"cartoons",
+		"p-toons/29",
+		"Finn the Human"
+	],
+	[
+		"cartoons",
+		"p-toons/41",
+		"Jake the Dog"
+	],
+	[
+		"cartoons",
+		"p-toons/91",
+		"Steven Universe"
+	],
+	[
+		"cartoons",
+		"p-toons/33",
+		"Garnet"
+	],
+	[
+		"cartoons",
+		"p-toons/69",
+		"Pearl"
+	],
+	[
+		"cartoons",
+		"p-toons/2",
+		"Amethyst"
+	],
+	[
+		"cartoons",
+		"p-toons/40",
+		"Ice King"
+	],
+	[
+		"cartoons",
+		"p-toons/46",
+		"Lightning McQueen"
+	],
+	[
+		"cartoons",
+		"p-toons/54",
+		"Mater"
+	],
+	[
+		"cartoons",
+		"p-toons/56",
+		"Mike Wazowski"
+	],
+	[
+		"cartoons",
+		"p-toons/23",
+		"Dory"
+	],
+	[
+		"cartoons",
+		"p-toons/10",
+		"Ben Tennyson"
+	],
+	[
+		"cartoons",
+		"p-toons/47",
+		"Lincoln Loud"
+	],
+	[
+		"cartoons",
+		"p-toons/49",
+		"Luna Loud"
+	],
+	[
+		"cartoons",
+		"p-toons/20",
+		"Dipper Pines"
+	],
+	[
+		"cartoons",
+		"p-toons/51",
+		"Mabel Pines"
+	],
+	[
+		"cartoons",
+		"p-toons/37",
+		"Grunkle Stan"
+	],
+	[
+		"cartoons",
+		"p-toons/50",
+		"Luz Noceda"
+	],
+	[
+		"cartoons",
+		"p-toons/3",
+		"Amity Blight"
+	],
+	[
+		"cartoons",
+		"p-toons/5",
+		"Anne Boonchuy"
+	],
+	[
+		"cartoons",
+		"p-toons/71",
+		"Perry the Platypus"
+	],
+	[
+		"cartoons",
+		"p-toons/72",
+		"Phineas Flynn"
+	],
+	[
+		"cartoons",
+		"p-toons/24",
+		"Dr. Heinz Doofenshmirtz"
+	],
+	[
+		"cartoons",
+		"p-toons/44",
+		"Kim Possible"
+	],
+	[
+		"cartoons",
+		"p-toons/98",
+		"Tommy Pickles"
+	],
+	[
+		"cartoons",
+		"p-toons/4",
+		"Angelica Pickles"
+	],
+	[
+		"cartoons",
+		"p-toons/19",
+		"Daria"
+	],
+	[
+		"cartoons",
+		"p-toons/92",
+		"Stewie Griffin"
+	],
+	[
+		"cartoons",
+		"p-toons/28",
+		"Eric Cartman"
+	],
+	[
+		"cartoons",
+		"p-toons/38",
+		"Hank Hill"
+	],
+	[
+		"cartoons",
+		"p-toons/43",
+		"Jimmy Neutron"
+	],
+	[
+		"cartoons",
+		"p-toons/0",
+		"Aang"
+	],
+	[
+		"cartoons",
+		"p-toons/102",
+		"Zuko"
+	],
+	[
+		"cartoons",
+		"p-toons/7",
+		"Arthur"
+	],
+	[
+		"cartoons",
+		"p-toons/80",
+		"Rick Sanchez"
+	],
+	[
+		"cartoons",
+		"p-toons/70",
+		"Peppa Pig"
+	],
+	[
+		"cartoons",
+		"p-toons/100",
+		"WALL-E"
+	],
+	[
+		"cartoons",
+		"p-toons/13",
+		"Carl Fredricksen"
+	],
+	[
+		"cartoons",
+		"p-toons/62",
+		"Mr. Incredible"
+	],
+	[
+		"cartoons",
+		"p-toons/25",
+		"Edna Mode"
+	],
+	[
+		"cartoons",
+		"p-toons/9",
+		"Belle"
+	],
+	[
+		"cartoons",
+		"p-toons/96",
+		"Tiana"
+	],
+	[
+		"cartoons",
+		"p-toons/73",
+		"Pikachu"
+	],
+	[
+		"videogames",
+		"p-toons/219",
+		"Super Mario 64"
+	],
+	[
+		"videogames",
+		"p-toons/210",
+		"Mortal Kombat"
+	],
+	[
+		"videogames",
+		"p-toons/218",
+		"Street Fighter II"
+	],
+	[
+		"videogames",
+		"p-toons/228",
+		"The Legend of Zelda: Ocarina of Time"
+	],
+	[
+		"videogames",
+		"p-toons/211",
+		"Pokémon Red and Blue"
+	],
+	[
+		"videogames",
+		"p-toons/195",
+		"Donkey Kong Country"
+	],
+	[
+		"videogames",
+		"p-toons/225",
+		"Tomb Raider"
+	],
+	[
+		"videogames",
+		"p-toons/216",
+		"Spyro the Dragon"
+	],
+	[
+		"videogames",
+		"p-toons/224",
+		"The Sims"
+	],
+	[
+		"videogames",
+		"p-toons/226",
+		"Tony Hawk's Pro Skater"
+	],
+	[
+		"videogames",
+		"p-toons/205",
+		"Halo: Combat Evolved"
+	],
+	[
+		"videogames",
+		"p-toons/229",
+		"Grand Theft Auto"
+	],
+	[
+		"videogames",
+		"p-toons/204",
+		"Guitar Hero"
+	],
+	[
+		"videogames",
+		"p-toons/230",
+		"Dance Dance Revolution"
+	],
+	[
+		"videogames",
+		"p-toons/209",
+		"Minecraft"
+	],
+	[
+		"videogames",
+		"p-toons/201",
+		"Fortnite"
+	],
+	[
+		"videogames",
+		"p-toons/189",
+		"Angry Birds"
+	],
+	[
+		"videogames",
+		"p-toons/202",
+		"Fruit Ninja"
+	],
+	[
+		"videogames",
+		"p-toons/207",
+		"Mario Kart"
+	],
+	[
+		"videogames",
+		"p-toons/221",
+		"Super Smash Bros."
+	],
+	[
+		"videogames",
+		"p-toons/231",
+		"Resident Evil"
+	],
+	[
+		"videogames",
+		"p-toons/232",
+		"Wii Sports"
+	],
+	[
+		"videogames",
+		"p-toons/199",
+		"Final Fantasy VII"
+	],
+	[
+		"videogames",
+		"p-toons/233",
+		"Metal Gear Solid"
+	],
+	[
+		"videogames",
+		"p-toons/196",
+		"Doom"
+	],
+	[
+		"videogames",
+		"p-toons/191",
+		"Banjo-Kazooie"
+	],
+	[
+		"videogames",
+		"p-toons/190",
+		"Animal Crossing"
+	],
+	[
+		"videogames",
+		"p-toons/197",
+		"Earthworm Jim"
+	],
+	[
+		"videogames",
+		"p-toons/206",
+		"Kirby"
+	],
+	[
+		"videogames",
+		"p-toons/217",
+		"Star Fox 64"
+	],
+	[
+		"videogames",
+		"p-toons/208",
+		"Mario Party"
+	],
+	[
+		"videogames",
+		"p-toons/215",
+		"RollerCoaster Tycoon"
+	],
+	[
+		"videogames",
+		"p-toons/227",
+		"Uncharted"
+	],
+	[
+		"videogames",
+		"p-toons/214",
+		"Red Dead Redemption"
+	],
+	[
+		"videogames",
+		"p-toons/212",
+		"Portal"
+	],
+	[
+		"videogames",
+		"p-toons/222",
+		"The Elder Scrolls V: Skyrim"
+	],
+	[
+		"videogames",
+		"p-toons/234",
+		"Pokémon Go"
+	],
+	[
+		"videogames",
+		"p-toons/193",
+		"Candy Crush Saga"
+	],
+	[
+		"videogames",
+		"p-toons/198",
+		"FarmVille"
+	],
+	[
+		"videogames",
+		"p-toons/192",
+		"Brain Age"
+	],
+	[
+		"videogames",
+		"p-toons/220",
+		"Super Mario Galaxy"
+	],
+	[
+		"videogames",
+		"p-toons/213",
+		"Ratchet & Clank"
+	],
+	[
+		"videogames",
+		"p-toons/235",
+		"Overwatch"
+	],
+	[
+		"videogames",
+		"p-toons/200",
+		"Flappy Bird"
+	],
+	[
+		"videogames",
+		"p-toons/223",
+		"The Legend of Zelda: Breath of the Wild"
+	],
+	[
+		"toys",
+		"p-stuff/6",
+		"Furby"
+	],
+	[
+		"toys",
+		"p-stuff/30",
+		"Tamagotchi"
+	],
+	[
+		"toys",
+		"p-stuff/33",
+		"Tickle Me Elmo"
+	],
+	[
+		"toys",
+		"p-stuff/2",
+		"Beanie Babies"
+	],
+	[
+		"toys",
+		"p-stuff/19",
+		"Pogs"
+	],
+	[
+		"toys",
+		"p-stuff/29",
+		"Super Soaker"
+	],
+	[
+		"toys",
+		"p-stuff/4",
+		"Bop It"
+	],
+	[
+		"toys",
+		"p-stuff/25",
+		"Skip-It"
+	],
+	[
+		"toys",
+		"p-stuff/17",
+		"Nerf"
+	],
+	[
+		"toys",
+		"p-stuff/12",
+		"Koosh ball"
+	],
+	[
+		"toys",
+		"p-stuff/34",
+		"Treasure Trolls"
+	],
+	[
+		"toys",
+		"p-stuff/31",
+		"Tech Deck"
+	],
+	[
+		"toys",
+		"p-stuff/36",
+		"Yomega"
+	],
+	[
+		"toys",
+		"p-stuff/15",
+		"Micro Machines"
+	],
+	[
+		"toys",
+		"p-stuff/14",
+		"Mall Madness"
+	],
+	[
+		"toys",
+		"p-stuff/7",
+		"Giga Pets"
+	],
+	[
+		"toys",
+		"p-stuff/11",
+		"K'NEX"
+	],
+	[
+		"toys",
+		"p-stuff/5",
+		"Buzz Lightyear"
+	],
+	[
+		"toys",
+		"p-stuff/37",
+		"Crazy Bones"
+	],
+	[
+		"toys",
+		"p-stuff/27",
+		"Street Sharks"
+	],
+	[
+		"toys",
+		"p-stuff/9",
+		"Hacky sack"
+	],
+	[
+		"toys",
+		"p-stuff/38",
+		"Digimon"
+	],
+	[
+		"toys",
+		"p-stuff/1",
+		"Barney"
+	],
+	[
+		"toys",
+		"p-stuff/23",
+		"Rollerblades"
+	],
+	[
+		"toys",
+		"p-stuff/22",
+		"Razor scooter"
+	],
+	[
+		"toys",
+		"p-stuff/16",
+		"Mr. Bucket"
+	],
+	[
+		"toys",
+		"p-stuff/35",
+		"Woody doll"
+	],
+	[
+		"toys",
+		"p-stuff/26",
+		"Spice Girls dolls"
+	],
+	[
+		"toys",
+		"p-stuff/0",
+		"Air Hogs"
+	],
+	[
+		"toys",
+		"p-stuff/20",
+		"Pokémon Pikachu"
+	],
+	[
+		"toys",
+		"p-stuff/8",
+		"Groovy Girls"
+	],
+	[
+		"toys",
+		"p-stuff/21",
+		"Poo-Chi"
+	],
+	[
+		"toys",
+		"p-stuff/3",
+		"Beyblade"
+	],
+	[
+		"toys",
+		"p-stuff/13",
+		"LEGO Star Wars"
+	],
+	[
+		"toys",
+		"p-stuff/28",
+		"Super Scope"
+	],
+	[
+		"toys",
+		"p-stuff/10",
+		"Hoppity Hop"
+	],
+	[
+		"toys",
+		"p-stuff/24",
+		"Rubik's Cube"
+	],
+	[
+		"gadgets",
+		"p-stuff/122",
+		"iPod (Classic)"
+	],
+	[
+		"gadgets",
+		"p-stuff/136",
+		"Nokia 3310"
+	],
+	[
+		"gadgets",
+		"p-stuff/130",
+		"Motorola Razr"
+	],
+	[
+		"gadgets",
+		"p-stuff/107",
+		"BlackBerry"
+	],
+	[
+		"gadgets",
+		"p-stuff/140",
+		"PalmPilot"
+	],
+	[
+		"gadgets",
+		"p-stuff/115",
+		"Game Boy Color"
+	],
+	[
+		"gadgets",
+		"p-stuff/134",
+		"Nintendo DS"
+	],
+	[
+		"gadgets",
+		"p-stuff/142",
+		"PlayStation Portable"
+	],
+	[
+		"gadgets",
+		"p-stuff/139",
+		"Pager"
+	],
+	[
+		"gadgets",
+		"p-stuff/110",
+		"Discman"
+	],
+	[
+		"gadgets",
+		"p-stuff/119",
+		"iMac G3"
+	],
+	[
+		"gadgets",
+		"p-stuff/157",
+		"Zune"
+	],
+	[
+		"gadgets",
+		"p-stuff/121",
+		"iPhone (original)"
+	],
+	[
+		"gadgets",
+		"p-stuff/126",
+		"Kindle"
+	],
+	[
+		"gadgets",
+		"p-stuff/120",
+		"iPad"
+	],
+	[
+		"gadgets",
+		"p-stuff/154",
+		"Wii"
+	],
+	[
+		"gadgets",
+		"p-stuff/127",
+		"Kinect"
+	],
+	[
+		"gadgets",
+		"p-stuff/156",
+		"Zip drive"
+	],
+	[
+		"gadgets",
+		"p-stuff/158",
+		"TiVo"
+	],
+	[
+		"gadgets",
+		"p-stuff/113",
+		"Flip Video"
+	],
+	[
+		"gadgets",
+		"p-stuff/112",
+		"Fitbit"
+	],
+	[
+		"gadgets",
+		"p-stuff/105",
+		"Apple Watch"
+	],
+	[
+		"gadgets",
+		"p-stuff/103",
+		"Amazon Echo"
+	],
+	[
+		"gadgets",
+		"p-stuff/116",
+		"Google Glass"
+	],
+	[
+		"gadgets",
+		"p-stuff/159",
+		"PlayStation"
+	],
+	[
+		"gadgets",
+		"p-stuff/160",
+		"Dial-up modem"
+	],
+	[
+		"gadgets",
+		"p-stuff/151",
+		"USB flash drive"
+	],
+	[
+		"gadgets",
+		"p-stuff/118",
+		"GPS navigator"
+	],
+	[
+		"gadgets",
+		"p-stuff/108",
+		"Bluetooth headset"
+	],
+	[
+		"gadgets",
+		"p-stuff/128",
+		"MacBook Air"
+	],
+	[
+		"gadgets",
+		"p-stuff/132",
+		"Netbook"
+	],
+	[
+		"gadgets",
+		"p-stuff/149",
+		"T-Mobile Sidekick"
+	],
+	[
+		"gadgets",
+		"p-stuff/125",
+		"iPod Shuffle"
+	],
+	[
+		"gadgets",
+		"p-stuff/123",
+		"iPod Mini"
+	],
+	[
+		"gadgets",
+		"p-stuff/124",
+		"iPod Nano"
+	],
+	[
+		"gadgets",
+		"p-stuff/135",
+		"Nintendo Switch"
+	],
+	[
+		"gadgets",
+		"p-stuff/155",
+		"Xbox (original)"
+	],
+	[
+		"gadgets",
+		"p-stuff/111",
+		"Dreamcast"
+	],
+	[
+		"gadgets",
+		"p-stuff/133",
+		"Nintendo 64"
+	],
+	[
+		"gadgets",
+		"p-stuff/138",
+		"Oculus Rift"
+	],
+	[
+		"gadgets",
+		"p-stuff/146",
+		"Segway"
+	],
+	[
+		"gadgets",
+		"p-stuff/147",
+		"Self-balancing scooter"
+	],
+	[
+		"gadgets",
+		"p-stuff/137",
+		"Nokia 8110"
+	],
+	[
+		"gadgets",
+		"p-stuff/150",
+		"Talkboy"
+	],
+	[
+		"gadgets",
+		"p-stuff/117",
+		"GoPro"
+	],
+	[
+		"gadgets",
+		"p-stuff/144",
+		"Roomba"
+	],
+	[
+		"gadgets",
+		"p-stuff/131",
+		"Nest Thermostat"
+	],
+	[
+		"gadgets",
+		"p-stuff/109",
+		"Chromecast"
+	],
+	[
+		"gadgets",
+		"p-stuff/153",
+		"Wii Balance Board"
+	],
+	[
+		"gadgets",
+		"p-stuff/143",
+		"Rio PMP300"
+	],
+	[
+		"gadgets",
+		"p-stuff/101",
+		"AIBO"
+	],
+	[
+		"gadgets",
+		"p-stuff/104",
+		"Apple Newton"
+	],
+	[
+		"gadgets",
+		"p-stuff/129",
+		"MiniDisc"
+	],
+	[
+		"gadgets",
+		"p-stuff/114",
+		"Game Boy Advance"
+	],
+	[
+		"gadgets",
+		"p-stuff/141",
+		"PlayStation 2"
+	],
+	[
+		"gadgets",
+		"p-stuff/161",
+		"Galaxy Note 7"
+	],
+	[
+		"gadgets",
+		"p-stuff/102",
+		"AirPods"
+	],
+	[
+		"gadgets",
+		"p-stuff/106",
+		"Beats"
+	],
+	[
+		"gadgets",
+		"p-stuff/148",
+		"Spectacles"
+	],
+	[
+		"gadgets",
+		"p-stuff/152",
+		"Virtual Boy"
+	],
+	[
+		"gadgets",
+		"p-stuff/145",
+		"Sega Genesis"
+	],
+	[
+		"candy",
+		"p-food/136",
+		"Fun Dip"
+	],
+	[
+		"candy",
+		"p-food/125",
+		"Big League Chew"
+	],
+	[
+		"candy",
+		"p-food/153",
+		"Ring Pop"
+	],
+	[
+		"candy",
+		"p-food/131",
+		"Dunkaroos"
+	],
+	[
+		"candy",
+		"p-food/137",
+		"Gushers"
+	],
+	[
+		"candy",
+		"p-food/133",
+		"Fruit by the Foot"
+	],
+	[
+		"candy",
+		"p-food/140",
+		"Kinder Surprise"
+	],
+	[
+		"candy",
+		"p-food/123",
+		"Airheads"
+	],
+	[
+		"candy",
+		"p-food/141",
+		"Laffy Taffy"
+	],
+	[
+		"candy",
+		"p-food/156",
+		"Sour Patch Kids"
+	],
+	[
+		"candy",
+		"p-food/127",
+		"Butterfinger"
+	],
+	[
+		"candy",
+		"p-food/161",
+		"Skittles"
+	],
+	[
+		"candy",
+		"p-food/132",
+		"Everlasting Gobstopper"
+	],
+	[
+		"candy",
+		"p-food/150",
+		"Pop Rocks"
+	],
+	[
+		"candy",
+		"p-food/162",
+		"Candy necklace"
+	],
+	[
+		"candy",
+		"p-food/128",
+		"Candy Buttons"
+	],
+	[
+		"candy",
+		"p-food/146",
+		"Nik-L-Nip"
+	],
+	[
+		"candy",
+		"p-food/149",
+		"Pixy Stix"
+	],
+	[
+		"candy",
+		"p-food/145",
+		"Mike and Ike"
+	],
+	[
+		"candy",
+		"p-food/158",
+		"Swedish Fish"
+	],
+	[
+		"candy",
+		"p-food/126",
+		"Bottle Caps"
+	],
+	[
+		"candy",
+		"p-food/157",
+		"Starburst"
+	],
+	[
+		"candy",
+		"p-food/159",
+		"Tootsie Pop"
+	],
+	[
+		"candy",
+		"p-food/163",
+		"Blow Pop"
+	],
+	[
+		"candy",
+		"p-food/134",
+		"Fruit Roll-Ups"
+	],
+	[
+		"candy",
+		"p-food/164",
+		"Candy cigarettes"
+	],
+	[
+		"candy",
+		"p-food/130",
+		"Cookies 'n' Creme"
+	],
+	[
+		"candy",
+		"p-food/160",
+		"Twix"
+	],
+	[
+		"candy",
+		"p-food/165",
+		"Kit Kat"
+	],
+	[
+		"candy",
+		"p-food/144",
+		"M&M's"
+	],
+	[
+		"candy",
+		"p-food/155",
+		"Snickers"
+	],
+	[
+		"candy",
+		"p-food/122",
+		"100 Grand"
+	],
+	[
+		"candy",
+		"p-food/139",
+		"Jolly Rancher"
+	],
+	[
+		"candy",
+		"p-food/147",
+		"Now and Later"
+	],
+	[
+		"candy",
+		"p-food/142",
+		"Lemonheads"
+	],
+	[
+		"candy",
+		"p-food/129",
+		"Chupa Chups"
+	],
+	[
+		"candy",
+		"p-food/154",
+		"Runts"
+	],
+	[
+		"candy",
+		"p-food/124",
+		"Bazooka"
+	],
+	[
+		"candy",
+		"p-food/135",
+		"Fruit Stripe"
+	],
+	[
+		"candy",
+		"p-food/143",
+		"Life Savers"
+	],
+	[
+		"candy",
+		"p-food/148",
+		"Pez"
+	],
+	[
+		"candy",
+		"p-food/151",
+		"Razzles"
+	],
+	[
+		"candy",
+		"p-food/138",
+		"Hershey's Kisses"
+	],
+	[
+		"candy",
+		"p-food/152",
+		"Reese's Peanut Butter Cups"
+	],
+	[
+		"fashion",
+		"p-style/251",
+		"Overalls"
+	],
+	[
+		"fashion",
+		"p-style/260",
+		"Tear-away pants"
+	],
+	[
+		"fashion",
+		"p-style/247",
+		"JNCO jeans"
+	],
+	[
+		"fashion",
+		"p-style/257",
+		"Silly Bandz"
+	],
+	[
+		"fashion",
+		"p-style/244",
+		"Heelys"
+	],
+	[
+		"fashion",
+		"p-style/235",
+		"Crocs"
+	],
+	[
+		"fashion",
+		"p-style/263",
+		"UGG boots"
+	],
+	[
+		"fashion",
+		"p-style/232",
+		"Butterfly clips"
+	],
+	[
+		"fashion",
+		"p-style/261",
+		"The Rachel"
+	],
+	[
+		"fashion",
+		"p-style/241",
+		"Frosted tips"
+	],
+	[
+		"fashion",
+		"p-style/265",
+		"Dr. Martens"
+	],
+	[
+		"fashion",
+		"p-style/266",
+		"Platform sneakers"
+	],
+	[
+		"fashion",
+		"p-style/231",
+		"Bucket hat"
+	],
+	[
+		"fashion",
+		"p-style/246",
+		"Jelly shoes"
+	],
+	[
+		"fashion",
+		"p-style/239",
+		"Fanny pack"
+	],
+	[
+		"fashion",
+		"p-style/245",
+		"Hypercolor"
+	],
+	[
+		"fashion",
+		"p-style/267",
+		"Starter jacket"
+	],
+	[
+		"fashion",
+		"p-style/230",
+		"Body glitter"
+	],
+	[
+		"fashion",
+		"p-style/259",
+		"Slip dress"
+	],
+	[
+		"fashion",
+		"p-style/229",
+		"Bandana"
+	],
+	[
+		"fashion",
+		"p-style/254",
+		"Scrunchie"
+	],
+	[
+		"fashion",
+		"p-style/255",
+		"Sean John"
+	],
+	[
+		"fashion",
+		"p-style/253",
+		"Reebok Pump"
+	],
+	[
+		"fashion",
+		"p-style/250",
+		"Nike Shox"
+	],
+	[
+		"fashion",
+		"p-style/234",
+		"Cargo shorts"
+	],
+	[
+		"fashion",
+		"p-style/256",
+		"Shutter shades"
+	],
+	[
+		"fashion",
+		"p-style/243",
+		"Hammer pants"
+	],
+	[
+		"fashion",
+		"p-style/228",
+		"Backwards clothes"
+	],
+	[
+		"fashion",
+		"p-style/233",
+		"Canadian tuxedo"
+	],
+	[
+		"fashion",
+		"p-style/237",
+		"Curtains"
+	],
+	[
+		"fashion",
+		"p-style/242",
+		"Gauchos"
+	],
+	[
+		"fashion",
+		"p-style/252",
+		"Pashmina"
+	],
+	[
+		"fashion",
+		"p-style/262",
+		"Timberland boots"
+	],
+	[
+		"fashion",
+		"p-style/227",
+		"Air Force 1"
+	],
+	[
+		"fashion",
+		"p-style/248",
+		"Low-rise jeans"
+	],
+	[
+		"fashion",
+		"p-style/240",
+		"Flannel shirt"
+	],
+	[
+		"fashion",
+		"p-style/258",
+		"Slap bracelet"
+	],
+	[
+		"fashion",
+		"p-style/249",
+		"Mood ring"
+	],
+	[
+		"fashion",
+		"p-style/236",
+		"Crop top"
+	],
+	[
+		"fashion",
+		"p-style/264",
+		"WWJD bracelet"
+	],
+	[
+		"fashion",
+		"p-style/238",
+		"DC Shoes"
+	],
+	[
+		"fashion",
+		"p-style/226",
+		"Adidas"
+	],
+	[
+		"logos",
+		"p-logos/125",
+		"Warner Bros."
+	],
+	[
+		"logos",
+		"p-logos/101",
+		"Target"
+	],
+	[
+		"logos",
+		"p-logos/126",
+		"Adidas"
+	],
+	[
+		"logos",
+		"p-logos/60",
+		"Mastercard"
+	],
+	[
+		"logos",
+		"p-logos/127",
+		"Barclays"
+	],
+	[
+		"logos",
+		"p-logos/128",
+		"Mitsubishi"
+	],
+	[
+		"logos",
+		"p-logos/129",
+		"Ericsson"
+	],
+	[
+		"logos",
+		"p-logos/99",
+		"T-Mobile"
+	],
+	[
+		"logos",
+		"p-logos/130",
+		"Wikipedia"
+	],
+	[
+		"logos",
+		"p-logos/8",
+		"Bank of America"
+	],
+	[
+		"logos",
+		"p-logos/71",
+		"NVIDIA"
+	],
+	[
+		"logos",
+		"p-logos/131",
+		"HSBC"
+	],
+	[
+		"logos",
+		"p-logos/132",
+		"Puma"
+	],
+	[
+		"logos",
+		"p-logos/89",
+		"Shell"
+	],
+	[
+		"logos",
+		"p-logos/5",
+		"Apple"
+	],
+	[
+		"logos",
+		"p-logos/100",
+		"Taco Bell"
+	],
+	[
+		"logos",
+		"p-logos/133",
+		"Pepsi"
+	],
+	[
+		"logos",
+		"p-logos/134",
+		"Atari"
+	],
+	[
+		"logos",
+		"p-logos/135",
+		"PlayStation"
+	],
+	[
+		"logos",
+		"p-logos/3",
+		"Amazon"
+	],
+	[
+		"logos",
+		"p-logos/136",
+		"Dolby"
+	],
+	[
+		"logos",
+		"p-logos/69",
+		"Nike"
+	],
+	[
+		"logos",
+		"p-logos/97",
+		"Starbucks"
+	],
+	[
+		"logos",
+		"p-logos/61",
+		"McDonald's"
+	],
+	[
+		"logos",
+		"p-logos/41",
+		"Google"
+	],
+	[
+		"logos",
+		"p-logos/137",
+		"CBS"
+	],
+	[
+		"logos",
+		"p-logos/138",
+		"Unilever"
+	],
+	[
+		"logos",
+		"p-logos/139",
+		"Kodak"
+	],
+	[
+		"logos",
+		"p-logos/140",
+		"Beats"
+	],
+	[
+		"logos",
+		"p-logos/122",
+		"YouTube"
+	],
+	[
+		"logos",
+		"p-logos/0",
+		"Adobe"
+	],
+	[
+		"logos",
+		"p-logos/11",
+		"BP"
+	],
+	[
+		"logos",
+		"p-logos/76",
+		"PayPal"
+	],
+	[
+		"logos",
+		"p-logos/141",
+		"Quiksilver"
+	],
+	[
+		"logos",
+		"p-logos/142",
+		"Rolex"
+	],
+	[
+		"logos",
+		"p-logos/143",
+		"Fruit of the Loom"
+	],
+	[
+		"logos",
+		"p-logos/144",
+		"Motorola"
+	],
+	[
+		"logos",
+		"p-logos/145",
+		"Linux"
+	],
+	[
+		"logos",
+		"p-logos/146",
+		"NBC"
+	],
+	[
+		"logos",
+		"p-logos/147",
+		"Chanel"
+	],
+	[
+		"logos",
+		"p-logos/148",
+		"Wendy's"
+	],
+	[
+		"logos",
+		"p-logos/80",
+		"Pringles"
+	],
+	[
+		"logos",
+		"p-logos/149",
+		"Pizza Hut"
+	],
+	[
+		"logos",
+		"p-logos/150",
+		"Baskin-Robbins"
+	],
+	[
+		"logos",
+		"p-logos/151",
+		"Chipotle"
+	],
+	[
+		"logos",
+		"p-logos/152",
+		"In-N-Out Burger"
+	],
+	[
+		"logos",
+		"p-logos/153",
+		"Quaker Oats"
+	],
+	[
+		"logos",
+		"p-logos/154",
+		"Carrefour"
+	],
+	[
+		"logos",
+		"p-logos/155",
+		"Burger King"
+	],
+	[
+		"logos",
+		"p-logos/156",
+		"KFC"
+	],
+	[
+		"logos",
+		"p-logos/25",
+		"Domino's"
+	],
+	[
+		"logos",
+		"p-logos/157",
+		"Quiznos"
+	],
+	[
+		"logos",
+		"p-logos/158",
+		"Dunkin'"
+	],
+	[
+		"logos",
+		"p-logos/159",
+		"Krispy Kreme"
+	],
+	[
+		"logos",
+		"p-logos/160",
+		"Panera Bread"
+	],
+	[
+		"logos",
+		"p-logos/161",
+		"Red Lobster"
+	],
+	[
+		"logos",
+		"p-logos/162",
+		"Little Caesars"
+	],
+	[
+		"logos",
+		"p-logos/163",
+		"Doritos"
+	],
+	[
+		"logos",
+		"p-logos/66",
+		"Monster Energy"
+	],
+	[
+		"logos",
+		"p-logos/12",
+		"British Airways"
+	],
+	[
+		"logos",
+		"p-logos/16",
+		"Chase"
+	],
+	[
+		"logos",
+		"p-logos/17",
+		"Chevrolet"
+	],
+	[
+		"logos",
+		"p-logos/18",
+		"Chick-fil-A"
+	],
+	[
+		"logos",
+		"p-logos/20",
+		"Coca-Cola"
+	],
+	[
+		"logos",
+		"p-logos/23",
+		"Discord"
+	],
+	[
+		"logos",
+		"p-logos/33",
+		"Facebook"
+	],
+	[
+		"logos",
+		"p-logos/42",
+		"Gucci"
+	],
+	[
+		"logos",
+		"p-logos/64",
+		"Microsoft"
+	],
+	[
+		"logos",
+		"p-logos/65",
+		"Mobil"
+	],
+	[
+		"logos",
+		"p-logos/73",
+		"Pampers"
+	],
+	[
+		"logos",
+		"p-logos/82",
+		"Red Bull"
+	],
+	[
+		"logos",
+		"p-logos/83",
+		"Reddit"
+	],
+	[
+		"logos",
+		"p-logos/86",
+		"Roblox"
+	],
+	[
+		"logos",
+		"p-logos/87",
+		"Rockstar Games"
+	],
+	[
+		"logos",
+		"p-logos/91",
+		"Snapchat"
+	],
+	[
+		"logos",
+		"p-logos/98",
+		"Steam"
+	],
+	[
+		"logos",
+		"p-logos/106",
+		"Tripadvisor"
+	],
+	[
+		"logos",
+		"p-logos/111",
+		"USPS"
+	],
+	[
+		"logos",
+		"p-logos/164",
+		"Applebee's"
+	],
+	[
+		"logos",
+		"p-logos/165",
+		"Arby's"
+	],
+	[
+		"logos",
+		"p-logos/168",
+		"Buffalo Wild Wings"
+	],
+	[
+		"logos",
+		"p-logos/170",
+		"Chili's"
+	],
+	[
+		"logos",
+		"p-logos/171",
+		"Cinnabon"
+	],
+	[
+		"logos",
+		"p-logos/172",
+		"Cold Stone Creamery"
+	],
+	[
+		"logos",
+		"p-logos/183",
+		"Jack in the Box"
+	],
+	[
+		"logos",
+		"p-logos/186",
+		"LongHorn Steakhouse"
+	],
+	[
+		"logos",
+		"p-logos/188",
+		"Olive Garden"
+	],
+	[
+		"logos",
+		"p-logos/191",
+		"Panda Express"
+	],
+	[
+		"logos",
+		"p-logos/201",
+		"Shake Shack"
+	],
+	[
+		"logos",
+		"p-logos/203",
+		"Subway"
+	],
+	[
+		"logos",
+		"p-logos/205",
+		"Texas Roadhouse"
+	],
+	[
+		"logos",
+		"p-logos/206",
+		"TGI Fridays"
+	],
+	[
+		"logos",
+		"p-logos/210",
+		"Whataburger"
+	],
+	[
+		"logos",
+		"p-logos/218",
+		"ASICS"
+	],
+	[
+		"logos",
+		"p-logos/221",
+		"BAPE"
+	],
+	[
+		"logos",
+		"p-logos/232",
+		"Crocs"
+	],
+	[
+		"logos",
+		"p-logos/235",
+		"Guess"
+	],
+	[
+		"logos",
+		"p-logos/240",
+		"Hurley"
+	],
+	[
+		"logos",
+		"p-logos/242",
+		"Kate Spade"
+	],
+	[
+		"logos",
+		"p-logos/243",
+		"Lacoste"
+	],
+	[
+		"logos",
+		"p-logos/245",
+		"Louis Vuitton"
+	],
+	[
+		"logos",
+		"p-logos/246",
+		"Lululemon"
+	],
+	[
+		"logos",
+		"p-logos/254",
+		"Patagonia"
+	],
+	[
+		"logos",
+		"p-logos/258",
+		"Rip Curl"
+	],
+	[
+		"logos",
+		"p-logos/266",
+		"Timberland"
+	],
+	[
+		"logos",
+		"p-logos/268",
+		"Tory Burch"
+	],
+	[
+		"logos",
+		"p-logos/272",
+		"Versace"
+	],
+	[
+		"logos",
+		"p-logos/276",
+		"Audi"
+	],
+	[
+		"logos",
+		"p-logos/277",
+		"Bentley"
+	],
+	[
+		"logos",
+		"p-logos/279",
+		"Buick"
+	],
+	[
+		"logos",
+		"p-logos/280",
+		"Cadillac"
+	],
+	[
+		"logos",
+		"p-logos/287",
+		"Honda"
+	],
+	[
+		"logos",
+		"p-logos/47",
+		"Hyundai"
+	],
+	[
+		"logos",
+		"p-logos/288",
+		"Infiniti"
+	],
+	[
+		"logos",
+		"p-logos/289",
+		"Jaguar"
+	],
+	[
+		"logos",
+		"p-logos/54",
+		"Lexus"
+	],
+	[
+		"logos",
+		"p-logos/293",
+		"Maserati"
+	],
+	[
+		"logos",
+		"p-logos/295",
+		"Mazda"
+	],
+	[
+		"logos",
+		"p-logos/296",
+		"Mercedes-Benz"
+	],
+	[
+		"logos",
+		"p-logos/302",
+		"Peugeot"
+	],
+	[
+		"logos",
+		"p-logos/304",
+		"Pontiac"
+	],
+	[
+		"logos",
+		"p-logos/306",
+		"Ram"
+	],
+	[
+		"logos",
+		"p-logos/307",
+		"Renault"
+	],
+	[
+		"logos",
+		"p-logos/309",
+		"Saturn"
+	],
+	[
+		"logos",
+		"p-logos/313",
+		"Subaru"
+	],
+	[
+		"logos",
+		"p-logos/314",
+		"Suzuki"
+	],
+	[
+		"logos",
+		"p-logos/103",
+		"Tesla"
+	],
+	[
+		"logos",
+		"p-logos/316",
+		"Toyota"
+	],
+	[
+		"logos",
+		"p-logos/115",
+		"Volkswagen"
+	],
+	[
+		"logos",
+		"p-logos/415",
+		"Touchstone Pictures"
+	],
+	[
+		"logos",
+		"p-logos/416",
+		"TriStar Pictures"
+	],
+	[
+		"marvel",
+		"p-heroes/0",
+		"Ant-Man"
+	],
+	[
+		"marvel",
+		"p-heroes/142",
+		"Archangel"
+	],
+	[
+		"marvel",
+		"p-heroes/2",
+		"Beast"
+	],
+	[
+		"marvel",
+		"p-heroes/33",
+		"Gambit"
+	],
+	[
+		"marvel",
+		"p-heroes/77",
+		"Scarlet Witch"
+	],
+	[
+		"marvel",
+		"p-heroes/86",
+		"Spider-Man"
+	],
+	[
+		"marvel",
+		"p-heroes/17",
+		"Colossus"
+	],
+	[
+		"marvel",
+		"p-heroes/95",
+		"War Machine"
+	],
+	[
+		"marvel",
+		"p-heroes/13",
+		"Captain America"
+	],
+	[
+		"marvel",
+		"p-heroes/18",
+		"Cyclops"
+	],
+	[
+		"marvel",
+		"p-heroes/143",
+		"Venom"
+	],
+	[
+		"marvel",
+		"p-heroes/38",
+		"Hawkeye"
+	],
+	[
+		"marvel",
+		"p-heroes/25",
+		"Doctor Strange"
+	],
+	[
+		"marvel",
+		"p-heroes/126",
+		"Mysterio"
+	],
+	[
+		"marvel",
+		"p-heroes/11",
+		"Cable"
+	],
+	[
+		"marvel",
+		"p-heroes/99",
+		"Wolverine"
+	],
+	[
+		"marvel",
+		"p-heroes/49",
+		"Jubilee"
+	],
+	[
+		"marvel",
+		"p-heroes/42",
+		"Hulk"
+	],
+	[
+		"marvel",
+		"p-heroes/35",
+		"Ghost Rider"
+	],
+	[
+		"marvel",
+		"p-heroes/108",
+		"Bullseye"
+	],
+	[
+		"marvel",
+		"p-heroes/4",
+		"Bishop"
+	],
+	[
+		"marvel",
+		"p-heroes/66",
+		"Nightcrawler"
+	],
+	[
+		"marvel",
+		"p-heroes/75",
+		"Rogue"
+	],
+	[
+		"marvel",
+		"p-heroes/8",
+		"Black Panther"
+	],
+	[
+		"marvel",
+		"p-heroes/6",
+		"Black Cat"
+	],
+	[
+		"marvel",
+		"p-heroes/144",
+		"Kraven the Hunter"
+	],
+	[
+		"marvel",
+		"p-heroes/59",
+		"Moon Knight"
+	],
+	[
+		"marvel",
+		"p-heroes/52",
+		"Luke Cage"
+	],
+	[
+		"marvel",
+		"p-heroes/145",
+		"Doctor Octopus"
+	],
+	[
+		"marvel",
+		"p-heroes/121",
+		"Loki"
+	],
+	[
+		"marvel",
+		"p-heroes/131",
+		"Red Skull"
+	],
+	[
+		"marvel",
+		"p-heroes/146",
+		"Sentinel"
+	],
+	[
+		"marvel",
+		"p-heroes/122",
+		"Magneto"
+	],
+	[
+		"marvel",
+		"p-heroes/114",
+		"Green Goblin"
+	],
+	[
+		"marvel",
+		"p-heroes/72",
+		"Punisher"
+	],
+	[
+		"marvel",
+		"p-heroes/147",
+		"Weapon X"
+	],
+	[
+		"marvel",
+		"p-heroes/47",
+		"Iron Man"
+	],
+	[
+		"marvel",
+		"p-heroes/20",
+		"Daredevil"
+	],
+	[
+		"marvel",
+		"p-heroes/89",
+		"Storm"
+	],
+	[
+		"marvel",
+		"p-heroes/23",
+		"Deadpool"
+	],
+	[
+		"marvel",
+		"p-heroes/46",
+		"Iron Fist"
+	],
+	[
+		"marvel",
+		"p-heroes/130",
+		"Red Hulk"
+	],
+	[
+		"marvel",
+		"p-heroes/92",
+		"Thor"
+	],
+	[
+		"marvel",
+		"p-heroes/127",
+		"Mystique"
+	],
+	[
+		"marvel",
+		"p-heroes/9",
+		"Black Widow"
+	],
+	[
+		"marvel",
+		"p-heroes/36",
+		"Groot"
+	],
+	[
+		"marvel",
+		"p-heroes/138",
+		"Thanos"
+	],
+	[
+		"marvel",
+		"p-heroes/74",
+		"Rocket Raccoon"
+	],
+	[
+		"marvel",
+		"p-heroes/88",
+		"Star-Lord"
+	],
+	[
+		"marvel",
+		"p-heroes/80",
+		"She-Hulk"
+	],
+	[
+		"marvel",
+		"p-heroes/139",
+		"Thing"
+	],
+	[
+		"marvel",
+		"p-heroes/43",
+		"Human Torch"
+	],
+	[
+		"marvel",
+		"p-heroes/84",
+		"Silver Surfer"
+	],
+	[
+		"marvel",
+		"p-heroes/70",
+		"Professor X"
+	],
+	[
+		"marvel",
+		"p-heroes/65",
+		"Nick Fury"
+	],
+	[
+		"marvel",
+		"p-heroes/30",
+		"Falcon"
+	],
+	[
+		"marvel",
+		"p-heroes/110",
+		"Doctor Doom"
+	],
+	[
+		"marvel",
+		"p-heroes/34",
+		"Gamora"
+	],
+	[
+		"marvel",
+		"p-heroes/115",
+		"Hela"
+	],
+	[
+		"marvel",
+		"p-heroes/97",
+		"Winter Soldier"
+	],
+	[
+		"marvel",
+		"p-heroes/140",
+		"Ultron"
+	],
+	[
+		"marvel",
+		"p-heroes/56",
+		"Mister Fantastic"
+	],
+	[
+		"marvel",
+		"p-heroes/45",
+		"Invisible Woman"
+	],
+	[
+		"marvel",
+		"p-heroes/118",
+		"Kingpin"
+	],
+	[
+		"marvel",
+		"p-heroes/109",
+		"Carnage"
+	],
+	[
+		"marvel",
+		"p-heroes/27",
+		"Drax the Destroyer"
+	],
+	[
+		"marvel",
+		"p-heroes/113",
+		"Galactus"
+	],
+	[
+		"marvel",
+		"p-heroes/10",
+		"Blade"
+	],
+	[
+		"marvel",
+		"p-heroes/117",
+		"Juggernaut"
+	],
+	[
+		"marvel",
+		"p-heroes/44",
+		"Iceman"
+	],
+	[
+		"marvel",
+		"p-heroes/73",
+		"Quicksilver"
+	],
+	[
+		"marvel",
+		"p-heroes/133",
+		"Sabretooth"
+	],
+	[
+		"marvel",
+		"p-heroes/96",
+		"Wasp"
+	],
+	[
+		"marvel",
+		"p-heroes/28",
+		"Elektra"
+	],
+	[
+		"marvel",
+		"p-heroes/29",
+		"Emma Frost"
+	],
+	[
+		"marvel",
+		"p-heroes/63",
+		"Nebula"
+	],
+	[
+		"marvel",
+		"p-heroes/53",
+		"Mantis"
+	],
+	[
+		"marvel",
+		"p-heroes/128",
+		"Odin"
+	],
+	[
+		"marvel",
+		"p-heroes/79",
+		"Shang-Chi"
+	],
+	[
+		"marvel",
+		"p-heroes/85",
+		"Spider-Gwen"
+	],
+	[
+		"marvel",
+		"p-heroes/87",
+		"Spider-Woman"
+	],
+	[
+		"marvel",
+		"p-heroes/132",
+		"Rhino"
+	],
+	[
+		"marvel",
+		"p-heroes/134",
+		"Sandman"
+	],
+	[
+		"marvel",
+		"p-heroes/112",
+		"Electro"
+	],
+	[
+		"marvel",
+		"p-heroes/141",
+		"Vulture"
+	],
+	[
+		"marvel",
+		"p-heroes/120",
+		"Lizard"
+	],
+	[
+		"marvel",
+		"p-heroes/71",
+		"Psylocke"
+	],
+	[
+		"marvel",
+		"p-heroes/135",
+		"Shadowcat"
+	],
+	[
+		"marvel",
+		"p-heroes/106",
+		"Apocalypse"
+	],
+	[
+		"marvel",
+		"p-heroes/124",
+		"Mister Sinister"
+	],
+	[
+		"marvel",
+		"p-heroes/101",
+		"X-23"
+	],
+	[
+		"marvel",
+		"p-heroes/116",
+		"Iron Monger"
+	],
+	[
+		"marvel",
+		"p-heroes/62",
+		"Namor"
+	],
+	[
+		"marvel",
+		"p-heroes/26",
+		"Domino"
+	],
+	[
+		"marvel",
+		"p-heroes/137",
+		"Taskmaster"
+	],
+	[
+		"marvel",
+		"p-heroes/54",
+		"Medusa"
+	],
+	[
+		"marvel",
+		"p-heroes/5",
+		"Black Bolt"
+	],
+	[
+		"marvel",
+		"p-heroes/37",
+		"Havok"
+	],
+	[
+		"marvel",
+		"p-heroes/129",
+		"Pyro"
+	],
+	[
+		"marvel",
+		"p-heroes/123",
+		"Mephisto"
+	],
+	[
+		"marvel",
+		"p-heroes/111",
+		"Dormammu"
+	],
+	[
+		"marvel",
+		"p-heroes/103",
+		"Abomination"
+	],
+	[
+		"marvel",
+		"p-heroes/125",
+		"MODOK"
+	],
+	[
+		"marvel",
+		"p-heroes/16",
+		"Cloak"
+	],
+	[
+		"marvel",
+		"p-heroes/19",
+		"Dagger"
+	],
+	[
+		"marvel",
+		"p-heroes/136",
+		"Shocker"
+	],
+	[
+		"marvel",
+		"p-heroes/105",
+		"Annihilus"
+	],
+	[
+		"marvel",
+		"p-heroes/107",
+		"Azazel"
+	],
+	[
+		"marvel",
+		"p-heroes/3",
+		"Beta Ray Bill"
+	],
+	[
+		"marvel",
+		"p-heroes/104",
+		"Absorbing Man"
+	],
+	[
+		"marvel",
+		"p-heroes/119",
+		"Leader"
+	],
+	[
+		"marvel",
+		"p-heroes/64",
+		"Negasonic Teenage Warhead"
+	],
+	[
+		"marvel",
+		"p-heroes/22",
+		"Dazzler"
+	],
+	[
+		"flags",
+		"p-flags/0",
+		"Afghanistan"
+	],
+	[
+		"flags",
+		"p-flags/1",
+		"Albania"
+	],
+	[
+		"flags",
+		"p-flags/2",
+		"Algeria"
+	],
+	[
+		"flags",
+		"p-flags/3",
+		"Andorra"
+	],
+	[
+		"flags",
+		"p-flags/4",
+		"Angola"
+	],
+	[
+		"flags",
+		"p-flags/5",
+		"Antigua and Barbuda"
+	],
+	[
+		"flags",
+		"p-flags/6",
+		"Argentina"
+	],
+	[
+		"flags",
+		"p-flags/7",
+		"Armenia"
+	],
+	[
+		"flags",
+		"p-flags/8",
+		"Australia"
+	],
+	[
+		"flags",
+		"p-flags/9",
+		"Austria"
+	],
+	[
+		"flags",
+		"p-flags/10",
+		"Azerbaijan"
+	],
+	[
+		"flags",
+		"p-flags/11",
+		"Bahamas"
+	],
+	[
+		"flags",
+		"p-flags/12",
+		"Bahrain"
+	],
+	[
+		"flags",
+		"p-flags/13",
+		"Bangladesh"
+	],
+	[
+		"flags",
+		"p-flags/14",
+		"Barbados"
+	],
+	[
+		"flags",
+		"p-flags/15",
+		"Belarus"
+	],
+	[
+		"flags",
+		"p-flags/16",
+		"Belgium"
+	],
+	[
+		"flags",
+		"p-flags/17",
+		"Belize"
+	],
+	[
+		"flags",
+		"p-flags/18",
+		"Benin"
+	],
+	[
+		"flags",
+		"p-flags/19",
+		"Bhutan"
+	],
+	[
+		"flags",
+		"p-flags/20",
+		"Bolivia"
+	],
+	[
+		"flags",
+		"p-flags/21",
+		"Bosnia and Herzegovina"
+	],
+	[
+		"flags",
+		"p-flags/22",
+		"Botswana"
+	],
+	[
+		"flags",
+		"p-flags/23",
+		"Brazil"
+	],
+	[
+		"flags",
+		"p-flags/24",
+		"Brunei"
+	],
+	[
+		"flags",
+		"p-flags/25",
+		"Bulgaria"
+	],
+	[
+		"flags",
+		"p-flags/26",
+		"Burkina Faso"
+	],
+	[
+		"flags",
+		"p-flags/27",
+		"Burundi"
+	],
+	[
+		"flags",
+		"p-flags/28",
+		"Cambodia"
+	],
+	[
+		"flags",
+		"p-flags/29",
+		"Cameroon"
+	],
+	[
+		"flags",
+		"p-flags/30",
+		"Canada"
+	],
+	[
+		"flags",
+		"p-flags/31",
+		"Cape Verde"
+	],
+	[
+		"flags",
+		"p-flags/32",
+		"Central African Republic"
+	],
+	[
+		"flags",
+		"p-flags/34",
+		"Chile"
+	],
+	[
+		"flags",
+		"p-flags/35",
+		"China"
+	],
+	[
+		"flags",
+		"p-flags/36",
+		"Colombia"
+	],
+	[
+		"flags",
+		"p-flags/37",
+		"Comoros"
+	],
+	[
+		"flags",
+		"p-flags/38",
+		"Costa Rica"
+	],
+	[
+		"flags",
+		"p-flags/40",
+		"Croatia"
+	],
+	[
+		"flags",
+		"p-flags/41",
+		"Cuba"
+	],
+	[
+		"flags",
+		"p-flags/42",
+		"Cyprus"
+	],
+	[
+		"flags",
+		"p-flags/43",
+		"Czechia"
+	],
+	[
+		"flags",
+		"p-flags/48",
+		"DR Congo"
+	],
+	[
+		"flags",
+		"p-flags/44",
+		"Denmark"
+	],
+	[
+		"flags",
+		"p-flags/45",
+		"Djibouti"
+	],
+	[
+		"flags",
+		"p-flags/46",
+		"Dominica"
+	],
+	[
+		"flags",
+		"p-flags/47",
+		"Dominican Republic"
+	],
+	[
+		"flags",
+		"p-flags/49",
+		"Ecuador"
+	],
+	[
+		"flags",
+		"p-flags/50",
+		"Egypt"
+	],
+	[
+		"flags",
+		"p-flags/51",
+		"El Salvador"
+	],
+	[
+		"flags",
+		"p-flags/52",
+		"Equatorial Guinea"
+	],
+	[
+		"flags",
+		"p-flags/53",
+		"Eritrea"
+	],
+	[
+		"flags",
+		"p-flags/54",
+		"Estonia"
+	],
+	[
+		"flags",
+		"p-flags/56",
+		"Ethiopia"
+	],
+	[
+		"flags",
+		"p-flags/57",
+		"Fiji"
+	],
+	[
+		"flags",
+		"p-flags/58",
+		"Finland"
+	],
+	[
+		"flags",
+		"p-flags/59",
+		"France"
+	],
+	[
+		"flags",
+		"p-flags/60",
+		"Gabon"
+	],
+	[
+		"flags",
+		"p-flags/61",
+		"Gambia"
+	],
+	[
+		"flags",
+		"p-flags/62",
+		"Georgia"
+	],
+	[
+		"flags",
+		"p-flags/63",
+		"Germany"
+	],
+	[
+		"flags",
+		"p-flags/64",
+		"Ghana"
+	],
+	[
+		"flags",
+		"p-flags/65",
+		"Greece"
+	],
+	[
+		"flags",
+		"p-flags/66",
+		"Grenada"
+	],
+	[
+		"flags",
+		"p-flags/67",
+		"Guatemala"
+	],
+	[
+		"flags",
+		"p-flags/69",
+		"Guinea"
+	],
+	[
+		"flags",
+		"p-flags/68",
+		"Guinea-Bissau"
+	],
+	[
+		"flags",
+		"p-flags/70",
+		"Guyana"
+	],
+	[
+		"flags",
+		"p-flags/71",
+		"Haiti"
+	],
+	[
+		"flags",
+		"p-flags/72",
+		"Honduras"
+	],
+	[
+		"flags",
+		"p-flags/73",
+		"Hungary"
+	],
+	[
+		"flags",
+		"p-flags/74",
+		"Iceland"
+	],
+	[
+		"flags",
+		"p-flags/75",
+		"India"
+	],
+	[
+		"flags",
+		"p-flags/76",
+		"Indonesia"
+	],
+	[
+		"flags",
+		"p-flags/77",
+		"Iran"
+	],
+	[
+		"flags",
+		"p-flags/78",
+		"Iraq"
+	],
+	[
+		"flags",
+		"p-flags/79",
+		"Ireland"
+	],
+	[
+		"flags",
+		"p-flags/80",
+		"Israel"
+	],
+	[
+		"flags",
+		"p-flags/81",
+		"Italy"
+	],
+	[
+		"flags",
+		"p-flags/82",
+		"Jamaica"
+	],
+	[
+		"flags",
+		"p-flags/83",
+		"Japan"
+	],
+	[
+		"flags",
+		"p-flags/84",
+		"Jordan"
+	],
+	[
+		"flags",
+		"p-flags/85",
+		"Kazakhstan"
+	],
+	[
+		"flags",
+		"p-flags/86",
+		"Kenya"
+	],
+	[
+		"flags",
+		"p-flags/87",
+		"Kiribati"
+	],
+	[
+		"flags",
+		"p-flags/88",
+		"Kosovo"
+	],
+	[
+		"flags",
+		"p-flags/89",
+		"Kuwait"
+	],
+	[
+		"flags",
+		"p-flags/90",
+		"Kyrgyzstan"
+	],
+	[
+		"flags",
+		"p-flags/91",
+		"Laos"
+	],
+	[
+		"flags",
+		"p-flags/92",
+		"Latvia"
+	],
+	[
+		"flags",
+		"p-flags/93",
+		"Lebanon"
+	],
+	[
+		"flags",
+		"p-flags/94",
+		"Lesotho"
+	],
+	[
+		"flags",
+		"p-flags/95",
+		"Liberia"
+	],
+	[
+		"flags",
+		"p-flags/96",
+		"Libya"
+	],
+	[
+		"flags",
+		"p-flags/97",
+		"Liechtenstein"
+	],
+	[
+		"flags",
+		"p-flags/98",
+		"Lithuania"
+	],
+	[
+		"flags",
+		"p-flags/99",
+		"Luxembourg"
+	],
+	[
+		"flags",
+		"p-flags/100",
+		"Madagascar"
+	],
+	[
+		"flags",
+		"p-flags/101",
+		"Malawi"
+	],
+	[
+		"flags",
+		"p-flags/102",
+		"Malaysia"
+	],
+	[
+		"flags",
+		"p-flags/103",
+		"Maldives"
+	],
+	[
+		"flags",
+		"p-flags/104",
+		"Mali"
+	],
+	[
+		"flags",
+		"p-flags/105",
+		"Malta"
+	],
+	[
+		"flags",
+		"p-flags/106",
+		"Marshall Islands"
+	],
+	[
+		"flags",
+		"p-flags/107",
+		"Mauritania"
+	],
+	[
+		"flags",
+		"p-flags/108",
+		"Mauritius"
+	],
+	[
+		"flags",
+		"p-flags/109",
+		"Mexico"
+	],
+	[
+		"flags",
+		"p-flags/110",
+		"Micronesia"
+	],
+	[
+		"flags",
+		"p-flags/111",
+		"Moldova"
+	],
+	[
+		"flags",
+		"p-flags/113",
+		"Mongolia"
+	],
+	[
+		"flags",
+		"p-flags/114",
+		"Montenegro"
+	],
+	[
+		"flags",
+		"p-flags/115",
+		"Morocco"
+	],
+	[
+		"flags",
+		"p-flags/116",
+		"Mozambique"
+	],
+	[
+		"flags",
+		"p-flags/117",
+		"Myanmar"
+	],
+	[
+		"flags",
+		"p-flags/118",
+		"Namibia"
+	],
+	[
+		"flags",
+		"p-flags/119",
+		"Nauru"
+	],
+	[
+		"flags",
+		"p-flags/121",
+		"Netherlands"
+	],
+	[
+		"flags",
+		"p-flags/122",
+		"New Zealand"
+	],
+	[
+		"flags",
+		"p-flags/123",
+		"Nicaragua"
+	],
+	[
+		"flags",
+		"p-flags/124",
+		"Niger"
+	],
+	[
+		"flags",
+		"p-flags/125",
+		"Nigeria"
+	],
+	[
+		"flags",
+		"p-flags/126",
+		"North Korea"
+	],
+	[
+		"flags",
+		"p-flags/127",
+		"North Macedonia"
+	],
+	[
+		"flags",
+		"p-flags/128",
+		"Norway"
+	],
+	[
+		"flags",
+		"p-flags/129",
+		"Oman"
+	],
+	[
+		"flags",
+		"p-flags/130",
+		"Pakistan"
+	],
+	[
+		"flags",
+		"p-flags/131",
+		"Palau"
+	],
+	[
+		"flags",
+		"p-flags/132",
+		"Palestine"
+	],
+	[
+		"flags",
+		"p-flags/133",
+		"Panama"
+	],
+	[
+		"flags",
+		"p-flags/134",
+		"Papua New Guinea"
+	],
+	[
+		"flags",
+		"p-flags/135",
+		"Paraguay"
+	],
+	[
+		"flags",
+		"p-flags/136",
+		"Peru"
+	],
+	[
+		"flags",
+		"p-flags/137",
+		"Philippines"
+	],
+	[
+		"flags",
+		"p-flags/138",
+		"Poland"
+	],
+	[
+		"flags",
+		"p-flags/139",
+		"Portugal"
+	],
+	[
+		"flags",
+		"p-flags/140",
+		"Qatar"
+	],
+	[
+		"flags",
+		"p-flags/141",
+		"Republic of the Congo"
+	],
+	[
+		"flags",
+		"p-flags/142",
+		"Romania"
+	],
+	[
+		"flags",
+		"p-flags/143",
+		"Russia"
+	],
+	[
+		"flags",
+		"p-flags/144",
+		"Rwanda"
+	],
+	[
+		"flags",
+		"p-flags/146",
+		"Saint Kitts and Nevis"
+	],
+	[
+		"flags",
+		"p-flags/147",
+		"Saint Lucia"
+	],
+	[
+		"flags",
+		"p-flags/148",
+		"Saint Vincent and the Grenadines"
+	],
+	[
+		"flags",
+		"p-flags/149",
+		"Samoa"
+	],
+	[
+		"flags",
+		"p-flags/150",
+		"San Marino"
+	],
+	[
+		"flags",
+		"p-flags/152",
+		"Saudi Arabia"
+	],
+	[
+		"flags",
+		"p-flags/153",
+		"Senegal"
+	],
+	[
+		"flags",
+		"p-flags/154",
+		"Serbia"
+	],
+	[
+		"flags",
+		"p-flags/155",
+		"Seychelles"
+	],
+	[
+		"flags",
+		"p-flags/156",
+		"Sierra Leone"
+	],
+	[
+		"flags",
+		"p-flags/157",
+		"Singapore"
+	],
+	[
+		"flags",
+		"p-flags/158",
+		"Slovakia"
+	],
+	[
+		"flags",
+		"p-flags/159",
+		"Slovenia"
+	],
+	[
+		"flags",
+		"p-flags/160",
+		"Solomon Islands"
+	],
+	[
+		"flags",
+		"p-flags/161",
+		"Somalia"
+	],
+	[
+		"flags",
+		"p-flags/162",
+		"South Africa"
+	],
+	[
+		"flags",
+		"p-flags/163",
+		"South Korea"
+	],
+	[
+		"flags",
+		"p-flags/164",
+		"South Sudan"
+	],
+	[
+		"flags",
+		"p-flags/165",
+		"Spain"
+	],
+	[
+		"flags",
+		"p-flags/166",
+		"Sri Lanka"
+	],
+	[
+		"flags",
+		"p-flags/167",
+		"Sudan"
+	],
+	[
+		"flags",
+		"p-flags/168",
+		"Suriname"
+	],
+	[
+		"flags",
+		"p-flags/169",
+		"Sweden"
+	],
+	[
+		"flags",
+		"p-flags/170",
+		"Switzerland"
+	],
+	[
+		"flags",
+		"p-flags/171",
+		"Syria"
+	],
+	[
+		"flags",
+		"p-flags/151",
+		"São Tomé and Príncipe"
+	],
+	[
+		"flags",
+		"p-flags/172",
+		"Taiwan"
+	],
+	[
+		"flags",
+		"p-flags/173",
+		"Tajikistan"
+	],
+	[
+		"flags",
+		"p-flags/174",
+		"Tanzania"
+	],
+	[
+		"flags",
+		"p-flags/175",
+		"Thailand"
+	],
+	[
+		"flags",
+		"p-flags/176",
+		"Timor-Leste"
+	],
+	[
+		"flags",
+		"p-flags/177",
+		"Togo"
+	],
+	[
+		"flags",
+		"p-flags/178",
+		"Tonga"
+	],
+	[
+		"flags",
+		"p-flags/179",
+		"Trinidad and Tobago"
+	],
+	[
+		"flags",
+		"p-flags/180",
+		"Tunisia"
+	],
+	[
+		"flags",
+		"p-flags/181",
+		"Turkey"
+	],
+	[
+		"flags",
+		"p-flags/182",
+		"Turkmenistan"
+	],
+	[
+		"flags",
+		"p-flags/183",
+		"Tuvalu"
+	],
+	[
+		"flags",
+		"p-flags/184",
+		"Uganda"
+	],
+	[
+		"flags",
+		"p-flags/185",
+		"Ukraine"
+	],
+	[
+		"flags",
+		"p-flags/186",
+		"United Arab Emirates"
+	],
+	[
+		"flags",
+		"p-flags/187",
+		"United Kingdom"
+	],
+	[
+		"flags",
+		"p-flags/188",
+		"United States"
+	],
+	[
+		"flags",
+		"p-flags/189",
+		"Uruguay"
+	],
+	[
+		"flags",
+		"p-flags/190",
+		"Uzbekistan"
+	],
+	[
+		"flags",
+		"p-flags/191",
+		"Vanuatu"
+	],
+	[
+		"flags",
+		"p-flags/193",
+		"Venezuela"
+	],
+	[
+		"flags",
+		"p-flags/194",
+		"Vietnam"
+	],
+	[
+		"flags",
+		"p-flags/195",
+		"Yemen"
+	],
+	[
+		"flags",
+		"p-flags/196",
+		"Zambia"
+	],
+	[
+		"flags",
+		"p-flags/197",
+		"Zimbabwe"
+	]
+];
+// src/games/memoryvault/rules.ts
+var MV_TYPES = {
+	missing: {
+		v: 200,
+		title: "What's missing?",
+		ask: "One picture is gone and the rest moved. Name the missing one."
+	},
+	square: {
+		v: 400,
+		title: "What was in the glowing square?",
+		ask: "Name the picture that was in the glowing square."
+	},
+	swap: {
+		v: 600,
+		title: "Two pictures swapped!",
+		ask: "Two pictures traded places. Name both."
+	}
+};
+var CATS = MV_CATS.filter((c) => c.n >= 12).map((c) => c.id);
+function draw(pool, k, rng) {
+	return shuffle$2([...pool], rng).slice(0, k);
+}
+function makeCard$1(type, rng) {
+	const cat = CATS[Math.floor(rng() * CATS.length)];
+	let pics = draw(MV_CARDS.filter((c) => c[0] === cat), 9, rng);
+	if (pics.length < 9) pics = pics.concat(draw(MV_CARDS.filter((c) => c[0] !== "flags" && !pics.includes(c)), 9 - pics.length, rng));
+	const k = Math.floor(rng() * 9);
+	const k2 = (k + 1 + Math.floor(rng() * 8)) % 9;
+	const card = {
+		type,
+		cat,
+		pics,
+		k,
+		k2
+	};
+	if (type === "missing") card.perm = shuffle$2(Array.from({ length: 9 }, (_, i) => i).filter((i) => i !== k), rng);
+	return card;
+}
+var valueOf = (s) => MV_TYPES[s.cur.type].v;
+function load(s, rng) {
+	const cur = makeCard$1(s.sudden ? "square" : s.types[s.idx], rng);
+	return {
+		...s,
+		cur,
+		timer: pcMake(s.study * 1e3),
+		buzz: null,
+		locked: s.scores.map((_, i) => s.sudden && s.lead ? !s.lead.includes(i) : false),
+		steal: false,
+		won: null,
+		resumeTo: null,
+		phase: "ready"
+	};
+}
+function createState$8(n, opts, ctx) {
+	const players = Math.max(2, Math.min(3, n));
+	const count = opts.cards ?? 9;
+	const order = [
+		"missing",
+		"square",
+		"swap"
+	];
+	return load({
+		n: players,
+		types: Array.from({ length: count }, (_, i) => order[Math.min(2, Math.floor(i * 3 / count))]),
+		idx: 0,
+		study: opts.study ?? 15,
+		sec: opts.sec ?? 20,
+		sudden: false,
+		lead: null,
+		scores: Array(players).fill(0),
+		log: [],
+		cur: makeCard$1("missing", ctx.rng),
+		phase: "ready",
+		resumeTo: null,
+		timer: pcMake(1),
+		buzz: null,
+		locked: Array(players).fill(false),
+		steal: false,
+		won: null,
+		winner: null,
+		notice: ""
+	}, ctx.rng);
+}
+function act(state, a, ctx) {
+	const { now, rng } = ctx;
+	let s = {
+		...state,
+		notice: a.kind === "tick" ? state.notice : ""
+	};
+	const sounds = [];
+	const done = (ok = true) => ({
+		state: ok ? s : state,
+		ok,
+		sounds: ok ? sounds : []
+	});
+	const v = valueOf(s);
+	const award = (i, n, label) => {
+		s = {
+			...s,
+			scores: s.scores.map((x, j) => j === i ? x + n : x),
+			log: [...s.log, {
+				who: i,
+				n,
+				label
+			}]
+		};
+	};
+	const toReveal = (msg) => {
+		s = {
+			...s,
+			timer: pcStop(s.timer, now),
+			phase: "reveal",
+			notice: msg ?? s.notice
+		};
+	};
+	switch (a.kind) {
+		case "tick":
+			if (s.phase === "study" && pcDone(s.timer, now)) {
+				s = {
+					...s,
+					timer: pcStart(pcMake(s.sec * 1e3), now),
+					phase: "quiz"
+				};
+				sounds.push("rewind");
+				return done();
+			}
+			if (s.phase === "quiz" && pcRunning(s.timer) && pcDone(s.timer, now)) {
+				toReveal("Time! Nobody got it.");
+				sounds.push("buzz");
+				return done();
+			}
+			return done(false);
+		case "space":
+		case "next":
+			if (s.phase === "ready") {
+				s = {
+					...s,
+					timer: pcStart(s.timer, now),
+					phase: "study"
+				};
+				sounds.push("whoosh");
+				return done();
+			}
+			if ((s.phase === "study" || s.phase === "quiz") && a.kind === "space") {
+				s = {
+					...s,
+					timer: pcStop(s.timer, now),
+					resumeTo: s.phase,
+					phase: "paused"
+				};
+				return done();
+			}
+			if (s.phase === "paused") {
+				s = {
+					...s,
+					timer: pcStart(s.timer, now),
+					phase: s.resumeTo ?? "quiz"
+				};
+				return done();
+			}
+			if (s.phase === "reveal" && a.kind === "next") {
+				if (s.sudden) {
+					if (s.won !== null) {
+						s = {
+							...s,
+							phase: "done",
+							winner: s.won
+						};
+						return done();
+					}
+					s = load(s, rng);
+					return done();
+				}
+				const idx = s.idx + 1;
+				s = {
+					...s,
+					idx
+				};
+				if (idx >= s.types.length) {
+					const best = Math.max(...s.scores);
+					const lead = s.scores.map((_, i) => i).filter((i) => s.scores[i] === best);
+					if (lead.length === 1) {
+						s = {
+							...s,
+							phase: "done",
+							winner: lead[0]
+						};
+						sounds.push("fanfare");
+						return done();
+					}
+					s = {
+						...s,
+						sudden: true,
+						lead
+					};
+					sounds.push("drumroll");
+					s = {
+						...load(s, rng),
+						notice: "Tied! Sudden death: first right answer wins the match."
+					};
+					return done();
+				}
+				s = load(s, rng);
+				return done();
+			}
+			return done(false);
+		case "buzz": {
+			const i = a.seat;
+			if (i >= s.n || !(s.phase === "quiz" || s.phase === "paused" && s.resumeTo === "quiz") || s.locked[i]) return done(false);
+			s = {
+				...s,
+				timer: pcStop(s.timer, now),
+				buzz: i,
+				phase: "buzz"
+			};
+			sounds.push("buzz");
+			return done();
+		}
+		case "correct":
+			if (s.phase !== "buzz" || s.buzz === null) return done(false);
+			award(s.buzz, s.steal ? v / 2 : v, `${s.steal ? "steal" : "right"} · ${MV_TYPES[s.cur.type].title}`);
+			s = {
+				...s,
+				won: s.buzz
+			};
+			toReveal();
+			sounds.push("correct");
+			if (s.sudden) {
+				s = {
+					...s,
+					phase: "done",
+					winner: s.won
+				};
+				sounds.push("fanfare");
+			}
+			return done();
+		case "wrong": {
+			if (s.phase !== "buzz" || s.buzz === null) return done(false);
+			award(s.buzz, -v / 2, s.steal ? "wrong steal" : "wrong");
+			const locked = s.locked.map((x, j) => j === s.buzz ? true : x);
+			s = {
+				...s,
+				locked
+			};
+			sounds.push("wrong");
+			if (locked.every(Boolean)) {
+				s = {
+					...s,
+					buzz: null
+				};
+				toReveal("Everyone missed it.");
+				return done();
+			}
+			s = {
+				...s,
+				steal: true,
+				buzz: null,
+				timer: pcStart(s.timer, now),
+				phase: "quiz"
+			};
+			return done();
+		}
+	}
+}
+// src/games/memoryvault/room.ts
+var MVR_READY_MS = 4e3;
+var MVR_ANSWER_MS = 25e3;
+var MVR_REVEAL_MS = 6e3;
+function oneName(guess, name, others) {
+	const g = norm(guess);
+	const a = norm(name);
+	if (!g || !a) return false;
+	if (g === a || g.replace(/ /g, "") === a.replace(/ /g, "")) return true;
+	if (a.length >= 5 && editDistance$1(g, a) <= (a.length >= 10 ? 2 : 1)) return true;
+	const words = a.split(" ").filter((w) => w.length >= 4);
+	return [words[0], words[words.length - 1]].filter(Boolean).some((w) => (g === w || w.length >= 6 && editDistance$1(g, w) <= 1) && !others.some((o) => norm(o).split(" ").includes(w)));
+}
+/** Is the typed answer right for this card? For a swap, both names in any order. */
+function isRightAnswer(c, text) {
+	const names = c.pics.map((p) => p[2]);
+	const others = (i) => names.filter((_, j) => j !== i);
+	if (c.type !== "swap") return oneName(text, names[c.k], others(c.k));
+	const parts = String(text).split(/\s*(?:,|&|\+|\band\b|\/)\s*/i).map((x) => x.trim()).filter(Boolean);
+	if (parts.length < 2) return false;
+	const hit = (i) => parts.some((p) => oneName(p, names[i], others(i)));
+	return hit(c.k) && hit(c.k2);
+}
+function step(s, a, rng, events) {
+	const r = act(s.g, a, {
+		rng,
+		now: 0
+	});
+	if (!r.ok) throw new Error("Not now.");
+	for (const sound of r.sounds) events.push({ kind: sound });
+	const g = r.state;
+	const result = g.phase === "done" && g.winner !== null ? {
+		kind: "won",
+		winners: [g.winner]
+	} : { kind: "playing" };
+	if (result.kind === "won") events.push({
+		kind: "win",
+		winners: result.winners
+	});
+	return {
+		...s,
+		g,
+		result
+	};
+}
+/** The engine's own clock is not used in a room: the server's is. A run-out is forced through it. */
+var expire = (g) => ({
+	...g,
+	timer: {
+		...g.timer,
+		left: 0
+	}
+});
+var restart = (g, ms) => ({
+	...g,
+	timer: {
+		total: ms,
+		left: ms,
+		at: 0
+	}
+});
+function setupRoom(players, o, rng) {
+	const sec = 20;
+	return {
+		g: createState$8(players, {
+			cards: o.cards,
+			study: o.study,
+			sec
+		}, {
+			rng,
+			now: 0
+		}),
+		sec,
+		tried: null,
+		result: { kind: "playing" }
+	};
+}
+function canMove$1(s, seat) {
+	if (s.result.kind !== "playing") return false;
+	if (s.g.phase === "buzz") return s.g.buzz === seat;
+	return s.g.phase === "quiz" && !s.g.locked[seat];
+}
+function applyMove$10(state, seat, move, rng) {
+	if (!canMove$1(state, seat)) throw new Error(state.g.locked[seat] ? "You are out for this card." : "Not now.");
+	const events = [];
+	if (move?.kind === "buzz") {
+		if (state.g.phase !== "quiz") throw new Error("Not now.");
+		return {
+			state: {
+				...step(state, {
+					kind: "buzz",
+					seat
+				}, rng, events),
+				tried: null
+			},
+			events
+		};
+	}
+	if (move?.kind === "answer") {
+		if (state.g.phase !== "buzz" || state.g.buzz !== seat) throw new Error("Buzz first.");
+		const text = String(move.text ?? "").slice(0, 80);
+		const right = isRightAnswer(state.g.cur, text);
+		let s = {
+			...step(state, { kind: right ? "correct" : "wrong" }, rng, events),
+			tried: {
+				seat,
+				text,
+				ok: right
+			}
+		};
+		if (s.g.phase === "quiz") s = {
+			...s,
+			g: restart(s.g, s.sec * 1e3)
+		};
+		return {
+			state: s,
+			events
+		};
+	}
+	throw new Error("Unknown move.");
+}
+function onTimeout$7(state, rng = Math.random) {
+	if (state.result.kind !== "playing") return {
+		state,
+		events: []
+	};
+	const events = [];
+	const g = state.g;
+	switch (g.phase) {
+		case "ready": return {
+			state: step(state, { kind: "space" }, rng, events),
+			events
+		};
+		case "study":
+		case "quiz": return {
+			state: {
+				...step({
+					...state,
+					g: expire(g)
+				}, { kind: "tick" }, rng, events),
+				tried: null
+			},
+			events
+		};
+		case "buzz": {
+			let s = {
+				...step(state, { kind: "wrong" }, rng, events),
+				tried: {
+					seat: g.buzz,
+					text: "",
+					ok: false
+				}
+			};
+			if (s.g.phase === "quiz") s = {
+				...s,
+				g: restart(s.g, s.sec * 1e3)
+			};
+			return {
+				state: s,
+				events
+			};
+		}
+		case "reveal": return {
+			state: {
+				...step(state, { kind: "next" }, rng, events),
+				tried: null
+			},
+			events
+		};
+		default: return {
+			state,
+			events
+		};
+	}
+}
+var turnKey = (s) => `${s.g.idx}:${s.g.sudden}:${s.g.phase}:${s.g.buzz}:${s.g.locked.filter(Boolean).length}`;
+function turnMs(s) {
+	switch (s.g.phase) {
+		case "ready": return MVR_READY_MS;
+		case "study": return s.g.study * 1e3;
+		case "quiz": return s.sec * 1e3;
+		case "buzz": return MVR_ANSWER_MS;
+		default: return MVR_REVEAL_MS;
+	}
+}
+function currentSeat(s) {
+	if (s.result.kind !== "playing") return null;
+	if (s.g.phase === "buzz") return s.g.buzz;
+	return Math.max(0, s.g.locked.findIndex((l) => !l));
+}
+/** What the closed vault shows. */
+function cellsOf$1(c) {
+	if (c.type === "missing") return [...c.perm.map((i) => ({ pic: c.pics[i] })), {
+		blank: "?",
+		ask: true
+	}];
+	if (c.type === "square") return c.pics.map((_, i) => i === c.k ? {
+		blank: "?",
+		ask: true
+	} : { blank: String(i + 1) });
+	const pos = [...c.pics];
+	[pos[c.k], pos[c.k2]] = [pos[c.k2], pos[c.k]];
+	return pos.map((pic) => ({ pic }));
+}
+/**
+* Phones never learn the answer early. Before the vault closes they get the nine pictures only (not
+* which square will be asked about). While it is closed they get only what the test shows. The whole card comes back at the reveal.
+*/
+function redactMemoryVault(s) {
+	const c = s.g.cur;
+	if (s.g.phase === "ready" || s.g.phase === "study") return {
+		...s,
+		g: {
+			...s.g,
+			cur: {
+				...c,
+				k: -1,
+				k2: -1,
+				perm: void 0
+			}
+		}
+	};
+	if (s.g.phase !== "quiz" && s.g.phase !== "buzz") return s;
+	return {
+		...s,
+		cells: cellsOf$1(c),
+		g: {
+			...s.g,
+			cur: {
+				...c,
+				pics: [],
+				k: -1,
+				k2: -1,
+				perm: void 0
+			}
+		}
+	};
+}
+var memoryVaultRoomRules = {
+	id: "memoryvault",
+	minPlayers: 2,
+	maxPlayers: 3,
+	setup: (players, options, rng) => setupRoom(players, options ?? {}, rng),
+	currentSeat,
+	canMove: canMove$1,
+	turnKey,
+	turnMs,
+	legalMoves: (s, seat) => canMove$1(s, seat) ? [s.g.phase === "buzz" ? {
+		kind: "answer",
+		text: ""
+	} : { kind: "buzz" }] : [],
+	applyMove: (s, seat, move, rng) => applyMove$10(s, seat, move, rng),
+	onTimeout: (s) => onTimeout$7(s),
+	status: (s) => s.result,
+	chooseMove: () => {
+		throw new Error("Memory Vault rooms are people only.");
+	}
 };
 // src/games/hangman/words.ts
 /** Balloon Pop words: single words, A–Z only, family friendly. */
@@ -48264,6 +54545,29 @@ var ONLINE_GAMES = {
 		}),
 		redact: same,
 		pauseAfter: (events) => events.some((e) => e.kind === "round") ? 3500 : 0
+	},
+	lowbattery: {
+		rules: lowBatteryRoomRules,
+		turnSeconds: 15,
+		options: (c) => ({
+			level: lbLevel(c.settings?.level),
+			rounds: lbRounds(c.settings?.rounds),
+			names: c.profiles.map((p) => p.name)
+		}),
+		redact: (state) => redactLowBattery(state),
+		humansOnly: true,
+		concurrent: true
+	},
+	memoryvault: {
+		rules: memoryVaultRoomRules,
+		turnSeconds: 20,
+		options: (c) => ({
+			cards: mvCards(c.settings?.cards),
+			study: mvStudy(c.settings?.study)
+		}),
+		redact: (state) => redactMemoryVault(state),
+		humansOnly: true,
+		concurrent: true
 	},
 	riddles: {
 		rules: riddleRules,

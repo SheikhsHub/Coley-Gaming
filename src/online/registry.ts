@@ -17,6 +17,8 @@ import { riddleRules } from '../games/riddles/rules';
 import { thinkRules } from '../games/thinktwice/rules';
 import { tugRules } from '../games/tug/rules';
 import { clockRules } from '../games/clockclash/rules';
+import { lowBatteryRoomRules, redactLowBattery, type LbRoomState } from '../games/lowbattery/room';
+import { memoryVaultRoomRules, redactMemoryVault, type MvRoomState } from '../games/memoryvault/room';
 import { hangmanRules, redactHangman, type HangmanState } from '../games/hangman/rules';
 import { bingoRules } from '../games/bingo/rules';
 import { dominoRules, redactDominoes, type DominoState } from '../games/dominoes/rules';
@@ -128,6 +130,26 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
     redact: same,
     pauseAfter: (events) => (events.some((e) => e.kind === 'round') ? 3500 : 0),
   },
+  lowbattery: {
+    rules: lowBatteryRoomRules,
+    turnSeconds: 15,
+    options: (c) => ({ level: lbLevel(c.settings?.level), rounds: lbRounds(c.settings?.rounds), names: c.profiles.map((p) => p.name) }),
+    // The phrase stays on the server until it is solved or the phone dies.
+    redact: (state) => redactLowBattery(state as LbRoomState),
+    humansOnly: true,
+    // Anyone may buzz on anyone's turn.
+    concurrent: true,
+  },
+  memoryvault: {
+    rules: memoryVaultRoomRules,
+    turnSeconds: 20,
+    options: (c) => ({ cards: mvCards(c.settings?.cards), study: mvStudy(c.settings?.study) }),
+    // The answer stays on the server until the reveal.
+    redact: (state) => redactMemoryVault(state as MvRoomState),
+    humansOnly: true,
+    // Anyone still in may buzz.
+    concurrent: true,
+  },
   riddles: {
     rules: riddleRules,
     turnSeconds: 15,
@@ -231,5 +253,5 @@ export {
 } from '../games/options';
 import {
   linkPuzzles, riddleCount, riddleLevel, thinkCount, tugLimit, tugLevel, tugKinds, clockRounds, clockBank, clockPack,
-  hangmanRounds, bingoDaub, bingoPattern, dominoTarget, spadesSettings, mysteryOptions, imposterOptions,
+  hangmanRounds, bingoDaub, bingoPattern, dominoTarget, spadesSettings, mysteryOptions, imposterOptions, lbLevel, lbRounds, mvCards, mvStudy,
 } from '../games/options';

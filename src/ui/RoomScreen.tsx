@@ -15,7 +15,7 @@ import { LockInSheet, StatsSheet } from './Stats';
 import { CODE_RE, isOpenRoom, isTableSeat, type OnlineGameId, type RoomConfig, type SeatView } from '../online/protocol';
 import { seatControllers, useRoomView, type OnlineHandle } from '../online/useOnlineGame';
 import { Icon } from './Icon';
-import { GameLoader, UtttScreen, CheckersScreen, ImposterScreen, MysteryScreen, SketchRoomScreen, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, HiddenLinkScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, GoScreen, CorneredScreen, SpadesScreen } from './screens';
+import { GameLoader, UtttScreen, CheckersScreen, ImposterScreen, MysteryScreen, SketchRoomScreen, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, LowBatteryRoomScreen, MemoryVaultRoomScreen, HiddenLinkScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, GoScreen, CorneredScreen, SpadesScreen } from './screens';
 import { colourHex } from './players';
 
 const NAME_KEY = 'coley-gaming.name';
@@ -611,6 +611,10 @@ function GameFor({ view, online, onExit }: { view: SeatView; online: OnlineHandl
       return <RiddleScreen {...common} riddles={riddleCount(config.settings?.riddles)} level={riddleLevel(config.settings?.level)} />;
     case 'hangman':
       return <HangmanScreen {...common} rounds={hangmanRounds(config.settings?.rounds)} />;
+    case 'lowbattery':
+      return <LowBatteryRoomScreen {...common} online={online} />;
+    case 'memoryvault':
+      return <MemoryVaultRoomScreen {...common} online={online} />;
     case 'bingo':
       return <BingoScreen {...common} pattern={bingoPattern(config.settings?.pattern)} daub={bingoDaub(config.settings?.daub)} />;
     case 'dominoes':

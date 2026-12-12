@@ -12,8 +12,8 @@ import { MV_TIER, MV_TYPES, act, answerOf, catTitle, createState, picSrc, recove
 const SHAPES = ['◆', '●', '▲'];
 const BUZZ_KEYS = ['a', 'l', 'j'];
 /** The original arcade sounds, played with the Party Pack synth. */
-const SOUND: Record<MvSound, LbSound> = { whoosh: 'whoosh', rewind: 'drain', buzz: 'buzz', correct: 'stamp', wrong: 'wrong', drumroll: 'drumroll', fanfare: 'startup' };
-const play = (names: MvSound[]) => playLb(names.map((n) => SOUND[n]));
+export const MV_SOUND: Record<MvSound, LbSound> = { whoosh: 'whoosh', rewind: 'drain', buzz: 'buzz', correct: 'stamp', wrong: 'wrong', drumroll: 'drumroll', fanfare: 'startup' };
+const play = (names: MvSound[]) => playLb(names.map((n) => MV_SOUND[n]));
 
 export function MemoryVaultScreen({
   profiles,
@@ -221,7 +221,7 @@ export function MemoryVaultScreen({
   );
 }
 
-function Pic({ p, cls }: { p: MvPic; cls?: string }) {
+export function Pic({ p, cls }: { p: MvPic; cls?: string }) {
   return (
     <div className={`mv-t ${cls ?? ''}`}>
       <div className="mv-i">
@@ -231,7 +231,7 @@ function Pic({ p, cls }: { p: MvPic; cls?: string }) {
     </div>
   );
 }
-function Blank({ cls, label }: { cls?: string; label: string | number }) {
+export function Blank({ cls, label }: { cls?: string; label: string | number }) {
   return (
     <div className={`mv-t shut ${cls ?? ''}`}>
       <div className="mv-i">

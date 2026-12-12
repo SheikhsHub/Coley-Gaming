@@ -10,7 +10,6 @@ const IMPOSTER_PACKS: { id: string; label: string; hint: string }[] = [
   { id: 'cookout', label: 'Cookout and family', hint: 'The Sketch It cookout pack.' },
   { id: 'modern', label: 'Modern life', hint: 'The Sketch It modern pack.' },
   { id: 'crew', label: 'Our crew', hint: 'The Sketch It crew pack.' },
-  { id: 'jamaica', label: 'Jamaican yard', hint: 'The Sketch It Jamaica pack.' },
   { id: 'classics', label: 'Black American classics', hint: 'The Sketch It classics pack.' },
 ];
 
@@ -164,7 +163,6 @@ export const ALL_GAMES: readonly GameInfo[] = [
     { id: 'cookout', label: 'Cookout and family', hint: 'Grandma, uncle at the grill, folding chairs…' },
     { id: 'modern', label: 'Modern life', hint: 'Ozempic, Ring doorbell, air fryer, group chat…' },
     { id: 'crew', label: 'Our crew', hint: 'Blow dryer, salon chair, lace front, slam dunk…' },
-    { id: 'jamaica', label: 'Jamaican yard', hint: 'Jerk chicken, ackee and saltfish, dutch pot…' },
     { id: 'classics', label: 'Black American classics', hint: 'Soul Train line, durag, Sunday dinner, step show…' },
     { id: 'custom', label: 'Custom', hint: 'Type your own words below.' },
   ] },

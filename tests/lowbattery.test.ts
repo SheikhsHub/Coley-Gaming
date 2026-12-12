@@ -22,7 +22,7 @@ function withPhrase(p: string, level: 'medium' | 'challenging' | 'hard' = 'mediu
 
 describe('Low Battery', () => {
   it('ships Sheikh’s phrase bank: unique ids, three levels, every phrase has letters', () => {
-    expect(LB_PHRASES.length).toBe(223);
+    expect(LB_PHRASES.length).toBe(208);
     expect(new Set(LB_PHRASES.map((p) => p.id)).size).toBe(LB_PHRASES.length);
     expect(new Set(LB_PHRASES.map((p) => p.lv))).toEqual(new Set(['medium', 'challenging', 'hard']));
     for (const p of LB_PHRASES) expect(/[A-Z]/.test(p.p.toUpperCase())).toBe(true);

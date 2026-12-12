@@ -2945,39 +2945,39 @@ var PUZZLES$2 = [
 		"v": 400,
 		"groups": [
 			{
-				"link": "Jamaican dishes",
+				"link": "Car makers named after their founders",
 				"items": [
-					"Ackee",
-					"Callaloo",
-					"Bammy"
+					"Ford",
+					"Ferrari",
+					"Porsche"
 				]
 			},
 			{
-				"link": "Dancehall and reggae stars",
+				"link": "U.S. presidents",
 				"items": [
-					"Shaggy",
-					"Beenie Man",
-					"Sean Paul"
+					"Washington",
+					"Kennedy",
+					"Obama"
 				]
 			},
 			{
-				"link": "Jamaican parishes",
+				"link": "Planets",
 				"items": [
-					"St. Ann",
-					"Trelawny",
-					"Portland"
+					"Mars",
+					"Jupiter",
+					"Saturn"
 				]
 			},
 			{
-				"link": "Jamaican sprinters",
+				"link": "Dog breeds",
 				"items": [
-					"Bolt",
-					"Fraser-Pryce",
-					"Blake"
+					"Beagle",
+					"Poodle",
+					"Boxer"
 				]
 			}
 		],
-		"herring": "Shaggy sounds like Scooby-Doo. Portland sounds like Oregon."
+		"herring": "Ford was a president too, but the cars need him. Mars is also a candy company."
 	},
 	{
 		"v": 200,
@@ -3413,7 +3413,7 @@ var PUZZLES$2 = [
 				"items": [
 					"212",
 					"305",
-					"876"
+					"312"
 				]
 			},
 			{
@@ -3433,7 +3433,7 @@ var PUZZLES$2 = [
 				]
 			}
 		],
-		"herring": "143 means I love you. 876 is Jamaica. 23 Jordan, 24 Kobe, 99 Gretzky."
+		"herring": "143 means I love you. 312 is Chicago. 23 Jordan, 24 Kobe, 99 Gretzky."
 	},
 	{
 		"v": 600,
@@ -4118,8 +4118,8 @@ var CASES = [...[
 	{
 		id: "dits",
 		title: "Last Call at Dit’s Restaurant & Grill",
-		tagline: "Oxtail on the stove. A body in the walk-in.",
-		intro: "Saturday night at Dit’s Restaurant & Grill: a full house, jerk smoke rolling off the grill, and the family’s long table booked for a birthday dinner. Just before the cake came out, the restaurant’s new investor, Mr. Bartholomew Crane, was found locked in the walk-in freezer. The front door was bolted for the private party. Whoever did it is still sitting at the table.",
+		tagline: "Short ribs on the stove. A body in the walk-in.",
+		intro: "Saturday night at Dit’s Restaurant & Grill: a full house, barbecue smoke rolling off the grill, and the family’s long table booked for a birthday dinner. Just before the cake came out, the restaurant’s new investor, Mr. Bartholomew Crane, was found locked in the walk-in freezer. The front door was bolted for the private party. Whoever did it is still sitting at the table.",
 		victim: "Mr. Crane",
 		victimNote: "Bought half of Dit’s last month. Wanted to change the recipes, shrink the portions and raise the prices.",
 		timeOfDeath: "around 9:15 pm, just before the birthday cake",
@@ -4132,8 +4132,8 @@ var CASES = [...[
 			},
 			{
 				name: "Grill Line",
-				look: "Jerk chicken smoking, flames jumping, a ticket rail full of orders.",
-				herrings: ["A burnt festival with one bite out of it.", "A bottle of scotch bonnet sauce with the cap missing."]
+				look: "Barbecue chicken smoking, flames jumping, a ticket rail full of orders.",
+				herrings: ["A burnt corn muffin with one bite out of it.", "A bottle of scotch bonnet sauce with the cap missing."]
 			},
 			{
 				name: "Walk-in Freezer",
@@ -4142,7 +4142,7 @@ var CASES = [...[
 			},
 			{
 				name: "Bar",
-				look: "Sorrel on tap and a TV replaying the cricket highlights.",
+				look: "Sweet tea on tap and a TV replaying the game highlights.",
 				herrings: ["A bar tab left open under a fake name.", "A lime wedge squeezed completely dry."]
 			},
 			{
@@ -4152,7 +4152,7 @@ var CASES = [...[
 			},
 			{
 				name: "Patio",
-				look: "String lights, dominoes slapping the table, and old reggae on the speaker.",
+				look: "String lights, dominoes slapping the table, and old soul on the speaker.",
 				herrings: ["A domino game stopped on a double six.", "Sunglasses left on a chair — at night."]
 			}
 		],
@@ -4160,10 +4160,10 @@ var CASES = [...[
 			Dorian: "Booked the private party. Got into it with Crane over the bill.",
 			Niah: "Guest of honor. Crane cut the cake order in half.",
 			Donyah: "Waited tables here for years. Crane wanted to cut the staff.",
-			Terry: "Runs the grill. Crane wanted to change the jerk recipe.",
+			Terry: "Runs the grill. Crane wanted to change the barbecue sauce recipe.",
 			Shaheen: "Keeps the books at Dit’s. Found numbers in Crane’s papers that don’t add up.",
 			Eli: "Won every domino game on the patio. Had a clear view of the back door.",
-			"Grandma Yvonne": "Gave Dit’s the original oxtail recipe. Crane wanted it off the menu.",
+			"Grandma Yvonne": "Gave Dit’s the original short rib recipe. Crane wanted it off the menu.",
 			Sheikh: "Gave a toast before dinner. Disappeared right after.",
 			Cicero: "Brought a cooler of their own drinks. Crane made them leave it outside.",
 			Nyala: "Decorated the dining room. Swears someone moved the balloons.",
@@ -4172,7 +4172,7 @@ var CASES = [...[
 			Phil: "Fixed the freezer door last week. Knows exactly how the latch sticks."
 		}),
 		weapons: [
-			"cast-iron Dutch pot",
+			"cast-iron stockpot",
 			"meat cleaver",
 			"rolling pin",
 			"bottle of rum",
@@ -4182,7 +4182,7 @@ var CASES = [...[
 		motives: [
 			"Crane was going to fire the whole staff and close Dit’s for a remodel.",
 			"Crane found out they had been taking food home without paying.",
-			"Crane was going to sell the family oxtail recipe to a restaurant chain.",
+			"Crane was going to sell the family short rib recipe to a restaurant chain.",
 			"Crane had proof they still owed him money from an old bet."
 		]
 	},
@@ -4190,7 +4190,7 @@ var CASES = [...[
 		id: "bank",
 		title: "Heist Night at Island Bank",
 		tagline: "The vault was locked. The manager wasn’t so lucky.",
-		intro: "The family was invited to an after-hours gala in the grand hall of Island Bank in Kingston. Halfway through the speeches the alarms blared and the lights went red. When the guards got the doors open again, vault manager Mr. Augustus Pryce was dead beside the vault — and one gold bar was gone. The building went into lockdown. Nobody has left.",
+		intro: "The family was invited to an after-hours gala in the grand hall of Island Bank downtown. Halfway through the speeches the alarms blared and the lights went red. When the guards got the doors open again, vault manager Mr. Augustus Pryce was dead beside the vault — and one gold bar was gone. The building went into lockdown. Nobody has left.",
 		victim: "Mr. Pryce",
 		victimNote: "Ran the vault for twenty years. Knew every combination. Kept a black notebook of everybody’s debts.",
 		timeOfDeath: "around 10:00 pm, when the alarms went off",
@@ -4199,7 +4199,7 @@ var CASES = [...[
 			{
 				name: "Grand Hall",
 				look: "Marble floors, a chandelier, and rows of chairs facing an empty podium.",
-				herrings: ["A speech with the last page missing.", "A champagne glass with a tiny Jamaican flag pin dropped inside."]
+				herrings: ["A speech with the last page missing.", "A champagne glass with a tiny flag pin dropped inside."]
 			},
 			{
 				name: "Vault",
@@ -4208,13 +4208,13 @@ var CASES = [...[
 			},
 			{
 				name: "Money Museum",
-				look: "Glass cases of old banknotes and coins, and a display about Jamaica’s first dollar.",
+				look: "Glass cases of old banknotes and coins, and a display about the bank’s first dollar.",
 				herrings: ["A fingerprint smudge on a display case — from a school trip this morning.", "A museum brochure folded into a paper airplane."]
 			},
 			{
 				name: "Security Room",
 				look: "A wall of screens, half of them showing nothing but static.",
-				herrings: ["A guard’s crossword, finished in pen.", "A cold cup of Blue Mountain coffee."]
+				herrings: ["A guard’s crossword, finished in pen.", "A cold cup of black coffee."]
 			},
 			{
 				name: "Teller Windows",
@@ -4223,7 +4223,7 @@ var CASES = [...[
 			},
 			{
 				name: "Rooftop Terrace",
-				look: "Kingston lights, a cool breeze, and the harbour far below.",
+				look: "City lights, a cool breeze, and the harbour far below.",
 				herrings: ["Cigar ash on the railing, hours old.", "A dropped earring shaped like a hummingbird."]
 			}
 		],
@@ -4530,56 +4530,6 @@ var PACKS$1 = [
 		]
 	},
 	{
-		id: "jamaica",
-		label: "Jamaican yard",
-		words: [
-			"jerk chicken",
-			"ackee and saltfish",
-			"beef patty",
-			"bun and cheese",
-			"slamming a domino",
-			"dutch pot",
-			"sorrel",
-			"route taxi",
-			"Red Stripe",
-			"cricket",
-			"rice and peas",
-			"fried dumpling",
-			"festival",
-			"bammy",
-			"oxtail",
-			"curry goat",
-			"escovitch fish",
-			"fried plantain",
-			"breadfruit",
-			"coconut water",
-			"sugar cane",
-			"mango tree",
-			"hammock",
-			"sound system",
-			"Jamaican flag",
-			"Blue Mountains",
-			"waterfall",
-			"beach",
-			"zinc fence",
-			"verandah",
-			"tamarind ball",
-			"grater cake",
-			"Scotch bonnet pepper",
-			"coconut tree",
-			"callaloo",
-			"black cake",
-			"peanut porridge",
-			"sprinter pose",
-			"bobsled",
-			"market stall",
-			"church hat",
-			"June plum",
-			"goat in the road",
-			"rum cake"
-		]
-	},
-	{
 		id: "classics",
 		label: "Black American classics",
 		words: [
@@ -4783,23 +4733,7 @@ var HARD_TO_DRAW = /* @__PURE__ */ new Set([
 	"baked beans",
 	"potato salad",
 	"sweet tea",
-	"ackee and saltfish",
-	"bammy",
-	"callaloo",
-	"peanut porridge",
-	"escovitch fish",
-	"curry goat",
-	"oxtail",
-	"rice and peas",
-	"black cake",
 	"rum cake",
-	"bun and cheese",
-	"festival",
-	"fried dumpling",
-	"grater cake",
-	"tamarind ball",
-	"sorrel",
-	"June plum",
 	"Juneteenth",
 	"Easter speech",
 	"Electric Slide",
@@ -8659,20 +8593,20 @@ for (let i = 0; i < 5; i++) {
 {
 	let a = "";
 	[
-		"J",
+		"B",
 		"A",
-		"M",
+		"N",
 		"A",
-		"I",
-		"C",
-		"A"
+		"N",
+		"A",
+		"S"
 	].forEach((s, i) => {
 		a += rect(88 + i * 122, 160, 108, 108, i % 2 ? yellow : "#111827", ink, 3, 8) + txt(142 + i * 122, 214, s, 58, i % 2 ? ink : "white");
 	});
-	add(9, "Jamaican word tiles", "How many of the tiles show the letter A?", 3, "The second, fourth and seventh tiles show A.", a, a + [
+	add(9, "Word tiles", "How many of the tiles show the letter A?", 3, "The second, fourth and sixth tiles show A.", a, a + [
 		1,
 		3,
-		6
+		5
 	].map((i) => ring(142 + i * 122, 214, 62)).join(""), 1);
 }
 {
@@ -14953,7 +14887,7 @@ var TUG_PUZZLES = [
 		"Skittles",
 		[],
 		"",
-		"p-food/161",
+		"p-food/157",
 		"Candy & snacks"
 	],
 	[
@@ -14962,7 +14896,7 @@ var TUG_PUZZLES = [
 		"Sour Patch Kids",
 		[],
 		"",
-		"p-food/156",
+		"p-food/152",
 		"Candy & snacks"
 	],
 	[
@@ -14971,7 +14905,7 @@ var TUG_PUZZLES = [
 		"Gushers",
 		[],
 		"",
-		"p-food/137",
+		"p-food/133",
 		"Candy & snacks"
 	],
 	[
@@ -14980,7 +14914,7 @@ var TUG_PUZZLES = [
 		"Twix",
 		[],
 		"",
-		"p-food/160",
+		"p-food/156",
 		"Candy & snacks"
 	],
 	[
@@ -14989,7 +14923,7 @@ var TUG_PUZZLES = [
 		"Starburst",
 		[],
 		"",
-		"p-food/157",
+		"p-food/153",
 		"Candy & snacks"
 	],
 	[
@@ -14998,7 +14932,7 @@ var TUG_PUZZLES = [
 		"Kit Kat",
 		["KitKat"],
 		"",
-		"p-food/165",
+		"p-food/161",
 		"Candy & snacks"
 	],
 	[
@@ -15007,7 +14941,7 @@ var TUG_PUZZLES = [
 		"Reese's",
 		["Reese's Peanut Butter Cups"],
 		"",
-		"p-food/152",
+		"p-food/148",
 		"Candy & snacks"
 	],
 	[
@@ -15016,7 +14950,7 @@ var TUG_PUZZLES = [
 		"M&M's",
 		["M&Ms"],
 		"",
-		"p-food/144",
+		"p-food/140",
 		"Candy & snacks"
 	],
 	[
@@ -15025,7 +14959,7 @@ var TUG_PUZZLES = [
 		"Ring Pop",
 		[],
 		"",
-		"p-food/153",
+		"p-food/149",
 		"Candy & snacks"
 	],
 	[
@@ -15034,7 +14968,7 @@ var TUG_PUZZLES = [
 		"Pixy Stix",
 		[],
 		"",
-		"p-food/149",
+		"p-food/145",
 		"Candy & snacks"
 	],
 	[
@@ -15043,7 +14977,7 @@ var TUG_PUZZLES = [
 		"Blow Pop",
 		[],
 		"",
-		"p-food/163",
+		"p-food/159",
 		"Candy & snacks"
 	],
 	[
@@ -16901,7 +16835,7 @@ var TUG_PUZZLES = [
 		"Fun Dip",
 		["Lik-M-Aid"],
 		"",
-		"p-food/136",
+		"p-food/132",
 		"Candy & snacks"
 	],
 	[
@@ -16910,7 +16844,7 @@ var TUG_PUZZLES = [
 		"Big League Chew",
 		[],
 		"",
-		"p-food/125",
+		"p-food/121",
 		"Candy & snacks"
 	],
 	[
@@ -16919,7 +16853,7 @@ var TUG_PUZZLES = [
 		"Dunkaroos",
 		[],
 		"",
-		"p-food/131",
+		"p-food/127",
 		"Candy & snacks"
 	],
 	[
@@ -16928,7 +16862,7 @@ var TUG_PUZZLES = [
 		"Fruit by the Foot",
 		[],
 		"",
-		"p-food/133",
+		"p-food/129",
 		"Candy & snacks"
 	],
 	[
@@ -16937,7 +16871,7 @@ var TUG_PUZZLES = [
 		"Kinder Surprise",
 		["Kinder Egg"],
 		"",
-		"p-food/140",
+		"p-food/136",
 		"Candy & snacks"
 	],
 	[
@@ -16946,7 +16880,7 @@ var TUG_PUZZLES = [
 		"Airheads",
 		[],
 		"",
-		"p-food/123",
+		"p-food/119",
 		"Candy & snacks"
 	],
 	[
@@ -16955,7 +16889,7 @@ var TUG_PUZZLES = [
 		"Laffy Taffy",
 		[],
 		"",
-		"p-food/141",
+		"p-food/137",
 		"Candy & snacks"
 	],
 	[
@@ -16964,7 +16898,7 @@ var TUG_PUZZLES = [
 		"Butterfinger",
 		[],
 		"",
-		"p-food/127",
+		"p-food/123",
 		"Candy & snacks"
 	],
 	[
@@ -16973,7 +16907,7 @@ var TUG_PUZZLES = [
 		"Everlasting Gobstopper",
 		["Gobstopper"],
 		"",
-		"p-food/132",
+		"p-food/128",
 		"Candy & snacks"
 	],
 	[
@@ -16982,7 +16916,7 @@ var TUG_PUZZLES = [
 		"Pop Rocks",
 		[],
 		"",
-		"p-food/150",
+		"p-food/146",
 		"Candy & snacks"
 	],
 	[
@@ -16991,7 +16925,7 @@ var TUG_PUZZLES = [
 		"Candy necklace",
 		[],
 		"",
-		"p-food/162",
+		"p-food/158",
 		"Candy & snacks"
 	],
 	[
@@ -17000,7 +16934,7 @@ var TUG_PUZZLES = [
 		"Candy Buttons",
 		["Candy dots"],
 		"",
-		"p-food/128",
+		"p-food/124",
 		"Candy & snacks"
 	],
 	[
@@ -17009,7 +16943,7 @@ var TUG_PUZZLES = [
 		"Nik-L-Nip",
 		["Wax bottles"],
 		"",
-		"p-food/146",
+		"p-food/142",
 		"Candy & snacks"
 	],
 	[
@@ -17018,7 +16952,7 @@ var TUG_PUZZLES = [
 		"Mike and Ike",
 		[],
 		"",
-		"p-food/145",
+		"p-food/141",
 		"Candy & snacks"
 	],
 	[
@@ -17027,7 +16961,7 @@ var TUG_PUZZLES = [
 		"Swedish Fish",
 		[],
 		"",
-		"p-food/158",
+		"p-food/154",
 		"Candy & snacks"
 	],
 	[
@@ -17036,7 +16970,7 @@ var TUG_PUZZLES = [
 		"Bottle Caps",
 		[],
 		"",
-		"p-food/126",
+		"p-food/122",
 		"Candy & snacks"
 	],
 	[
@@ -17045,7 +16979,7 @@ var TUG_PUZZLES = [
 		"Tootsie Pop",
 		[],
 		"",
-		"p-food/159",
+		"p-food/155",
 		"Candy & snacks"
 	],
 	[
@@ -17054,7 +16988,7 @@ var TUG_PUZZLES = [
 		"Fruit Roll-Ups",
 		[],
 		"",
-		"p-food/134",
+		"p-food/130",
 		"Candy & snacks"
 	],
 	[
@@ -17063,7 +16997,7 @@ var TUG_PUZZLES = [
 		"Candy cigarettes",
 		[],
 		"",
-		"p-food/164",
+		"p-food/160",
 		"Candy & snacks"
 	],
 	[
@@ -17072,7 +17006,7 @@ var TUG_PUZZLES = [
 		"Cookies 'n' Creme",
 		["Hershey's Cookies 'n' Creme"],
 		"",
-		"p-food/130",
+		"p-food/126",
 		"Candy & snacks"
 	],
 	[
@@ -17081,7 +17015,7 @@ var TUG_PUZZLES = [
 		"Snickers",
 		[],
 		"",
-		"p-food/155",
+		"p-food/151",
 		"Candy & snacks"
 	],
 	[
@@ -17090,7 +17024,7 @@ var TUG_PUZZLES = [
 		"100 Grand",
 		["100 Grand Bar"],
 		"",
-		"p-food/122",
+		"p-food/118",
 		"Candy & snacks"
 	],
 	[
@@ -17099,7 +17033,7 @@ var TUG_PUZZLES = [
 		"Jolly Rancher",
 		[],
 		"",
-		"p-food/139",
+		"p-food/135",
 		"Candy & snacks"
 	],
 	[
@@ -17108,7 +17042,7 @@ var TUG_PUZZLES = [
 		"Now and Later",
 		[],
 		"",
-		"p-food/147",
+		"p-food/143",
 		"Candy & snacks"
 	],
 	[
@@ -17117,7 +17051,7 @@ var TUG_PUZZLES = [
 		"Lemonheads",
 		[],
 		"",
-		"p-food/142",
+		"p-food/138",
 		"Candy & snacks"
 	],
 	[
@@ -17126,7 +17060,7 @@ var TUG_PUZZLES = [
 		"Chupa Chups",
 		[],
 		"",
-		"p-food/129",
+		"p-food/125",
 		"Candy & snacks"
 	],
 	[
@@ -17135,7 +17069,7 @@ var TUG_PUZZLES = [
 		"Runts",
 		[],
 		"",
-		"p-food/154",
+		"p-food/150",
 		"Candy & snacks"
 	],
 	[
@@ -17144,7 +17078,7 @@ var TUG_PUZZLES = [
 		"Bazooka",
 		["Bazooka Joe"],
 		"",
-		"p-food/124",
+		"p-food/120",
 		"Candy & snacks"
 	],
 	[
@@ -17153,7 +17087,7 @@ var TUG_PUZZLES = [
 		"Fruit Stripe",
 		[],
 		"",
-		"p-food/135",
+		"p-food/131",
 		"Candy & snacks"
 	],
 	[
@@ -17162,7 +17096,7 @@ var TUG_PUZZLES = [
 		"Life Savers",
 		[],
 		"",
-		"p-food/143",
+		"p-food/139",
 		"Candy & snacks"
 	],
 	[
@@ -17171,7 +17105,7 @@ var TUG_PUZZLES = [
 		"Pez",
 		[],
 		"",
-		"p-food/148",
+		"p-food/144",
 		"Candy & snacks"
 	],
 	[
@@ -17180,7 +17114,7 @@ var TUG_PUZZLES = [
 		"Razzles",
 		[],
 		"",
-		"p-food/151",
+		"p-food/147",
 		"Candy & snacks"
 	],
 	[
@@ -17189,7 +17123,7 @@ var TUG_PUZZLES = [
 		"Hershey's Kisses",
 		["Kisses"],
 		"",
-		"p-food/138",
+		"p-food/134",
 		"Candy & snacks"
 	],
 	[
@@ -19983,590 +19917,6 @@ var TUG_PUZZLES = [
 	],
 	[
 		"photo",
-		1,
-		"Ackee and saltfish",
-		[],
-		"",
-		"p-food/166",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		1,
-		"Jerk chicken",
-		[],
-		"",
-		"p-food/209",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		1,
-		"Curry goat",
-		[],
-		"",
-		"p-food/188",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		1,
-		"Oxtail",
-		["Oxtail stew", "Stew oxtail"],
-		"",
-		"p-food/245",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Escovitch fish",
-		["Escoveitch fish"],
-		"",
-		"p-food/191",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		1,
-		"Brown stew chicken",
-		[],
-		"",
-		"p-food/171",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		1,
-		"Rice and peas",
-		[],
-		"",
-		"p-food/222",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Festival",
-		[],
-		"",
-		"p-food/192",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Bammy",
-		[],
-		"",
-		"p-food/168",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		1,
-		"Beef patty",
-		["Jamaican patty", "Patty"],
-		"",
-		"p-food/255",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Coco bread",
-		[],
-		"",
-		"p-food/180",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Callaloo",
-		[],
-		"",
-		"p-food/175",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Rundown",
-		["Run down", "Mackerel rundown"],
-		"",
-		"p-food/226",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Stew peas",
-		[],
-		"",
-		"p-food/239",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Mannish water",
-		["Goat head soup"],
-		"",
-		"p-food/212",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Pepperpot soup",
-		["Pepper pot soup"],
-		"",
-		"p-food/248",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Red peas soup",
-		["Red pea soup"],
-		"",
-		"p-food/249",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Gungo peas soup",
-		["Gungo pea soup"],
-		"",
-		"p-food/250",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Cow foot soup",
-		["Cow foot"],
-		"",
-		"p-food/251",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		1,
-		"Fried plantain",
-		["Plantain"],
-		"",
-		"p-food/197",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Roast breadfruit",
-		["Breadfruit"],
-		"",
-		"p-food/252",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Peppered shrimp",
-		["Pepper shrimp", "Swimps"],
-		"",
-		"p-food/253",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Stamp and go",
-		["Saltfish fritters"],
-		"",
-		"p-food/235",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		1,
-		"Fried dumplings",
-		["Johnny cakes", "Fried dumpling"],
-		"",
-		"p-food/195",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		3,
-		"Blue drawers",
-		[
-			"Blue draws",
-			"Dukunu",
-			"Duckunoo"
-		],
-		"",
-		"p-food/254",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Ital stew",
-		[],
-		"",
-		"p-food/257",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Cornmeal porridge",
-		[],
-		"",
-		"p-food/184",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		3,
-		"Gizzada",
-		["Pinch-me-round"],
-		"",
-		"p-food/48",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		3,
-		"Toto",
-		[],
-		"",
-		"p-food/243",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Bulla cake",
-		["Bulla"],
-		"",
-		"p-food/17",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		1,
-		"Ackee",
-		[],
-		"",
-		"p-food/167",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Banana fritters",
-		[],
-		"",
-		"p-food/169",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Brown stew fish",
-		[],
-		"",
-		"p-food/172",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Bun and cheese",
-		["Easter bun and cheese"],
-		"",
-		"p-food/173",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Chocho",
-		["Chayote"],
-		"",
-		"p-food/179",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Coconut drops",
-		["Drops"],
-		"",
-		"p-food/181",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Conch soup",
-		[],
-		"",
-		"p-food/182",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		1,
-		"Corned beef and cabbage",
-		["Bully beef and cabbage"],
-		"",
-		"p-food/183",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Cornmeal pudding",
-		[],
-		"",
-		"p-food/185",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		1,
-		"Curry chicken",
-		[],
-		"",
-		"p-food/186",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Fish tea",
-		[],
-		"",
-		"p-food/193",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Grape-Nut ice cream",
-		["Grape nut ice cream"],
-		"",
-		"p-food/199",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		3,
-		"Grater cake",
-		[],
-		"",
-		"p-food/200",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Green banana",
-		["Boiled banana"],
-		"",
-		"p-food/201",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Hard dough bread",
-		["Hardo bread", "Hard dough"],
-		"",
-		"p-food/203",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Irish moss",
-		["Irish moss drink"],
-		"",
-		"p-food/204",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		1,
-		"Jackfruit",
-		[],
-		"",
-		"p-food/205",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Black cake",
-		[
-			"Jamaican black cake",
-			"Christmas cake",
-			"Fruit cake"
-		],
-		"",
-		"p-food/207",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		1,
-		"Jerk pork",
-		[],
-		"",
-		"p-food/210",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Mauby",
-		[],
-		"",
-		"p-food/213",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		3,
-		"Naseberry",
-		["Sapodilla"],
-		"",
-		"p-food/214",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Peanut drops",
-		[],
-		"",
-		"p-food/216",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Peanut porridge",
-		[],
-		"",
-		"p-food/217",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		1,
-		"Pumpkin soup",
-		["Pumpkin chicken soup"],
-		"",
-		"p-food/220",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Rock cake",
-		["Rock cakes"],
-		"",
-		"p-food/224",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		1,
-		"Scotch bonnet",
-		["Scotch bonnet pepper"],
-		"",
-		"p-food/230",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Sorrel",
-		[],
-		"",
-		"p-food/231",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Soursop",
-		["Guanabana"],
-		"",
-		"p-food/233",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Spice bun",
-		["Easter bun", "Bun"],
-		"",
-		"p-food/234",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		3,
-		"Star apple",
-		[],
-		"",
-		"p-food/236",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		1,
-		"Steamed cabbage",
-		["Cabbage"],
-		"",
-		"p-food/237",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Steamed fish",
-		[],
-		"",
-		"p-food/238",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Sweet potato pudding",
-		["Potato pudding"],
-		"",
-		"p-food/240",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Tamarind balls",
-		[],
-		"",
-		"p-food/95",
-		"Jamaican food"
-	],
-	[
-		"photo",
 		3,
 		"Annihilus",
 		[],
@@ -20627,132 +19977,6 @@ var TUG_PUZZLES = [
 		"",
 		"p-heroes/22",
 		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Boiled dumplings",
-		["Dumplings", "Spinners"],
-		"",
-		"p-food/170",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		1,
-		"Carrot juice",
-		["Carrot punch"],
-		"",
-		"p-food/176",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Chicken foot soup",
-		["Chicken feet soup"],
-		"",
-		"p-food/177",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		3,
-		"Curry conch",
-		["Curried conch"],
-		"",
-		"p-food/187",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Curry lobster",
-		["Curried lobster"],
-		"",
-		"p-food/189",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		1,
-		"Curry shrimp",
-		["Curried shrimp"],
-		"",
-		"p-food/190",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Ginger beer",
-		[],
-		"",
-		"p-food/198",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		1,
-		"Guava",
-		[],
-		"",
-		"p-food/202",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		1,
-		"Mango",
-		["Julie mango", "East Indian mango"],
-		"",
-		"p-food/211",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Pepper steak",
-		[],
-		"",
-		"p-food/219",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Rum raisin ice cream",
-		["Rum and raisin"],
-		"",
-		"p-food/225",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Scallion",
-		["Escallion", "Green onion"],
-		"",
-		"p-food/229",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		2,
-		"Thyme",
-		[],
-		"",
-		"p-food/241",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		1,
-		"Yam",
-		["Yellow yam", "White yam"],
-		"",
-		"p-food/244",
-		"Jamaican food"
 	],
 	[
 		"photo",
@@ -23613,7 +22837,7 @@ var TUG_PUZZLES = [
 		"Bundt cake",
 		[],
 		"",
-		"p-food/18",
+		"p-food/17",
 		"Desserts"
 	],
 	[
@@ -23622,7 +22846,7 @@ var TUG_PUZZLES = [
 		"Cake pop",
 		[],
 		"",
-		"p-food/19",
+		"p-food/18",
 		"Desserts"
 	],
 	[
@@ -23631,7 +22855,7 @@ var TUG_PUZZLES = [
 		"Canelé",
 		[],
 		"",
-		"p-food/20",
+		"p-food/19",
 		"Desserts"
 	],
 	[
@@ -23640,7 +22864,7 @@ var TUG_PUZZLES = [
 		"Cannoli",
 		[],
 		"",
-		"p-food/21",
+		"p-food/20",
 		"Desserts"
 	],
 	[
@@ -23649,7 +22873,7 @@ var TUG_PUZZLES = [
 		"Carrot cake",
 		[],
 		"",
-		"p-food/22",
+		"p-food/21",
 		"Desserts"
 	],
 	[
@@ -23658,7 +22882,7 @@ var TUG_PUZZLES = [
 		"Cheesecake",
 		[],
 		"",
-		"p-food/23",
+		"p-food/22",
 		"Desserts"
 	],
 	[
@@ -23667,7 +22891,7 @@ var TUG_PUZZLES = [
 		"Chimney cake",
 		[],
 		"",
-		"p-food/24",
+		"p-food/23",
 		"Desserts"
 	],
 	[
@@ -23676,7 +22900,7 @@ var TUG_PUZZLES = [
 		"Chocolate brownie",
 		[],
 		"",
-		"p-food/25",
+		"p-food/24",
 		"Desserts"
 	],
 	[
@@ -23685,7 +22909,7 @@ var TUG_PUZZLES = [
 		"Chocolate chip cookie",
 		[],
 		"",
-		"p-food/26",
+		"p-food/25",
 		"Desserts"
 	],
 	[
@@ -23694,7 +22918,7 @@ var TUG_PUZZLES = [
 		"Chocolate lava cake",
 		[],
 		"",
-		"p-food/27",
+		"p-food/26",
 		"Desserts"
 	],
 	[
@@ -23703,7 +22927,7 @@ var TUG_PUZZLES = [
 		"Chocolate mousse",
 		[],
 		"",
-		"p-food/28",
+		"p-food/27",
 		"Desserts"
 	],
 	[
@@ -23712,7 +22936,7 @@ var TUG_PUZZLES = [
 		"Chocolate truffle",
 		[],
 		"",
-		"p-food/29",
+		"p-food/28",
 		"Desserts"
 	],
 	[
@@ -23721,7 +22945,7 @@ var TUG_PUZZLES = [
 		"Chocotorta",
 		[],
 		"",
-		"p-food/30",
+		"p-food/29",
 		"Desserts"
 	],
 	[
@@ -23730,7 +22954,7 @@ var TUG_PUZZLES = [
 		"Churro",
 		[],
 		"",
-		"p-food/31",
+		"p-food/30",
 		"Desserts"
 	],
 	[
@@ -23739,7 +22963,7 @@ var TUG_PUZZLES = [
 		"Crème brûlée",
 		[],
 		"",
-		"p-food/32",
+		"p-food/31",
 		"Desserts"
 	],
 	[
@@ -23748,7 +22972,7 @@ var TUG_PUZZLES = [
 		"Crêpe Suzette",
 		[],
 		"",
-		"p-food/33",
+		"p-food/32",
 		"Desserts"
 	],
 	[
@@ -23757,7 +22981,7 @@ var TUG_PUZZLES = [
 		"Cupcake",
 		[],
 		"",
-		"p-food/34",
+		"p-food/33",
 		"Desserts"
 	],
 	[
@@ -23766,7 +22990,7 @@ var TUG_PUZZLES = [
 		"Dango",
 		[],
 		"",
-		"p-food/35",
+		"p-food/34",
 		"Desserts"
 	],
 	[
@@ -23775,7 +22999,7 @@ var TUG_PUZZLES = [
 		"Dobos torte",
 		[],
 		"",
-		"p-food/36",
+		"p-food/35",
 		"Desserts"
 	],
 	[
@@ -23784,7 +23008,7 @@ var TUG_PUZZLES = [
 		"Dorayaki",
 		[],
 		"",
-		"p-food/37",
+		"p-food/36",
 		"Desserts"
 	],
 	[
@@ -23793,7 +23017,7 @@ var TUG_PUZZLES = [
 		"Doughnut",
 		[],
 		"",
-		"p-food/38",
+		"p-food/37",
 		"Desserts"
 	],
 	[
@@ -23802,7 +23026,7 @@ var TUG_PUZZLES = [
 		"Dukunu",
 		[],
 		"",
-		"p-food/39",
+		"p-food/38",
 		"Desserts"
 	],
 	[
@@ -23811,7 +23035,7 @@ var TUG_PUZZLES = [
 		"Éclair",
 		[],
 		"",
-		"p-food/40",
+		"p-food/39",
 		"Desserts"
 	],
 	[
@@ -23820,7 +23044,7 @@ var TUG_PUZZLES = [
 		"Egg tart",
 		[],
 		"",
-		"p-food/41",
+		"p-food/40",
 		"Desserts"
 	],
 	[
@@ -23829,7 +23053,7 @@ var TUG_PUZZLES = [
 		"Eton mess",
 		[],
 		"",
-		"p-food/42",
+		"p-food/41",
 		"Desserts"
 	],
 	[
@@ -23838,7 +23062,7 @@ var TUG_PUZZLES = [
 		"Flan",
 		[],
 		"",
-		"p-food/43",
+		"p-food/42",
 		"Desserts"
 	],
 	[
@@ -23847,7 +23071,7 @@ var TUG_PUZZLES = [
 		"Fruit salad",
 		[],
 		"",
-		"p-food/44",
+		"p-food/43",
 		"Desserts"
 	],
 	[
@@ -23856,7 +23080,7 @@ var TUG_PUZZLES = [
 		"Fruitcake",
 		[],
 		"",
-		"p-food/45",
+		"p-food/44",
 		"Desserts"
 	],
 	[
@@ -23865,7 +23089,7 @@ var TUG_PUZZLES = [
 		"Fudge",
 		[],
 		"",
-		"p-food/46",
+		"p-food/45",
 		"Desserts"
 	],
 	[
@@ -23874,7 +23098,7 @@ var TUG_PUZZLES = [
 		"Funnel cake",
 		[],
 		"",
-		"p-food/47",
+		"p-food/46",
 		"Desserts"
 	],
 	[
@@ -23883,7 +23107,7 @@ var TUG_PUZZLES = [
 		"Gulab jamun",
 		[],
 		"",
-		"p-food/49",
+		"p-food/47",
 		"Desserts"
 	],
 	[
@@ -23892,7 +23116,7 @@ var TUG_PUZZLES = [
 		"Halo-halo",
 		[],
 		"",
-		"p-food/50",
+		"p-food/48",
 		"Desserts"
 	],
 	[
@@ -23901,7 +23125,7 @@ var TUG_PUZZLES = [
 		"Ice cream sundae",
 		[],
 		"",
-		"p-food/51",
+		"p-food/49",
 		"Desserts"
 	],
 	[
@@ -23910,7 +23134,7 @@ var TUG_PUZZLES = [
 		"Ice pop",
 		[],
 		"",
-		"p-food/52",
+		"p-food/50",
 		"Desserts"
 	],
 	[
@@ -23919,16 +23143,7 @@ var TUG_PUZZLES = [
 		"Jalebi",
 		[],
 		"",
-		"p-food/53",
-		"Desserts"
-	],
-	[
-		"photo",
-		2,
-		"Jamaican sweet potato pudding",
-		[],
-		"",
-		"p-food/54",
+		"p-food/51",
 		"Desserts"
 	],
 	[
@@ -23937,7 +23152,7 @@ var TUG_PUZZLES = [
 		"Jell-O",
 		[],
 		"",
-		"p-food/55",
+		"p-food/52",
 		"Desserts"
 	],
 	[
@@ -23946,7 +23161,7 @@ var TUG_PUZZLES = [
 		"Key lime pie",
 		[],
 		"",
-		"p-food/56",
+		"p-food/53",
 		"Desserts"
 	],
 	[
@@ -23955,7 +23170,7 @@ var TUG_PUZZLES = [
 		"Kheer",
 		[],
 		"",
-		"p-food/57",
+		"p-food/54",
 		"Desserts"
 	],
 	[
@@ -23964,7 +23179,7 @@ var TUG_PUZZLES = [
 		"Knafeh",
 		[],
 		"",
-		"p-food/58",
+		"p-food/55",
 		"Desserts"
 	],
 	[
@@ -23973,7 +23188,7 @@ var TUG_PUZZLES = [
 		"Kouign-amann",
 		[],
 		"",
-		"p-food/59",
+		"p-food/56",
 		"Desserts"
 	],
 	[
@@ -23982,7 +23197,7 @@ var TUG_PUZZLES = [
 		"Kugelhopf",
 		[],
 		"",
-		"p-food/60",
+		"p-food/57",
 		"Desserts"
 	],
 	[
@@ -23991,7 +23206,7 @@ var TUG_PUZZLES = [
 		"Kulfi",
 		[],
 		"",
-		"p-food/61",
+		"p-food/58",
 		"Desserts"
 	],
 	[
@@ -24000,7 +23215,7 @@ var TUG_PUZZLES = [
 		"Lamington",
 		[],
 		"",
-		"p-food/62",
+		"p-food/59",
 		"Desserts"
 	],
 	[
@@ -24009,7 +23224,7 @@ var TUG_PUZZLES = [
 		"Lemon meringue pie",
 		[],
 		"",
-		"p-food/63",
+		"p-food/60",
 		"Desserts"
 	],
 	[
@@ -24018,7 +23233,7 @@ var TUG_PUZZLES = [
 		"Linzer torte",
 		[],
 		"",
-		"p-food/64",
+		"p-food/61",
 		"Desserts"
 	],
 	[
@@ -24027,7 +23242,7 @@ var TUG_PUZZLES = [
 		"Macaron",
 		[],
 		"",
-		"p-food/65",
+		"p-food/62",
 		"Desserts"
 	],
 	[
@@ -24036,7 +23251,7 @@ var TUG_PUZZLES = [
 		"Madeleine",
 		[],
 		"",
-		"p-food/66",
+		"p-food/63",
 		"Desserts"
 	],
 	[
@@ -24045,7 +23260,7 @@ var TUG_PUZZLES = [
 		"Mango sticky rice",
 		[],
 		"",
-		"p-food/67",
+		"p-food/64",
 		"Desserts"
 	],
 	[
@@ -24054,7 +23269,7 @@ var TUG_PUZZLES = [
 		"Marshmallow",
 		[],
 		"",
-		"p-food/68",
+		"p-food/65",
 		"Desserts"
 	],
 	[
@@ -24063,7 +23278,7 @@ var TUG_PUZZLES = [
 		"Mille-feuille",
 		[],
 		"",
-		"p-food/69",
+		"p-food/66",
 		"Desserts"
 	],
 	[
@@ -24072,7 +23287,7 @@ var TUG_PUZZLES = [
 		"Mochi ice cream",
 		[],
 		"",
-		"p-food/70",
+		"p-food/67",
 		"Desserts"
 	],
 	[
@@ -24081,7 +23296,7 @@ var TUG_PUZZLES = [
 		"Mooncake",
 		[],
 		"",
-		"p-food/71",
+		"p-food/68",
 		"Desserts"
 	],
 	[
@@ -24090,7 +23305,7 @@ var TUG_PUZZLES = [
 		"Panettone",
 		[],
 		"",
-		"p-food/72",
+		"p-food/69",
 		"Desserts"
 	],
 	[
@@ -24099,7 +23314,7 @@ var TUG_PUZZLES = [
 		"Panna cotta",
 		[],
 		"",
-		"p-food/73",
+		"p-food/70",
 		"Desserts"
 	],
 	[
@@ -24108,7 +23323,7 @@ var TUG_PUZZLES = [
 		"Pastel de nata",
 		[],
 		"",
-		"p-food/74",
+		"p-food/71",
 		"Desserts"
 	],
 	[
@@ -24117,7 +23332,7 @@ var TUG_PUZZLES = [
 		"Pavlova",
 		[],
 		"",
-		"p-food/75",
+		"p-food/72",
 		"Desserts"
 	],
 	[
@@ -24126,7 +23341,7 @@ var TUG_PUZZLES = [
 		"Peach cobbler",
 		[],
 		"",
-		"p-food/76",
+		"p-food/73",
 		"Desserts"
 	],
 	[
@@ -24135,7 +23350,7 @@ var TUG_PUZZLES = [
 		"Peanut brittle",
 		[],
 		"",
-		"p-food/77",
+		"p-food/74",
 		"Desserts"
 	],
 	[
@@ -24144,7 +23359,7 @@ var TUG_PUZZLES = [
 		"Pecan pie",
 		[],
 		"",
-		"p-food/78",
+		"p-food/75",
 		"Desserts"
 	],
 	[
@@ -24153,7 +23368,7 @@ var TUG_PUZZLES = [
 		"Pineapple upside-down cake",
 		[],
 		"",
-		"p-food/79",
+		"p-food/76",
 		"Desserts"
 	],
 	[
@@ -24162,7 +23377,7 @@ var TUG_PUZZLES = [
 		"Pound cake",
 		[],
 		"",
-		"p-food/80",
+		"p-food/77",
 		"Desserts"
 	],
 	[
@@ -24171,7 +23386,7 @@ var TUG_PUZZLES = [
 		"Profiterole",
 		[],
 		"",
-		"p-food/81",
+		"p-food/78",
 		"Desserts"
 	],
 	[
@@ -24180,7 +23395,7 @@ var TUG_PUZZLES = [
 		"Pumpkin pie",
 		[],
 		"",
-		"p-food/82",
+		"p-food/79",
 		"Desserts"
 	],
 	[
@@ -24189,7 +23404,7 @@ var TUG_PUZZLES = [
 		"Ras malai",
 		[],
 		"",
-		"p-food/83",
+		"p-food/80",
 		"Desserts"
 	],
 	[
@@ -24198,7 +23413,7 @@ var TUG_PUZZLES = [
 		"Red velvet cake",
 		[],
 		"",
-		"p-food/84",
+		"p-food/81",
 		"Desserts"
 	],
 	[
@@ -24207,7 +23422,7 @@ var TUG_PUZZLES = [
 		"Rice pudding",
 		[],
 		"",
-		"p-food/85",
+		"p-food/82",
 		"Desserts"
 	],
 	[
@@ -24216,7 +23431,7 @@ var TUG_PUZZLES = [
 		"Rum cake",
 		[],
 		"",
-		"p-food/86",
+		"p-food/83",
 		"Desserts"
 	],
 	[
@@ -24225,7 +23440,7 @@ var TUG_PUZZLES = [
 		"S'more",
 		[],
 		"",
-		"p-food/87",
+		"p-food/84",
 		"Desserts"
 	],
 	[
@@ -24234,7 +23449,7 @@ var TUG_PUZZLES = [
 		"Sachertorte",
 		[],
 		"",
-		"p-food/88",
+		"p-food/85",
 		"Desserts"
 	],
 	[
@@ -24243,7 +23458,7 @@ var TUG_PUZZLES = [
 		"Semifreddo",
 		[],
 		"",
-		"p-food/89",
+		"p-food/86",
 		"Desserts"
 	],
 	[
@@ -24252,7 +23467,7 @@ var TUG_PUZZLES = [
 		"Sesame ball",
 		[],
 		"",
-		"p-food/90",
+		"p-food/87",
 		"Desserts"
 	],
 	[
@@ -24261,7 +23476,7 @@ var TUG_PUZZLES = [
 		"Sorbet",
 		[],
 		"",
-		"p-food/91",
+		"p-food/88",
 		"Desserts"
 	],
 	[
@@ -24270,7 +23485,7 @@ var TUG_PUZZLES = [
 		"Sticky toffee pudding",
 		[],
 		"",
-		"p-food/92",
+		"p-food/89",
 		"Desserts"
 	],
 	[
@@ -24279,7 +23494,7 @@ var TUG_PUZZLES = [
 		"Swiss roll",
 		[],
 		"",
-		"p-food/93",
+		"p-food/90",
 		"Desserts"
 	],
 	[
@@ -24288,7 +23503,7 @@ var TUG_PUZZLES = [
 		"Taiyaki",
 		[],
 		"",
-		"p-food/94",
+		"p-food/91",
 		"Desserts"
 	],
 	[
@@ -24297,7 +23512,7 @@ var TUG_PUZZLES = [
 		"Tangyuan",
 		[],
 		"",
-		"p-food/96",
+		"p-food/92",
 		"Desserts"
 	],
 	[
@@ -24306,7 +23521,7 @@ var TUG_PUZZLES = [
 		"Tiramisu",
 		[],
 		"",
-		"p-food/97",
+		"p-food/93",
 		"Desserts"
 	],
 	[
@@ -24315,7 +23530,7 @@ var TUG_PUZZLES = [
 		"Toffee",
 		[],
 		"",
-		"p-food/98",
+		"p-food/94",
 		"Desserts"
 	],
 	[
@@ -24324,7 +23539,7 @@ var TUG_PUZZLES = [
 		"Tres leches cake",
 		[],
 		"",
-		"p-food/99",
+		"p-food/95",
 		"Desserts"
 	],
 	[
@@ -24333,7 +23548,7 @@ var TUG_PUZZLES = [
 		"Trifle",
 		[],
 		"",
-		"p-food/100",
+		"p-food/96",
 		"Desserts"
 	],
 	[
@@ -24342,7 +23557,7 @@ var TUG_PUZZLES = [
 		"Ube halaya",
 		[],
 		"",
-		"p-food/101",
+		"p-food/97",
 		"Desserts"
 	],
 	[
@@ -24351,152 +23566,8 @@ var TUG_PUZZLES = [
 		"Whoopie pie",
 		[],
 		"",
-		"p-food/102",
+		"p-food/98",
 		"Desserts"
-	],
-	[
-		"photo",
-		3,
-		"Callaloo and saltfish",
-		[],
-		"",
-		"p-food/174",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		3,
-		"Chicken soup",
-		[],
-		"",
-		"p-food/178",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		3,
-		"Fried chicken",
-		[],
-		"",
-		"p-food/194",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		3,
-		"Fried fish",
-		[],
-		"",
-		"p-food/196",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		3,
-		"Jamaican beef patty",
-		[],
-		"",
-		"p-food/206",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		3,
-		"Jamaican Blue Mountain Coffee",
-		[],
-		"",
-		"p-food/208",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		3,
-		"Oxtail stew",
-		[],
-		"",
-		"p-food/215",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		3,
-		"Pepper shrimp",
-		[],
-		"",
-		"p-food/218",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		3,
-		"Roasted breadfruit",
-		[],
-		"",
-		"p-food/223",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		3,
-		"Salt mackerel",
-		[],
-		"",
-		"p-food/227",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		3,
-		"Saltfish fritters",
-		[],
-		"",
-		"p-food/228",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		3,
-		"Soursop punch",
-		[],
-		"",
-		"p-food/232",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		3,
-		"Ting",
-		[],
-		"",
-		"p-food/242",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		3,
-		"Mackerel rundown",
-		[],
-		"",
-		"p-food/247",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		3,
-		"Fried dumpling",
-		[],
-		"",
-		"p-food/256",
-		"Jamaican food"
-	],
-	[
-		"photo",
-		3,
-		"Blue draws",
-		[],
-		"",
-		"p-food/258",
-		"Jamaican food"
 	],
 	[
 		"scramble",
@@ -29017,510 +28088,6 @@ var TUG_PUZZLES = [
 		"Apple"
 	],
 	[
-		"vowels",
-		1,
-		"Ackee and saltfish",
-		[],
-		"CK ND SLTFSH",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		1,
-		"Jerk chicken",
-		[],
-		"JRK CHCKN",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		1,
-		"Curry goat",
-		[],
-		"CRRY GT",
-		"",
-		"Jamaican food"
-	],
-	[
-		"scramble",
-		1,
-		"Oxtail",
-		[],
-		"AXIOLT",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Escovitch fish",
-		[],
-		"SCVTCH FSH",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		1,
-		"Brown stew chicken",
-		[],
-		"BRWN STW CHCKN",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		1,
-		"Rice and peas",
-		[],
-		"RC ND PS",
-		"",
-		"Jamaican food"
-	],
-	[
-		"scramble",
-		2,
-		"Festival",
-		[],
-		"ELTISAVF",
-		"",
-		"Jamaican food"
-	],
-	[
-		"scramble",
-		1,
-		"Bammy",
-		[],
-		"BMYMA",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		1,
-		"Beef patty",
-		[],
-		"BF PTTY",
-		"",
-		"Jamaican food"
-	],
-	[
-		"scramble",
-		2,
-		"Callaloo",
-		[],
-		"LAOLCALO",
-		"",
-		"Jamaican food"
-	],
-	[
-		"scramble",
-		2,
-		"Rundown",
-		[],
-		"NURDWON",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Mannish water",
-		[],
-		"MNNSH WTR",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Pepperpot soup",
-		[],
-		"PPPRPT SP",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Red peas soup",
-		[],
-		"RD PS SP",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Gungo peas soup",
-		[],
-		"GNG PS SP",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Cow foot soup",
-		[],
-		"CW FT SP",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		1,
-		"Fried plantain",
-		[],
-		"FRD PLNTN",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Roast breadfruit",
-		[],
-		"RST BRDFRT",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Peppered shrimp",
-		[],
-		"PPPRD SHRMP",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Stamp and go",
-		[],
-		"STMP ND G",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		1,
-		"Fried dumplings",
-		[],
-		"FRD DMPLNGS",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		3,
-		"Blue drawers",
-		[],
-		"BLDR WRS",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Cornmeal porridge",
-		[],
-		"CRNML PRRDG",
-		"",
-		"Jamaican food"
-	],
-	[
-		"scramble",
-		2,
-		"Gizzada",
-		[],
-		"GDAZIAZ",
-		"",
-		"Jamaican food"
-	],
-	[
-		"scramble",
-		1,
-		"Ackee",
-		[],
-		"ACEKE",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Banana fritters",
-		[],
-		"BNN FRTTRS",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Brown stew fish",
-		[],
-		"BRWN STW FSH",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Bun and cheese",
-		[],
-		"BN ND CHS",
-		"",
-		"Jamaican food"
-	],
-	[
-		"scramble",
-		1,
-		"Chocho",
-		[],
-		"HHCOOC",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Coconut drops",
-		[],
-		"CCNT DRPS",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Conch soup",
-		[],
-		"CNCH SP",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		1,
-		"Corned beef and cabbage",
-		[],
-		"CRND BF ND CBBG",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Cornmeal pudding",
-		[],
-		"CRNML PDDNG",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		1,
-		"Curry chicken",
-		[],
-		"CRRY CHCKN",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Grape-Nut ice cream",
-		[],
-		"GRPNT C CRM",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		3,
-		"Grater cake",
-		[],
-		"GR TRCK",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Green banana",
-		[],
-		"GRN BNN",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Hard dough bread",
-		[],
-		"HRD DGH BRD",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Irish moss",
-		[],
-		"RSH MSS",
-		"",
-		"Jamaican food"
-	],
-	[
-		"scramble",
-		3,
-		"Jackfruit",
-		[],
-		"RJFCKUITA",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Black cake",
-		[],
-		"BLCK CK",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		1,
-		"Jerk pork",
-		[],
-		"JRK PRK",
-		"",
-		"Jamaican food"
-	],
-	[
-		"scramble",
-		1,
-		"Mauby",
-		[],
-		"AMBYU",
-		"",
-		"Jamaican food"
-	],
-	[
-		"scramble",
-		3,
-		"Naseberry",
-		[],
-		"AESBRRYEN",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Peanut drops",
-		[],
-		"PNT DRPS",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Peanut porridge",
-		[],
-		"PNT PRRDG",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		1,
-		"Pumpkin soup",
-		[],
-		"PMPKN SP",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		1,
-		"Scotch bonnet",
-		[],
-		"SCTCH BNNT",
-		"",
-		"Jamaican food"
-	],
-	[
-		"scramble",
-		1,
-		"Sorrel",
-		[],
-		"OSRLER",
-		"",
-		"Jamaican food"
-	],
-	[
-		"scramble",
-		2,
-		"Soursop",
-		[],
-		"UORPSSO",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		3,
-		"Star apple",
-		[],
-		"STR PPL",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		1,
-		"Steamed cabbage",
-		[],
-		"STMD CBBG",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Steamed fish",
-		[],
-		"STMD FSH",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Sweet potato pudding",
-		[],
-		"SWT PTT PDDNG",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Tamarind balls",
-		[],
-		"TMRND BLLS",
-		"",
-		"Jamaican food"
-	],
-	[
 		"scramble",
 		3,
 		"Annihilus",
@@ -29582,123 +28149,6 @@ var TUG_PUZZLES = [
 		"DZEZARL",
 		"",
 		"Marvel"
-	],
-	[
-		"vowels",
-		1,
-		"Boiled dumplings",
-		[],
-		"BLD DMPLNGS",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		1,
-		"Carrot juice",
-		[],
-		"CRRT JC",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Chicken foot soup",
-		[],
-		"CHCKN FT SP",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		3,
-		"Curry conch",
-		[],
-		"CRRYC NCH",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Curry lobster",
-		[],
-		"CRRY LBSTR",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		1,
-		"Curry shrimp",
-		[],
-		"CRRY SHRMP",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Ginger beer",
-		[],
-		"GNGR BR",
-		"",
-		"Jamaican food"
-	],
-	[
-		"scramble",
-		1,
-		"Guava",
-		[],
-		"VUGAA",
-		"",
-		"Jamaican food"
-	],
-	[
-		"scramble",
-		1,
-		"Mango",
-		[],
-		"GNMAO",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Pepper steak",
-		[],
-		"PPPR STK",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
-		"Rum raisin ice cream",
-		[],
-		"RM RSN C CRM",
-		"",
-		"Jamaican food"
-	],
-	[
-		"scramble",
-		2,
-		"Scallion",
-		[],
-		"LLSOANCI",
-		"",
-		"Jamaican food"
-	],
-	[
-		"scramble",
-		1,
-		"Thyme",
-		[],
-		"TEHMY",
-		"",
-		"Jamaican food"
 	],
 	[
 		"vowels",
@@ -32365,15 +30815,6 @@ var TUG_PUZZLES = [
 		"Desserts"
 	],
 	[
-		"vowels",
-		2,
-		"Jamaican sweet potato pudding",
-		[],
-		"JMCN SWT PTT PDDNG",
-		"",
-		"Desserts"
-	],
-	[
 		"scramble",
 		1,
 		"Kheer",
@@ -32696,150 +31137,6 @@ var TUG_PUZZLES = [
 		"ILTEFR",
 		"",
 		"Desserts"
-	],
-	[
-		"vowels",
-		3,
-		"Callaloo and saltfish",
-		[],
-		"CLL L NDSLTFSH",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		3,
-		"Chicken soup",
-		[],
-		"CHCKN SP",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		3,
-		"Fried chicken",
-		[],
-		"FRD CHCKN",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		3,
-		"Fried fish",
-		[],
-		"FR DFSH",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		3,
-		"Jamaican beef patty",
-		[],
-		"JMC NBFP TTY",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		3,
-		"Jamaican Blue Mountain Coffee",
-		[],
-		"JMC NB LMNTN CFF",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		3,
-		"Oxtail stew",
-		[],
-		"XTL STW",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		3,
-		"Pepper shrimp",
-		[],
-		"PPPRSH RMP",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		3,
-		"Roasted breadfruit",
-		[],
-		"RSTDB RDFRT",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		3,
-		"Salt mackerel",
-		[],
-		"SL TMCKRL",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		3,
-		"Saltfish fritters",
-		[],
-		"SLTFSHFR TTRS",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		3,
-		"Soursop punch",
-		[],
-		"SRSP PNCH",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		3,
-		"Mackerel rundown",
-		[],
-		"MCKRLR NDWN",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		3,
-		"Pepper pot soup",
-		[],
-		"PP PR PTSP",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		3,
-		"Fried dumpling",
-		[],
-		"FR DDMPLNG",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		3,
-		"Blue draws",
-		[],
-		"BLD RWS",
-		"",
-		"Jamaican food"
 	],
 	[
 		"scramble",
@@ -38658,15 +36955,6 @@ var TUG_PUZZLES = [
 	[
 		"vowels",
 		2,
-		"Blue Mountain coffee",
-		[],
-		"BL MNTN CFF",
-		"",
-		"Jamaican food"
-	],
-	[
-		"vowels",
-		2,
 		"The Bernie Mac Show",
 		[],
 		"TH BRN MC SHW",
@@ -39682,7 +37970,6 @@ var PICTURE_PACKS = {
 			["Bread and butter pudding", "Desserts"],
 			["Bread pudding", "Desserts"],
 			["Brigadeiro", "Desserts"],
-			["Bulla cake", "Desserts"],
 			["Bundt cake", "Desserts"],
 			["Cake pop", "Desserts"],
 			["Canelé", "Desserts"],
@@ -39713,13 +38000,11 @@ var PICTURE_PACKS = {
 			["Fruitcake", "Desserts"],
 			["Fudge", "Desserts"],
 			["Funnel cake", "Desserts"],
-			["Gizzada", "Desserts"],
 			["Gulab jamun", "Desserts"],
 			["Halo-halo", "Desserts"],
 			["Ice cream sundae", "Desserts"],
 			["Ice pop", "Desserts"],
 			["Jalebi", "Desserts"],
-			["Jamaican sweet potato pudding", "Desserts"],
 			["Jell-O", "Desserts"],
 			["Key lime pie", "Desserts"],
 			["Kheer", "Desserts"],
@@ -39760,7 +38045,6 @@ var PICTURE_PACKS = {
 			["Sticky toffee pudding", "Desserts"],
 			["Swiss roll", "Desserts"],
 			["Taiyaki", "Desserts"],
-			["Tamarind balls", "Desserts"],
 			["Tangyuan", "Desserts"],
 			["Tiramisu", "Desserts"],
 			["Toffee", "Desserts"],
@@ -39831,99 +38115,6 @@ var PICTURE_PACKS = {
 			["Blow Pop", "Candy"],
 			["Candy cigarettes", "Candy"],
 			["Kit Kat", "Candy"],
-			["Ackee and saltfish", "Jamaican Food"],
-			["Ackee", "Jamaican Food"],
-			["Bammy", "Jamaican Food"],
-			["Banana fritters", "Jamaican Food"],
-			["Boiled dumplings", "Jamaican Food"],
-			["Brown stew chicken", "Jamaican Food"],
-			["Brown stew fish", "Jamaican Food"],
-			["Bun and cheese", "Jamaican Food"],
-			["Callaloo and saltfish", "Jamaican Food"],
-			["Callaloo", "Jamaican Food"],
-			["Carrot juice", "Jamaican Food"],
-			["Chicken foot soup", "Jamaican Food"],
-			["Chicken soup", "Jamaican Food"],
-			["Chocho", "Jamaican Food"],
-			["Coco bread", "Jamaican Food"],
-			["Coconut drops", "Jamaican Food"],
-			["Conch soup", "Jamaican Food"],
-			["Corned beef and cabbage", "Jamaican Food"],
-			["Cornmeal porridge", "Jamaican Food"],
-			["Cornmeal pudding", "Jamaican Food"],
-			["Curry chicken", "Jamaican Food"],
-			["Curry conch", "Jamaican Food"],
-			["Curry goat", "Jamaican Food"],
-			["Curry lobster", "Jamaican Food"],
-			["Curry shrimp", "Jamaican Food"],
-			["Escovitch fish", "Jamaican Food"],
-			["Festival", "Jamaican Food"],
-			["Fish tea", "Jamaican Food"],
-			["Fried chicken", "Jamaican Food"],
-			["Fried dumplings", "Jamaican Food"],
-			["Fried fish", "Jamaican Food"],
-			["Fried plantain", "Jamaican Food"],
-			["Ginger beer", "Jamaican Food"],
-			["Grape-nut ice cream", "Jamaican Food"],
-			["Grater cake", "Jamaican Food"],
-			["Green banana", "Jamaican Food"],
-			["Guava", "Jamaican Food"],
-			["Hard dough bread", "Jamaican Food"],
-			["Irish moss drink", "Jamaican Food"],
-			["Jackfruit", "Jamaican Food"],
-			["Jamaican beef patty", "Jamaican Food"],
-			["Jamaican black cake", "Jamaican Food"],
-			["Jamaican Blue Mountain Coffee", "Jamaican Food"],
-			["Jerk chicken", "Jamaican Food"],
-			["Jerk pork", "Jamaican Food"],
-			["Mango", "Jamaican Food"],
-			["Mannish water", "Jamaican Food"],
-			["Mauby", "Jamaican Food"],
-			["Naseberry", "Jamaican Food"],
-			["Oxtail stew", "Jamaican Food"],
-			["Peanut drops", "Jamaican Food"],
-			["Peanut porridge", "Jamaican Food"],
-			["Pepper shrimp", "Jamaican Food"],
-			["Pepper steak", "Jamaican Food"],
-			["Pumpkin soup", "Jamaican Food"],
-			["Red peas soup", "Jamaican Food"],
-			["Rice and peas", "Jamaican Food"],
-			["Roasted breadfruit", "Jamaican Food"],
-			["Rock cake", "Jamaican Food"],
-			["Rum raisin ice cream", "Jamaican Food"],
-			["Run down", "Jamaican Food"],
-			["Salt mackerel", "Jamaican Food"],
-			["Saltfish fritters", "Jamaican Food"],
-			["Scallion", "Jamaican Food"],
-			["Scotch bonnet", "Jamaican Food"],
-			["Sorrel", "Jamaican Food"],
-			["Soursop punch", "Jamaican Food"],
-			["Soursop", "Jamaican Food"],
-			["Spice bun", "Jamaican Food"],
-			["Stamp and go", "Jamaican Food"],
-			["Star apple", "Jamaican Food"],
-			["Steamed cabbage", "Jamaican Food"],
-			["Steamed fish", "Jamaican Food"],
-			["Stew peas", "Jamaican Food"],
-			["Sweet potato pudding", "Jamaican Food"],
-			["Thyme", "Jamaican Food"],
-			["Ting", "Jamaican Food"],
-			["Toto", "Jamaican Food"],
-			["Yam", "Jamaican Food"],
-			["Oxtail with butter beans", "Jamaican Food"],
-			["Beef patty", "Jamaican Food"],
-			["Mackerel rundown", "Jamaican Food"],
-			["Pepper pot soup", "Jamaican Food"],
-			["Red pea soup", "Jamaican Food"],
-			["Gungo peas soup", "Jamaican Food"],
-			["Cow foot soup", "Jamaican Food"],
-			["Roast breadfruit", "Jamaican Food"],
-			["Peppered shrimp", "Jamaican Food"],
-			["Blue drawers", "Jamaican Food"],
-			["Jamaican patty", "Jamaican Food"],
-			["Fried dumpling", "Jamaican Food"],
-			["Ital stew", "Jamaican Food"],
-			["Blue draws", "Jamaican Food"],
 			["Sunny side up", "Eggs"],
 			["Poached", "Eggs"],
 			["Hard boiled", "Eggs"],
@@ -43609,9 +41800,8 @@ var NAMES = [
 	["Zimbabwe’s longtime president who left office in 2017.", "Robert Mugabe"],
 	["The first president of independent Kenya.", "Jomo Kenyatta"],
 	["Jamaican Pan-African leader who founded the UNIA.", "Marcus Garvey"],
-	["Jamaican prime minister and son of Norman Manley.", "Michael Manley"],
-	["The first prime minister of independent Jamaica.", "Alexander Bustamante"],
-	["National heroine of Jamaica and leader of the Windward Maroons.", "Queen Nanny"],
+	["Indian independence leader known for nonviolent protest.", "Mahatma Gandhi"],
+	["British prime minister through most of World War II.", "Winston Churchill"],
 	["South American independence leader known as El Libertador.", "Simón Bolívar"],
 	["British king during World War II and father of Elizabeth II.", "George VI"],
 	["Last active ruler of the Ptolemaic Kingdom of Egypt.", "Cleopatra"],
@@ -44852,96 +43042,6 @@ var LB_PHRASES = [
 		"lv": "challenging",
 		"cat": "Video Games",
 		"p": "ROBLOX"
-	},
-	{
-		"id": "lb-ackee-and-saltfish",
-		"lv": "medium",
-		"cat": "Jamaican Food",
-		"p": "ACKEE AND SALTFISH"
-	},
-	{
-		"id": "lb-jerk-chicken",
-		"lv": "medium",
-		"cat": "Jamaican Food",
-		"p": "JERK CHICKEN"
-	},
-	{
-		"id": "lb-curry-goat",
-		"lv": "challenging",
-		"cat": "Jamaican Food",
-		"p": "CURRY GOAT"
-	},
-	{
-		"id": "lb-oxtail-and-butter-beans",
-		"lv": "challenging",
-		"cat": "Jamaican Food",
-		"p": "OXTAIL AND BUTTER BEANS"
-	},
-	{
-		"id": "lb-beef-patty-and-coco-bread",
-		"lv": "challenging",
-		"cat": "Jamaican Food",
-		"p": "BEEF PATTY AND COCO BREAD"
-	},
-	{
-		"id": "lb-rice-and-peas",
-		"lv": "medium",
-		"cat": "Jamaican Food",
-		"p": "RICE AND PEAS"
-	},
-	{
-		"id": "lb-fried-plantain",
-		"lv": "challenging",
-		"cat": "Jamaican Food",
-		"p": "FRIED PLANTAIN"
-	},
-	{
-		"id": "lb-bammy",
-		"lv": "hard",
-		"cat": "Jamaican Food",
-		"p": "BAMMY"
-	},
-	{
-		"id": "lb-festival",
-		"lv": "hard",
-		"cat": "Jamaican Food",
-		"p": "FESTIVAL"
-	},
-	{
-		"id": "lb-escovitch-fish",
-		"lv": "hard",
-		"cat": "Jamaican Food",
-		"p": "ESCOVITCH FISH"
-	},
-	{
-		"id": "lb-stew-peas",
-		"lv": "challenging",
-		"cat": "Jamaican Food",
-		"p": "STEW PEAS"
-	},
-	{
-		"id": "lb-gizzada",
-		"lv": "hard",
-		"cat": "Jamaican Food",
-		"p": "GIZZADA"
-	},
-	{
-		"id": "lb-blue-drawers",
-		"lv": "hard",
-		"cat": "Jamaican Food",
-		"p": "BLUE DRAWERS"
-	},
-	{
-		"id": "lb-callaloo",
-		"lv": "challenging",
-		"cat": "Jamaican Food",
-		"p": "CALLALOO"
-	},
-	{
-		"id": "lb-breadfruit",
-		"lv": "challenging",
-		"cat": "Jamaican Food",
-		"p": "BREADFRUIT"
 	},
 	{
 		"id": "lb-dunkaroos",
@@ -48086,7 +46186,7 @@ var GS_QUESTIONS = [
 		"a": "✓ RIGHT as written",
 		"prompt": "Right or wrong? If it is wrong, say it correctly",
 		"kind": "rw",
-		"show": "My grandma cooks the best curry goat."
+		"show": "My grandma cooks the best pot roast."
 	},
 	{
 		"id": "tw-gr-025",
@@ -48698,10 +46798,10 @@ var GS_QUESTIONS = [
 		"id": "tw-gr-082",
 		"t": "fixit",
 		"lvl": 3,
-		"a": "Walking into the kitchen, we smelled the curry goat. Whoever cooked it deserves an award. Dad and I lay on the couch for an hour after.",
+		"a": "Walking into the kitchen, we smelled the pot roast. Whoever cooked it deserves an award. Dad and I lay on the couch for an hour after.",
 		"prompt": "Fix the paragraph: how many mistakes? Find every one",
 		"kind": "para",
-		"show": "Walking into the kitchen, the smell of curry goat hit us. Whomever cooked it deserves an award. Me and Dad laid on the couch for an hour after.",
+		"show": "Walking into the kitchen, the smell of pot roast hit us. Whomever cooked it deserves an award. Me and Dad laid on the couch for an hour after.",
 		"fixes": [
 			"dangling modifier (the smell wasn't walking)",
 			"Whomever → Whoever",
@@ -52492,222 +50592,222 @@ var MV_CARDS = [
 	],
 	[
 		"candy",
-		"p-food/136",
+		"p-food/132",
 		"Fun Dip"
 	],
 	[
 		"candy",
-		"p-food/125",
+		"p-food/121",
 		"Big League Chew"
 	],
 	[
 		"candy",
-		"p-food/153",
+		"p-food/149",
 		"Ring Pop"
 	],
 	[
 		"candy",
-		"p-food/131",
+		"p-food/127",
 		"Dunkaroos"
 	],
 	[
 		"candy",
-		"p-food/137",
+		"p-food/133",
 		"Gushers"
 	],
 	[
 		"candy",
-		"p-food/133",
+		"p-food/129",
 		"Fruit by the Foot"
 	],
 	[
 		"candy",
-		"p-food/140",
+		"p-food/136",
 		"Kinder Surprise"
 	],
 	[
 		"candy",
-		"p-food/123",
+		"p-food/119",
 		"Airheads"
 	],
 	[
 		"candy",
-		"p-food/141",
+		"p-food/137",
 		"Laffy Taffy"
 	],
 	[
 		"candy",
-		"p-food/156",
+		"p-food/152",
 		"Sour Patch Kids"
 	],
 	[
 		"candy",
-		"p-food/127",
+		"p-food/123",
 		"Butterfinger"
 	],
 	[
 		"candy",
-		"p-food/161",
+		"p-food/157",
 		"Skittles"
 	],
 	[
 		"candy",
-		"p-food/132",
+		"p-food/128",
 		"Everlasting Gobstopper"
 	],
 	[
 		"candy",
-		"p-food/150",
+		"p-food/146",
 		"Pop Rocks"
 	],
 	[
 		"candy",
-		"p-food/162",
+		"p-food/158",
 		"Candy necklace"
 	],
 	[
 		"candy",
-		"p-food/128",
+		"p-food/124",
 		"Candy Buttons"
 	],
 	[
 		"candy",
-		"p-food/146",
+		"p-food/142",
 		"Nik-L-Nip"
 	],
 	[
 		"candy",
-		"p-food/149",
+		"p-food/145",
 		"Pixy Stix"
 	],
 	[
 		"candy",
-		"p-food/145",
+		"p-food/141",
 		"Mike and Ike"
 	],
 	[
 		"candy",
-		"p-food/158",
+		"p-food/154",
 		"Swedish Fish"
 	],
 	[
 		"candy",
-		"p-food/126",
+		"p-food/122",
 		"Bottle Caps"
 	],
 	[
 		"candy",
-		"p-food/157",
+		"p-food/153",
 		"Starburst"
 	],
 	[
 		"candy",
-		"p-food/159",
+		"p-food/155",
 		"Tootsie Pop"
 	],
 	[
 		"candy",
-		"p-food/163",
+		"p-food/159",
 		"Blow Pop"
 	],
 	[
 		"candy",
-		"p-food/134",
+		"p-food/130",
 		"Fruit Roll-Ups"
 	],
 	[
 		"candy",
-		"p-food/164",
+		"p-food/160",
 		"Candy cigarettes"
 	],
 	[
 		"candy",
-		"p-food/130",
+		"p-food/126",
 		"Cookies 'n' Creme"
 	],
 	[
 		"candy",
-		"p-food/160",
+		"p-food/156",
 		"Twix"
 	],
 	[
 		"candy",
-		"p-food/165",
+		"p-food/161",
 		"Kit Kat"
 	],
 	[
 		"candy",
-		"p-food/144",
+		"p-food/140",
 		"M&M's"
 	],
 	[
 		"candy",
-		"p-food/155",
+		"p-food/151",
 		"Snickers"
 	],
 	[
 		"candy",
-		"p-food/122",
+		"p-food/118",
 		"100 Grand"
 	],
 	[
 		"candy",
-		"p-food/139",
+		"p-food/135",
 		"Jolly Rancher"
 	],
 	[
 		"candy",
-		"p-food/147",
+		"p-food/143",
 		"Now and Later"
 	],
 	[
 		"candy",
-		"p-food/142",
+		"p-food/138",
 		"Lemonheads"
 	],
 	[
 		"candy",
-		"p-food/129",
+		"p-food/125",
 		"Chupa Chups"
 	],
 	[
 		"candy",
-		"p-food/154",
+		"p-food/150",
 		"Runts"
 	],
 	[
 		"candy",
-		"p-food/124",
+		"p-food/120",
 		"Bazooka"
 	],
 	[
 		"candy",
-		"p-food/135",
+		"p-food/131",
 		"Fruit Stripe"
 	],
 	[
 		"candy",
-		"p-food/143",
+		"p-food/139",
 		"Life Savers"
 	],
 	[
 		"candy",
-		"p-food/148",
+		"p-food/144",
 		"Pez"
 	],
 	[
 		"candy",
-		"p-food/151",
+		"p-food/147",
 		"Razzles"
 	],
 	[
 		"candy",
-		"p-food/138",
+		"p-food/134",
 		"Hershey's Kisses"
 	],
 	[
 		"candy",
-		"p-food/152",
+		"p-food/148",
 		"Reese's Peanut Butter Cups"
 	],
 	[
@@ -60069,11 +58169,6 @@ var IMPOSTER_PACKS = [
 		hint: "The Sketch It crew pack."
 	},
 	{
-		id: "jamaica",
-		label: "Jamaican yard",
-		hint: "The Sketch It Jamaica pack."
-	},
-	{
 		id: "classics",
 		label: "Black American classics",
 		hint: "The Sketch It classics pack."
@@ -60810,11 +58905,6 @@ var ALL_GAMES = [
 				id: "crew",
 				label: "Our crew",
 				hint: "Blow dryer, salon chair, lace front, slam dunk…"
-			},
-			{
-				id: "jamaica",
-				label: "Jamaican yard",
-				hint: "Jerk chicken, ackee and saltfish, dutch pot…"
 			},
 			{
 				id: "classics",

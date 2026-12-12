@@ -310,7 +310,7 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       title: 'Rules',
       items: [
         'Double-six set, 7 tiles each. Play a tile that matches one of the open ends.',
-        'Four players: every tile is dealt. If you can’t play, you pass (the Jamaican block game).',
+        'Four players: every tile is dealt. If you can’t play, you pass.',
         'Two or three players: if you can’t play, you draw from the boneyard until you can.',
         'The first hand opens with the double six (or the highest double). After that, the last hand’s winner leads.',
         'First to play every tile wins the hand — domino! If nobody can play, the lowest pip count wins.',

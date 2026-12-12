@@ -213,7 +213,7 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       title: 'Rules',
       items: [
         'One device is the Game Master. A sentence, paragraph or word appears. Buzz and fix it out loud. Medium 200, Challenging 400, Hard 600.',
-        'Right or wrong? Some sentences are already correct. Say "right" only if you are sure. If it is wrong, say the whole sentence correctly.',
+        'Right or wrong? Find the mistake and say the whole sentence correctly. Say "right" only if you are sure there is none.',
         'Fix the paragraph: catch every mistake. A partial answer scores for each mistake found and ends the question. Finish the phrase: pick the word that belongs. Spot the mistake: say what is wrong and fix it.',
         'Wrong: lose half and you are locked out. The others get a steal for half; a wrong steal loses half.',
         'Matched levels: questions rotate between players at each one’s level, and that player gets a head start before the other buzzers go live.',

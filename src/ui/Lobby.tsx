@@ -36,23 +36,49 @@ export function Lobby({ onPick, onCreateRoom, onJoin, onStats }: { onPick: (game
       <header className="lobby-head">
         <h1>Porchlight</h1>
         <p>Play together on one screen, or create a room so family can join from their own phones.</p>
-        <div className="lobby-actions">
-          {onCreateRoom && (
-            <button className="lobby-btn solid" onClick={onCreateRoom}>
-              Create a room
-            </button>
-          )}
-          {onJoin && (
-            <button className="lobby-btn solid" onClick={onJoin}>
-              Join a room
-            </button>
-          )}
-          {onStats && (
-            <button className="lobby-btn" onClick={onStats}>
-              Player stats
-            </button>
-          )}
-        </div>
+        {(onCreateRoom || onJoin || onStats) && (
+          <section className="room-first" aria-label="Room-first play">
+            <div className="rf-head">
+              <span className="rf-eyebrow">Room-first play</span>
+              <span className="rf-pill">
+                <i aria-hidden /> Instant · No login
+              </span>
+            </div>
+            {onCreateRoom && (
+              <button className="rf-create" onClick={onCreateRoom}>
+                <span className="rf-create-label">
+                  <svg aria-hidden viewBox="0 0 24 24" width="20" height="20">
+                    <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" />
+                    <path d="M12 8v8M8 12h8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                  </svg>
+                  Create a room
+                </span>
+                <span className="rf-create-hint" aria-hidden>
+                  Get code →
+                </span>
+              </button>
+            )}
+            <div className="rf-row">
+              {onJoin && (
+                <button className="rf-join" onClick={onJoin}>
+                  <svg aria-hidden viewBox="0 0 24 24" width="18" height="18">
+                    <rect x="3.5" y="5.5" width="17" height="13" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2" />
+                    <path d="M7 12h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                  </svg>
+                  Join a room
+                </button>
+              )}
+              {onStats && (
+                <button className="rf-stats" onClick={onStats}>
+                  <svg aria-hidden viewBox="0 0 24 24" width="18" height="18">
+                    <path d="M6 18v-6M12 18V6M18 18v-9" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+                  </svg>
+                  Player stats
+                </button>
+              )}
+            </div>
+          </section>
+        )}
       </header>
 
       <div className="lobby-search">

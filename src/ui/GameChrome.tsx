@@ -6,8 +6,8 @@ import { commit, generateSecret, verify, type Commitment } from '../engine/fairp
 import { Icon } from './Icon';
 import { colourHex, type PlayerProfile } from './players';
 
-export function seatStyle(p: PlayerProfile): CSSProperties {
-  return { '--seat': colourHex(p.colour) } as CSSProperties;
+export function seatStyle(p: PlayerProfile, colour = colourHex(p.colour)): CSSProperties {
+  return { '--seat': colour } as CSSProperties;
 }
 
 /**
@@ -30,6 +30,7 @@ export function PlayerBar({
   seats,
   active,
   badges = {},
+  seatColours,
   mySeat,
   activeLabel,
 }: {
@@ -37,6 +38,7 @@ export function PlayerBar({
   seats: SeatController[];
   active: Seat | null;
   badges?: Record<number, string>;
+  seatColours?: readonly string[];
   /** This device's seat in a room; leave out on one shared screen. */
   mySeat?: Seat;
   /** Overrides the label on the active card (default: "Your turn" or "Active"). */
@@ -46,9 +48,9 @@ export function PlayerBar({
   return (
     <ul className="player-bar strong-turn">
       {profiles.map((p, i) => (
-        <li key={i} className={`player-chip ${active === i ? 'active' : ''}`} style={seatStyle(p)} aria-current={active === i ? 'step' : undefined}>
+        <li key={i} className={`player-chip ${active === i ? 'active' : ''}`} style={seatStyle(p, seatColours?.[i])} aria-current={active === i ? 'step' : undefined}>
           <span className="seat-badge small">
-            <Icon id={p.icon} size={20} />
+            <Icon id={p.icon} size={24} />
           </span>
           <span className="chip-text">
             <span className="chip-name">{p.name}</span>
@@ -148,12 +150,14 @@ export function LockBadge({
 export function ResultPanel({
   status,
   profiles,
+  seatColours,
   onAgain,
   onExit,
   children,
 }: {
   status: GameStatus;
   profiles: PlayerProfile[];
+  seatColours?: readonly string[];
   /** Absent in an online room for everyone but the host. */
   onAgain?: () => void;
   onExit: () => void;
@@ -166,10 +170,12 @@ export function ResultPanel({
       : status.winners.length === 1
         ? `${profiles[status.winners[0]!]?.name ?? 'Someone'} wins!`
         : `${status.winners.map((w) => profiles[w]?.name).join(' & ')} win!`;
-  const winner = status.kind === 'won' && status.winners.length === 1 ? profiles[status.winners[0]!] : undefined;
+  const winnerSeat = status.kind === 'won' && status.winners.length === 1 ? status.winners[0] : undefined;
+  const winner = winnerSeat === undefined ? undefined : profiles[winnerSeat];
   return (
     <div className="result" role="status">
-      <div className="result-card" style={winner ? seatStyle(winner) : undefined}>
+      <div className="result-card" style={winner && winnerSeat !== undefined ? seatStyle(winner, seatColours?.[winnerSeat]) : undefined}>
+        <span className="result-eyebrow">{status.kind === 'draw' ? 'Round complete' : 'Match complete'}</span>
         {winner && (
           <span className="seat-badge big">
             <Icon id={winner.icon} size={40} />
@@ -183,7 +189,7 @@ export function ResultPanel({
               Play again
             </button>
           ) : (
-            <p className="note">Waiting for the host to play again.</p>
+            <p className="note result-wait">Waiting for the host to play again.</p>
           )}
           <button className="secondary" onClick={onExit}>
             Games

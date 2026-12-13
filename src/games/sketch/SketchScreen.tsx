@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type RefObject } from 'react';
 import type { SeatController } from '../../engine/session';
 import { cryptoRng } from '../../engine/rng';
-import { PlayerBar, ResultPanel, TurnTimer } from '../../ui/GameChrome';
+import { PlayerBar, ResultPanel } from '../../ui/GameChrome';
 import type { PlayerProfile } from '../../ui/players';
 import { play } from '../../ui/sound';
 import { SketchCanvas, Tools } from './Canvas';
-import { DRAWER_POINTS, ROUND_MS, createGame, giveUp, markCorrect, nextRound, skipWord, startDrawing, tick, winners, type SketchState, type Stroke } from './rules';
+import { DRAWER_POINTS, ROUND_MS, canSkipWord, createGame, giveUp, issuedPrompts, markCorrect, nextRound, skipWord, startDrawing, tick, winners, type SketchState, type Stroke } from './rules';
 
 /** "Game Boy" → "_ _ _ _   _ _ _" so guessers know the shape of the answer. */
 export function blanks(word: string): string {
@@ -20,16 +20,18 @@ export function SketchScreen({
   seats,
   timerOn,
   words,
+  promptHistory,
   onExit,
 }: {
   profiles: PlayerProfile[];
   seats: SeatController[];
   timerOn: boolean;
   words: string[];
+  promptHistory: RefObject<string[]>;
   onExit: () => void;
 }) {
-  const fresh = () => createGame(profiles.length, words, cryptoRng());
-  const [s, setS] = useState<SketchState>(fresh);
+  const fresh = (history: string[]) => createGame(profiles.length, words, cryptoRng(), undefined, history);
+  const [s, setS] = useState<SketchState>(() => fresh(promptHistory.current));
   const [revealed, setRevealed] = useState(false);
   const [skipped, setSkipped] = useState(false);
   const [peek, setPeek] = useState(false);
@@ -37,6 +39,10 @@ export function SketchScreen({
   const [ink, setInk] = useState('#111827');
   const [brush, setBrush] = useState(0.018);
   const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (s.promptHistory) promptHistory.current = s.promptHistory;
+  }, [s.promptHistory, promptHistory]);
 
   // Round clock.
   useEffect(() => {
@@ -73,23 +79,32 @@ export function SketchScreen({
     setS((cur) => nextRound(cur));
   };
   const restart = () => {
-    setS(fresh());
+    setS(fresh(issuedPrompts(s)));
     setStrokes([]);
     setRevealed(false);
     setSkipped(false);
   };
 
   return (
-    <main className="play theme-sketch">
-      <div className="play-bar">
-        <button className="ghost" onClick={onExit}>
-          ← Games
+    <main className="play theme-sketch sk-page">
+      <div className="play-bar sk-bar">
+        <button className="sk-back" onClick={onExit} aria-label="Back to games">
+          ‹
         </button>
-        <h1>
+        <h1 className="sk-title">
           Sketch It · Round {Math.min(s.round, s.totalRounds)} of {s.totalRounds}
         </h1>
       </div>
-      <PlayerBar profiles={profiles} seats={seats} active={s.phase === 'over' ? null : s.drawer} badges={badges} activeLabel={() => 'Drawing'} />
+      {s.phase === 'drawing' ? (
+        <details className="sk-panel sk-scores">
+          <summary>
+            Scores <span>{s.scores.map((v, i) => `${profiles[i]!.name} ${v}`).join(' · ')}</span>
+          </summary>
+          <PlayerBar profiles={profiles} seats={seats} active={s.drawer} badges={badges} activeLabel={() => 'Drawing'} />
+        </details>
+      ) : (
+        <PlayerBar profiles={profiles} seats={seats} active={s.phase === 'over' ? null : s.drawer} badges={badges} activeLabel={() => 'Drawing'} />
+      )}
 
       <ResultPanel status={status} profiles={profiles} onAgain={restart} onExit={onExit}>
         <p className="result-sub">{s.scores.map((v, i) => `${profiles[i]!.name} ${v}`).join(' · ')}</p>
@@ -114,7 +129,7 @@ export function SketchScreen({
                 <button className="primary" onClick={begin}>
                   Start drawing{timerOn ? ' (60 seconds)' : ''}
                 </button>
-                {!skipped && (
+                {!skipped && canSkipWord(s) && (
                   <button
                     className="secondary"
                     onClick={() => {
@@ -133,13 +148,26 @@ export function SketchScreen({
 
       {s.phase === 'drawing' && (
         <>
-          <TurnTimer remaining={s.endsAt === null ? null : Math.max(0, s.endsAt - now)} total={ROUND_MS} />
-          <div className="sk-status">
-            <span>
-              <b>{drawer.name}</b> is drawing
+          <div className="sk-statusrow">
+            <span className="sk-turnpill me">
+              <i aria-hidden /> ✎ {drawer.name} is drawing
             </span>
+            {s.endsAt !== null && (
+              <span className={`sk-clock ${Math.max(0, s.endsAt - now) <= 10000 ? 'low' : ''}`} role="timer" aria-label={`${Math.ceil(Math.max(0, s.endsAt - now) / 1000)} seconds left`}>
+                ◷ {Math.floor(Math.ceil(Math.max(0, s.endsAt - now) / 1000) / 60)}:{String(Math.ceil(Math.max(0, s.endsAt - now) / 1000) % 60).padStart(2, '0')}
+              </span>
+            )}
+          </div>
+          <section className="sk-prompt" aria-label="Secret word">
+            <div>
+              <span className="sk-label">Prompt</span>
+              <span className={`sk-promptword ${!peek ? 'hidden' : ''}`} aria-label={`${s.word.replace(/\s+/g, '').length} letters`}>
+                {peek ? s.word : blanks(s.word)}
+              </span>
+            </div>
             <button
-              className="sk-btn"
+              className="sk-hide"
+              aria-pressed={peek}
               onPointerDown={() => setPeek(true)}
               onPointerUp={() => setPeek(false)}
               onPointerLeave={() => setPeek(false)}
@@ -148,10 +176,14 @@ export function SketchScreen({
             >
               Hold to peek
             </button>
+          </section>
+          <div className="sk-canvaswrap">
+            <span className="sk-canvaspill">
+              Round {Math.min(s.round, s.totalRounds)} / {s.totalRounds} · Sketch It
+            </span>
+            <SketchCanvas strokes={strokes} onStroke={(st) => setStrokes((ss) => [...ss, st])} ink={ink} brush={brush} />
           </div>
-          <p className="sk-blanks" aria-label={`${s.word.replace(/\s+/g, '').length} letters`}>
-            {peek ? s.word : blanks(s.word)}
-          </p>
+          <Tools ink={ink} brush={brush} onInk={setInk} onBrush={setBrush} onUndo={() => setStrokes((ss) => ss.slice(0, -1))} onClear={() => setStrokes([])} />
           <section className="sk-who">
             <h2>Got it? Tap who guessed, in order:</h2>
             <div className="sk-names">
@@ -173,11 +205,9 @@ export function SketchScreen({
               )}
             </div>
           </section>
-          <SketchCanvas strokes={strokes} onStroke={(st) => setStrokes((ss) => [...ss, st])} ink={ink} brush={brush} />
-          <Tools ink={ink} brush={brush} onInk={setInk} onBrush={setBrush} onUndo={() => setStrokes((ss) => ss.slice(0, -1))} onClear={() => setStrokes([])} />
-          <div className="actions">
-            <button className="secondary" onClick={() => setS((cur) => giveUp(cur))}>
-              {s.correct.length ? 'End round' : 'Nobody got it — end round'}
+          <div className="sk-foot">
+            <button className="sk-done" onClick={() => setS((cur) => giveUp(cur))}>
+              {s.correct.length ? '✓ End round' : 'Nobody got it — end round'}
             </button>
           </div>
         </>

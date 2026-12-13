@@ -1,0 +1,199 @@
+import { useEffect, useState } from 'react';
+import { Chess, type PieceSymbol, type Square } from 'chess.js';
+import { play } from '../../ui/sound';
+import { opponent, rewardMove, startChessClock, switchChessClock, timeLeft, type ChessClock, type ChessMode, type Side } from './clock';
+import '../experienced.css';
+
+const MODES = [
+  { id: 'classic', title: 'Classic', note: 'Play without a clock.' },
+  { id: 'race', title: 'Chess Race', note: 'Set 10 or 15 minutes per side. Tap the clock after your move.' },
+  { id: 'press', title: 'Chess Press', note: 'Start with 5 minutes per side. Earn 30 seconds for a move, plus 60 more for a capture.' },
+] as const;
+const SIDES: Side[] = ['w', 'b'];
+const NAMES = { w: 'White', b: 'Black' };
+const PIECES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+const GLYPHS = { p: '♟', n: '♞', b: '♝', r: '♜', q: '♛', k: '♚' };
+const PROMOTIONS: PieceSymbol[] = ['q', 'r', 'b', 'n'];
+
+function minutesSeconds(milliseconds: number) {
+  const remaining = Math.ceil(milliseconds / 1000);
+  return `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, '0')}`;
+}
+
+function outcome(game: Chess) {
+  if (game.isCheckmate()) return `${NAMES[opponent(game.turn())]} wins by checkmate.`;
+  if (game.isStalemate()) return 'Draw by stalemate.';
+  if (game.isInsufficientMaterial()) return 'Draw by insufficient material.';
+  if (game.isThreefoldRepetition()) return 'Draw by repetition.';
+  if (game.isDrawByFiftyMoves()) return 'Draw by the fifty-move rule.';
+  return '';
+}
+
+export function ChessScreen({ onExit }: { onExit: () => void }) {
+  const [mode, setMode] = useState<ChessMode>('classic');
+  const [minutes, setMinutes] = useState<10 | 15>(10);
+  const [started, setStarted] = useState(false);
+  const [game, setGame] = useState(() => new Chess());
+  const [clock, setClock] = useState<ChessClock | null>(null);
+  const [pendingSwitch, setPendingSwitch] = useState(false);
+  const [time, setTime] = useState(0);
+  const [result, setResult] = useState('');
+  const [selected, setSelected] = useState<Square | null>(null);
+  const [last, setLast] = useState<Square[]>([]);
+  const [promotion, setPromotion] = useState<Square | null>(null);
+  const [award, setAward] = useState('');
+  const timed = mode !== 'classic';
+  const modeTitle = MODES.find((entry) => entry.id === mode)!.title;
+
+  useEffect(() => {
+    if (!clock || result) return;
+    const update = () => {
+      const now = Date.now();
+      setTime(now);
+      if (timeLeft(clock, clock.side, now) === 0) {
+        setResult(`${NAMES[opponent(clock.side)]} wins on time.`);
+      }
+    };
+    const timer = window.setInterval(update, 150);
+    return () => window.clearInterval(timer);
+  }, [clock, result]);
+
+  function start() {
+    const now = Date.now();
+    setGame(new Chess());
+    setClock(timed ? startChessClock(mode === 'press' ? 5 : minutes, now) : null);
+    setTime(now);
+    setResult('');
+    setPendingSwitch(false);
+    setSelected(null);
+    setLast([]);
+    setPromotion(null);
+    setAward('');
+    setStarted(true);
+  }
+
+  function flagAt(now: number) {
+    if (!clock || timeLeft(clock, clock.side, now) > 0) return false;
+    setTime(now);
+    setResult(`${NAMES[opponent(clock.side)]} wins on time.`);
+    return true;
+  }
+
+  const targets = selected && !pendingSwitch && !result ? game.moves({ square: selected, verbose: true }) : [];
+
+  function move(to: Square, promote?: PieceSymbol) {
+    if (!selected || result || pendingSwitch) return;
+    const now = Date.now();
+    if (flagAt(now)) return;
+    const legal = targets.filter((item) => item.to === to);
+    if (!legal.length) return;
+    if (legal.some((item) => item.promotion) && !promote) {
+      setPromotion(to);
+      return;
+    }
+    const played = game.move({ from: selected, to, promotion: promote });
+    setLast([played.from, played.to]);
+    setSelected(null);
+    setPromotion(null);
+    setTime(now);
+    play(played.captured ? 'capture' : 'move');
+    if (clock) {
+      setClock(rewardMove(clock, mode, Boolean(played.captured), now));
+      setAward(mode === 'press' ? (played.captured ? '+1:30 for capturing' : '+0:30 for moving') : '');
+    }
+    const end = outcome(game);
+    if (end) setResult(end);
+    else if (clock) setPendingSwitch(true);
+  }
+
+  function tap(square: Square) {
+    if (result || pendingSwitch || promotion || flagAt(Date.now())) return;
+    if (targets.some((item) => item.to === square)) move(square);
+    else setSelected(selected !== square && game.get(square)?.color === game.turn() ? square : null);
+  }
+
+  function handoff() {
+    if (!clock || !pendingSwitch || result) return;
+    const now = Date.now();
+    if (flagAt(now)) return;
+    setTime(now);
+    setClock(switchChessClock(clock, now));
+    setPendingSwitch(false);
+    setAward('');
+  }
+
+  if (!started) {
+    return (
+      <main className="setup strategy-page">
+        <div className="play-bar"><button className="re-back" onClick={onExit}>‹ Games</button><h1>Chess</h1></div>
+        <section className="strategy-panel">
+          <h2>Choose how to play</h2>
+          <p>Two players on one screen. Checkmate your opponent to win.</p>
+          <div className="strategy-modes" aria-label="Chess mode">
+            {MODES.map((entry) => (
+              <button key={entry.id} type="button" className="strategy-choice" aria-pressed={mode === entry.id} onClick={() => setMode(entry.id)}>
+                <strong>{entry.title}</strong><span>{entry.note}</span>
+              </button>
+            ))}
+          </div>
+          {mode === 'race' && <fieldset className="strategy-options">
+            <legend>Clock per player</legend>
+            {[10, 15].map((n) => (
+              <button key={n} className="chip" type="button" aria-pressed={minutes === n} onClick={() => setMinutes(n as 10 | 15)}>{n} minutes</button>
+            ))}
+          </fieldset>}
+          <button className="primary strategy-start" onClick={start}>Start {mode === 'classic' ? 'Classic' : modeTitle}</button>
+        </section>
+      </main>
+    );
+  }
+
+  const turnSide = pendingSwitch && clock ? clock.side : game.turn();
+  return (
+    <main className="play strategy-page chess-page">
+      <div className="play-bar">
+        <button className="re-back" onClick={() => { if (result || window.confirm('Leave this match?')) setStarted(false); }}>‹ Setup</button>
+        <h1>{mode === 'classic' ? 'Classic Chess' : modeTitle}</h1>
+      </div>
+      {clock && <div className="strategy-clocks">
+        {SIDES.map((side) => {
+          const active = !result && clock.side === side;
+          const pressable = active && pendingSwitch;
+          return (
+            <button className={`strategy-clock ${active ? 'active' : ''}`} key={side} disabled={!pressable}
+              aria-label={pressable ? `Switch clock after ${NAMES[side]} moves` : undefined} onClick={handoff}>
+              <span>{NAMES[side]}{active ? (pressable ? ' · Tap to switch' : ' · On the clock') : ''}</span>
+              <strong>{minutesSeconds(timeLeft(clock, side, time))}</strong>
+            </button>
+          );
+        })}
+      </div>}
+      <p className="strategy-turn" role="status">
+        {result || (pendingSwitch ? `${NAMES[turnSide]}, tap your clock to pass the turn.` : `${NAMES[turnSide]} to move${game.isCheck() ? ' · Check' : ''}`)}
+        {award && !result && <span>{award}</span>}
+      </p>
+      <div className="strategy-chess-board" aria-label="Chess board">
+        {game.board().flatMap((row, rank) => row.map((piece, file) => {
+          const square = `${'abcdefgh'[file]}${8 - rank}` as Square;
+          const target = targets.some((item) => item.to === square);
+          return (
+            <button key={square} disabled={Boolean(result) || pendingSwitch || promotion !== null} type="button"
+              className={`strategy-square ${(rank + file) % 2 ? 'dark' : 'light'} ${last.includes(square) ? 'last' : ''} ${target ? 'legal' : ''}`}
+              aria-label={`${square}${piece ? `, ${NAMES[piece.color]} ${PIECES[piece.type]}` : ''}${target ? ', legal move' : ''}`}
+              aria-pressed={selected === square} onClick={() => tap(square)}>
+              {piece && <span aria-hidden className={`strategy-chess-piece side-${piece.color}`}>{GLYPHS[piece.type]}</span>}
+            </button>
+          );
+        }))}
+      </div>
+      {promotion && !result && <section className="strategy-panel" aria-label="Promote pawn">
+        <h2>Promote your pawn</h2>
+        <div className="actions">
+          {PROMOTIONS.map((type) => <button key={type} className="chip" onClick={() => move(promotion, type)}>{PIECES[type]}</button>)}
+          <button className="chip" onClick={() => setPromotion(null)}>Cancel</button>
+        </div>
+      </section>}
+      {result && <button className="primary strategy-start" onClick={start}>Play again</button>}
+    </main>
+  );
+}

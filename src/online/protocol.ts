@@ -88,6 +88,7 @@ export type RoomRequest =
   /** Join as a table screen or spectator (games with a shared table, such as Spades). */
   | { action: 'watch'; code: string; name: string }
   | { action: 'view'; code: string }
+  | { action: 'identity'; code: string; icon: PlayerProfile['icon']; colour: PlayerProfile['colour'] }
   | { action: 'start'; code: string }
   /** Ends the current game; everyone returns to the room lobby. */
   | { action: 'lobby'; code: string }

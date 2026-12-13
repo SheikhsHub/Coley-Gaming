@@ -1,0 +1,63 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it } from 'vitest';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { WarPlaytest } from '../src/games/hold/WarPlaytest';
+
+afterEach(cleanup);
+
+describe('WarPlaytest and Hold or Release UI', () => {
+  it('defaults to 4 players and 10 rounds, supports Quick 7 and 2-player I Declare War', () => {
+    render(<WarPlaytest onExit={() => {}} />);
+    expect(screen.getByRole('heading', { name: 'Hold or Release' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '4 players' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Standard · 10' }).getAttribute('aria-pressed')).toBe('true');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Quick · 7' }));
+    expect(screen.getByRole('button', { name: 'Quick · 7' }).getAttribute('aria-pressed')).toBe('true');
+
+    fireEvent.click(screen.getByRole('button', { name: '2 players' }));
+    expect(screen.getByRole('heading', { name: 'I Declare War' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Start I Declare War' }));
+    expect(screen.getByRole('heading', { name: 'I Declare War' })).toBeTruthy();
+  });
+
+  it('keeps hands private behind handoff screens, locks cards face down, reveals, and transfers pile', () => {
+    render(<WarPlaytest onExit={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: '3 players' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Quick · 7' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start Hold or Release' }));
+
+    // Skip face-down deal
+    fireEvent.click(screen.getByRole('button', { name: 'Skip deal' }));
+
+    // Prep phase for 3 players: privacy handoff first, never showing card faces until Show my hand
+    for (let seat = 1; seat <= 3; seat++) {
+      expect(screen.getByText(`Pass to Player ${seat}`)).toBeTruthy();
+      expect(document.querySelector('[data-privacy-curtain="true"]')).toBeTruthy();
+      expect(document.querySelectorAll('.hp-hand .sp-card')).toHaveLength(0);
+      fireEvent.click(screen.getByRole('button', { name: 'Show my hand' }));
+      expect(document.querySelectorAll('.hp-hand .sp-card')).toHaveLength(13);
+      fireEvent.click(screen.getByRole('button', { name: 'Ready' }));
+    }
+
+    // Round 1 private picks: privacy curtain before every hand
+    for (let seat = 1; seat <= 3; seat++) {
+      expect(screen.getByText(`Pass to Player ${seat}`)).toBeTruthy();
+      expect(document.querySelectorAll('.hp-hand .sp-card')).toHaveLength(0);
+      fireEvent.click(screen.getByRole('button', { name: 'Show my hand' }));
+      const firstCard = document.querySelector<HTMLButtonElement>('.hp-hand button')!;
+      fireEvent.click(firstCard);
+      const lockBtn = screen.getByRole('button', { name: /^Lock / });
+      act(() => void fireEvent.click(lockBtn));
+    }
+
+    // Group reveal screen with locked design cues and zero revealed faces yet
+    expect(screen.getByText('All cards are in')).toBeTruthy();
+    expect(document.querySelectorAll('.hp-lock-seal')).toHaveLength(3);
+    expect(document.querySelectorAll('.hp-table .sp-card:not(.back)')).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reveal cards' }));
+    expect(document.querySelectorAll('.hp-table .sp-card:not(.back)')).toHaveLength(3);
+    expect(document.querySelector('.hp-transfer-banner')).toBeTruthy();
+  });
+});

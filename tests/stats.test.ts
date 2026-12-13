@@ -24,24 +24,24 @@ describe('saved player stats', () => {
   it('scores wins, losses and draws for person seats', () => {
     expect([...outcomes({ kind: 'won', winners: [0, 2] }, [0, 1, 2])]).toEqual([[0, 'win'], [1, 'loss'], [2, 'win']]);
     expect([...outcomes({ kind: 'draw' }, [0, 1])]).toEqual([[0, 'draw'], [1, 'draw']]);
-    expect(nameKey('  Dorian   COLEY ')).toBe('dorian coley');
+    expect(nameKey('  Rowan   REED ')).toBe('rowan reed');
   });
 
   it('locks in a name with a PIN, records results, and keeps the record across rooms and phones', async () => {
     const { svc, statsStore, advance } = setup();
-    const v = ok(await svc.handle('phone-a', { action: 'create', config: cfg('morris', ['remote', 'remote']), name: 'Dorian' }));
+    const v = ok(await svc.handle('phone-a', { action: 'create', config: cfg('morris', ['remote', 'remote']), name: 'Rowan' }));
     ok(await svc.handle('phone-b', { action: 'join', code: v.code, name: 'Bev' }));
     expect(await svc.handle('phone-a', { action: 'lockin', code: v.code, pin: '12' })).toMatchObject({ ok: false, error: expect.stringContaining('4 numbers') });
     const l = await svc.handle('phone-a', { action: 'lockin', code: v.code, pin: '4321' });
     expect(l).toMatchObject({ ok: true, notice: expect.stringContaining('stats start now') });
-    const me = ok(l).members.find((m) => m.name === 'Dorian')!;
+    const me = ok(l).members.find((m) => m.name === 'Rowan')!;
     expect(me.stats).toBe(true);
     expect(JSON.stringify(ok(l))).not.toContain('p1'); // the player id stays on the server
     expect(statsStore.players.get('p1')!.pinHash).not.toContain('4321');
-    // Play Morris against a computer seat to the end: Dorian's result is saved once.
+    // Play Morris against a computer seat to the end: Rowan's result is saved once.
     const { ONLINE_GAMES } = await import('../src/online/registry');
     const rules = ONLINE_GAMES.morris.rules;
-    const c = ok(await svc.handle('phone-a', { action: 'create', config: cfg('morris', ['remote', 'simple']), name: 'Dorian' }));
+    const c = ok(await svc.handle('phone-a', { action: 'create', config: cfg('morris', ['remote', 'simple']), name: 'Rowan' }));
     expect(c.members[0]!.stats).toBe(true); // same phone, same name: stats on without the PIN
     let g = ok(await svc.handle('phone-a', { action: 'start', code: c.code }));
     for (let i = 0; i < 5000 && g.phase === 'playing'; i++) {
@@ -59,12 +59,12 @@ describe('saved player stats', () => {
     ok(await svc.handle('phone-a', { action: 'tick', code: c.code }));
     expect(statsStore.rows).toHaveLength(1);
     const table = await svc.table();
-    expect(table).toMatchObject({ ok: true, players: [{ name: 'Dorian', games: { morris: {} } }] });
+    expect(table).toMatchObject({ ok: true, players: [{ name: 'Rowan', games: { morris: {} } }] });
     // A new phone needs the PIN; the right PIN continues the same record.
-    const d = ok(await svc.handle('phone-c', { action: 'create', config: cfg('morris', ['remote', 'remote']), name: 'dorian' }));
+    const d = ok(await svc.handle('phone-c', { action: 'create', config: cfg('morris', ['remote', 'remote']), name: 'rowan' }));
     expect(d.members[0]!.stats).toBeUndefined();
     expect(await svc.handle('phone-c', { action: 'lockin', code: d.code, pin: '0000' })).toMatchObject({ ok: false, error: expect.stringContaining('Wrong PIN') });
-    expect(await svc.handle('phone-c', { action: 'lockin', code: d.code, pin: '4321' })).toMatchObject({ ok: true, notice: expect.stringContaining('Welcome back, Dorian') });
+    expect(await svc.handle('phone-c', { action: 'lockin', code: d.code, pin: '4321' })).toMatchObject({ ok: true, notice: expect.stringContaining('Welcome back, Rowan') });
     expect(statsStore.players.size).toBe(1);
 
   });

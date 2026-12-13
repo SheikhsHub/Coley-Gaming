@@ -193,36 +193,78 @@ function toHex(bytes) {
 	return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 // src/ui/players.ts
-/**
-* Player identity: icon + colour. To add an icon, append to PLAYER_ICONS and
-* add its SVG drawing in Icon.tsx.
-*/
 var PLAYER_ICONS = [
 	{
-		id: "crown",
-		label: "Crown"
+		id: "lion",
+		label: "Lion · Silver"
 	},
 	{
 		id: "blow-dryer",
 		label: "Blow dryer"
 	},
 	{
-		id: "book",
-		label: "Book"
-	},
-	{
 		id: "basketball",
 		label: "Basketball"
 	},
 	{
-		id: "x",
-		label: "X"
+		id: "graduation-cap",
+		label: "Graduation cap"
 	},
 	{
-		id: "o",
-		label: "O"
+		id: "crown",
+		label: "Crown"
+	},
+	{
+		id: "keyboard",
+		label: "Keyboard"
+	},
+	{
+		id: "lightning",
+		label: "Lightning bolt"
+	},
+	{
+		id: "moon",
+		label: "Crescent moon"
+	},
+	{
+		id: "heart",
+		label: "Heart"
+	},
+	{
+		id: "flame",
+		label: "Flame"
+	},
+	{
+		id: "diamond",
+		label: "Diamond"
+	},
+	{
+		id: "controller",
+		label: "Game controller"
+	},
+	{
+		id: "phone",
+		label: "Phone"
+	},
+	{
+		id: "lion-pink",
+		label: "Lion · Pink"
+	},
+	{
+		id: "lion-yellow",
+		label: "Lion · Yellow"
+	},
+	{
+		id: "lion-red",
+		label: "Lion · Red"
 	}
 ];
+function isToken(id) {
+	return PLAYER_ICONS.some((icon) => icon.id === id);
+}
+function isPlayerIcon(id) {
+	return isToken(id) || id === "book" || id === "x" || id === "o";
+}
 var PLAYER_COLOURS = [
 	{
 		id: "pink",
@@ -263,6 +305,46 @@ var PLAYER_COLOURS = [
 		id: "green",
 		label: "Green",
 		hex: "#3a9d23"
+	},
+	{
+		id: "red",
+		label: "Red",
+		hex: "#d7283d"
+	},
+	{
+		id: "black",
+		label: "Black",
+		hex: "#161616"
+	},
+	{
+		id: "white",
+		label: "White",
+		hex: "#f5f3ec"
+	},
+	{
+		id: "lilac",
+		label: "Lilac",
+		hex: "#c5a1ed"
+	},
+	{
+		id: "navy",
+		label: "Navy",
+		hex: "#132447"
+	},
+	{
+		id: "sky",
+		label: "Sky blue",
+		hex: "#81cefa"
+	},
+	{
+		id: "brown",
+		label: "Brown",
+		hex: "#855334"
+	},
+	{
+		id: "lime",
+		label: "Lime",
+		hex: "#a6db4e"
 	}
 ];
 // src/games/uttt/rules.ts
@@ -3494,10 +3576,6 @@ var PICTURE_IDS = [
 	"p-flags",
 	"p-landmarks",
 	"p-food",
-	"p-logos",
-	"p-toons",
-	"p-heroes",
-	"p-faces",
 	"p-style",
 	"p-stuff",
 	"p-puzzles"
@@ -3515,10 +3593,6 @@ var PACK_LABELS = {
 	"p-flags": "Flags & Symbols",
 	"p-landmarks": "American Landmarks",
 	"p-food": "Food & Sweets",
-	"p-logos": "Logos",
-	"p-toons": "Cartoons & Video Games",
-	"p-heroes": "Heroes & Villains",
-	"p-faces": "Famous Faces",
 	"p-style": "Hair & Style",
 	"p-stuff": "Everyday Things",
 	"p-puzzles": "Picture Puzzles"
@@ -3526,19 +3600,19 @@ var PACK_LABELS = {
 // src/games/mystery/cases.ts
 /** The family, who appear as suspects in every family case. A player with one of these names plays themselves. */
 var FAMILY = [
-	"Dorian",
-	"Niah",
-	"Donyah",
-	"Terry",
-	"Shaheen",
-	"Eli",
-	"Grandma Yvonne",
-	"Sheikh",
-	"Cicero",
-	"Nyala",
-	"Kaden",
-	"Nicky",
-	"Phil"
+	"Rowan",
+	"Imani",
+	"Amara",
+	"Riley",
+	"Malik",
+	"Jules",
+	"Grandma Hazel",
+	"Avery",
+	"Ellis",
+	"Zora",
+	"Miles",
+	"Nico",
+	"Theo"
 ];
 var fam = (notes) => FAMILY.map((name) => ({
 	name,
@@ -3587,19 +3661,19 @@ var STORY_CASES = [
 			}
 		],
 		personas: fam({
-			Dorian: "Ran the music all day. Owes Reggie for the new speakers.",
-			Niah: "Brought the potato salad. Has wanted the sauce recipe for years.",
-			Donyah: "Asked Reggie for a loan last week. Got told no in front of everybody.",
-			Terry: "Lost the grill job to Reggie years ago. Still brings his own tongs.",
-			Shaheen: "Kept score at the spades table. Swears the scorecard was right.",
-			Eli: "Was in charge of the fireworks. Had a perfect view of the yard.",
-			"Grandma Yvonne": "Sees all. Says nothing. Until now.",
-			Sheikh: "Said grace before the meal. Knows everybody’s business.",
-			Cicero: "Showed up late with a mystery dish nobody asked for.",
-			Nyala: "Watched the kids by the pool. Says nobody went near the garage.",
-			Kaden: "Reggie caught them sneaking ribs off the grill. Twice.",
-			Nicky: "Made the mac and cheese. Somebody dug a crater in it, and Nicky wants answers.",
-			Phil: "Fixed the cooler this morning. Knows exactly what was in it."
+			Rowan: "Ran the music all day. Owes Reggie for the new speakers.",
+			Imani: "Brought the potato salad. Has wanted the sauce recipe for years.",
+			Amara: "Asked Reggie for a loan last week. Got told no in front of everybody.",
+			Riley: "Lost the grill job to Reggie years ago. Still brings his own tongs.",
+			Malik: "Kept score at the spades table. Swears the scorecard was right.",
+			Jules: "Was in charge of the fireworks. Had a perfect view of the yard.",
+			"Grandma Hazel": "Sees all. Says nothing. Until now.",
+			Avery: "Said grace before the meal. Knows everybody’s business.",
+			Ellis: "Showed up late with a mystery dish nobody asked for.",
+			Zora: "Watched the kids by the pool. Says nobody went near the garage.",
+			Miles: "Reggie caught them sneaking ribs off the grill. Twice.",
+			Nico: "Made the mac and cheese. Somebody dug a crater in it, and Nico wants answers.",
+			Theo: "Fixed the cooler this morning. Knows exactly what was in it."
 		}),
 		weapons: [
 			"cast-iron skillet",
@@ -3658,19 +3732,19 @@ var STORY_CASES = [
 			}
 		],
 		personas: fam({
-			Dorian: "Painted the big canvas on the wall. Victor called it “wallpaper” in the paper.",
-			Niah: "Runs the gallery. Owes Victor more than the building is worth.",
-			Donyah: "Art history buff. Has whispered all night that the painting is fake.",
-			Terry: "Working security tonight. Was not at the post during the toast.",
-			Shaheen: "Victor’s assistant for one week. Already knows where the secrets are filed.",
-			Eli: "Rival collector. Victor outbid them three times this year.",
-			"Grandma Yvonne": "Bought a painting from Victor in 1975. It turned out to be a fake.",
-			Sheikh: "Writes the reviews that make or break careers. Brought a notebook.",
-			Cicero: "Young painter. Victor bought their first piece, then sold it cheap just to embarrass them.",
-			Nyala: "Ran the gift shop till. It came up short tonight.",
-			Kaden: "DJ at the rooftop bar. Left the booth right before the toast.",
-			Nicky: "Catered the opening. Victor sent the crab cakes back.",
-			Phil: "Moved crates in the storage vault all afternoon. The camera down there was unplugged."
+			Rowan: "Painted the big canvas on the wall. Victor called it “wallpaper” in the paper.",
+			Imani: "Runs the gallery. Owes Victor more than the building is worth.",
+			Amara: "Art history buff. Has whispered all night that the painting is fake.",
+			Riley: "Working security tonight. Was not at the post during the toast.",
+			Malik: "Victor’s assistant for one week. Already knows where the secrets are filed.",
+			Jules: "Rival collector. Victor outbid them three times this year.",
+			"Grandma Hazel": "Bought a painting from Victor in 1975. It turned out to be a fake.",
+			Avery: "Writes the reviews that make or break careers. Brought a notebook.",
+			Ellis: "Young painter. Victor bought their first piece, then sold it cheap just to embarrass them.",
+			Zora: "Ran the gift shop till. It came up short tonight.",
+			Miles: "DJ at the rooftop bar. Left the booth right before the toast.",
+			Nico: "Catered the opening. Victor sent the crab cakes back.",
+			Theo: "Moved crates in the storage vault all afternoon. The camera down there was unplugged."
 		}),
 		weapons: [
 			"marble bust",
@@ -3729,19 +3803,19 @@ var STORY_CASES = [
 			}
 		],
 		personas: fam({
-			Dorian: "Trumpet player. Sugar fired them tonight, then hired them back an hour later.",
-			Niah: "Headline singer. The contract ends Sunday.",
-			Donyah: "Works coat check. Hears every whisper in the room.",
-			Terry: "Regular at the corner table. Retired cop, still carries a notebook.",
-			Shaheen: "Bartender. The register is short, and Shaheen knows it.",
-			Eli: "Sound tech. Was standing by the fuse box when the lights died.",
-			"Grandma Yvonne": "Danced here the night it opened. Says Sugar never deserved the place.",
-			Sheikh: "The quiet buyer who signed the papers last week.",
-			Cicero: "Piano player. Swears they never stopped playing in the dark.",
-			Nyala: "Took photos all night. The camera roll stops right before the blackout.",
-			Kaden: "Busser. Cleared Sugar’s table five minutes before the blackout.",
-			Nicky: "Cooks in the back kitchen. Sugar owed three weeks of pay.",
-			Phil: "Sugar’s oldest friend. Always thought the club would go to Phil one day."
+			Rowan: "Trumpet player. Sugar fired them tonight, then hired them back an hour later.",
+			Imani: "Headline singer. The contract ends Sunday.",
+			Amara: "Works coat check. Hears every whisper in the room.",
+			Riley: "Regular at the corner table. Retired cop, still carries a notebook.",
+			Malik: "Bartender. The register is short, and Malik knows it.",
+			Jules: "Sound tech. Was standing by the fuse box when the lights died.",
+			"Grandma Hazel": "Danced here the night it opened. Says Sugar never deserved the place.",
+			Avery: "The quiet buyer who signed the papers last week.",
+			Ellis: "Piano player. Swears they never stopped playing in the dark.",
+			Zora: "Took photos all night. The camera roll stops right before the blackout.",
+			Miles: "Busser. Cleared Sugar’s table five minutes before the blackout.",
+			Nico: "Cooks in the back kitchen. Sugar owed three weeks of pay.",
+			Theo: "Sugar’s oldest friend. Always thought the club would go to Theo one day."
 		}),
 		weapons: [
 			"candlestick lamp",
@@ -3802,19 +3876,19 @@ var CASES = [...[
 			}
 		],
 		personas: fam({
-			Dorian: "Booked the lodge. Argued with Halvorsen about the deposit.",
-			Niah: "Claims she was in the hot tub the whole time. Her hair says otherwise.",
-			Donyah: "Saw Halvorsen open the lockbox earlier. Hasn’t said a word about it.",
-			Terry: "Volunteered to get more firewood — and was gone a long time.",
-			Shaheen: "Found the lodge’s Wi-Fi password taped inside the owner’s office.",
-			Eli: "First one awake, last one asleep. Notices everything.",
-			"Grandma Yvonne": "Knew Halvorsen from back in the day. Won’t say how.",
-			Sheikh: "Planned the trip schedule down to the minute. Midnight wasn’t on it.",
-			Cicero: "Fixed the fuse box when the power first went out. Knows where every switch is.",
-			Nyala: "Was building a snow fort by the deck before the storm got bad.",
-			Kaden: "Lost a card game to Halvorsen. Paid for it in firewood duty.",
-			Nicky: "Cooked the chili. Halvorsen said it needed salt. Big mistake.",
-			Phil: "Took the last hot shower. Nobody has forgiven him."
+			Rowan: "Booked the lodge. Argued with Halvorsen about the deposit.",
+			Imani: "Claims she was in the hot tub the whole time. Her hair says otherwise.",
+			Amara: "Saw Halvorsen open the lockbox earlier. Hasn’t said a word about it.",
+			Riley: "Volunteered to get more firewood — and was gone a long time.",
+			Malik: "Found the lodge’s Wi-Fi password taped inside the owner’s office.",
+			Jules: "First one awake, last one asleep. Notices everything.",
+			"Grandma Hazel": "Knew Halvorsen from back in the day. Won’t say how.",
+			Avery: "Planned the trip schedule down to the minute. Midnight wasn’t on it.",
+			Ellis: "Fixed the fuse box when the power first went out. Knows where every switch is.",
+			Zora: "Was building a snow fort by the deck before the storm got bad.",
+			Miles: "Lost a card game to Halvorsen. Paid for it in firewood duty.",
+			Nico: "Cooked the chili. Halvorsen said it needed salt. Big mistake.",
+			Theo: "Took the last hot shower. Nobody has forgiven him."
 		}),
 		weapons: [
 			"icicle",
@@ -3873,19 +3947,19 @@ var CASES = [...[
 			}
 		],
 		personas: fam({
-			Dorian: "Best man. Had the rings. Lost the rings. Found the rings.",
-			Niah: "Maid of honour. Clarence took her microphone during the toast.",
-			Donyah: "In charge of the guest book. Says half the names in it are fake.",
-			Terry: "Brought his own playlist. Clarence said no. Twice.",
-			Shaheen: "Caught the bouquet. Looked terrified about it.",
-			Eli: "Ring bearer energy. Everywhere at once, all night.",
-			"Grandma Yvonne": "Sat front row. Saw everything. Approved of almost nothing.",
-			Sheikh: "Gave the toast. Clarence cut it off at minute nine.",
-			Cicero: "Ushered the guests. Seated Clarence right next to the speakers.",
-			Nyala: "Flower girl duties. Has petals in places petals shouldn’t be.",
-			Kaden: "Ran the photos. Has a picture of everyone — except at 9:15.",
-			Nicky: "Did everyone’s hair. Clarence said the bride’s was “fine”.",
-			Phil: "Showed up in a white suit. To a wedding. Clarence had words."
+			Rowan: "Best man. Had the rings. Lost the rings. Found the rings.",
+			Imani: "Maid of honour. Clarence took her microphone during the toast.",
+			Amara: "In charge of the guest book. Says half the names in it are fake.",
+			Riley: "Brought his own playlist. Clarence said no. Twice.",
+			Malik: "Caught the bouquet. Looked terrified about it.",
+			Jules: "Ring bearer energy. Everywhere at once, all night.",
+			"Grandma Hazel": "Sat front row. Saw everything. Approved of almost nothing.",
+			Avery: "Gave the toast. Clarence cut it off at minute nine.",
+			Ellis: "Ushered the guests. Seated Clarence right next to the speakers.",
+			Zora: "Flower girl duties. Has petals in places petals shouldn’t be.",
+			Miles: "Ran the photos. Has a picture of everyone — except at 9:15.",
+			Nico: "Did everyone’s hair. Clarence said the bride’s was “fine”.",
+			Theo: "Showed up in a white suit. To a wedding. Clarence had words."
 		}),
 		weapons: [
 			"cake knife",
@@ -3944,19 +4018,19 @@ var CASES = [...[
 			}
 		],
 		personas: fam({
-			Dorian: "Background dancer. Jax cut his best move from the final edit.",
-			Niah: "Stylist for the day. Jax called her outfit choices “a crime”.",
-			Donyah: "Ran the clapboard. Knows exactly who was where on every take.",
-			Terry: "Drove the vintage car. Scratched it. Jax noticed.",
-			Shaheen: "Wanted a speaking line. Didn’t get one.",
-			Eli: "Kept wandering into the shot. Jax had him banned from set.",
-			"Grandma Yvonne": "Brought her own folding chair. Sat in Jax’s by “accident”.",
-			Sheikh: "Executive producer, technically. Paid for the shoot and wanted the final cut.",
-			Cicero: "Ran the smoke machine. The smoke was thickest right at 3:00.",
-			Nyala: "Choreographed the dance. Jax changed it twelve times.",
-			Kaden: "Filmed behind-the-scenes on his phone. The battery died at the worst moment.",
-			Nicky: "Did makeup. Jax made her redo his eyebrows four times.",
-			Phil: "Did the lunch run. Came back with the wrong order and a strange story."
+			Rowan: "Background dancer. Jax cut his best move from the final edit.",
+			Imani: "Stylist for the day. Jax called her outfit choices “a crime”.",
+			Amara: "Ran the clapboard. Knows exactly who was where on every take.",
+			Riley: "Drove the vintage car. Scratched it. Jax noticed.",
+			Malik: "Wanted a speaking line. Didn’t get one.",
+			Jules: "Kept wandering into the shot. Jax had him banned from set.",
+			"Grandma Hazel": "Brought her own folding chair. Sat in Jax’s by “accident”.",
+			Avery: "Executive producer, technically. Paid for the shoot and wanted the final cut.",
+			Ellis: "Ran the smoke machine. The smoke was thickest right at 3:00.",
+			Zora: "Choreographed the dance. Jax changed it twelve times.",
+			Miles: "Filmed behind-the-scenes on his phone. The battery died at the worst moment.",
+			Nico: "Did makeup. Jax made her redo his eyebrows four times.",
+			Theo: "Did the lunch run. Came back with the wrong order and a strange story."
 		}),
 		weapons: [
 			"boom microphone",
@@ -4015,19 +4089,19 @@ var CASES = [...[
 			}
 		],
 		personas: fam({
-			Dorian: "Won the limbo contest two nights running. Lost tonight. Took it hard.",
-			Niah: "Spa day every day. Says she never left the spa. The spa closes at nine.",
-			Donyah: "Booked the trip for everyone. Found an extra charge on the bill.",
-			Terry: "Challenged Captain Fun to trivia. Lost to a question that was wrong.",
-			Shaheen: "Has been to the casino every night. Up big, he says.",
-			Eli: "Made friends with the whole crew in two days. Knows the ship’s secrets.",
-			"Grandma Yvonne": "Brought her own seasoning to the buffet. The chef took it personally.",
-			Sheikh: "Planned every shore excursion. Captain Fun cancelled his favourite.",
-			Cicero: "Signed up for the talent show. Captain Fun gave his slot away.",
-			Nyala: "Her cabin is right by the lifeboat station. She heard something.",
-			Kaden: "Won the belly-flop contest. The prize never showed up.",
-			Nicky: "Captain Fun dragged her into the dance-off without asking.",
-			Phil: "Fell asleep by the pool on day one. The sunburn makes him easy to spot."
+			Rowan: "Won the limbo contest two nights running. Lost tonight. Took it hard.",
+			Imani: "Spa day every day. Says she never left the spa. The spa closes at nine.",
+			Amara: "Booked the trip for everyone. Found an extra charge on the bill.",
+			Riley: "Challenged Captain Fun to trivia. Lost to a question that was wrong.",
+			Malik: "Has been to the casino every night. Up big, he says.",
+			Jules: "Made friends with the whole crew in two days. Knows the ship’s secrets.",
+			"Grandma Hazel": "Brought her own seasoning to the buffet. The chef took it personally.",
+			Avery: "Planned every shore excursion. Captain Fun cancelled his favourite.",
+			Ellis: "Signed up for the talent show. Captain Fun gave his slot away.",
+			Zora: "Her cabin is right by the lifeboat station. She heard something.",
+			Miles: "Won the belly-flop contest. The prize never showed up.",
+			Nico: "Captain Fun dragged her into the dance-off without asking.",
+			Theo: "Fell asleep by the pool on day one. The sunburn makes him easy to spot."
 		}),
 		weapons: [
 			"limbo pole",
@@ -4086,19 +4160,19 @@ var CASES = [...[
 			}
 		],
 		personas: fam({
-			Dorian: "Team captain. Chip mocked his answer on live TV.",
-			Niah: "Buzzed in early three times. Chip docked the points every time.",
-			Donyah: "Walked past the answer cards in the green room. Says she didn’t look.",
-			Terry: "Spun the prize wheel so hard it came off its hinge.",
-			Shaheen: "Kept the family’s score. Thinks the scoreboard was rigged.",
-			Eli: "Took the backstage tour twice. Knows every hallway.",
-			"Grandma Yvonne": "Shouted every answer before the contestants could. Chip did not like it.",
-			Sheikh: "Read the prize contract. Found a clause that cancels the prize if the host “is unavailable”.",
-			Cicero: "Sat in the audience to cheer. Left his seat during the break.",
-			Nyala: "Was promised a walk-on. Chip forgot her name on air.",
-			Kaden: "Filmed everything for the family group chat — except the break.",
-			Nicky: "Designed the team’s matching outfits. Chip called them “loud”.",
-			Phil: "Ate all the green room snacks. Chip banned him from the green room."
+			Rowan: "Team captain. Chip mocked his answer on live TV.",
+			Imani: "Buzzed in early three times. Chip docked the points every time.",
+			Amara: "Walked past the answer cards in the green room. Says she didn’t look.",
+			Riley: "Spun the prize wheel so hard it came off its hinge.",
+			Malik: "Kept the family’s score. Thinks the scoreboard was rigged.",
+			Jules: "Took the backstage tour twice. Knows every hallway.",
+			"Grandma Hazel": "Shouted every answer before the contestants could. Chip did not like it.",
+			Avery: "Read the prize contract. Found a clause that cancels the prize if the host “is unavailable”.",
+			Ellis: "Sat in the audience to cheer. Left his seat during the break.",
+			Zora: "Was promised a walk-on. Chip forgot her name on air.",
+			Miles: "Filmed everything for the family group chat — except the break.",
+			Nico: "Designed the team’s matching outfits. Chip called them “loud”.",
+			Theo: "Ate all the green room snacks. Chip banned him from the green room."
 		}),
 		weapons: [
 			"golden buzzer",
@@ -4157,19 +4231,19 @@ var CASES = [...[
 			}
 		],
 		personas: fam({
-			Dorian: "Booked the private party. Got into it with Crane over the bill.",
-			Niah: "Guest of honor. Crane cut the cake order in half.",
-			Donyah: "Waited tables here for years. Crane wanted to cut the staff.",
-			Terry: "Runs the grill. Crane wanted to change the barbecue sauce recipe.",
-			Shaheen: "Keeps the books at Dit’s. Found numbers in Crane’s papers that don’t add up.",
-			Eli: "Won every domino game on the patio. Had a clear view of the back door.",
-			"Grandma Yvonne": "Gave Dit’s the original short rib recipe. Crane wanted it off the menu.",
-			Sheikh: "Gave a toast before dinner. Disappeared right after.",
-			Cicero: "Brought a cooler of their own drinks. Crane made them leave it outside.",
-			Nyala: "Decorated the dining room. Swears someone moved the balloons.",
-			Kaden: "Was sent to the walk-in for ice. Says the latch was already stuck.",
-			Nicky: "Baked the birthday cake at home. Crane said it tasted store-bought.",
-			Phil: "Fixed the freezer door last week. Knows exactly how the latch sticks."
+			Rowan: "Booked the private party. Got into it with Crane over the bill.",
+			Imani: "Guest of honor. Crane cut the cake order in half.",
+			Amara: "Waited tables here for years. Crane wanted to cut the staff.",
+			Riley: "Runs the grill. Crane wanted to change the barbecue sauce recipe.",
+			Malik: "Keeps the books at Dit’s. Found numbers in Crane’s papers that don’t add up.",
+			Jules: "Won every domino game on the patio. Had a clear view of the back door.",
+			"Grandma Hazel": "Gave Dit’s the original short rib recipe. Crane wanted it off the menu.",
+			Avery: "Gave a toast before dinner. Disappeared right after.",
+			Ellis: "Brought a cooler of their own drinks. Crane made them leave it outside.",
+			Zora: "Decorated the dining room. Swears someone moved the balloons.",
+			Miles: "Was sent to the walk-in for ice. Says the latch was already stuck.",
+			Nico: "Baked the birthday cake at home. Crane said it tasted store-bought.",
+			Theo: "Fixed the freezer door last week. Knows exactly how the latch sticks."
 		}),
 		weapons: [
 			"cast-iron stockpot",
@@ -4228,19 +4302,19 @@ var CASES = [...[
 			}
 		],
 		personas: fam({
-			Dorian: "Got an invitation to the gala. Nobody knows how.",
-			Niah: "Opened a safety deposit box this afternoon. Won’t say what’s inside.",
-			Donyah: "Took the vault tour and asked a lot of questions about the locks.",
-			Terry: "Retired bank guard. Still knows the shift change by heart.",
-			Shaheen: "Accountant. Spotted something wrong in Pryce’s ledger last month.",
-			Eli: "Was on the rooftop when the alarms went off. Alone.",
-			"Grandma Yvonne": "Has banked here for fifty years. Pryce once lost her savings book.",
-			Sheikh: "Gave a speech at the gala. Pryce heckled from the front row.",
-			Cicero: "Fixed the security cameras last week. Half of them are static tonight.",
-			Nyala: "Spent the whole night in the money museum. Knows every coin by heart.",
-			Kaden: "Asked Pryce for a summer job. Got laughed at.",
-			Nicky: "Catered the gala. Pryce complained about the patties.",
-			Phil: "Owes Pryce money. It’s in the black notebook — and the notebook is missing."
+			Rowan: "Got an invitation to the gala. Nobody knows how.",
+			Imani: "Opened a safety deposit box this afternoon. Won’t say what’s inside.",
+			Amara: "Took the vault tour and asked a lot of questions about the locks.",
+			Riley: "Retired bank guard. Still knows the shift change by heart.",
+			Malik: "Accountant. Spotted something wrong in Pryce’s ledger last month.",
+			Jules: "Was on the rooftop when the alarms went off. Alone.",
+			"Grandma Hazel": "Has banked here for fifty years. Pryce once lost her savings book.",
+			Avery: "Gave a speech at the gala. Pryce heckled from the front row.",
+			Ellis: "Fixed the security cameras last week. Half of them are static tonight.",
+			Zora: "Spent the whole night in the money museum. Knows every coin by heart.",
+			Miles: "Asked Pryce for a summer job. Got laughed at.",
+			Nico: "Catered the gala. Pryce complained about the patties.",
+			Theo: "Owes Pryce money. It’s in the black notebook — and the notebook is missing."
 		}),
 		weapons: [
 			"gold bar",
@@ -4326,6 +4400,687 @@ var CASE_OPTIONS = [{
 	label: c.title,
 	hint: c.tagline
 }))];
+// src/games/sketch/extraPrompts.ts
+/** Additional draw-and-guess prompts by pack. Imposter keeps its own existing word bank. */
+var EXTRA_SKETCH_WORDS = {
+	everyday: [
+		"alligator",
+		"alpaca",
+		"anteater",
+		"armadillo",
+		"axolotl",
+		"baboon",
+		"badger",
+		"barn",
+		"beaver",
+		"bison",
+		"bluebird",
+		"boa constrictor",
+		"bulldog",
+		"camel",
+		"canary",
+		"capybara",
+		"caterpillar",
+		"chameleon",
+		"cheetah",
+		"chicken",
+		"chipmunk",
+		"clam",
+		"cobra",
+		"coral reef",
+		"dalmatian",
+		"deer",
+		"dolphin",
+		"donkey",
+		"dragon",
+		"dragonfly",
+		"eagle",
+		"earthworm",
+		"eel",
+		"emu",
+		"falcon",
+		"ferret",
+		"flamingo",
+		"fox",
+		"garden gnome",
+		"gazelle",
+		"gecko",
+		"goldfish",
+		"gorilla",
+		"grasshopper",
+		"hamster",
+		"hedgehog",
+		"hermit crab",
+		"heron",
+		"hippopotamus",
+		"hornet",
+		"hummingbird",
+		"igloo",
+		"iguana",
+		"jaguar",
+		"kangaroo",
+		"koala",
+		"komodo dragon",
+		"lemur",
+		"leopard",
+		"lion",
+		"llama",
+		"lobster",
+		"lynx",
+		"meerkat",
+		"mole",
+		"moose",
+		"moth",
+		"mountain goat",
+		"narwhal",
+		"newt",
+		"opossum",
+		"orangutan",
+		"ostrich",
+		"otter",
+		"panda",
+		"panther",
+		"parrot",
+		"peacock",
+		"pelican",
+		"platypus",
+		"polar bear",
+		"poodle",
+		"porcupine",
+		"pufferfish",
+		"quail",
+		"raccoon",
+		"reindeer",
+		"rhinoceros",
+		"rooster",
+		"salamander",
+		"salmon",
+		"sand dollar",
+		"scorpion",
+		"seagull",
+		"seahorse",
+		"seal",
+		"sheep",
+		"shrimp",
+		"skunk",
+		"sloth",
+		"sparrow",
+		"squid",
+		"squirrel",
+		"swan",
+		"swordfish",
+		"tiger",
+		"toucan",
+		"turkey",
+		"vulture",
+		"walrus",
+		"warthog",
+		"weasel",
+		"woodpecker",
+		"yak",
+		"zebra",
+		"accordion",
+		"acorn",
+		"apron",
+		"axe",
+		"bandage",
+		"barrel",
+		"bathrobe",
+		"bathtub",
+		"blanket",
+		"blender",
+		"blowtorch",
+		"bolt cutter",
+		"broom",
+		"bubble wrap",
+		"butterfly net",
+		"button",
+		"calculator",
+		"can opener",
+		"carpet",
+		"cash register",
+		"ceiling fan",
+		"chain",
+		"chalkboard",
+		"chessboard",
+		"chisel",
+		"clothespin",
+		"coin purse",
+		"colander",
+		"combination lock",
+		"comb",
+		"compass",
+		"corkscrew",
+		"couch",
+		"crayon",
+		"cutting board",
+		"doormat",
+		"doorbell",
+		"drawer",
+		"drill",
+		"dustpan",
+		"eye patch",
+		"earmuffs",
+		"eraser",
+		"extension cord",
+		"face shield",
+		"feather duster",
+		"fire extinguisher",
+		"flagpole",
+		"funnel",
+		"gas pump",
+		"garden hose",
+		"garbage bag",
+		"garlic press",
+		"gate",
+		"globe",
+		"glue stick",
+		"goggles",
+		"greenhouse",
+		"hairbrush",
+		"hammock",
+		"hand saw",
+		"hanger",
+		"harmonica",
+		"headlamp",
+		"high chair",
+		"hinge",
+		"ice tray",
+		"iron",
+		"jackhammer",
+		"juicer",
+		"knitting needles",
+		"laundry basket",
+		"lawn mower",
+		"lint roller",
+		"lunchbox",
+		"measuring cup",
+		"megaphone",
+		"microscope",
+		"mirror",
+		"mixing bowl",
+		"mop",
+		"mouse trap",
+		"nail file",
+		"necktie",
+		"newspaper",
+		"oven mitt",
+		"paintbrush",
+		"paper clip",
+		"paper towel",
+		"penknife",
+		"pepper mill",
+		"piano",
+		"pickaxe",
+		"picture frame",
+		"pillow",
+		"pincushion",
+		"pipe wrench",
+		"pizza cutter",
+		"pliers",
+		"pocket watch",
+		"podium",
+		"pressure cooker",
+		"projector",
+		"pulley",
+		"pushpin",
+		"quilt",
+		"rake",
+		"razor",
+		"remote control",
+		"rolling pin",
+		"rubber band",
+		"ruler",
+		"safety pin",
+		"salt shaker",
+		"sewing machine",
+		"shoehorn",
+		"shoe rack",
+		"shopping basket",
+		"shower curtain",
+		"shovel",
+		"sink",
+		"slipper",
+		"smoke detector",
+		"soap dish",
+		"socket wrench",
+		"solar panel",
+		"soldering iron",
+		"sponge",
+		"stapler",
+		"stethoscope",
+		"suitcase",
+		"sunglasses",
+		"suspenders",
+		"tablecloth",
+		"tape measure",
+		"telescope",
+		"thermometer",
+		"toaster",
+		"toilet",
+		"toolbox",
+		"toothpaste",
+		"tongs",
+		"towel",
+		"traffic cone",
+		"tripod",
+		"trumpet",
+		"tuba",
+		"typewriter",
+		"vacuum cleaner",
+		"vending machine",
+		"vest",
+		"violin",
+		"wallet",
+		"washing machine",
+		"watering can",
+		"wheelbarrow",
+		"whisk",
+		"window blinds",
+		"wine glass",
+		"wood stove",
+		"workbench",
+		"wrench",
+		"zipper",
+		"anvil",
+		"archery target",
+		"avalanche",
+		"bagpipes",
+		"baseball glove",
+		"baseball diamond",
+		"beach ball",
+		"bowling pins",
+		"boxing gloves",
+		"bumper car",
+		"bus stop",
+		"cable car",
+		"canoe",
+		"car tire",
+		"car wash",
+		"caravan",
+		"cargo ship",
+		"carousel",
+		"cheerleader",
+		"climbing rope",
+		"concert stage",
+		"covered wagon",
+		"crosswalk",
+		"drawbridge",
+		"dumpster",
+		"ferry",
+		"Ferris wheel",
+		"fire truck",
+		"goalpost",
+		"go-kart",
+		"gondola",
+		"hang glider",
+		"hard hat",
+		"haunted house",
+		"hockey stick",
+		"ice rink",
+		"jet ski",
+		"kayak",
+		"kick scooter",
+		"lifeboat",
+		"lifeguard tower",
+		"life jacket",
+		"limousine",
+		"log cabin",
+		"monster truck",
+		"motorcycle",
+		"mudslide",
+		"obstacle course",
+		"oil rig",
+		"parachute",
+		"parking meter",
+		"pedal boat",
+		"pendulum",
+		"playground",
+		"pogo stick",
+		"police car",
+		"pool cue",
+		"pool float",
+		"racing flag",
+		"rickshaw",
+		"roller coaster",
+		"rowboat",
+		"running track",
+		"satellite",
+		"scuba fins",
+		"seesaw",
+		"ski lift",
+		"sled",
+		"slot machine",
+		"smoke stack",
+		"snorkel",
+		"snow boots",
+		"snowflake",
+		"snowplow",
+		"soccer ball",
+		"space helmet",
+		"speedboat",
+		"spyglass",
+		"stadium",
+		"streetcar",
+		"submarine",
+		"sundial",
+		"sunflower",
+		"surfboard",
+		"swimming pool",
+		"swing set",
+		"taxi",
+		"tennis racket",
+		"ticket booth",
+		"tow truck",
+		"trampoline",
+		"trolley",
+		"unicycle",
+		"volleyball net",
+		"watchtower",
+		"water slide",
+		"waterfall",
+		"wind turbine",
+		"windsock",
+		"wooden raft",
+		"wrecking ball",
+		"yacht",
+		"yard sale",
+		"zip line",
+		"avocado",
+		"baguette",
+		"blueberry",
+		"breadstick",
+		"broccoli",
+		"burrito",
+		"candy cane",
+		"cherry",
+		"cinnamon roll",
+		"coconut",
+		"cookie jar",
+		"croissant",
+		"cucumber",
+		"cupcake",
+		"doughnut",
+		"dumpling",
+		"egg carton",
+		"eggplant",
+		"garlic",
+		"grapefruit",
+		"grapes",
+		"gumball machine",
+		"honeycomb",
+		"ice cube",
+		"jelly bean",
+		"kebab",
+		"lemon",
+		"lime",
+		"lollipop",
+		"milk carton",
+		"nachos",
+		"olive",
+		"onion",
+		"oyster",
+		"pancake",
+		"peanut",
+		"pear",
+		"pecan",
+		"pickle",
+		"pineapple",
+		"popcorn",
+		"pretzel",
+		"pumpkin",
+		"radish",
+		"rice cooker",
+		"sandwich",
+		"soda can",
+		"spaghetti",
+		"strawberry",
+		"sushi roll",
+		"taco",
+		"toast",
+		"tomato",
+		"waffle",
+		"walnut",
+		"witch hat",
+		"knight helmet",
+		"opera mask",
+		"animal tracks",
+		"clover",
+		"comet",
+		"cowboy boots",
+		"crescent moon",
+		"crystal ball",
+		"diamond ring",
+		"disco ball",
+		"feather",
+		"friendship bracelet",
+		"full moon",
+		"genie lamp",
+		"giant footprint",
+		"goblet",
+		"horseshoe",
+		"jigsaw puzzle",
+		"jingle bells",
+		"leaf pile",
+		"magician",
+		"mermaid",
+		"meteor",
+		"mittens",
+		"nested doll",
+		"origami crane",
+		"oxygen tank",
+		"paint palette",
+		"peace sign",
+		"pitchfork",
+		"planet Saturn",
+		"popsicle",
+		"rain cloud",
+		"rose bush",
+		"skeleton",
+		"sombrero",
+		"speech bubble",
+		"spiral shell",
+		"superhero cape",
+		"thunderbolt",
+		"tin robot",
+		"top hat",
+		"weather vane",
+		"wizard staff",
+		"wooden sword"
+	],
+	scenes: [
+		"bear roasting marshmallows",
+		"octopus playing drums",
+		"dog chasing a frisbee",
+		"rabbit pulling a wagon",
+		"hamster in a wheel",
+		"giraffe tying a scarf",
+		"penguin ice skating",
+		"elephant spraying water",
+		"turtle hiding in its shell",
+		"squirrel burying an acorn",
+		"cat tangled in yarn",
+		"frog catching a fly",
+		"lobster playing violin",
+		"owl reading a book",
+		"lion brushing its teeth",
+		"dolphin jumping through a hoop",
+		"skunk wearing a gas mask",
+		"zebra carrying groceries",
+		"seal balancing a ball",
+		"panda eating bamboo",
+		"monkey peeling a banana",
+		"cow jumping over the moon",
+		"goat climbing a fence",
+		"duck crossing the road",
+		"fox stealing a sandwich",
+		"horse pulling a carriage",
+		"kangaroo boxing",
+		"shark at the dentist",
+		"dog fetching a stick",
+		"mouse ringing a doorbell",
+		"beaver building a dam",
+		"whale blowing a waterspout",
+		"gull stealing fries",
+		"rabbit in a magician’s hat",
+		"cat climbing curtains",
+		"snowman melting in the sun",
+		"robot doing laundry",
+		"astronaut planting a flag",
+		"pirate digging for treasure",
+		"alien eating popcorn",
+		"wizard casting a spell",
+		"mermaid combing her hair",
+		"knight riding a dragon",
+		"ghost washing dishes",
+		"vampire putting on sunscreen",
+		"dinosaur at a tea party",
+		"astronaut walking a dog",
+		"umbrella blown inside out",
+		"balloons lifting a chair",
+		"kite stuck in power lines",
+		"popcorn spilling at the movies",
+		"ice cream melting off a cone",
+		"tower of pancakes falling",
+		"cake with one giant candle",
+		"tree growing through a roof",
+		"car stuck in a snowbank",
+		"rocket landing on a pancake",
+		"elephant carrying an umbrella",
+		"person walking a tightrope",
+		"kid building a pillow fort",
+		"swimmer dodging a shark fin",
+		"cyclist riding through a puddle",
+		"bike towing a bathtub",
+		"crossed fishing lines",
+		"person wrestling a garden hose",
+		"cowboy riding a giant snail",
+		"gardener chasing a chicken",
+		"pirate wearing oven mitts",
+		"robot watering a cactus",
+		"caterpillar wearing shoes",
+		"crab stealing a beach towel",
+		"octopus juggling oranges",
+		"bear trapped in a hammock",
+		"giraffe looking through a skylight",
+		"turtle carrying a mailbox",
+		"fairy mending an umbrella",
+		"snowman in a sauna",
+		"cat hiding in a laundry basket",
+		"crocodile blowing bubbles",
+		"dog carrying too many sticks",
+		"owl riding a scooter",
+		"chicken hatching a dinosaur egg",
+		"duckling following a toy train",
+		"goldfish wearing a snorkel",
+		"astronaut vacuuming the moon",
+		"pirate steering a shopping cart",
+		"unicorn stuck in an elevator"
+	],
+	"90s": [
+		"arcade cabinet",
+		"paper fortune teller",
+		"troll doll",
+		"sticker album",
+		"inflatable chair",
+		"bubble tape",
+		"zippered CD case",
+		"video rental case",
+		"television antenna",
+		"neon fanny pack",
+		"game cartridge",
+		"spiral art toy",
+		"comic book rack",
+		"overhead projector",
+		"analog joystick",
+		"novelty pencil topper",
+		"disc repair kit"
+	],
+	cookout: [
+		"picnic basket",
+		"folding card table",
+		"ice bucket",
+		"picnic blanket",
+		"picnic pavilion",
+		"paper lantern",
+		"lawn bowling",
+		"insulated jug",
+		"roasting fork",
+		"outdoor movie",
+		"picnic ants",
+		"corn holders",
+		"lemonade stand",
+		"charcoal chimney",
+		"outdoor string lights"
+	],
+	modern: [
+		"USB stick",
+		"fitness ring",
+		"robotic lawn mower",
+		"motion sensor light",
+		"foldable phone",
+		"magnetic charger",
+		"video game headset",
+		"portable battery pack",
+		"digital door lock",
+		"smart thermostat",
+		"grocery delivery tote",
+		"coffee pod machine",
+		"smart glasses",
+		"e-bike charger",
+		"touchscreen kiosk",
+		"delivery locker",
+		"keyboard macro pad"
+	],
+	crew: [
+		"hair salon cape",
+		"practice jersey",
+		"graduation gown",
+		"hair washing station",
+		"styling comb",
+		"makeup sponge",
+		"manicure table",
+		"nail polish rack",
+		"barber pole",
+		"facial roller",
+		"mascot costume",
+		"cheer pom-poms",
+		"marching baton",
+		"locker combination",
+		"dorm room key",
+		"desk organizer",
+		"basketball bench",
+		"youth league trophy",
+		"locker room bench",
+		"hair claw clip",
+		"roller derby helmet"
+	],
+	classics: [
+		"tambourine",
+		"choir stand",
+		"lawn domino table",
+		"church organ",
+		"marching drum major",
+		"vinyl record sleeve",
+		"reunion name tag",
+		"picket fence",
+		"wooden church pew",
+		"candy jar",
+		"porch swing",
+		"church collection plate",
+		"Sunday shoes",
+		"bus stop bench",
+		"cookout banner",
+		"fish fry basket",
+		"porch railing",
+		"community garden",
+		"grandfather clock",
+		"backyard horseshoes",
+		"front porch rocking chair",
+		"quilting frame",
+		"cassette choir recording"
+	]
+};
 // src/games/sketch/words.ts
 var PACKS$1 = [
 	{
@@ -4780,6 +5535,7 @@ var ALIASES = {
 	"light bulb": ["bulb", "lightbulb"],
 	glasses: ["spectacles", "eyeglasses"],
 	bicycle: ["bike"],
+	violin: ["fiddle"],
 	airplane: [
 		"plane",
 		"aeroplane",
@@ -4840,17 +5596,27 @@ var ALIASES = {
 	"shark wearing sunglasses": ["shark with sunglasses", "shark in sunglasses"],
 	"ghost riding a bike": ["ghost on a bike", "ghost biking"]
 };
+/** Lower case, letters and digits only, no "a", "an" or "the", so "The Walkman!" matches "walkman" and "cat in box" matches "cat in a box". */
+function normalize(text) {
+	return text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").replace(/\b(the|a|an)\b/g, " ").replace(/\s+/g, "");
+}
+function promptKey(text) {
+	return normalize(text) || text.trim().toLowerCase().replace(/\s+/g, " ");
+}
+function uniquePrompts(words) {
+	const byKey = /* @__PURE__ */ new Map();
+	for (const raw of words) {
+		const word = raw.trim();
+		if (word && !byKey.has(promptKey(word))) byKey.set(promptKey(word), word);
+	}
+	return [...byKey.values()];
+}
 function wordsFor(packId, custom = []) {
 	if (packId === "custom") return custom;
-	const drawable = (words) => words.filter((w) => !HARD_TO_DRAW.has(w));
-	if (packId === "mix") {
-		const seen = /* @__PURE__ */ new Set();
-		return drawable(SKETCH_PACKS.flatMap((p) => p.words)).filter((w) => {
-			const k = w.toLowerCase();
-			return seen.has(k) ? false : (seen.add(k), true);
-		});
-	}
-	return drawable(SKETCH_PACKS.find((p) => p.id === packId)?.words ?? []);
+	const fromPack = (pack) => [...pack.words.filter((word) => !HARD_TO_DRAW.has(word)), ...EXTRA_SKETCH_WORDS[pack.id] ?? []];
+	if (packId === "mix") return uniquePrompts(SKETCH_PACKS.flatMap(fromPack));
+	const pack = SKETCH_PACKS.find((entry) => entry.id === packId);
+	return pack ? fromPack(pack) : [];
 }
 var PACK_OPTIONS = [
 	{
@@ -11995,1743 +12761,6 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		1,
-		"Stitch",
-		[],
-		"",
-		"p-toons/80",
-		"Cartoons"
-	],
-	[
-		"photo",
-		1,
-		"Olaf",
-		[],
-		"",
-		"p-toons/58",
-		"Cartoons"
-	],
-	[
-		"photo",
-		1,
-		"Moana",
-		[],
-		"",
-		"p-toons/52",
-		"Cartoons"
-	],
-	[
-		"photo",
-		1,
-		"Rapunzel",
-		[],
-		"",
-		"p-toons/68",
-		"Cartoons"
-	],
-	[
-		"photo",
-		1,
-		"Gru",
-		[],
-		"",
-		"p-toons/32",
-		"Cartoons"
-	],
-	[
-		"photo",
-		1,
-		"Po",
-		[],
-		"",
-		"p-toons/64",
-		"Cartoons"
-	],
-	[
-		"photo",
-		1,
-		"Shrek",
-		[],
-		"",
-		"p-toons/73",
-		"Cartoons"
-	],
-	[
-		"photo",
-		1,
-		"Donkey",
-		[],
-		"",
-		"p-toons/19",
-		"Cartoons"
-	],
-	[
-		"photo",
-		1,
-		"Puss in Boots",
-		["Puss"],
-		"",
-		"p-toons/67",
-		"Cartoons"
-	],
-	[
-		"photo",
-		2,
-		"Princess Fiona",
-		["Princess"],
-		"",
-		"p-toons/66",
-		"Cartoons"
-	],
-	[
-		"photo",
-		1,
-		"Mike Wazowski",
-		["Mike"],
-		"",
-		"p-toons/50",
-		"Cartoons"
-	],
-	[
-		"photo",
-		1,
-		"Dory",
-		[],
-		"",
-		"p-toons/20",
-		"Cartoons"
-	],
-	[
-		"photo",
-		2,
-		"Lincoln Loud",
-		["Lincoln"],
-		"",
-		"p-toons/42",
-		"Cartoons"
-	],
-	[
-		"photo",
-		3,
-		"Luna Loud",
-		["Luna"],
-		"",
-		"p-toons/44",
-		"Cartoons"
-	],
-	[
-		"photo",
-		2,
-		"Dipper Pines",
-		["Dipper"],
-		"",
-		"p-toons/17",
-		"Cartoons"
-	],
-	[
-		"photo",
-		2,
-		"Mabel Pines",
-		["Mabel"],
-		"",
-		"p-toons/46",
-		"Cartoons"
-	],
-	[
-		"photo",
-		3,
-		"Grunkle Stan",
-		["Grunkle"],
-		"",
-		"p-toons/33",
-		"Cartoons"
-	],
-	[
-		"photo",
-		3,
-		"Luz Noceda",
-		["Luz"],
-		"",
-		"p-toons/45",
-		"Cartoons"
-	],
-	[
-		"photo",
-		3,
-		"Amity Blight",
-		["Amity"],
-		"",
-		"p-toons/3",
-		"Cartoons"
-	],
-	[
-		"photo",
-		3,
-		"Anne Boonchuy",
-		["Anne"],
-		"",
-		"p-toons/4",
-		"Cartoons"
-	],
-	[
-		"photo",
-		1,
-		"Phineas Flynn",
-		["Phineas"],
-		"",
-		"p-toons/62",
-		"Cartoons"
-	],
-	[
-		"photo",
-		2,
-		"Dr. Heinz Doofenshmirtz",
-		["Dr."],
-		"",
-		"p-toons/21",
-		"Cartoons"
-	],
-	[
-		"photo",
-		2,
-		"WALL-E",
-		[],
-		"",
-		"p-toons/86",
-		"Cartoons"
-	],
-	[
-		"photo",
-		2,
-		"Carl Fredricksen",
-		["Carl"],
-		"",
-		"p-toons/10",
-		"Cartoons"
-	],
-	[
-		"photo",
-		1,
-		"Mr. Incredible",
-		[],
-		"",
-		"p-toons/54",
-		"Cartoons"
-	],
-	[
-		"photo",
-		2,
-		"Edna Mode",
-		["Edna"],
-		"",
-		"p-toons/22",
-		"Cartoons"
-	],
-	[
-		"photo",
-		2,
-		"Tiana",
-		["Princess Tiana"],
-		"",
-		"p-toons/83",
-		"Cartoons"
-	],
-	[
-		"photo",
-		1,
-		"Pikachu",
-		[],
-		"",
-		"p-toons/63",
-		"Cartoons"
-	],
-	[
-		"photo",
-		1,
-		"SpongeBob SquarePants",
-		["SpongeBob"],
-		"",
-		"p-toons/76",
-		"Cartoons"
-	],
-	[
-		"photo",
-		1,
-		"Patrick Star",
-		["Patrick"],
-		"",
-		"p-toons/59",
-		"Cartoons"
-	],
-	[
-		"photo",
-		1,
-		"Squidward Tentacles",
-		["Squidward"],
-		"",
-		"p-toons/77",
-		"Cartoons"
-	],
-	[
-		"photo",
-		1,
-		"Mr. Krabs",
-		["Mr."],
-		"",
-		"p-toons/55",
-		"Cartoons"
-	],
-	[
-		"photo",
-		1,
-		"Sandy Cheeks",
-		["Sandy"],
-		"",
-		"p-toons/70",
-		"Cartoons"
-	],
-	[
-		"photo",
-		2,
-		"Mrs. Puff",
-		["Mrs."],
-		"",
-		"p-toons/56",
-		"Cartoons"
-	],
-	[
-		"photo",
-		2,
-		"Pearl Krabs",
-		["Pearl"],
-		"",
-		"p-toons/60",
-		"Cartoons"
-	],
-	[
-		"photo",
-		2,
-		"Aang",
-		[],
-		"",
-		"p-toons/0",
-		"Cartoons"
-	],
-	[
-		"photo",
-		1,
-		"Finn the Human",
-		["Finn"],
-		"",
-		"p-toons/25",
-		"Cartoons"
-	],
-	[
-		"photo",
-		1,
-		"Jake the Dog",
-		["Jake"],
-		"",
-		"p-toons/37",
-		"Cartoons"
-	],
-	[
-		"photo",
-		2,
-		"Ice King",
-		["Ice"],
-		"",
-		"p-toons/36",
-		"Cartoons"
-	],
-	[
-		"photo",
-		1,
-		"Steven Universe",
-		["Steven"],
-		"",
-		"p-toons/78",
-		"Cartoons"
-	],
-	[
-		"photo",
-		2,
-		"Garnet",
-		[],
-		"",
-		"p-toons/29",
-		"Cartoons"
-	],
-	[
-		"photo",
-		2,
-		"Pearl",
-		[],
-		"",
-		"p-toons/61",
-		"Cartoons"
-	],
-	[
-		"photo",
-		2,
-		"Amethyst",
-		[],
-		"",
-		"p-toons/2",
-		"Cartoons"
-	],
-	[
-		"photo",
-		1,
-		"Eric Cartman",
-		["Cartman"],
-		"",
-		"p-toons/24",
-		"South Park"
-	],
-	[
-		"photo",
-		2,
-		"Ant-Man",
-		["Antman"],
-		"",
-		"p-heroes/0",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Beast",
-		[],
-		"",
-		"p-heroes/2",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Gambit",
-		[],
-		"",
-		"p-heroes/30",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Scarlet Witch",
-		[],
-		"",
-		"p-heroes/70",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Spider-Man",
-		["Spiderman"],
-		"",
-		"p-heroes/79",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Colossus",
-		[],
-		"",
-		"p-heroes/16",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"War Machine",
-		[],
-		"",
-		"p-heroes/88",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Captain America",
-		[],
-		"",
-		"p-heroes/13",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Cyclops",
-		[],
-		"",
-		"p-heroes/17",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Venom",
-		[],
-		"",
-		"p-heroes/133",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Hawkeye",
-		[],
-		"",
-		"p-heroes/35",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Doctor Strange",
-		["Dr. Strange"],
-		"",
-		"p-heroes/22",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Mysterio",
-		[],
-		"",
-		"p-heroes/118",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Wolverine",
-		[],
-		"",
-		"p-heroes/92",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Jubilee",
-		[],
-		"",
-		"p-heroes/44",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Ghost Rider",
-		[],
-		"",
-		"p-heroes/32",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Nightcrawler",
-		[],
-		"",
-		"p-heroes/59",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Rogue",
-		[],
-		"",
-		"p-heroes/68",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Black Panther",
-		[],
-		"",
-		"p-heroes/8",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Black Cat",
-		[],
-		"",
-		"p-heroes/6",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Moon Knight",
-		[],
-		"",
-		"p-heroes/53",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Luke Cage",
-		["Power Man"],
-		"",
-		"p-heroes/47",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Doctor Octopus",
-		["Doc Ock"],
-		"",
-		"p-heroes/135",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Loki",
-		[],
-		"",
-		"p-heroes/113",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Red Skull",
-		[],
-		"",
-		"p-heroes/122",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Magneto",
-		[],
-		"",
-		"p-heroes/114",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Green Goblin",
-		[],
-		"",
-		"p-heroes/106",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Punisher",
-		["The Punisher"],
-		"",
-		"p-heroes/65",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Iron Man",
-		[],
-		"",
-		"p-heroes/42",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Storm",
-		[],
-		"",
-		"p-heroes/82",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Deadpool",
-		[],
-		"",
-		"p-heroes/20",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Iron Fist",
-		[],
-		"",
-		"p-heroes/41",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Thor",
-		[],
-		"",
-		"p-heroes/85",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Black Widow",
-		["Natasha Romanoff"],
-		"",
-		"p-heroes/9",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Groot",
-		[],
-		"",
-		"p-heroes/33",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Thanos",
-		[],
-		"",
-		"p-heroes/129",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Rocket Raccoon",
-		["Rocket"],
-		"",
-		"p-heroes/67",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Star-Lord",
-		["Peter Quill"],
-		"",
-		"p-heroes/81",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"She-Hulk",
-		[],
-		"",
-		"p-heroes/73",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Human Torch",
-		["Johnny Storm"],
-		"",
-		"p-heroes/38",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Silver Surfer",
-		[],
-		"",
-		"p-heroes/77",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Professor X",
-		["Charles Xavier", "Professor Xavier"],
-		"",
-		"p-heroes/63",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Nick Fury",
-		[],
-		"",
-		"p-heroes/58",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Falcon",
-		["Sam Wilson"],
-		"",
-		"p-heroes/27",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Doctor Doom",
-		["Dr. Doom"],
-		"",
-		"p-heroes/103",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Gamora",
-		[],
-		"",
-		"p-heroes/31",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Hela",
-		[],
-		"",
-		"p-heroes/107",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Winter Soldier",
-		["Bucky", "Bucky Barnes"],
-		"",
-		"p-heroes/90",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Ultron",
-		[],
-		"",
-		"p-heroes/130",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Mister Fantastic",
-		["Mr. Fantastic", "Reed Richards"],
-		"",
-		"p-heroes/50",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Invisible Woman",
-		["Sue Storm"],
-		"",
-		"p-heroes/40",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Kingpin",
-		[],
-		"",
-		"p-heroes/110",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Carnage",
-		[],
-		"",
-		"p-heroes/102",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Drax the Destroyer",
-		["Drax"],
-		"",
-		"p-heroes/24",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Blade",
-		[],
-		"",
-		"p-heroes/10",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Juggernaut",
-		[],
-		"",
-		"p-heroes/109",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Iceman",
-		[],
-		"",
-		"p-heroes/39",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Quicksilver",
-		[],
-		"",
-		"p-heroes/66",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Sabretooth",
-		[],
-		"",
-		"p-heroes/124",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Wasp",
-		["The Wasp", "Janet van Dyne"],
-		"",
-		"p-heroes/89",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Elektra",
-		[],
-		"",
-		"p-heroes/25",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Emma Frost",
-		["White Queen"],
-		"",
-		"p-heroes/26",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Nebula",
-		[],
-		"",
-		"p-heroes/57",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Mantis",
-		[],
-		"",
-		"p-heroes/48",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Odin",
-		[],
-		"",
-		"p-heroes/119",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Shang-Chi",
-		[],
-		"",
-		"p-heroes/72",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Spider-Gwen",
-		["Ghost-Spider", "Gwen Stacy"],
-		"",
-		"p-heroes/78",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Spider-Woman",
-		["Jessica Drew"],
-		"",
-		"p-heroes/80",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Rhino",
-		[],
-		"",
-		"p-heroes/123",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Sandman",
-		[],
-		"",
-		"p-heroes/125",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Electro",
-		[],
-		"",
-		"p-heroes/105",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Vulture",
-		[],
-		"",
-		"p-heroes/131",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Lizard",
-		["The Lizard"],
-		"",
-		"p-heroes/112",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Psylocke",
-		[],
-		"",
-		"p-heroes/64",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Shadowcat",
-		["Kitty Pryde"],
-		"",
-		"p-heroes/126",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Apocalypse",
-		[],
-		"",
-		"p-heroes/99",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Mister Sinister",
-		["Mr. Sinister"],
-		"",
-		"p-heroes/116",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"X-23",
-		["Laura Kinney", "Wolverine"],
-		"",
-		"p-heroes/94",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Iron Monger",
-		["Obadiah Stane"],
-		"",
-		"p-heroes/108",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Namor",
-		["Sub-Mariner"],
-		"",
-		"p-heroes/56",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Domino",
-		[],
-		"",
-		"p-heroes/23",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Taskmaster",
-		[],
-		"",
-		"p-heroes/128",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Medusa",
-		[],
-		"",
-		"p-heroes/49",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Black Bolt",
-		[],
-		"",
-		"p-heroes/5",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Havok",
-		[],
-		"",
-		"p-heroes/34",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Pyro",
-		[],
-		"",
-		"p-heroes/120",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Mephisto",
-		[],
-		"",
-		"p-heroes/115",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Dormammu",
-		[],
-		"",
-		"p-heroes/104",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Abomination",
-		[],
-		"",
-		"p-heroes/96",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"MODOK",
-		["M.O.D.O.K."],
-		"",
-		"p-heroes/117",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Cloak",
-		[],
-		"",
-		"p-heroes/15",
-		"Marvel"
-	],
-	[
-		"photo",
-		2,
-		"Shocker",
-		[],
-		"",
-		"p-heroes/127",
-		"Marvel"
-	],
-	[
-		"photo",
-		1,
-		"Warner Bros.",
-		["Warner Brothers", "WB"],
-		"",
-		"p-logos/41",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"Adidas",
-		[],
-		"",
-		"p-logos/42",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Barclays",
-		[],
-		"",
-		"p-logos/43",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Mitsubishi",
-		[],
-		"",
-		"p-logos/44",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Ericsson",
-		[],
-		"",
-		"p-logos/45",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"T-Mobile",
-		[],
-		"",
-		"p-logos/29",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Wikipedia",
-		[],
-		"",
-		"p-logos/46",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"Bank of America",
-		["BofA"],
-		"",
-		"p-logos/2",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"NVIDIA",
-		[],
-		"",
-		"p-logos/19",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"HSBC",
-		[],
-		"",
-		"p-logos/47",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"Puma",
-		[],
-		"",
-		"p-logos/48",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"Pepsi",
-		[],
-		"",
-		"p-logos/49",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Atari",
-		[],
-		"",
-		"p-logos/50",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"PlayStation",
-		[],
-		"",
-		"p-logos/51",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Dolby",
-		[],
-		"",
-		"p-logos/52",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"CBS",
-		[],
-		"",
-		"p-logos/53",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Quiksilver",
-		[],
-		"",
-		"p-logos/54",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Rolex",
-		[],
-		"",
-		"p-logos/55",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Motorola",
-		[],
-		"",
-		"p-logos/56",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Chanel",
-		[],
-		"",
-		"p-logos/57",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"Wendy's",
-		[],
-		"",
-		"p-logos/58",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Baskin-Robbins",
-		[],
-		"",
-		"p-logos/59",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Chipotle",
-		["Chipotle Mexican Grill"],
-		"",
-		"p-logos/60",
-		"Brands"
-	],
-	[
-		"photo",
-		3,
-		"Carrefour",
-		[],
-		"",
-		"p-logos/61",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"KFC",
-		[],
-		"",
-		"p-logos/62",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"British Airways",
-		[],
-		"",
-		"p-logos/4",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Chase",
-		["JPMorgan Chase"],
-		"",
-		"p-logos/6",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"Reddit",
-		[],
-		"",
-		"p-logos/22",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Roblox",
-		[],
-		"",
-		"p-logos/25",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"Snapchat",
-		[],
-		"",
-		"p-logos/26",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Steam",
-		[],
-		"",
-		"p-logos/28",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Tripadvisor",
-		[],
-		"",
-		"p-logos/32",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"USPS",
-		["Postal Service", "US Postal Service"],
-		"",
-		"p-logos/35",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Applebee's",
-		[],
-		"",
-		"p-logos/63",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Chili's",
-		[],
-		"",
-		"p-logos/64",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"LongHorn Steakhouse",
-		[],
-		"",
-		"p-logos/65",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Olive Garden",
-		[],
-		"",
-		"p-logos/66",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"ASICS",
-		[],
-		"",
-		"p-logos/68",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Lacoste",
-		[],
-		"",
-		"p-logos/69",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"Audi",
-		[],
-		"",
-		"p-logos/73",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Bentley",
-		[],
-		"",
-		"p-logos/74",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Buick",
-		[],
-		"",
-		"p-logos/75",
-		"Brands"
-	],
-	[
-		"photo",
-		3,
-		"Citroën",
-		["Citroen"],
-		"",
-		"p-logos/76",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"Honda",
-		[],
-		"",
-		"p-logos/79",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Mazda",
-		[],
-		"",
-		"p-logos/83",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"Mercedes-Benz",
-		["Mercedes"],
-		"",
-		"p-logos/84",
-		"Brands"
-	],
-	[
-		"photo",
-		3,
-		"Peugeot",
-		[],
-		"",
-		"p-logos/88",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Pontiac",
-		[],
-		"",
-		"p-logos/90",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Ram",
-		[],
-		"",
-		"p-logos/92",
-		"Brands"
-	],
-	[
-		"photo",
-		3,
-		"Renault",
-		[],
-		"",
-		"p-logos/93",
-		"Brands"
-	],
-	[
-		"photo",
-		3,
-		"Saturn",
-		[],
-		"",
-		"p-logos/95",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Subaru",
-		[],
-		"",
-		"p-logos/99",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"Suzuki",
-		[],
-		"",
-		"p-logos/100",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"Toyota",
-		[],
-		"",
-		"p-logos/101",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
-		"Volkswagen",
-		["VW"],
-		"",
-		"p-logos/37",
-		"Brands"
-	],
-	[
-		"photo",
-		2,
-		"DreamWorks",
-		[],
-		"",
-		"p-logos/163",
-		"Brands"
-	],
-	[
-		"photo",
-		3,
-		"Touchstone Pictures",
-		[],
-		"",
-		"p-logos/166",
-		"Brands"
-	],
-	[
-		"photo",
-		1,
 		"BlackBerry",
 		["CrackBerry"],
 		"",
@@ -14034,33 +13063,6 @@ var TUG_PUZZLES = [
 		"",
 		"p-food/111",
 		"Candy & snacks"
-	],
-	[
-		"photo",
-		1,
-		"Kim Possible",
-		["Kim"],
-		"",
-		"p-toons/40",
-		"Cartoons"
-	],
-	[
-		"photo",
-		1,
-		"Jimmy Neutron",
-		[],
-		"",
-		"p-toons/39",
-		"Cartoons"
-	],
-	[
-		"photo",
-		1,
-		"Stewie Griffin",
-		["Stewie"],
-		"",
-		"p-toons/79",
-		"Cartoons"
 	],
 	[
 		"photo",
@@ -14866,168 +13868,6 @@ var TUG_PUZZLES = [
 		"",
 		"p-stuff/22",
 		"Toys"
-	],
-	[
-		"photo",
-		1,
-		"Angry Birds",
-		[],
-		"",
-		"p-toons/88",
-		"Video games"
-	],
-	[
-		"photo",
-		1,
-		"Simba",
-		[],
-		"",
-		"p-toons/74",
-		"Cartoons"
-	],
-	[
-		"photo",
-		1,
-		"Aladdin",
-		[],
-		"",
-		"p-toons/1",
-		"Cartoons"
-	],
-	[
-		"photo",
-		1,
-		"Genie",
-		[],
-		"",
-		"p-toons/30",
-		"Cartoons"
-	],
-	[
-		"photo",
-		2,
-		"Bob Belcher",
-		["Bob"],
-		"",
-		"p-toons/9",
-		"Cartoons"
-	],
-	[
-		"photo",
-		2,
-		"Daria",
-		["Daria Morgendorffer"],
-		"",
-		"p-toons/16",
-		"Cartoons"
-	],
-	[
-		"photo",
-		2,
-		"Hank Hill",
-		[],
-		"",
-		"p-toons/34",
-		"Cartoons"
-	],
-	[
-		"photo",
-		1,
-		"Arthur",
-		["Arthur Read"],
-		"",
-		"p-toons/6",
-		"Cartoons"
-	],
-	[
-		"photo",
-		2,
-		"Rick Sanchez",
-		["Rick"],
-		"",
-		"p-toons/69",
-		"Cartoons"
-	],
-	[
-		"photo",
-		1,
-		"Belle",
-		[],
-		"",
-		"p-toons/8",
-		"Cartoons"
-	],
-	[
-		"photo",
-		3,
-		"Archangel",
-		["Angel"],
-		"",
-		"p-heroes/132",
-		"Marvel"
-	],
-	[
-		"photo",
-		3,
-		"Cable",
-		[],
-		"",
-		"p-heroes/11",
-		"Marvel"
-	],
-	[
-		"photo",
-		3,
-		"Bullseye",
-		[],
-		"",
-		"p-heroes/101",
-		"Marvel"
-	],
-	[
-		"photo",
-		3,
-		"Bishop",
-		[],
-		"",
-		"p-heroes/4",
-		"Marvel"
-	],
-	[
-		"photo",
-		3,
-		"Kraven the Hunter",
-		["Kraven"],
-		"",
-		"p-heroes/134",
-		"Marvel"
-	],
-	[
-		"photo",
-		3,
-		"Sentinel",
-		[],
-		"",
-		"p-heroes/136",
-		"Marvel"
-	],
-	[
-		"photo",
-		3,
-		"Weapon X",
-		["Wolverine"],
-		"",
-		"p-heroes/137",
-		"Marvel"
-	],
-	[
-		"photo",
-		3,
-		"Red Hulk",
-		["Rulk"],
-		"",
-		"p-heroes/121",
-		"Marvel"
 	],
 	[
 		"photo",
@@ -16790,60 +15630,6 @@ var TUG_PUZZLES = [
 	],
 	[
 		"photo",
-		3,
-		"Annihilus",
-		[],
-		"",
-		"p-heroes/98",
-		"Marvel"
-	],
-	[
-		"photo",
-		3,
-		"Azazel",
-		[],
-		"",
-		"p-heroes/100",
-		"Marvel"
-	],
-	[
-		"photo",
-		3,
-		"Beta Ray Bill",
-		[],
-		"",
-		"p-heroes/3",
-		"Marvel"
-	],
-	[
-		"photo",
-		3,
-		"Absorbing Man",
-		[],
-		"",
-		"p-heroes/97",
-		"Marvel"
-	],
-	[
-		"photo",
-		3,
-		"Leader",
-		["The Leader"],
-		"",
-		"p-heroes/111",
-		"Marvel"
-	],
-	[
-		"photo",
-		3,
-		"Dazzler",
-		[],
-		"",
-		"p-heroes/19",
-		"Marvel"
-	],
-	[
-		"photo",
 		1,
 		"Rubik's Cube",
 		["Rubik's"],
@@ -16958,978 +15744,6 @@ var TUG_PUZZLES = [
 		"",
 		"p-stuff/198",
 		"Gen Alpha"
-	],
-	[
-		"photo",
-		2,
-		"Agent Smith",
-		[],
-		"",
-		"p-heroes/138",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Bellatrix Lestrange",
-		[],
-		"",
-		"p-heroes/139",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Biff Tannen",
-		[],
-		"",
-		"p-heroes/140",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Boba Fett",
-		[],
-		"",
-		"p-heroes/141",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Clubber Lang",
-		[],
-		"",
-		"p-heroes/143",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Cruella de Vil",
-		[],
-		"",
-		"p-heroes/144",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Darth Vader",
-		[],
-		"",
-		"p-heroes/145",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Davy Jones",
-		[],
-		"",
-		"p-heroes/146",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Dolores Umbridge",
-		[],
-		"",
-		"p-heroes/147",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Draco Malfoy",
-		[],
-		"",
-		"p-heroes/148",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Emperor Palpatine",
-		[],
-		"",
-		"p-heroes/149",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Evil Queen",
-		[],
-		"",
-		"p-heroes/150",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Gaston",
-		[],
-		"",
-		"p-heroes/152",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Grand Moff Tarkin",
-		[],
-		"",
-		"p-heroes/153",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Hector Barbossa",
-		[],
-		"",
-		"p-heroes/155",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Ivan Drago",
-		[],
-		"",
-		"p-heroes/156",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Jabba the Hutt",
-		[],
-		"",
-		"p-heroes/157",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Jafar",
-		[],
-		"",
-		"p-heroes/158",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Joker",
-		[],
-		"",
-		"p-heroes/161",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Lady Tremaine",
-		[],
-		"",
-		"p-heroes/162",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Maleficent",
-		[],
-		"",
-		"p-heroes/164",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Michael Corleone",
-		[],
-		"",
-		"p-heroes/165",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Miranda Priestly",
-		[],
-		"",
-		"p-heroes/166",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Mother Gothel",
-		[],
-		"",
-		"p-heroes/167",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Norman Bates",
-		[],
-		"",
-		"p-heroes/168",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Regina George",
-		[],
-		"",
-		"p-heroes/169",
-		"Villains"
-	],
-	[
-		"photo",
-		2,
-		"Tony Montana",
-		[],
-		"",
-		"p-heroes/170",
-		"Villains"
-	],
-	[
-		"photo",
-		3,
-		"Abraham Lincoln",
-		[],
-		"",
-		"p-faces/0",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Alan Turing",
-		[],
-		"",
-		"p-faces/1",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Albert Einstein",
-		[],
-		"",
-		"p-faces/2",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Alexander the Great",
-		[],
-		"",
-		"p-faces/3",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Amelia Earhart",
-		[],
-		"",
-		"p-faces/4",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Aristotle",
-		[],
-		"",
-		"p-faces/5",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Audrey Hepburn",
-		[],
-		"",
-		"p-faces/6",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Babe Ruth",
-		[],
-		"",
-		"p-faces/7",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Barack Obama",
-		[],
-		"",
-		"p-faces/8",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Bob Marley",
-		[],
-		"",
-		"p-faces/9",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Booker T. Washington",
-		[],
-		"",
-		"p-faces/10",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Buzz Aldrin",
-		[],
-		"",
-		"p-faces/11",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Carl Sagan",
-		[],
-		"",
-		"p-faces/12",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Catherine the Great",
-		[],
-		"",
-		"p-faces/13",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Charles Darwin",
-		[],
-		"",
-		"p-faces/14",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Charles Dickens",
-		[],
-		"",
-		"p-faces/15",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Charlie Chaplin",
-		[],
-		"",
-		"p-faces/16",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Che Guevara",
-		[],
-		"",
-		"p-faces/17",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Dalai Lama",
-		[],
-		"",
-		"p-faces/18",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Desmond Tutu",
-		[],
-		"",
-		"p-faces/19",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Eleanor Roosevelt",
-		[],
-		"",
-		"p-faces/20",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Elizabeth I",
-		[],
-		"",
-		"p-faces/21",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Elvis Presley",
-		[],
-		"",
-		"p-faces/22",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Emmeline Pankhurst",
-		[],
-		"",
-		"p-faces/23",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Fidel Castro",
-		[],
-		"",
-		"p-faces/24",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Florence Nightingale",
-		[],
-		"",
-		"p-faces/25",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Frederick Douglass",
-		[],
-		"",
-		"p-faces/26",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Frida Kahlo",
-		[],
-		"",
-		"p-faces/27",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Geronimo",
-		[],
-		"",
-		"p-faces/28",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Hannibal",
-		[],
-		"",
-		"p-faces/29",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Harriet Tubman",
-		[],
-		"",
-		"p-faces/30",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Hatshepsut",
-		[],
-		"",
-		"p-faces/31",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Henry VIII",
-		[],
-		"",
-		"p-faces/32",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Homer",
-		[],
-		"",
-		"p-faces/33",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Ida B. Wells",
-		[],
-		"",
-		"p-faces/34",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Jackie Robinson",
-		[],
-		"",
-		"p-faces/35",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Jane Goodall",
-		[],
-		"",
-		"p-faces/36",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Joan of Arc",
-		[],
-		"",
-		"p-faces/37",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Johann Sebastian Bach",
-		[],
-		"",
-		"p-faces/38",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"John F. Kennedy",
-		[],
-		"",
-		"p-faces/39",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Julius Caesar",
-		[],
-		"",
-		"p-faces/40",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Katherine Johnson",
-		[],
-		"",
-		"p-faces/41",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Leonardo da Vinci",
-		[],
-		"",
-		"p-faces/42",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Louis Armstrong",
-		[],
-		"",
-		"p-faces/43",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Louis XIV",
-		[],
-		"",
-		"p-faces/44",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Ludwig van Beethoven",
-		[],
-		"",
-		"p-faces/45",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Mahatma Gandhi",
-		[],
-		"",
-		"p-faces/46",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Malcolm X",
-		[],
-		"",
-		"p-faces/47",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Mark Twain",
-		[],
-		"",
-		"p-faces/48",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Martin Luther King Jr.",
-		[],
-		"",
-		"p-faces/49",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Mary, Queen of Scots",
-		[],
-		"",
-		"p-faces/50",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Maya Angelou",
-		[],
-		"",
-		"p-faces/51",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Michelangelo",
-		[],
-		"",
-		"p-faces/52",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Mother Teresa",
-		[],
-		"",
-		"p-faces/53",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Muhammad Ali",
-		[],
-		"",
-		"p-faces/54",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Napoleon",
-		[],
-		"",
-		"p-faces/55",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Neil Armstrong",
-		[],
-		"",
-		"p-faces/56",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Nelson Mandela",
-		[],
-		"",
-		"p-faces/57",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Nikola Tesla",
-		[],
-		"",
-		"p-faces/58",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Pablo Picasso",
-		[],
-		"",
-		"p-faces/59",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Peter the Great",
-		[],
-		"",
-		"p-faces/60",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Plato",
-		[],
-		"",
-		"p-faces/61",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Pope John Paul II",
-		[],
-		"",
-		"p-faces/62",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Queen Elizabeth II",
-		[],
-		"",
-		"p-faces/63",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Queen Victoria",
-		[],
-		"",
-		"p-faces/64",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Richard Nixon",
-		[],
-		"",
-		"p-faces/65",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Ronald Reagan",
-		[],
-		"",
-		"p-faces/66",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Salvador Dalí",
-		[],
-		"",
-		"p-faces/67",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Simón Bolívar",
-		[],
-		"",
-		"p-faces/68",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Sitting Bull",
-		[],
-		"",
-		"p-faces/69",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Socrates",
-		[],
-		"",
-		"p-faces/70",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Sojourner Truth",
-		[],
-		"",
-		"p-faces/71",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Stephen Hawking",
-		[],
-		"",
-		"p-faces/72",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Susan B. Anthony",
-		[],
-		"",
-		"p-faces/73",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Thomas Edison",
-		[],
-		"",
-		"p-faces/74",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Toussaint Louverture",
-		[],
-		"",
-		"p-faces/75",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Tutankhamun",
-		[],
-		"",
-		"p-faces/76",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Ulysses S. Grant",
-		[],
-		"",
-		"p-faces/77",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Vincent van Gogh",
-		[],
-		"",
-		"p-faces/78",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Wolfgang Amadeus Mozart",
-		[],
-		"",
-		"p-faces/79",
-		"History"
-	],
-	[
-		"photo",
-		3,
-		"Yuri Gagarin",
-		[],
-		"",
-		"p-faces/80",
-		"History"
 	],
 	[
 		"photo",
@@ -33626,7 +31440,10 @@ var toward = (seat) => seat === 0 ? -1 : 1;
 /** Spelling, patterns and anagrams must be exact; names allow a small typo. */
 function isRight(p, text) {
 	const g = norm$1(text);
-	if (!g) return false;
+	if (!g) {
+		const entered = text.trim();
+		return entered.length > 0 && [p.a, ...p.alt].some((answer) => entered.replace(/\uFE0F/g, "") === answer.trim().replace(/\uFE0F/g, ""));
+	}
 	const targets = [p.a, ...p.alt].map(norm$1).filter(Boolean);
 	const exact = p.t === "spell" || p.t === "pattern" || p.t === "scramble";
 	return targets.some((t) => exact ? g === t || g.replace(/ /g, "") === t.replace(/ /g, "") : closeEnough(g, t));
@@ -34460,604 +32277,6 @@ var PICTURE_PACKS = {
 			["Blow Pop", "Candy"],
 			["Candy cigarettes", "Candy"],
 			["Kit Kat", "Candy"]
-		]
-	],
-	"p-logos": [
-		"Logos",
-		"Name the brand",
-		[
-			["Air Canada", "Company Logos"],
-			["Airbnb", "Company Logos"],
-			["Bank of America", "Company Logos"],
-			["Booking.com", "Company Logos"],
-			["British Airways", "Company Logos"],
-			["Cash App", "Company Logos"],
-			["Chase", "Company Logos"],
-			["Claude", "Company Logos"],
-			["DoorDash", "Company Logos"],
-			["Dropbox", "Company Logos"],
-			["Etsy", "Company Logos"],
-			["Expedia", "Company Logos"],
-			["Figma", "Company Logos"],
-			["GitHub", "Company Logos"],
-			["Instacart", "Company Logos"],
-			["Lufthansa", "Company Logos"],
-			["Marriott", "Company Logos"],
-			["Meta", "Company Logos"],
-			["Notion", "Company Logos"],
-			["NVIDIA", "Company Logos"],
-			["Pinterest", "Company Logos"],
-			["Razer", "Company Logos"],
-			["Reddit", "Company Logos"],
-			["Riot Games", "Company Logos"],
-			["Robinhood", "Company Logos"],
-			["Roblox", "Company Logos"],
-			["Snapchat", "Company Logos"],
-			["Southwest Airlines", "Company Logos"],
-			["Steam", "Company Logos"],
-			["T-Mobile", "Company Logos"],
-			["Telegram", "Company Logos"],
-			["Threads", "Company Logos"],
-			["Tripadvisor", "Company Logos"],
-			["Twitch", "Company Logos"],
-			["United Airlines", "Company Logos"],
-			["USPS", "Company Logos"],
-			["Verizon", "Company Logos"],
-			["Volkswagen", "Company Logos"],
-			["WhatsApp", "Company Logos"],
-			["X", "Company Logos"],
-			["Zelle", "Company Logos"],
-			["Warner Bros.", "Company Logos"],
-			["Adidas", "Company Logos"],
-			["Barclays", "Company Logos"],
-			["Mitsubishi", "Company Logos"],
-			["Ericsson", "Company Logos"],
-			["Wikipedia", "Company Logos"],
-			["HSBC", "Company Logos"],
-			["Puma", "Company Logos"],
-			["Pepsi", "Company Logos"],
-			["Atari", "Company Logos"],
-			["PlayStation", "Company Logos"],
-			["Dolby", "Company Logos"],
-			["CBS", "Company Logos"],
-			["Quiksilver", "Company Logos"],
-			["Rolex", "Company Logos"],
-			["Motorola", "Company Logos"],
-			["Chanel", "Company Logos"],
-			["Wendy's", "Company Logos"],
-			["Baskin-Robbins", "Company Logos"],
-			["Chipotle", "Company Logos"],
-			["Carrefour", "Company Logos"],
-			["KFC", "Company Logos"],
-			["Applebee's", "Restaurant Logos"],
-			["Chili's", "Restaurant Logos"],
-			["LongHorn Steakhouse", "Restaurant Logos"],
-			["Olive Garden", "Restaurant Logos"],
-			["Waffle House", "Restaurant Logos"],
-			["ASICS", "Clothing Brands & Logos"],
-			["Lacoste", "Clothing Brands & Logos"],
-			["New Balance", "Clothing Brands & Logos"],
-			["Under Armour", "Clothing Brands & Logos"],
-			["Acura", "Automobile Logos"],
-			["Audi", "Automobile Logos"],
-			["Bentley", "Automobile Logos"],
-			["Buick", "Automobile Logos"],
-			["Citroen", "Automobile Logos"],
-			["Geely", "Automobile Logos"],
-			["Great Wall", "Automobile Logos"],
-			["Honda", "Automobile Logos"],
-			["Koenigsegg", "Automobile Logos"],
-			["Mahindra", "Automobile Logos"],
-			["Maybach", "Automobile Logos"],
-			["Mazda", "Automobile Logos"],
-			["Mercedes Benz", "Automobile Logos"],
-			["Mercury", "Automobile Logos"],
-			["MG", "Automobile Logos"],
-			["Oldsmobile", "Automobile Logos"],
-			["Peugeot", "Automobile Logos"],
-			["Polestar", "Automobile Logos"],
-			["Pontiac", "Automobile Logos"],
-			["Proton", "Automobile Logos"],
-			["Ram", "Automobile Logos"],
-			["Renault", "Automobile Logos"],
-			["Rivian", "Automobile Logos"],
-			["Saturn", "Automobile Logos"],
-			["Seat", "Automobile Logos"],
-			["Skoda", "Automobile Logos"],
-			["Smart", "Automobile Logos"],
-			["Subaru", "Automobile Logos"],
-			["Suzuki", "Automobile Logos"],
-			["Toyota", "Automobile Logos"],
-			["Alabama Crimson Tide", "Basketball Team Logos"],
-			["Arizona Wildcats", "Basketball Team Logos"],
-			["Atlanta Dream", "Basketball Team Logos"],
-			["Atlanta Hawks", "Basketball Team Logos"],
-			["Auburn Tigers", "Basketball Team Logos"],
-			["Brooklyn Nets", "Basketball Team Logos"],
-			["Chicago Bulls", "Basketball Team Logos"],
-			["Chicago Sky", "Basketball Team Logos"],
-			["Clemson Tigers", "Basketball Team Logos"],
-			["Cleveland Cavaliers", "Basketball Team Logos"],
-			["Dallas Mavericks", "Basketball Team Logos"],
-			["Dallas Wings", "Basketball Team Logos"],
-			["Denver Nuggets", "Basketball Team Logos"],
-			["Duke Blue Devils", "Basketball Team Logos"],
-			["Florida Gators", "Basketball Team Logos"],
-			["Golden State Valkyries", "Basketball Team Logos"],
-			["Golden State Warriors", "Basketball Team Logos"],
-			["Gonzaga Bulldogs", "Basketball Team Logos"],
-			["Houston Cougars", "Basketball Team Logos"],
-			["Houston Rockets", "Basketball Team Logos"],
-			["Illinois Fighting Illini", "Basketball Team Logos"],
-			["Indiana Fever", "Basketball Team Logos"],
-			["Indiana Hoosiers", "Basketball Team Logos"],
-			["Indiana Pacers", "Basketball Team Logos"],
-			["Kansas Jayhawks", "Basketball Team Logos"],
-			["Kentucky Wildcats", "Basketball Team Logos"],
-			["LA Clippers", "Basketball Team Logos"],
-			["Los Angeles Sparks", "Basketball Team Logos"],
-			["Louisville Cardinals", "Basketball Team Logos"],
-			["Memphis Grizzlies", "Basketball Team Logos"],
-			["Miami Heat", "Basketball Team Logos"],
-			["Michigan State Spartans", "Basketball Team Logos"],
-			["Michigan Wolverines", "Basketball Team Logos"],
-			["Milwaukee Bucks", "Basketball Team Logos"],
-			["Minnesota Lynx", "Basketball Team Logos"],
-			["Minnesota Timberwolves", "Basketball Team Logos"],
-			["New Orleans Pelicans", "Basketball Team Logos"],
-			["New York Liberty", "Basketball Team Logos"],
-			["North Carolina Tar Heels", "Basketball Team Logos"],
-			["Notre Dame Fighting Irish", "Basketball Team Logos"],
-			["Oklahoma City Thunder", "Basketball Team Logos"],
-			["Oregon Ducks", "Basketball Team Logos"],
-			["Orlando Magic", "Basketball Team Logos"],
-			["Philadelphia 76ers", "Basketball Team Logos"],
-			["Phoenix Mercury", "Basketball Team Logos"],
-			["Phoenix Suns", "Basketball Team Logos"],
-			["Portland Fire", "Basketball Team Logos"],
-			["Portland Trail Blazers", "Basketball Team Logos"],
-			["Purdue Boilermakers", "Basketball Team Logos"],
-			["San Antonio Spurs", "Basketball Team Logos"],
-			["Seattle Storm", "Basketball Team Logos"],
-			["Stanford Cardinal", "Basketball Team Logos"],
-			["Syracuse Orange", "Basketball Team Logos"],
-			["Tennessee Volunteers", "Basketball Team Logos"],
-			["Texas Longhorns", "Basketball Team Logos"],
-			["Toronto Raptors", "Basketball Team Logos"],
-			["Toronto Tempo", "Basketball Team Logos"],
-			["USC Trojans", "Basketball Team Logos"],
-			["Utah Jazz", "Basketball Team Logos"],
-			["Villanova Wildcats", "Basketball Team Logos"],
-			["Washington Wizards", "Basketball Team Logos"],
-			["DreamWorks Animation", "Movie Studio Logos"],
-			["Gaumont Film Company", "Movie Studio Logos"],
-			["Screen Gems", "Movie Studio Logos"],
-			["Touchstone Pictures", "Movie Studio Logos"],
-			["Walden Media", "Movie Studio Logos"]
-		]
-	],
-	"p-toons": [
-		"Cartoons & Video Games",
-		"Who is it?",
-		[
-			["Aang", "Cartoons"],
-			["Aladdin", "Cartoons"],
-			["Amethyst", "Cartoons"],
-			["Amity Blight", "Cartoons"],
-			["Anne Boonchuy", "Cartoons"],
-			["Ariel", "Cartoons"],
-			["Arthur", "Cartoons"],
-			["Bart Simpson", "Cartoons"],
-			["Belle", "Cartoons"],
-			["Bob Belcher", "Cartoons"],
-			["Carl Fredricksen", "Cartoons"],
-			["Charlie Brown", "Cartoons"],
-			["Chief Wiggum", "Cartoons"],
-			["Curious George", "Cartoons"],
-			["Daisy Duck", "Cartoons"],
-			["Daphne Blake", "Cartoons"],
-			["Daria", "Cartoons"],
-			["Dipper Pines", "Cartoons"],
-			["Donald Duck", "Cartoons"],
-			["Donkey", "Cartoons"],
-			["Dory", "Cartoons"],
-			["Dr. Heinz Doofenshmirtz", "Cartoons"],
-			["Edna Mode", "Cartoons"],
-			["Elmer Fudd", "Cartoons"],
-			["Eric Cartman", "Cartoons"],
-			["Finn the Human", "Cartoons"],
-			["Foghorn Leghorn", "Cartoons"],
-			["Fred", "Cartoons"],
-			["Garfield", "Cartoons"],
-			["Garnet", "Cartoons"],
-			["Genie", "Cartoons"],
-			["Goofy", "Cartoons"],
-			["Gru", "Cartoons"],
-			["Grunkle Stan", "Cartoons"],
-			["Hank Hill", "Cartoons"],
-			["Homer Simpson", "Cartoons"],
-			["Ice King", "Cartoons"],
-			["Jake the Dog", "Cartoons"],
-			["Jerry Mouse", "Cartoons"],
-			["Jimmy Neutron", "Cartoons"],
-			["Kim Possible", "Cartoons"],
-			["Krusty the Clown", "Cartoons"],
-			["Lincoln Loud", "Cartoons"],
-			["Lisa Simpson", "Cartoons"],
-			["Luna Loud", "Cartoons"],
-			["Luz Noceda", "Cartoons"],
-			["Mabel Pines", "Cartoons"],
-			["Maggie Simpson", "Cartoons"],
-			["Marge Simpson", "Cartoons"],
-			["Mickey Mouse", "Cartoons"],
-			["Mike Wazowski", "Cartoons"],
-			["Milhouse Van Houten", "Cartoons"],
-			["Moana", "Cartoons"],
-			["Mr. Burns", "Cartoons"],
-			["Mr. Incredible", "Cartoons"],
-			["Mr. Krabs", "Cartoons"],
-			["Mrs. Puff", "Cartoons"],
-			["Ned Flanders", "Cartoons"],
-			["Olaf", "Cartoons"],
-			["Patrick Star", "Cartoons"],
-			["Pearl Krabs", "Cartoons"],
-			["Pearl", "Cartoons"],
-			["Phineas Flynn", "Cartoons"],
-			["Pikachu", "Cartoons"],
-			["Po", "Cartoons"],
-			["Porky Pig", "Cartoons"],
-			["Princess Fiona", "Cartoons"],
-			["Puss in Boots", "Cartoons"],
-			["Rapunzel", "Cartoons"],
-			["Rick Sanchez", "Cartoons"],
-			["Sandy Cheeks", "Cartoons"],
-			["Scooby-Doo", "Cartoons"],
-			["Shaggy Rogers", "Cartoons"],
-			["Shrek", "Cartoons"],
-			["Simba", "Cartoons"],
-			["Snoopy", "Cartoons"],
-			["SpongeBob SquarePants", "Cartoons"],
-			["Squidward Tentacles", "Cartoons"],
-			["Steven Universe", "Cartoons"],
-			["Stewie Griffin", "Cartoons"],
-			["Stitch", "Cartoons"],
-			["Sylvester the Cat", "Cartoons"],
-			["Taz", "Cartoons"],
-			["Tiana", "Cartoons"],
-			["Tom Cat", "Cartoons"],
-			["Tweety", "Cartoons"],
-			["WALL-E", "Cartoons"],
-			["Yosemite Sam", "Cartoons"],
-			["Angry Birds", "Video Games"]
-		]
-	],
-	"p-heroes": [
-		"Heroes & Villains",
-		"Who is it?",
-		[
-			["Ant-Man", "Marvel Superheroes"],
-			["Banshee", "Marvel Superheroes"],
-			["Beast", "Marvel Superheroes"],
-			["Beta Ray Bill", "Marvel Superheroes"],
-			["Bishop", "Marvel Superheroes"],
-			["Black Bolt", "Marvel Superheroes"],
-			["Black Cat", "Marvel Superheroes"],
-			["Black Knight", "Marvel Superheroes"],
-			["Black Panther", "Marvel Superheroes"],
-			["Black Widow", "Marvel Superheroes"],
-			["Blade", "Marvel Superheroes"],
-			["Cable", "Marvel Superheroes"],
-			["Cannonball", "Marvel Superheroes"],
-			["Captain America", "Marvel Superheroes"],
-			["Captain Britain", "Marvel Superheroes"],
-			["Cloak", "Marvel Superheroes"],
-			["Colossus", "Marvel Superheroes"],
-			["Cyclops", "Marvel Superheroes"],
-			["Darkhawk", "Marvel Superheroes"],
-			["Dazzler", "Marvel Superheroes"],
-			["Deadpool", "Marvel Superheroes"],
-			["Deathlok", "Marvel Superheroes"],
-			["Doctor Strange", "Marvel Superheroes"],
-			["Domino", "Marvel Superheroes"],
-			["Drax the Destroyer", "Marvel Superheroes"],
-			["Elektra", "Marvel Superheroes"],
-			["Emma Frost", "Marvel Superheroes"],
-			["Falcon", "Marvel Superheroes"],
-			["Firestar", "Marvel Superheroes"],
-			["Forge", "Marvel Superheroes"],
-			["Gambit", "Marvel Superheroes"],
-			["Gamora", "Marvel Superheroes"],
-			["Ghost Rider", "Marvel Superheroes"],
-			["Groot", "Marvel Superheroes"],
-			["Havok", "Marvel Superheroes"],
-			["Hawkeye", "Marvel Superheroes"],
-			["Hellcat", "Marvel Superheroes"],
-			["Hope Summers", "Marvel Superheroes"],
-			["Human Torch", "Marvel Superheroes"],
-			["Iceman", "Marvel Superheroes"],
-			["Invisible Woman", "Marvel Superheroes"],
-			["Iron Fist", "Marvel Superheroes"],
-			["Iron Man", "Marvel Superheroes"],
-			["Jean Grey", "Marvel Superheroes"],
-			["Jubilee", "Marvel Superheroes"],
-			["Kate Bishop", "Marvel Superheroes"],
-			["Kitty Pryde", "Marvel Superheroes"],
-			["Luke Cage", "Marvel Superheroes"],
-			["Mantis", "Marvel Superheroes"],
-			["Medusa", "Marvel Superheroes"],
-			["Mister Fantastic", "Marvel Superheroes"],
-			["Mockingbird", "Marvel Superheroes"],
-			["Monica Rambeau", "Marvel Superheroes"],
-			["Moon Knight", "Marvel Superheroes"],
-			["Ms. Marvel", "Marvel Superheroes"],
-			["Multiple Man", "Marvel Superheroes"],
-			["Namor", "Marvel Superheroes"],
-			["Nebula", "Marvel Superheroes"],
-			["Nick Fury", "Marvel Superheroes"],
-			["Nightcrawler", "Marvel Superheroes"],
-			["Northstar", "Marvel Superheroes"],
-			["Nova", "Marvel Superheroes"],
-			["Polaris", "Marvel Superheroes"],
-			["Professor X", "Marvel Superheroes"],
-			["Psylocke", "Marvel Superheroes"],
-			["Punisher", "Marvel Superheroes"],
-			["Quicksilver", "Marvel Superheroes"],
-			["Rocket Raccoon", "Marvel Superheroes"],
-			["Rogue", "Marvel Superheroes"],
-			["Scarlet Spider", "Marvel Superheroes"],
-			["Scarlet Witch", "Marvel Superheroes"],
-			["Sentry", "Marvel Superheroes"],
-			["Shang-Chi", "Marvel Superheroes"],
-			["She-Hulk", "Marvel Superheroes"],
-			["Shuri", "Marvel Superheroes"],
-			["Sif", "Marvel Superheroes"],
-			["Silk", "Marvel Superheroes"],
-			["Silver Surfer", "Marvel Superheroes"],
-			["Spider-Gwen", "Marvel Superheroes"],
-			["Spider-Man", "Marvel Superheroes"],
-			["Spider-Woman", "Marvel Superheroes"],
-			["Star-Lord", "Marvel Superheroes"],
-			["Storm", "Marvel Superheroes"],
-			["Sunspot", "Marvel Superheroes"],
-			["The Thing", "Marvel Superheroes"],
-			["Thor", "Marvel Superheroes"],
-			["Tigra", "Marvel Superheroes"],
-			["Vision", "Marvel Superheroes"],
-			["War Machine", "Marvel Superheroes"],
-			["Wasp", "Marvel Superheroes"],
-			["Winter Soldier", "Marvel Superheroes"],
-			["Wolfsbane", "Marvel Superheroes"],
-			["Wolverine", "Marvel Superheroes"],
-			["Wonder Man", "Marvel Superheroes"],
-			["X-23", "Marvel Superheroes"],
-			["Yelena Belova", "Marvel Superheroes"],
-			["Abomination", "Marvel Characters"],
-			["Absorbing Man", "Marvel Characters"],
-			["Annihilus", "Marvel Characters"],
-			["Apocalypse", "Marvel Characters"],
-			["Azazel", "Marvel Characters"],
-			["Bullseye", "Marvel Characters"],
-			["Carnage", "Marvel Characters"],
-			["Doctor Doom", "Marvel Characters"],
-			["Dormammu", "Marvel Characters"],
-			["Electro", "Marvel Characters"],
-			["Green Goblin", "Marvel Characters"],
-			["Hela", "Marvel Characters"],
-			["Iron Monger", "Marvel Characters"],
-			["Juggernaut", "Marvel Characters"],
-			["Kingpin", "Marvel Characters"],
-			["Leader", "Marvel Characters"],
-			["Lizard", "Marvel Characters"],
-			["Loki", "Marvel Characters"],
-			["Magneto", "Marvel Characters"],
-			["Mephisto", "Marvel Characters"],
-			["Mister Sinister", "Marvel Characters"],
-			["MODOK", "Marvel Characters"],
-			["Mysterio", "Marvel Characters"],
-			["Odin", "Marvel Characters"],
-			["Pyro", "Marvel Characters"],
-			["Red Hulk", "Marvel Characters"],
-			["Red Skull", "Marvel Characters"],
-			["Rhino", "Marvel Characters"],
-			["Sabretooth", "Marvel Characters"],
-			["Sandman", "Marvel Characters"],
-			["Shadowcat", "Marvel Characters"],
-			["Shocker", "Marvel Characters"],
-			["Taskmaster", "Marvel Characters"],
-			["Thanos", "Marvel Characters"],
-			["Ultron", "Marvel Characters"],
-			["Vulture", "Marvel Characters"],
-			["Archangel", "Marvel Characters"],
-			["Venom", "Marvel Characters"],
-			["Kraven the Hunter", "Marvel Characters"],
-			["Doctor Octopus", "Marvel Characters"],
-			["Sentinel", "Marvel Characters"],
-			["Weapon X", "Marvel Characters"],
-			["Agent Smith", "Famous Villains"],
-			["Bellatrix Lestrange", "Famous Villains"],
-			["Biff Tannen", "Famous Villains"],
-			["Boba Fett", "Famous Villains"],
-			["Chucky", "Famous Villains"],
-			["Clubber Lang", "Famous Villains"],
-			["Cruella de Vil", "Famous Villains"],
-			["Darth Vader", "Famous Villains"],
-			["Davy Jones", "Famous Villains"],
-			["Dolores Umbridge", "Famous Villains"],
-			["Draco Malfoy", "Famous Villains"],
-			["Emperor Palpatine", "Famous Villains"],
-			["Evil Queen", "Famous Villains"],
-			["Freddy Krueger", "Famous Villains"],
-			["Gaston", "Famous Villains"],
-			["Grand Moff Tarkin", "Famous Villains"],
-			["Hannibal Lecter", "Famous Villains"],
-			["Hector Barbossa", "Famous Villains"],
-			["Ivan Drago", "Famous Villains"],
-			["Jabba the Hutt", "Famous Villains"],
-			["Jafar", "Famous Villains"],
-			["Jason Voorhees", "Famous Villains"],
-			["Jigsaw", "Famous Villains"],
-			["Joker", "Famous Villains"],
-			["Lady Tremaine", "Famous Villains"],
-			["Leatherface", "Famous Villains"],
-			["Maleficent", "Famous Villains"],
-			["Michael Corleone", "Famous Villains"],
-			["Miranda Priestly", "Famous Villains"],
-			["Mother Gothel", "Famous Villains"],
-			["Norman Bates", "Famous Villains"],
-			["Regina George", "Famous Villains"],
-			["Tony Montana", "Famous Villains"]
-		]
-	],
-	"p-faces": [
-		"Famous Faces",
-		"Who is it?",
-		[
-			["Abraham Lincoln", "Famous Historical Figures"],
-			["Alan Turing", "Famous Historical Figures"],
-			["Albert Einstein", "Famous Historical Figures"],
-			["Alexander the Great", "Famous Historical Figures"],
-			["Amelia Earhart", "Famous Historical Figures"],
-			["Aristotle", "Famous Historical Figures"],
-			["Audrey Hepburn", "Famous Historical Figures"],
-			["Babe Ruth", "Famous Historical Figures"],
-			["Barack Obama", "Famous Historical Figures"],
-			["Bob Marley", "Famous Historical Figures"],
-			["Booker T. Washington", "Famous Historical Figures"],
-			["Buzz Aldrin", "Famous Historical Figures"],
-			["Carl Sagan", "Famous Historical Figures"],
-			["Catherine the Great", "Famous Historical Figures"],
-			["Charles Darwin", "Famous Historical Figures"],
-			["Charles Dickens", "Famous Historical Figures"],
-			["Charlie Chaplin", "Famous Historical Figures"],
-			["Che Guevara", "Famous Historical Figures"],
-			["Dalai Lama", "Famous Historical Figures"],
-			["Desmond Tutu", "Famous Historical Figures"],
-			["Eleanor Roosevelt", "Famous Historical Figures"],
-			["Elizabeth I", "Famous Historical Figures"],
-			["Elvis Presley", "Famous Historical Figures"],
-			["Emmeline Pankhurst", "Famous Historical Figures"],
-			["Fidel Castro", "Famous Historical Figures"],
-			["Florence Nightingale", "Famous Historical Figures"],
-			["Frederick Douglass", "Famous Historical Figures"],
-			["Frida Kahlo", "Famous Historical Figures"],
-			["Geronimo", "Famous Historical Figures"],
-			["Hannibal", "Famous Historical Figures"],
-			["Harriet Tubman", "Famous Historical Figures"],
-			["Hatshepsut", "Famous Historical Figures"],
-			["Henry VIII", "Famous Historical Figures"],
-			["Homer", "Famous Historical Figures"],
-			["Ida B. Wells", "Famous Historical Figures"],
-			["Jackie Robinson", "Famous Historical Figures"],
-			["Jane Goodall", "Famous Historical Figures"],
-			["Joan of Arc", "Famous Historical Figures"],
-			["Johann Sebastian Bach", "Famous Historical Figures"],
-			["John F. Kennedy", "Famous Historical Figures"],
-			["Julius Caesar", "Famous Historical Figures"],
-			["Katherine Johnson", "Famous Historical Figures"],
-			["Leonardo da Vinci", "Famous Historical Figures"],
-			["Louis Armstrong", "Famous Historical Figures"],
-			["Louis XIV", "Famous Historical Figures"],
-			["Ludwig van Beethoven", "Famous Historical Figures"],
-			["Mahatma Gandhi", "Famous Historical Figures"],
-			["Malcolm X", "Famous Historical Figures"],
-			["Mark Twain", "Famous Historical Figures"],
-			["Martin Luther King Jr.", "Famous Historical Figures"],
-			["Mary, Queen of Scots", "Famous Historical Figures"],
-			["Maya Angelou", "Famous Historical Figures"],
-			["Michelangelo", "Famous Historical Figures"],
-			["Mother Teresa", "Famous Historical Figures"],
-			["Muhammad Ali", "Famous Historical Figures"],
-			["Napoleon", "Famous Historical Figures"],
-			["Neil Armstrong", "Famous Historical Figures"],
-			["Nelson Mandela", "Famous Historical Figures"],
-			["Nikola Tesla", "Famous Historical Figures"],
-			["Pablo Picasso", "Famous Historical Figures"],
-			["Peter the Great", "Famous Historical Figures"],
-			["Plato", "Famous Historical Figures"],
-			["Pope John Paul II", "Famous Historical Figures"],
-			["Queen Elizabeth II", "Famous Historical Figures"],
-			["Queen Victoria", "Famous Historical Figures"],
-			["Richard Nixon", "Famous Historical Figures"],
-			["Ronald Reagan", "Famous Historical Figures"],
-			["Salvador Dalí", "Famous Historical Figures"],
-			["Simón Bolívar", "Famous Historical Figures"],
-			["Sitting Bull", "Famous Historical Figures"],
-			["Socrates", "Famous Historical Figures"],
-			["Sojourner Truth", "Famous Historical Figures"],
-			["Stephen Hawking", "Famous Historical Figures"],
-			["Susan B. Anthony", "Famous Historical Figures"],
-			["Thomas Edison", "Famous Historical Figures"],
-			["Toussaint Louverture", "Famous Historical Figures"],
-			["Tutankhamun", "Famous Historical Figures"],
-			["Ulysses S. Grant", "Famous Historical Figures"],
-			["Vincent van Gogh", "Famous Historical Figures"],
-			["Wolfgang Amadeus Mozart", "Famous Historical Figures"],
-			["Yuri Gagarin", "Famous Historical Figures"],
-			["Adolf Hitler", "Famous Leaders & Dictators"],
-			["Andrés Manuel López Obrador", "Famous Leaders & Dictators"],
-			["Angela Merkel", "Famous Leaders & Dictators"],
-			["Augusto Pinochet", "Famous Leaders & Dictators"],
-			["Benazir Bhutto", "Famous Leaders & Dictators"],
-			["Benito Mussolini", "Famous Leaders & Dictators"],
-			["Bill Clinton", "Famous Leaders & Dictators"],
-			["Boris Johnson", "Famous Leaders & Dictators"],
-			["Boris Yeltsin", "Famous Leaders & Dictators"],
-			["Brian Mulroney", "Famous Leaders & Dictators"],
-			["Charles de Gaulle", "Famous Leaders & Dictators"],
-			["Charles III", "Famous Leaders & Dictators"],
-			["Claudia Sheinbaum", "Famous Leaders & Dictators"],
-			["David Cameron", "Famous Leaders & Dictators"],
-			["Deng Xiaoping", "Famous Leaders & Dictators"],
-			["Dilma Rousseff", "Famous Leaders & Dictators"],
-			["Dwight D. Eisenhower", "Famous Leaders & Dictators"],
-			["Emmanuel Macron", "Famous Leaders & Dictators"],
-			["Enrique Peña Nieto", "Famous Leaders & Dictators"],
-			["Eva Perón", "Famous Leaders & Dictators"],
-			["François Hollande", "Famous Leaders & Dictators"],
-			["George H. W. Bush", "Famous Leaders & Dictators"],
-			["George W. Bush", "Famous Leaders & Dictators"],
-			["Gerald Ford", "Famous Leaders & Dictators"],
-			["Harry S. Truman", "Famous Leaders & Dictators"],
-			["Helmut Kohl", "Famous Leaders & Dictators"],
-			["Hu Jintao", "Famous Leaders & Dictators"],
-			["Hugo Chávez", "Famous Leaders & Dictators"],
-			["Indira Gandhi", "Famous Leaders & Dictators"],
-			["Jacques Chirac", "Famous Leaders & Dictators"],
-			["Jair Bolsonaro", "Famous Leaders & Dictators"],
-			["Jawaharlal Nehru", "Famous Leaders & Dictators"],
-			["Jiang Zemin", "Famous Leaders & Dictators"],
-			["Jimmy Carter", "Famous Leaders & Dictators"],
-			["Joe Biden", "Famous Leaders & Dictators"],
-			["John Quincy Adams", "Famous Leaders & Dictators"],
-			["Joseph Stalin", "Famous Leaders & Dictators"],
-			["Juan Perón", "Famous Leaders & Dictators"],
-			["Keir Starmer", "Famous Leaders & Dictators"],
-			["Kim Jong Il", "Famous Leaders & Dictators"],
-			["Leon Trotsky", "Famous Leaders & Dictators"],
-			["Leonid Brezhnev", "Famous Leaders & Dictators"],
-			["Luiz Inácio Lula da Silva", "Famous Leaders & Dictators"],
-			["Lyndon B. Johnson", "Famous Leaders & Dictators"],
-			["Mao Zedong", "Famous Leaders & Dictators"],
-			["Margaret Thatcher", "Famous Leaders & Dictators"],
-			["Mikhail Gorbachev", "Famous Leaders & Dictators"],
-			["Muhammad Ali Jinnah", "Famous Leaders & Dictators"],
-			["Narendra Modi", "Famous Leaders & Dictators"],
-			["Nicolás Maduro", "Famous Leaders & Dictators"],
-			["Nicolas Sarkozy", "Famous Leaders & Dictators"],
-			["Olaf Scholz", "Famous Leaders & Dictators"],
-			["Otto von Bismarck", "Famous Leaders & Dictators"],
-			["Pierre Trudeau", "Famous Leaders & Dictators"],
-			["Raúl Castro", "Famous Leaders & Dictators"],
-			["Rishi Sunak", "Famous Leaders & Dictators"],
-			["Salvador Allende", "Famous Leaders & Dictators"],
-			["Stephen Harper", "Famous Leaders & Dictators"],
-			["Theresa May", "Famous Leaders & Dictators"],
-			["Tony Blair", "Famous Leaders & Dictators"],
-			["Vladimir Lenin", "Famous Leaders & Dictators"],
-			["Vladimir Putin", "Famous Leaders & Dictators"],
-			["Woodrow Wilson", "Famous Leaders & Dictators"],
-			["Xi Jinping", "Famous Leaders & Dictators"],
-			["Zulfikar Ali Bhutto", "Famous Leaders & Dictators"]
 		]
 	],
 	"p-style": [
@@ -44999,2742 +42218,50 @@ var grammarRoomRules = {
 	}
 };
 // src/games/memoryvault/library.ts
-/** Memory Vault picture library: the original Pixel Rewind cards (content/pixel-rewind), matched by name
-* to pictures Porchlight already ships under /pics. A picture is /pics/<ref>.webp. Generated; do not edit by hand. */
-var MV_CATS = [
+var categories = [
 	{
-		"id": "cartoons",
-		"title": "Cartoon Characters",
-		"icon": "📺",
-		"n": 56
+		id: "animals",
+		title: "Animals",
+		icon: "🐘",
+		pack: "p-animals"
 	},
 	{
-		"id": "videogames",
-		"title": "Video Games",
-		"icon": "🎮",
-		"n": 1
+		id: "landmarks",
+		title: "Landmarks",
+		icon: "🏛",
+		pack: "p-landmarks"
 	},
 	{
-		"id": "toys",
-		"title": "Toys",
-		"icon": "🧸",
-		"n": 26
+		id: "food",
+		title: "Food",
+		icon: "🍎",
+		pack: "p-food"
 	},
 	{
-		"id": "gadgets",
-		"title": "Gadgets",
-		"icon": "📟",
-		"n": 52
+		id: "everyday",
+		title: "Everyday things",
+		icon: "🧩",
+		pack: "p-stuff"
 	},
 	{
-		"id": "candy",
-		"title": "Candy & Snacks",
-		"icon": "🍬",
-		"n": 31
-	},
-	{
-		"id": "fashion",
-		"title": "Fashion",
-		"icon": "👖",
-		"n": 17
-	},
-	{
-		"id": "logos",
-		"title": "Logos",
-		"icon": "🏷️",
-		"n": 55
-	},
-	{
-		"id": "marvel",
-		"title": "Marvel",
-		"icon": "🦸",
-		"n": 106
-	},
-	{
-		"id": "flags",
-		"title": "Flags of the World",
-		"icon": "🏳️",
-		"n": 191
+		id: "flags",
+		title: "Flags",
+		icon: "🚩",
+		pack: "p-flags"
 	}
 ];
+var MV_CATS = categories.map(({ id, title, icon, pack }) => ({
+	id,
+	title,
+	icon,
+	n: PICTURE_PACKS[pack][2].length
+}));
 /** [category, picture ref, name] */
-var MV_CARDS = [
-	[
-		"cartoons",
-		"p-toons/76",
-		"SpongeBob SquarePants"
-	],
-	[
-		"cartoons",
-		"p-toons/59",
-		"Patrick Star"
-	],
-	[
-		"cartoons",
-		"p-toons/55",
-		"Mr. Krabs"
-	],
-	[
-		"cartoons",
-		"p-toons/70",
-		"Sandy Cheeks"
-	],
-	[
-		"cartoons",
-		"p-toons/77",
-		"Squidward Tentacles"
-	],
-	[
-		"cartoons",
-		"p-toons/56",
-		"Mrs. Puff"
-	],
-	[
-		"cartoons",
-		"p-toons/60",
-		"Pearl Krabs"
-	],
-	[
-		"cartoons",
-		"p-toons/80",
-		"Stitch"
-	],
-	[
-		"cartoons",
-		"p-toons/58",
-		"Olaf"
-	],
-	[
-		"cartoons",
-		"p-toons/74",
-		"Simba"
-	],
-	[
-		"cartoons",
-		"p-toons/1",
-		"Aladdin"
-	],
-	[
-		"cartoons",
-		"p-toons/30",
-		"Genie"
-	],
-	[
-		"cartoons",
-		"p-toons/68",
-		"Rapunzel"
-	],
-	[
-		"cartoons",
-		"p-toons/52",
-		"Moana"
-	],
-	[
-		"cartoons",
-		"p-toons/73",
-		"Shrek"
-	],
-	[
-		"cartoons",
-		"p-toons/19",
-		"Donkey"
-	],
-	[
-		"cartoons",
-		"p-toons/67",
-		"Puss in Boots"
-	],
-	[
-		"cartoons",
-		"p-toons/66",
-		"Princess Fiona"
-	],
-	[
-		"cartoons",
-		"p-toons/64",
-		"Po"
-	],
-	[
-		"cartoons",
-		"p-toons/32",
-		"Gru"
-	],
-	[
-		"cartoons",
-		"p-toons/9",
-		"Bob Belcher"
-	],
-	[
-		"cartoons",
-		"p-toons/25",
-		"Finn the Human"
-	],
-	[
-		"cartoons",
-		"p-toons/37",
-		"Jake the Dog"
-	],
-	[
-		"cartoons",
-		"p-toons/78",
-		"Steven Universe"
-	],
-	[
-		"cartoons",
-		"p-toons/29",
-		"Garnet"
-	],
-	[
-		"cartoons",
-		"p-toons/61",
-		"Pearl"
-	],
-	[
-		"cartoons",
-		"p-toons/2",
-		"Amethyst"
-	],
-	[
-		"cartoons",
-		"p-toons/36",
-		"Ice King"
-	],
-	[
-		"cartoons",
-		"p-toons/50",
-		"Mike Wazowski"
-	],
-	[
-		"cartoons",
-		"p-toons/20",
-		"Dory"
-	],
-	[
-		"cartoons",
-		"p-toons/42",
-		"Lincoln Loud"
-	],
-	[
-		"cartoons",
-		"p-toons/44",
-		"Luna Loud"
-	],
-	[
-		"cartoons",
-		"p-toons/17",
-		"Dipper Pines"
-	],
-	[
-		"cartoons",
-		"p-toons/46",
-		"Mabel Pines"
-	],
-	[
-		"cartoons",
-		"p-toons/33",
-		"Grunkle Stan"
-	],
-	[
-		"cartoons",
-		"p-toons/45",
-		"Luz Noceda"
-	],
-	[
-		"cartoons",
-		"p-toons/3",
-		"Amity Blight"
-	],
-	[
-		"cartoons",
-		"p-toons/4",
-		"Anne Boonchuy"
-	],
-	[
-		"cartoons",
-		"p-toons/62",
-		"Phineas Flynn"
-	],
-	[
-		"cartoons",
-		"p-toons/21",
-		"Dr. Heinz Doofenshmirtz"
-	],
-	[
-		"cartoons",
-		"p-toons/40",
-		"Kim Possible"
-	],
-	[
-		"cartoons",
-		"p-toons/16",
-		"Daria"
-	],
-	[
-		"cartoons",
-		"p-toons/79",
-		"Stewie Griffin"
-	],
-	[
-		"cartoons",
-		"p-toons/24",
-		"Eric Cartman"
-	],
-	[
-		"cartoons",
-		"p-toons/34",
-		"Hank Hill"
-	],
-	[
-		"cartoons",
-		"p-toons/39",
-		"Jimmy Neutron"
-	],
-	[
-		"cartoons",
-		"p-toons/0",
-		"Aang"
-	],
-	[
-		"cartoons",
-		"p-toons/6",
-		"Arthur"
-	],
-	[
-		"cartoons",
-		"p-toons/69",
-		"Rick Sanchez"
-	],
-	[
-		"cartoons",
-		"p-toons/86",
-		"WALL-E"
-	],
-	[
-		"cartoons",
-		"p-toons/10",
-		"Carl Fredricksen"
-	],
-	[
-		"cartoons",
-		"p-toons/54",
-		"Mr. Incredible"
-	],
-	[
-		"cartoons",
-		"p-toons/22",
-		"Edna Mode"
-	],
-	[
-		"cartoons",
-		"p-toons/8",
-		"Belle"
-	],
-	[
-		"cartoons",
-		"p-toons/83",
-		"Tiana"
-	],
-	[
-		"cartoons",
-		"p-toons/63",
-		"Pikachu"
-	],
-	[
-		"videogames",
-		"p-toons/88",
-		"Angry Birds"
-	],
-	[
-		"toys",
-		"p-stuff/15",
-		"Pogs"
-	],
-	[
-		"toys",
-		"p-stuff/3",
-		"Bop It"
-	],
-	[
-		"toys",
-		"p-stuff/21",
-		"Skip-It"
-	],
-	[
-		"toys",
-		"p-stuff/13",
-		"Nerf"
-	],
-	[
-		"toys",
-		"p-stuff/9",
-		"Koosh ball"
-	],
-	[
-		"toys",
-		"p-stuff/23",
-		"Treasure Trolls"
-	],
-	[
-		"toys",
-		"p-stuff/25",
-		"Yomega"
-	],
-	[
-		"toys",
-		"p-stuff/11",
-		"Micro Machines"
-	],
-	[
-		"toys",
-		"p-stuff/10",
-		"Mall Madness"
-	],
-	[
-		"toys",
-		"p-stuff/5",
-		"Giga Pets"
-	],
-	[
-		"toys",
-		"p-stuff/8",
-		"K'NEX"
-	],
-	[
-		"toys",
-		"p-stuff/4",
-		"Buzz Lightyear"
-	],
-	[
-		"toys",
-		"p-stuff/26",
-		"Crazy Bones"
-	],
-	[
-		"toys",
-		"p-stuff/7",
-		"Hacky sack"
-	],
-	[
-		"toys",
-		"p-stuff/1",
-		"Barney"
-	],
-	[
-		"toys",
-		"p-stuff/19",
-		"Rollerblades"
-	],
-	[
-		"toys",
-		"p-stuff/18",
-		"Razor scooter"
-	],
-	[
-		"toys",
-		"p-stuff/12",
-		"Mr. Bucket"
-	],
-	[
-		"toys",
-		"p-stuff/24",
-		"Woody doll"
-	],
-	[
-		"toys",
-		"p-stuff/0",
-		"Air Hogs"
-	],
-	[
-		"toys",
-		"p-stuff/16",
-		"Pokémon Pikachu"
-	],
-	[
-		"toys",
-		"p-stuff/6",
-		"Groovy Girls"
-	],
-	[
-		"toys",
-		"p-stuff/17",
-		"Poo-Chi"
-	],
-	[
-		"toys",
-		"p-stuff/2",
-		"Beyblade"
-	],
-	[
-		"toys",
-		"p-stuff/22",
-		"Super Scope"
-	],
-	[
-		"toys",
-		"p-stuff/20",
-		"Rubik's Cube"
-	],
-	[
-		"gadgets",
-		"p-stuff/83",
-		"iPod (Classic)"
-	],
-	[
-		"gadgets",
-		"p-stuff/95",
-		"Nokia 3310"
-	],
-	[
-		"gadgets",
-		"p-stuff/90",
-		"Motorola Razr"
-	],
-	[
-		"gadgets",
-		"p-stuff/72",
-		"BlackBerry"
-	],
-	[
-		"gadgets",
-		"p-stuff/98",
-		"PalmPilot"
-	],
-	[
-		"gadgets",
-		"p-stuff/77",
-		"Game Boy Color"
-	],
-	[
-		"gadgets",
-		"p-stuff/93",
-		"Nintendo DS"
-	],
-	[
-		"gadgets",
-		"p-stuff/100",
-		"PlayStation Portable"
-	],
-	[
-		"gadgets",
-		"p-stuff/74",
-		"Discman"
-	],
-	[
-		"gadgets",
-		"p-stuff/80",
-		"iMac G3"
-	],
-	[
-		"gadgets",
-		"p-stuff/113",
-		"Zune"
-	],
-	[
-		"gadgets",
-		"p-stuff/82",
-		"iPhone (original)"
-	],
-	[
-		"gadgets",
-		"p-stuff/86",
-		"Kindle"
-	],
-	[
-		"gadgets",
-		"p-stuff/81",
-		"iPad"
-	],
-	[
-		"gadgets",
-		"p-stuff/110",
-		"Wii"
-	],
-	[
-		"gadgets",
-		"p-stuff/87",
-		"Kinect"
-	],
-	[
-		"gadgets",
-		"p-stuff/112",
-		"Zip drive"
-	],
-	[
-		"gadgets",
-		"p-stuff/114",
-		"TiVo"
-	],
-	[
-		"gadgets",
-		"p-stuff/70",
-		"Apple Watch"
-	],
-	[
-		"gadgets",
-		"p-stuff/68",
-		"Amazon Echo"
-	],
-	[
-		"gadgets",
-		"p-stuff/115",
-		"PlayStation"
-	],
-	[
-		"gadgets",
-		"p-stuff/116",
-		"Dial-up modem"
-	],
-	[
-		"gadgets",
-		"p-stuff/108",
-		"USB flash drive"
-	],
-	[
-		"gadgets",
-		"p-stuff/79",
-		"GPS navigator"
-	],
-	[
-		"gadgets",
-		"p-stuff/88",
-		"MacBook Air"
-	],
-	[
-		"gadgets",
-		"p-stuff/91",
-		"Netbook"
-	],
-	[
-		"gadgets",
-		"p-stuff/106",
-		"T-Mobile Sidekick"
-	],
-	[
-		"gadgets",
-		"p-stuff/85",
-		"iPod Shuffle"
-	],
-	[
-		"gadgets",
-		"p-stuff/84",
-		"iPod Nano"
-	],
-	[
-		"gadgets",
-		"p-stuff/94",
-		"Nintendo Switch"
-	],
-	[
-		"gadgets",
-		"p-stuff/111",
-		"Xbox (original)"
-	],
-	[
-		"gadgets",
-		"p-stuff/75",
-		"Dreamcast"
-	],
-	[
-		"gadgets",
-		"p-stuff/92",
-		"Nintendo 64"
-	],
-	[
-		"gadgets",
-		"p-stuff/97",
-		"Oculus Rift"
-	],
-	[
-		"gadgets",
-		"p-stuff/103",
-		"Segway"
-	],
-	[
-		"gadgets",
-		"p-stuff/104",
-		"Self-balancing scooter"
-	],
-	[
-		"gadgets",
-		"p-stuff/96",
-		"Nokia 8110"
-	],
-	[
-		"gadgets",
-		"p-stuff/107",
-		"Talkboy"
-	],
-	[
-		"gadgets",
-		"p-stuff/78",
-		"GoPro"
-	],
-	[
-		"gadgets",
-		"p-stuff/101",
-		"Roomba"
-	],
-	[
-		"gadgets",
-		"p-stuff/73",
-		"Chromecast"
-	],
-	[
-		"gadgets",
-		"p-stuff/66",
-		"AIBO"
-	],
-	[
-		"gadgets",
-		"p-stuff/69",
-		"Apple Newton"
-	],
-	[
-		"gadgets",
-		"p-stuff/89",
-		"MiniDisc"
-	],
-	[
-		"gadgets",
-		"p-stuff/76",
-		"Game Boy Advance"
-	],
-	[
-		"gadgets",
-		"p-stuff/99",
-		"PlayStation 2"
-	],
-	[
-		"gadgets",
-		"p-stuff/117",
-		"Galaxy Note 7"
-	],
-	[
-		"gadgets",
-		"p-stuff/67",
-		"AirPods"
-	],
-	[
-		"gadgets",
-		"p-stuff/71",
-		"Beats"
-	],
-	[
-		"gadgets",
-		"p-stuff/105",
-		"Spectacles"
-	],
-	[
-		"gadgets",
-		"p-stuff/109",
-		"Virtual Boy"
-	],
-	[
-		"gadgets",
-		"p-stuff/102",
-		"Sega Genesis"
-	],
-	[
-		"candy",
-		"p-food/89",
-		"Fruit by the Foot"
-	],
-	[
-		"candy",
-		"p-food/93",
-		"Kinder Surprise"
-	],
-	[
-		"candy",
-		"p-food/84",
-		"Airheads"
-	],
-	[
-		"candy",
-		"p-food/104",
-		"Sour Patch Kids"
-	],
-	[
-		"candy",
-		"p-food/86",
-		"Butterfinger"
-	],
-	[
-		"candy",
-		"p-food/109",
-		"Skittles"
-	],
-	[
-		"candy",
-		"p-food/88",
-		"Everlasting Gobstopper"
-	],
-	[
-		"candy",
-		"p-food/110",
-		"Candy necklace"
-	],
-	[
-		"candy",
-		"p-food/100",
-		"Pixy Stix"
-	],
-	[
-		"candy",
-		"p-food/97",
-		"Mike and Ike"
-	],
-	[
-		"candy",
-		"p-food/106",
-		"Swedish Fish"
-	],
-	[
-		"candy",
-		"p-food/85",
-		"Bottle Caps"
-	],
-	[
-		"candy",
-		"p-food/105",
-		"Starburst"
-	],
-	[
-		"candy",
-		"p-food/107",
-		"Tootsie Pop"
-	],
-	[
-		"candy",
-		"p-food/111",
-		"Blow Pop"
-	],
-	[
-		"candy",
-		"p-food/112",
-		"Candy cigarettes"
-	],
-	[
-		"candy",
-		"p-food/87",
-		"Cookies 'n' Creme"
-	],
-	[
-		"candy",
-		"p-food/108",
-		"Twix"
-	],
-	[
-		"candy",
-		"p-food/113",
-		"Kit Kat"
-	],
-	[
-		"candy",
-		"p-food/96",
-		"M&M's"
-	],
-	[
-		"candy",
-		"p-food/103",
-		"Snickers"
-	],
-	[
-		"candy",
-		"p-food/83",
-		"100 Grand"
-	],
-	[
-		"candy",
-		"p-food/92",
-		"Jolly Rancher"
-	],
-	[
-		"candy",
-		"p-food/98",
-		"Now and Later"
-	],
-	[
-		"candy",
-		"p-food/94",
-		"Lemonheads"
-	],
-	[
-		"candy",
-		"p-food/90",
-		"Fruit Stripe"
-	],
-	[
-		"candy",
-		"p-food/95",
-		"Life Savers"
-	],
-	[
-		"candy",
-		"p-food/99",
-		"Pez"
-	],
-	[
-		"candy",
-		"p-food/101",
-		"Razzles"
-	],
-	[
-		"candy",
-		"p-food/91",
-		"Hershey's Kisses"
-	],
-	[
-		"candy",
-		"p-food/102",
-		"Reese's Peanut Butter Cups"
-	],
-	[
-		"fashion",
-		"p-style/146",
-		"Heelys"
-	],
-	[
-		"fashion",
-		"p-style/153",
-		"UGG boots"
-	],
-	[
-		"fashion",
-		"p-style/140",
-		"Butterfly clips"
-	],
-	[
-		"fashion",
-		"p-style/147",
-		"Jelly shoes"
-	],
-	[
-		"fashion",
-		"p-style/143",
-		"Fanny pack"
-	],
-	[
-		"fashion",
-		"p-style/154",
-		"Starter jacket"
-	],
-	[
-		"fashion",
-		"p-style/139",
-		"Bandana"
-	],
-	[
-		"fashion",
-		"p-style/150",
-		"Scrunchie"
-	],
-	[
-		"fashion",
-		"p-style/149",
-		"Reebok Pump"
-	],
-	[
-		"fashion",
-		"p-style/142",
-		"Cargo shorts"
-	],
-	[
-		"fashion",
-		"p-style/141",
-		"Canadian tuxedo"
-	],
-	[
-		"fashion",
-		"p-style/145",
-		"Gauchos"
-	],
-	[
-		"fashion",
-		"p-style/152",
-		"Timberland boots"
-	],
-	[
-		"fashion",
-		"p-style/138",
-		"Air Force 1"
-	],
-	[
-		"fashion",
-		"p-style/144",
-		"Flannel shirt"
-	],
-	[
-		"fashion",
-		"p-style/151",
-		"Slap bracelet"
-	],
-	[
-		"fashion",
-		"p-style/148",
-		"Mood ring"
-	],
-	[
-		"logos",
-		"p-logos/41",
-		"Warner Bros."
-	],
-	[
-		"logos",
-		"p-logos/42",
-		"Adidas"
-	],
-	[
-		"logos",
-		"p-logos/43",
-		"Barclays"
-	],
-	[
-		"logos",
-		"p-logos/44",
-		"Mitsubishi"
-	],
-	[
-		"logos",
-		"p-logos/45",
-		"Ericsson"
-	],
-	[
-		"logos",
-		"p-logos/29",
-		"T-Mobile"
-	],
-	[
-		"logos",
-		"p-logos/46",
-		"Wikipedia"
-	],
-	[
-		"logos",
-		"p-logos/2",
-		"Bank of America"
-	],
-	[
-		"logos",
-		"p-logos/19",
-		"NVIDIA"
-	],
-	[
-		"logos",
-		"p-logos/47",
-		"HSBC"
-	],
-	[
-		"logos",
-		"p-logos/48",
-		"Puma"
-	],
-	[
-		"logos",
-		"p-logos/49",
-		"Pepsi"
-	],
-	[
-		"logos",
-		"p-logos/50",
-		"Atari"
-	],
-	[
-		"logos",
-		"p-logos/51",
-		"PlayStation"
-	],
-	[
-		"logos",
-		"p-logos/52",
-		"Dolby"
-	],
-	[
-		"logos",
-		"p-logos/53",
-		"CBS"
-	],
-	[
-		"logos",
-		"p-logos/54",
-		"Quiksilver"
-	],
-	[
-		"logos",
-		"p-logos/55",
-		"Rolex"
-	],
-	[
-		"logos",
-		"p-logos/56",
-		"Motorola"
-	],
-	[
-		"logos",
-		"p-logos/57",
-		"Chanel"
-	],
-	[
-		"logos",
-		"p-logos/58",
-		"Wendy's"
-	],
-	[
-		"logos",
-		"p-logos/59",
-		"Baskin-Robbins"
-	],
-	[
-		"logos",
-		"p-logos/60",
-		"Chipotle"
-	],
-	[
-		"logos",
-		"p-logos/61",
-		"Carrefour"
-	],
-	[
-		"logos",
-		"p-logos/62",
-		"KFC"
-	],
-	[
-		"logos",
-		"p-logos/4",
-		"British Airways"
-	],
-	[
-		"logos",
-		"p-logos/6",
-		"Chase"
-	],
-	[
-		"logos",
-		"p-logos/22",
-		"Reddit"
-	],
-	[
-		"logos",
-		"p-logos/25",
-		"Roblox"
-	],
-	[
-		"logos",
-		"p-logos/26",
-		"Snapchat"
-	],
-	[
-		"logos",
-		"p-logos/28",
-		"Steam"
-	],
-	[
-		"logos",
-		"p-logos/32",
-		"Tripadvisor"
-	],
-	[
-		"logos",
-		"p-logos/35",
-		"USPS"
-	],
-	[
-		"logos",
-		"p-logos/63",
-		"Applebee's"
-	],
-	[
-		"logos",
-		"p-logos/64",
-		"Chili's"
-	],
-	[
-		"logos",
-		"p-logos/65",
-		"LongHorn Steakhouse"
-	],
-	[
-		"logos",
-		"p-logos/66",
-		"Olive Garden"
-	],
-	[
-		"logos",
-		"p-logos/68",
-		"ASICS"
-	],
-	[
-		"logos",
-		"p-logos/69",
-		"Lacoste"
-	],
-	[
-		"logos",
-		"p-logos/73",
-		"Audi"
-	],
-	[
-		"logos",
-		"p-logos/74",
-		"Bentley"
-	],
-	[
-		"logos",
-		"p-logos/75",
-		"Buick"
-	],
-	[
-		"logos",
-		"p-logos/79",
-		"Honda"
-	],
-	[
-		"logos",
-		"p-logos/83",
-		"Mazda"
-	],
-	[
-		"logos",
-		"p-logos/84",
-		"Mercedes-Benz"
-	],
-	[
-		"logos",
-		"p-logos/88",
-		"Peugeot"
-	],
-	[
-		"logos",
-		"p-logos/90",
-		"Pontiac"
-	],
-	[
-		"logos",
-		"p-logos/92",
-		"Ram"
-	],
-	[
-		"logos",
-		"p-logos/93",
-		"Renault"
-	],
-	[
-		"logos",
-		"p-logos/95",
-		"Saturn"
-	],
-	[
-		"logos",
-		"p-logos/99",
-		"Subaru"
-	],
-	[
-		"logos",
-		"p-logos/100",
-		"Suzuki"
-	],
-	[
-		"logos",
-		"p-logos/101",
-		"Toyota"
-	],
-	[
-		"logos",
-		"p-logos/37",
-		"Volkswagen"
-	],
-	[
-		"logos",
-		"p-logos/166",
-		"Touchstone Pictures"
-	],
-	[
-		"marvel",
-		"p-heroes/0",
-		"Ant-Man"
-	],
-	[
-		"marvel",
-		"p-heroes/132",
-		"Archangel"
-	],
-	[
-		"marvel",
-		"p-heroes/2",
-		"Beast"
-	],
-	[
-		"marvel",
-		"p-heroes/30",
-		"Gambit"
-	],
-	[
-		"marvel",
-		"p-heroes/70",
-		"Scarlet Witch"
-	],
-	[
-		"marvel",
-		"p-heroes/79",
-		"Spider-Man"
-	],
-	[
-		"marvel",
-		"p-heroes/16",
-		"Colossus"
-	],
-	[
-		"marvel",
-		"p-heroes/88",
-		"War Machine"
-	],
-	[
-		"marvel",
-		"p-heroes/13",
-		"Captain America"
-	],
-	[
-		"marvel",
-		"p-heroes/17",
-		"Cyclops"
-	],
-	[
-		"marvel",
-		"p-heroes/133",
-		"Venom"
-	],
-	[
-		"marvel",
-		"p-heroes/35",
-		"Hawkeye"
-	],
-	[
-		"marvel",
-		"p-heroes/22",
-		"Doctor Strange"
-	],
-	[
-		"marvel",
-		"p-heroes/118",
-		"Mysterio"
-	],
-	[
-		"marvel",
-		"p-heroes/11",
-		"Cable"
-	],
-	[
-		"marvel",
-		"p-heroes/92",
-		"Wolverine"
-	],
-	[
-		"marvel",
-		"p-heroes/44",
-		"Jubilee"
-	],
-	[
-		"marvel",
-		"p-heroes/32",
-		"Ghost Rider"
-	],
-	[
-		"marvel",
-		"p-heroes/101",
-		"Bullseye"
-	],
-	[
-		"marvel",
-		"p-heroes/4",
-		"Bishop"
-	],
-	[
-		"marvel",
-		"p-heroes/59",
-		"Nightcrawler"
-	],
-	[
-		"marvel",
-		"p-heroes/68",
-		"Rogue"
-	],
-	[
-		"marvel",
-		"p-heroes/8",
-		"Black Panther"
-	],
-	[
-		"marvel",
-		"p-heroes/6",
-		"Black Cat"
-	],
-	[
-		"marvel",
-		"p-heroes/134",
-		"Kraven the Hunter"
-	],
-	[
-		"marvel",
-		"p-heroes/53",
-		"Moon Knight"
-	],
-	[
-		"marvel",
-		"p-heroes/47",
-		"Luke Cage"
-	],
-	[
-		"marvel",
-		"p-heroes/135",
-		"Doctor Octopus"
-	],
-	[
-		"marvel",
-		"p-heroes/113",
-		"Loki"
-	],
-	[
-		"marvel",
-		"p-heroes/122",
-		"Red Skull"
-	],
-	[
-		"marvel",
-		"p-heroes/136",
-		"Sentinel"
-	],
-	[
-		"marvel",
-		"p-heroes/114",
-		"Magneto"
-	],
-	[
-		"marvel",
-		"p-heroes/106",
-		"Green Goblin"
-	],
-	[
-		"marvel",
-		"p-heroes/65",
-		"Punisher"
-	],
-	[
-		"marvel",
-		"p-heroes/137",
-		"Weapon X"
-	],
-	[
-		"marvel",
-		"p-heroes/42",
-		"Iron Man"
-	],
-	[
-		"marvel",
-		"p-heroes/82",
-		"Storm"
-	],
-	[
-		"marvel",
-		"p-heroes/20",
-		"Deadpool"
-	],
-	[
-		"marvel",
-		"p-heroes/41",
-		"Iron Fist"
-	],
-	[
-		"marvel",
-		"p-heroes/121",
-		"Red Hulk"
-	],
-	[
-		"marvel",
-		"p-heroes/85",
-		"Thor"
-	],
-	[
-		"marvel",
-		"p-heroes/9",
-		"Black Widow"
-	],
-	[
-		"marvel",
-		"p-heroes/33",
-		"Groot"
-	],
-	[
-		"marvel",
-		"p-heroes/129",
-		"Thanos"
-	],
-	[
-		"marvel",
-		"p-heroes/67",
-		"Rocket Raccoon"
-	],
-	[
-		"marvel",
-		"p-heroes/81",
-		"Star-Lord"
-	],
-	[
-		"marvel",
-		"p-heroes/73",
-		"She-Hulk"
-	],
-	[
-		"marvel",
-		"p-heroes/38",
-		"Human Torch"
-	],
-	[
-		"marvel",
-		"p-heroes/77",
-		"Silver Surfer"
-	],
-	[
-		"marvel",
-		"p-heroes/63",
-		"Professor X"
-	],
-	[
-		"marvel",
-		"p-heroes/58",
-		"Nick Fury"
-	],
-	[
-		"marvel",
-		"p-heroes/27",
-		"Falcon"
-	],
-	[
-		"marvel",
-		"p-heroes/103",
-		"Doctor Doom"
-	],
-	[
-		"marvel",
-		"p-heroes/31",
-		"Gamora"
-	],
-	[
-		"marvel",
-		"p-heroes/107",
-		"Hela"
-	],
-	[
-		"marvel",
-		"p-heroes/90",
-		"Winter Soldier"
-	],
-	[
-		"marvel",
-		"p-heroes/130",
-		"Ultron"
-	],
-	[
-		"marvel",
-		"p-heroes/50",
-		"Mister Fantastic"
-	],
-	[
-		"marvel",
-		"p-heroes/40",
-		"Invisible Woman"
-	],
-	[
-		"marvel",
-		"p-heroes/110",
-		"Kingpin"
-	],
-	[
-		"marvel",
-		"p-heroes/102",
-		"Carnage"
-	],
-	[
-		"marvel",
-		"p-heroes/24",
-		"Drax the Destroyer"
-	],
-	[
-		"marvel",
-		"p-heroes/10",
-		"Blade"
-	],
-	[
-		"marvel",
-		"p-heroes/109",
-		"Juggernaut"
-	],
-	[
-		"marvel",
-		"p-heroes/39",
-		"Iceman"
-	],
-	[
-		"marvel",
-		"p-heroes/66",
-		"Quicksilver"
-	],
-	[
-		"marvel",
-		"p-heroes/124",
-		"Sabretooth"
-	],
-	[
-		"marvel",
-		"p-heroes/89",
-		"Wasp"
-	],
-	[
-		"marvel",
-		"p-heroes/25",
-		"Elektra"
-	],
-	[
-		"marvel",
-		"p-heroes/26",
-		"Emma Frost"
-	],
-	[
-		"marvel",
-		"p-heroes/57",
-		"Nebula"
-	],
-	[
-		"marvel",
-		"p-heroes/48",
-		"Mantis"
-	],
-	[
-		"marvel",
-		"p-heroes/119",
-		"Odin"
-	],
-	[
-		"marvel",
-		"p-heroes/72",
-		"Shang-Chi"
-	],
-	[
-		"marvel",
-		"p-heroes/78",
-		"Spider-Gwen"
-	],
-	[
-		"marvel",
-		"p-heroes/80",
-		"Spider-Woman"
-	],
-	[
-		"marvel",
-		"p-heroes/123",
-		"Rhino"
-	],
-	[
-		"marvel",
-		"p-heroes/125",
-		"Sandman"
-	],
-	[
-		"marvel",
-		"p-heroes/105",
-		"Electro"
-	],
-	[
-		"marvel",
-		"p-heroes/131",
-		"Vulture"
-	],
-	[
-		"marvel",
-		"p-heroes/112",
-		"Lizard"
-	],
-	[
-		"marvel",
-		"p-heroes/64",
-		"Psylocke"
-	],
-	[
-		"marvel",
-		"p-heroes/126",
-		"Shadowcat"
-	],
-	[
-		"marvel",
-		"p-heroes/99",
-		"Apocalypse"
-	],
-	[
-		"marvel",
-		"p-heroes/116",
-		"Mister Sinister"
-	],
-	[
-		"marvel",
-		"p-heroes/94",
-		"X-23"
-	],
-	[
-		"marvel",
-		"p-heroes/108",
-		"Iron Monger"
-	],
-	[
-		"marvel",
-		"p-heroes/56",
-		"Namor"
-	],
-	[
-		"marvel",
-		"p-heroes/23",
-		"Domino"
-	],
-	[
-		"marvel",
-		"p-heroes/128",
-		"Taskmaster"
-	],
-	[
-		"marvel",
-		"p-heroes/49",
-		"Medusa"
-	],
-	[
-		"marvel",
-		"p-heroes/5",
-		"Black Bolt"
-	],
-	[
-		"marvel",
-		"p-heroes/34",
-		"Havok"
-	],
-	[
-		"marvel",
-		"p-heroes/120",
-		"Pyro"
-	],
-	[
-		"marvel",
-		"p-heroes/115",
-		"Mephisto"
-	],
-	[
-		"marvel",
-		"p-heroes/104",
-		"Dormammu"
-	],
-	[
-		"marvel",
-		"p-heroes/96",
-		"Abomination"
-	],
-	[
-		"marvel",
-		"p-heroes/117",
-		"MODOK"
-	],
-	[
-		"marvel",
-		"p-heroes/15",
-		"Cloak"
-	],
-	[
-		"marvel",
-		"p-heroes/127",
-		"Shocker"
-	],
-	[
-		"marvel",
-		"p-heroes/98",
-		"Annihilus"
-	],
-	[
-		"marvel",
-		"p-heroes/100",
-		"Azazel"
-	],
-	[
-		"marvel",
-		"p-heroes/3",
-		"Beta Ray Bill"
-	],
-	[
-		"marvel",
-		"p-heroes/97",
-		"Absorbing Man"
-	],
-	[
-		"marvel",
-		"p-heroes/111",
-		"Leader"
-	],
-	[
-		"marvel",
-		"p-heroes/19",
-		"Dazzler"
-	],
-	[
-		"flags",
-		"p-flags/0",
-		"Afghanistan"
-	],
-	[
-		"flags",
-		"p-flags/1",
-		"Albania"
-	],
-	[
-		"flags",
-		"p-flags/2",
-		"Algeria"
-	],
-	[
-		"flags",
-		"p-flags/3",
-		"Andorra"
-	],
-	[
-		"flags",
-		"p-flags/4",
-		"Angola"
-	],
-	[
-		"flags",
-		"p-flags/5",
-		"Antigua and Barbuda"
-	],
-	[
-		"flags",
-		"p-flags/6",
-		"Argentina"
-	],
-	[
-		"flags",
-		"p-flags/7",
-		"Armenia"
-	],
-	[
-		"flags",
-		"p-flags/8",
-		"Australia"
-	],
-	[
-		"flags",
-		"p-flags/9",
-		"Austria"
-	],
-	[
-		"flags",
-		"p-flags/10",
-		"Azerbaijan"
-	],
-	[
-		"flags",
-		"p-flags/11",
-		"Bahamas"
-	],
-	[
-		"flags",
-		"p-flags/12",
-		"Bahrain"
-	],
-	[
-		"flags",
-		"p-flags/13",
-		"Bangladesh"
-	],
-	[
-		"flags",
-		"p-flags/14",
-		"Barbados"
-	],
-	[
-		"flags",
-		"p-flags/15",
-		"Belarus"
-	],
-	[
-		"flags",
-		"p-flags/16",
-		"Belgium"
-	],
-	[
-		"flags",
-		"p-flags/17",
-		"Belize"
-	],
-	[
-		"flags",
-		"p-flags/18",
-		"Benin"
-	],
-	[
-		"flags",
-		"p-flags/19",
-		"Bhutan"
-	],
-	[
-		"flags",
-		"p-flags/20",
-		"Bolivia"
-	],
-	[
-		"flags",
-		"p-flags/21",
-		"Bosnia and Herzegovina"
-	],
-	[
-		"flags",
-		"p-flags/22",
-		"Botswana"
-	],
-	[
-		"flags",
-		"p-flags/23",
-		"Brazil"
-	],
-	[
-		"flags",
-		"p-flags/24",
-		"Brunei"
-	],
-	[
-		"flags",
-		"p-flags/25",
-		"Bulgaria"
-	],
-	[
-		"flags",
-		"p-flags/26",
-		"Burkina Faso"
-	],
-	[
-		"flags",
-		"p-flags/27",
-		"Burundi"
-	],
-	[
-		"flags",
-		"p-flags/28",
-		"Cambodia"
-	],
-	[
-		"flags",
-		"p-flags/29",
-		"Cameroon"
-	],
-	[
-		"flags",
-		"p-flags/30",
-		"Canada"
-	],
-	[
-		"flags",
-		"p-flags/31",
-		"Cape Verde"
-	],
-	[
-		"flags",
-		"p-flags/32",
-		"Central African Republic"
-	],
-	[
-		"flags",
-		"p-flags/34",
-		"Chile"
-	],
-	[
-		"flags",
-		"p-flags/35",
-		"China"
-	],
-	[
-		"flags",
-		"p-flags/36",
-		"Colombia"
-	],
-	[
-		"flags",
-		"p-flags/37",
-		"Comoros"
-	],
-	[
-		"flags",
-		"p-flags/38",
-		"Costa Rica"
-	],
-	[
-		"flags",
-		"p-flags/40",
-		"Croatia"
-	],
-	[
-		"flags",
-		"p-flags/41",
-		"Cuba"
-	],
-	[
-		"flags",
-		"p-flags/42",
-		"Cyprus"
-	],
-	[
-		"flags",
-		"p-flags/43",
-		"Czechia"
-	],
-	[
-		"flags",
-		"p-flags/48",
-		"DR Congo"
-	],
-	[
-		"flags",
-		"p-flags/44",
-		"Denmark"
-	],
-	[
-		"flags",
-		"p-flags/45",
-		"Djibouti"
-	],
-	[
-		"flags",
-		"p-flags/46",
-		"Dominica"
-	],
-	[
-		"flags",
-		"p-flags/47",
-		"Dominican Republic"
-	],
-	[
-		"flags",
-		"p-flags/49",
-		"Ecuador"
-	],
-	[
-		"flags",
-		"p-flags/50",
-		"Egypt"
-	],
-	[
-		"flags",
-		"p-flags/51",
-		"El Salvador"
-	],
-	[
-		"flags",
-		"p-flags/52",
-		"Equatorial Guinea"
-	],
-	[
-		"flags",
-		"p-flags/53",
-		"Eritrea"
-	],
-	[
-		"flags",
-		"p-flags/54",
-		"Estonia"
-	],
-	[
-		"flags",
-		"p-flags/56",
-		"Ethiopia"
-	],
-	[
-		"flags",
-		"p-flags/57",
-		"Fiji"
-	],
-	[
-		"flags",
-		"p-flags/58",
-		"Finland"
-	],
-	[
-		"flags",
-		"p-flags/59",
-		"France"
-	],
-	[
-		"flags",
-		"p-flags/60",
-		"Gabon"
-	],
-	[
-		"flags",
-		"p-flags/61",
-		"Gambia"
-	],
-	[
-		"flags",
-		"p-flags/62",
-		"Georgia"
-	],
-	[
-		"flags",
-		"p-flags/63",
-		"Germany"
-	],
-	[
-		"flags",
-		"p-flags/64",
-		"Ghana"
-	],
-	[
-		"flags",
-		"p-flags/65",
-		"Greece"
-	],
-	[
-		"flags",
-		"p-flags/66",
-		"Grenada"
-	],
-	[
-		"flags",
-		"p-flags/67",
-		"Guatemala"
-	],
-	[
-		"flags",
-		"p-flags/69",
-		"Guinea"
-	],
-	[
-		"flags",
-		"p-flags/68",
-		"Guinea-Bissau"
-	],
-	[
-		"flags",
-		"p-flags/70",
-		"Guyana"
-	],
-	[
-		"flags",
-		"p-flags/71",
-		"Haiti"
-	],
-	[
-		"flags",
-		"p-flags/72",
-		"Honduras"
-	],
-	[
-		"flags",
-		"p-flags/73",
-		"Hungary"
-	],
-	[
-		"flags",
-		"p-flags/74",
-		"Iceland"
-	],
-	[
-		"flags",
-		"p-flags/75",
-		"India"
-	],
-	[
-		"flags",
-		"p-flags/76",
-		"Indonesia"
-	],
-	[
-		"flags",
-		"p-flags/77",
-		"Iran"
-	],
-	[
-		"flags",
-		"p-flags/78",
-		"Iraq"
-	],
-	[
-		"flags",
-		"p-flags/79",
-		"Ireland"
-	],
-	[
-		"flags",
-		"p-flags/80",
-		"Israel"
-	],
-	[
-		"flags",
-		"p-flags/81",
-		"Italy"
-	],
-	[
-		"flags",
-		"p-flags/82",
-		"Jamaica"
-	],
-	[
-		"flags",
-		"p-flags/83",
-		"Japan"
-	],
-	[
-		"flags",
-		"p-flags/84",
-		"Jordan"
-	],
-	[
-		"flags",
-		"p-flags/85",
-		"Kazakhstan"
-	],
-	[
-		"flags",
-		"p-flags/86",
-		"Kenya"
-	],
-	[
-		"flags",
-		"p-flags/87",
-		"Kiribati"
-	],
-	[
-		"flags",
-		"p-flags/88",
-		"Kosovo"
-	],
-	[
-		"flags",
-		"p-flags/89",
-		"Kuwait"
-	],
-	[
-		"flags",
-		"p-flags/90",
-		"Kyrgyzstan"
-	],
-	[
-		"flags",
-		"p-flags/91",
-		"Laos"
-	],
-	[
-		"flags",
-		"p-flags/92",
-		"Latvia"
-	],
-	[
-		"flags",
-		"p-flags/93",
-		"Lebanon"
-	],
-	[
-		"flags",
-		"p-flags/94",
-		"Lesotho"
-	],
-	[
-		"flags",
-		"p-flags/95",
-		"Liberia"
-	],
-	[
-		"flags",
-		"p-flags/96",
-		"Libya"
-	],
-	[
-		"flags",
-		"p-flags/97",
-		"Liechtenstein"
-	],
-	[
-		"flags",
-		"p-flags/98",
-		"Lithuania"
-	],
-	[
-		"flags",
-		"p-flags/99",
-		"Luxembourg"
-	],
-	[
-		"flags",
-		"p-flags/100",
-		"Madagascar"
-	],
-	[
-		"flags",
-		"p-flags/101",
-		"Malawi"
-	],
-	[
-		"flags",
-		"p-flags/102",
-		"Malaysia"
-	],
-	[
-		"flags",
-		"p-flags/103",
-		"Maldives"
-	],
-	[
-		"flags",
-		"p-flags/104",
-		"Mali"
-	],
-	[
-		"flags",
-		"p-flags/105",
-		"Malta"
-	],
-	[
-		"flags",
-		"p-flags/106",
-		"Marshall Islands"
-	],
-	[
-		"flags",
-		"p-flags/107",
-		"Mauritania"
-	],
-	[
-		"flags",
-		"p-flags/108",
-		"Mauritius"
-	],
-	[
-		"flags",
-		"p-flags/109",
-		"Mexico"
-	],
-	[
-		"flags",
-		"p-flags/110",
-		"Micronesia"
-	],
-	[
-		"flags",
-		"p-flags/111",
-		"Moldova"
-	],
-	[
-		"flags",
-		"p-flags/113",
-		"Mongolia"
-	],
-	[
-		"flags",
-		"p-flags/114",
-		"Montenegro"
-	],
-	[
-		"flags",
-		"p-flags/115",
-		"Morocco"
-	],
-	[
-		"flags",
-		"p-flags/116",
-		"Mozambique"
-	],
-	[
-		"flags",
-		"p-flags/117",
-		"Myanmar"
-	],
-	[
-		"flags",
-		"p-flags/118",
-		"Namibia"
-	],
-	[
-		"flags",
-		"p-flags/119",
-		"Nauru"
-	],
-	[
-		"flags",
-		"p-flags/121",
-		"Netherlands"
-	],
-	[
-		"flags",
-		"p-flags/122",
-		"New Zealand"
-	],
-	[
-		"flags",
-		"p-flags/123",
-		"Nicaragua"
-	],
-	[
-		"flags",
-		"p-flags/124",
-		"Niger"
-	],
-	[
-		"flags",
-		"p-flags/125",
-		"Nigeria"
-	],
-	[
-		"flags",
-		"p-flags/126",
-		"North Korea"
-	],
-	[
-		"flags",
-		"p-flags/127",
-		"North Macedonia"
-	],
-	[
-		"flags",
-		"p-flags/128",
-		"Norway"
-	],
-	[
-		"flags",
-		"p-flags/129",
-		"Oman"
-	],
-	[
-		"flags",
-		"p-flags/130",
-		"Pakistan"
-	],
-	[
-		"flags",
-		"p-flags/131",
-		"Palau"
-	],
-	[
-		"flags",
-		"p-flags/132",
-		"Palestine"
-	],
-	[
-		"flags",
-		"p-flags/133",
-		"Panama"
-	],
-	[
-		"flags",
-		"p-flags/134",
-		"Papua New Guinea"
-	],
-	[
-		"flags",
-		"p-flags/135",
-		"Paraguay"
-	],
-	[
-		"flags",
-		"p-flags/136",
-		"Peru"
-	],
-	[
-		"flags",
-		"p-flags/137",
-		"Philippines"
-	],
-	[
-		"flags",
-		"p-flags/138",
-		"Poland"
-	],
-	[
-		"flags",
-		"p-flags/139",
-		"Portugal"
-	],
-	[
-		"flags",
-		"p-flags/140",
-		"Qatar"
-	],
-	[
-		"flags",
-		"p-flags/141",
-		"Republic of the Congo"
-	],
-	[
-		"flags",
-		"p-flags/142",
-		"Romania"
-	],
-	[
-		"flags",
-		"p-flags/143",
-		"Russia"
-	],
-	[
-		"flags",
-		"p-flags/144",
-		"Rwanda"
-	],
-	[
-		"flags",
-		"p-flags/146",
-		"Saint Kitts and Nevis"
-	],
-	[
-		"flags",
-		"p-flags/147",
-		"Saint Lucia"
-	],
-	[
-		"flags",
-		"p-flags/148",
-		"Saint Vincent and the Grenadines"
-	],
-	[
-		"flags",
-		"p-flags/149",
-		"Samoa"
-	],
-	[
-		"flags",
-		"p-flags/150",
-		"San Marino"
-	],
-	[
-		"flags",
-		"p-flags/152",
-		"Saudi Arabia"
-	],
-	[
-		"flags",
-		"p-flags/153",
-		"Senegal"
-	],
-	[
-		"flags",
-		"p-flags/154",
-		"Serbia"
-	],
-	[
-		"flags",
-		"p-flags/155",
-		"Seychelles"
-	],
-	[
-		"flags",
-		"p-flags/156",
-		"Sierra Leone"
-	],
-	[
-		"flags",
-		"p-flags/157",
-		"Singapore"
-	],
-	[
-		"flags",
-		"p-flags/158",
-		"Slovakia"
-	],
-	[
-		"flags",
-		"p-flags/159",
-		"Slovenia"
-	],
-	[
-		"flags",
-		"p-flags/160",
-		"Solomon Islands"
-	],
-	[
-		"flags",
-		"p-flags/161",
-		"Somalia"
-	],
-	[
-		"flags",
-		"p-flags/162",
-		"South Africa"
-	],
-	[
-		"flags",
-		"p-flags/163",
-		"South Korea"
-	],
-	[
-		"flags",
-		"p-flags/164",
-		"South Sudan"
-	],
-	[
-		"flags",
-		"p-flags/165",
-		"Spain"
-	],
-	[
-		"flags",
-		"p-flags/166",
-		"Sri Lanka"
-	],
-	[
-		"flags",
-		"p-flags/167",
-		"Sudan"
-	],
-	[
-		"flags",
-		"p-flags/168",
-		"Suriname"
-	],
-	[
-		"flags",
-		"p-flags/169",
-		"Sweden"
-	],
-	[
-		"flags",
-		"p-flags/170",
-		"Switzerland"
-	],
-	[
-		"flags",
-		"p-flags/171",
-		"Syria"
-	],
-	[
-		"flags",
-		"p-flags/151",
-		"São Tomé and Príncipe"
-	],
-	[
-		"flags",
-		"p-flags/172",
-		"Taiwan"
-	],
-	[
-		"flags",
-		"p-flags/173",
-		"Tajikistan"
-	],
-	[
-		"flags",
-		"p-flags/174",
-		"Tanzania"
-	],
-	[
-		"flags",
-		"p-flags/175",
-		"Thailand"
-	],
-	[
-		"flags",
-		"p-flags/176",
-		"Timor-Leste"
-	],
-	[
-		"flags",
-		"p-flags/177",
-		"Togo"
-	],
-	[
-		"flags",
-		"p-flags/178",
-		"Tonga"
-	],
-	[
-		"flags",
-		"p-flags/179",
-		"Trinidad and Tobago"
-	],
-	[
-		"flags",
-		"p-flags/180",
-		"Tunisia"
-	],
-	[
-		"flags",
-		"p-flags/181",
-		"Turkey"
-	],
-	[
-		"flags",
-		"p-flags/182",
-		"Turkmenistan"
-	],
-	[
-		"flags",
-		"p-flags/183",
-		"Tuvalu"
-	],
-	[
-		"flags",
-		"p-flags/184",
-		"Uganda"
-	],
-	[
-		"flags",
-		"p-flags/185",
-		"Ukraine"
-	],
-	[
-		"flags",
-		"p-flags/186",
-		"United Arab Emirates"
-	],
-	[
-		"flags",
-		"p-flags/187",
-		"United Kingdom"
-	],
-	[
-		"flags",
-		"p-flags/188",
-		"United States"
-	],
-	[
-		"flags",
-		"p-flags/189",
-		"Uruguay"
-	],
-	[
-		"flags",
-		"p-flags/190",
-		"Uzbekistan"
-	],
-	[
-		"flags",
-		"p-flags/191",
-		"Vanuatu"
-	],
-	[
-		"flags",
-		"p-flags/193",
-		"Venezuela"
-	],
-	[
-		"flags",
-		"p-flags/194",
-		"Vietnam"
-	],
-	[
-		"flags",
-		"p-flags/195",
-		"Yemen"
-	],
-	[
-		"flags",
-		"p-flags/196",
-		"Zambia"
-	],
-	[
-		"flags",
-		"p-flags/197",
-		"Zimbabwe"
-	]
-];
+var MV_CARDS = categories.flatMap(({ id, pack }) => PICTURE_PACKS[pack][2].map(([name], index) => [
+	id,
+	`${pack}/${index}`,
+	name
+]));
 // src/games/memoryvault/rules.ts
 var MV_TYPES = {
 	missing: {
@@ -52055,14 +46582,24 @@ var GUESS_POINTS = [
 	7,
 	5
 ];
-function createGame(players, words, rng, turnsEach = 2) {
-	const unique = [...new Set(words.map((w) => w.trim()).filter(Boolean))];
+function issuedPrompts(s) {
+	return s.promptHistory ?? [promptKey(s.word)];
+}
+function recordPrompt(history, word) {
+	const key = promptKey(word);
+	return [...history.filter((seen) => seen !== key), key];
+}
+function createGame(players, words, rng, turnsEach = 2, history = []) {
+	const unique = uniquePrompts(words);
 	const totalRounds = players * turnsEach;
 	if (unique.length < totalRounds) throw new Error(`Need at least ${totalRounds} words`);
-	const deck = shuffle$2(unique, rng);
+	const lastIssued = new Map(history.map((key, index) => [key, index]));
+	const order = (word) => lastIssued.get(promptKey(word)) ?? -1;
+	const deck = shuffle$2(unique, rng).sort((a, b) => order(a) - order(b));
 	return {
 		players,
 		deck: deck.slice(1),
+		promptHistory: recordPrompt(history, deck[0]),
 		round: 1,
 		totalRounds,
 		drawer: 0,
@@ -52073,10 +46610,6 @@ function createGame(players, words, rng, turnsEach = 2) {
 		scores: Array(players).fill(0),
 		ended: null
 	};
-}
-/** Lower case, letters and digits only, no "a", "an" or "the", so "The Walkman!" matches "walkman" and "cat in box" matches "cat in a box". */
-function normalize(text) {
-	return text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").replace(/\b(the|a|an)\b/g, " ").replace(/\s+/g, "");
 }
 /** Same word, allowing a simple plural either way: kite/kites, box/boxes, ladybug/ladybugs, puppy/puppies. */
 function samePlural(a, b) {
@@ -52165,19 +46698,25 @@ function nextRound(s) {
 		round: s.round + 1,
 		drawer: (s.drawer + 1) % s.players,
 		word: s.deck[0],
+		promptHistory: recordPrompt(issuedPrompts(s), s.deck[0]),
 		deck: s.deck.slice(1),
 		phase: "reveal",
 		correct: [],
 		ended: null
 	};
 }
-/** Swap the word before drawing starts (once per round is the screen's choice). */
+function canSkipWord(s) {
+	return s.phase === "reveal" && s.deck.length > s.totalRounds - s.round;
+}
+/** Issued prompts, including skips, stay out of the deck for the rest of the match. */
 function skipWord(s) {
-	if (s.phase !== "reveal" || s.deck.length === 0) return s;
+	if (!canSkipWord(s)) return s;
+	const [word, ...deck] = s.deck;
 	return {
 		...s,
-		word: s.deck[0],
-		deck: [...s.deck.slice(1), s.word]
+		word,
+		deck,
+		promptHistory: recordPrompt(issuedPrompts(s), word)
 	};
 }
 function winners(s) {
@@ -52187,8 +46726,11 @@ function winners(s) {
 var INK_IDS = INKS.map((i) => i.id);
 var BRUSH_WIDTHS = BRUSHES.map((b) => b.width);
 /** Room options from the host's setup. Custom words stay on one screen, so they become the mix. */
-function sketchRoomOptions(variant) {
-	return { pack: variant === "mix" || SKETCH_PACKS.some((p) => p.id === variant) ? variant : EVERYDAY_ID };
+function sketchRoomOptions(variant, promptHistory) {
+	return {
+		pack: variant === "mix" || SKETCH_PACKS.some((p) => p.id === variant) ? variant : EVERYDAY_ID,
+		...promptHistory ? { promptHistory } : {}
+	};
 }
 /** "Game Boy" → "_ _ _ _   _ _ _" so guessers know the shape of the answer. */
 function blanks(word) {
@@ -52212,7 +46754,7 @@ var sketchRoomRules = {
 	maxPlayers: 4,
 	setup(players, options, rng) {
 		return {
-			...createGame(players, wordsFor(sketchRoomOptions(options.pack).pack), rng),
+			...createGame(players, wordsFor(sketchRoomOptions(options.pack).pack), rng, void 0, options.promptHistory),
 			...newRound()
 		};
 	},
@@ -52227,7 +46769,7 @@ var sketchRoomRules = {
 		return `${s.round}:${s.phase}`;
 	},
 	legalMoves(s, seat) {
-		if (s.phase === "reveal" && seat === s.drawer) return s.skipped ? [{ type: "start" }] : [{ type: "start" }, { type: "skip" }];
+		if (s.phase === "reveal" && seat === s.drawer) return s.skipped || !canSkipWord(s) ? [{ type: "start" }] : [{ type: "start" }, { type: "skip" }];
 		if (s.phase === "drawing") return seat === s.drawer ? [
 			{ type: "undo" },
 			{ type: "clear" },
@@ -52259,7 +46801,7 @@ var sketchRoomRules = {
 					}]
 				};
 			case "skip":
-				if (!drawer || s.phase !== "reveal" || s.skipped) bad();
+				if (!drawer || s.skipped || !canSkipWord(s)) bad();
 				return {
 					state: {
 						...s,
@@ -52434,11 +46976,13 @@ var sketchRoomRules = {
 */
 function redactSketch(s, seat) {
 	const open = s.phase === "roundEnd" || s.phase === "over" || seat === s.drawer;
+	const { promptHistory: _history, ...visible } = s;
 	return {
-		...s,
+		...visible,
 		deck: [],
 		word: open ? s.word : "",
-		shape: blanks(s.word)
+		shape: blanks(s.word),
+		skipAvailable: seat === s.drawer && canSkipWord(s)
 	};
 }
 var same = (state) => state;
@@ -52625,8 +47169,8 @@ var ONLINE_GAMES = {
 		options: (c) => ({ length: warLength(c.settings?.length) }),
 		redact: (state) => redactWar(state, "??"),
 		pauseAfter: (events) => {
-			if (events.some((e) => e.kind === "battle")) return 1400;
-			const war = events.find((e) => e.kind === "war");
+			if (events.some((event) => event.kind === "battle")) return 1400;
+			const war = events.find((event) => event.kind === "war");
 			return war ? warDealPause(war.seats?.length ?? 2) : 0;
 		}
 	},
@@ -52727,13 +47271,12 @@ var IMPOSTER_PACKS = [
 var ALL_GAMES = [
 	{
 		id: "spades",
-		category: "cards",
+		category: "experienced",
 		name: "Spades",
 		tagline: "Cookout rules. Partners across.",
 		minPlayers: 4,
 		maxPlayers: 4,
 		theme: "theme-spades",
-		featured: "lead",
 		ready: true,
 		privateHands: true,
 		settings: [
@@ -52787,6 +47330,36 @@ var ALL_GAMES = [
 			"Team 1 · partners with the 1st seat",
 			"Team 2 · partners with the 2nd seat"
 		]
+	},
+	{
+		id: "holdem",
+		category: "experienced",
+		name: "Hold’em",
+		tagline: "Build your best five-card hand. Play chips on one device.",
+		minPlayers: 2,
+		maxPlayers: 4,
+		theme: "theme-spades",
+		ready: true
+	},
+	{
+		id: "hold-release",
+		category: "experienced",
+		name: "Hold or Release",
+		tagline: "Play one secret card. Bank the pile or risk it on the next reveal.",
+		minPlayers: 3,
+		maxPlayers: 4,
+		theme: "theme-war",
+		ready: true
+	},
+	{
+		id: "chess",
+		category: "experienced",
+		name: "Chess",
+		tagline: "Play Classic, race the clock, or earn time in Chess Press.",
+		minPlayers: 2,
+		maxPlayers: 2,
+		theme: "theme-checkers",
+		ready: true
 	},
 	{
 		id: "ultimate-ttt",
@@ -53321,7 +47894,7 @@ var ALL_GAMES = [
 		name: "I Declare War",
 		tagline: "Flip. Highest card takes them all.",
 		minPlayers: 2,
-		maxPlayers: 4,
+		maxPlayers: 2,
 		theme: "theme-war",
 		turnSeconds: 10,
 		ready: true,
@@ -53416,6 +47989,7 @@ var ALL_GAMES = [
 		minPlayers: 2,
 		maxPlayers: 4,
 		theme: "theme-sketch",
+		featured: "lead",
 		ready: true,
 		humansOnly: true,
 		timerLabel: "60-second drawing timer",
@@ -53658,11 +48232,10 @@ function cleanConfig(raw) {
 	if (game.humansOnly && !seats.every((s) => s === "remote")) fail("This game is for people only.");
 	const profiles = Array.isArray(c.profiles) ? c.profiles : [];
 	if (profiles.length !== seats.length) fail("Each seat needs a player.");
-	const icons = PLAYER_ICONS.map((i) => i.id);
 	const colours = PLAYER_COLOURS.map((x) => x.id);
 	const clean = profiles.map((p, i) => ({
 		name: typeof p?.name === "string" && p.name.trim().slice(0, MAX_NAME) || `Player ${i + 1}`,
-		icon: icons.includes(p?.icon) ? p.icon : icons[i % icons.length],
+		icon: isPlayerIcon(p?.icon) ? p.icon : PLAYER_ICONS[i % PLAYER_ICONS.length].id,
 		colour: colours.includes(p?.colour) ? p.colour : colours[i % colours.length]
 	}));
 	const settings = {};
@@ -53734,6 +48307,10 @@ function controllers(config) {
 		kind: "computer",
 		level: s
 	});
+}
+function sketchHistory(room) {
+	if (room.config.game === "sketch" && room.session) return issuedPrompts(room.session.game);
+	return room.sketchPromptHistory;
 }
 /** A seat's view of the room. The only path by which game data leaves the server. */
 function viewFor(room, seat, now) {
@@ -53944,6 +48521,28 @@ function createRoomService(store, deps = {
 						};
 					});
 				}
+				case "identity": return await mutate(req.code, userId, (room) => {
+					const me = memberOf(room, userId) ?? fail("You are not in this room.");
+					if (isTableSeat(me.seat)) fail("Join as a player to choose a token.");
+					if (room.phase !== "lobby") fail("Go back to the room lobby to change your token.");
+					const { icon, colour } = req;
+					if (!isPlayerIcon(icon) || !PLAYER_COLOURS.some((c) => c.id === colour)) fail("Choose an available token and colour.");
+					const current = room.config.profiles[me.seat];
+					if (current.icon === icon && current.colour === colour) return null;
+					if (current.colour !== colour && room.config.profiles.some((p, seat) => seat !== me.seat && p.colour === colour)) fail("That colour is already in use. Pick another.");
+					const profiles = room.config.profiles.map((p, seat) => seat === me.seat ? {
+						...p,
+						icon,
+						colour
+					} : p);
+					return {
+						...room,
+						config: {
+							...room.config,
+							profiles
+						}
+					};
+				});
 				case "start": return await mutate(req.code, userId, async (room, now) => {
 					memberOf(room, userId) ?? fail("You are not in this room.");
 					if (room.phase === "playing") return null;
@@ -53953,7 +48552,8 @@ function createRoomService(store, deps = {
 					if (playersOf(room.members).length < remote) fail("Waiting for everyone to join.");
 					const game = gameOf(room);
 					const timer = createTimer(room.config.timerOn, game.turnSeconds * 1e3);
-					const session = startSession(game.rules, controllers(room.config), game.options(room.config), timer, deps.rng, now);
+					const options = room.config.game === "sketch" ? sketchRoomOptions(room.config.variant, sketchHistory(room)) : game.options(room.config);
+					const session = startSession(game.rules, controllers(room.config), options, timer, deps.rng, now);
 					const map = game.hiddenMap?.(session.game) ?? [];
 					let lock = null;
 					if (map.length) {
@@ -54004,6 +48604,7 @@ function createRoomService(store, deps = {
 					if (room.phase === "lobby") return null;
 					return {
 						...room,
+						sketchPromptHistory: sketchHistory(room),
 						phase: "lobby",
 						session: null,
 						lock: null,

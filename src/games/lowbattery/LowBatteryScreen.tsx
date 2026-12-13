@@ -285,8 +285,14 @@ export function Phone({ s, names }: { s: LbState; names: string[] }) {
   }
   return (
     <div className="lb-wrap">
-      <div className={`lb-phone ${lvl}${dead ? ' dead' : ''}${s.phase === 'solved' ? ' win' : ''}`}>
-        <div className="lb-notch" />
+      <div className={`lb-phone ${lvl}${dead ? ' dead' : ''}${s.phase === 'solved' ? ' win' : ''}`} data-phone-silhouette="true">
+        <span className="lb-sidebtn lb-vol-up" aria-hidden />
+        <span className="lb-sidebtn lb-vol-down" aria-hidden />
+        <span className="lb-sidebtn lb-power" aria-hidden />
+        <div className="lb-notch" aria-hidden>
+          <span className="lb-speaker" />
+          <span className="lb-camera" />
+        </div>
         <div className="lb-statusbar">
           <span>{s.cat}</span>
           <span className={`lb-batt ${lvl}`} aria-label={`Battery ${pct} percent`}>
@@ -323,6 +329,7 @@ export function Phone({ s, names }: { s: LbState; names: string[] }) {
           </div>
           {s.locked.map((l, i) => (l && /^(play|paused|solve)$/.test(s.phase) ? <div key={i} className={`lb-lock p${i}`}>{SHAPES[i]} {names[i]} locked</div> : null))}
         </div>
+        <div className="lb-homebar" aria-hidden />
         {dead && (
           <div className="lb-dead">
             <div className="ic">📵</div>

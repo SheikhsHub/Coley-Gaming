@@ -8,6 +8,18 @@ export interface RuleSection {
 }
 
 export const QUICK_RULES: Record<string, RuleSection[]> = {
+  chess: [
+    { title: 'Rules', items: ['Give checkmate to win. Classic has no clock. Race starts at 10 or 15 minutes each. Press starts at five minutes each.'] },
+    { title: 'Tips', items: ['In timed games, tap the running clock after you move. Press earns 30 seconds per move and an extra minute for a capture.'] },
+  ],
+  holdem: [
+    { title: 'Rules', items: ['Use any five of your two private cards and the five shared cards. The best hand wins, or the last player left wins when others fold.'] },
+    { title: 'Tips', items: ['Pass the device before showing each hand. Check for free or call to match a bet. Chips are for play.'] },
+  ],
+  'hold-release': [
+    { title: 'Rules', items: ['Choose one card each, then reveal together. The highest card collects the pile. Most banked cards wins the match.'] },
+    { title: 'Tips', items: ['Once per match you can risk your winning pile on the next reveal. A tie returns it and carries the newly played cards forward.'] },
+  ],
   spades: [
     {
       title: 'The basics',
@@ -330,8 +342,7 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: [
         'The deck is dealt out evenly, face down. Aces are high.',
         'Everyone flips their top card. The highest card takes all the flipped cards.',
-        'A tie for highest means I declare war: three cards from each tied player\'s own stack land face down on the table, one at a time. Then each tied player taps to reveal a fourth card. Highest takes the whole pile. Tie again? War again.',
-        'Short on cards in a war? You lay down all but your last card face down, and your last card decides it. No cards left to reveal and you lose the war.',
+        'A tie for highest is war: the tied players lay three cards face down and flip one more. Highest takes the whole pile. Tie again? War again.',
         'Run out of cards and you are out.',
         'Timed game (15, 30 or 60 minutes): when time is up, the battle in progress finishes, then most cards wins. Unlimited: play until one player has every card.',
         'With the timer on, running out of time flips your card for you.',
@@ -339,7 +350,7 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
     },
     {
       title: 'Tips',
-      items: ['There are no choices in I Declare War, so it is all luck. It is a great first card game for little ones learning which card is higher.'],
+      items: ['There are no choices in War, so it is all luck. It is a great first card game for little ones learning which card is higher.'],
     },
   ],
   ttt: [

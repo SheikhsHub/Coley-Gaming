@@ -1,7 +1,7 @@
 {
   "name": "coley-gaming",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0-beta",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
+    "chess.js": "1.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

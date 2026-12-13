@@ -64,9 +64,6 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 /* Lobby */
 .lobby { max-width: 1100px; margin: 0 auto; padding: 28px 16px 56px; color: var(--ink); }
 .lobby-head h1 { font-size: clamp(2rem, 5.5vw, 3rem); font-weight: 760; margin: 8px 0 6px; letter-spacing: -0.035em; }
-/* All Here lockup (src/ui/Logo.tsx). Follows ink, so it flips with dark mode. */
-.lobby-head h1.lobby-brand { display: flex; margin: 10px 0 12px; line-height: 0; color: var(--ink); }
-.brand-lockup, .brand-mark { display: block; flex: none; overflow: visible; }
 .lobby-head p { color: var(--grey); margin: 0 0 18px; font-size: 1rem; max-width: 46ch; }
 .lobby-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
 .lobby-btn { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--white); color: var(--ink); font-weight: 600; font-size: .95rem; transition: background .15s, border-color .15s; }
@@ -163,12 +160,22 @@ fieldset.row legend { float: left; margin-right: 8px; font-weight: 700; }
 .seat-head input, .seat-head select { min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--card-2); }
 .seat-head input { flex: 1 1 140px; min-width: 0; }
 .seat-head select { flex: 1 1 180px; }
-.pickers { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
-.icon-pick, .colour-pick { display: flex; flex-wrap: wrap; gap: 6px; }
-.pick { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--line); background: var(--white); color: var(--grey); }
-.pick.on { border-color: var(--seat); color: var(--seat); background: color-mix(in srgb, var(--seat) 14%, var(--white)); }
-.swatch { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--white); box-shadow: 0 0 0 2px var(--grey-soft); }
-.swatch.on { box-shadow: 0 0 0 3px var(--ink); }
+.player-token { display: block; object-fit: contain; flex: none; }
+.player-identity { display: grid; gap: 14px; margin: 12px 0; }
+.identity-editor, .identity-options { min-width: 0; margin: 0; border: 0; padding: 0; }
+.identity-options legend { margin-bottom: 7px; font-size: .85rem; font-weight: 700; }
+.icon-pick, .colour-pick { display: grid; grid-template-columns: repeat(4, minmax(44px, 1fr)); gap: 6px; max-width: 340px; }
+.pick, .identity-swatch { position: relative; display: grid; place-items: center; min-height: 44px; border-radius: 10px; cursor: pointer; }
+.pick { border: 1px solid var(--line); background: var(--white); }
+.pick.on, .identity-swatch.on { outline: 2px solid var(--ink); outline-offset: -2px; }
+.pick:has(:focus-visible), .identity-swatch:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.player-identity input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: inherit; }
+.identity-swatch:has(:disabled) { opacity: .4; cursor: not-allowed; }
+.identity-swatch .swatch { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px #0003; pointer-events: none; }
+.identity-current { margin: 6px 0 0; font-size: .8rem; color: var(--grey); }
+.wr-identity { margin-bottom: 12px; }
+.wr-identity .wr-save { min-height: 44px; }
+.wr-identity form { margin-top: 8px; padding: 12px; background: var(--white); border: 1px solid var(--line); border-radius: 12px; }
 
 .toggle { display: flex; align-items: center; gap: 10px; min-height: 48px; font-weight: 600; }
 .toggle input { width: 24px; height: 24px; accent-color: var(--ink); }
@@ -1410,13 +1417,6 @@ button.bg-sq.on { color: #fff; }
 .wr-listhead { display: flex; justify-content: space-between; align-items: baseline; margin: 6px 2px 8px; }
 .wr-listhead h2 { margin: 0; font-size: 1.05rem; font-weight: 780; }
 .wr-listhead span { color: var(--grey); font-weight: 700; font-size: .9rem; }
-/* Roll call: heads fill as seats fill; the last arrival turns pink when everyone is in. */
-.wr-rollcall { display: inline-flex; align-items: center; gap: 8px; }
-.wr-rollcall .brand-mark { color: var(--grey); }
-.wr-rollcall .brand-mark.full { color: var(--ink); }
-.brand-head.in { animation: brand-arrive 160ms ease-in both; }
-@keyframes brand-arrive { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .brand-head.in { animation: none; } }
 .wr-list { list-style: none; margin: 0; padding: 0; border-radius: 20px; background: var(--white); border: 1px solid var(--line); overflow: hidden; }
 .wr-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--line); }
 .wr-row:first-child { border-top: 0; }

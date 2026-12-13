@@ -16,7 +16,9 @@ import { CODE_RE, OPEN_ROOM_MAX, isOpenRoom, isTableSeat, type OnlineGameId, typ
 import { seatControllers, useRoomView, type OnlineHandle } from '../online/useOnlineGame';
 import { GameLoader, UtttScreen, CheckersScreen, ImposterScreen, MysteryScreen, SketchRoomScreen, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, LowBatteryRoomScreen, MemoryVaultRoomScreen, GrammarRoomScreen, HiddenLinkScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, GoScreen, CorneredScreen, SpadesScreen } from './screens';
 import { colourHex } from './players';
+import { Icon } from './Icon';
 import { BrandMark, rollCallHeads } from './Logo';
+import { IdentityPicker, type Identity } from './IdentityPicker';
 
 const NAME_KEY = 'coley-gaming.name';
 
@@ -71,8 +73,8 @@ export function normaliseCode(raw: string): string {
  * "Pass & play" is the existing one-screen mode: it returns to the game list, where
  * every game offers Play on this screen. Nothing here claims a room before it exists.
  */
-export function RoomEntry({ code: given, onCreated, onJoined, onBack }: { code?: string; onCreated: (v: SeatView) => void; onJoined: (v: SeatView) => void; onBack: () => void }) {
-  const [name, setName] = useState(savedName);
+export function RoomEntry({ code: given, prefillName, focusJoin = false, onCreated, onJoined, onBack }: { code?: string; prefillName?: string; focusJoin?: boolean; onCreated: (v: SeatView) => void; onJoined: (v: SeatView) => void; onBack: () => void }) {
+  const [name, setName] = useState(() => prefillName ?? savedName());
   const [mode, setMode] = useState<'phones' | 'pass'>('phones');
   const [code, setCode] = useState(given ?? '');
   const [busy, setBusy] = useState<'create' | 'join' | 'table' | null>(null);
@@ -100,32 +102,121 @@ export function RoomEntry({ code: given, onCreated, onJoined, onBack }: { code?:
     else setError({ where: 'join', text: r.error });
   };
   const initial = (name.trim()[0] ?? '?').toUpperCase();
+  const joinFirst = Boolean(focusJoin || given);
+
+  const createCard = (
+    <form
+      className="re-card"
+      aria-label="Create a new room"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (named && !busy) void create();
+      }}
+    >
+      <div className="re-cardhead">
+        <div>
+          <span className="re-eyebrow gold">Start fresh</span>
+          <h2>Create a new room</h2>
+        </div>
+        <span className="re-chip">Up to {OPEN_ROOM_MAX}</span>
+      </div>
+      <span className="re-label" id="re-mode">
+        How you're playing
+      </span>
+      <div className="re-seg" role="radiogroup" aria-labelledby="re-mode">
+        <button type="button" role="radio" aria-checked={mode === 'phones'} className={mode === 'phones' ? 'on' : ''} onClick={() => setMode('phones')}>
+          <svg aria-hidden viewBox="0 0 24 24" width="18" height="18">
+            <rect x="7" y="3" width="10" height="18" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2" />
+            <path d="M11 18h2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          Own phones
+        </button>
+        <button type="button" role="radio" aria-checked={mode === 'pass'} className={mode === 'pass' ? 'on' : ''} onClick={() => setMode('pass')}>
+          <svg aria-hidden viewBox="0 0 24 24" width="18" height="18">
+            <rect x="3" y="5" width="18" height="12" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
+            <path d="M9 20h6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          Pass &amp; play
+        </button>
+      </div>
+      {mode === 'pass' && <p className="re-note">Pass &amp; play needs no room: pick any game and choose Play on this screen.</p>}
+      {error?.where === 'create' && <p className="warn">{error.text}</p>}
+      <button className="re-primary" type="submit" disabled={mode === 'phones' && (!named || busy !== null)}>
+        {mode === 'pass' ? (
+          'Choose a game →'
+        ) : busy === 'create' ? (
+          'Creating…'
+        ) : (
+          <>
+            <span aria-hidden>+ </span>Create room
+          </>
+        )}
+      </button>
+    </form>
+  );
+
+  const joinCard = (
+    <form
+      className={`re-card ${joinFirst ? 're-focus' : ''}`}
+      aria-label="Join an active room"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (codeOk && named && !busy) void join();
+      }}
+    >
+      <div className="re-cardhead">
+        <div>
+          <span className="re-eyebrow">{given ? 'Invite ready' : 'Have an invite?'}</span>
+          <h2>Join an active room</h2>
+        </div>
+        {given && <span className="re-chip re-chip-live">Code filled</span>}
+      </div>
+      <div className="re-code">
+        <input
+          aria-label="Room code"
+          value={clean}
+          maxLength={7}
+          autoCapitalize="characters"
+          autoComplete="off"
+          spellCheck={false}
+          inputMode="text"
+          onChange={(e) => setCode(e.target.value)}
+        />
+        <div className="re-boxes" aria-hidden>
+          {[0, 1, 2, 3, 4].map((i) => (
+            <span key={i} className={`re-box ${i === Math.min(clean.length, 4) ? 'cur' : ''} ${clean[i] ? 'full' : ''}`}>
+              {clean[i] ?? ''}
+            </span>
+          ))}
+        </div>
+      </div>
+      {!named && codeOk && <p className="re-note">Add your display name above to join.</p>}
+      {error?.where === 'join' && <p className="warn">{error.text}</p>}
+      <button className={joinFirst ? 're-primary' : 're-outline'} type="submit" disabled={!codeOk || !named || busy !== null}>
+        {busy === 'join' ? 'Joining…' : codeOk ? `Join room ${clean} →` : 'Join'}
+      </button>
+      <button className="re-link" type="button" disabled={!codeOk || busy !== null} onClick={() => void join(true)}>
+        Join as the table screen (Spades on a TV or tablet)
+      </button>
+    </form>
+  );
+
   return (
     <main className="setup room re-page">
       <div className="setup-bar re-bar">
         <button className="re-back" onClick={onBack}>
           ‹ Home
         </button>
-        <span className="re-title">Create or join</span>
+        <span className="re-title">{joinFirst ? 'Join a room' : 'Create or join'}</span>
       </div>
-      <h1 className="re-h1">Open a room.</h1>
-      <p className="re-sub">Host a private table or enter a 5-character code to join friends right away.</p>
+      <h1 className="re-h1">{joinFirst ? 'Join the table.' : 'Open a room.'}</h1>
+      <p className="re-sub">
+        {joinFirst
+          ? 'Enter your display name and 5-character code to hop right in.'
+          : 'Host a private table or enter a 5-character code to join friends right away.'}
+      </p>
 
-      <form
-        className="re-card"
-        aria-label="Create a new room"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (named && !busy) void create();
-        }}
-      >
-        <div className="re-cardhead">
-          <div>
-            <span className="re-eyebrow gold">Start fresh</span>
-            <h2>Create a new room</h2>
-          </div>
-          <span className="re-chip">Up to {OPEN_ROOM_MAX}</span>
-        </div>
+      <div className="re-identity">
         <label className="re-label" htmlFor="re-name">
           Your display name
         </label>
@@ -135,86 +226,15 @@ export function RoomEntry({ code: given, onCreated, onJoined, onBack }: { code?:
           </span>
           <input id="re-name" aria-label="Your name" value={name} maxLength={16} autoComplete="nickname" placeholder="Your name" onChange={(e) => setName(e.target.value)} />
         </div>
-        <span className="re-label" id="re-mode">
-          How you're playing
-        </span>
-        <div className="re-seg" role="radiogroup" aria-labelledby="re-mode">
-          <button type="button" role="radio" aria-checked={mode === 'phones'} className={mode === 'phones' ? 'on' : ''} onClick={() => setMode('phones')}>
-            <svg aria-hidden viewBox="0 0 24 24" width="18" height="18">
-              <rect x="7" y="3" width="10" height="18" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2" />
-              <path d="M11 18h2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-            Own phones
-          </button>
-          <button type="button" role="radio" aria-checked={mode === 'pass'} className={mode === 'pass' ? 'on' : ''} onClick={() => setMode('pass')}>
-            <svg aria-hidden viewBox="0 0 24 24" width="18" height="18">
-              <rect x="3" y="5" width="18" height="12" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
-              <path d="M9 20h6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-            Pass &amp; play
-          </button>
-        </div>
-        {mode === 'pass' && <p className="re-note">Pass &amp; play needs no room: pick any game and choose Play on this screen.</p>}
-        {error?.where === 'create' && <p className="warn">{error.text}</p>}
-        <button className="re-primary" type="submit" disabled={mode === 'phones' && (!named || busy !== null)}>
-          {mode === 'pass' ? (
-            'Choose a game →'
-          ) : busy === 'create' ? (
-            'Creating…'
-          ) : (
-            <>
-              <span aria-hidden>+ </span>Create room
-            </>
-          )}
-        </button>
-      </form>
-
-      <div className="re-divider" aria-hidden>
-        <span>Or join with code</span>
       </div>
 
-      <form
-        className="re-card"
-        aria-label="Join an active room"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (codeOk && named && !busy) void join();
-        }}
-      >
-        <div className="re-cardhead">
-          <div>
-            <span className="re-eyebrow">Have an invite?</span>
-            <h2>Join an active room</h2>
-          </div>
-        </div>
-        <div className="re-code">
-          <input
-            aria-label="Room code"
-            value={clean}
-            maxLength={7}
-            autoCapitalize="characters"
-            autoComplete="off"
-            spellCheck={false}
-            inputMode="text"
-            onChange={(e) => setCode(e.target.value)}
-          />
-          <div className="re-boxes" aria-hidden>
-            {[0, 1, 2, 3, 4].map((i) => (
-              <span key={i} className={`re-box ${i === Math.min(clean.length, 4) ? 'cur' : ''} ${clean[i] ? 'full' : ''}`}>
-                {clean[i] ?? ''}
-              </span>
-            ))}
-          </div>
-        </div>
-        {!named && codeOk && <p className="re-note">Add your display name above to join.</p>}
-        {error?.where === 'join' && <p className="warn">{error.text}</p>}
-        <button className="re-outline" type="submit" disabled={!codeOk || !named || busy !== null}>
-          {busy === 'join' ? 'Joining…' : codeOk ? `Join room ${clean} →` : 'Join'}
-        </button>
-        <button className="re-link" type="button" disabled={!codeOk || busy !== null} onClick={() => void join(true)}>
-          Join as the table screen (Spades on a TV or tablet)
-        </button>
-      </form>
+      {joinFirst ? joinCard : createCard}
+
+      <div className="re-divider" aria-hidden>
+        <span>{joinFirst ? 'Or start your own' : 'Or join with code'}</span>
+      </div>
+
+      {joinFirst ? createCard : joinCard}
     </main>
   );
 }
@@ -348,10 +368,12 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
   const { view, live, accept } = useRoomView(initial.code, initial.seat, initial, onView);
   const [picking, setPicking] = useState(false);
   const [locking, setLocking] = useState(false);
+  const [editingIdentity, setEditingIdentity] = useState(false);
   const [showStats, setShowStats] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [inviteStatus, setInviteStatus] = useState<'copied' | 'manual' | null>(null);
+  const inviteField = useRef<HTMLInputElement>(null);
   const game = gameById(view.config.game);
   const me = view.members.find((m) => m.seat === view.seat);
   const players = view.members.filter((m) => !isTableSeat(m.seat));
@@ -363,19 +385,30 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
   const amHost = me?.userId === view.host;
   const hostName = view.members.find((m) => m.userId === view.host)?.name ?? 'the host';
 
-  const share = async () => {
-    const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> };
+  const copy = async () => {
     try {
-      if (nav.share) {
-        await nav.share({ title: game ? `Join my ${game.name}` : 'Join my game room', text: `Room code ${view.code}`, url: link });
-        return;
-      }
+      if (!navigator.clipboard) throw new Error('Clipboard is unavailable.');
       await navigator.clipboard.writeText(link);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setInviteStatus('copied');
     } catch {
-      /* the person closed the share sheet */
+      const field = inviteField.current;
+      field?.focus();
+      field?.select();
+      field?.setSelectionRange(0, link.length);
+      setInviteStatus('manual');
     }
+  };
+
+  const share = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: game ? `All Here · Join ${game.name}` : 'All Here room invite', text: `Room code ${view.code}`, url: link });
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') return;
+      }
+    }
+    await copy();
   };
 
   const start = async () => {
@@ -385,20 +418,12 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
     else setError(r.error);
   };
 
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(link);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      /* clipboard blocked: the code is on screen */
-    }
-  };
   const seatsTotal = open ? OPEN_ROOM_MAX : view.config.seats.length;
   const filled = open ? players.length : view.config.seats.filter((k, i) => k !== 'remote' || view.members.some((m) => m.seat === i)).length;
-  const rows = open
-    ? players.map((m) => ({ key: m.seat, name: m.name, member: m, kind: 'remote' as const, colour: undefined as string | undefined }))
-    : view.config.profiles.map((p, i) => ({ key: i, name: p.name, member: view.members.find((m) => m.seat === i), kind: view.config.seats[i]!, colour: colourHex(p.colour) }));
+  const rows = view.config.profiles.map((profile, seat) => ({
+    seat, profile, member: view.members.find((m) => m.seat === seat), kind: view.config.seats[seat]!,
+  }));
+  const myProfile = view.config.profiles[view.seat];
   const variant = variantLabel(game, view.config.variant);
   // The house rules the host actually chose, as labelled at setup.
   const ruleLabels = (game?.settings ?? []).flatMap((st) => {
@@ -421,7 +446,8 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
       <section className="wr-invite room-code" aria-label="Room code">
         <span className="wr-eyebrow">Room invite code</span>
         <strong>{view.code}</strong>
-        <span className="wr-link">{link.replace(/^https?:\/\//, '')}</span>
+        <input className="wr-link" aria-label="Room invite link" ref={inviteField}
+          value={link} readOnly inputMode="none" onFocus={(event) => event.currentTarget.select()} />
         <div className="wr-actions">
           <button className="wr-share" aria-label="Share link" onClick={() => void share()}>
             <svg aria-hidden viewBox="0 0 24 24" width="18" height="18">
@@ -434,14 +460,22 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
               <rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
               <path d="M5 15V6a2 2 0 0 1 2-2h8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>
-            {copied ? 'Copied' : 'Copy'}
+            {inviteStatus === 'copied' ? 'Copied' : 'Copy'}
           </button>
         </div>
+        {inviteStatus === 'manual' && <p className="wr-invite-feedback" role="status">Copy the selected link or share the room code.</p>}
       </section>
 
       <section className="wr-game room-game" aria-label="Game">
-        <span className="wr-gameicon" aria-hidden>
-          {game ? game.name[0] : '?'}
+        <span className={`wr-gameicon ${game ? game.theme : 'empty'}`} aria-hidden>
+          {game ? (
+            <>
+              <span className="wr-gameinit">{game.name[0]}</span>
+              <img className="cover-art" src={`/covers/${game.id}.webp`} alt="" onError={(e) => e.currentTarget.remove()} />
+            </>
+          ) : (
+            '?'
+          )}
         </span>
         <div className="wr-gametext">
           <span className="wr-eyebrow blue">{open ? 'No game yet' : 'Queued game'}</span>
@@ -466,14 +500,15 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
       <div className="wr-listhead">
         <h2>Players in room</h2>
         <span className="wr-rollcall">
-          {!open && <BrandMark size={22} filled={rollCallHeads(filled, seatsTotal)} accent className={filled >= seatsTotal ? 'full' : undefined} />}
+          <BrandMark size={34} filled={rollCallHeads(filled, seatsTotal)} accent />
           {filled} / {seatsTotal} seats
         </span>
       </div>
       <ol className="wr-list seats">
-        {rows.map(({ key, name, member, kind, colour }) => {
-          const isMe = key === view.seat;
-          const shown = kind === 'remote' ? (member?.name ?? 'Open seat') : name;
+        {rows.map(({ seat, profile, member, kind }) => {
+          const isMe = seat === view.seat;
+          const occupied = kind !== 'remote' || Boolean(member);
+          const shown = kind === 'remote' ? (member?.name ?? 'Open seat') : profile.name;
           const sub =
             kind === 'remote'
               ? member
@@ -481,9 +516,9 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
                 : 'Waiting to join…'
               : `Computer · ${kind === 'simple' ? 'Simple' : 'Challenging'}`;
           return (
-            <li key={key} className={`wr-row room-seat ${kind === 'remote' && !member ? 'empty' : ''}`} style={colour ? ({ '--seat': colour } as CSSProperties) : undefined}>
+            <li key={seat} className={`wr-row room-seat ${occupied ? '' : 'empty'}`} style={{ '--seat': colourHex(profile.colour) } as CSSProperties}>
               <span className={`wr-avatar ${isMe ? 'me' : ''}`} aria-hidden>
-                {shown[0]?.toUpperCase() ?? '?'}
+                {occupied ? <Icon id={profile.icon} size={32} /> : '?'}
               </span>
               <div className="wr-who">
                 <span className="wr-name">
@@ -501,6 +536,26 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
           );
         })}
       </ol>
+      {me && !amTable && myProfile && (
+        <section className="wr-identity" aria-label="Your player identity">
+          <button type="button" className="wr-save" aria-expanded={editingIdentity} onClick={() => setEditingIdentity(!editingIdentity)}>
+            Change your token &amp; colour
+          </button>
+          {editingIdentity && (
+            <RoomIdentityEditor
+              profile={myProfile}
+              takenColours={view.config.profiles.filter((_, seat) => seat !== view.seat).map((p) => p.colour)}
+              onSave={async (identity) => {
+                const result = await roomCall({ action: 'identity', code: view.code, ...identity });
+                if (!result.ok) return result.error;
+                accept(result.view);
+                setEditingIdentity(false);
+                return null;
+              }}
+            />
+          )}
+        </section>
+      )}
       {open && players.length < OPEN_ROOM_MAX && (
         <p className="wr-more">
           <span>
@@ -572,6 +627,45 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
   );
 }
 
+function RoomIdentityEditor({ profile, takenColours, onSave }: {
+  profile: Identity;
+  takenColours: Identity['colour'][];
+  onSave: (identity: Identity) => Promise<string | null>;
+}) {
+  const [draft, setDraft] = useState<Identity>({ icon: profile.icon, colour: profile.colour });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const changed = draft.icon !== profile.icon || draft.colour !== profile.colour;
+
+  async function save() {
+    if (!changed || saving) return;
+    setSaving(true);
+    const result = await onSave(draft);
+    if (result !== null) {
+      setSaving(false);
+      setError(result);
+    }
+  }
+
+  return (
+    <form onSubmit={(event) => {
+      event.preventDefault();
+      void save();
+    }}>
+      <fieldset className="identity-editor" disabled={saving}>
+        <IdentityPicker profile={draft} takenColours={takenColours} onChange={(patch) => {
+          setError(null);
+          setDraft((previous) => ({ ...previous, ...patch }));
+        }} />
+        {error && <p role="alert" className="warn">{error}</p>}
+        <button type="submit" className="wr-start" disabled={!changed || saving}>
+          {saving ? 'Saving…' : 'Save token & colour'}
+        </button>
+      </fieldset>
+    </form>
+  );
+}
+
 function variantLabel(game: GameInfo | undefined, variant: string | undefined): string | null {
   return game?.variants?.find((v) => v.id === variant)?.label ?? null;
 }
@@ -613,7 +707,7 @@ function GamePicker({
   return (
     <Portal theme={game?.theme}>
     <div className="sheet-backdrop" onClick={onClose}>
-      <section className="sheet" role="dialog" aria-modal="true" aria-label="Pick a game" onClick={(e) => e.stopPropagation()}>
+      <section className="sheet gp-sheet" role="dialog" aria-modal="true" aria-label="Pick a game" onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head">
           <h2>Pick a game</h2>
           <button className="ghost" onClick={onClose}>
@@ -641,11 +735,6 @@ function GamePicker({
             </button>
           ))}
         </div>
-        {reason && (
-          <p className="warn" role="status">
-            {reason}
-          </p>
-        )}
         {game && (
           <>
             <p className="note">{game.tagline}</p>
@@ -679,8 +768,13 @@ function GamePicker({
             {filled > 0 && <p className="note">Needs {game.minPlayers} players: {filled === 1 ? 'a computer takes' : `${filled} computers take`} the empty {filled === 1 ? 'seat' : 'seats'} until someone joins.</p>}
           </>
         )}
-        {error && <p className="warn">{error}</p>}
-        <div className="actions">
+        <div className="actions gp-actions">
+          {reason && (
+            <p className="warn" role="status">
+              {reason}
+            </p>
+          )}
+          {error && <p className="warn">{error}</p>}
           <button
             className="primary"
             disabled={!game || busy}

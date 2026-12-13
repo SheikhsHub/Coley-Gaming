@@ -15,6 +15,7 @@ const svc = createRoomService(memoryStore(), { now: () => Date.now(), rng: seede
 let as = 'host';
 vi.mock('../src/online/client', () => ({
   onlineAvailable: true,
+  localFixtureMode: false,
   roomCall: (req: RoomRequest) => svc.handle(as, req as never),
   watchSeat: async () => () => {},
 }));

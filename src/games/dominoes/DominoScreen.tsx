@@ -125,12 +125,13 @@ function Table({ s, legalEnds, onEnd, impact }: { s: DominoState; legalEnds: End
           const { x, y } = slot(e);
           const v = open[e === 'L' ? 0 : 1];
           const legal = legalEnds.includes(e);
+          const picking = legalEnds.length > 0;
           const top = (y + pad) * unit;
           const pillW = 104;
           const pillLeft = Math.max(0, Math.min((px || 320) - pillW, (x + 0.5) * unit - pillW / 2));
           const above = e === 'L';
           return (
-            <span key={e} className={`dm-end ${e} ${legal ? 'legal' : ''}`}>
+            <span key={e} className={`dm-end ${e} ${legal ? 'legal' : ''} ${picking && !legal ? 'dim' : ''}`}>
               {legal ? (
                 <button className="dm-endpick dm-slot" style={{ left: x * unit, top, width: unit, height: unit }} onClick={() => onEnd(e)} aria-label={`Play on the ${END_NAME[e].toLowerCase()} end (${v})`}>
                   {v}
@@ -140,9 +141,11 @@ function Table({ s, legalEnds, onEnd, impact }: { s: DominoState; legalEnds: End
                   {v}
                 </span>
               )}
-              <span className="dm-endlabel" style={{ left: pillLeft, width: pillW, top: above ? top - unit * 1.3 : top + unit * 1.55 }}>
-                <b>{e === 'L' ? `← Left · ${v}` : `Right · ${v} →`}</b>
-              </span>
+              {legal && (
+                <span className="dm-endlabel" style={{ left: pillLeft, width: pillW, top: above ? top - unit * 1.3 : top + unit * 1.55 }}>
+                  <b>{e === 'L' ? `← Left · ${v}` : `Right · ${v} →`}</b>
+                </span>
+              )}
             </span>
           );
         })}
@@ -267,14 +270,14 @@ export function DominoScreen({
         <span className="dm-chip score" role="listitem" title={s.partners ? `Partners: ${names[0]} & ${names[2]} vs ${names[1]} & ${names[3]}` : undefined}>
           {score}
         </span>
+        <span role="listitem" className={`dm-chip turn ${myTurn ? 'mine' : ''}`}>
+          {over ? 'Game over' : myTurn ? '▶ Your turn' : curtainFor !== null ? 'Passing…' : `▶ ${names[s.turn]}'s turn`}
+        </span>
         {opponents.map((seat) => (
           <span key={seat} role="listitem" className={`dm-chip ${!over && s.turn === seat ? 'active' : ''}`} style={seatStyle(profiles[seat]!)} aria-label={`${names[seat]}: ${s.hands[seat]!.length} tiles, hidden · ${s.wins[seat]} of ${s.target} hands · ${s.slams?.[seat] ?? 0} slams left`}>
             {names[seat]} · {s.hands[seat]!.length}
           </span>
         ))}
-        <span role="listitem" className={`dm-chip turn ${myTurn ? 'mine' : ''}`}>
-          {over ? 'Game over' : myTurn ? '▶ Your turn' : curtainFor !== null ? 'Passing…' : `▶ ${names[s.turn]}'s turn`}
-        </span>
       </div>
       <TurnTimer remaining={game.remaining} total={turnSeconds * 1000} />
       <p className="turn-line dm-line" aria-live="polite">
@@ -362,13 +365,20 @@ export function DominoScreen({
       {!hideHand && (
         <section className="dm-mine dm-dock" aria-label={shared || online ? `${names[viewer]}'s tiles` : 'Your tiles'}>
           <div className="dm-dockhead">
-            <span className="dm-docktitle">
-              <span aria-hidden>🔒</span> {shared || online ? `${names[viewer]}'s hand` : 'Your hand'} · Private
-            </span>
-            <span className="dm-dockcount">
-              {hand.length} {hand.length === 1 ? 'tile' : 'tiles'}
-              {myTurn ? ` · ${playable} playable` : ''} · {slamsLeft} {slamsLeft === 1 ? 'slam' : 'slams'} left
-            </span>
+            <div className="dm-dockmeta">
+              <span className="dm-docktitle">
+                <span aria-hidden>🔒</span> {shared || online ? `${names[viewer]}'s hand` : 'Your hand'} · Private
+              </span>
+              <span className="dm-dockcount">
+                {hand.length} {hand.length === 1 ? 'tile' : 'tiles'}
+                {myTurn ? ` · ${playable} playable` : ''} · {slamsLeft} {slamsLeft === 1 ? 'slam' : 'slams'} left
+              </span>
+            </div>
+            {myTurn && slamsLeft > 0 && moves.length > 0 && (
+              <button className={`dm-slam ${armed ? 'on' : ''}`} aria-pressed={armed} onClick={() => setArmed(!armed)}>
+                {armed ? 'Slam ready!' : `Slam · ${slamsLeft}`}
+              </button>
+            )}
           </div>
           <div className="dm-hand">
             {hand.map((t) => {
@@ -388,11 +398,6 @@ export function DominoScreen({
               );
             })}
           </div>
-          {myTurn && slamsLeft > 0 && moves.length > 0 && (
-            <button className={`dm-slam ${armed ? 'on' : ''}`} aria-pressed={armed} onClick={() => setArmed(!armed)}>
-              {armed ? 'Slam ready: tap your tile!' : `Slam it · ${slamsLeft} left`}
-            </button>
-          )}
         </section>
       )}
     </main>

@@ -186,7 +186,7 @@ export function HiddenLinkScreen({
               </p>
             </section>
             {s.solved.map((f, k) => (
-              <div key={f.g} className="hl-solved hl-banner">
+              <div key={f.g} className={`hl-solved hl-banner hl-g${k % 4}`}>
                 <span className="hl-bannerhead">
                   ✓ Group {k + 1} · Found by {names[f.seat]}
                 </span>

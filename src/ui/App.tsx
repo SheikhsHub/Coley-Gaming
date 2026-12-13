@@ -1,4 +1,4 @@
-import { useState, type JSX } from 'react';
+import { lazy, useEffect, useRef, useState, type JSX, type RefObject } from 'react';
 import { gameById, turnSeconds, type GameInfo } from '../games/catalog';
 import type { Variant } from '../games/checkers/rules';
 import { bingoDaub, bingoPattern, linkPuzzles, riddleCount, riddleLevel, thinkCount, dominoTarget, hangmanRounds, lbRounds, lbLevel, gsCards, gsMode, mvCards, mvStudy, clockRounds, clockBank, clockPack, tugLimit, tugLevel, tugKinds, isOnlineGame, imposterOptions, mysteryOptions, spadesSettings } from '../games/options';
@@ -6,7 +6,7 @@ import { warLength } from '../games/war/rules';
 import type { BoardSize } from '../games/go/rules';
 import { EVERYDAY_ID, wordsFor } from '../games/sketch/words';
 import type { SpadesSettings } from '../games/spades/rules';
-import { onlineAvailable, roomCall } from '../online/client';
+import { localFixtureMode, onlineAvailable, roomCall } from '../online/client';
 import type { SeatView } from '../online/protocol';
 import { defaultProfile } from './players';
 import { Lobby } from './Lobby';
@@ -17,19 +17,28 @@ import { StatsSheet } from './Stats';
 import { JoinRoom, RoomEntry, RoomScreen, normaliseCode, roomConfig, savedRoom } from './RoomScreen';
 import { isMuted, play, setMuted } from './sound';
 
+const WarPlaytest = lazy(() => import('../games/hold/WarPlaytest').then((m) => ({ default: m.WarPlaytest })));
+const ChessScreen = lazy(() => import('../games/chess/ChessScreen').then((m) => ({ default: m.ChessScreen })));
+const HoldemScreen = lazy(() => import('../games/holdem/HoldemScreen').then((m) => ({ default: m.HoldemScreen })));
+
 type Screen =
+  | { name: 'war-playtest'; fromWar?: boolean }
+  | { name: 'chess' | 'holdem' }
   | { name: 'lobby' }
   | { name: 'setup'; game: GameInfo }
   | { name: 'tutorial'; game: GameInfo }
   | { name: 'practice'; game: GameInfo }
   | { name: 'play'; game: GameInfo; setup: SetupResult; round: number }
-  | { name: 'join'; code?: string; resume?: boolean }
-  | { name: 'create' }
+  | { name: 'join'; code?: string; resume?: boolean; prefillName?: string }
+  | { name: 'create'; prefillName?: string }
   | { name: 'room'; view: SeatView };
 
 /** A shared link (`/?room=CODE`) opens the join screen with the code filled in. */
 function firstScreen(): Screen {
-  const code = new URLSearchParams(window.location.search).get('room');
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('playtest') === 'war') return { name: 'war-playtest' };
+  if (localFixtureMode && params.get('fixture')) return { name: 'lobby' };
+  const code = params.get('room');
   if (!code) {
     const saved = onlineAvailable ? savedRoom() : null;
     return saved ? { name: 'join', code: saved, resume: true } : { name: 'lobby' };
@@ -40,19 +49,44 @@ function firstScreen(): Screen {
 
 export function App() {
   const [screen, setScreen] = useState<Screen>(firstScreen);
+  const sketchPrompts = useRef<string[]>([]);
   const [muted, setMutedState] = useState(isMuted);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
+
+  // Local A/B fixture loader (?fixture=<name>), active only in offline fixture mode.
+  useEffect(() => {
+    if (!localFixtureMode) return;
+    const fixture = new URLSearchParams(window.location.search).get('fixture');
+    if (!fixture) return;
+    let alive = true;
+    void import('../online/localRooms').then(async ({ buildFixture }) => {
+      const loaded = await buildFixture(fixture);
+      if (!alive || !loaded) return;
+      if (loaded.kind === 'home') setScreen({ name: 'lobby' });
+      else if (loaded.kind === 'create') setScreen({ name: 'create', prefillName: loaded.prefillName });
+      else if (loaded.kind === 'join') setScreen({ name: 'join', code: loaded.code, prefillName: loaded.prefillName });
+      else if (loaded.kind === 'room') setScreen({ name: 'room', view: loaded.view });
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
   // The game a room is on now (it can change while the room stays open).
   const [roomGame, setRoomGame] = useState<string | null>(null);
   // The game whose rules the "?" button shows, on screens where a game is in play.
   const rulesGame =
+    screen.name === 'chess' || screen.name === 'holdem' ? gameById(screen.name) :
     screen.name === 'play' || screen.name === 'practice' || screen.name === 'setup'
       ? screen.game
       : screen.name === 'room'
         ? gameById(roomGame ?? screen.view.config.game)
         : undefined;
-  const toSetup = (game: GameInfo) => setScreen({ name: 'setup', game });
+  const toSetup = (game: GameInfo) => {
+    if (game.id === 'war' || game.id === 'hold-release') setScreen({ name: 'war-playtest', fromWar: game.id === 'war' });
+    else if (game.id === 'chess' || game.id === 'holdem') setScreen({ name: game.id });
+    else setScreen({ name: 'setup', game });
+  };
   const toLobby = () => setScreen({ name: 'lobby' });
   // Leaving mid-game loses it, so ask first; no question once the result is showing.
   const confirmLeave = (message: string, then: () => void) => () => {
@@ -61,6 +95,9 @@ export function App() {
 
   return (
     <>
+      {screen.name === 'war-playtest' && <GameLoader onExit={toLobby}><WarPlaytest onExit={toLobby} fromWar={screen.fromWar} /></GameLoader>}
+      {screen.name === 'chess' && <GameLoader onExit={toLobby}><ChessScreen onExit={toLobby} /></GameLoader>}
+      {screen.name === 'holdem' && <GameLoader onExit={toLobby}><HoldemScreen onExit={toLobby} /></GameLoader>}
       <button
         className="mute"
         aria-pressed={muted}
@@ -71,7 +108,18 @@ export function App() {
           if (muted) play('move');
         }}
       >
-        {muted ? '🔇' : '🔊'}
+        {muted ? (
+          <svg aria-hidden viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M11 5L6 9H3v6h3l5 4V5z" />
+            <path d="M22 9l-6 6M16 9l6 6" />
+          </svg>
+        ) : (
+          <svg aria-hidden viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M11 5L6 9H3v6h3l5 4V5z" />
+            <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+            <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+          </svg>
+        )}
       </button>
       {rulesGame && (
         <button className="mute rules-btn" aria-label={`${rulesGame.name} rules and tips`} onClick={() => setRulesOpen(true)}>
@@ -81,8 +129,8 @@ export function App() {
       {rulesOpen && rulesGame && <RulesSheet gameId={rulesGame.id} title={rulesGame.name} onClose={() => setRulesOpen(false)} />}
       {screen.name === 'lobby' && <Lobby onPick={toSetup} onCreateRoom={onlineAvailable ? () => setScreen({ name: 'create' }) : undefined} onJoin={onlineAvailable ? () => setScreen({ name: 'join' }) : undefined} onStats={onlineAvailable ? () => setStatsOpen(true) : undefined} />}
       {statsOpen && <StatsSheet onClose={() => setStatsOpen(false)} />}
-      {screen.name === 'create' && <RoomEntry onBack={toLobby} onCreated={(view) => setScreen({ name: 'room', view })} onJoined={(view) => setScreen({ name: 'room', view })} />}
-      {screen.name === 'join' && (screen.resume ? <JoinRoom code={screen.code} resume onBack={toLobby} onJoined={(view) => setScreen({ name: 'room', view })} /> : <RoomEntry code={screen.code} onBack={toLobby} onCreated={(view) => setScreen({ name: 'room', view })} onJoined={(view) => setScreen({ name: 'room', view })} />)}
+      {screen.name === 'create' && <RoomEntry prefillName={screen.prefillName} onBack={toLobby} onCreated={(view) => setScreen({ name: 'room', view })} onJoined={(view) => setScreen({ name: 'room', view })} />}
+      {screen.name === 'join' && (screen.resume ? <JoinRoom code={screen.code} resume onBack={toLobby} onJoined={(view) => setScreen({ name: 'room', view })} /> : <RoomEntry code={screen.code} prefillName={screen.prefillName} focusJoin onBack={toLobby} onCreated={(view) => setScreen({ name: 'room', view })} onJoined={(view) => setScreen({ name: 'room', view })} />)}
       {screen.name === 'room' && <RoomScreen key={screen.view.code} initial={screen.view} onExit={toLobby} onGame={setRoomGame} />}
       {screen.name === 'setup' && (
         <Setup
@@ -114,7 +162,7 @@ export function App() {
               () => setScreen({ name: 'practice', game: screen.game }),
             )}
           {screen.name === 'practice' && practiceFor(screen.game, () => toSetup(screen.game))}
-          {screen.name === 'play' && playFor(screen.game, screen.setup, confirmLeave('Leave this game? It will end for everyone on this screen.', () => toSetup(screen.game)))}
+          {screen.name === 'play' && playFor(screen.game, screen.setup, confirmLeave('Leave this game? It will end for everyone on this screen.', () => toSetup(screen.game)), sketchPrompts)}
         </GameLoader>
       )}
     </>
@@ -142,7 +190,7 @@ function tutorialFor(game: GameInfo): ((onDone: () => void, onPractice: () => vo
   }
 }
 
-function playFor(game: GameInfo, setup: SetupResult, onExit: () => void) {
+function playFor(game: GameInfo, setup: SetupResult, onExit: () => void, sketchPrompts: RefObject<string[]>) {
   const common = { profiles: setup.profiles, seats: setup.seats, timerOn: setup.timerOn, turnSeconds: turnSeconds(game), onExit };
   switch (game.id) {
     case 'ultimate-ttt':
@@ -188,7 +236,7 @@ function playFor(game: GameInfo, setup: SetupResult, onExit: () => void) {
     case 'spades':
       return <SpadesScreen {...common} settings={spadesSettings(setup.settings)} />;
     case 'sketch':
-      return <SketchScreen profiles={setup.profiles} seats={setup.seats} timerOn={setup.timerOn} words={wordsFor(setup.variant ?? EVERYDAY_ID, setup.words)} onExit={onExit} />;
+      return <SketchScreen profiles={setup.profiles} seats={setup.seats} timerOn={setup.timerOn} words={wordsFor(setup.variant ?? EVERYDAY_ID, setup.words)} promptHistory={sketchPrompts} onExit={onExit} />;
     case 'checkers':
       return <CheckersScreen {...common} variant={(setup.variant ?? 'classic') as Variant} />;
     case 'imposter':

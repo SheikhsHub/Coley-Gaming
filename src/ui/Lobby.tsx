@@ -5,7 +5,7 @@ import { BrandLockup } from './Logo';
 type Shelf = 'all' | GameCategory;
 
 const labelOf = (c: GameCategory) => CATEGORIES.find((x) => x.id === c)!.label;
-const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ');
+const norm = (t: string) => t.toLowerCase().replace(/[’']/g, '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ');
 
 /** Matches every word of the search against a game's name, tagline and category. */
 export function searchGames(query: string): readonly GameInfo[] {
@@ -35,10 +35,10 @@ export function Lobby({ onPick, onCreateRoom, onJoin, onStats }: { onPick: (game
   return (
     <main className="lobby">
       <header className="lobby-head">
-        <h1 className="lobby-brand">
-          <BrandLockup height={44} />
+        <h1 className="lobby-brand" aria-label="All Here">
+          <BrandLockup height={50} />
         </h1>
-        <p>Play together on one screen, or create a room so family can join from their own phones.</p>
+        <p>Gather around one screen, or open a room so everyone plays from their own phone.</p>
         {(onCreateRoom || onJoin || onStats) && (
           <section className="room-first" aria-label="Room-first play">
             <div className="rf-head">
@@ -120,10 +120,8 @@ export function Lobby({ onPick, onCreateRoom, onJoin, onStats }: { onPick: (game
         <div className="shelves">
           <div className="featured-row">
             <button className={`tile featured ${featured.theme}`} onClick={() => onPick(featured)}>
-              <span className="suit" aria-hidden>
-                ♠
-              </span>
-              <span className="tile-kicker">Featured</span>
+              <img className="featured-photo" src="/covers/sketch-feature.webp" alt="" fetchPriority="high" />
+              <span className="tile-kicker">Featured tonight</span>
               <span className="tile-name">{featured.name}</span>
               <span className="tile-tag">{featured.tagline}</span>
               <Players game={featured} />
@@ -134,7 +132,7 @@ export function Lobby({ onPick, onCreateRoom, onJoin, onStats }: { onPick: (game
                 <Art game={second} />
               </span>
               <span className="featured-text">
-                <span className="tile-kicker">Also featured</span>
+                <span className="tile-kicker">Classic board</span>
                 <span className="tile-name">{second.name}</span>
                 <span className="tile-tag">{second.tagline}</span>
                 <Players game={second} />
@@ -194,7 +192,7 @@ export function Lobby({ onPick, onCreateRoom, onJoin, onStats }: { onPick: (game
 }
 
 /** Folder colours: Dice & Domino is light grey, Brain Training yellow; the others take their first game's colour. */
-const FOLDER: Partial<Record<GameCategory, string>> = { dice: 'folder-grey', brain: 'folder-yellow' };
+const FOLDER: Partial<Record<GameCategory, string>> = { dice: 'folder-grey', brain: 'folder-yellow', experienced: 'folder-grey' };
 const themeOf = (c: GameCategory) => FOLDER[c] ?? GAMES.find((g) => g.category === c)?.theme ?? '';
 
 function Folder({ cat, className }: { cat: GameCategory; className: string }) {
@@ -301,6 +299,9 @@ function Art({ game }: { game: GameInfo }) {
 
 /** A monogram for a game cover: first letters of the first two words, or the first letter. */
 function markOf(g: GameInfo): string {
+  const symbols: Record<string, string> = { chess: '♞', holdem: '♣', 'hold-release': '♦' };
+  const symbol = symbols[g.id];
+  if (symbol) return symbol;
   const all = g.name.replace(/[^A-Za-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
   const words = all.filter((w) => !['or', 'of', 'a', 'the', 'and', 'in', 'me'].includes(w.toLowerCase()));
   if (!words.length) words.push(...all);

@@ -10,7 +10,7 @@
  */
 import type { GameEvent, GameRules, Rng, Seat, Transition } from '../../engine/types';
 import { BRUSHES, INKS } from './Canvas';
-import { createGame, giveUp, guess, nextRound, skipWord, winners, type SketchState, type Stroke } from './rules';
+import { canSkipWord, createGame, giveUp, guess, nextRound, skipWord, winners, type SketchState, type Stroke } from './rules';
 import { EVERYDAY_ID, MIX_ID, SKETCH_PACKS, wordsFor } from './words';
 
 /** One pen stroke, or a piece of a long one. Points are x,y pairs in thousandths of the canvas. */
@@ -35,6 +35,8 @@ export interface SketchRoomState extends SketchState {
   skipped: boolean;
   /** For guessers' views: the word's shape ("_ _ _   _ _") while they may not see it. */
   shape?: string;
+  /** Drawer-only flag for redacted views without the deck. */
+  skipAvailable?: boolean;
 }
 
 export type SketchRoomMove =
@@ -49,6 +51,7 @@ export type SketchRoomMove =
 
 export interface SketchRoomOptions {
   pack: string;
+  promptHistory?: readonly string[];
 }
 
 export const MAX_POINTS = 140;
@@ -59,8 +62,8 @@ const INK_IDS: string[] = INKS.map((i) => i.id);
 const BRUSH_WIDTHS: number[] = BRUSHES.map((b) => b.width);
 
 /** Room options from the host's setup. Custom words stay on one screen, so they become the mix. */
-export function sketchRoomOptions(variant: string | undefined): SketchRoomOptions {
-  return { pack: variant === MIX_ID || SKETCH_PACKS.some((p) => p.id === variant) ? variant! : EVERYDAY_ID };
+export function sketchRoomOptions(variant: string | undefined, promptHistory?: readonly string[]): SketchRoomOptions {
+  return { pack: variant === MIX_ID || SKETCH_PACKS.some((p) => p.id === variant) ? variant! : EVERYDAY_ID, ...(promptHistory ? { promptHistory } : {}) };
 }
 
 /** "Game Boy" → "_ _ _ _   _ _ _" so guessers know the shape of the answer. */
@@ -116,7 +119,7 @@ export const sketchRoomRules: GameRules<SketchRoomState, SketchRoomMove, SketchR
 
   setup(players: number, options: SketchRoomOptions, rng: Rng): SketchRoomState {
     const words = wordsFor(sketchRoomOptions(options.pack).pack);
-    const game = createGame(players, words, rng);
+    const game = createGame(players, words, rng, undefined, options.promptHistory);
     return { ...game, ...newRound() };
   },
 
@@ -134,7 +137,7 @@ export const sketchRoomRules: GameRules<SketchRoomState, SketchRoomMove, SketchR
   },
 
   legalMoves(s, seat) {
-    if (s.phase === 'reveal' && seat === s.drawer) return s.skipped ? [{ type: 'start' }] : [{ type: 'start' }, { type: 'skip' }];
+    if (s.phase === 'reveal' && seat === s.drawer) return s.skipped || !canSkipWord(s) ? [{ type: 'start' }] : [{ type: 'start' }, { type: 'skip' }];
     if (s.phase === 'drawing') return seat === s.drawer ? [{ type: 'undo' }, { type: 'clear' }, { type: 'giveUp' }] : [{ type: 'guess', text: '' }];
     if (s.phase === 'roundEnd' && seat === s.drawer) return [{ type: 'next' }];
     return [];
@@ -150,7 +153,7 @@ export const sketchRoomRules: GameRules<SketchRoomState, SketchRoomMove, SketchR
         if (!drawer || s.phase !== 'reveal') bad();
         return { state: { ...s, phase: 'drawing', endsAt: null }, events: [{ kind: 'start', seat }] };
       case 'skip':
-        if (!drawer || s.phase !== 'reveal' || s.skipped) bad();
+        if (!drawer || s.skipped || !canSkipWord(s)) bad();
         return { state: { ...s, ...skipWord(s), skipped: true }, events: [] };
       case 'stroke': {
         if (!drawer || s.phase !== 'drawing' || !validStroke(move.s) || s.strokes.length >= MAX_STROKES) bad();
@@ -218,5 +221,6 @@ export const sketchRoomRules: GameRules<SketchRoomState, SketchRoomMove, SketchR
  */
 export function redactSketch(s: SketchRoomState, seat: Seat | null): SketchRoomState {
   const open = s.phase === 'roundEnd' || s.phase === 'over' || seat === s.drawer;
-  return { ...s, deck: [], word: open ? s.word : '', shape: blanks(s.word) };
+  const { promptHistory: _history, ...visible } = s;
+  return { ...visible, deck: [], word: open ? s.word : '', shape: blanks(s.word), skipAvailable: seat === s.drawer && canSkipWord(s) };
 }

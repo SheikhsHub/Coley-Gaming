@@ -1,0 +1,49 @@
+.strategy-page { width: min(100%, 640px); margin-inline: auto; }
+.strategy-page h1 { font-size: clamp(1.25rem, 6vw, 1.85rem); margin: 0; }
+.strategy-panel { padding: 16px; margin-bottom: 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+.strategy-panel p { line-height: 1.45; margin: 0 0 14px; }
+.strategy-panel h2 { margin: 0 0 8px; font-size: 1.2rem; }
+.strategy-modes { display: grid; gap: 8px; }
+.strategy-choice {
+  display: grid; gap: 4px; text-align: left; padding: 12px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--card-2); color: var(--ink);
+}
+.strategy-choice[aria-pressed="true"], .strategy-options .chip[aria-pressed="true"] {
+  background: #f6de86; color: #25242a; border-color: #8e732a;
+}
+.strategy-options { border: 0; margin: 16px 0; padding: 0; }
+.strategy-options legend { font-weight: 700; margin-bottom: 8px; }
+.strategy-start { width: 100%; margin-top: 12px; }
+.strategy-turn { min-height: 2.5em; margin: 8px 0; line-height: 1.25; }
+.strategy-clocks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.strategy-clock {
+  display: grid; justify-items: start; gap: 2px; min-height: 68px; border-radius: 12px;
+  padding: 8px 10px; color: var(--ink); border: 1px solid var(--line); background: var(--card);
+}
+.strategy-clock:disabled { opacity: 1; }
+.strategy-clock.active { color: #25242a; background: #f6de86; }
+.strategy-clock strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.strategy-chess-board {
+  display: grid; width: 100%; grid-template-columns: repeat(8, minmax(0, 1fr));
+  border: 2px solid #54483f; border-radius: 8px; overflow: hidden; margin-bottom: 14px;
+}
+.strategy-square {
+  min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; position: relative;
+  display: grid; place-items: center; aspect-ratio: 1; font-size: clamp(1.3rem, 7vw, 2.8rem);
+}
+.strategy-square:disabled { opacity: 1; }
+.strategy-square.light { background: #f1dcb6; }
+.strategy-square.dark { background: #9d654d; }
+.strategy-square.last { box-shadow: inset 0 0 0 3px #ecbb42; }
+.strategy-square:focus-visible, .strategy-square[aria-pressed="true"] { outline: 3px solid #2a4266; outline-offset: -3px; }
+.strategy-square.legal::after { content: ''; position: absolute; inset: 38%; border-radius: 50%; background: #232b358c; pointer-events: none; }
+.strategy-square.legal:has(.strategy-chess-piece)::after { inset: 5%; border: 2px solid #232b35; background: transparent; }
+.strategy-chess-piece { line-height: 1; color: #241a16; font-family: 'Apple Symbols', 'Segoe UI Symbol', serif; }
+.strategy-chess-piece.side-w { color: #fff8e8; -webkit-text-stroke: 1px #35241c; }
+.poker-pot { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.poker-cards { display: flex; gap: 5px; flex-wrap: wrap; }
+.poker-empty { width: 33px; height: 46px; border: 1px dashed var(--line); border-radius: 5px; }
+.poker-seats { margin: 14px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.poker-seats li { display: grid; gap: 4px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; }
+.poker-seats li.current { box-shadow: inset 0 0 0 1px #dcab33; }
+.poker-actions .actions { margin-top: 12px; flex-wrap: wrap; }

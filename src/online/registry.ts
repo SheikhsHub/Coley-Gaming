@@ -209,10 +209,9 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
     options: (c) => ({ length: warLength(c.settings?.length) }),
     // Pile order and face-down war cards stay on the server.
     redact: (state) => redactWar(state as WarState, HIDDEN_CARD),
-    // After a tie, wait while every tied player's face-down cards land on screen.
     pauseAfter: (events) => {
-      if (events.some((e) => e.kind === 'battle')) return 1400;
-      const war = events.find((e) => e.kind === 'war') as { seats?: number[] } | undefined;
+      if (events.some((event) => event.kind === 'battle')) return 1400;
+      const war = events.find((event) => event.kind === 'war') as { seats?: number[] } | undefined;
       return war ? warDealPause(war.seats?.length ?? 2) : 0;
     },
   },

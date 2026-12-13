@@ -1,11 +1,19 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import type { GameEvent, Seat } from '../../engine/types';
 import type { SeatController } from '../../engine/session';
 import { PlayerBar, ResultPanel, TurnTimer } from '../../ui/GameChrome';
 import type { PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
 import { useGame, type OnlineHandle } from '../../online/useGame';
-import { CheckersBoard } from './Board';
+import {
+  CHECKERS_BOARD_LOOKS,
+  CHECKERS_PIECE_COLOURS,
+  CheckersBoard,
+  checkersPieceHex,
+  defaultPieceColours,
+  type CheckersBoardLook,
+  type CheckersPieceColour,
+} from './Board';
 import { checkersRules, legalMoves, MINES, plantSquares, toPlant, type CheckersMove, type Variant } from './rules';
 
 export function soundFor(e: GameEvent): SoundName | null {
@@ -64,6 +72,11 @@ export function CheckersScreen({
   const [curtain, setCurtain] = useState<Seat | null>(null);
   const [picks, setPicks] = useState<number[]>([]);
   const [armed, setArmed] = useState(false);
+  const stylesId = useId();
+  const [boardLook, setBoardLook] = useState<CheckersBoardLook>('rose');
+  const [pieceColours, setPieceColours] = useState<[CheckersPieceColour, CheckersPieceColour]>(() => defaultPieceColours(profiles));
+  const seatColours = pieceColours.map(checkersPieceHex);
+
   const config = useMemo(() => ({ seats, options: { variant }, timerOn, turnSeconds, soundFor }), [seats, variant, timerOn, turnSeconds]);
   const game = useGame(checkersRules, config, !online && curtain !== null, online);
   const s = game.session.game;
@@ -105,9 +118,10 @@ export function CheckersScreen({
   const mines = over ? s.planted.flat().filter((x) => x >= 0) : viewer !== null ? (s.mines[viewer] ?? []) : [];
 
   const counts = [0, 1].map((seat) => s.board.filter((p) => p?.seat === seat).length);
+  const seatMarker = (seat: number) => (seat === 0 ? '◆' : '○');
   const badges: Record<number, string> = {
-    0: `${counts[0]} pieces${variant === 'modern' && s.shieldUsed[0] ? '' : variant === 'modern' ? ' · 🛡' : ''}`,
-    1: `${counts[1]} pieces${variant === 'modern' && s.shieldUsed[1] ? '' : variant === 'modern' ? ' · 🛡' : ''}`,
+    0: `${seatMarker(0)} ${counts[0]} pieces${variant === 'modern' && s.shieldUsed[0] ? '' : variant === 'modern' ? ' · 🛡' : ''}`,
+    1: `${seatMarker(1)} ${counts[1]} pieces${variant === 'modern' && s.shieldUsed[1] ? '' : variant === 'modern' ? ' · 🛡' : ''}`,
   };
   const moves = actor !== null && s.phase === 'play' ? legalMoves(s, actor) : [];
   const mustCapture = moves.length > 0 && moves[0]!.captures.length > 0;
@@ -124,6 +138,14 @@ export function CheckersScreen({
     setPicks([]);
   };
 
+  const setSeatColour = (seat: 0 | 1, colour: CheckersPieceColour) => {
+    setPieceColours((prev) => {
+      const other = seat === 0 ? 1 : 0;
+      if (prev[other] === colour) return [prev[1], prev[0]];
+      return seat === 0 ? [colour, prev[1]] : [prev[0], colour];
+    });
+  };
+
   const waitingFor = toPlant(s).filter((seat) => seat !== actor);
   const line = over
     ? 'Game over'
@@ -134,23 +156,26 @@ export function CheckersScreen({
           ? 'Planting mines in secret…'
           : `Waiting for ${waitingFor.map(name).join(' and ')} to plant…`
       : actor !== null
-        ? `${name(actor)}, ${mustCapture ? 'you must jump — tap a glowing piece' : 'tap a piece, then where it goes'}`
+        ? `${name(actor)}, ${mustCapture ? 'forced jump — tap a highlighted piece' : 'tap a piece, then where it goes'}`
         : `${name(s.turn)} is ${seats[s.turn]?.kind === 'computer' ? 'thinking' : 'moving'}…`;
 
   return (
-    <main className="play theme-checkers">
+    <main className="play theme-checkers ck-page">
       <div className="play-bar">
-        <button className="ghost" onClick={onExit}>
-          ← Games
+        <button className="re-back" onClick={onExit}>
+          ‹ Games
         </button>
         <h1>Checkers · {variant === 'modern' ? 'Modern' : 'Classic'}</h1>
       </div>
-      <PlayerBar profiles={profiles} seats={seats} mySeat={online?.mySeat} active={s.phase === 'plant' ? null : game.seat} badges={badges} />
+      <PlayerBar profiles={profiles} seats={seats} mySeat={online?.mySeat} active={s.phase === 'plant' ? null : game.seat} badges={badges} seatColours={seatColours} />
       <TurnTimer remaining={curtain !== null ? null : game.remaining} total={turnSeconds * 1000} />
-      <p className="turn-line" aria-live="polite">
-        {line}
-      </p>
-      <ResultPanel status={game.session.status} profiles={profiles} onAgain={game.restart} onExit={onExit}>
+      <div className="ck-statusrow">
+        <p className={`turn-line ${mustCapture ? 'ck-must-line' : ''}`} aria-live="polite">
+          {mustCapture && <span className="ck-jump-badge">Jump required</span>}
+          {line}
+        </p>
+      </div>
+      <ResultPanel status={game.session.status} profiles={profiles} seatColours={seatColours} onAgain={game.restart} onExit={onExit}>
         {variant === 'modern' && <p className="result-sub">Every mine is now shown on the board (✹).</p>}
       </ResultPanel>
 
@@ -164,7 +189,7 @@ export function CheckersScreen({
         </section>
       )}
 
-      <div className="board-wrap">
+      <div className="board-wrap ck-board-wrap">
         <CheckersBoard
           state={s}
           profiles={profiles}
@@ -173,6 +198,9 @@ export function CheckersScreen({
           mines={planting ? [] : mines}
           plant={planting ? { allowed: plantSquares(actor!), picked: picks, onTap: tapPlant } : undefined}
           bottomSeat={planting ? (actor === 1 ? 1 : 0) : bottomSeat}
+          boardLook={boardLook}
+          pieceColours={pieceColours}
+          mustCapture={mustCapture}
         />
         {banner && (
           <div key={banner.key} className="banner" role="alert">
@@ -195,6 +223,66 @@ export function CheckersScreen({
           </button>
         </div>
       )}
+
+      <details className="ck-customize">
+        <summary>
+          <span>Board &amp; pieces</span>
+          <span className="ck-customize-summary">
+            {CHECKERS_BOARD_LOOKS.find((b) => b.id === boardLook)?.label} · {pieceColours[0]} vs {pieceColours[1]}
+          </span>
+        </summary>
+        <div className="ck-customize-body">
+          {online && <p className="note ck-customize-note">Board and piece colours apply to this device.</p>}
+          <fieldset className="ck-picker-group">
+            <legend>Board look</legend>
+            <div className="ck-look-row" role="radiogroup" aria-label="Board look">
+              {CHECKERS_BOARD_LOOKS.map((look) => (
+                <label key={look.id} className={`ck-look-btn ${boardLook === look.id ? 'on' : ''}`}>
+                  <input
+                    type="radio"
+                    name={`${stylesId}-board`}
+                    checked={boardLook === look.id}
+                    onChange={() => setBoardLook(look.id)}
+                  />
+                  <span className="ck-look-swatch" aria-hidden>
+                    <i style={{ background: look.light }} />
+                    <i style={{ background: look.dark }} />
+                  </span>
+                  <span>{look.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div className="ck-pieces-grid" aria-describedby={`${stylesId}-swap`}>
+            {([0, 1] as const).map((seat) => (
+              <fieldset key={seat} className="ck-picker-group">
+                <legend>
+                  {seatMarker(seat)} {name(seat)} pieces
+                </legend>
+                <div className="ck-colour-row" role="radiogroup" aria-label={`${name(seat)} piece colour`}>
+                  {CHECKERS_PIECE_COLOURS.map((c) => {
+                    const active = pieceColours[seat] === c.id;
+                    return (
+                      <label key={c.id} className={`ck-colour-btn ${active ? 'on' : ''}`}>
+                        <input
+                          type="radio"
+                          name={`${stylesId}-seat-${seat}`}
+                          aria-label={`${name(seat)} ${c.label}`}
+                          checked={active}
+                          onChange={() => setSeatColour(seat, c.id)}
+                        />
+                        <span className="ck-colour-dot" style={{ background: c.hex }} aria-hidden />
+                        <span>{c.label}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            ))}
+          </div>
+          <p className="note ck-customize-note" id={`${stylesId}-swap`}>Pick the other player’s colour to swap colours.</p>
+        </div>
+      </details>
     </main>
   );
 }

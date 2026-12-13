@@ -14,9 +14,11 @@ import { createTimer } from '../src/engine/timer';
 import { commit, generateSecret } from '../src/engine/fairplay';
 import { cryptoRng } from '../src/engine/rng';
 import type { Rng, Seat } from '../src/engine/types';
-import { PLAYER_COLOURS, PLAYER_ICONS, type PlayerProfile } from '../src/ui/players';
+import { PLAYER_COLOURS, PLAYER_ICONS, isPlayerIcon, type PlayerProfile } from '../src/ui/players';
 import { ONLINE_GAMES, isOnlineGame } from '../src/online/registry';
 import { gameById } from '../src/games/catalog';
+import { sketchRoomOptions, type SketchRoomState } from '../src/games/sketch/room';
+import { issuedPrompts } from '../src/games/sketch/rules';
 import { StatsError, outcomes, type ResultRow, type StatsService } from './stats';
 import {
   CODE_ALPHABET,
@@ -50,6 +52,8 @@ export interface RoomRecord {
   version: number;
   members: RoomMember[];
   session: SessionState<unknown> | null;
+  /** Server-only prompt history when the group returns to the lobby. */
+  sketchPromptHistory?: string[];
   lock: { hash: string; secret: string; map: number[] } | null;
   /** Computers and timeouts wait until this time. */
   resumeAt: number;
@@ -95,11 +99,10 @@ function cleanConfig(raw: unknown): RoomConfig {
   if (game.humansOnly && !seats.every((s) => s === 'remote')) fail('This game is for people only.');
   const profiles = Array.isArray(c.profiles) ? c.profiles : [];
   if (profiles.length !== seats.length) fail('Each seat needs a player.');
-  const icons = PLAYER_ICONS.map((i) => i.id as string);
   const colours = PLAYER_COLOURS.map((x) => x.id as string);
   const clean: PlayerProfile[] = profiles.map((p, i) => ({
     name: (typeof p?.name === 'string' && p.name.trim().slice(0, MAX_NAME)) || `Player ${i + 1}`,
-    icon: (icons.includes(p?.icon) ? p.icon : icons[i % icons.length]) as PlayerProfile['icon'],
+    icon: isPlayerIcon(p?.icon) ? p.icon : PLAYER_ICONS[i % PLAYER_ICONS.length]!.id,
     colour: (colours.includes(p?.colour) ? p.colour : colours[i % colours.length]) as PlayerProfile['colour'],
   }));
   const settings: Record<string, string> = {};
@@ -158,6 +161,13 @@ const tablesOf = <M extends Member>(members: M[]) => members.filter((m) => isTab
 
 function controllers(config: RoomConfig): SeatController[] {
   return config.seats.map((s) => (s === 'remote' ? { kind: 'human' } : { kind: 'computer', level: s }));
+}
+
+function sketchHistory(room: RoomRecord): string[] | undefined {
+  if (room.config.game === 'sketch' && room.session) {
+    return issuedPrompts(room.session.game as SketchRoomState);
+  }
+  return room.sketchPromptHistory;
 }
 
 /** A seat's view of the room. The only path by which game data leaves the server. */
@@ -333,6 +343,22 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
           });
         }
 
+        case 'identity':
+          return await mutate(req.code, userId, (room) => {
+            const me = memberOf(room, userId) ?? fail('You are not in this room.');
+            if (isTableSeat(me.seat)) fail('Join as a player to choose a token.');
+            if (room.phase !== 'lobby') fail('Go back to the room lobby to change your token.');
+            const { icon, colour } = req;
+            if (!isPlayerIcon(icon) || !PLAYER_COLOURS.some((c) => c.id === colour)) fail('Choose an available token and colour.');
+            const current = room.config.profiles[me.seat]!;
+            if (current.icon === icon && current.colour === colour) return null;
+            if (current.colour !== colour && room.config.profiles.some((p, seat) => seat !== me.seat && p.colour === colour)) {
+              fail('That colour is already in use. Pick another.');
+            }
+            const profiles = room.config.profiles.map((p, seat) => seat === me.seat ? { ...p, icon, colour } : p);
+            return { ...room, config: { ...room.config, profiles } };
+          });
+
         case 'start':
           return await mutate(req.code, userId, async (room, now) => {
             memberOf(room, userId) ?? fail('You are not in this room.');
@@ -344,7 +370,10 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
             if (playersOf(room.members).length < remote) fail('Waiting for everyone to join.');
             const game = gameOf(room);
             const timer = createTimer(room.config.timerOn, game.turnSeconds * 1000);
-            const session = startSession(game.rules, controllers(room.config), game.options(room.config), timer, deps.rng, now);
+            const options = room.config.game === 'sketch'
+              ? sketchRoomOptions(room.config.variant, sketchHistory(room))
+              : game.options(room.config);
+            const session = startSession(game.rules, controllers(room.config), options, timer, deps.rng, now);
             const map = game.hiddenMap?.(session.game) ?? [];
             let lock: RoomRecord['lock'] = null;
             if (map.length) {
@@ -382,7 +411,7 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
           return await mutate(req.code, userId, (room, now) => {
             memberOf(room, userId) ?? fail('You are not in this room.');
             if (room.phase === 'lobby') return null;
-            return { ...room, phase: 'lobby', session: null, lock: null, resumeAt: now };
+            return { ...room, sketchPromptHistory: sketchHistory(room), phase: 'lobby', session: null, lock: null, resumeAt: now };
           });
 
         case 'switch':

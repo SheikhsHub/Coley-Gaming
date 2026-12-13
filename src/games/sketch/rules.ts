@@ -9,7 +9,9 @@
  */
 import type { Rng, Seat } from '../../engine/types';
 import { shuffle } from '../../engine/rng';
-import { ALIASES } from './words';
+import { ALIASES, normalize, promptKey, uniquePrompts } from './words';
+
+export { normalize } from './words';
 
 export const ROUND_MS = 60_000;
 /** Points for the 1st, 2nd, 3rd correct guesser in a round. */
@@ -36,6 +38,8 @@ export interface SketchState {
   players: number;
   /** Words still to be drawn, next word first. */
   deck: string[];
+  /** Issued prompt keys, oldest first. Optional for rooms saved by an older build. */
+  promptHistory?: string[];
   round: number;
   totalRounds: number;
   drawer: Seat;
@@ -49,14 +53,27 @@ export interface SketchState {
   ended: 'all-guessed' | 'time' | 'gave-up' | null;
 }
 
-export function createGame(players: number, words: string[], rng: Rng, turnsEach = TURNS_EACH): SketchState {
-  const unique = [...new Set(words.map((w) => w.trim()).filter(Boolean))];
+export function issuedPrompts(s: SketchState): string[] {
+  return s.promptHistory ?? [promptKey(s.word)];
+}
+
+function recordPrompt(history: readonly string[], word: string): string[] {
+  const key = promptKey(word);
+  return [...history.filter((seen) => seen !== key), key];
+}
+
+export function createGame(players: number, words: string[], rng: Rng, turnsEach = TURNS_EACH, history: readonly string[] = []): SketchState {
+  const unique = uniquePrompts(words);
   const totalRounds = players * turnsEach;
   if (unique.length < totalRounds) throw new Error(`Need at least ${totalRounds} words`);
-  const deck = shuffle(unique, rng);
+  const lastIssued = new Map(history.map((key, index) => [key, index]));
+  // Unseen prompts stay shuffled. When the pack runs low, bring back the oldest prompts first.
+  const order = (word: string) => lastIssued.get(promptKey(word)) ?? -1;
+  const deck = shuffle(unique, rng).sort((a, b) => order(a) - order(b));
   return {
     players,
     deck: deck.slice(1),
+    promptHistory: recordPrompt(history, deck[0]!),
     round: 1,
     totalRounds,
     drawer: 0,
@@ -67,18 +84,6 @@ export function createGame(players: number, words: string[], rng: Rng, turnsEach
     scores: Array(players).fill(0),
     ended: null,
   };
-}
-
-/** Lower case, letters and digits only, no "a", "an" or "the", so "The Walkman!" matches "walkman" and "cat in box" matches "cat in a box". */
-export function normalize(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[’']/g, '')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .replace(/\b(the|a|an)\b/g, ' ')
-    .replace(/\s+/g, '');
 }
 
 /** Same word, allowing a simple plural either way: kite/kites, box/boxes, ladybug/ladybugs, puppy/puppies. */
@@ -163,6 +168,7 @@ export function nextRound(s: SketchState): SketchState {
     round: s.round + 1,
     drawer: (s.drawer + 1) % s.players,
     word: s.deck[0]!,
+    promptHistory: recordPrompt(issuedPrompts(s), s.deck[0]!),
     deck: s.deck.slice(1),
     phase: 'reveal',
     correct: [],
@@ -170,10 +176,15 @@ export function nextRound(s: SketchState): SketchState {
   };
 }
 
-/** Swap the word before drawing starts (once per round is the screen's choice). */
+export function canSkipWord(s: SketchState): boolean {
+  return s.phase === 'reveal' && s.deck.length > s.totalRounds - s.round;
+}
+
+/** Issued prompts, including skips, stay out of the deck for the rest of the match. */
 export function skipWord(s: SketchState): SketchState {
-  if (s.phase !== 'reveal' || s.deck.length === 0) return s;
-  return { ...s, word: s.deck[0]!, deck: [...s.deck.slice(1), s.word] };
+  if (!canSkipWord(s)) return s;
+  const [word, ...deck] = s.deck;
+  return { ...s, word: word!, deck, promptHistory: recordPrompt(issuedPrompts(s), word!) };
 }
 
 export function winners(s: SketchState): Seat[] {

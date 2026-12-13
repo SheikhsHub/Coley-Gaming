@@ -1,9 +1,45 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { colourHex, type PlayerProfile } from '../../ui/players';
+import type { PlayerProfile } from '../../ui/players';
 import { colOf, rowOf, isDark, sameMove, type CheckersMove, type CheckersState } from './rules';
 
 /** Milliseconds per hop when a move is shown. */
 const HOP_MS = 260;
+
+export type CheckersBoardLook = 'rose' | 'walnut' | 'contrast';
+export type CheckersPieceColour = 'pink' | 'yellow' | 'black' | 'red';
+
+export const CHECKERS_BOARD_LOOKS: readonly { id: CheckersBoardLook; label: string; light: string; dark: string }[] = [
+  { id: 'rose', label: 'Rose & Gray', light: '#e8e6ec', dark: '#b37684' },
+  { id: 'walnut', label: 'Walnut & Ivory', light: '#f6efe2', dark: '#7b5239' },
+  { id: 'contrast', label: 'Black & White', light: '#f8f8fa', dark: '#2c2b33' },
+];
+
+export const CHECKERS_PIECE_COLOURS: readonly { id: CheckersPieceColour; label: string; hex: string }[] = [
+  { id: 'pink', label: 'Pink', hex: '#e8478b' },
+  { id: 'yellow', label: 'Yellow', hex: '#f2c94c' },
+  { id: 'black', label: 'Black', hex: '#1e1d23' },
+  { id: 'red', label: 'Red', hex: '#c92a37' },
+];
+
+export function checkersPieceHex(colour: CheckersPieceColour): string {
+  return CHECKERS_PIECE_COLOURS.find((choice) => choice.id === colour)!.hex;
+}
+
+export function defaultPieceColours(profiles: readonly PlayerProfile[]): [CheckersPieceColour, CheckersPieceColour] {
+  const mapColour = (id: string | undefined): CheckersPieceColour | null => {
+    if (id === 'pink') return 'pink';
+    if (id === 'gold' || id === 'yellow') return 'yellow';
+    if (id === 'black' || id === 'slate' || id === 'navy') return 'black';
+    if (id === 'red' || id === 'orange') return 'red';
+    return null;
+  };
+  const first = mapColour(profiles[0]?.colour) ?? 'pink';
+  const mappedSecond = mapColour(profiles[1]?.colour);
+  const second = mappedSecond && mappedSecond !== first
+    ? mappedSecond
+    : first === 'yellow' ? 'black' : 'yellow';
+  return [first, second];
+}
 
 export interface CheckersBoardProps {
   state: CheckersState;
@@ -18,9 +54,27 @@ export interface CheckersBoardProps {
   /** Seat at the bottom of the screen. */
   bottomSeat?: number;
   hintSquares?: number[];
+  /** Board colour theme, independent of piece colours. */
+  boardLook?: CheckersBoardLook;
+  /** Distinct piece colours for Seat 0 and Seat 1. */
+  pieceColours?: [CheckersPieceColour, CheckersPieceColour];
+  /** True when the active player has a compulsory capture. */
+  mustCapture?: boolean;
 }
 
-export function CheckersBoard({ state, profiles, moves, onMove, mines = [], plant, bottomSeat = 0, hintSquares = [] }: CheckersBoardProps) {
+export function CheckersBoard({
+  state,
+  profiles,
+  moves,
+  onMove,
+  mines = [],
+  plant,
+  bottomSeat = 0,
+  hintSquares = [],
+  boardLook = 'rose',
+  pieceColours,
+  mustCapture = false,
+}: CheckersBoardProps) {
   const [from, setFrom] = useState<number | null>(null);
   const [path, setPath] = useState<number[]>([]);
   // The move this device just sent: when it comes back, only the hops not yet shown are animated.
@@ -31,6 +85,10 @@ export function CheckersBoard({ state, profiles, moves, onMove, mines = [], plan
     setFrom(null);
     setPath([]);
   }, [state]);
+
+  const resolvedColours = pieceColours ?? defaultPieceColours(profiles);
+  const colourOfSeat = (seat: number): CheckersPieceColour => resolvedColours[seat === 1 ? 1 : 0];
+  const hexOfSeat = (seat: number): string => checkersPieceHex(colourOfSeat(seat));
 
   const movable = new Set(moves.map((m) => m.from));
   const candidates = from === null ? [] : moves.filter((m) => m.from === from && path.every((p, i) => m.path[i] === p));
@@ -78,7 +136,7 @@ export function CheckersBoard({ state, profiles, moves, onMove, mines = [], plan
   // After a move the turn has passed, so the seat to move is the one whose pieces were jumped;
   // mid-jump it is the viewer's opponent.
   const victimSeat = path.length ? (state.turn + 1) % 2 : state.turn;
-  const victimColour = colourHex(profiles[victimSeat]?.colour ?? profiles[0]!.colour);
+  const victimColour = hexOfSeat(victimSeat);
 
   // The last move is animated hop by hop along its route (skipping hops this device already showed).
   const shown = sent.current && last && sameMove(sent.current.move, last) ? sent.current.shown : 0;
@@ -88,7 +146,8 @@ export function CheckersBoard({ state, profiles, moves, onMove, mines = [], plan
   useLayoutEffect(() => {
     const el = moving.current;
     sent.current = null;
-    if (!el || route.length < 2 || typeof el.animate !== 'function') return;
+    const reduced = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || !el || route.length < 2 || typeof el.animate !== 'function') return;
     const end = route[route.length - 1]!;
     const frames = route.map((sq) => ({
       transform: `translate(${(colOf(sq) - colOf(end)) * flip * 128}%, ${(rowOf(sq) - rowOf(end)) * flip * 128}%)`,
@@ -99,11 +158,17 @@ export function CheckersBoard({ state, profiles, moves, onMove, mines = [], plan
   }, [moveKey]);
 
   return (
-    <div className={`ck-board ${plant ? 'planting' : ''}`} role="grid" aria-label="Checkers board">
+    <div
+      className={`ck-board ck-look-${boardLook} ${plant ? 'planting' : ''} ${mustCapture ? 'must-capture' : ''}`}
+      data-board-look={boardLook}
+      role="grid"
+      aria-label="Checkers board"
+    >
       {order.map((sq) => {
         const dark = isDark(sq);
         const piece = board[sq];
         const p = piece ? profiles[piece.seat] : undefined;
+        const pColour = piece ? colourOfSeat(piece.seat) : null;
         const blown = state.blown.includes(sq);
         const picked = plant?.picked.includes(sq) ?? false;
         const showMine = blown || mines.includes(sq) || picked;
@@ -112,6 +177,8 @@ export function CheckersBoard({ state, profiles, moves, onMove, mines = [], plan
         const jumpIdx = last ? last.captures.indexOf(sq) : -1;
         const ghost = jumpIdx >= shown;
         const shielded = !!piece && state.shielded[piece.seat] === sq;
+        const canMoveSq = movable.has(sq);
+        const forcedJumpSq = mustCapture && canMoveSq;
         return (
           <button
             key={sq}
@@ -119,7 +186,8 @@ export function CheckersBoard({ state, profiles, moves, onMove, mines = [], plan
               'ck-sq',
               dark ? 'dark' : 'light',
               targets.has(sq) ? 'target' : '',
-              sq === cursor ? 'selected' : '',
+              sq === cursor ? `selected ${pColour === 'yellow' ? 'sel-yellow' : ''}` : '',
+              forcedJumpSq ? 'forced-jump' : '',
               dark && last && !plant && (sq === last.from || sq === lastTo) ? 'last' : '',
               hintSquares.includes(sq) ? 'hint' : '',
               pickable ? 'pickable' : '',
@@ -129,7 +197,7 @@ export function CheckersBoard({ state, profiles, moves, onMove, mines = [], plan
             onClick={() => tap(sq)}
             aria-label={`Row ${8 - rowOf(sq)}, column ${colOf(sq) + 1}${p ? `, ${p.name}${piece!.king ? ' king' : ''}` : ''}${
               shielded ? ', shielded' : ''
-            }${showMine ? (blown ? ', spent mine' : ', mine') : ''}${movable.has(sq) ? ', can move' : ''}`}
+            }${showMine ? (blown ? ', spent mine' : ', mine') : ''}${forcedJumpSq ? ', must jump' : canMoveSq ? ', can move' : ''}${targets.has(sq) ? ', legal destination' : ''}`}
           >
             {ghost && (
               <span
@@ -139,19 +207,30 @@ export function CheckersBoard({ state, profiles, moves, onMove, mines = [], plan
               />
             )}
             {taken.includes(sq) && <span className="ck-ghost held" style={{ '--mark': victimColour } as CSSProperties} />}
-            {piece && p && (
+            {piece && p && pColour && (
               <span
                 key={sq === lastTo ? `m${moveKey}` : undefined}
                 ref={sq === lastTo && path.length === 0 ? moving : undefined}
-                className={`ck-piece ${piece.king ? 'king' : ''} ${movable.has(sq) ? 'movable' : ''} ${shielded ? 'shielded' : ''}`}
-                style={{ '--mark': colourHex(p.colour) } as CSSProperties}
+                className={`ck-piece ck-c-${pColour} ck-pat-${piece.seat} ${piece.king ? 'king' : ''} ${canMoveSq ? 'movable' : ''} ${forcedJumpSq ? 'must-jump' : ''} ${shielded ? 'shielded' : ''}`}
+                data-piece-colour={pColour}
+                data-piece-pattern={piece.seat === 0 ? 'diamond-ring' : 'ridge-dot'}
+                style={{ '--mark': hexOfSeat(piece.seat) } as CSSProperties}
               >
-                {piece.king && <span className="ck-crown">★</span>}
+                {!piece.king && (
+                  <span className="ck-emblem" aria-hidden>
+                    {piece.seat === 0 ? '◆' : '○'}
+                  </span>
+                )}
+                {piece.king && (
+                  <span className="ck-crown" aria-hidden>
+                    ♛
+                  </span>
+                )}
                 {shielded && <span className="ck-shield">🛡</span>}
               </span>
             )}
             {showMine && <span className={`ck-mine ${blown ? 'spent' : ''}`}>✹</span>}
-            {targets.has(sq) && <span className="ck-dot" />}
+            {targets.has(sq) && <span className="ck-dot" aria-hidden />}
           </button>
         );
       })}

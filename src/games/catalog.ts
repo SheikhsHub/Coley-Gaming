@@ -16,13 +16,14 @@ const IMPOSTER_PACKS: { id: string; label: string; hint: string }[] = [
 import { CASE_OPTIONS } from './mystery/cases';
 import { PACK_IDS, PACK_LABELS } from './clockclash/packIndex';
 
-export type GameCategory = 'board' | 'cards' | 'dice' | 'brain' | 'expression';
+export type GameCategory = 'board' | 'cards' | 'dice' | 'brain' | 'expression' | 'experienced';
 export const CATEGORIES: { id: GameCategory; label: string; blurb: string; mark: string }[] = [
   { id: 'board', label: 'Board', blurb: 'Strategy for two to four.', mark: '♟' },
-  { id: 'cards', label: 'Cards', blurb: 'Spades and other table classics.', mark: '♠' },
+  { id: 'cards', label: 'Cards', blurb: 'Familiar card games for the table.', mark: '♠' },
   { id: 'dice', label: 'Dice & Domino', blurb: 'Roll the dice, match the ends.', mark: '⚄' },
   { id: 'brain', label: 'Brain Training', blurb: 'Riddles, hidden groups, bluffing and detective work.', mark: '❖' },
   { id: 'expression', label: 'Expression', blurb: 'Trivia, words and drawing. Say it, draw it, guess it.', mark: '✦' },
+  { id: 'experienced', label: 'Experienced Players', blurb: 'Card strategy and chess for players who want a deeper game.', mark: '♞' },
 ];
 
 export interface GameInfo {
@@ -66,13 +67,16 @@ export function variantsFor(game: GameInfo, players: number): NonNullable<GameIn
 }
 
 export const ALL_GAMES: readonly GameInfo[] = [
-  { id: 'spades', category: 'cards', name: 'Spades', tagline: 'Cookout rules. Partners across.', minPlayers: 4, maxPlayers: 4, theme: 'theme-spades', featured: 'lead', ready: true, privateHands: true,
+  { id: 'spades', category: 'experienced', name: 'Spades', tagline: 'Cookout rules. Partners across.', minPlayers: 4, maxPlayers: 4, theme: 'theme-spades', ready: true, privateHands: true,
     settings: [
       { id: 'removed', label: '2s taken out for the Jokers', hint: 'Two Jokers join the deck as the strongest spades, so two 2s come out.', options: [{ id: 'CH', label: '2♣ & 2♥' }, { id: 'CD', label: '2♣ & 2♦' }, { id: 'HD', label: '2♥ & 2♦' }] },
       { id: 'bagPenalty', label: 'Bags', hint: 'A bag is a book won beyond your team’s bid.', options: [{ id: '100', label: '10 bags = −100' }, { id: '0', label: 'No bag penalty' }] },
       { id: 'target', label: 'Play to', hint: '300 is a shorter game.', options: [{ id: '500', label: '500' }, { id: '300', label: '300' }] },
     ],
     seatLabels: ['Team 1 · partners with the 3rd seat', 'Team 2 · partners with the 4th seat', 'Team 1 · partners with the 1st seat', 'Team 2 · partners with the 2nd seat'] },
+  { id: 'holdem', category: 'experienced', name: 'Hold’em', tagline: 'Build your best five-card hand. Play chips on one device.', minPlayers: 2, maxPlayers: 4, theme: 'theme-spades', ready: true },
+  { id: 'hold-release', category: 'experienced', name: 'Hold or Release', tagline: 'Play one secret card. Bank the pile or risk it on the next reveal.', minPlayers: 3, maxPlayers: 4, theme: 'theme-war', ready: true },
+  { id: 'chess', category: 'experienced', name: 'Chess', tagline: 'Play Classic, race the clock, or earn time in Chess Press.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', ready: true },
   { id: 'ultimate-ttt', category: 'board', name: 'Ultimate Tic Tac Toe', tagline: 'Nine boards, hidden mines.', minPlayers: 2, maxPlayers: 4, theme: 'theme-uttt', ready: true },
   { id: 'checkers', category: 'board', name: 'Checkers', tagline: 'Classic, or Modern with mines and a shield.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', featured: 'second', ready: true, variants: [
     { id: 'classic', label: 'Classic', hint: 'Standard American rules.' },
@@ -142,7 +146,7 @@ export const ALL_GAMES: readonly GameInfo[] = [
       { id: 'pattern', label: 'Win with', hint: 'Any row, column or diagonal; the four corners; or every square.', options: [{ id: 'line', label: 'A line' }, { id: 'corners', label: 'Four corners' }, { id: 'full', label: 'Full card' }] },
       { id: 'daub', label: 'Marking', hint: 'Automatic daubs every card and spots the winner. Mark it yourself: tap your own numbers and race to call Bingo! A false call sits you out until the next ball.', options: [{ id: 'auto', label: 'Automatic' }, { id: 'self', label: 'Mark it yourself' }] },
     ] },
-  { id: 'war', category: 'cards', name: 'I Declare War', tagline: 'Flip. Highest card takes them all.', minPlayers: 2, maxPlayers: 4, theme: 'theme-war', turnSeconds: 10, ready: true,
+  { id: 'war', category: 'cards', name: 'I Declare War', tagline: 'Flip. Highest card takes them all.', minPlayers: 2, maxPlayers: 2, theme: 'theme-war', turnSeconds: 10, ready: true,
     settings: [
       { id: 'length', label: 'Game length', hint: 'Timed: when time is up, most cards wins. Unlimited: play until one player has every card — can run long into the night.', options: [{ id: '15', label: 'Timed · 15 min' }, { id: '30', label: 'Timed · 30 min' }, { id: '60', label: 'Timed · 1 hour' }, { id: 'full', label: 'Unlimited' }] },
     ] },
@@ -154,7 +158,7 @@ export const ALL_GAMES: readonly GameInfo[] = [
     { id: '13', label: '13×13', hint: 'Medium game.' },
     { id: '19', label: '19×19', hint: 'Full-size board. Long game; best on a big screen.' },
   ] },
-  { id: 'sketch', category: 'expression', name: 'Sketch It', tagline: 'Draw it. Guess it. Fast.', minPlayers: 2, maxPlayers: 4, theme: 'theme-sketch', ready: true,
+  { id: 'sketch', category: 'expression', name: 'Sketch It', tagline: 'Draw it. Guess it. Fast.', minPlayers: 2, maxPlayers: 4, theme: 'theme-sketch', featured: 'lead', ready: true,
     humansOnly: true, timerLabel: '60-second drawing timer', wordsInputVariant: 'custom', variants: [
     { id: 'everyday', label: 'Everyday things', hint: 'Kite, umbrella, snowman, octopus, pizza…' },
     { id: 'scenes', label: 'Silly scenes', hint: 'Dog on a skateboard, cat in a box, penguin with a scarf…' },

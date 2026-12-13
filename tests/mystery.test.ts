@@ -143,17 +143,17 @@ describe('murder mystery', () => {
   });
 
   it('a player whose name matches a family suspect plays that suspect; family cases have all 13', () => {
-    const fam = CASES.filter((c) => c.personas.some((p) => p.name === 'Grandma Yvonne'));
+    const fam = CASES.filter((c) => c.personas.some((p) => p.name === 'Grandma Hazel'));
     expect(fam.length).toBe(CASES.length);
     expect(CASES).toHaveLength(10);
     for (const c of fam) expect(c.personas).toHaveLength(13);
     for (let seed = 1; seed < 20; seed++) {
-      const s = R.setup(5, { caseId: 'wedding', names: ['Phil', 'Player 2', 'yvonne', 'Dorian', 'Nobody'] }, seededRng(seed));
+      const s = R.setup(5, { caseId: 'wedding', names: ['Theo', 'Player 2', 'hazel', 'Rowan', 'Nobody'] }, seededRng(seed));
       const file = CASES.find((c) => c.id === 'wedding')!;
       const who = s.personas.map((i) => file.personas[i]!.name);
-      expect(who[0]).toBe('Phil');
-      expect(who[2]).toBe('Grandma Yvonne');
-      expect(who[3]).toBe('Dorian');
+      expect(who[0]).toBe('Theo');
+      expect(who[2]).toBe('Grandma Hazel');
+      expect(who[3]).toBe('Rowan');
       expect(new Set(s.personas).size).toBe(5);
     }
   });

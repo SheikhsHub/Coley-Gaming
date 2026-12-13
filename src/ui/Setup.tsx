@@ -2,10 +2,9 @@ import { useState, type CSSProperties } from 'react';
 import { turnSeconds, variantsFor, type GameInfo } from '../games/catalog';
 import type { SeatController } from '../engine/session';
 import { Icon } from './Icon';
+import { IdentityPicker } from './IdentityPicker';
 import { parseCustomWords } from '../games/sketch/words';
 import {
-  PLAYER_COLOURS,
-  PLAYER_ICONS,
   colourHex,
   defaultProfile,
   hasColourClash,
@@ -150,7 +149,7 @@ export function Setup({
           <li key={i} className="seat" style={{ '--seat': colourHex(p.colour) } as CSSProperties}>
             <div className="seat-head">
               <span className="seat-badge">
-                <Icon id={p.icon} title={p.name} />
+                <Icon id={p.icon} title={p.name} size={40} />
               </span>
               <input aria-label={`Seat ${i + 1} name`} value={p.name} maxLength={16} onChange={(e) => update(i, { name: e.target.value })} />
               {!game.humansOnly && <select
@@ -167,35 +166,8 @@ export function Setup({
             </div>
             {game.seatLabels?.[i] && <p className="seat-label">{game.seatLabels[i]}</p>}
             <details className="seat-style">
-              <summary>Change icon &amp; colour</summary>
-            <div className="pickers">
-              <div className="icon-pick" role="radiogroup" aria-label="Icon">
-                {PLAYER_ICONS.map((ic) => (
-                  <button
-                    key={ic.id}
-                    role="radio"
-                    aria-checked={p.icon === ic.id}
-                    className={`pick ${p.icon === ic.id ? 'on' : ''}`}
-                    onClick={() => update(i, { icon: ic.id })}
-                  >
-                    <Icon id={ic.id} size={22} title={ic.label} />
-                  </button>
-                ))}
-              </div>
-              <div className="colour-pick" role="radiogroup" aria-label="Colour">
-                {PLAYER_COLOURS.map((c) => (
-                  <button
-                    key={c.id}
-                    role="radio"
-                    aria-checked={p.colour === c.id}
-                    aria-label={c.label}
-                    className={`swatch ${p.colour === c.id ? 'on' : ''}`}
-                    style={{ background: c.hex }}
-                    onClick={() => update(i, { colour: c.id })}
-                  />
-                ))}
-              </div>
-            </div>
+              <summary>Change token &amp; colour</summary>
+              <IdentityPicker profile={p} onChange={(patch) => update(i, patch)} />
             </details>
           </li>
         ))}

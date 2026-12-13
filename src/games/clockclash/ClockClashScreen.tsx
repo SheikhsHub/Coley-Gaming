@@ -96,23 +96,29 @@ export function ClockClashScreen({
         </button>
         <h1>Clock Clash</h1>
       </div>
-      <ul className="dm-seats">
+      <ul className="dm-seats cc-seats">
         {profiles.map((pr, i) => {
           const ms = clockOf(i);
+          const running = !over && !shown && s.turn === i && s.alive[i];
           return (
-            <li key={i} className={`dm-seat cc-seat ${!over && !shown && s.turn === i ? 'active' : ''} ${s.alive[i] ? '' : 'out'}`} style={seatStyle(pr)}>
+            <li key={i} className={`dm-seat cc-seat ${running ? 'active' : ''} ${s.alive[i] ? '' : 'out'}`} style={seatStyle(pr)}>
               <span className="seat-badge small">
-                <Icon id={pr.icon} size={18} />
+                <Icon id={pr.icon} size={22} />
               </span>
               <span className="dm-seat-text">
                 <span className="chip-name">{pr.name}</span>
                 <span className="chip-sub">
                   {s.roundWins[i] ? `${'★'.repeat(s.roundWins[i]!)} ` : ''}{s.right[i]} ✓
                 </span>
-                {!over && !shown && s.turn === i && s.alive[i] && <TurnTag text={turnLabel(i, seats, online?.mySeat)} />}
+                {running && <TurnTag text={turnLabel(i, seats, online?.mySeat)} />}
               </span>
-              <span className={`cc-clock ${s.alive[i] && ms <= 5000 ? 'low' : ''}`} role="timer" aria-label={`${pr.name}: ${Math.ceil(ms / 1000)} seconds`}>
-                {s.alive[i] ? secs(ms) : 'out'}
+              <span className={`cc-clock-box ${running ? 'running' : ''} ${s.alive[i] && ms <= 5000 ? 'low' : ''}`}>
+                <span className="cc-clock-label" aria-hidden>
+                  {!s.alive[i] ? 'OUT' : running ? 'ACTIVE CLOCK' : 'CLOCK'}
+                </span>
+                <span className={`cc-clock ${s.alive[i] && ms <= 5000 ? 'low' : ''}`} role="timer" aria-label={`${pr.name}: ${Math.ceil(ms / 1000)} seconds`}>
+                  {s.alive[i] ? `${secs(ms)}s` : 'out'}
+                </span>
               </span>
             </li>
           );

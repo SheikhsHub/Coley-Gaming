@@ -10,6 +10,7 @@ import type { CheckersState } from '../src/games/checkers/rules';
 import { NOT_VOTED, VOTE_HIDDEN, type ImposterState } from '../src/games/imposter/rules';
 import type { MysteryState } from '../src/games/mystery/rules';
 import type { SketchRoomState } from '../src/games/sketch/room';
+import { promptKey } from '../src/games/sketch/words';
 
 function setup() {
   let t = 1_000_000;
@@ -29,13 +30,30 @@ function config(game: RoomConfig['game'], seats: RoomConfig['seats'], extra: Par
 }
 
 describe('online rooms', () => {
+  it('shares a lobby token change and carries it into the selected game', async () => {
+    const { svc } = setup();
+    const { code } = ok(await svc.handle('host', { action: 'open', name: 'Maya' }));
+    await svc.handle('guest', { action: 'join', code, name: 'Devon' });
+    const change = { action: 'identity', code, icon: 'lion-red', colour: 'sky' } as const;
+    const guest = ok(await svc.handle('guest', change));
+    expect(guest.config.profiles[1]).toEqual({ name: 'Devon', icon: 'lion-red', colour: 'sky' });
+    const host = ok(await svc.handle('host', { action: 'view', code }));
+    expect(host.config.profiles).toEqual(guest.config.profiles);
+    expect(await svc.handle('stranger', change)).toMatchObject({ ok: false });
+    expect(await svc.handle('guest', { ...change, colour: 'pink' })).toMatchObject({ ok: false });
+    const switched = ok(await svc.handle('host', { action: 'switch', code, config: { game: 'checkers' } }));
+    expect(switched.config.profiles[1]).toEqual(guest.config.profiles[1]);
+    ok(await svc.handle('host', { action: 'start', code }));
+    expect(await svc.handle('guest', { ...change, icon: 'controller' })).toMatchObject({ ok: false });
+  });
+
   it('creates a room, lets people join by code, and rejoins the same seat', async () => {
     const { svc } = setup();
-    const v = ok(await svc.handle('host', { action: 'create', config: config('morris', ['remote', 'remote']), name: 'Omar' }));
+    const v = ok(await svc.handle('host', { action: 'create', config: config('morris', ['remote', 'remote']), name: 'Jordan' }));
     expect(v.code).toMatch(/^[A-Z2-9]{5}$/);
     expect(v.phase).toBe('lobby');
     const j = ok(await svc.handle('guest', { action: 'join', code: v.code.toLowerCase(), name: '  Aunt  Bev ' }));
-    expect(j.members.map((m) => [m.seat, m.name])).toEqual([[0, 'Omar'], [1, 'Aunt Bev']]);
+    expect(j.members.map((m) => [m.seat, m.name])).toEqual([[0, 'Jordan'], [1, 'Aunt Bev']]);
     expect(j.config.profiles[1]!.name).toBe('Aunt Bev');
     const again = ok(await svc.handle('guest', { action: 'join', code: v.code, name: 'Other name' }));
     expect(again.members).toHaveLength(2);
@@ -73,7 +91,7 @@ describe('online rooms', () => {
 
   it('goes back to the room lobby and switches game with the same people', async () => {
     const { svc } = setup();
-    const v = ok(await svc.handle('h', { action: 'create', config: config('spades', ['remote', 'simple', 'remote', 'simple']), name: 'Omar' }));
+    const v = ok(await svc.handle('h', { action: 'create', config: config('spades', ['remote', 'simple', 'remote', 'simple']), name: 'Jordan' }));
     ok(await svc.handle('g', { action: 'join', code: v.code, name: 'Bev' }));
     ok(await svc.handle('h', { action: 'start', code: v.code }));
     expect(await svc.handle('g', { action: 'switch', code: v.code, config: { game: 'morris' } })).toMatchObject({ ok: false, error: expect.stringContaining('lobby') });
@@ -86,9 +104,9 @@ describe('online rooms', () => {
     const m = ok(await svc.handle('h', { action: 'switch', code: v.code, config: { game: 'morris' } }));
     expect(m.config.game).toBe('morris');
     expect(m.config.seats).toEqual(['remote', 'remote']);
-    expect(m.members.map((x) => [x.seat, x.name])).toEqual([[0, 'Omar'], [1, 'Bev']]);
+    expect(m.members.map((x) => [x.seat, x.name])).toEqual([[0, 'Jordan'], [1, 'Bev']]);
     expect(m.seat).toBe(0);
-    expect(m.config.profiles.map((p) => p.name)).toEqual(['Omar', 'Bev']);
+    expect(m.config.profiles.map((p) => p.name)).toEqual(['Jordan', 'Bev']);
     const c = ok(await svc.handle('h', { action: 'switch', code: v.code, config: { game: 'checkers', variant: 'modern' } }));
     expect(c.config.variant).toBe('modern');
     // People-only games need enough people.
@@ -336,6 +354,47 @@ describe('online rooms', () => {
       expect(g.roles[seat]).not.toBeNull();
       expect(JSON.stringify(g).includes('"planted"')).toBe(false);
     }
+  });
+
+  it('Sketch It carries its private prompt history over rematches, lobby return and pack changes', async () => {
+    const { svc } = setup();
+    const { code } = ok(await svc.handle('host', { action: 'create', name: 'Host', config: config('sketch', ['remote', 'remote'], { variant: 'everyday', timerOn: false }) }));
+    ok(await svc.handle('guest', { action: 'join', code, name: 'Guest' }));
+    const seen = new Set<string>();
+    const ids = ['host', 'guest'];
+    const inspect = async (state: SeatView) => {
+      const drawer = ids[(state.game as SketchRoomState).drawer]!;
+      const other = drawer === 'host' ? 'guest' : 'host';
+      const drawerView = ok(await svc.handle(drawer, { action: 'view', code })).game as SketchRoomState;
+      const guesserView = ok(await svc.handle(other, { action: 'view', code })).game as SketchRoomState;
+      expect(drawerView.word).toBeTruthy();
+      expect(drawerView).not.toHaveProperty('promptHistory');
+      expect(guesserView).not.toHaveProperty('promptHistory');
+      expect(guesserView).toMatchObject({ word: '', deck: [] });
+      const key = promptKey(drawerView.word);
+      expect(seen.has(key), drawerView.word).toBe(false);
+      seen.add(key);
+      return drawer;
+    };
+    for (let match = 0; match < 20; match++) {
+      if (match === 10) {
+        ok(await svc.handle('host', { action: 'lobby', code }));
+        ok(await svc.handle('host', { action: 'switch', code, config: { game: 'sketch', variant: 'mix' } }));
+      }
+      let state = ok(await svc.handle('host', { action: 'start', code }));
+      while (state.phase !== 'over') {
+        const drawer = await inspect(state);
+        const move = async (type: 'skip' | 'start' | 'giveUp' | 'next') => {
+          state = ok(await svc.handle(drawer, { action: 'move', code, version: state.version, move: { type } }));
+        };
+        await move('skip');
+        await inspect(state);
+        await move('start');
+        await move('giveUp');
+        await move('next');
+      }
+    }
+    expect(seen.size).toBe(160);
   });
 
   it('Sketch It: the word stays with the drawer, guessers play at once, and strokes keep the clock', async () => {

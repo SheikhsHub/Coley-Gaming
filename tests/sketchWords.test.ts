@@ -5,8 +5,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { seededRng } from '../src/engine/rng';
-import { ROUND_MS, checkGuess, createGame, guess, nextRound, startDrawing, tick, winners, type SketchState } from '../src/games/sketch/rules';
-import { ALIASES, EVERYDAY_ID, MIX_ID, PACKS, SCENES_ID, SKETCH_PACKS, wordsFor } from '../src/games/sketch/words';
+import { ROUND_MS, canSkipWord, checkGuess, createGame, giveUp, guess, issuedPrompts, nextRound, skipWord, startDrawing, tick, winners, type SketchState } from '../src/games/sketch/rules';
+import { ALIASES, EVERYDAY_ID, MIX_ID, PACKS, SCENES_ID, SKETCH_PACKS, promptKey, wordsFor } from '../src/games/sketch/words';
 import { sketchRoomOptions } from '../src/games/sketch/room';
 import { GAMES } from '../src/games/catalog';
 
@@ -20,6 +20,12 @@ describe('sketch prompt bank', () => {
     expect(sketchRoomOptions('nonsense').pack).toBe(EVERYDAY_ID);
     expect(sketchRoomOptions(MIX_ID).pack).toBe(MIX_ID);
     expect(sketchRoomOptions(SCENES_ID).pack).toBe(SCENES_ID);
+  });
+  it('provides hundreds of short ideas and a larger scenes and mix library', () => {
+    expect(everyday.length).toBeGreaterThanOrEqual(550);
+    expect(wordsFor(SCENES_ID).length).toBeGreaterThanOrEqual(100);
+    expect(mix.length).toBeGreaterThanOrEqual(900);
+    expect(mix.filter((word) => word.length > 40)).toEqual([]);
   });
   it('holds the requested and referenced beginner prompts, short and plain', () => {
     for (const w of ['kite', 'umbrella', 'ladder', 'spider', 'crown', 'backpack', 'jellyfish', 'lighthouse', 'roller skates',
@@ -154,5 +160,40 @@ describe('a timed family match on Everyday things', () => {
     expect(rounds).toBe(8);
     expect(s.scores.reduce((a, b) => a + b, 0)).toBeGreaterThan(0);
     expect(winners(s).length).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe('Sketch It session rotation', () => {
+  it('plays 20 rematches and skips in every round before repeating a prompt', () => {
+    let history: string[] = [];
+    const seen = new Set<string>();
+    const rng = seededRng(808);
+    const record = (word: string) => {
+      const key = promptKey(word);
+      expect(seen.has(key), word).toBe(false);
+      seen.add(key);
+    };
+    for (let match = 0; match < 20; match++) {
+      let game = createGame(4, everyday, rng, undefined, history);
+      while (game.phase !== 'over') {
+        record(game.word);
+        game = skipWord(game);
+        record(game.word);
+        game = nextRound(giveUp(startDrawing(game, 0)));
+      }
+      history = issuedPrompts(game);
+    }
+    expect(seen.size).toBe(320);
+  });
+
+  it('keeps enough prompts to finish a tiny custom pack and then starts with the least recent word', () => {
+    const words = ['Umbrella', 'Kite', 'Cake', 'Camera'];
+    const rng = seededRng(29);
+    let game = createGame(2, words, rng);
+    const first = game.word;
+    expect(canSkipWord(game)).toBe(false);
+    expect(skipWord(game)).toBe(game);
+    while (game.phase !== 'over') game = nextRound(giveUp(startDrawing(game, 0)));
+    expect(createGame(2, words, rng, undefined, issuedPrompts(game)).word).toBe(first);
   });
 });

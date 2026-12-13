@@ -68,7 +68,10 @@ const toward = (seat: Seat) => (seat === 0 ? -1 : 1);
 /** Spelling, patterns and anagrams must be exact; names allow a small typo. */
 export function isRight(p: Puzzle, text: string): boolean {
   const g = norm(text);
-  if (!g) return false;
+  if (!g) {
+    const entered = text.trim();
+    return entered.length > 0 && [p.a, ...p.alt].some((answer) => entered.replace(/\uFE0F/g, '') === answer.trim().replace(/\uFE0F/g, ''));
+  }
   const targets = [p.a, ...p.alt].map(norm).filter(Boolean);
   const exact = p.t === 'spell' || p.t === 'pattern' || p.t === 'scramble';
   return targets.some((t) => (exact ? g === t || g.replace(/ /g, '') === t.replace(/ /g, '') : closeEnough(g, t)));

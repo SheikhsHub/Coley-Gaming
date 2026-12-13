@@ -2,19 +2,24 @@
  * Browser side of online rooms: guest sign-in, calls to /api/room, and live
  * updates of this player's seat view.
  *
- * Only the public project URL and publishable key are used here. They are
- * meant to be public; the database rules decide what this browser may read.
+ * When Supabase env vars are absent (local A/B review with no live APIs or
+ * credentials), calls route to an in-browser local room referee with fictional
+ * fixtures (`./localRooms`).
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { RoomRequest, RoomResponse, SeatView, StatsResponse } from './protocol';
 
-const URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const URL = import.meta.env.VITE_SUPABASE_SAME_ORIGIN === '1'
+  ? globalThis.location?.origin
+  : (import.meta.env.VITE_SUPABASE_URL as string | undefined);
 const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
 
-export const onlineAvailable = Boolean(URL && KEY);
+export const localFixtureMode = !URL || !KEY;
+export const onlineAvailable = true;
 
 let client: Promise<SupabaseClient> | null = null;
 let channels = 0;
+
 /** Loaded on first use so one-screen play never downloads the Supabase library. */
 function db(): Promise<SupabaseClient> {
   if (!URL || !KEY) return Promise.reject(new Error('Online rooms are not set up.'));
@@ -38,12 +43,20 @@ export async function ensureSignedIn(): Promise<string> {
   return signed.session.access_token;
 }
 
-export function roomCall(req: Exclude<RoomRequest, { action: 'stats' }>): Promise<RoomResponse> {
+export async function roomCall(req: Exclude<RoomRequest, { action: 'stats' }>): Promise<RoomResponse> {
+  if (localFixtureMode) {
+    const { localRoomCall } = await import('./localRooms');
+    return localRoomCall(req);
+  }
   return post<RoomResponse>(req);
 }
 
 /** Everyone's saved wins and losses. */
-export function statsCall(): Promise<StatsResponse> {
+export async function statsCall(): Promise<StatsResponse> {
+  if (localFixtureMode) {
+    const { localStatsCall } = await import('./localRooms');
+    return localStatsCall();
+  }
   return post<StatsResponse>({ action: 'stats' });
 }
 
@@ -73,6 +86,10 @@ async function post<T extends { ok: boolean }>(req: RoomRequest): Promise<T | { 
  * Returns an unsubscribe function.
  */
 export async function watchSeat(code: string, seat: number, onView: (v: SeatView) => void, onStatus: (live: boolean) => void): Promise<() => void> {
+  if (localFixtureMode) {
+    const { localWatchSeat } = await import('./localRooms');
+    return localWatchSeat(code, seat, onView, onStatus);
+  }
   const d = await db();
   d.realtime.setAuth(await ensureSignedIn());
   const channel = d

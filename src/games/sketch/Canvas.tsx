@@ -77,6 +77,7 @@ export function SketchCanvas({
     const fit = () => {
       const dpr = window.devicePixelRatio || 1;
       const w = c.clientWidth;
+      if (!w) return;
       c.width = Math.round(w * dpr);
       c.height = Math.round(w * 0.75 * dpr);
       redraw();
@@ -84,7 +85,13 @@ export function SketchCanvas({
     fit();
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null;
     ro?.observe(c);
-    return () => ro?.disconnect();
+    window.addEventListener('resize', fit);
+    window.visualViewport?.addEventListener('resize', fit);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', fit);
+      window.visualViewport?.removeEventListener('resize', fit);
+    };
   }, []);
   useEffect(redraw, [strokes]);
 

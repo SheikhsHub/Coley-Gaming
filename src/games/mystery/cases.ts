@@ -31,19 +31,19 @@ export interface CaseFile {
 
 /** The family, who appear as suspects in every family case. A player with one of these names plays themselves. */
 export const FAMILY = [
-  "Dorian",
-  "Niah",
-  "Donyah",
-  "Terry",
-  "Shaheen",
-  "Eli",
-  "Grandma Yvonne",
-  "Sheikh",
-  "Cicero",
-  "Nyala",
-  "Kaden",
-  "Nicky",
-  "Phil",
+  "Rowan",
+  "Imani",
+  "Amara",
+  "Riley",
+  "Malik",
+  "Jules",
+  "Grandma Hazel",
+  "Avery",
+  "Ellis",
+  "Zora",
+  "Miles",
+  "Nico",
+  "Theo",
 ] as const;
 const fam = (notes: Record<(typeof FAMILY)[number], string>) =>
   FAMILY.map((name) => ({ name, note: notes[name] }));
@@ -112,23 +112,23 @@ const STORY_CASES: CaseFile[] = [
       },
     ],
     personas: fam({
-      Dorian: "Ran the music all day. Owes Reggie for the new speakers.",
-      Niah: "Brought the potato salad. Has wanted the sauce recipe for years.",
-      Donyah:
+      Rowan: "Ran the music all day. Owes Reggie for the new speakers.",
+      Imani: "Brought the potato salad. Has wanted the sauce recipe for years.",
+      Amara:
         "Asked Reggie for a loan last week. Got told no in front of everybody.",
-      Terry:
+      Riley:
         "Lost the grill job to Reggie years ago. Still brings his own tongs.",
-      Shaheen:
+      Malik:
         "Kept score at the spades table. Swears the scorecard was right.",
-      Eli: "Was in charge of the fireworks. Had a perfect view of the yard.",
-      "Grandma Yvonne": "Sees all. Says nothing. Until now.",
-      Sheikh: "Said grace before the meal. Knows everybody’s business.",
-      Cicero: "Showed up late with a mystery dish nobody asked for.",
-      Nyala: "Watched the kids by the pool. Says nobody went near the garage.",
-      Kaden: "Reggie caught them sneaking ribs off the grill. Twice.",
-      Nicky:
-        "Made the mac and cheese. Somebody dug a crater in it, and Nicky wants answers.",
-      Phil: "Fixed the cooler this morning. Knows exactly what was in it.",
+      Jules: "Was in charge of the fireworks. Had a perfect view of the yard.",
+      "Grandma Hazel": "Sees all. Says nothing. Until now.",
+      Avery: "Said grace before the meal. Knows everybody’s business.",
+      Ellis: "Showed up late with a mystery dish nobody asked for.",
+      Zora: "Watched the kids by the pool. Says nobody went near the garage.",
+      Miles: "Reggie caught them sneaking ribs off the grill. Twice.",
+      Nico:
+        "Made the mac and cheese. Somebody dug a crater in it, and Nico wants answers.",
+      Theo: "Fixed the cooler this morning. Knows exactly what was in it.",
     }),
     weapons: [
       "cast-iron skillet",
@@ -208,25 +208,25 @@ const STORY_CASES: CaseFile[] = [
       },
     ],
     personas: fam({
-      Dorian:
+      Rowan:
         "Painted the big canvas on the wall. Victor called it “wallpaper” in the paper.",
-      Niah: "Runs the gallery. Owes Victor more than the building is worth.",
-      Donyah:
+      Imani: "Runs the gallery. Owes Victor more than the building is worth.",
+      Amara:
         "Art history buff. Has whispered all night that the painting is fake.",
-      Terry: "Working security tonight. Was not at the post during the toast.",
-      Shaheen:
+      Riley: "Working security tonight. Was not at the post during the toast.",
+      Malik:
         "Victor’s assistant for one week. Already knows where the secrets are filed.",
-      Eli: "Rival collector. Victor outbid them three times this year.",
-      "Grandma Yvonne":
+      Jules: "Rival collector. Victor outbid them three times this year.",
+      "Grandma Hazel":
         "Bought a painting from Victor in 1975. It turned out to be a fake.",
-      Sheikh:
+      Avery:
         "Writes the reviews that make or break careers. Brought a notebook.",
-      Cicero:
+      Ellis:
         "Young painter. Victor bought their first piece, then sold it cheap just to embarrass them.",
-      Nyala: "Ran the gift shop till. It came up short tonight.",
-      Kaden: "DJ at the rooftop bar. Left the booth right before the toast.",
-      Nicky: "Catered the opening. Victor sent the crab cakes back.",
-      Phil: "Moved crates in the storage vault all afternoon. The camera down there was unplugged.",
+      Zora: "Ran the gift shop till. It came up short tonight.",
+      Miles: "DJ at the rooftop bar. Left the booth right before the toast.",
+      Nico: "Catered the opening. Victor sent the crab cakes back.",
+      Theo: "Moved crates in the storage vault all afternoon. The camera down there was unplugged.",
     }),
     weapons: [
       "marble bust",
@@ -306,23 +306,23 @@ const STORY_CASES: CaseFile[] = [
       },
     ],
     personas: fam({
-      Dorian:
+      Rowan:
         "Trumpet player. Sugar fired them tonight, then hired them back an hour later.",
-      Niah: "Headline singer. The contract ends Sunday.",
-      Donyah: "Works coat check. Hears every whisper in the room.",
-      Terry:
+      Imani: "Headline singer. The contract ends Sunday.",
+      Amara: "Works coat check. Hears every whisper in the room.",
+      Riley:
         "Regular at the corner table. Retired cop, still carries a notebook.",
-      Shaheen: "Bartender. The register is short, and Shaheen knows it.",
-      Eli: "Sound tech. Was standing by the fuse box when the lights died.",
-      "Grandma Yvonne":
+      Malik: "Bartender. The register is short, and Malik knows it.",
+      Jules: "Sound tech. Was standing by the fuse box when the lights died.",
+      "Grandma Hazel":
         "Danced here the night it opened. Says Sugar never deserved the place.",
-      Sheikh: "The quiet buyer who signed the papers last week.",
-      Cicero: "Piano player. Swears they never stopped playing in the dark.",
-      Nyala:
+      Avery: "The quiet buyer who signed the papers last week.",
+      Ellis: "Piano player. Swears they never stopped playing in the dark.",
+      Zora:
         "Took photos all night. The camera roll stops right before the blackout.",
-      Kaden: "Busser. Cleared Sugar’s table five minutes before the blackout.",
-      Nicky: "Cooks in the back kitchen. Sugar owed three weeks of pay.",
-      Phil: "Sugar’s oldest friend. Always thought the club would go to Phil one day.",
+      Miles: "Busser. Cleared Sugar’s table five minutes before the blackout.",
+      Nico: "Cooks in the back kitchen. Sugar owed three weeks of pay.",
+      Theo: "Sugar’s oldest friend. Always thought the club would go to Theo one day.",
     }),
     weapons: [
       "candlestick lamp",
@@ -405,23 +405,23 @@ const FAMILY_CASES: CaseFile[] = [
       },
     ],
     personas: fam({
-      Dorian: "Booked the lodge. Argued with Halvorsen about the deposit.",
-      Niah: "Claims she was in the hot tub the whole time. Her hair says otherwise.",
-      Donyah:
+      Rowan: "Booked the lodge. Argued with Halvorsen about the deposit.",
+      Imani: "Claims she was in the hot tub the whole time. Her hair says otherwise.",
+      Amara:
         "Saw Halvorsen open the lockbox earlier. Hasn’t said a word about it.",
-      Terry: "Volunteered to get more firewood — and was gone a long time.",
-      Shaheen:
+      Riley: "Volunteered to get more firewood — and was gone a long time.",
+      Malik:
         "Found the lodge’s Wi-Fi password taped inside the owner’s office.",
-      Eli: "First one awake, last one asleep. Notices everything.",
-      "Grandma Yvonne": "Knew Halvorsen from back in the day. Won’t say how.",
-      Sheikh:
+      Jules: "First one awake, last one asleep. Notices everything.",
+      "Grandma Hazel": "Knew Halvorsen from back in the day. Won’t say how.",
+      Avery:
         "Planned the trip schedule down to the minute. Midnight wasn’t on it.",
-      Cicero:
+      Ellis:
         "Fixed the fuse box when the power first went out. Knows where every switch is.",
-      Nyala: "Was building a snow fort by the deck before the storm got bad.",
-      Kaden: "Lost a card game to Halvorsen. Paid for it in firewood duty.",
-      Nicky: "Cooked the chili. Halvorsen said it needed salt. Big mistake.",
-      Phil: "Took the last hot shower. Nobody has forgiven him.",
+      Zora: "Was building a snow fort by the deck before the storm got bad.",
+      Miles: "Lost a card game to Halvorsen. Paid for it in firewood duty.",
+      Nico: "Cooked the chili. Halvorsen said it needed salt. Big mistake.",
+      Theo: "Took the last hot shower. Nobody has forgiven him.",
     }),
     weapons: [
       "icicle",
@@ -501,21 +501,21 @@ const FAMILY_CASES: CaseFile[] = [
       },
     ],
     personas: fam({
-      Dorian: "Best man. Had the rings. Lost the rings. Found the rings.",
-      Niah: "Maid of honour. Clarence took her microphone during the toast.",
-      Donyah:
+      Rowan: "Best man. Had the rings. Lost the rings. Found the rings.",
+      Imani: "Maid of honour. Clarence took her microphone during the toast.",
+      Amara:
         "In charge of the guest book. Says half the names in it are fake.",
-      Terry: "Brought his own playlist. Clarence said no. Twice.",
-      Shaheen: "Caught the bouquet. Looked terrified about it.",
-      Eli: "Ring bearer energy. Everywhere at once, all night.",
-      "Grandma Yvonne":
+      Riley: "Brought his own playlist. Clarence said no. Twice.",
+      Malik: "Caught the bouquet. Looked terrified about it.",
+      Jules: "Ring bearer energy. Everywhere at once, all night.",
+      "Grandma Hazel":
         "Sat front row. Saw everything. Approved of almost nothing.",
-      Sheikh: "Gave the toast. Clarence cut it off at minute nine.",
-      Cicero: "Ushered the guests. Seated Clarence right next to the speakers.",
-      Nyala: "Flower girl duties. Has petals in places petals shouldn’t be.",
-      Kaden: "Ran the photos. Has a picture of everyone — except at 9:15.",
-      Nicky: "Did everyone’s hair. Clarence said the bride’s was “fine”.",
-      Phil: "Showed up in a white suit. To a wedding. Clarence had words.",
+      Avery: "Gave the toast. Clarence cut it off at minute nine.",
+      Ellis: "Ushered the guests. Seated Clarence right next to the speakers.",
+      Zora: "Flower girl duties. Has petals in places petals shouldn’t be.",
+      Miles: "Ran the photos. Has a picture of everyone — except at 9:15.",
+      Nico: "Did everyone’s hair. Clarence said the bride’s was “fine”.",
+      Theo: "Showed up in a white suit. To a wedding. Clarence had words.",
     }),
     weapons: [
       "cake knife",
@@ -595,22 +595,22 @@ const FAMILY_CASES: CaseFile[] = [
       },
     ],
     personas: fam({
-      Dorian: "Background dancer. Jax cut his best move from the final edit.",
-      Niah: "Stylist for the day. Jax called her outfit choices “a crime”.",
-      Donyah: "Ran the clapboard. Knows exactly who was where on every take.",
-      Terry: "Drove the vintage car. Scratched it. Jax noticed.",
-      Shaheen: "Wanted a speaking line. Didn’t get one.",
-      Eli: "Kept wandering into the shot. Jax had him banned from set.",
-      "Grandma Yvonne":
+      Rowan: "Background dancer. Jax cut his best move from the final edit.",
+      Imani: "Stylist for the day. Jax called her outfit choices “a crime”.",
+      Amara: "Ran the clapboard. Knows exactly who was where on every take.",
+      Riley: "Drove the vintage car. Scratched it. Jax noticed.",
+      Malik: "Wanted a speaking line. Didn’t get one.",
+      Jules: "Kept wandering into the shot. Jax had him banned from set.",
+      "Grandma Hazel":
         "Brought her own folding chair. Sat in Jax’s by “accident”.",
-      Sheikh:
+      Avery:
         "Executive producer, technically. Paid for the shoot and wanted the final cut.",
-      Cicero: "Ran the smoke machine. The smoke was thickest right at 3:00.",
-      Nyala: "Choreographed the dance. Jax changed it twelve times.",
-      Kaden:
+      Ellis: "Ran the smoke machine. The smoke was thickest right at 3:00.",
+      Zora: "Choreographed the dance. Jax changed it twelve times.",
+      Miles:
         "Filmed behind-the-scenes on his phone. The battery died at the worst moment.",
-      Nicky: "Did makeup. Jax made her redo his eyebrows four times.",
-      Phil: "Did the lunch run. Came back with the wrong order and a strange story.",
+      Nico: "Did makeup. Jax made her redo his eyebrows four times.",
+      Theo: "Did the lunch run. Came back with the wrong order and a strange story.",
     }),
     weapons: [
       "boom microphone",
@@ -690,24 +690,24 @@ const FAMILY_CASES: CaseFile[] = [
       },
     ],
     personas: fam({
-      Dorian:
+      Rowan:
         "Won the limbo contest two nights running. Lost tonight. Took it hard.",
-      Niah: "Spa day every day. Says she never left the spa. The spa closes at nine.",
-      Donyah:
+      Imani: "Spa day every day. Says she never left the spa. The spa closes at nine.",
+      Amara:
         "Booked the trip for everyone. Found an extra charge on the bill.",
-      Terry:
+      Riley:
         "Challenged Captain Fun to trivia. Lost to a question that was wrong.",
-      Shaheen: "Has been to the casino every night. Up big, he says.",
-      Eli: "Made friends with the whole crew in two days. Knows the ship’s secrets.",
-      "Grandma Yvonne":
+      Malik: "Has been to the casino every night. Up big, he says.",
+      Jules: "Made friends with the whole crew in two days. Knows the ship’s secrets.",
+      "Grandma Hazel":
         "Brought her own seasoning to the buffet. The chef took it personally.",
-      Sheikh:
+      Avery:
         "Planned every shore excursion. Captain Fun cancelled his favourite.",
-      Cicero: "Signed up for the talent show. Captain Fun gave his slot away.",
-      Nyala: "Her cabin is right by the lifeboat station. She heard something.",
-      Kaden: "Won the belly-flop contest. The prize never showed up.",
-      Nicky: "Captain Fun dragged her into the dance-off without asking.",
-      Phil: "Fell asleep by the pool on day one. The sunburn makes him easy to spot.",
+      Ellis: "Signed up for the talent show. Captain Fun gave his slot away.",
+      Zora: "Her cabin is right by the lifeboat station. She heard something.",
+      Miles: "Won the belly-flop contest. The prize never showed up.",
+      Nico: "Captain Fun dragged her into the dance-off without asking.",
+      Theo: "Fell asleep by the pool on day one. The sunburn makes him easy to spot.",
     }),
     weapons: [
       "limbo pole",
@@ -787,22 +787,22 @@ const FAMILY_CASES: CaseFile[] = [
       },
     ],
     personas: fam({
-      Dorian: "Team captain. Chip mocked his answer on live TV.",
-      Niah: "Buzzed in early three times. Chip docked the points every time.",
-      Donyah:
+      Rowan: "Team captain. Chip mocked his answer on live TV.",
+      Imani: "Buzzed in early three times. Chip docked the points every time.",
+      Amara:
         "Walked past the answer cards in the green room. Says she didn’t look.",
-      Terry: "Spun the prize wheel so hard it came off its hinge.",
-      Shaheen: "Kept the family’s score. Thinks the scoreboard was rigged.",
-      Eli: "Took the backstage tour twice. Knows every hallway.",
-      "Grandma Yvonne":
+      Riley: "Spun the prize wheel so hard it came off its hinge.",
+      Malik: "Kept the family’s score. Thinks the scoreboard was rigged.",
+      Jules: "Took the backstage tour twice. Knows every hallway.",
+      "Grandma Hazel":
         "Shouted every answer before the contestants could. Chip did not like it.",
-      Sheikh:
+      Avery:
         "Read the prize contract. Found a clause that cancels the prize if the host “is unavailable”.",
-      Cicero: "Sat in the audience to cheer. Left his seat during the break.",
-      Nyala: "Was promised a walk-on. Chip forgot her name on air.",
-      Kaden: "Filmed everything for the family group chat — except the break.",
-      Nicky: "Designed the team’s matching outfits. Chip called them “loud”.",
-      Phil: "Ate all the green room snacks. Chip banned him from the green room.",
+      Ellis: "Sat in the audience to cheer. Left his seat during the break.",
+      Zora: "Was promised a walk-on. Chip forgot her name on air.",
+      Miles: "Filmed everything for the family group chat — except the break.",
+      Nico: "Designed the team’s matching outfits. Chip called them “loud”.",
+      Theo: "Ate all the green room snacks. Chip banned him from the green room.",
     }),
     weapons: [
       "golden buzzer",
@@ -882,24 +882,24 @@ const FAMILY_CASES: CaseFile[] = [
       },
     ],
     personas: fam({
-      Dorian: "Booked the private party. Got into it with Crane over the bill.",
-      Niah: "Guest of honor. Crane cut the cake order in half.",
-      Donyah: "Waited tables here for years. Crane wanted to cut the staff.",
-      Terry: "Runs the grill. Crane wanted to change the barbecue sauce recipe.",
-      Shaheen:
+      Rowan: "Booked the private party. Got into it with Crane over the bill.",
+      Imani: "Guest of honor. Crane cut the cake order in half.",
+      Amara: "Waited tables here for years. Crane wanted to cut the staff.",
+      Riley: "Runs the grill. Crane wanted to change the barbecue sauce recipe.",
+      Malik:
         "Keeps the books at Dit’s. Found numbers in Crane’s papers that don’t add up.",
-      Eli: "Won every domino game on the patio. Had a clear view of the back door.",
-      "Grandma Yvonne":
+      Jules: "Won every domino game on the patio. Had a clear view of the back door.",
+      "Grandma Hazel":
         "Gave Dit’s the original short rib recipe. Crane wanted it off the menu.",
-      Sheikh: "Gave a toast before dinner. Disappeared right after.",
-      Cicero:
+      Avery: "Gave a toast before dinner. Disappeared right after.",
+      Ellis:
         "Brought a cooler of their own drinks. Crane made them leave it outside.",
-      Nyala: "Decorated the dining room. Swears someone moved the balloons.",
-      Kaden:
+      Zora: "Decorated the dining room. Swears someone moved the balloons.",
+      Miles:
         "Was sent to the walk-in for ice. Says the latch was already stuck.",
-      Nicky:
+      Nico:
         "Baked the birthday cake at home. Crane said it tasted store-bought.",
-      Phil: "Fixed the freezer door last week. Knows exactly how the latch sticks.",
+      Theo: "Fixed the freezer door last week. Knows exactly how the latch sticks.",
     }),
     weapons: [
       "cast-iron stockpot",
@@ -979,24 +979,24 @@ const FAMILY_CASES: CaseFile[] = [
       },
     ],
     personas: fam({
-      Dorian: "Got an invitation to the gala. Nobody knows how.",
-      Niah: "Opened a safety deposit box this afternoon. Won’t say what’s inside.",
-      Donyah:
+      Rowan: "Got an invitation to the gala. Nobody knows how.",
+      Imani: "Opened a safety deposit box this afternoon. Won’t say what’s inside.",
+      Amara:
         "Took the vault tour and asked a lot of questions about the locks.",
-      Terry: "Retired bank guard. Still knows the shift change by heart.",
-      Shaheen:
+      Riley: "Retired bank guard. Still knows the shift change by heart.",
+      Malik:
         "Accountant. Spotted something wrong in Pryce’s ledger last month.",
-      Eli: "Was on the rooftop when the alarms went off. Alone.",
-      "Grandma Yvonne":
+      Jules: "Was on the rooftop when the alarms went off. Alone.",
+      "Grandma Hazel":
         "Has banked here for fifty years. Pryce once lost her savings book.",
-      Sheikh: "Gave a speech at the gala. Pryce heckled from the front row.",
-      Cicero:
+      Avery: "Gave a speech at the gala. Pryce heckled from the front row.",
+      Ellis:
         "Fixed the security cameras last week. Half of them are static tonight.",
-      Nyala:
+      Zora:
         "Spent the whole night in the money museum. Knows every coin by heart.",
-      Kaden: "Asked Pryce for a summer job. Got laughed at.",
-      Nicky: "Catered the gala. Pryce complained about the patties.",
-      Phil: "Owes Pryce money. It’s in the black notebook — and the notebook is missing.",
+      Miles: "Asked Pryce for a summer job. Got laughed at.",
+      Nico: "Catered the gala. Pryce complained about the patties.",
+      Theo: "Owes Pryce money. It’s in the black notebook — and the notebook is missing.",
     }),
     weapons: [
       "gold bar",

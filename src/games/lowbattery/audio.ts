@@ -1,7 +1,7 @@
 /**
  * Low Battery's own sounds, synthesized exactly as in Sheikh's original Vault Arcade sound pack
  * (code/arcade/audio.js) and Party Pack sounds (code/party-pack/pp-audio.js). No audio files.
- * Honors All Here's mute switch.
+ * Honors Porchlight's mute switch.
  */
 import { isMuted } from '../../ui/sound';
 import type { LbSound } from './rules';

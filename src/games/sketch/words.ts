@@ -1,3 +1,5 @@
+import { EXTRA_SKETCH_WORDS } from './extraPrompts';
+
 /**
  * Sketch It word packs (brief §6.5). Each pack starts with the brief's own
  * examples and is expanded to at least 40 drawable words in the same spirit.
@@ -141,6 +143,7 @@ export const ALIASES: Record<string, string[]> = {
   'light bulb': ['bulb', 'lightbulb'],
   glasses: ['spectacles', 'eyeglasses'],
   bicycle: ['bike'],
+  violin: ['fiddle'],
   airplane: ['plane', 'aeroplane', 'jet'],
   sailboat: ['boat', 'sailing boat'],
   rocket: ['rocket ship', 'spaceship'],
@@ -189,21 +192,43 @@ export const ALIASES: Record<string, string[]> = {
 export const MIX_ID = 'mix';
 export const CUSTOM_ID = 'custom';
 
+/** Lower case, letters and digits only, no "a", "an" or "the", so "The Walkman!" matches "walkman" and "cat in box" matches "cat in a box". */
+export function normalize(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[’']/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/\b(the|a|an)\b/g, ' ')
+    .replace(/\s+/g, '');
+}
+
+export function promptKey(text: string): string {
+  return normalize(text) || text.trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+export function uniquePrompts(words: readonly string[]): string[] {
+  const byKey = new Map<string, string>();
+  for (const raw of words) {
+    const word = raw.trim();
+    if (word && !byKey.has(promptKey(word))) byKey.set(promptKey(word), word);
+  }
+  return [...byKey.values()];
+}
+
 export function wordsFor(packId: string, custom: string[] = []): string[] {
   if (packId === CUSTOM_ID) return custom;
-  const drawable = (words: string[]) => words.filter((w) => !HARD_TO_DRAW.has(w));
-  if (packId === MIX_ID) {
-    // One copy of each prompt across packs, ignoring case ("Church hat" in two packs counts once).
-    const seen = new Set<string>();
-    return drawable(SKETCH_PACKS.flatMap((p) => p.words)).filter((w) => {
-      const k = w.toLowerCase();
-      return seen.has(k) ? false : (seen.add(k), true);
-    });
-  }
-  return drawable(SKETCH_PACKS.find((p) => p.id === packId)?.words ?? []);
+  const fromPack = (pack: WordPack) => [
+    ...pack.words.filter((word) => !HARD_TO_DRAW.has(word)),
+    ...(EXTRA_SKETCH_WORDS[pack.id] ?? []),
+  ];
+  if (packId === MIX_ID) return uniquePrompts(SKETCH_PACKS.flatMap(fromPack));
+  const pack = SKETCH_PACKS.find((entry) => entry.id === packId);
+  return pack ? fromPack(pack) : [];
 }
 
 /** Splits typed custom words: one per line or comma-separated. */
 export function parseCustomWords(text: string): string[] {
-  return [...new Set(text.split(/[\n,]/).map((w) => w.trim()).filter((w) => w.length > 0 && w.length <= 40))];
+  return uniquePrompts(text.split(/[\n,]/).map((word) => word.trim()).filter((word) => word.length <= 40));
 }

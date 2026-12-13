@@ -84,6 +84,7 @@ export function SketchRoomScreen({
   };
 
   const iGotIt = s.correct.some((c) => c.seat === me);
+  const latestFeed = s.feed.length > 0 ? s.feed[s.feed.length - 1]! : null;
   const badges = Object.fromEntries(s.scores.map((v, i) => [i, `${v} pts${i === s.drawer && s.phase !== 'over' ? ' · drawing' : ''}`]));
   const guess = () => {
     const t = text.trim().slice(0, MAX_GUESS);
@@ -93,7 +94,7 @@ export function SketchRoomScreen({
   };
 
   return (
-    <main className="play theme-sketch">
+    <main className="play theme-sketch sk-page">
       <div className="play-bar sk-bar">
         <button className="sk-back" onClick={onExit} aria-label="Back to games">
           ‹
@@ -128,7 +129,7 @@ export function SketchRoomScreen({
               <button className="primary" onClick={() => send({ type: 'start' })}>
                 Start drawing{timerOn ? ' (60 seconds)' : ''}
               </button>
-              {!s.skipped && (
+              {!s.skipped && s.skipAvailable !== false && (
                 <button className="secondary" onClick={() => send({ type: 'skip' })}>
                   Skip this word (once)
                 </button>
@@ -155,9 +156,9 @@ export function SketchRoomScreen({
             )}
           </div>
           {drawing ? (
-            <section className="sk-prompt" aria-label="Your word">
-              <div>
-                <span className="sk-label">Draw this prompt</span>
+            <section className={`sk-prompt ${hidePrompt ? 'is-hidden' : ''}`} aria-label="Your word">
+              <div className="sk-prompt-copy">
+                <span className="sk-label">{hidePrompt ? 'Prompt hidden (private)' : 'Draw this prompt'}</span>
                 <span className={`sk-promptword ${hidePrompt ? 'hidden' : ''}`}>{hidePrompt ? '••••••' : s.word}</span>
               </div>
               <button className="sk-hide" aria-pressed={hidePrompt} onClick={() => setHidePrompt(!hidePrompt)}>
@@ -169,12 +170,24 @@ export function SketchRoomScreen({
               {s.shape}
             </p>
           )}
-          <div className="sk-canvaswrap">
+          <div className={`sk-canvaswrap ${!drawing ? 'guesser' : ''}`}>
             <span className="sk-canvaspill">
               Round {Math.min(s.round, s.totalRounds)} / {s.totalRounds} · Sketch It
             </span>
             <SketchCanvas strokes={shown} onStroke={drawing ? onStroke : undefined} ink={ink} brush={brush} disabled={!drawing} />
           </div>
+          {!drawing && latestFeed && (
+            <p className={`sk-instant-fb ${latestFeed.kind}`} role="status" aria-live="polite">
+              <b>{latestFeed.seat === me ? 'You' : name(latestFeed.seat)}</b>{' '}
+              <span>
+                {latestFeed.kind === 'correct'
+                  ? '✓ Guessed it!'
+                  : latestFeed.kind === 'close'
+                    ? 'is close!'
+                    : latestFeed.text}
+              </span>
+            </p>
+          )}
           {drawing ? (
             <Tools
               ink={ink}
@@ -200,15 +213,35 @@ export function SketchRoomScreen({
                 guess();
               }}
             >
-              <input aria-label="Your guess" placeholder="Type your guess…" maxLength={MAX_GUESS} value={text} onChange={(e) => setText(e.target.value)} autoComplete="off" />
+              <input
+                type="text"
+                inputMode="text"
+                enterKeyHint="send"
+                autoCorrect="off"
+                spellCheck={false}
+                aria-label="Your guess"
+                placeholder="Type your guess…"
+                maxLength={MAX_GUESS}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                autoComplete="off"
+              />
               <button className="primary" type="submit" disabled={!text.trim()}>
                 Guess
               </button>
             </form>
           )}
           {s.feed.length > 0 && (
-            <details className="sk-panel sk-feedpanel" open>
-              <summary>Guesses · {s.feed.length}</summary>
+            <details className="sk-panel sk-feedpanel">
+              <summary>
+                Guesses · {s.feed.length}
+                {latestFeed && (
+                  <span className="sk-feed-preview">
+                    {latestFeed.seat === me ? 'You' : name(latestFeed.seat)}:{' '}
+                    {latestFeed.kind === 'correct' ? 'Guessed it!' : latestFeed.kind === 'close' ? 'Close!' : latestFeed.text}
+                  </span>
+                )}
+              </summary>
               <ul className="sk-feed" aria-live="polite">
                 {s.feed
                   .slice(-6)
@@ -255,6 +288,22 @@ export function SketchRoomScreen({
               </li>
             )}
           </ul>
+          {s.feed.length > 0 && (
+            <div className="sk-round-feed">
+              <p className="sk-label">Guess history</p>
+              <ul className="sk-feed">
+                {s.feed
+                  .slice(-8)
+                  .reverse()
+                  .map((f, i) => (
+                    <li key={s.feed.length - i} className={f.kind}>
+                      <b>{f.seat === me ? 'You' : name(f.seat)}</b>
+                      <span className="sk-feedtext">{f.kind === 'correct' ? '✓ Guessed it!' : f.kind === 'close' ? 'is close' : f.text}</span>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          )}
           {drawing ? (
             <button className="primary" onClick={() => send({ type: 'next' })}>
               {s.round >= s.totalRounds ? 'See final scores' : `Next: ${name((s.drawer + 1) % s.players)} draws`}

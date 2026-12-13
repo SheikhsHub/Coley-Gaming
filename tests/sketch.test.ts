@@ -113,11 +113,12 @@ describe('sketch rounds', () => {
     const s = startDrawing(game(), 0, null);
     expect(tick(s, 10 * ROUND_MS).phase).toBe('drawing');
   });
-  it('skip swaps the word before drawing and keeps the deck size', () => {
+  it('skip swaps the word before drawing without returning the skipped prompt', () => {
     const s = game();
     const t = skipWord(s);
     expect(t.word).not.toBe(s.word);
-    expect(t.deck).toHaveLength(s.deck.length);
+    expect(t.deck).toHaveLength(s.deck.length - 1);
+    expect(t.deck).not.toContain(s.word);
     expect(skipWord(startDrawing(s, 0)).word).toBe(s.word);
   });
   it('reports ties as shared wins', () => {

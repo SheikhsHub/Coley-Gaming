@@ -1,10 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { PLAYER_ICONS, defaultProfile, hasColourClash } from '../src/ui/players';
+import { PLAYER_COLOURS, PLAYER_ICONS, defaultProfile, hasColourClash, isPlayerIcon } from '../src/ui/players';
 import { GAMES, gameById, turnSeconds } from '../src/games/catalog';
 
 describe('player identity', () => {
-  it('ships the starting icon set from the brief', () => {
-    expect(PLAYER_ICONS.map((i) => i.id)).toEqual(['crown', 'blow-dryer', 'book', 'basketball', 'x', 'o']);
+  it('offers the supplied sixteen tokens and sixteen distinct game colours', () => {
+    expect(PLAYER_ICONS.map((i) => i.id)).toEqual([
+      'lion', 'blow-dryer', 'basketball', 'graduation-cap', 'crown', 'keyboard', 'lightning', 'moon',
+      'heart', 'flame', 'diamond', 'controller', 'phone', 'lion-pink', 'lion-yellow', 'lion-red',
+    ]);
+    expect(new Set(PLAYER_COLOURS.map((colour) => colour.id)).size).toBe(16);
+    expect(['book', 'x', 'o'].every(isPlayerIcon)).toBe(true);
+    expect(isPlayerIcon('unknown')).toBe(false);
   });
 
   it('gives four default seats distinct icons and colours', () => {
@@ -19,9 +25,9 @@ describe('player identity', () => {
 });
 
 describe('game catalogue', () => {
-  it('lists the twenty-four games with Spades featured, all within 1–4 players except the party games (up to 8)', () => {
-    expect(GAMES).toHaveLength(24);
-    expect(GAMES.filter((g) => g.featured === 'lead').map((g) => g.id)).toEqual(['spades']);
+  it('lists the twenty-four games with Sketch It featured and Checkers visible, all within 1–4 players except the party games (up to 8)', () => {
+    expect(GAMES).toHaveLength(27);
+    expect(GAMES.filter((g) => g.featured === 'lead').map((g) => g.id)).toEqual(['sketch']);
     expect(GAMES.filter((g) => g.featured === 'second').map((g) => g.id)).toEqual(['checkers']);
     for (const g of GAMES) {
       expect(g.minPlayers).toBeGreaterThanOrEqual(1);

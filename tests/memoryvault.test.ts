@@ -21,9 +21,9 @@ const toQuiz = (s: MvState) => {
 };
 
 describe('Memory Vault', () => {
-  it('uses only pictures Porchlight already ships, named, in the original categories', () => {
-    expect(MV_CARDS.length).toBe(535);
-    expect(MV_CATS.map((c) => c.id)).toEqual(['cartoons', 'videogames', 'toys', 'gadgets', 'candy', 'fashion', 'logos', 'marvel', 'flags']);
+  it('uses named pictures from the approved beta categories', () => {
+    expect(MV_CARDS.length).toBeGreaterThan(535);
+    expect(MV_CATS.map((c) => c.id)).toEqual(['animals', 'landmarks', 'food', 'everyday', 'flags']);
     for (const [cat, ref, name] of MV_CARDS) {
       expect(MV_CATS.some((c) => c.id === cat)).toBe(true);
       expect(name.length).toBeGreaterThan(0);

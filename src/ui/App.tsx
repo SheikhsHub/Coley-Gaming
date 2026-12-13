@@ -24,7 +24,7 @@ const HoldemScreen = lazy(() => import('../games/holdem/HoldemScreen').then((m) 
 type Screen =
   | { name: 'war-playtest'; fromWar?: boolean }
   | { name: 'chess' | 'holdem' }
-  | { name: 'lobby' }
+  | { name: 'lobby'; intro?: boolean }
   | { name: 'setup'; game: GameInfo }
   | { name: 'tutorial'; game: GameInfo }
   | { name: 'practice'; game: GameInfo }
@@ -41,7 +41,7 @@ function firstScreen(): Screen {
   const code = params.get('room');
   if (!code) {
     const saved = onlineAvailable ? savedRoom() : null;
-    return saved ? { name: 'join', code: saved, resume: true } : { name: 'lobby' };
+    return saved ? { name: 'join', code: saved, resume: true } : { name: 'lobby', intro: true };
   }
   window.history.replaceState(null, '', window.location.pathname);
   return { name: 'join', code: normaliseCode(code) };
@@ -127,7 +127,7 @@ export function App() {
         </button>
       )}
       {rulesOpen && rulesGame && <RulesSheet gameId={rulesGame.id} title={rulesGame.name} onClose={() => setRulesOpen(false)} />}
-      {screen.name === 'lobby' && <Lobby onPick={toSetup} onCreateRoom={onlineAvailable ? () => setScreen({ name: 'create' }) : undefined} onJoin={onlineAvailable ? () => setScreen({ name: 'join' }) : undefined} onStats={onlineAvailable ? () => setStatsOpen(true) : undefined} />}
+      {screen.name === 'lobby' && <Lobby intro={screen.intro} onPick={toSetup} onCreateRoom={onlineAvailable ? () => setScreen({ name: 'create' }) : undefined} onJoin={onlineAvailable ? () => setScreen({ name: 'join' }) : undefined} onStats={onlineAvailable ? () => setStatsOpen(true) : undefined} />}
       {statsOpen && <StatsSheet onClose={() => setStatsOpen(false)} />}
       {screen.name === 'create' && <RoomEntry prefillName={screen.prefillName} onBack={toLobby} onCreated={(view) => setScreen({ name: 'room', view })} onJoined={(view) => setScreen({ name: 'room', view })} />}
       {screen.name === 'join' && (screen.resume ? <JoinRoom code={screen.code} resume onBack={toLobby} onJoined={(view) => setScreen({ name: 'room', view })} /> : <RoomEntry code={screen.code} prefillName={screen.prefillName} focusJoin onBack={toLobby} onCreated={(view) => setScreen({ name: 'room', view })} onJoined={(view) => setScreen({ name: 'room', view })} />)}

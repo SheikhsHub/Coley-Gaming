@@ -17,7 +17,7 @@ export function searchGames(query: string): readonly GameInfo[] {
   });
 }
 
-export function Lobby({ onPick, onCreateRoom, onJoin, onStats }: { onPick: (game: GameInfo) => void; onCreateRoom?: () => void; onJoin?: () => void; onStats?: () => void }) {
+export function Lobby({ onPick, onCreateRoom, onJoin, onStats, intro }: { intro?: boolean; onPick: (game: GameInfo) => void; onCreateRoom?: () => void; onJoin?: () => void; onStats?: () => void }) {
   const [shelf, setShelf] = useState<Shelf>('all');
   const [query, setQuery] = useState('');
   const results = useMemo(() => searchGames(query), [query]);
@@ -36,7 +36,7 @@ export function Lobby({ onPick, onCreateRoom, onJoin, onStats }: { onPick: (game
     <main className="lobby">
       <header className="lobby-head">
         <h1 className="lobby-brand" aria-label="All Here">
-          <BrandLockup height={50} />
+          <BrandLockup height={50} intro={intro} />
         </h1>
         <p>Gather around one screen, or open a room so everyone plays from their own phone.</p>
         {(onCreateRoom || onJoin || onStats) && (

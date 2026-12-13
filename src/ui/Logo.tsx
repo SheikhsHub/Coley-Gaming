@@ -53,10 +53,10 @@ export function BrandMark({ filled = 4, accent = false, size = 32, className, ti
 }
 
 /** Horizontal lockup: mark + "All Here". Height sets the size; the name is outlined, so no font is loaded. */
-export function BrandLockup({ height = 40, className }: { height?: number; className?: string }) {
+export function BrandLockup({ height = 40, className, intro = false }: { height?: number; className?: string; intro?: boolean }) {
   return (
     <svg
-      className={['brand-lockup', className].filter(Boolean).join(' ')}
+      className={['brand-lockup', intro && 'brand-intro', className].filter(Boolean).join(' ')}
       viewBox={`0 0 ${LOCKUP_WIDTH} 128`}
       height={height}
       width={(height * LOCKUP_WIDTH) / 128}
@@ -66,7 +66,7 @@ export function BrandLockup({ height = 40, className }: { height?: number; class
     >
       <rect x={TABLE.x} y={TABLE.y} width={TABLE.size} height={TABLE.size} rx={TABLE.r} fill="currentColor" />
       {HEADS.map(([cx, cy], i) => (
-        <circle key={i} cx={cx} cy={cy} r={12} fill="currentColor" />
+        <circle key={i} className="brand-head" cx={cx} cy={cy} r={12} fill={intro && i === 3 ? LAST : 'currentColor'} />
       ))}
       <path d={WORDMARK_D} fill="currentColor" />
     </svg>

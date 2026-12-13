@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>All Here app icon B</title>
+  <rect width="128" height="128" rx="28.8" fill="#F6DE86"/>
+  <g transform="translate(64 64) scale(0.70621) translate(-64 -64)">
+  <rect x="36" y="36" width="56" height="56" rx="16" fill="#25242A"/>
+  <circle cx="76" cy="19" r="12" fill="#25242A"/>
+  <circle cx="109" cy="76" r="12" fill="#25242A"/>
+  <circle cx="52" cy="109" r="12" fill="#25242A"/>
+  <circle cx="19" cy="52" r="12" fill="#25242A"/>
+  </g>
+</svg>

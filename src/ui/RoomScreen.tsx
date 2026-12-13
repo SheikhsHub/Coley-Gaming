@@ -16,6 +16,7 @@ import { CODE_RE, OPEN_ROOM_MAX, isOpenRoom, isTableSeat, type OnlineGameId, typ
 import { seatControllers, useRoomView, type OnlineHandle } from '../online/useOnlineGame';
 import { GameLoader, UtttScreen, CheckersScreen, ImposterScreen, MysteryScreen, SketchRoomScreen, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, LowBatteryRoomScreen, MemoryVaultRoomScreen, GrammarRoomScreen, HiddenLinkScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, GoScreen, CorneredScreen, SpadesScreen } from './screens';
 import { colourHex } from './players';
+import { BrandMark, rollCallHeads } from './Logo';
 
 const NAME_KEY = 'coley-gaming.name';
 
@@ -464,7 +465,8 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
 
       <div className="wr-listhead">
         <h2>Players in room</h2>
-        <span>
+        <span className="wr-rollcall">
+          {!open && <BrandMark size={22} filled={rollCallHeads(filled, seatsTotal)} accent className={filled >= seatsTotal ? 'full' : undefined} />}
           {filled} / {seatsTotal} seats
         </span>
       </div>

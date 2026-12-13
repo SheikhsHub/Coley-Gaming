@@ -36,7 +36,7 @@ The four tests are identical in Safari and in the shell, because both use WebKit
 - App Review rejects thin website wrappers (guideline 4.2). Ship the web build inside the app instead of a remote URL.
 - That requires an absolute API address in place of `fetch('/api/room')`, CORS on `/api/room`, and a fixed web address for invite links (today `roomLink` uses the page origin).
 - Opening invite links straight in the app needs Universal Links, which need enrollment.
-- Still needed: app icon, final name (Porchlight is not trademark-checked), and the privacy answers (anonymous sign-in, saved stats).
+- Still needed: App Store icon set (1024 px master is `docs/brand/all-here-app-icon.svg`), a trademark check on "All Here", and the privacy answers (anonymous sign-in, saved stats).
 - Open items 4 and 6 must be closed before any public listing: real family names in Murder Mystery, and copyrighted picture packs.
 
 ## Where things are
@@ -51,7 +51,7 @@ The four tests are identical in Safari and in the shell, because both use WebKit
 
 ## State today
 
-- **App name:** Porchlight. It shows in the page title and lobby heading. It is not trademark-checked.
+- **App name and logo:** All Here (renamed from Porchlight on branch `claude/all-here-brand`, decision 15). The logo shows in the lobby heading, page title, favicons, home-screen icon and the room roll call. Masters: `docs/brand/`. Not trademark-checked.
 - **22 games, 5 folders:**
 
 | Folder | Colour | Games |

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>All Here mark — B Closer (gap 5)</title>
+  <rect id="table" x="36" y="36" width="56" height="56" rx="16" fill="#25242A"/>
+  <circle id="head-1" cx="76" cy="19" r="12" fill="#25242A"/>
+  <circle id="head-2" cx="109" cy="76" r="12" fill="#25242A"/>
+  <circle id="head-3" cx="52" cy="109" r="12" fill="#25242A"/>
+  <circle id="head-4" cx="19" cy="52" r="12" fill="#25242A"/>
+</svg>

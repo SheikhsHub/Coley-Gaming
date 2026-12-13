@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { CATEGORIES, GAMES, type GameCategory, type GameInfo } from '../games/catalog';
+import { BrandLockup } from './Logo';
 
 type Shelf = 'all' | GameCategory;
 
@@ -34,7 +35,9 @@ export function Lobby({ onPick, onCreateRoom, onJoin, onStats }: { onPick: (game
   return (
     <main className="lobby">
       <header className="lobby-head">
-        <h1>Porchlight</h1>
+        <h1 className="lobby-brand">
+          <BrandLockup height={44} />
+        </h1>
         <p>Play together on one screen, or create a room so family can join from their own phones.</p>
         {(onCreateRoom || onJoin || onStats) && (
           <section className="room-first" aria-label="Room-first play">

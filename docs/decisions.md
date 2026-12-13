@@ -20,6 +20,7 @@ Decisions that change or fill in the build brief (`docs/build-brief.md`).
 ## 2026-12-11
 
 6. **Name.** The app is called Porchlight (owner: "your call"; trademark not checked).
+   Superseded by 15.
 7. **Games removed:** Fact or Fib, Time Capsule, Timeline Wars, Auction House,
    Era Feud, Bluff Master, Bid & Prove, Pixel Rewind (deleted outright).
 8. **Hangman → Balloon Pop.** Same game; balloons replace the hanging figure.
@@ -43,3 +44,19 @@ Decisions that change or fill in the build brief (`docs/build-brief.md`).
     doesn't fit the group is marked ✕ with the reason, and nobody is removed.
     Anyone can still take the room back to its lobby. Known gap: if the host
     leaves, nobody else can pick or start; the others must make a new room.
+
+## 2026-12-13
+
+15. **Name and logo: All Here.** Owner: "Make this the logo… embed it across
+    the game, favicon, etc." The app is renamed from Porchlight to All Here
+    (page title, lobby heading, home-screen name). The logo is mark variant B
+    from the revision-2 study: four people at a square table, seen from above.
+    Masters and geometry: `docs/brand/`. Internal storage keys stay
+    `coley-gaming.*`, so saved names and stats carry over. Trademark not checked.
+16. **Pink last arrival (owner: "your call").** In the app, the fourth head is
+    pink only when everyone is in: in the lobby lockup and in the room's
+    roll call (heads fill as seats fill, scaled to four). It uses the lobby
+    pink `--pink` (#E8478B), because the pale brand blush disappears on the
+    light background. Favicons and app icons stay one colour: pink muddies at
+    16-60 px.
+

@@ -64,6 +64,9 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 /* Lobby */
 .lobby { max-width: 1100px; margin: 0 auto; padding: 28px 16px 56px; color: var(--ink); }
 .lobby-head h1 { font-size: clamp(2rem, 5.5vw, 3rem); font-weight: 760; margin: 8px 0 6px; letter-spacing: -0.035em; }
+/* All Here lockup (src/ui/Logo.tsx). Follows ink, so it flips with dark mode. */
+.lobby-head h1.lobby-brand { display: flex; margin: 10px 0 12px; line-height: 0; color: var(--ink); }
+.brand-lockup, .brand-mark { display: block; flex: none; overflow: visible; }
 .lobby-head p { color: var(--grey); margin: 0 0 18px; font-size: 1rem; max-width: 46ch; }
 .lobby-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
 .lobby-btn { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--white); color: var(--ink); font-weight: 600; font-size: .95rem; transition: background .15s, border-color .15s; }
@@ -1407,6 +1410,13 @@ button.bg-sq.on { color: #fff; }
 .wr-listhead { display: flex; justify-content: space-between; align-items: baseline; margin: 6px 2px 8px; }
 .wr-listhead h2 { margin: 0; font-size: 1.05rem; font-weight: 780; }
 .wr-listhead span { color: var(--grey); font-weight: 700; font-size: .9rem; }
+/* Roll call: heads fill as seats fill; the last arrival turns pink when everyone is in. */
+.wr-rollcall { display: inline-flex; align-items: center; gap: 8px; }
+.wr-rollcall .brand-mark { color: var(--grey); }
+.wr-rollcall .brand-mark.full { color: var(--ink); }
+.brand-head.in { animation: brand-arrive 160ms ease-in both; }
+@keyframes brand-arrive { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .brand-head.in { animation: none; } }
 .wr-list { list-style: none; margin: 0; padding: 0; border-radius: 20px; background: var(--white); border: 1px solid var(--line); overflow: hidden; }
 .wr-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--line); }
 .wr-row:first-child { border-top: 0; }

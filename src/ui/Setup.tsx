@@ -134,7 +134,7 @@ export function Setup({
       ))}
 
       {counts.length > 1 && (
-        <fieldset className="row">
+        <fieldset className="row player-count">
           <legend>Players</legend>
           {counts.map((n) => (
             <button key={n} className={`chip ${n === count ? 'on' : ''}`} aria-pressed={n === count} onClick={() => setCount(n)}>

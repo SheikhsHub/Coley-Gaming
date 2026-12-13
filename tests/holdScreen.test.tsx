@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { WarPlaytest } from '../src/games/hold/WarPlaytest';
 
 afterEach(cleanup);
@@ -45,8 +45,11 @@ describe('WarPlaytest and Hold or Release UI', () => {
       expect(screen.getByText(`Pass to Player ${seat}`)).toBeTruthy();
       expect(document.querySelectorAll('.hp-hand .sp-card')).toHaveLength(0);
       fireEvent.click(screen.getByRole('button', { name: 'Show my hand' }));
-      const firstCard = document.querySelector<HTMLButtonElement>('.hp-hand button')!;
-      fireEvent.click(firstCard);
+      const hand = within(screen.getByRole('group', { name: 'Your private hand' }));
+      const card = seat === 1
+        ? hand.getByRole('button', { name: /joker/i })
+        : hand.getAllByRole('button').find((button) => !/joker/i.test(button.getAttribute('aria-label') ?? ''))!;
+      fireEvent.click(card);
       const lockBtn = screen.getByRole('button', { name: /^Lock / });
       act(() => void fireEvent.click(lockBtn));
     }
@@ -58,6 +61,9 @@ describe('WarPlaytest and Hold or Release UI', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Reveal cards' }));
     expect(document.querySelectorAll('.hp-table .sp-card:not(.back)')).toHaveLength(3);
-    expect(document.querySelector('.hp-transfer-banner')).toBeTruthy();
+    expect(screen.getByText('3 cards waiting to bank or press')).toBeTruthy();
+    expect(screen.getAllByText('0 banked')).toHaveLength(3);
+    fireEvent.click(screen.getByRole('button', { name: 'Bank 3 cards' }));
+    expect(screen.getByText('3 banked')).toBeTruthy();
   });
 });

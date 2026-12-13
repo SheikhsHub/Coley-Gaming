@@ -5,9 +5,9 @@ import { opponent, rewardMove, startChessClock, switchChessClock, timeLeft, type
 import '../experienced.css';
 
 const MODES = [
-  { id: 'classic', title: 'Classic', note: 'Play without a clock.' },
-  { id: 'race', title: 'Chess Race', note: 'Set 10 or 15 minutes per side. Tap the clock after your move.' },
-  { id: 'press', title: 'Chess Press', note: 'Start with 5 minutes per side. Earn 30 seconds for a move, plus 60 more for a capture.' },
+  { id: 'classic', title: 'Classic', note: 'Take your time. The board decides.' },
+  { id: 'race', title: 'Chess Race', note: 'Each side gets 10 or 15 minutes. Move, then tap your clock.' },
+  { id: 'press', title: 'Chess Press', note: 'Start with 5 minutes. Each move adds 30 seconds. A capture adds another minute.' },
 ] as const;
 const SIDES: Side[] = ['w', 'b'];
 const NAMES = { w: 'White', b: 'Black' };
@@ -42,6 +42,7 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
   const [last, setLast] = useState<Square[]>([]);
   const [promotion, setPromotion] = useState<Square | null>(null);
   const [award, setAward] = useState('');
+  const [notation, setNotation] = useState('');
   const timed = mode !== 'classic';
   const modeTitle = MODES.find((entry) => entry.id === mode)!.title;
 
@@ -69,6 +70,7 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
     setLast([]);
     setPromotion(null);
     setAward('');
+    setNotation('');
     setStarted(true);
   }
 
@@ -93,15 +95,16 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
     }
     const played = game.move({ from: selected, to, promotion: promote });
     setLast([played.from, played.to]);
+    setNotation(played.san);
     setSelected(null);
     setPromotion(null);
     setTime(now);
-    play(played.captured ? 'capture' : 'move');
     if (clock) {
       setClock(rewardMove(clock, mode, Boolean(played.captured), now));
       setAward(mode === 'press' ? (played.captured ? '+1:30 for capturing' : '+0:30 for moving') : '');
     }
     const end = outcome(game);
+    play(end && game.isCheckmate() ? 'win' : played.captured ? 'capture' : 'move');
     if (end) setResult(end);
     else if (clock) setPendingSwitch(true);
   }
@@ -120,15 +123,16 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
     setClock(switchChessClock(clock, now));
     setPendingSwitch(false);
     setAward('');
+    play('move');
   }
 
   if (!started) {
     return (
       <main className="setup strategy-page">
         <div className="play-bar"><button className="re-back" onClick={onExit}>‹ Games</button><h1>Chess</h1></div>
-        <section className="strategy-panel">
+        <section className="strategy-panel strategy-intro">
           <h2>Choose how to play</h2>
-          <p>Two players on one screen. Checkmate your opponent to win.</p>
+          <p>Checkmate to win. Two players share this board.</p>
           <div className="strategy-modes" aria-label="Chess mode">
             {MODES.map((entry) => (
               <button key={entry.id} type="button" className="strategy-choice" aria-pressed={mode === entry.id} onClick={() => setMode(entry.id)}>
@@ -159,19 +163,24 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
         {SIDES.map((side) => {
           const active = !result && clock.side === side;
           const pressable = active && pendingSwitch;
+          const remaining = timeLeft(clock, side, time);
+          const low = active && remaining <= 30_000;
           return (
-            <button className={`strategy-clock ${active ? 'active' : ''}`} key={side} disabled={!pressable}
+            <button className={`strategy-clock${active ? ' active' : ''}${pressable ? ' handoff' : ''}${low ? ' low' : ''}`} key={side} disabled={!pressable}
               aria-label={pressable ? `Switch clock after ${NAMES[side]} moves` : undefined} onClick={handoff}>
-              <span>{NAMES[side]}{active ? (pressable ? ' · Tap to switch' : ' · On the clock') : ''}</span>
-              <strong>{minutesSeconds(timeLeft(clock, side, time))}</strong>
+              <span className="strategy-clock-side">{NAMES[side]}<span aria-hidden>{pressable ? '↪' : active ? '●' : ''}</span></span>
+              <strong>{minutesSeconds(remaining)}</strong>
+              <span className="strategy-clock-state">{pressable ? 'Tap to switch' : low ? 'Time running low' : active ? 'On the clock' : 'Waiting'}</span>
             </button>
           );
         })}
       </div>}
-      <p className="strategy-turn" role="status">
-        {result || (pendingSwitch ? `${NAMES[turnSide]}, tap your clock to pass the turn.` : `${NAMES[turnSide]} to move${game.isCheck() ? ' · Check' : ''}`)}
-        {award && !result && <span>{award}</span>}
-      </p>
+      <div className={`strategy-turn${result ? ' strategy-outcome' : ''}`} role="status">
+        <strong>{result || (pendingSwitch ? `Tap to pass to ${NAMES[opponent(turnSide)]}` : `${NAMES[turnSide]} to move`)}</strong>
+        {!result && (award
+          ? <span className="strategy-award">{award}</span>
+          : game.isCheck() && !pendingSwitch && <span className="strategy-check">Check</span>)}
+      </div>
       <div className="strategy-chess-board" aria-label="Chess board">
         {game.board().flatMap((row, rank) => row.map((piece, file) => {
           const square = `${'abcdefgh'[file]}${8 - rank}` as Square;
@@ -181,6 +190,8 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
               className={`strategy-square ${(rank + file) % 2 ? 'dark' : 'light'} ${last.includes(square) ? 'last' : ''} ${target ? 'legal' : ''}`}
               aria-label={`${square}${piece ? `, ${NAMES[piece.color]} ${PIECES[piece.type]}` : ''}${target ? ', legal move' : ''}`}
               aria-pressed={selected === square} onClick={() => tap(square)}>
+              {file === 0 && <span aria-hidden className="strategy-coordinate rank">{8 - rank}</span>}
+              {rank === 7 && <span aria-hidden className="strategy-coordinate file">{square[0]}</span>}
               {piece && <span aria-hidden className={`strategy-chess-piece side-${piece.color}`}>{GLYPHS[piece.type]}</span>}
             </button>
           );
@@ -193,6 +204,7 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
           <button className="chip" onClick={() => setPromotion(null)}>Cancel</button>
         </div>
       </section>}
+      {notation && <p className="strategy-last-move">Last move <strong>{notation}</strong></p>}
       {result && <button className="primary strategy-start" onClick={start}>Play again</button>}
     </main>
   );

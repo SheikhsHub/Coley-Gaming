@@ -586,3 +586,25 @@
     transition: none;
   }
 }
+
+.hp-sort { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hp-sort .chip { width: 100%; min-width: 0; min-height: 44px; padding-inline: 2px; font-size: 0.83rem; }
+.hp-table-reveal[data-seats="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.hp-table-reveal[data-seats="3"] .hp-seat { padding-inline: 3px; }
+.hp-table-reveal[data-seats="3"] .hp-seat-head { display: grid; justify-items: center; gap: 4px; }
+.hp-table-reveal[data-seats="3"] .hp-winner-pill { padding-inline: 5px; }
+.hp-table-reveal.is-revealed .sp-card { animation: hp-turn-card 230ms ease-out backwards; }
+.hp-table-reveal.is-revealed .hp-seat:nth-child(2) .sp-card { animation-delay: 55ms; }
+.hp-table-reveal.is-revealed .hp-seat:nth-child(3) .sp-card { animation-delay: 110ms; }
+.hp-table-reveal.is-revealed .hp-seat:nth-child(4) .sp-card { animation-delay: 165ms; }
+@keyframes hp-turn-card {
+  from { transform: perspective(220px) rotateY(-72deg); opacity: .3; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hp-table-reveal.is-revealed .sp-card { animation: none; }
+}
+.hp-table-reveal[data-seats="3"] .hp-winner-pill { white-space: nowrap; }
+@media (max-width: 360px) {
+  .hp-page .play-bar { padding-right: 53px; }
+  .hp-score-card dd strong { white-space: nowrap; font-size: .78rem; }
+}

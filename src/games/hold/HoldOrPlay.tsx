@@ -150,6 +150,12 @@ export function HoldOrPlay({ players, rounds, onExit }: { players: HoldPlayers; 
   }
 
   const totalOnLine = players + match.carry + (match.stake?.cards ?? 0);
+  const decision = phase.kind === 'result' && canPress(match, phase.result);
+  const scores = phase.kind === 'result'
+    ? phase.result.scores.map((score, seat) => decision && seat === phase.result.winner
+        ? score - phase.result.pot
+        : score)
+    : match.scores;
 
   let content;
   switch (phase.kind) {
@@ -265,7 +271,7 @@ export function HoldOrPlay({ players, rounds, onExit }: { players: HoldPlayers; 
           <div className="hp-timer-bar" aria-hidden>
             <span style={{ transform: `scaleX(${frac})` }} className={secsLeft <= 5 ? 'low' : ''} />
           </div>
-          <div className="hp-segment" role="group" aria-label="Sort order">
+          <div className="hp-segment hp-sort" role="group" aria-label="Sort order">
             {(['dealt', 'high', 'low'] as const).map((order) => (
               <button
                 key={order}
@@ -332,7 +338,7 @@ export function HoldOrPlay({ players, rounds, onExit }: { players: HoldPlayers; 
             <h2>All cards are in</h2>
             <p className="hp-note">Put the phone where everyone can see before flipping the locked cards.</p>
           </div>
-          <div className="hp-table" aria-label="Locked cards">
+          <div className="hp-table hp-table-reveal" data-seats={players} aria-label="Locked cards">
             {match.picks.map((_, seat) => (
               <div key={seat} className="hp-seat hp-seat-locked">
                 <div className="hp-seat-head">
@@ -355,13 +361,16 @@ export function HoldOrPlay({ players, rounds, onExit }: { players: HoldPlayers; 
 
     case 'result': {
       const result = phase.result;
-      const transferText = result.winner !== null
-        ? result.settled
-          ? `+${result.pot + result.settled.cards} cards → ${name(result.winner)} (includes ${result.settled.cards} pressed)`
-          : `+${result.pot} cards → ${name(result.winner)}`
-        : result.final
-          ? `Final tie · ${result.pot} cards unclaimed`
-          : `Carry forward · ${result.pot} cards roll into Round ${match.round + 1}`;
+      let transferText = `${result.pot} cards carry into Round ${match.round + 1}`;
+      if (result.winner === null && result.final) transferText = `Final tie · ${result.pot} cards unclaimed`;
+      if (result.winner !== null && decision) {
+        transferText = result.settled
+          ? `${result.settled.cards} pressed cards banked. Decide on the new pile.`
+          : `${result.pot} cards waiting to bank or press`;
+      }
+      if (result.winner !== null && !decision) {
+        transferText = `${name(result.winner)} banks ${result.pot + (result.settled?.cards ?? 0)} cards`;
+      }
       content = (
         <>
           <div className="hp-stage-head">
@@ -373,7 +382,7 @@ export function HoldOrPlay({ players, rounds, onExit }: { players: HoldPlayers; 
           <p className="hp-transfer-banner" role="status">
             {transferText}
           </p>
-          <div className="hp-table" aria-label="Revealed cards">
+          <div className="hp-table hp-table-reveal is-revealed" data-seats={players} aria-label="Revealed cards">
             {result.cards.map((card, seat) => (
               <div key={seat} className={`hp-seat ${seat === result.winner ? 'hp-winner' : ''}`}>
                 <div className="hp-seat-head">
@@ -381,26 +390,19 @@ export function HoldOrPlay({ players, rounds, onExit }: { players: HoldPlayers; 
                   <strong>{name(seat)}</strong>
                 </div>
                 <CardFace card={card} small />
-                {seat === result.winner && <span className="hp-winner-pill">★ High card</span>}
+                {seat === result.winner && <span className="hp-winner-pill">High card</span>}
               </div>
             ))}
           </div>
-          {result.winner === null && (
-            <p className="hp-note">
-              {result.final ? 'The final tied pile goes unclaimed.' : `${result.pot} cards carry into the next round.`}
-            </p>
-          )}
-          {result.settled && (
+          {result.settled && result.winner === null && (
             <p className="hp-note hp-settled-note">
-              {result.winner === null
-                ? `${name(result.settled.seat)} gets their ${result.settled.cards}-card pressed pile back.`
-                : `${name(result.winner)} also takes the ${result.settled.cards}-card pressed pile.`}
+              {name(result.settled.seat)} gets their {result.settled.cards}-card pressed pile back.
             </p>
           )}
-          {canPress(match, result) ? (
+          {decision ? (
             <div className="hp-press-box">
               <p className="hp-note">
-                <strong>{name(result.winner!)}:</strong> bank this pile now, or press it onto the next reveal (once per match).
+                <strong>{name(result.winner!)} decides.</strong> Bank the pile to keep it. Press it and the next winner takes both piles.
               </p>
               <div className="actions">
                 <button className="primary" onClick={() => next(result)}>Bank {result.pot} cards</button>
@@ -470,10 +472,10 @@ export function HoldOrPlay({ players, rounds, onExit }: { players: HoldPlayers; 
       <section className="hp-panel" aria-label="Table">{content}</section>
       {(phase.kind !== 'deal' && phase.kind !== 'prepare' && phase.kind !== 'pick' && phase.kind !== 'finish') && (
         <Scores
-          scores={phase.kind === 'result' ? phase.result.scores : match.scores}
+          scores={scores}
           profiles={profiles}
           pressed={match.pressed}
-          stakeSeat={match.stake?.seat}
+          stakeSeat={phase.kind === 'result' ? null : match.stake?.seat}
         />
       )}
     </main>

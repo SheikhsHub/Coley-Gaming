@@ -39,7 +39,7 @@ export function WarPlaytest({ onExit, fromWar = false }: { onExit: () => void; f
           <p className="hp-note">
             {classic
               ? 'Flip your top card. Highest card takes the pile, and ties deal three face down before the deciding flip.'
-              : 'Choose one card in secret. Highest card takes the pile. End the match with the most banked cards.'}
+              : 'Choose a card in secret. Win the pile, then bank it or risk it on the next reveal. Most banked cards wins.'}
           </p>
         </div>
         <fieldset className="hp-options">
@@ -60,7 +60,7 @@ export function WarPlaytest({ onExit, fromWar = false }: { onExit: () => void; f
           <p className="hp-hint">
             {classic
               ? 'Two players open classic I Declare War.'
-              : 'Three or four players open Hold or Release.'}
+              : 'Two players switch to I Declare War.'}
           </p>
         </fieldset>
         <fieldset className="hp-options">

@@ -294,7 +294,8 @@ fieldset.row legend { float: left; margin-right: 8px; font-weight: 700; }
 @media (min-width: 900px) { .play { max-width: 820px; } }
 
 .chip.wide { padding: 0 18px; }
-fieldset.variants { flex-wrap: wrap; }
+fieldset.variants,
+fieldset.player-count { min-inline-size: 0; flex-wrap: wrap; }
 .variant-hint { flex-basis: 100%; margin: 4px 0 0; color: var(--grey); font-size: 0.9rem; }
 
 /* ---------- Checkers ---------- */

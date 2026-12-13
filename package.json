@@ -1,7 +1,7 @@
 {
   "name": "coley-gaming",
   "private": true,
-  "version": "1.0.0-beta",
+  "version": "1.0.0-beta.2",
   "type": "module",
   "scripts": {
     "dev": "vite",

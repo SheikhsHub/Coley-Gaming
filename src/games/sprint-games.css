@@ -85,3 +85,40 @@
 @keyframes stash-land {
   from { opacity: .4; transform: translateY(-8px) rotate(-6deg); }
 }
+
+/* Real dice: pips on a 3×3 grid, a tumble on each roll, and a hold state. */
+.pip-face { display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); width: 72%; aspect-ratio: 1; }
+.pip-face i { place-self: center; width: 70%; aspect-ratio: 1; border-radius: 50%; }
+.pip-face i.on { background: currentColor; box-shadow: inset 0 -1px 0 #0003; }
+.five-die, .stash-pip { width: clamp(50px, 16vw, 66px); aspect-ratio: 1; min-height: 0; padding: 0; border-radius: 14px; border-width: 2px; background: linear-gradient(160deg, #fff, #f1eee8); box-shadow: 0 4px 0 #d9d3c7, 0 6px 14px #0000001a; color: #25242a; }
+.five-die[aria-pressed=true] { background: linear-gradient(160deg, #fbe7a1, #f2d266); border-color: #9b761e; transform: translateY(3px); box-shadow: 0 1px 0 #b0912f; }
+.five-die.tumble { animation: die-tumble 420ms cubic-bezier(.3, 1.4, .5, 1) both; }
+.five-die.tumble:nth-child(2) { animation-delay: 40ms; } .five-die.tumble:nth-child(3) { animation-delay: 80ms; }
+.five-die.tumble:nth-child(4) { animation-delay: 120ms; } .five-die.tumble:nth-child(5) { animation-delay: 160ms; }
+@keyframes die-tumble { 0% { transform: translateY(-18px) rotate(-200deg) scale(.7); opacity: .2; } 70% { transform: translateY(2px) rotate(12deg) scale(1.04); opacity: 1; } 100% { transform: none; } }
+.five-held { margin: 4px 0 0; font-size: .8rem; font-weight: 800; color: #7a5d12; text-align: center; }
+.five-scores { grid-template-columns: 1fr 1fr; }
+.five-score { min-height: 56px; padding: 7px 10px; }
+.five-score strong { font-size: .88rem; }
+.five-score small { font-size: .72rem; line-height: 1.2; }
+.five-score b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.five-score.zero b { color: var(--grey); }
+.five-score.best { border-color: #e8478b; background: #fde4ef; }
+.five-score.best b { color: #b31d5c; }
+.five-celebrate { margin: 8px auto 0; padding: 6px 14px; border-radius: 999px; background: #25242a; color: #f9d873; font-family: 'Fraunces', Georgia, serif; font-size: 1.3rem; animation: ah-bump 480ms cubic-bezier(.3, 1.6, .5, 1); width: fit-content; }
+.five-total { display: flex; justify-content: space-between; margin-top: 8px; font-weight: 900; }
+@media (prefers-reduced-motion: reduce) { .five-die.tumble, .five-celebrate { animation: none; } }
+
+/* Stash It: readable dice faces, a balance bump when cash lands, and a pot-winner reveal. */
+.stash-face { width: clamp(54px, 17vw, 68px); aspect-ratio: 1; display: grid; place-content: center; gap: 0; border-width: 2px; background: linear-gradient(160deg, #fff, #f1eee8); box-shadow: 0 3px 0 #d9d3c7; }
+.stash-face b { font-size: 1.7rem; line-height: 1; }
+.stash-face small { font-size: .62rem; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; color: var(--grey); }
+.stash-face-S b { color: #2f7a3e; }
+.stash-face-L b, .stash-face-R b { color: #b31d5c; }
+.stash-face-keep b { color: #25242a; font-size: 1.1rem; }
+.stash-balance.bump { animation: ah-bump 380ms cubic-bezier(.3, 1.6, .5, 1); }
+.stash-winner { display: grid; justify-items: center; gap: 2px; margin: 10px 0; padding: 16px; border-radius: 16px; background: #25242a; color: #fff6dc; text-align: center; animation: ah-bump 500ms cubic-bezier(.3, 1.6, .5, 1); }
+.stash-winner strong { font-size: 1.3rem; }
+.stash-winner-amount { font-family: 'Fraunces', Georgia, serif; font-size: 3.2rem; line-height: 1; color: #f9d873; }
+.stash-winner small { color: #d8d4dc; }
+@media (prefers-reduced-motion: reduce) { .stash-balance.bump, .stash-winner { animation: none; } }

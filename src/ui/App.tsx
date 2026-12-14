@@ -12,6 +12,8 @@ import { defaultProfile } from './players';
 import { Lobby } from './Lobby';
 import { StashScreen, FiveDiceScreen, SolitaireScreen, GameLoader, UtttScreen, UtttTutorial, CheckersScreen, CheckersTutorial, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, LowBatteryScreen, LowBatteryRoomScreen, GrammarRoomScreen, MemoryVaultScreen, HiddenLinkScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, MorrisTutorial, GoScreen, GoTutorial, SketchScreen, SketchTutorial, CorneredScreen, CorneredTutorial, SpadesScreen, ImposterScreen, MysteryScreen, SpadesTutorial } from './screens';
 import { Setup, type SetupResult } from './Setup';
+
+const DailyLink = lazy(() => import('../games/hiddenlink/DailyLink').then((m) => ({ default: m.DailyLink })));
 import { RulesSheet } from './RulesSheet';
 import { StatsSheet } from './Stats';
 import { JoinRoom, RoomEntry, RoomScreen, normaliseCode, roomConfig, savedRoom } from './RoomScreen';
@@ -26,6 +28,7 @@ type Screen =
   | { name: 'settable'; date?: string; dash?: boolean }
   | { name: 'war-playtest'; fromWar?: boolean }
   | { name: 'chess' | 'holdem' }
+  | { name: 'dailylink'; date?: string }
   | { name: 'lobby'; intro?: boolean }
   | { name: 'setup'; game: GameInfo }
   | { name: 'tutorial'; game: GameInfo }
@@ -41,6 +44,9 @@ function firstScreen(): Screen {
   const table = params.get('table');
   if (table === 'dash') return { name: 'settable', dash: true };
   if (table !== null) return { name: 'settable', date: table };
+  const link = params.get('link');
+  if (link === 'daily') return { name: 'dailylink' };
+  if (link !== null && /^\d{4}-\d{2}-\d{2}$/.test(link)) return { name: 'dailylink', date: link };
   if (params.get('playtest') === 'war') return { name: 'war-playtest' };
   if (localFixtureMode && params.get('fixture')) return { name: 'lobby' };
   if (params.get('new') === '1') {
@@ -109,8 +115,15 @@ export function App() {
     url.searchParams.delete('table');
     window.history.replaceState(null, '', url);
   };
+  const leaveLink = () => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has('link')) return;
+    url.searchParams.delete('link');
+    window.history.replaceState(null, '', url);
+  };
   const toLobby = () => {
     if (screen.name === 'settable') leaveTable();
+    if (screen.name === 'dailylink') leaveLink();
     setScreen({ name: 'lobby' });
   };
   // Leaving mid-game loses it, so ask first; no question once the result is showing.
@@ -129,6 +142,11 @@ export function App() {
       )}
       {screen.name === 'war-playtest' && <GameLoader onExit={toLobby}><WarPlaytest onExit={toLobby} fromWar={screen.fromWar} /></GameLoader>}
       {screen.name === 'chess' && <GameLoader onExit={toLobby}><ChessScreen onExit={toLobby} /></GameLoader>}
+      {screen.name === 'dailylink' && (
+        <GameLoader onExit={toLobby}>
+          <DailyLink date={screen.date} onExit={toLobby} onPlayFull={() => { const g = gameById('hiddenlink'); if (g) { leaveLink(); setScreen({ name: 'setup', game: g }); } }} />
+        </GameLoader>
+      )}
       {screen.name === 'holdem' && <GameLoader onExit={toLobby}><HoldemScreen onExit={toLobby} /></GameLoader>}
       <button
         className="mute"
@@ -159,7 +177,7 @@ export function App() {
         </button>
       )}
       {rulesOpen && rulesGame && <RulesSheet gameId={rulesGame.id} title={rulesGame.name} onClose={() => setRulesOpen(false)} />}
-      {screen.name === 'lobby' && <Lobby intro={screen.intro} onPick={toSetup} onCreateRoom={onlineAvailable ? () => setScreen({ name: 'create' }) : undefined} onJoin={onlineAvailable ? () => setScreen({ name: 'join' }) : undefined} onStats={onlineAvailable ? () => setStatsOpen(true) : undefined} />}
+      {screen.name === 'lobby' && <Lobby intro={screen.intro} onPick={toSetup} onDailyLink={() => setScreen({ name: 'dailylink' })} onCreateRoom={onlineAvailable ? () => setScreen({ name: 'create' }) : undefined} onJoin={onlineAvailable ? () => setScreen({ name: 'join' }) : undefined} onStats={onlineAvailable ? () => setStatsOpen(true) : undefined} />}
       {statsOpen && <StatsSheet onClose={() => setStatsOpen(false)} />}
       {screen.name === 'create' && <RoomEntry intro={screen.intro} prefillName={screen.prefillName} dash={screen.dash}
         onBack={screen.dash ? () => setScreen({ name: 'settable', dash: true }) : toLobby} onCreated={(view) => setScreen({ name: 'room', view })} onJoined={(view) => setScreen({ name: 'room', view })} />}
@@ -170,6 +188,7 @@ export function App() {
           key={screen.game.id}
           game={screen.game}
           onMode={(game) => setScreen({ name: 'setup', game })}
+          onDaily={screen.game.id === 'hiddenlink' ? () => setScreen({ name: 'dailylink' }) : undefined}
           onBack={toLobby}
           onStart={(setup) => setScreen({ name: 'play', game: screen.game, setup, round: Date.now() })}
           onTutorial={tutorialFor(screen.game) ? () => setScreen({ name: 'tutorial', game: screen.game }) : undefined}

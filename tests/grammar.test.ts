@@ -20,7 +20,9 @@ const withCard = (s: GsState, id: string): GsState => ({ ...s, card: id });
 
 describe('Grammar & Spelling', () => {
   it('ships the original grammar bank, screened: no family names, valid answers', () => {
-    expect(GS_QUESTIONS.length).toBe(398);
+    // 398 original questions plus 32 real-life mistakes (signs, cakes, group chats).
+    expect(GS_QUESTIONS.length).toBe(430);
+    expect(GS_QUESTIONS.filter((q) => q.id.startsWith('tp-wild-'))).toHaveLength(32);
     expect(new Set(GS_QUESTIONS.map((q) => q.id)).size).toBe(GS_QUESTIONS.length);
     expect(new Set(GS_QUESTIONS.map((q) => q.t))).toEqual(new Set(['fixit', 'colloc', 'spot', 'spell']));
     const all = JSON.stringify(GS_QUESTIONS);
@@ -31,7 +33,7 @@ describe('Grammar & Spelling', () => {
       if (q.kind === 'find') expect(q.options).toContain(q.wrong);
       if (q.kind === 'para') expect(q.fixes!.length).toBeGreaterThan(1);
     }
-    expect(GAMES.find((g) => g.id === 'grammar')?.name).toBe('Grammar & Spelling');
+    expect(GAMES.find((g) => g.id === 'grammar')?.name).toBe('Teacher’s Pet');
   });
 
   it('values: Medium 200, Challenging 400, Hard 600; a wrong answer loses half and opens a steal for half', () => {

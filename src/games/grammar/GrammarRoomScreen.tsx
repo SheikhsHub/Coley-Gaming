@@ -98,7 +98,7 @@ export function GrammarRoomScreen({
         <button className="ghost" onClick={onExit}>
           ← Games
         </button>
-        <h1>Grammar &amp; Spelling</h1>
+        <h1>Teacher’s Pet</h1>
       </div>
 
       <ul className="dm-seats">

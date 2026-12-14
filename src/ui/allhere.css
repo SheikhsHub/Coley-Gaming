@@ -2142,3 +2142,31 @@ h1, h2,
   font-optical-sizing: auto;
   letter-spacing: -0.01em;
 }
+
+/* Daily Hidden Link: a second daily row and the solo puzzle screen. */
+.daily-row-link { margin-top: 10px; background: #eceaf1; }
+.daily-link-art { flex: none; display: grid; grid-template-columns: repeat(3, 18px); gap: 4px; width: 74px; justify-content: center; transform: rotate(-6deg); }
+.daily-link-art i { height: 18px; border-radius: 5px; background: #fff; box-shadow: 0 1px 0 #0001; }
+.daily-link-art i:nth-child(1), .daily-link-art i:nth-child(5), .daily-link-art i:nth-child(9) { background: #f9d873; }
+.daily-link-art i:nth-child(3), .daily-link-art i:nth-child(7) { background: #f3a6c4; }
+.hl-daily-head { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 2px; }
+.hl-tries { display: flex; gap: 5px; }
+.hl-tries i { width: 11px; height: 11px; border-radius: 50%; background: #d8d4dc; }
+.hl-tries i.on { background: #25242a; }
+.hl-daily-group { display: grid; gap: 2px; margin-bottom: 8px; padding: 12px 14px; border-radius: 14px; text-align: center; animation: rm-in .3s ease-out; }
+.hl-daily-group strong { font-size: .95rem; text-transform: uppercase; letter-spacing: .04em; }
+.hl-daily-group span { font-size: .9rem; }
+.hl-daily-group.missed { opacity: .75; }
+.hl-c0 { background: #f9d873; color: #25242a; }
+.hl-c1 { background: #a9d8a2; color: #1d2b1b; }
+.hl-c2 { background: #a9c6ef; color: #18243a; }
+.hl-c3 { background: #c9a8e8; color: #2a1a3a; }
+.hl-shake { animation: hl-shake .36s ease-in-out; }
+@keyframes hl-shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+.hl-daily-done { display: grid; justify-items: center; gap: 8px; margin-top: 10px; }
+.hl-daily-done .primary, .hl-daily-done .secondary { width: 100%; }
+.hl-grid-share { display: grid; gap: 4px; margin: 4px 0; }
+.hl-grid-share span { display: flex; gap: 4px; justify-content: center; }
+.hl-grid-share i { width: 26px; height: 26px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { .hl-shake, .hl-daily-group { animation: none; } }
+@keyframes ah-bump { 0% { transform: scale(.6); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }

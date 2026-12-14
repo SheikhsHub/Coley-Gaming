@@ -13,6 +13,8 @@ function soundFor(e: GameEvent): SoundName | null {
   switch (e.kind) {
     case 'threesixes':
       return 'timeout';
+    case 'roll':
+      return 'move';
     default:
       return null;
   }
@@ -195,7 +197,7 @@ export function LudiScreen({
       </div>
       {!over && (
         <div className="lu-action">
-          <Die n={s.die} />
+          <span key={`${game.seat}:${s.phase}:${s.die}`} className={`lu-die-wrap${ev.some((e) => e.kind === 'roll') ? ' tumble' : ''}`}><Die n={s.die} /></span>
           {waiting ? <p className="note">Watch the piece land.</p> : mine && s.phase === 'roll' ? (
             <button className="primary lu-roll" onClick={() => game.humanMove(game.seat!, { kind: 'roll' })}>
               Roll

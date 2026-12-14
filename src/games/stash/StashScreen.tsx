@@ -11,6 +11,7 @@ import { neighbor, stashRules, type StashMove } from './rules';
 import '../sprint-games.css';
 
 const FACE_NAME = { L: 'Left', R: 'Right', S: 'Stash', '•': 'Keep' };
+const FACE_GLYPH = { L: '←', R: '→', S: '$', '•': '●' };
 const soundFor = (event: GameEvent): SoundName | null => event.kind === 'win' ? 'win' : event.kind === 'cash' || event.kind === 'roll' ? 'move' : null;
 
 export function StashScreen({ profiles, seats, turnSeconds, onExit, online }: {
@@ -80,7 +81,7 @@ export function StashScreen({ profiles, seats, turnSeconds, onExit, online }: {
                   <Icon id={profile.icon} size={23} />
                   <strong>{profile.name}</strong>
                 </div>
-                <span className="stash-balance">{'$' + value}</span>
+                <span key={value} className="stash-balance bump">{'$' + value}</span>
                 <span className="stash-position">{relation ?? (value === 0 ? 'Waiting' : seats[i]?.kind === 'computer' ? 'Computer' : '')}</span>
               </li>
             );
@@ -92,7 +93,12 @@ export function StashScreen({ profiles, seats, turnSeconds, onExit, online }: {
         )}
       </section>
       {winner !== undefined ? (
-        <p className="sprint-turn" role="status">{profiles[winner]!.name} collects {'$' + (pot + cash[winner]!)} total, including {'$' + pot} from the pot.</p>
+        <div className="stash-winner" role="status">
+          <span className="dash-label">Last one holding cash</span>
+          <strong>{profiles[winner]!.name} takes the pot</strong>
+          <span className="stash-winner-amount">{'$' + (pot + cash[winner]!)}</span>
+          <small>{'$' + pot} from the pot plus {'$' + cash[winner]!} in hand</small>
+        </div>
       ) : (
         <div className="sprint-controls">
           <p className="sprint-turn" aria-live="polite">
@@ -114,7 +120,9 @@ export function StashScreen({ profiles, seats, turnSeconds, onExit, online }: {
               const detail = face === '•' ? null : face === 'S' ? 'Stash Pot' : names[face];
               return (
                 <li key={die} className={done ? 'stash-die-done' : undefined}>
-                  <span className="sprint-die" aria-label={FACE_NAME[face]}>{face}</span>
+                  <span className={`sprint-die stash-face stash-face-${face === '•' ? 'keep' : face}`} aria-label={FACE_NAME[face]}>
+                    <b aria-hidden>{FACE_GLYPH[face]}</b><small aria-hidden>{FACE_NAME[face]}</small>
+                  </span>
                   {done ? <span className="stash-die-result" role="status">
                     {face === '•' ? 'Kept $1' : face === 'S' ? 'Stashed $1' : 'Gave $1'}
                     {detail && <small>{detail}</small>}

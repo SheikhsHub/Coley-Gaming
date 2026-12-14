@@ -9,7 +9,8 @@ import { IdentityPicker } from './IdentityPicker';
 import { parseCustomWords } from '../games/sketch/words';
 import {
   colourHex,
-  defaultProfile,
+  rosterProfile,
+  saveRoster,
   hasColourClash,
   type PlayerProfile,
 } from './players';
@@ -39,7 +40,10 @@ export function Setup({
   onTutorial,
   onCreateRoom,
   onMode,
+  onDaily,
 }: {
+  /** A solo daily puzzle for this game (Hidden Link). */
+  onDaily?: () => void;
   game: GameInfo;
   /** Switch to another mode of the same lobby game (Think Twice: trick questions, riddles, tug of war). */
   onMode?: (game: GameInfo) => void;
@@ -51,7 +55,7 @@ export function Setup({
 }) {
   const [count, setCount] = useState(game.minPlayers);
   const [profiles, setProfiles] = useState<PlayerProfile[]>(() =>
-    Array.from({ length: game.maxPlayers }, (_, i) => defaultProfile(i)),
+    Array.from({ length: game.maxPlayers }, (_, i) => rosterProfile(i)),
   );
   const [controllers, setControllers] = useState<ControllerChoice[]>(() =>
     Array.from({ length: game.maxPlayers }, (_, i) => (i === 0 ? 'human' : 'simple')),
@@ -77,7 +81,11 @@ export function Setup({
   const clash = hasColourClash(active);
   const counts = Array.from({ length: game.maxPlayers - game.minPlayers + 1 }, (_, i) => game.minPlayers + i);
 
-  const result = (): SetupResult => ({
+  const result = (): SetupResult => {
+    saveRoster(active, controllers.slice(0, count).map((c) => game.humansOnly || c === 'human'));
+    return resultNow();
+  };
+  const resultNow = (): SetupResult => ({
     profiles: active,
     seats: game.humansOnly ? active.map(() => ({ kind: 'human' as const })) : controllers.slice(0, count).map(toController),
     timerOn: !game.selfPaced && timerOn,
@@ -103,6 +111,12 @@ export function Setup({
         </button>
         <h1>{host.name}</h1>
       </div>
+
+      {onDaily && (
+        <button className="howto" onClick={onDaily}>
+          <span aria-hidden>📅</span> Today’s puzzle <span className="howto-sub">Play solo · same puzzle for everyone</span>
+        </button>
+      )}
 
       {host.modes && onMode && (
         <fieldset className="row variants setup-modes">

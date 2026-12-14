@@ -138,6 +138,14 @@ export function GoFishScreen({
         <p className="result-sub">{profiles.map((p, i) => `${p.name} ${s.books[i]!.length}`).join(' · ')} books</p>
       </ResultPanel>
 
+      {!over && s.log.length > 0 && (() => {
+        const a = s.log[s.log.length - 1]!;
+        return (
+          <p key={s.log.length} className={`gf-splash ${a.got > 0 ? 'got' : 'fish'}`} aria-hidden="true">
+            {a.got > 0 ? `${names[a.target]} hands over ${a.got === 1 ? 'one' : a.got}!` : a.lucky ? 'Go fish… and it’s a match!' : 'Go fish!'}
+          </p>
+        );
+      })()}
       <section className="gf-pond" aria-label={`${s.pond.length} cards in the pond`}>
         <span className="gf-pond-pile">
           <CardBack small={false} />

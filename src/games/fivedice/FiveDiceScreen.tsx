@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameEvent } from '../../engine/types';
 import type { SoundName } from '../../ui/sound';
 import type { SeatController } from '../../engine/session';
@@ -8,9 +8,10 @@ import { PlayerBar, ResultPanel, TurnTimer } from '../../ui/GameChrome';
 import type { PlayerProfile } from '../../ui/players';
 import { fiveRules, SCORE_CARDS } from './rules';
 import '../sprint-games.css';
+import { PipFace } from '../../ui/PipDie';
+import { play } from '../../ui/sound';
 
 const soundFor = (event: GameEvent): SoundName => event.kind === 'win' ? 'win' : 'move';
-const faces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 export function FiveDiceScreen({ profiles, seats, timerOn, turnSeconds, onExit, online }: {
   profiles: PlayerProfile[]; seats: SeatController[]; timerOn: boolean; turnSeconds: number; onExit: () => void; online?: OnlineHandle;
 }) {
@@ -25,6 +26,17 @@ export function FiveDiceScreen({ profiles, seats, timerOn, turnSeconds, onExit, 
   const scoreSeat = online?.mySeat ?? s.turn;
   const card = s.scores[scoreSeat]!;
   const canScore = game.isHumanTurn && s.rolls > 0 && s.turn === scoreSeat;
+  const potentials = canScore ? SCORE_CARDS.map((row, i) => (card[i] === null ? row.score(s.dice) : -1)) : [];
+  const bestPotential = Math.max(0, ...potentials);
+  const fiveAlike = s.rolls > 0 && s.dice.length === 5 && s.dice.every((d) => d === s.dice[0]);
+  const rollKey = `${turnKey}:${s.rolls}`;
+  const cheered = useRef('');
+  useEffect(() => {
+    if (!fiveAlike || cheered.current === rollKey) return;
+    cheered.current = rollKey;
+    play('win', 'five-dice');
+  }, [fiveAlike, rollKey]);
+  const total = card.reduce<number>((sum, n) => sum + (n ?? 0), 0);
   const badges = Object.fromEntries(s.scores.map((scores, i) => [i, scores.reduce<number>((sum, n) => sum + (n ?? 0), 0) + ' pts']));
   return (
     <main className="play theme-dominoes sprint-game">
@@ -36,11 +48,15 @@ export function FiveDiceScreen({ profiles, seats, timerOn, turnSeconds, onExit, 
         <p className="sprint-turn" aria-live="polite">{status.kind !== 'playing' ? 'Scorecards complete' : profiles[s.turn]!.name + ' · Roll ' + s.rolls + ' of 3'}</p>
         {s.dice.length > 0 && (
           <div className="sprint-dice">
-            {s.dice.map((value, i) => <button key={i} className="sprint-die five-die" aria-label={'Die ' + (i + 1) + ' showing ' + value}
-              aria-pressed={Boolean(mask & (1 << i))} disabled={!canHold}
-              onClick={() => setHeld({ turnKey, mask: mask ^ (1 << i) })}>{faces[value - 1]}</button>)}
+            {s.dice.map((value, i) => {
+              const kept = Boolean(mask & (1 << i));
+              return <button key={`${rollKey}:${i}:${kept ? 'h' : 'r'}`} className={`sprint-die five-die${kept ? '' : ' tumble'}`} aria-label={'Die ' + (i + 1) + ' showing ' + value + (kept ? ', held' : '')}
+                aria-pressed={kept} disabled={!canHold}
+                onClick={() => setHeld({ turnKey, mask: mask ^ (1 << i) })}><PipFace value={value} /></button>;
+            })}
           </div>
         )}
+        {fiveAlike && <p className="five-celebrate" role="status">Five Dice!</p>}
         <div className="sprint-controls"><button className="primary" disabled={!game.isHumanTurn || s.rolls === 3 || mask === 31}
           onClick={() => game.humanMove(s.turn, { kind: 'roll', keep: mask })}>{s.rolls ? 'Roll unheld dice' : 'Roll five dice'}</button></div>
         {canHold && <p className="note">Tap dice to hold them, then roll again or score now.</p>}
@@ -49,13 +65,14 @@ export function FiveDiceScreen({ profiles, seats, timerOn, turnSeconds, onExit, 
         <h2>{profiles[scoreSeat]!.name}’s scorecard</h2>
         <div className="five-scores">
           {SCORE_CARDS.map((row, i) => (
-            <button key={row.name} className="five-score" disabled={!canScore || card[i] !== null}
+            <button key={row.name} className={`five-score${canScore && card[i] === null && potentials[i] === bestPotential && bestPotential > 0 ? ' best' : ''}${canScore && card[i] === null && potentials[i] === 0 ? ' zero' : ''}`} disabled={!canScore || card[i] !== null}
               onClick={() => game.humanMove(s.turn, { kind: 'score', row: i })}>
               <span><strong>{row.name}</strong><small>{row.detail}</small></span>
               <b>{card[i] ?? (canScore ? row.score(s.dice) : '—')}</b>
             </button>
           ))}
         </div>
+        <p className="five-total"><span>Total</span><span>{total}</span></p>
       </section>
     </main>
   );

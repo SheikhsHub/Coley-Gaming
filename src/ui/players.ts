@@ -71,3 +71,37 @@ export function defaultProfile(seat: number): PlayerProfile {
 export function hasColourClash(profiles: readonly PlayerProfile[]): boolean {
   return new Set(profiles.map((p) => p.colour)).size !== profiles.length;
 }
+
+const ROSTER_KEY = 'allhere.roster.v1';
+
+/** The family saved on this device: the names, faces and colours used last time, by seat. */
+export function savedRoster(): PlayerProfile[] {
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(ROSTER_KEY) ?? '[]');
+    if (!Array.isArray(v)) return [];
+    return v.filter((p): p is PlayerProfile =>
+      !!p && typeof p.name === 'string' && p.name.trim().length > 0 && isPlayerIcon(p.icon) && PLAYER_COLOURS.some((c) => c.id === p.colour));
+  } catch {
+    return [];
+  }
+}
+
+/** Seat `seat`'s saved family profile, or the default one. */
+export function rosterProfile(seat: number): PlayerProfile {
+  return savedRoster()[seat] ?? defaultProfile(seat);
+}
+
+/** Remember the people who just sat down, so next time the game starts with their names. Default "Player N" names are not saved. */
+export function saveRoster(profiles: readonly PlayerProfile[], people: readonly boolean[]): void {
+  try {
+    const roster = savedRoster();
+    profiles.forEach((p, i) => {
+      const name = p.name.trim();
+      if (!people[i] || !name || /^Player \d+$/.test(name)) return;
+      roster[i] = { ...p, name };
+    });
+    localStorage.setItem(ROSTER_KEY, JSON.stringify(roster.slice(0, 8).map((p, i) => p ?? defaultProfile(i))));
+  } catch {
+    // Storage can be blocked; names still work for this game.
+  }
+}

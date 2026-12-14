@@ -10,7 +10,9 @@ export interface LinkPuzzle {
   herring: string;
 }
 
-export const PUZZLES: LinkPuzzle[] = [
+import { MORE_PUZZLES } from './bank2';
+
+const FIRST_PUZZLES: LinkPuzzle[] = [
   {"v": 200, "groups": [{"link": "Spice Girls nicknames", "items": ["Scary", "Sporty", "Posh"]}, {"link": "Seven Dwarfs", "items": ["Grumpy", "Sleepy", "Bashful"]}, {"link": "Destiny's Child members", "items": ["Beyoncé", "Kelly", "Michelle"]}, {"link": "TLC members", "items": ["T-Boz", "Left Eye", "Chilli"]}], "herring": "Grumpy sounds like a Spice Girl nickname, but there are only five Spice names and none is Grumpy."},
   {"v": 200, "groups": [{"link": "Nintendo consoles", "items": ["GameCube", "Wii", "Virtual Boy"]}, {"link": "Apple 'i' products", "items": ["iPod", "iMac", "iPhone"]}, {"link": "2000s cell phones", "items": ["Razr", "Sidekick", "Chocolate"]}, {"link": "Portable music players", "items": ["Walkman", "Discman", "Zune"]}], "herring": "Chocolate looks like candy. It was the LG Chocolate phone."},
   {"v": 200, "groups": [{"link": "Sitcom hangouts", "items": ["Central Perk", "Monk's", "The Peach Pit"]}, {"link": "Sitcom neighbors", "items": ["Urkel", "Kramer", "Wilson"]}, {"link": "Sitcom butlers", "items": ["Geoffrey", "Niles", "Mr. Belvedere"]}, {"link": "Sitcom housekeepers", "items": ["Alice", "Florence", "Rosario"]}], "herring": "Monk's is Seinfeld's diner, not a person. Wilson is Tim Taylor's fence neighbor."},
@@ -52,3 +54,5 @@ export const PUZZLES: LinkPuzzle[] = [
   {"v": 400, "groups": [{"link": "Things in a '90s pager message", "items": ["143", "911", "411"]}, {"link": "Area codes", "items": ["212", "305", "312"]}, {"link": "Famous jersey numbers", "items": ["23", "24", "99"]}, {"link": "Levi's jeans styles", "items": ["501", "505", "550"]}], "herring": "143 means I love you. 312 is Chicago. 23 Jordan, 24 Kobe, 99 Gretzky."},
   {"v": 600, "groups": [{"link": "Words before 'Box'", "items": ["Juke", "Lunch", "Boom"]}, {"link": "Words before 'Ball'", "items": ["Pogo", "Dodge", "Moth"]}, {"link": "Words before 'Pad'", "items": ["Launch", "Mouse", "Lily"]}, {"link": "Words before 'Pack'", "items": ["Six", "Back", "Wolf"]}], "herring": "Boom sounds like a ball. Mothball and lily pad."},
 ];
+
+export const PUZZLES: LinkPuzzle[] = [...FIRST_PUZZLES, ...MORE_PUZZLES];

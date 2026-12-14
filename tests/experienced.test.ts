@@ -7,9 +7,9 @@ import { rewardMove, startChessClock, switchChessClock, timeLeft } from '../src/
 import { actInHoldem, choosePokerAction, bestPokerHand, comparePokerHands, dealHoldem, optionsForPoker } from '../src/games/holdem/rules';
 
 describe('Experienced Players', () => {
-  it('lists the four intended games in order', () => {
-    expect(GAMES.filter((g) => g.category === 'experienced').map((g) => g.name))
-      .toEqual(['Spades', 'Hold or Play', 'Chess']);
+  it('files Spades and Hold or Play under cards and Chess under board games', () => {
+    const cat = (name: string) => GAMES.find((g) => g.name === name)!.category;
+    expect([cat('Spades'), cat('Hold or Play'), cat('Chess')]).toEqual(['cards', 'cards', 'board']);
   });
 
   it('charges the player through manual handoff and awards Press time once', () => {

@@ -49405,7 +49405,7 @@ var IMPOSTER_PACKS = [
 var ALL_GAMES = [
 	{
 		id: "spades",
-		category: "experienced",
+		category: "cards",
 		name: "Spades",
 		tagline: "Cookout rules. Partners across.",
 		minPlayers: 4,
@@ -49467,7 +49467,7 @@ var ALL_GAMES = [
 	},
 	{
 		id: "holdem",
-		category: "experienced",
+		category: "cards",
 		name: "Hold’em",
 		tagline: "Build your best five-card hand. Play chips on one device.",
 		minPlayers: 2,
@@ -49478,7 +49478,7 @@ var ALL_GAMES = [
 	},
 	{
 		id: "hold-release",
-		category: "experienced",
+		category: "cards",
 		name: "Hold or Play",
 		tagline: "Play one secret card. Bank the pile or play it on the next reveal.",
 		minPlayers: 3,
@@ -49488,7 +49488,7 @@ var ALL_GAMES = [
 	},
 	{
 		id: "chess",
-		category: "experienced",
+		category: "board",
 		name: "Chess",
 		tagline: "Play Classic, race the clock, or earn time in Chess Press.",
 		minPlayers: 2,
@@ -49652,7 +49652,7 @@ var ALL_GAMES = [
 	},
 	{
 		id: "clockclash",
-		category: "brain",
+		category: "trivia",
 		name: "Clock Clash",
 		tagline: "A chess clock for trivia. Answer right to pass the clock.",
 		minPlayers: 2,
@@ -49714,7 +49714,7 @@ var ALL_GAMES = [
 	},
 	{
 		id: "tug",
-		category: "brain",
+		category: "trivia",
 		name: "Tug of War",
 		tagline: "Two players, one puzzle. Answer first to pull the rope your way.",
 		minPlayers: 2,
@@ -49784,7 +49784,7 @@ var ALL_GAMES = [
 	},
 	{
 		id: "riddles",
-		category: "brain",
+		category: "trivia",
 		name: "Riddles",
 		tagline: "One line at a time. Answer early for double.",
 		minPlayers: 2,
@@ -49831,7 +49831,7 @@ var ALL_GAMES = [
 	},
 	{
 		id: "thinktwice",
-		category: "brain",
+		category: "trivia",
 		name: "Think Twice",
 		tagline: "Trick questions, riddles or a head-to-head tug. Think before you answer.",
 		minPlayers: 2,
@@ -49868,7 +49868,7 @@ var ALL_GAMES = [
 	},
 	{
 		id: "lowbattery",
-		category: "brain",
+		category: "trivia",
 		name: "Low Battery",
 		tagline: "Light up the phrase before the phone dies.",
 		minPlayers: 2,
@@ -49918,7 +49918,7 @@ var ALL_GAMES = [
 	},
 	{
 		id: "grammar",
-		category: "brain",
+		category: "trivia",
 		name: "Teacher’s Pet",
 		tagline: "Spot the spelling and grammar slip on the sign, the cake, the group chat. Fix it first.",
 		minPlayers: 2,

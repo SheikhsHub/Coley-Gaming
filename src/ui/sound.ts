@@ -7,7 +7,14 @@ import { ALL_GAMES } from '../games/catalog';
 
 export type SoundName = 'move' | 'capture' | 'explosion' | 'win' | 'timeout' | 'good' | 'close' | 'wrong' | 'surprise';
 type SoundTheme = 'board' | 'cards' | 'dice' | 'brain' | 'expression' | 'experienced';
-const themeOf = (id?: string): SoundTheme | undefined => ALL_GAMES.find((game) => game.id === id)?.category;
+const SOUND_OF: Partial<Record<string, SoundTheme>> = { trivia: 'brain' };
+const themeOf = (id?: string): SoundTheme | undefined => {
+  const game = ALL_GAMES.find((g) => g.id === id);
+  if (!game) return undefined;
+  // Chess and Spades keep the deeper "experienced" sound they always had.
+  if (game.id === 'chess' || game.id === 'spades') return 'experienced';
+  return SOUND_OF[game.category] ?? (game.category as SoundTheme);
+};
 
 const WIN_NOTES: Record<SoundTheme, readonly number[]> = {
   board: [262, 330, 392, 523],

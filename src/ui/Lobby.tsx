@@ -13,8 +13,7 @@ export function searchGames(query: string): readonly GameInfo[] {
   const words = norm(query).split(/\s+/).filter(Boolean);
   if (!words.length) return GAMES;
   return GAMES.filter((g) => {
-    const featuredShelf = gamesForShelf('competitive').includes(g) ? labelOf('competitive') : '';
-    const hay = norm(`${g.name} ${g.tagline} ${labelOf(g.category)} ${featuredShelf}`);
+    const hay = norm(`${g.name} ${g.tagline} ${labelOf(g.category)}`);
     return words.every((w) => hay.includes(w));
   });
 }
@@ -216,8 +215,8 @@ export function Lobby({ onPick, onCreateRoom, onJoin, onStats, intro, onDailyLin
   );
 }
 
-/** Folder colours: Dice & Domino is light grey, Brain Training yellow; the others take their first game's colour. */
-const FOLDER: Partial<Record<GameShelf, string>> = { competitive: 'folder-red', dice: 'folder-grey', brain: 'folder-yellow', experienced: 'folder-grey' };
+/** Folder colours, alternating through the house palette so neighbours never match. */
+const FOLDER: Partial<Record<GameShelf, string>> = { board: 'folder-grey', cards: 'folder-red', dice: 'folder-yellow', trivia: 'folder-grey', brain: 'folder-yellow' };
 const themeOf = (c: GameShelf) => FOLDER[c] ?? gamesForShelf(c)[0]?.theme ?? '';
 
 function Folder({ cat, className }: { cat: GameShelf; className: string }) {

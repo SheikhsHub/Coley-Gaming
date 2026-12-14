@@ -776,7 +776,7 @@ function GamePicker({
         {step === 'list' ? (
           <>
             <p className="note">{people} {people === 1 ? 'person' : 'people'} in the room. Tap a game.</p>
-            {CATEGORIES.filter((c) => c.id !== 'competitive').map((c) => {
+            {CATEGORIES.map((c) => {
               const list = fitting.filter((g) => g.category === c.id);
               if (!list.length) return null;
               return (

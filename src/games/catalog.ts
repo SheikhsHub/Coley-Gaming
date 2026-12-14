@@ -17,16 +17,15 @@ import { CASE_OPTIONS } from './mystery/cases';
 import { PACK_IDS, PACK_LABELS } from './clockclash/packIndex';
 import { SHARED_MOMENTS_ID, SHARED_MOMENTS_LABEL } from './sketch/words';
 
-export type GameCategory = 'board' | 'cards' | 'dice' | 'brain' | 'expression' | 'experienced';
-export type GameShelf = GameCategory | 'competitive';
+export type GameCategory = 'board' | 'cards' | 'dice' | 'trivia' | 'brain' | 'expression';
+export type GameShelf = GameCategory;
 export const CATEGORIES: { id: GameShelf; label: string; blurb: string; mark: string }[] = [
-  { id: 'competitive', label: 'Highly Competitive', blurb: 'Timed matches, strategy and quick-fire rounds.', mark: '⚑' },
-  { id: 'board', label: 'Board', blurb: 'Strategy for two to four.', mark: '♟' },
-  { id: 'cards', label: 'Cards', blurb: 'Play a hand together or deal yourself a solo game.', mark: '♠' },
-  { id: 'dice', label: 'Dice & Domino', blurb: 'Roll the dice, match the ends.', mark: '⚄' },
-  { id: 'brain', label: 'Brain Training', blurb: 'Riddles, memory, words and timed puzzles.', mark: '❖' },
+  { id: 'board', label: 'Board Games', blurb: 'Chess, checkers and strategy for two to four.', mark: '♟' },
+  { id: 'cards', label: 'Card Games', blurb: 'Deal a hand and play it together.', mark: '♠' },
+  { id: 'dice', label: 'Dice & Dominoes', blurb: 'Roll the dice, match the ends.', mark: '⚄' },
+  { id: 'trivia', label: 'Trivia & Words', blurb: 'Answer fast, spell right, beat the clock.', mark: '?' },
+  { id: 'brain', label: 'Puzzles', blurb: 'Patterns, groups and memory.', mark: '❖' },
   { id: 'expression', label: 'Party Games', blurb: 'Draw, bluff, call the numbers or crack the case together.', mark: '✦' },
-  { id: 'experienced', label: 'Experienced Players', blurb: 'Card strategy and chess for players who want a deeper game.', mark: '♞' },
 ];
 
 export interface GameInfo {
@@ -80,16 +79,16 @@ export function variantsFor(game: GameInfo, players: number): NonNullable<GameIn
 }
 
 export const ALL_GAMES: readonly GameInfo[] = [
-  { id: 'spades', category: 'experienced', name: 'Spades', tagline: 'Cookout rules. Partners across.', minPlayers: 4, maxPlayers: 4, theme: 'theme-spades', ready: true, privateHands: true,
+  { id: 'spades', category: 'cards', name: 'Spades', tagline: 'Cookout rules. Partners across.', minPlayers: 4, maxPlayers: 4, theme: 'theme-spades', ready: true, privateHands: true,
     settings: [
       { id: 'removed', label: '2s taken out for the Jokers', hint: 'Two Jokers join the deck as the strongest spades, so two 2s come out.', options: [{ id: 'CH', label: '2♣ & 2♥' }, { id: 'CD', label: '2♣ & 2♦' }, { id: 'HD', label: '2♥ & 2♦' }] },
       { id: 'bagPenalty', label: 'Bags', hint: 'A bag is a book won beyond your team’s bid.', options: [{ id: '100', label: '10 bags = −100' }, { id: '0', label: 'No bag penalty' }] },
       { id: 'target', label: 'Play to', hint: '300 is a shorter game.', options: [{ id: '500', label: '500' }, { id: '300', label: '300' }] },
     ],
     seatLabels: ['Team 1 · partners with the 3rd seat', 'Team 2 · partners with the 4th seat', 'Team 1 · partners with the 1st seat', 'Team 2 · partners with the 2nd seat'] },
-  { id: 'holdem', category: 'experienced', name: 'Hold’em', tagline: 'Build your best five-card hand. Play chips on one device.', minPlayers: 2, maxPlayers: 4, theme: 'theme-spades', ready: true, retired: true },
-  { id: 'hold-release', category: 'experienced', name: 'Hold or Play', tagline: 'Play one secret card. Bank the pile or play it on the next reveal.', minPlayers: 3, maxPlayers: 4, theme: 'theme-war', ready: true },
-  { id: 'chess', category: 'experienced', name: 'Chess', tagline: 'Play Classic, race the clock, or earn time in Chess Press.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', ready: true },
+  { id: 'holdem', category: 'cards', name: 'Hold’em', tagline: 'Build your best five-card hand. Play chips on one device.', minPlayers: 2, maxPlayers: 4, theme: 'theme-spades', ready: true, retired: true },
+  { id: 'hold-release', category: 'cards', name: 'Hold or Play', tagline: 'Play one secret card. Bank the pile or play it on the next reveal.', minPlayers: 3, maxPlayers: 4, theme: 'theme-war', ready: true },
+  { id: 'chess', category: 'board', name: 'Chess', tagline: 'Play Classic, race the clock, or earn time in Chess Press.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', ready: true },
   { id: 'ultimate-ttt', category: 'board', name: 'Ultimate Tic Tac Toe', tagline: 'Nine boards, hidden mines.', minPlayers: 2, maxPlayers: 4, theme: 'theme-uttt', ready: true },
   { id: 'checkers', category: 'board', name: 'Checkers', tagline: 'Play Official rules or settle it at the Kitchen Table.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', featured: 'second', ready: true, variants: [
     { id: 'classic', label: 'Official', hint: 'Captures are required. Kings move one diagonal square at a time.' },
@@ -113,37 +112,37 @@ export const ALL_GAMES: readonly GameInfo[] = [
     settings: [
       { id: 'puzzles', label: 'Puzzles', hint: 'They climb from medium to hard. Ties go to sudden death.', options: [{ id: '6', label: '6 puzzles' }, { id: '4', label: '4 puzzles' }] },
     ] },
-  { id: 'clockclash', category: 'brain', name: 'Clock Clash', tagline: 'A chess clock for trivia. Answer right to pass the clock.', minPlayers: 2, maxPlayers: 4, theme: 'theme-clockclash', turnSeconds: 30, ready: true,
+  { id: 'clockclash', category: 'trivia', name: 'Clock Clash', tagline: 'A chess clock for trivia. Answer right to pass the clock.', minPlayers: 2, maxPlayers: 4, theme: 'theme-clockclash', turnSeconds: 30, ready: true,
     alwaysTimed: true, timerLabel: 'Each player gets a time bank per round. It only runs on your turn.',
     settings: [
       { id: 'pack', label: 'Cards', hint: 'Mixed plays a different pack each round.', options: [{ id: 'mixed', label: 'Mixed: everything' }, { id: 'mixed-pictures', label: 'Mixed pictures' }, { id: 'mixed-words', label: 'Mixed words' }, ...PACK_IDS.map((id) => ({ id, label: PACK_LABELS[id] }))] },
       { id: 'clock', label: 'Time bank', hint: 'Per player, per round. A wrong answer costs 3 seconds.', options: [{ id: '30', label: '30 seconds' }, { id: '60', label: '60 seconds' }] },
       { id: 'rounds', label: 'Rounds', hint: 'Most rounds won takes the match.', options: [{ id: '3', label: '3 rounds' }, { id: '5', label: '5 rounds' }] },
     ] },
-  { id: 'tug', category: 'brain', name: 'Tug of War', tagline: 'Two players, one puzzle. Answer first to pull the rope your way.', minPlayers: 2, maxPlayers: 2, theme: 'theme-tug', turnSeconds: 20, ready: true, retired: true, modeOf: 'thinktwice',
+  { id: 'tug', category: 'trivia', name: 'Tug of War', tagline: 'Two players, one puzzle. Answer first to pull the rope your way.', minPlayers: 2, maxPlayers: 2, theme: 'theme-tug', turnSeconds: 20, ready: true, retired: true, modeOf: 'thinktwice',
     timerLabel: '20 seconds per puzzle',
     settings: [
       { id: 'kinds', label: 'Puzzles', hint: 'Pictures are photos and picture rebuses. Words are spelling, emoji, scrambles, missing vowels and patterns.', options: [{ id: 'all', label: 'All' }, { id: 'words', label: 'Words' }, { id: 'pictures', label: 'Pictures' }] },
       { id: 'level', label: 'Level', hint: 'Mixed takes from every level.', options: [{ id: 'mixed', label: 'Mixed' }, { id: '1', label: 'Medium' }, { id: '2', label: 'Challenging' }, { id: '3', label: 'Hard' }] },
       { id: 'limit', label: 'Length', hint: 'After the last puzzle, whoever has the knot on their side wins.', options: [{ id: '15', label: '15 puzzles' }, { id: '25', label: '25 puzzles' }] },
     ] },
-  { id: 'riddles', category: 'brain', name: 'Riddles', tagline: 'One line at a time. Answer early for double.', minPlayers: 2, maxPlayers: 4, theme: 'theme-riddles', turnSeconds: 15, ready: true, retired: true, modeOf: 'thinktwice',
+  { id: 'riddles', category: 'trivia', name: 'Riddles', tagline: 'One line at a time. Answer early for double.', minPlayers: 2, maxPlayers: 4, theme: 'theme-riddles', turnSeconds: 15, ready: true, retired: true, modeOf: 'thinktwice',
     settings: [
       { id: 'riddles', label: 'Riddles', hint: 'The last riddle, the Sphinx, is worth double. Ties go to sudden death.', options: [{ id: '8', label: '8 riddles' }, { id: '12', label: '12 riddles' }] },
       { id: 'level', label: 'Difficulty', hint: 'The Climb starts medium and ends hard.', options: [{ id: 'climb', label: 'The Climb' }, { id: '200', label: 'Medium' }, { id: '400', label: 'Challenging' }, { id: '600', label: 'Hard' }] },
     ] },
-  { id: 'thinktwice', category: 'brain', name: 'Think Twice', tagline: 'Trick questions, riddles or a head-to-head tug. Think before you answer.', minPlayers: 2, maxPlayers: 4, theme: 'theme-thinktwice', turnSeconds: 25, ready: true,
+  { id: 'thinktwice', category: 'trivia', name: 'Think Twice', tagline: 'Trick questions, riddles or a head-to-head tug. Think before you answer.', minPlayers: 2, maxPlayers: 4, theme: 'theme-thinktwice', turnSeconds: 25, ready: true,
     modes: [{ id: 'thinktwice', label: 'Trick questions' }, { id: 'riddles', label: 'Riddles' }, { id: 'tug', label: 'Tug of War · 2 players' }],
     settings: [
       { id: 'puzzles', label: 'Puzzles', hint: 'Puzzles get harder as you go. The last one is worth double; ties go to sudden death.', options: [{ id: '8', label: '8 puzzles' }, { id: '12', label: '12 puzzles' }] },
     ] },
-  { id: 'lowbattery', category: 'brain', name: 'Low Battery', tagline: 'Light up the phrase before the phone dies.', minPlayers: 2, maxPlayers: 6, theme: 'theme-lowbattery', turnSeconds: 15, ready: true,
+  { id: 'lowbattery', category: 'trivia', name: 'Low Battery', tagline: 'Light up the phrase before the phone dies.', minPlayers: 2, maxPlayers: 6, theme: 'theme-lowbattery', turnSeconds: 15, ready: true,
     sharedDifficulty: true, timerLabel: '15 seconds per letter call',
     settings: [
       { id: 'level', label: 'Difficulty', hint: 'Experienced starts with 7 bars. Vet gives you 5. Adaptive raises the difficulty after three hits and eases up after three misses.', options: [{ id: 'medium', label: 'Experienced' }, { id: 'hard', label: 'Vet' }, { id: 'adaptive', label: 'Adaptive' }] },
       { id: 'rounds', label: 'Puzzles', hint: 'Most points after the last puzzle wins; a tie plays sudden death.', options: [{ id: '8', label: '8 puzzles' }, { id: '5', label: '5 puzzles' }, { id: '12', label: '12 puzzles' }] },
     ] },
-  { id: 'grammar', category: 'brain', name: 'Teacher’s Pet', tagline: 'Spot the spelling and grammar slip on the sign, the cake, the group chat. Fix it first.', minPlayers: 2, maxPlayers: 6, theme: 'theme-grammar', turnSeconds: 25, ready: true,
+  { id: 'grammar', category: 'trivia', name: 'Teacher’s Pet', tagline: 'Spot the spelling and grammar slip on the sign, the cake, the group chat. Fix it first.', minPlayers: 2, maxPlayers: 6, theme: 'theme-grammar', turnSeconds: 25, ready: true,
     sharedDifficulty: true, timerLabel: '25 seconds to buzz · answer time varies by question',
     settings: [
       { id: 'level', label: 'Difficulty', hint: 'The computer hosts and judges every answer. Adaptive adjusts after three correct or three wrong answers.', options: [{ id: '2', label: 'Experienced' }, { id: '3', label: 'Vet' }, { id: 'adaptive', label: 'Adaptive' }] },
@@ -206,10 +205,7 @@ export const ALL_GAMES: readonly GameInfo[] = [
 /** The games on offer: every game except retired ones. */
 export const GAMES: readonly GameInfo[] = ALL_GAMES.filter((g) => !g.retired);
 
-const COMPETITIVE_GAMES = ['chess', 'stash', 'spades', 'clockclash', 'sketch', 'thinktwice'];
-
 export function gamesForShelf(shelf: GameShelf): readonly GameInfo[] {
-  if (shelf === 'competitive') return COMPETITIVE_GAMES.map((id) => GAMES.find((game) => game.id === id)!);
   return GAMES.filter((game) => game.category === shelf);
 }
 

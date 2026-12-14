@@ -2067,13 +2067,26 @@ body:has(.dm-page) .mute {
 .re-page .re-brand { display: block; margin: 12px 0 4px; }
 .wr-listhead .wr-rollcall { display: inline-flex; align-items: center; gap: 7px; }
 /* Seats arrive clockwise from the top. Offsets are in the mark's 1024 units. */
+.brand-lockup, .brand-mark {
+  --last-seat-delay: 667ms;
+  --last-seat-duration: 507ms;
+}
 .brand-head:nth-of-type(1) { --seat-y: -96px; --seat-delay: 107ms; }
 .brand-head:nth-of-type(2) { --seat-x: 96px; --seat-delay: 293ms; }
 .brand-head:nth-of-type(3) { --seat-y: 96px; --seat-delay: 480ms; }
-.brand-head:nth-of-type(4) { --seat-x: -96px; --seat-delay: 667ms; --seat-duration: 507ms; }
+.brand-head:nth-of-type(4) { --seat-x: -96px; --seat-delay: var(--last-seat-delay); --seat-duration: var(--last-seat-duration); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .lobby-brand .brand-intro { --seat-timing: 1.15; }
+  .lobby-brand .brand-intro {
+    --seat-timing: 1.15;
+    overflow: visible;
+  }
+  .lobby-brand .brand-intro .brand-emblem {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: table-settle 340ms ease-in-out both;
+    animation-delay: calc((var(--last-seat-delay) + var(--last-seat-duration)) * var(--seat-timing));
+  }
   .wr-rollcall .brand-head.in,
   .brand-intro .brand-head {
     animation: seat-arrival calc(var(--seat-duration, 253ms) * var(--seat-timing, 1)) cubic-bezier(.2, .7, .3, 1) both;
@@ -2082,6 +2095,10 @@ body:has(.dm-page) .mute {
 }
 @keyframes seat-arrival {
   from { opacity: 0; transform: translate(var(--seat-x, 0px), var(--seat-y, 0px)); }
+}
+@keyframes table-settle {
+  0%, 100% { transform: scale(1); }
+  42% { transform: scale(1.065); }
 }
 .tile.featured { position: relative; overflow: hidden; isolation: isolate; background: #25242a; }
 .tile.featured .featured-photo,

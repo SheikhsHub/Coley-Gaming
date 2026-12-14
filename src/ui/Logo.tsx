@@ -104,10 +104,12 @@ export function BrandLockup({ height = 40, className, intro = false, tone = 'lig
       aria-label="All Here"
       focusable="false"
     >
-      <MarkBase tone={tone} />
-      {p.seats.map((color, i) => (
-        <Seat key={i} i={i} color={color} outline={p.table} />
-      ))}
+      <g className="brand-emblem">
+        <MarkBase tone={tone} />
+        {p.seats.map((color, i) => (
+          <Seat key={i} i={i} color={color} outline={p.table} />
+        ))}
+      </g>
       <path className="brand-word" d={WORDMARK_D} fill="currentColor" />
       <circle className="brand-dot" cx={WORDMARK_DOT.cx} cy={WORDMARK_DOT.cy} r={WORDMARK_DOT.r} fill="#E8478B" />
     </svg>

@@ -13,7 +13,7 @@ import { checkersRules, type CheckersState, type Variant } from '../games/checke
 import { morrisRules } from '../games/morris/rules';
 import { fourRules } from '../games/four/rules';
 import { tttRules } from '../games/ttt/rules';
-import { ludiRules } from '../games/ludi/rules';
+import { ludiPause, ludiRules } from '../games/ludi/rules';
 import { hiddenLinkRules } from '../games/hiddenlink/rules';
 import { riddleRules } from '../games/riddles/rules';
 import { thinkRules } from '../games/thinktwice/rules';
@@ -108,7 +108,7 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
   },
   morris: { rules: morrisRules, turnSeconds: 15, options: () => ({}), redact: same },
   four: { rules: fourRules, turnSeconds: 15, options: () => ({}), redact: same },
-  ludi: { rules: ludiRules, turnSeconds: 15, options: () => ({}), redact: same },
+  ludi: { rules: ludiRules, turnSeconds: 15, options: () => ({}), redact: same, pauseAfter: ludiPause },
   hiddenlink: {
     rules: hiddenLinkRules,
     turnSeconds: 90,

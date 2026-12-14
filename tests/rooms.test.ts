@@ -138,6 +138,24 @@ describe('online rooms', () => {
     expect(joined.config.seats).toEqual(['remote', 'remote', 'expert', 'expert']);
   });
 
+  it('waits for the Ludi piece to land before accepting the bonus roll', async () => {
+    let now = 5000;
+    const svc = createRoomService(memoryStore(), { now: () => now, rng: () => 0.99 });
+    let view = ok(await svc.handle('h', { action: 'create', config: config('ludi', ['remote', 'remote']), name: 'Host' }));
+    const { code } = view;
+    ok(await svc.handle('g', { action: 'join', code, name: 'Guest' }));
+    view = ok(await svc.handle('h', { action: 'start', code }));
+    view = ok(await svc.handle('h', { action: 'move', code, version: view.version, move: { kind: 'roll' } }));
+    view = ok(await svc.handle('h', { action: 'move', code, version: view.version, move: { kind: 'move', piece: 0 } }));
+    expect(view.turnSeat).toBe(0);
+    expect(view.resumeAt).toBe(now + 460);
+    expect(view.deadline).toBe(view.resumeAt + 15000);
+    const roll = { action: 'move', code, version: view.version, move: { kind: 'roll' } } as const;
+    expect(await svc.handle('h', roll)).toMatchObject({ ok: false, error: 'Wait for the piece to land.' });
+    now = view.resumeAt;
+    expect(await svc.handle('h', roll)).toMatchObject({ ok: true });
+  });
+
   it('holds an eight-seat Stash roll in place until its owner distributes the dice', async () => {
     const { svc, clock } = setup();
     const { code } = ok(await svc.handle('h', { action: 'open', name: 'Host' }));

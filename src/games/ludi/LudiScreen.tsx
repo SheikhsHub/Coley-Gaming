@@ -1,25 +1,18 @@
-import { useMemo, type CSSProperties } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { GameEvent } from '../../engine/types';
 import type { SeatController } from '../../engine/session';
 import { PlayerBar, ResultPanel, TurnTimer, seatStyle } from '../../ui/GameChrome';
 import { Icon } from '../../ui/Icon';
 import type { PlayerProfile } from '../../ui/players';
-import type { SoundName } from '../../ui/sound';
+import { play, type SoundName } from '../../ui/sound';
+import { gridHops } from './motion';
 import { useGame, type OnlineHandle } from '../../online/useGame';
-import { HOME, HOME_CELLS, SAFE, TRACK_CELLS, YARD_CORNER, cellOf, ludiRules, movable } from './rules';
+import { CAPTURE_HOP_MS, HOME, HOME_CELLS, SAFE, TRACK_CELLS, YARD_CORNER, cellOf, ludiMovement, ludiMoveTime, ludiPath, ludiRules, movable } from './rules';
 
-export function soundFor(e: GameEvent): SoundName | null {
+function soundFor(e: GameEvent): SoundName | null {
   switch (e.kind) {
-    case 'enter':
-    case 'move':
-    case 'home':
-      return 'move';
-    case 'capture':
-      return 'capture';
     case 'threesixes':
       return 'timeout';
-    case 'win':
-      return 'win';
     default:
       return null;
   }
@@ -55,11 +48,62 @@ export function LudiScreen({
   online?: OnlineHandle;
 }) {
   const config = useMemo(() => ({ seats, options: {}, timerOn, turnSeconds, soundFor }), [seats, timerOn, turnSeconds]);
-  const game = useGame(ludiRules, config, false, online);
+  const board = useRef<HTMLDivElement>(null);
+  const [moving, setMoving] = useState<number | null>(null);
+  const game = useGame(ludiRules, config, moving !== null, online);
   const s = game.session.game;
+  const events = game.session.lastEvents;
+  const movementId = 'view' in game ? game.view.version : events;
+  const observedId = useRef(movementId);
+  const waiting = moving !== null || ('view' in game && game.paused);
+
+  useLayoutEffect(() => {
+    if (observedId.current === movementId) return;
+    observedId.current = movementId;
+    const event = ludiMovement(events);
+    const element = board.current;
+    if (!event || !element || !s.last) {
+      setMoving(null);
+      return;
+    }
+    const { seat, piece, from, to } = event;
+    const capture = s.last.captured ?? [];
+    const landingSound = events.some((event) => event.kind === 'win') ? 'win' : capture.length ? 'capture' : 'move';
+    const findPiece = (player: number, token: number) =>
+      element.querySelector<HTMLElement>(`[data-ludi-piece="${player}-${token}"]`);
+    const token = findPiece(seat, piece);
+    if (!token || !token.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      play(landingSound);
+      return;
+    }
+    const arm = s.arms[seat]!;
+    const duration = ludiMoveTime(from, to);
+    token.classList.add('hopping');
+    const animations = [gridHops(element, token, ludiPath(arm, from, to, piece), duration)];
+    for (const hit of capture) {
+      const sentHome = findPiece(hit.seat, hit.piece);
+      if (sentHome) animations.push(gridHops(element, sentHome, [
+        cellOf(arm, to, piece),
+        cellOf(s.arms[hit.seat]!, -1, hit.piece),
+      ], CAPTURE_HOP_MS, duration));
+    }
+    setMoving(seat);
+    const sound = window.setTimeout(() => play(landingSound), duration);
+    const finish = window.setTimeout(() => {
+      token.classList.remove('hopping');
+      animations.forEach((animation) => animation.cancel());
+      setMoving(null);
+    }, duration + (capture.length ? CAPTURE_HOP_MS : 0));
+    return () => {
+      window.clearTimeout(sound);
+      window.clearTimeout(finish);
+      token.classList.remove('hopping');
+      animations.forEach((animation) => animation.cancel());
+    };
+  }, [movementId]);
   const over = game.session.status.kind !== 'playing';
   const names = profiles.map((p) => p.name);
-  const mine = game.isHumanTurn && game.seat !== null;
+  const mine = !waiting && game.isHumanTurn && game.seat !== null;
   const canMove = mine ? movable(s, game.seat!) : [];
   const seatOfArm = (arm: number) => s.arms.indexOf(arm);
   const armStyle = (arm: number): CSSProperties | undefined => {
@@ -80,11 +124,13 @@ export function LudiScreen({
     }),
   );
 
-  const ev = game.session.lastEvents;
+  const ev = events;
   const capture = ev.find((e) => e.kind === 'capture');
-  const line = over
-    ? 'Game over'
-    : capture
+  const line = moving !== null
+    ? `${names[moving]} is moving a piece…`
+    : waiting
+      ? 'The next turn is about to start.'
+      : capture
       ? `${names[capture.seat as number]} sent someone home!`
       : ev.some((e) => e.kind === 'threesixes')
         ? 'Three 6s in a row: turn lost.'
@@ -94,7 +140,7 @@ export function LudiScreen({
             ? s.phase === 'roll'
               ? `${names[game.seat!]}, roll the die`
               : `${names[game.seat!]}, tap a glowing piece to move ${s.die}`
-            : `${names[game.seat!]}'s turn`;
+            : game.seat !== null ? `${names[game.seat]}'s turn` : '';
 
   const badges: Record<number, string> = {};
   profiles.forEach((_, i) => (badges[i] = `${home(i)} of 4 home`));
@@ -107,14 +153,12 @@ export function LudiScreen({
         </button>
         <h1>Ludi</h1>
       </div>
-      <PlayerBar profiles={profiles} seats={seats} mySeat={online?.mySeat} active={game.seat} badges={badges} />
-      <TurnTimer remaining={game.remaining} total={turnSeconds * 1000} />
-      <p className="turn-line" aria-live="polite">
-        {line}
-      </p>
-      <ResultPanel status={game.session.status} profiles={profiles} onAgain={game.restart} onExit={onExit} />
+      <PlayerBar profiles={profiles} seats={seats} mySeat={online?.mySeat} active={moving ?? game.seat} badges={badges} />
+      <TurnTimer remaining={waiting ? null : game.remaining} total={turnSeconds * 1000} />
+      {(!over || waiting) && <p className="turn-line" aria-live="polite">{line}</p>}
+      {!waiting && <ResultPanel status={game.session.status} profiles={profiles} onAgain={game.restart} onExit={onExit} />}
       <div className="board-wrap">
-        <div className="lu-board" role="grid" aria-label="Ludi board">
+        <div ref={board} className="lu-board" role="grid" aria-label="Ludi board" aria-busy={waiting}>
           {YARD_CORNER.map((c, arm) => (
             <span key={`y${arm}`} className={`lu-yard ${seatOfArm(arm) < 0 ? 'unused' : ''}`} style={{ ...at(c, 6), ...armStyle(arm) }}>
               <span className="lu-yard-in" />
@@ -136,6 +180,7 @@ export function LudiScreen({
             return (
               <button
                 key={`${seat}-${piece}`}
+                data-ludi-piece={`${seat}-${piece}`}
                 className={`lu-piece ${can ? 'can' : ''} ${last ? 'last' : ''}`}
                 style={{ ...at(cell), ...seatStyle(profiles[seat]!), ['--k' as string]: k }}
                 disabled={!can}
@@ -151,7 +196,7 @@ export function LudiScreen({
       {!over && (
         <div className="lu-action">
           <Die n={s.die} />
-          {mine && s.phase === 'roll' ? (
+          {waiting ? <p className="note">Watch the piece land.</p> : mine && s.phase === 'roll' ? (
             <button className="primary lu-roll" onClick={() => game.humanMove(game.seat!, { kind: 'roll' })}>
               Roll
             </button>

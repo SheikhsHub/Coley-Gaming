@@ -234,3 +234,29 @@ export function cellOf(arm: number, pos: number, piece: number): [number, number
   if (pos > LAST_TRACK) return HOME_CELLS[arm]![pos - LAST_TRACK - 1]!;
   return TRACK_CELLS[square(arm, pos)!]!;
 }
+
+export const HOP_MS = 180;
+export const YARD_HOP_MS = 340;
+export const CAPTURE_HOP_MS = 290;
+
+export function ludiMovement(events: GameEvent[]) {
+  return events.find((event): event is GameEvent & { seat: number; piece: number; from: number; to: number } =>
+    (event.kind === 'enter' || event.kind === 'move' || event.kind === 'home') &&
+    typeof event.seat === 'number' && typeof event.piece === 'number' &&
+    typeof event.from === 'number' && typeof event.to === 'number');
+}
+
+export function ludiMoveTime(from: number, to: number): number {
+  return from < 0 ? YARD_HOP_MS : (to - from) * HOP_MS;
+}
+
+export function ludiPause(events: GameEvent[]): number {
+  const move = ludiMovement(events);
+  if (!move) return 0;
+  const capture = events.some((event) => event.kind === 'capture');
+  return ludiMoveTime(move.from, move.to) + (capture ? CAPTURE_HOP_MS : 0) + 120;
+}
+
+export function ludiPath(arm: number, from: number, to: number, piece: number): [number, number][] {
+  return Array.from({ length: to - from + 1 }, (_, step) => cellOf(arm, from + step, piece));
+}

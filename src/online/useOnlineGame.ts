@@ -177,6 +177,7 @@ export function useOnlineGame<S, M>(handle: OnlineHandle, soundFor: (e: GameEven
     session,
     seat,
     isHumanTurn: seat !== null && seat === mySeat,
+    paused: playing && now < view.resumeAt,
     remaining: view.deadline === null || !playing ? null : Math.max(0, view.deadline - now),
     humanMove,
     restart,

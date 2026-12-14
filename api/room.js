@@ -2400,6 +2400,18 @@ var ludiRules = {
 	status: (s) => s.result,
 	chooseMove: chooseMove$13
 };
+function ludiMovement(events) {
+	return events.find((event) => (event.kind === "enter" || event.kind === "move" || event.kind === "home") && typeof event.seat === "number" && typeof event.piece === "number" && typeof event.from === "number" && typeof event.to === "number");
+}
+function ludiMoveTime(from, to) {
+	return from < 0 ? 340 : (to - from) * 180;
+}
+function ludiPause(events) {
+	const move = ludiMovement(events);
+	if (!move) return 0;
+	const capture = events.some((event) => event.kind === "capture");
+	return ludiMoveTime(move.from, move.to) + (capture ? 290 : 0) + 120;
+}
 // src/engine/computer.ts
 /** Baseline accuracy for scripted quiz opponents. It is not a match outcome. */
 var ACCURACY = {
@@ -47490,7 +47502,8 @@ var ONLINE_GAMES = {
 		rules: ludiRules,
 		turnSeconds: 15,
 		options: () => ({}),
-		redact: same
+		redact: same,
+		pauseAfter: ludiPause
 	},
 	hiddenlink: {
 		rules: hiddenLinkRules,
@@ -49109,6 +49122,7 @@ function createRoomService(store, deps = {
 						if (room.phase !== "playing" || !room.session) fail("The game is not running.");
 						const game = gameOf(room);
 						if (!game.concurrent && req.version !== room.version) fail("stale");
+						if (game.rules.id === "ludi" && now < room.resumeAt) fail("Wait for the piece to land.");
 						if (!mayMove(game.rules, room.session.game, me.seat)) fail("It is not your turn.");
 						let session;
 						try {

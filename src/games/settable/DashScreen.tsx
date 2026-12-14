@@ -2,9 +2,9 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { useOnlineGame, type OnlineHandle } from '../../online/useOnlineGame';
 import type { PlayerProfile } from '../../ui/players';
 import { play } from '../../ui/sound';
-import { TableBoard } from './TableBoard';
+import { TableBoard, type TableFrame } from './TableBoard';
 import { changesDashBoard, createDash, DASH_DURATION_MS, dashStatus, dashView, expireDash, playDash, type DashPlayer, type DashPlay, type DashRace, type DashView } from './dashRules';
-import type { Slide } from './rules';
+import { lineIndices, takeTurn, type Counts, type Slide } from './rules';
 import type { GameStatus } from '../../engine/types';
 
 const BEST_KEY = 'all-here.dine-in-dash.best';
@@ -209,6 +209,11 @@ function DashBoard({ view, status, now, mySeat, onMove, restart, profiles, busy,
   const clockRef = useRef<HTMLDivElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const [path, setPath] = useState<CSSProperties>({});
+  // Slide animation, as in the puzzle modes: the line glides, matches clear, new pieces drop.
+  const [frame, setFrame] = useState<TableFrame | null>(null);
+  const frameGoals = useRef<Counts[] | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   useLayoutEffect(() => {
     const run = runRef.current?.getBoundingClientRect();
     const clock = clockRef.current?.getBoundingClientRect();
@@ -223,6 +228,34 @@ function DashBoard({ view, status, now, mySeat, onMove, restart, profiles, busy,
     } as CSSProperties);
   }, [flourish]);
   if (!player) return null;
+  const table = player.table;
+
+  function animate(slide: Slide) {
+    const turn = takeTurn(table, slide, { unlimited: true });
+    if (!turn || reducedMotion()) return;
+    const size = Math.sqrt(table.board.length);
+    const later = (ms: number, next: () => void) => { timer.current = window.setTimeout(next, ms); };
+    const end = () => { frameGoals.current = null; setFrame(null); };
+    frameGoals.current = player!.goals;
+    const motion: Record<number, CSSProperties> = {};
+    for (const i of lineIndices(slide, size)) {
+      motion[i] = { '--table-from-x': slide.axis === 'row' ? `${-slide.delta * 112}%` : '0%', '--table-from-y': slide.axis === 'column' ? `${-slide.delta * 112}%` : '0%' } as CSSProperties;
+    }
+    window.clearTimeout(timer.current);
+    setFrame({ board: turn.moved, needs: table.needs, motion, key: 1 });
+    const { cascades, moved } = turn;
+    function showCascade(i: number) {
+      const step = cascades[i];
+      if (!step || i >= 5) return end();
+      setFrame({ board: cascades[i - 1]?.board ?? moved, needs: step.needs, clearing: step.matched, key: i * 2 + 2 });
+      later(135, () => {
+        const drops = Object.fromEntries(Object.entries(step.drops).map(([index, distance]) => [index, { '--table-from-y': `${-distance * 112}%` } as CSSProperties]));
+        setFrame({ board: step.board, needs: step.needs, motion: drops, key: i * 2 + 3 });
+        later(175, () => showCascade(i + 1));
+      });
+    }
+    later(150, () => showCascade(0));
+  }
   const countdown = clockSeconds(view.startsAt - now);
   // During a flourish the clock holds back the new seconds until they arrive, then counts them on.
   const remainingMs = countdown ? DASH_DURATION_MS : Math.max(0, player.deadline - now - held * 1000);
@@ -279,9 +312,11 @@ function DashBoard({ view, status, now, mySeat, onMove, restart, profiles, busy,
             <span>{!racing ? 'Your time is up. Waiting for the race to finish.' : feedback}</span>
             {racing && player.streak > 1 && <span>{player.streak} matches in a row</span>}
           </div>
-          {racing && <div ref={boardRef}><TableBoard board={player.table.board} goals={player.goals} needs={player.table.needs}
-            selected={selected} setSelected={setSelected} busy={busy} onMove={(slide) => {
-              if (changesDashBoard(player.table.board, slide)) onMove(slide);
+          {racing && <div ref={boardRef}><TableBoard board={frame?.board ?? player.table.board} goals={frame && frameGoals.current ? frameGoals.current : player.goals} needs={frame?.needs ?? player.table.needs}
+            frame={frame} selected={selected} setSelected={setSelected} busy={busy} onMove={(slide) => {
+              if (frame || !changesDashBoard(player.table.board, slide)) return;
+              animate(slide);
+              onMove(slide);
             }} /></div>}
           {racing && flourish && elapsed < FLY_MS + 80 && (
             <div key={flourish.key} className={`dash-flourish tier-${flourish.seconds}`} style={path} aria-hidden="true">

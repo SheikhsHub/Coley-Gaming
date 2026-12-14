@@ -1,0 +1,41 @@
+.sprint-game { padding-bottom: 42px; }
+.sprint-panel { margin: 14px 0; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--white); }
+.sprint-panel h2 { margin: 0 0 12px; font-size: 1.04rem; }
+.sprint-panel summary { cursor: pointer; font-weight: 780; }
+.sprint-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 14px 0; }
+.sprint-turn { text-align: center; font-weight: 780; margin: 8px; }
+.sprint-dice { display: flex; justify-content: center; gap: clamp(4px, 2vw, 10px); }
+.sprint-die { width: clamp(40px, 14vw, 58px); min-height: 46px; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--white); color: var(--ink); font-size: 1.4rem; font-weight: 800; }
+.five-die { font-size: 2.08rem; }
+.five-die[aria-pressed=true] { background: #f6de86; border-color: #9b761e; color: #25242a; }
+.stash-pot { display: grid; justify-items: center; gap: 4px; border-radius: 24px; margin: 14px auto; padding: 16px; max-width: 430px; background: #25242a; color: #fcfbf8; }
+.stash-pot h2 { margin: 0; font-size: 1.12rem; }
+.stash-pot strong { font-size: 3rem; line-height: 1.1; color: #f6de86; }
+.stash-pot span { font-size: .82rem; }
+.stash-receipt { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; margin: 12px 0 0; padding: 0; list-style: none; font-size: .88rem; }
+.five-scores { display: grid; gap: 6px; }
+.five-score { display: flex; align-items: center; justify-content: space-between; text-align: left; gap: 12px; min-height: 48px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--card-2); }
+.five-score small { display: block; color: var(--grey); }
+.five-score:enabled { border-color: #b38d32; }
+.five-score:disabled { opacity: .82; }
+.solo-top, .solo-table { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(3px, 1.3vw, 8px); margin: 16px auto; max-width: 650px; }
+.solo-column { position: relative; min-width: 0; min-height: calc(65px + var(--down) * 12px + var(--up) * 25px); }
+.solo-card { width: 100%; height: clamp(58px, 13vw, 75px); padding: 3px 0; display: grid; align-content: start; justify-content: center; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--white); font-size: clamp(.75rem, 3.3vw, 1.1rem); font-weight: 800; color: var(--ink); }
+.solo-column > .solo-card { position: absolute; inset-inline: 0; }
+.solo-red { color: #be2855; }
+.solo-back { background: #25242a; color: #f6de86; border-color: #68636b; align-content: center; }
+.solo-empty { background: var(--card-2); color: var(--grey); border-style: dashed; }
+.solo-foundation { background: var(--card-2); align-content: center; }
+.solo-foundation:disabled { opacity: 1; }
+.solo-card[aria-pressed=true] { outline: 2px solid #ae3776; outline-offset: -2px; }
+@media (prefers-color-scheme: dark) { .solo-red { color: #ff8fae; } }
+
+.solo-game .sprint-controls > button { flex: 1 1 0; width: auto; min-width: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .stash-roll .sprint-die { animation: stash-land 240ms ease-out both; }
+  .stash-roll .sprint-die:nth-child(2) { animation-delay: 45ms; }
+  .stash-roll .sprint-die:nth-child(3) { animation-delay: 90ms; }
+}
+@keyframes stash-land {
+  from { opacity: .4; transform: translateY(-8px) rotate(-6deg); }
+}

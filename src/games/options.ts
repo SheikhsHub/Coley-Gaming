@@ -46,6 +46,7 @@ export const DAUBS: Daub[] = ['auto', 'self'];
 export const DOMINO_TARGETS = [1, 3, 6] as const;
 
 export const ONLINE_GAME_IDS = [
+  'stash', 'five-dice',
   'spades', 'ultimate-ttt', 'checkers', 'morris', 'go', 'cornered', 'imposter', 'mystery', 'sketch', 'gofish', 'four',
   'ttt', 'war', 'ludi', 'dominoes', 'hangman', 'bingo', 'riddles', 'thinktwice', 'hiddenlink', 'clockclash', 'tug', 'lowbattery', 'memoryvault', 'grammar',
 ] as const satisfies readonly OnlineGameId[];

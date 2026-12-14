@@ -14,7 +14,7 @@ import { roomCall } from '../online/client';
 import { LockInSheet, StatsSheet } from './Stats';
 import { CODE_RE, OPEN_ROOM_MAX, isOpenRoom, isTableSeat, type OnlineGameId, type RoomConfig, type SeatView } from '../online/protocol';
 import { seatControllers, useRoomView, type OnlineHandle } from '../online/useOnlineGame';
-import { GameLoader, UtttScreen, CheckersScreen, ImposterScreen, MysteryScreen, SketchRoomScreen, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, LowBatteryRoomScreen, MemoryVaultRoomScreen, GrammarRoomScreen, HiddenLinkScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, GoScreen, CorneredScreen, SpadesScreen } from './screens';
+import { StashScreen, FiveDiceScreen, GameLoader, UtttScreen, CheckersScreen, ImposterScreen, MysteryScreen, SketchRoomScreen, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, LowBatteryRoomScreen, MemoryVaultRoomScreen, GrammarRoomScreen, HiddenLinkScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, GoScreen, CorneredScreen, SpadesScreen } from './screens';
 import { colourHex } from './players';
 import { Icon } from './Icon';
 import { BrandLockup, BrandMark, rollCallHeads } from './Logo';
@@ -869,6 +869,10 @@ function GameFor({ view, online, onExit }: { view: SeatView; online: OnlineHandl
       return <MorrisScreen {...common} />;
     case 'four':
       return <FourScreen {...common} />;
+    case 'stash':
+      return <StashScreen {...common} />;
+    case 'five-dice':
+      return <FiveDiceScreen {...common} />;
     case 'ludi':
       return <LudiScreen {...common} />;
     case 'hiddenlink':

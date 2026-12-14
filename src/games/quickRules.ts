@@ -8,6 +8,18 @@ export interface RuleSection {
 }
 
 export const QUICK_RULES: Record<string, RuleSection[]> = {
+  stash: [
+    { title: 'Roll and pass', items: ['Start with $20 in play cash. Roll up to three dice, one for each dollar you can cover.', 'L passes $1 to your left. R passes $1 to your right. S adds $1 to the Stash Pot. A dot keeps $1 with you.'] },
+    { title: 'Tips for the pot', items: ['At $0, skip your turns until you receive cash. The last player with cash takes the pot and keeps their own balance.'] },
+  ],
+  'five-dice': [
+    { title: 'Build a roll', items: ['Roll up to three times on your turn. Tap dice to hold them between rolls.', 'Choose one open scorecard slot after any roll. You can take a zero if the dice do not fit.'] },
+    { title: 'Scoring tips', items: ['Fill all eight slots. The highest total wins. Equal totals share the win.'] },
+  ],
+  solitaire: [
+    { title: 'Build each suit', items: ['Move all 52 cards to their suit foundations from ace to king. Draw one card at a time and recycle the waste when the stock is empty.'] },
+    { title: 'Tips for moving cards', items: ['Build columns down in alternating colors. A king can fill an empty column. Tap a card or run, then tap its destination.'] },
+  ],
   chess: [
     { title: 'Rules', items: ['Give checkmate to win. Classic has no clock. Race starts at 10 or 15 minutes each. Press starts at five minutes each.'] },
     { title: 'Tips', items: ['In timed games, tap the running clock after you move. Press earns 30 seconds per move and an extra minute for a capture.'] },

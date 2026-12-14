@@ -19,10 +19,10 @@ import { PACK_IDS, PACK_LABELS } from './clockclash/packIndex';
 export type GameCategory = 'board' | 'cards' | 'dice' | 'brain' | 'expression' | 'experienced';
 export const CATEGORIES: { id: GameCategory; label: string; blurb: string; mark: string }[] = [
   { id: 'board', label: 'Board', blurb: 'Strategy for two to four.', mark: '♟' },
-  { id: 'cards', label: 'Cards', blurb: 'Familiar card games for the table.', mark: '♠' },
+  { id: 'cards', label: 'Cards', blurb: 'Play a hand together or deal yourself a solo game.', mark: '♠' },
   { id: 'dice', label: 'Dice & Domino', blurb: 'Roll the dice, match the ends.', mark: '⚄' },
-  { id: 'brain', label: 'Brain Training', blurb: 'Riddles, hidden groups, bluffing and detective work.', mark: '❖' },
-  { id: 'expression', label: 'Expression', blurb: 'Trivia, words and drawing. Say it, draw it, guess it.', mark: '✦' },
+  { id: 'brain', label: 'Brain Training', blurb: 'Riddles, memory, words and timed puzzles.', mark: '❖' },
+  { id: 'expression', label: 'Party & Drawing', blurb: 'Draw, bluff, call the numbers or crack the case together.', mark: '✦' },
   { id: 'experienced', label: 'Experienced Players', blurb: 'Card strategy and chess for players who want a deeper game.', mark: '♞' },
 ];
 
@@ -86,7 +86,10 @@ export const ALL_GAMES: readonly GameInfo[] = [
     { id: 'classic', label: 'Classic', hint: '3×3, three in a row. Two players.', maxPlayers: 2 },
     { id: 'modern', label: 'Modern', hint: '6×6, four in a row. Two to four players.' },
   ] },
-  { id: 'ludi', category: 'dice', name: 'Ludi', tagline: 'Roll a six to come out. Send them home.', minPlayers: 2, maxPlayers: 4, theme: 'theme-ludi', ready: true },
+  { id: 'ludi', category: 'board', name: 'Ludi', tagline: 'Roll a six to come out. Send them home.', minPlayers: 2, maxPlayers: 4, theme: 'theme-ludi', ready: true },
+  { id: 'stash', category: 'dice', name: 'Left, Right, Stash It', tagline: 'Pass play cash left or right and be the last one to take the pot.', minPlayers: 3, maxPlayers: 8, theme: 'theme-dominoes', ready: true },
+  { id: 'five-dice', category: 'dice', name: 'Five Dice', tagline: 'Hold, reroll, and fill eight slots on your scorecard.', minPlayers: 1, maxPlayers: 4, theme: 'theme-dominoes', turnSeconds: 30, ready: true },
+  { id: 'solitaire', category: 'cards', name: 'Solitaire', tagline: 'Deal a quiet solo game and build each suit from ace to king.', minPlayers: 1, maxPlayers: 1, theme: 'theme-gofish', ready: true },
   { id: 'dominoes', category: 'dice', name: 'Dominoes', tagline: 'Match the ends. Domino!', minPlayers: 2, maxPlayers: 4, theme: 'theme-dominoes', turnSeconds: 20, ready: true,
     settings: [
       // New games are six love or partners, both to six hands. Older rooms saved with 3 or 1 hands still load and play.
@@ -96,14 +99,14 @@ export const ALL_GAMES: readonly GameInfo[] = [
     settings: [
       { id: 'puzzles', label: 'Puzzles', hint: 'They climb from medium to hard. Ties go to sudden death.', options: [{ id: '6', label: '6 puzzles' }, { id: '4', label: '4 puzzles' }] },
     ] },
-  { id: 'clockclash', category: 'expression', name: 'Clock Clash', tagline: 'A chess clock for trivia. Answer right to pass the clock.', minPlayers: 2, maxPlayers: 4, theme: 'theme-clockclash', turnSeconds: 30, ready: true,
+  { id: 'clockclash', category: 'brain', name: 'Clock Clash', tagline: 'A chess clock for trivia. Answer right to pass the clock.', minPlayers: 2, maxPlayers: 4, theme: 'theme-clockclash', turnSeconds: 30, ready: true,
     alwaysTimed: true, timerLabel: 'Each player gets a time bank per round. It only runs on your turn.',
     settings: [
       { id: 'pack', label: 'Cards', hint: 'Mixed plays a different pack each round.', options: [{ id: 'mixed', label: 'Mixed: everything' }, { id: 'mixed-pictures', label: 'Mixed pictures' }, { id: 'mixed-words', label: 'Mixed words' }, ...PACK_IDS.map((id) => ({ id, label: PACK_LABELS[id] }))] },
       { id: 'clock', label: 'Time bank', hint: 'Per player, per round. A wrong answer costs 3 seconds.', options: [{ id: '30', label: '30 seconds' }, { id: '60', label: '60 seconds' }] },
       { id: 'rounds', label: 'Rounds', hint: 'Most rounds won takes the match.', options: [{ id: '3', label: '3 rounds' }, { id: '5', label: '5 rounds' }] },
     ] },
-  { id: 'tug', category: 'expression', name: 'Tug of War', tagline: 'Two players, one puzzle. Answer first to pull the rope your way.', minPlayers: 2, maxPlayers: 2, theme: 'theme-tug', turnSeconds: 20, ready: true,
+  { id: 'tug', category: 'brain', name: 'Tug of War', tagline: 'Two players, one puzzle. Answer first to pull the rope your way.', minPlayers: 2, maxPlayers: 2, theme: 'theme-tug', turnSeconds: 20, ready: true,
     timerLabel: '20 seconds per puzzle',
     settings: [
       { id: 'kinds', label: 'Puzzles', hint: 'Pictures are photos and picture rebuses. Words are spelling, emoji, scrambles, missing vowels and patterns.', options: [{ id: 'all', label: 'All' }, { id: 'words', label: 'Words' }, { id: 'pictures', label: 'Pictures' }] },
@@ -119,7 +122,7 @@ export const ALL_GAMES: readonly GameInfo[] = [
     settings: [
       { id: 'puzzles', label: 'Puzzles', hint: 'Puzzles get harder as you go. The last one is worth double; ties go to sudden death.', options: [{ id: '8', label: '8 puzzles' }, { id: '12', label: '12 puzzles' }] },
     ] },
-  { id: 'lowbattery', category: 'expression', name: 'Low Battery', tagline: 'Light up the phrase before the phone dies.', minPlayers: 2, maxPlayers: 3, theme: 'theme-lowbattery', turnSeconds: 15, ready: true,
+  { id: 'lowbattery', category: 'brain', name: 'Low Battery', tagline: 'Light up the phrase before the phone dies.', minPlayers: 2, maxPlayers: 3, theme: 'theme-lowbattery', turnSeconds: 15, ready: true,
     humansOnly: true, timerLabel: '15 seconds per letter call',
     settings: [
       { id: 'level', label: 'Difficulty', hint: 'Medium: 7 bars, 25 a letter, solve 200 + 100 a bar. Challenging: 6 bars, 50 a letter, 400 + 100 a bar. Hard: 5 bars, 75 a letter, 600 + 100 a bar.', options: [{ id: 'medium', label: 'Medium' }, { id: 'challenging', label: 'Challenging' }, { id: 'hard', label: 'Hard' }] },
@@ -141,7 +144,7 @@ export const ALL_GAMES: readonly GameInfo[] = [
     settings: [
       { id: 'rounds', label: 'Words', hint: 'Most points after this many words wins.', options: [{ id: '3', label: '3 words' }, { id: '5', label: '5 words' }] },
     ] },
-  { id: 'bingo', category: 'cards', name: 'Bingo', tagline: 'Take turns calling. First to the pattern wins.', minPlayers: 2, maxPlayers: 4, theme: 'theme-bingo', turnSeconds: 10, ready: true,
+  { id: 'bingo', category: 'expression', name: 'Bingo', tagline: 'Take turns calling. First to the pattern wins.', minPlayers: 2, maxPlayers: 4, theme: 'theme-bingo', turnSeconds: 10, ready: true,
     settings: [
       { id: 'pattern', label: 'Win with', hint: 'Any row, column or diagonal; the four corners; or every square.', options: [{ id: 'line', label: 'A line' }, { id: 'corners', label: 'Four corners' }, { id: 'full', label: 'Full card' }] },
       { id: 'daub', label: 'Marking', hint: 'Automatic daubs every card and spots the winner. Mark it yourself: tap your own numbers and race to call Bingo! A false call sits you out until the next ball.', options: [{ id: 'auto', label: 'Automatic' }, { id: 'self', label: 'Mark it yourself' }] },
@@ -170,12 +173,12 @@ export const ALL_GAMES: readonly GameInfo[] = [
     { id: 'classics', label: 'Black American classics', hint: 'Soul Train line, durag, Sunday dinner, step show…' },
     { id: 'custom', label: 'Custom', hint: 'Type your own words below.' },
   ] },
-  { id: 'imposter', category: 'brain', name: 'Imposter', tagline: 'One of you is faking it. Find them.', minPlayers: 3, maxPlayers: 8, theme: 'theme-imposter', ready: true,
+  { id: 'imposter', category: 'expression', name: 'Imposter', tagline: 'One of you is faking it. Find them.', minPlayers: 3, maxPlayers: 8, theme: 'theme-imposter', ready: true,
     humansOnly: true, turnSeconds: 40, timerLabel: '40-second turn timer', variants: IMPOSTER_PACKS,
     settings: [
       { id: 'rounds', label: 'Rounds', hint: 'Everyone gets a turn as the imposter, or play a quick three.', options: [{ id: 'each', label: 'One each' }, { id: '3', label: 'Quick 3' }] },
     ] },
-  { id: 'mystery', category: 'brain', name: 'Murder Mystery', tagline: 'Someone here did it. Find out who.', minPlayers: 4, maxPlayers: 8, theme: 'theme-mystery', ready: true,
+  { id: 'mystery', category: 'expression', name: 'Murder Mystery', tagline: 'Someone here did it. Find out who.', minPlayers: 4, maxPlayers: 8, theme: 'theme-mystery', ready: true,
     humansOnly: true, turnSeconds: 60, timerLabel: '60-second turn timer', variants: CASE_OPTIONS },
   { id: 'cornered', category: 'board', name: 'Cornered', tagline: 'Corners only. Never sides.', minPlayers: 2, maxPlayers: 4, theme: 'theme-cornered', ready: true },
 ];

@@ -294,12 +294,13 @@ function FolderStack({ cat, onPick, onClose }: { cat: GameCategory; onPick: (g: 
  * It sits over the monogram, which shows through if the picture fails to load.
  */
 function Art({ game }: { game: GameInfo }) {
+  if (['stash', 'five-dice', 'solitaire'].includes(game.id)) return null;
   return <img className="cover-art" src={`/covers/${game.id}.webp`} alt="" loading="lazy" decoding="async" onError={(e) => e.currentTarget.remove()} />;
 }
 
 /** A monogram for a game cover: first letters of the first two words, or the first letter. */
 function markOf(g: GameInfo): string {
-  const symbols: Record<string, string> = { chess: '♞', holdem: '♣', 'hold-release': '♦' };
+  const symbols: Record<string, string> = { chess: '♞', holdem: '♣', 'hold-release': '♦', stash: '⚄', 'five-dice': '⚅', solitaire: '♠' };
   const symbol = symbols[g.id];
   if (symbol) return symbol;
   const all = g.name.replace(/[^A-Za-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
@@ -328,6 +329,6 @@ function Covers({ games, onPick }: { games: readonly GameInfo[]; onPick: (g: Gam
 }
 
 function Players({ game }: { game: GameInfo }) {
-  const text = game.minPlayers === game.maxPlayers ? `${game.minPlayers} players` : `${game.minPlayers}–${game.maxPlayers} players`;
+  const text = game.maxPlayers === 1 ? '1 player' : game.minPlayers === game.maxPlayers ? `${game.minPlayers} players` : `${game.minPlayers}–${game.maxPlayers} players`;
   return <span className="tile-players">{text}</span>;
 }

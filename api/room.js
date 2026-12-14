@@ -347,6 +347,265 @@ var PLAYER_COLOURS = [
 		hex: "#a6db4e"
 	}
 ];
+// src/games/fivedice/rules.ts
+var sum = (dice) => dice.reduce((total, value) => total + value, 0);
+var tally$1 = (dice) => Array.from({ length: 6 }, (_, i) => dice.filter((value) => value === i + 1).length);
+var set = (dice) => new Set(dice);
+var SCORE_CARDS = [
+	{
+		name: "Low numbers",
+		detail: "Add dice showing 1, 2 or 3",
+		score: (dice) => sum(dice.filter((n) => n <= 3))
+	},
+	{
+		name: "High numbers",
+		detail: "Add dice showing 4, 5 or 6",
+		score: (dice) => sum(dice.filter((n) => n >= 4))
+	},
+	{
+		name: "Two pairs",
+		detail: "Two different pairs score 20",
+		score: (dice) => tally$1(dice).filter((n) => n >= 2).length >= 2 ? 20 : 0
+	},
+	{
+		name: "Three plus two",
+		detail: "A triple and a pair score 28",
+		score: (dice) => tally$1(dice).includes(3) && tally$1(dice).includes(2) ? 28 : 0
+	},
+	{
+		name: "Four in a run",
+		detail: "Four consecutive values score 32",
+		score: (dice) => [
+			1,
+			2,
+			3
+		].some((start) => [
+			0,
+			1,
+			2,
+			3
+		].every((n) => set(dice).has(start + n))) ? 32 : 0
+	},
+	{
+		name: "Four alike",
+		detail: "Four or more alike score 36",
+		score: (dice) => tally$1(dice).some((n) => n >= 4) ? 36 : 0
+	},
+	{
+		name: "All alike",
+		detail: "Five matching dice score 50",
+		score: (dice) => set(dice).size === 1 ? 50 : 0
+	},
+	{
+		name: "Open total",
+		detail: "Add all five dice",
+		score: sum
+	}
+];
+var total$1 = (scores) => sum(scores.map((value) => value ?? 0));
+function status$1(s) {
+	if (s.scores.some((row) => row.includes(null))) return { kind: "playing" };
+	const totals = s.scores.map(total$1);
+	const high = Math.max(...totals);
+	return {
+		kind: "won",
+		winners: totals.flatMap((n, seat) => n === high ? [seat] : [])
+	};
+}
+function record(s, row, score) {
+	const scores = s.scores.map((sheet, seat) => seat === s.turn ? sheet.map((v, i) => i === row ? score : v) : sheet);
+	return {
+		scores,
+		dice: [],
+		rolls: 0,
+		turn: (s.turn + 1) % scores.length
+	};
+}
+function bestRow(s) {
+	return SCORE_CARDS.flatMap((card, i) => s.scores[s.turn][i] === null ? [{
+		i,
+		score: card.score(s.dice)
+	}] : []).reduce((best, next) => next.score > best.score ? next : best);
+}
+var fiveRules = {
+	id: "five-dice",
+	minPlayers: 1,
+	maxPlayers: 4,
+	setup: (count) => ({
+		scores: Array.from({ length: count }, () => Array(SCORE_CARDS.length).fill(null)),
+		turn: 0,
+		dice: [],
+		rolls: 0
+	}),
+	currentSeat: (s) => status$1(s).kind === "playing" ? s.turn : null,
+	legalMoves(s, seat) {
+		if (this.currentSeat(s) !== seat) return [];
+		const moves = [];
+		if (s.rolls < 3) for (let keep = 0; keep < (s.rolls ? 31 : 1); keep++) moves.push({
+			kind: "roll",
+			keep
+		});
+		if (s.rolls) s.scores[seat].forEach((value, row) => {
+			if (value === null) moves.push({
+				kind: "score",
+				row
+			});
+		});
+		return moves;
+	},
+	applyMove(s, seat, move, rng) {
+		if (!move || this.currentSeat(s) !== seat) throw new Error("Play on your turn");
+		if (move.kind === "roll" && Number.isInteger(move.keep) && move.keep >= 0 && move.keep < (s.rolls ? 31 : 1) && s.rolls < 3) {
+			const dice = Array.from({ length: 5 }, (_, i) => move.keep & 1 << i ? s.dice[i] : randomInt(rng, 6) + 1);
+			return {
+				state: {
+					...s,
+					dice,
+					rolls: s.rolls + 1
+				},
+				events: [{
+					kind: "roll",
+					seat
+				}]
+			};
+		}
+		if (move.kind === "score" && s.rolls && s.scores[seat]?.[move.row] === null && SCORE_CARDS[move.row]) {
+			const state = record(s, move.row, SCORE_CARDS[move.row].score(s.dice));
+			return {
+				state,
+				events: [{
+					kind: status$1(state).kind === "won" ? "win" : "score",
+					seat
+				}]
+			};
+		}
+		throw new Error("Choose a valid roll or an open score");
+	},
+	onTimeout(s) {
+		const row = s.rolls ? bestRow(s).i : s.scores[s.turn].indexOf(null);
+		return {
+			state: record(s, row, s.rolls ? SCORE_CARDS[row].score(s.dice) : 0),
+			events: []
+		};
+	},
+	status: status$1,
+	chooseMove(s, _seat, level) {
+		if (!s.rolls) return {
+			kind: "roll",
+			keep: 0
+		};
+		const best = bestRow(s);
+		if (s.rolls === 3 || best.score >= 24) return {
+			kind: "score",
+			row: best.i
+		};
+		if (level === "challenging" && s.scores[s.turn][4] === null) {
+			const widest = [
+				1,
+				2,
+				3
+			].map((start) => new Set([
+				start,
+				start + 1,
+				start + 2,
+				start + 3
+			].filter((n) => s.dice.includes(n)))).reduce((best, next) => next.size > best.size ? next : best);
+			if (widest.size === 3) return {
+				kind: "roll",
+				keep: s.dice.reduce((mask, n, i) => widest.has(n) && s.dice.indexOf(n) === i ? mask | 1 << i : mask, 0)
+			};
+		}
+		const counts = tally$1(s.dice);
+		const value = counts.indexOf(Math.max(...counts)) + 1;
+		const keep = s.dice.reduce((mask, n, i) => n === value ? mask | 1 << i : mask, 0);
+		return keep === 31 ? {
+			kind: "score",
+			row: best.i
+		} : {
+			kind: "roll",
+			keep
+		};
+	}
+};
+// src/games/stash/rules.ts
+var FACES = [
+	"L",
+	"R",
+	"S",
+	"•",
+	"•",
+	"•"
+];
+function status(s) {
+	const funded = s.cash.flatMap((amount, seat) => amount ? [seat] : []);
+	return funded.length === 1 ? {
+		kind: "won",
+		winners: funded
+	} : { kind: "playing" };
+}
+function nextSeat$1(cash, seat) {
+	for (let step = 1; step <= cash.length; step++) {
+		const next = (seat + step) % cash.length;
+		if (cash[next] > 0) return next;
+	}
+	return seat;
+}
+function settleRoll(s, faces) {
+	const { turn } = s;
+	if (status(s).kind !== "playing" || faces.length !== Math.min(3, s.cash[turn]) || faces.some((face) => !FACES.includes(face))) throw new Error("Invalid Stash roll");
+	const cash = [...s.cash];
+	const left = (turn + cash.length - 1) % cash.length;
+	const right = (turn + 1) % cash.length;
+	let pot = s.pot;
+	for (const face of faces) {
+		if (face === "•") continue;
+		cash[turn]--;
+		if (face === "S") pot++;
+		else cash[face === "L" ? left : right]++;
+	}
+	return {
+		cash,
+		pot,
+		turn: nextSeat$1(cash, turn),
+		last: {
+			seat: turn,
+			faces
+		}
+	};
+}
+var stashRules = {
+	id: "stash",
+	minPlayers: 3,
+	maxPlayers: 8,
+	setup: (count) => ({
+		cash: Array(count).fill(20),
+		pot: 0,
+		turn: 0,
+		last: null
+	}),
+	currentSeat: (s) => status(s).kind === "playing" ? s.turn : null,
+	legalMoves: (s, seat) => s.turn === seat && status(s).kind === "playing" ? ["roll"] : [],
+	applyMove(s, seat, move, rng) {
+		if (!this.legalMoves(s, seat).includes(move)) throw new Error("Roll on your turn");
+		const state = settleRoll(s, Array.from({ length: Math.min(3, s.cash[seat]) }, () => FACES[randomInt(rng, FACES.length)]));
+		return {
+			state,
+			events: [{
+				kind: status(state).kind === "won" ? "win" : "roll",
+				seat
+			}]
+		};
+	},
+	onTimeout: (s) => ({
+		state: {
+			...s,
+			turn: nextSeat$1(s.cash, s.turn)
+		},
+		events: []
+	}),
+	status,
+	chooseMove: () => "roll"
+};
 // src/games/uttt/rules.ts
 var TRAPS = [
 	"flip",
@@ -5706,6 +5965,8 @@ var DOMINO_TARGETS = [
 	6
 ];
 var ONLINE_GAME_IDS = [
+	"stash",
+	"five-dice",
 	"spades",
 	"ultimate-ttt",
 	"checkers",
@@ -46987,6 +47248,18 @@ function redactSketch(s, seat) {
 }
 var same = (state) => state;
 var ONLINE_GAMES = {
+	stash: {
+		rules: stashRules,
+		turnSeconds: 15,
+		options: () => ({}),
+		redact: same
+	},
+	"five-dice": {
+		rules: fiveRules,
+		turnSeconds: 30,
+		options: () => ({}),
+		redact: same
+	},
 	spades: {
 		rules: spadesRules,
 		turnSeconds: 15,
@@ -47413,12 +47686,43 @@ var ALL_GAMES = [
 	},
 	{
 		id: "ludi",
-		category: "dice",
+		category: "board",
 		name: "Ludi",
 		tagline: "Roll a six to come out. Send them home.",
 		minPlayers: 2,
 		maxPlayers: 4,
 		theme: "theme-ludi",
+		ready: true
+	},
+	{
+		id: "stash",
+		category: "dice",
+		name: "Left, Right, Stash It",
+		tagline: "Pass play cash left or right and be the last one to take the pot.",
+		minPlayers: 3,
+		maxPlayers: 8,
+		theme: "theme-dominoes",
+		ready: true
+	},
+	{
+		id: "five-dice",
+		category: "dice",
+		name: "Five Dice",
+		tagline: "Hold, reroll, and fill eight slots on your scorecard.",
+		minPlayers: 1,
+		maxPlayers: 4,
+		theme: "theme-dominoes",
+		turnSeconds: 30,
+		ready: true
+	},
+	{
+		id: "solitaire",
+		category: "cards",
+		name: "Solitaire",
+		tagline: "Deal a quiet solo game and build each suit from ace to king.",
+		minPlayers: 1,
+		maxPlayers: 1,
+		theme: "theme-gofish",
 		ready: true
 	},
 	{
@@ -47469,7 +47773,7 @@ var ALL_GAMES = [
 	},
 	{
 		id: "clockclash",
-		category: "expression",
+		category: "brain",
 		name: "Clock Clash",
 		tagline: "A chess clock for trivia. Answer right to pass the clock.",
 		minPlayers: 2,
@@ -47531,7 +47835,7 @@ var ALL_GAMES = [
 	},
 	{
 		id: "tug",
-		category: "expression",
+		category: "brain",
 		name: "Tug of War",
 		tagline: "Two players, one puzzle. Answer first to pull the rope your way.",
 		minPlayers: 2,
@@ -47667,7 +47971,7 @@ var ALL_GAMES = [
 	},
 	{
 		id: "lowbattery",
-		category: "expression",
+		category: "brain",
 		name: "Low Battery",
 		tagline: "Light up the phrase before the phone dies.",
 		minPlayers: 2,
@@ -47849,7 +48153,7 @@ var ALL_GAMES = [
 	},
 	{
 		id: "bingo",
-		category: "cards",
+		category: "expression",
 		name: "Bingo",
 		tagline: "Take turns calling. First to the pattern wins.",
 		minPlayers: 2,
@@ -48044,7 +48348,7 @@ var ALL_GAMES = [
 	},
 	{
 		id: "imposter",
-		category: "brain",
+		category: "expression",
 		name: "Imposter",
 		tagline: "One of you is faking it. Find them.",
 		minPlayers: 3,
@@ -48070,7 +48374,7 @@ var ALL_GAMES = [
 	},
 	{
 		id: "mystery",
-		category: "brain",
+		category: "expression",
 		name: "Murder Mystery",
 		tagline: "Someone here did it. Find out who.",
 		minPlayers: 4,

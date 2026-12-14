@@ -5,6 +5,9 @@
  */
 import { Component, Suspense, lazy, type ReactNode } from 'react';
 
+export const StashScreen = lazy(() => import('../games/stash/StashScreen').then((m) => ({ default: m.StashScreen })));
+export const FiveDiceScreen = lazy(() => import('../games/fivedice/FiveDiceScreen').then((m) => ({ default: m.FiveDiceScreen })));
+export const SolitaireScreen = lazy(() => import('../games/solitaire/SolitaireScreen').then((m) => ({ default: m.SolitaireScreen })));
 export const BingoScreen = lazy(() => import('../games/bingo/BingoScreen').then((m) => ({ default: m.BingoScreen })));
 export const CheckersScreen = lazy(() => import('../games/checkers/CheckersScreen').then((m) => ({ default: m.CheckersScreen })));
 export const CheckersTutorial = lazy(() => import('../games/checkers/Tutorial').then((m) => ({ default: m.CheckersTutorial })));

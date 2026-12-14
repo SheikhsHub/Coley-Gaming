@@ -25,13 +25,13 @@ describe('player identity', () => {
 });
 
 describe('game catalogue', () => {
-  it('lists the twenty-four games with Sketch It featured and Checkers visible, all within 1–4 players except the party games (up to 8)', () => {
-    expect(GAMES).toHaveLength(27);
+  it('lists 30 games with Sketch It featured and Checkers visible', () => {
+    expect(GAMES).toHaveLength(30);
     expect(GAMES.filter((g) => g.featured === 'lead').map((g) => g.id)).toEqual(['sketch']);
     expect(GAMES.filter((g) => g.featured === 'second').map((g) => g.id)).toEqual(['checkers']);
     for (const g of GAMES) {
       expect(g.minPlayers).toBeGreaterThanOrEqual(1);
-      expect(g.maxPlayers).toBeLessThanOrEqual(['imposter', 'mystery'].includes(g.id) ? 8 : 4);
+      expect(g.maxPlayers).toBeLessThanOrEqual(['imposter', 'mystery', 'stash'].includes(g.id) ? 8 : 4);
       expect(g.minPlayers).toBeLessThanOrEqual(g.maxPlayers);
     }
   });

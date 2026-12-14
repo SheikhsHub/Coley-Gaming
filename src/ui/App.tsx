@@ -10,7 +10,7 @@ import { localFixtureMode, onlineAvailable, roomCall } from '../online/client';
 import type { SeatView } from '../online/protocol';
 import { defaultProfile } from './players';
 import { Lobby } from './Lobby';
-import { GameLoader, UtttScreen, UtttTutorial, CheckersScreen, CheckersTutorial, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, LowBatteryScreen, GrammarScreen, MemoryVaultScreen, HiddenLinkScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, MorrisTutorial, GoScreen, GoTutorial, SketchScreen, SketchTutorial, CorneredScreen, CorneredTutorial, SpadesScreen, ImposterScreen, MysteryScreen, SpadesTutorial } from './screens';
+import { StashScreen, FiveDiceScreen, SolitaireScreen, GameLoader, UtttScreen, UtttTutorial, CheckersScreen, CheckersTutorial, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, LowBatteryScreen, GrammarScreen, MemoryVaultScreen, HiddenLinkScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, MorrisTutorial, GoScreen, GoTutorial, SketchScreen, SketchTutorial, CorneredScreen, CorneredTutorial, SpadesScreen, ImposterScreen, MysteryScreen, SpadesTutorial } from './screens';
 import { Setup, type SetupResult } from './Setup';
 import { RulesSheet } from './RulesSheet';
 import { StatsSheet } from './Stats';
@@ -87,7 +87,9 @@ export function App() {
         ? gameById(roomGame ?? screen.view.config.game)
         : undefined;
   const toSetup = (game: GameInfo) => {
-    if (game.id === 'war' || game.id === 'hold-release') setScreen({ name: 'war-playtest', fromWar: game.id === 'war' });
+    if (game.id === 'solitaire') {
+      setScreen({ name: 'play', game, round: Date.now(), setup: { profiles: [defaultProfile(0)], seats: [{ kind: 'human' }], timerOn: false } });
+    } else if (game.id === 'war' || game.id === 'hold-release') setScreen({ name: 'war-playtest', fromWar: game.id === 'war' });
     else if (game.id === 'chess' || game.id === 'holdem') setScreen({ name: game.id });
     else setScreen({ name: 'setup', game });
   };
@@ -166,7 +168,7 @@ export function App() {
               () => setScreen({ name: 'practice', game: screen.game }),
             )}
           {screen.name === 'practice' && practiceFor(screen.game, () => toSetup(screen.game))}
-          {screen.name === 'play' && playFor(screen.game, screen.setup, confirmLeave('Leave this game? It will end for everyone on this screen.', () => toSetup(screen.game)), sketchPrompts)}
+          {screen.name === 'play' && playFor(screen.game, screen.setup, confirmLeave('Leave this game? It will end for everyone on this screen.', screen.game.id === 'solitaire' ? toLobby : () => toSetup(screen.game)), sketchPrompts)}
         </GameLoader>
       )}
     </>
@@ -203,6 +205,12 @@ function playFor(game: GameInfo, setup: SetupResult, onExit: () => void, sketchP
       return <MorrisScreen {...common} />;
     case 'four':
       return <FourScreen {...common} />;
+    case 'stash':
+      return <StashScreen {...common} />;
+    case 'five-dice':
+      return <FiveDiceScreen {...common} />;
+    case 'solitaire':
+      return <SolitaireScreen onExit={onExit} />;
     case 'ludi':
       return <LudiScreen {...common} />;
     case 'hiddenlink':

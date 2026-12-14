@@ -1,3 +1,5 @@
+import { fiveRules } from '../games/fivedice/rules';
+import { stashRules } from '../games/stash/rules';
 /**
  * Per-game facts the room server needs: the rules, how to build options from
  * the host's setup, and what each seat may see.
@@ -59,6 +61,8 @@ export const HIDDEN_CARD = '??';
 const same = (state: unknown) => state;
 
 export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
+  stash: { rules: stashRules, turnSeconds: 15, options: () => ({}), redact: same },
+  'five-dice': { rules: fiveRules, turnSeconds: 30, options: () => ({}), redact: same },
   spades: {
     rules: spadesRules,
     turnSeconds: 15,

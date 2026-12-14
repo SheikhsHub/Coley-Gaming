@@ -4,7 +4,7 @@
   <g transform="translate(64 64) scale(.86) translate(-64 -64)">
     <rect x="36" y="36" width="56" height="56" rx="16" fill="#25242A"/>
     <circle cx="76" cy="19" r="12" fill="#25242A"/>
-    <circle cx="109" cy="76" r="12" fill="#B97613"/>
+    <circle cx="109" cy="76" r="12" fill="#F6DE86" stroke="#A76B13" stroke-width="1.5"/>
     <circle cx="52" cy="109" r="12" fill="#A19DA5"/>
     <circle cx="19" cy="52" r="12" fill="#E8478B"/>
   </g>

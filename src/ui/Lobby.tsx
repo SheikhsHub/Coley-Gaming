@@ -120,7 +120,7 @@ export function Lobby({ onPick, onCreateRoom, onJoin, onStats, intro }: { intro?
         <div className="shelves">
           <div className="featured-row">
             <button className={`tile featured ${featured.theme}`} onClick={() => onPick(featured)}>
-              <img className="featured-photo" src="/covers/sketch-feature.webp" alt="" fetchPriority="high" />
+              <img className="featured-photo" src="/covers/sketch.webp" alt="" fetchPriority="high" />
               <span className="tile-kicker">Featured tonight</span>
               <span className="tile-name">{featured.name}</span>
               <span className="tile-tag">{featured.tagline}</span>
@@ -290,11 +290,10 @@ function FolderStack({ cat, onPick, onClose }: { cat: GameCategory; onPick: (g: 
 }
 
 /**
- * A real picture of the game in play (public/covers, captured from the app).
+ * Illustrated game covers from the All Here Gemini Images collection.
  * It sits over the monogram, which shows through if the picture fails to load.
  */
 function Art({ game }: { game: GameInfo }) {
-  if (['stash', 'five-dice', 'solitaire'].includes(game.id)) return null;
   return <img className="cover-art" src={`/covers/${game.id}.webp`} alt="" loading="lazy" decoding="async" onError={(e) => e.currentTarget.remove()} />;
 }
 

@@ -501,7 +501,7 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
       <div className="wr-listhead">
         <h2>Players in room</h2>
         <span className="wr-rollcall">
-          <BrandMark size={34} filled={rollCallHeads(filled, seatsTotal)} accent />
+          <BrandMark size={34} filled={rollCallHeads(filled, seatsTotal)} />
           {filled} / {seatsTotal} seats
         </span>
       </div>

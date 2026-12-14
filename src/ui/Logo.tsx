@@ -1,4 +1,4 @@
-import { LOCKUP_WIDTH, WORDMARK_D, WORDMARK_SEAT_D } from './brandPaths';
+import { LOCKUP_WIDTH, WORDMARK_D } from './brandPaths';
 
 /**
  * All Here mark, variant B (docs/brand/README.md): four people at a square table, seen from above.
@@ -13,21 +13,21 @@ export const HEADS: readonly (readonly [number, number])[] = [
   [19, 52],
 ];
 
-/** Pink for the last arrival. In the app this is the lobby pink, not the pale brand blush, so it reads on light grounds. */
-const LAST = 'var(--pink, #e8478b)';
+const BRAND_PALETTE = {
+  table: '#25242A',
+  seats: ['#25242A', '#F6DE86', '#A19DA5', '#E8478B'],
+} as const;
 
 type MarkProps = {
   /** Heads present, 0-4. Missing heads draw as faint dashed seats. */
   filled?: number;
-  /** Paint the fourth head pink when all four are present. */
-  accent?: boolean;
   size?: number | string;
   className?: string;
   /** Accessible name. Omit for a decorative mark. */
   title?: string;
 };
 
-export function BrandMark({ filled = 4, accent = false, size = 32, className, title }: MarkProps) {
+export function BrandMark({ filled = 4, size = 32, className, title }: MarkProps) {
   const n = Math.max(0, Math.min(4, Math.floor(filled)));
   return (
     <svg
@@ -40,10 +40,10 @@ export function BrandMark({ filled = 4, accent = false, size = 32, className, ti
       aria-hidden={title ? undefined : true}
       focusable="false"
     >
-      <rect x={TABLE.x} y={TABLE.y} width={TABLE.size} height={TABLE.size} rx={TABLE.r} fill="currentColor" />
+      <rect x={TABLE.x} y={TABLE.y} width={TABLE.size} height={TABLE.size} rx={TABLE.r} fill={BRAND_PALETTE.table} />
       {HEADS.map(([cx, cy], i) =>
         i < n ? (
-          <circle key={i} className="brand-head in" cx={cx} cy={cy} r={12} fill={accent && n === 4 && i === 3 ? LAST : 'currentColor'} />
+          <circle key={i} className="brand-head in" cx={cx} cy={cy} r={12} fill={BRAND_PALETTE.seats[i]} />
         ) : (
           <circle key={i} className="brand-head out" cx={cx} cy={cy} r={11} fill="none" stroke="currentColor" strokeWidth={2} strokeDasharray="4 4" opacity={0.35} />
         ),
@@ -64,12 +64,11 @@ export function BrandLockup({ height = 40, className, intro = false }: { height?
       aria-label="All Here"
       focusable="false"
     >
-      <rect x={TABLE.x} y={TABLE.y} width={TABLE.size} height={TABLE.size} rx={TABLE.r} fill="currentColor" />
+      <rect x={TABLE.x} y={TABLE.y} width={TABLE.size} height={TABLE.size} rx={TABLE.r} fill={BRAND_PALETTE.table} />
       {HEADS.map(([cx, cy], i) => (
-        <circle key={i} className="brand-head" cx={cx} cy={cy} r={12} fill={intro && i === 3 ? LAST : 'currentColor'} />
+        <circle key={i} className="brand-head" cx={cx} cy={cy} r={12} fill={BRAND_PALETTE.seats[i]} />
       ))}
       <path d={WORDMARK_D} fill="currentColor" />
-      <path className="brand-chair" d={WORDMARK_SEAT_D} fill="#F6DE86" />
     </svg>
   );
 }

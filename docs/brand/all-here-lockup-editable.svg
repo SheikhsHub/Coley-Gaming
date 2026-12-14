@@ -2,8 +2,8 @@
   <title>All Here lockup B, editable text</title>
   <rect x="36" y="36" width="56" height="56" rx="16" fill="#25242A"/>
   <circle cx="76" cy="19" r="12" fill="#25242A"/>
-  <circle cx="109" cy="76" r="12" fill="#25242A"/>
-  <circle cx="52" cy="109" r="12" fill="#25242A"/>
-  <circle cx="19" cy="52" r="12" fill="#25242A"/>
+  <circle cx="109" cy="76" r="12" fill="#F6DE86"/>
+  <circle cx="52" cy="109" r="12" fill="#A19DA5"/>
+  <circle cx="19" cy="52" r="12" fill="#E8478B"/>
   <text x="146" y="92.946" font-family="Outfit, sans-serif" font-weight="700" font-size="82" letter-spacing="-2.05" fill="#25242A">All Here</text>
 </svg>

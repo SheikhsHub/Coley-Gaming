@@ -2052,7 +2052,7 @@ body:has(.dm-page) .mute {
   }
 }
 
-/* Gravity V1 identity and featured art */
+/* All Here identity and featured art */
 .lobby-head .lobby-brand { display: flex; margin-bottom: 6px; }
 .lobby-brand .brand-lockup { display: block; margin: 0; }
 .re-page .re-brand { display: block; margin: 12px 0 4px; }
@@ -2060,11 +2060,11 @@ body:has(.dm-page) .mute {
 .brand-head:nth-of-type(1) { --seat-y: -12px; --seat-delay: 80ms; }
 .brand-head:nth-of-type(2) { --seat-x: 12px; --seat-delay: 220ms; }
 .brand-head:nth-of-type(3) { --seat-y: 12px; --seat-delay: 360ms; }
-.brand-head:nth-of-type(4) { --seat-x: -12px; --seat-delay: 500ms; }
+.brand-head:nth-of-type(4) { --seat-x: -12px; --seat-delay: 500ms; --seat-duration: 380ms; }
 
 @media (prefers-reduced-motion: no-preference) {
   .wr-rollcall .brand-head.in,
-  .brand-intro .brand-head { animation: seat-arrival 190ms cubic-bezier(.2, .7, .3, 1) both; }
+  .brand-intro .brand-head { animation: seat-arrival var(--seat-duration, 190ms) cubic-bezier(.2, .7, .3, 1) both; }
   .brand-intro .brand-head { animation-delay: var(--seat-delay); }
 }
 @keyframes seat-arrival {
@@ -2072,12 +2072,18 @@ body:has(.dm-page) .mute {
 }
 .tile.featured { position: relative; overflow: hidden; isolation: isolate; background: #25242a; }
 .tile.featured .featured-photo,
-.tile.featured::before { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
-.tile.featured .featured-photo { object-fit: cover; object-position: 74% 56%; }
+.tile.featured::before { position: absolute; inset: 0; height: 100%; }
+.tile.featured .featured-photo {
+  inset-inline-start: auto;
+  width: 55%;
+  object-fit: cover;
+  object-position: center;
+  z-index: -2;
+}
 .tile.featured::before {
   z-index: -1;
   content: '';
-  background: linear-gradient(90deg, #25242af2 1%, #25242ae0 32%, #25242a8c 58%, transparent 91%);
+  background: linear-gradient(90deg, #25242a 42%, #25242ad9 48%, transparent 65%);
 }
 .tile.featured .tile-kicker { background: #f6de86; color: #25242a; }
 .tile.featured .tile-name { padding-right: 0; }

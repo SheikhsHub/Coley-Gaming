@@ -4,12 +4,14 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import indexHtml from '../index.html?raw';
 import manifest from '../public/site.webmanifest?raw';
+import favicon from '../public/favicon.svg?raw';
 import { Lobby } from '../src/ui/Lobby';
-import { BrandMark, HEADS, rollCallHeads } from '../src/ui/Logo';
+import { BrandLockup, BrandMark, HEADS, rollCallHeads } from '../src/ui/Logo';
 
 afterEach(cleanup);
 
 describe('All Here brand', () => {
+  const seatColors = ['#25242A', '#F6DE86', '#A19DA5', '#E8478B'];
   it('names the lobby heading All Here', () => {
     render(<Lobby onPick={() => {}} />);
     expect(screen.getByRole('heading', { level: 1, name: 'All Here' })).toBeTruthy();
@@ -40,15 +42,20 @@ describe('All Here brand', () => {
     expect(rollCallHeads(1, 8)).toBe(1);
   });
 
-  it('turns only the fourth head pink, and only when all four are present', () => {
-    const pinkCount = (el: HTMLElement) => [...el.querySelectorAll('circle')].filter((c) => c.getAttribute('fill')?.includes('--pink')).length;
-    const three = render(<BrandMark filled={3} accent />);
-    expect(pinkCount(three.container)).toBe(0);
-    expect(three.container.querySelectorAll('circle[stroke-dasharray]').length).toBe(1);
-    cleanup();
-    const full = render(<BrandMark filled={4} accent />);
-    const circles = [...full.container.querySelectorAll('circle')];
-    expect(pinkCount(full.container)).toBe(1);
-    expect(circles[3]!.getAttribute('fill')).toContain('--pink');
+  it('shows pink only at a full table and keeps the seats in brand order', () => {
+    const { container, rerender } = render(<BrandMark filled={3} />);
+    const colors = () => [...container.querySelectorAll('circle')].map((circle) => circle.getAttribute('fill'));
+    expect(colors()).toEqual([...seatColors.slice(0, 3), 'none']);
+    rerender(<BrandMark filled={4} />);
+    expect(colors()).toEqual(seatColors);
+  });
+
+  it('uses the same seats for the lockup and favicon and one fill for the full wordmark', () => {
+    const { container } = render(<BrandLockup intro />);
+    expect([...container.querySelectorAll('circle')].map((circle) => circle.getAttribute('fill'))).toEqual(seatColors);
+    expect([...container.querySelectorAll('path')].map((path) => path.getAttribute('fill'))).toEqual(['currentColor']);
+
+    const faviconSvg = new DOMParser().parseFromString(favicon, 'image/svg+xml');
+    expect([...faviconSvg.querySelectorAll('circle')].map((circle) => circle.getAttribute('fill'))).toEqual(seatColors);
   });
 });

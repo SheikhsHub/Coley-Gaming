@@ -27,6 +27,7 @@ export interface TableState {
 
 export interface Cascade {
   matched: number[];
+  longest: number;
   board: Item[];
   drops: Record<number, number>;
   needs: Counts[];
@@ -49,52 +50,63 @@ export function status(state: TableState) {
   return state.movesLeft === 0 ? 'lost' : 'playing';
 }
 
-export function lineIndices(slide: Pick<Slide, 'axis' | 'line'>): number[] {
-  return Array.from({ length: SIZE }, (_, i) => slide.axis === 'row' ? slide.line * SIZE + i : i * SIZE + slide.line);
+export function lineIndices(slide: Pick<Slide, 'axis' | 'line'>, size = SIZE): number[] {
+  return Array.from({ length: size }, (_, i) => slide.axis === 'row' ? slide.line * size + i : i * size + slide.line);
 }
 
 export function shifted(board: readonly Item[], slide: Slide): Item[] {
   const next = [...board];
-  const line = lineIndices(slide);
-  line.forEach((index, i) => { next[line[(i + slide.delta + SIZE) % SIZE]!] = board[index]!; });
+  const size = Math.sqrt(board.length);
+  const line = lineIndices(slide, size);
+  line.forEach((index, i) => { next[line[(i + slide.delta + size) % size]!] = board[index]!; });
   return next;
 }
 
 export function matches(board: readonly (Item | null)[]): number[] {
+  return matchInfo(board).matched;
+}
+
+function matchInfo(board: readonly (Item | null)[]) {
+  const size = Math.sqrt(board.length);
+  let longest = 0;
   const found = new Set<number>();
   function scan(line: number[]) {
     let first = 0;
     for (let end = 1; end <= line.length; end++) {
       const item = board[line[first]!];
       if (end < line.length && board[line[end]!] === item) continue;
-      if (item && end - first >= 3) line.slice(first, end).forEach((index) => found.add(index));
+      if (item && end - first >= 3) {
+        longest = Math.max(longest, end - first);
+        line.slice(first, end).forEach((index) => found.add(index));
+      }
       first = end;
     }
   }
-  for (let line = 0; line < SIZE; line++) {
-    scan(lineIndices({ axis: 'row', line }));
-    scan(lineIndices({ axis: 'column', line }));
+  for (let line = 0; line < size; line++) {
+    scan(lineIndices({ axis: 'row', line }, size));
+    scan(lineIndices({ axis: 'column', line }, size));
   }
-  return [...found].sort((a, b) => a - b);
+  return { matched: [...found].sort((a, b) => a - b), longest };
 }
 
 /** Refill at the top. New tiles don't create matches on insertion. Cascades come from pieces settling. */
 function refill(board: Item[], cleared: number[], state: TableState) {
+  const size = Math.sqrt(board.length);
   const gone = new Set(cleared);
-  const filled: (Item | null)[] = Array(SIZE * SIZE).fill(null);
+  const filled: (Item | null)[] = Array(board.length).fill(null);
   const drops: Record<number, number> = {};
   let rng = state.rng;
-  for (let col = 0; col < SIZE; col++) {
-    let dest = SIZE - 1;
-    for (let row = SIZE - 1; row >= 0; row--) {
-      const from = row * SIZE + col;
+  for (let col = 0; col < size; col++) {
+    let dest = size - 1;
+    for (let row = size - 1; row >= 0; row--) {
+      const from = row * size + col;
       if (gone.has(from)) continue;
-      const to = dest * SIZE + col;
+      const to = dest * size + col;
       filled[to] = board[from]!;
       if (row !== dest) drops[to] = dest - row;
       dest--;
     }
-    for (let row = dest; row >= 0; row--) drops[row * SIZE + col] = dest + 1;
+    for (let row = dest; row >= 0; row--) drops[row * size + col] = dest + 1;
   }
   for (let index = 0; index < filled.length; index++) {
     if (filled[index] !== null) continue;
@@ -108,15 +120,16 @@ function refill(board: Item[], cleared: number[], state: TableState) {
   return { board: filled as Item[], drops, rng };
 }
 
-export function takeTurn(state: TableState, slide: Slide) {
-  if (status(state) !== 'playing' || !Number.isInteger(slide.line) || slide.line < 0 || slide.line >= SIZE || Math.abs(slide.delta) !== 1 || (slide.axis !== 'row' && slide.axis !== 'column')) return null;
+export function takeTurn(state: TableState, slide: Slide, { unlimited = false } = {}) {
+  const size = Math.sqrt(state.board.length);
+  if (status(state) !== 'playing' || !Number.isInteger(slide.line) || slide.line < 0 || slide.line >= size || Math.abs(slide.delta) !== 1 || (slide.axis !== 'row' && slide.axis !== 'column')) return null;
   const moved = shifted(state.board, slide);
   if (moved.every((item, i) => item === state.board[i])) return null;
-  let next = { ...state, board: moved, movesLeft: state.movesLeft - 1 };
+  let next = { ...state, board: moved, movesLeft: unlimited ? state.movesLeft : state.movesLeft - 1 };
   const cascades: Cascade[] = [];
   // The ceiling also bounds the work and animation time if a rare refill keeps chaining.
   while (cascades.length < 12) {
-    const matched = matches(next.board);
+    const { matched, longest } = matchInfo(next.board);
     if (!matched.length) break;
     const needs = next.needs.map((seat) => ({ ...seat }));
     for (const cell of matched) {
@@ -125,7 +138,7 @@ export function takeTurn(state: TableState, slide: Slide) {
       if (ready) ready[item]--;
     }
     const { board, drops, rng } = refill(next.board, matched, next);
-    cascades.push({ matched, board, drops, needs });
+    cascades.push({ matched, longest, board, drops, needs });
     next = { ...next, board, needs, rng };
     if (status(next) === 'won') break;
   }

@@ -39,6 +39,8 @@ export interface Transition<S> {
 export interface MoveContext {
   /** Time left on the mover's clock, or undefined when their turn is untimed (computer seats). */
   remainingMs?: number;
+  /** Timestamp from the session clock, in milliseconds. */
+  now?: number;
 }
 
 export interface GameRules<S, M, O = Record<string, never>> {
@@ -46,7 +48,7 @@ export interface GameRules<S, M, O = Record<string, never>> {
   minPlayers: number;
   maxPlayers: number;
 
-  setup(playerCount: number, options: O, rng: Rng): S;
+  setup(playerCount: number, options: O, rng: Rng, now?: number): S;
 
   /** Seat whose turn it is, or null when the game is over. */
   currentSeat(state: S): Seat | null;
@@ -61,7 +63,7 @@ export interface GameRules<S, M, O = Record<string, never>> {
    * loses that turn"; a game where skipping is impossible must say what
    * happens instead.
    */
-  onTimeout(state: S, seat: Seat): Transition<S>;
+  onTimeout(state: S, seat: Seat, now?: number): Transition<S>;
 
   status(state: S): GameStatus;
 
@@ -83,6 +85,9 @@ export interface GameRules<S, M, O = Record<string, never>> {
    * whatever the timer switch says.
    */
   turnMs?(state: S): number;
+
+  /** Next absolute expiry when the game owns independent player clocks. */
+  nextDeadline?(state: S): number | null;
 
   /** Optional reaction time for a computer seat. */
   computerDelayMs?(state: S): number;

@@ -33,6 +33,7 @@ import { spadesRules, type SpadesState } from '../games/spades/rules';
 import { imposterRules, redactImposter, type ImposterState } from '../games/imposter/rules';
 import { mysteryRules, redactMystery, type MysteryState } from '../games/mystery/rules';
 import { redactSketch, sketchRoomOptions, sketchRoomRules, type SketchRoomState } from '../games/sketch/room';
+import { dashRoomRules, dashView, type DashRace } from '../games/settable/dashRules';
 import type { OnlineGameId, RoomConfig } from './protocol';
 
 export interface OnlineGame {
@@ -61,6 +62,14 @@ export const HIDDEN_CARD = '??';
 const same = (state: unknown) => state;
 
 export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
+  settable: {
+    rules: dashRoomRules,
+    turnSeconds: 60,
+    options: () => ({}),
+    redact: (state, seat) => dashView(state as DashRace, seat),
+    humansOnly: true,
+    concurrent: true,
+  },
   stash: { rules: stashRules, turnSeconds: 15, options: () => ({}), redact: same },
   'five-dice': { rules: fiveRules, turnSeconds: 30, options: () => ({}), redact: same },
   spades: {

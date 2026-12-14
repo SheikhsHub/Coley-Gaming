@@ -104,7 +104,7 @@ export const ALL_GAMES: readonly GameInfo[] = [
       // New games are six love or partners, both to six hands. Older rooms saved with 3 or 1 hands still load and play.
       { id: 'partners', label: 'Mode', hint: 'Six love: everyone for themselves, first to win six hands. Partners: four players, partners sit across (Players 1 & 3 against 2 & 4), first team to six hands.', options: [{ id: 'off', label: 'Six love' }, { id: 'on', label: 'Partners (4 players)' }] },
     ] },
-  { id: 'settable', category: 'brain', name: 'Set the Table', tagline: 'Slide a row. Make a match. Serve every seat.', minPlayers: 1, maxPlayers: 1, selfPaced: true, theme: 'theme-settable', ready: true },
+  { id: 'settable', category: 'brain', name: 'Set the Table', tagline: 'Slide a row. Make a match. Serve every seat.', minPlayers: 2, maxPlayers: 4, humansOnly: true, alwaysTimed: true, theme: 'theme-settable', ready: true },
   { id: 'hiddenlink', category: 'brain', name: 'Hidden Link', tagline: 'Twelve tiles, four hidden groups of three.', minPlayers: 2, maxPlayers: 4, theme: 'theme-hiddenlink', turnSeconds: 90, ready: true,
     settings: [
       { id: 'puzzles', label: 'Puzzles', hint: 'They climb from medium to hard. Ties go to sudden death.', options: [{ id: '6', label: '6 puzzles' }, { id: '4', label: '4 puzzles' }] },

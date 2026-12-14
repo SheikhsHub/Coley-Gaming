@@ -5,6 +5,7 @@
  */
 import { Component, Suspense, lazy, type ReactNode } from 'react';
 
+export const DashRoomScreen = lazy(() => import('../games/settable/DashScreen').then((m) => ({ default: m.DashRoomScreen })));
 export const StashScreen = lazy(() => import('../games/stash/StashScreen').then((m) => ({ default: m.StashScreen })));
 export const FiveDiceScreen = lazy(() => import('../games/fivedice/FiveDiceScreen').then((m) => ({ default: m.FiveDiceScreen })));
 export const SolitaireScreen = lazy(() => import('../games/solitaire/SolitaireScreen').then((m) => ({ default: m.SolitaireScreen })));

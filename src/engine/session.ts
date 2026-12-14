@@ -31,7 +31,7 @@ export function startSession<S, M, O>(
   if (seats.length < rules.minPlayers || seats.length > rules.maxPlayers) {
     throw new Error(`${rules.id} needs ${rules.minPlayers}-${rules.maxPlayers} players`);
   }
-  const game = rules.setup(seats.length, options, rng);
+  const game = rules.setup(seats.length, options, rng, now);
   return resync(rules, { game, seats, timer, timedSeat: null, status: rules.status(game), lastEvents: [] }, now);
 }
 
@@ -40,6 +40,9 @@ function resync<S, M, O>(rules: GameRules<S, M, O>, s: SessionState<S>, now: num
   const status = rules.status(s.game);
   const seat = status.kind === 'playing' ? rules.currentSeat(s.game) : null;
   if (seat === null) return { ...s, status, timedSeat: null, timedKey: undefined, timer: stopTurn(s.timer) };
+  if (rules.nextDeadline) {
+    return { ...s, status, timedSeat: seat, timer: { ...s.timer, enabled: true, deadline: rules.nextDeadline(s.game) } };
+  }
   const key = rules.turnKey?.(s.game);
   // Same turn still running (e.g. a stroke or a guess mid-round): keep the clock.
   if (key !== undefined && key === s.timedKey && seat === s.timedSeat && s.timer.deadline !== null) return { ...s, status };
@@ -62,7 +65,7 @@ export function playMove<S, M, O>(
   if (s.status.kind !== 'playing') throw new Error('game is over');
   if (!mayMove(rules, s.game, seat)) throw new Error(`not seat ${seat}'s turn`);
   const remainingMs = s.timedSeat === seat && s.timer.deadline !== null ? Math.max(0, s.timer.deadline - now) : undefined;
-  const t = rules.applyMove(s.game, seat, move, rng, { remainingMs });
+  const t = rules.applyMove(s.game, seat, move, rng, { remainingMs, now });
   return resync(rules, { ...s, game: t.state, lastEvents: t.events }, now);
 }
 
@@ -75,7 +78,7 @@ export function mayMove<S, M, O>(rules: GameRules<S, M, O>, game: S, seat: Seat)
 export function tick<S, M, O>(rules: GameRules<S, M, O>, s: SessionState<S>, now: number): SessionState<S> {
   if (s.status.kind !== 'playing' || s.timedSeat === null || !isExpired(s.timer, now)) return s;
   const seat = s.timedSeat;
-  const t = rules.onTimeout(s.game, seat);
+  const t = rules.onTimeout(s.game, seat, now);
   const events: GameEvent[] = [{ kind: 'timeout', seat }, ...t.events];
   return resync(rules, { ...s, game: t.state, lastEvents: events }, now);
 }

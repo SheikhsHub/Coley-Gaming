@@ -175,6 +175,7 @@ export function useOnlineGame<S, M>(handle: OnlineHandle, soundFor: (e: GameEven
   const seat = playing ? view.turnSeat : null;
   return {
     session,
+    now,
     seat,
     isHumanTurn: seat !== null && seat === mySeat,
     paused: playing && now < view.resumeAt,

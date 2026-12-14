@@ -41,7 +41,7 @@ function isExpired(timer, now) {
 // src/engine/session.ts
 function startSession(rules, seats, options, timer, rng, now) {
 	if (seats.length < rules.minPlayers || seats.length > rules.maxPlayers) throw new Error(`${rules.id} needs ${rules.minPlayers}-${rules.maxPlayers} players`);
-	const game = rules.setup(seats.length, options, rng);
+	const game = rules.setup(seats.length, options, rng, now);
 	return resync(rules, {
 		game,
 		seats,
@@ -61,6 +61,16 @@ function resync(rules, s, now) {
 		timedSeat: null,
 		timedKey: void 0,
 		timer: stopTurn(s.timer)
+	};
+	if (rules.nextDeadline) return {
+		...s,
+		status,
+		timedSeat: seat,
+		timer: {
+			...s.timer,
+			enabled: true,
+			deadline: rules.nextDeadline(s.game)
+		}
 	};
 	const key = rules.turnKey?.(s.game);
 	if (key !== void 0 && key === s.timedKey && seat === s.timedSeat && s.timer.deadline !== null) return {
@@ -87,7 +97,10 @@ function playMove(rules, s, seat, move, rng, now) {
 	if (s.status.kind !== "playing") throw new Error("game is over");
 	if (!mayMove(rules, s.game, seat)) throw new Error(`not seat ${seat}'s turn`);
 	const remainingMs = s.timedSeat === seat && s.timer.deadline !== null ? Math.max(0, s.timer.deadline - now) : void 0;
-	const t = rules.applyMove(s.game, seat, move, rng, { remainingMs });
+	const t = rules.applyMove(s.game, seat, move, rng, {
+		remainingMs,
+		now
+	});
 	return resync(rules, {
 		...s,
 		game: t.state,
@@ -102,7 +115,7 @@ function mayMove(rules, game, seat) {
 function tick(rules, s, now) {
 	if (s.status.kind !== "playing" || s.timedSeat === null || !isExpired(s.timer, now)) return s;
 	const seat = s.timedSeat;
-	const t = rules.onTimeout(s.game, seat);
+	const t = rules.onTimeout(s.game, seat, now);
 	const events = [{
 		kind: "timeout",
 		seat
@@ -411,10 +424,10 @@ var SCORE_CARDS = [
 		score: sum
 	}
 ];
-var total$1 = (scores) => sum(scores.map((value) => value ?? 0));
-function status$1(s) {
+var total$2 = (scores) => sum(scores.map((value) => value ?? 0));
+function status$2(s) {
 	if (s.scores.some((row) => row.includes(null))) return { kind: "playing" };
-	const totals = s.scores.map(total$1);
+	const totals = s.scores.map(total$2);
 	const high = Math.max(...totals);
 	return {
 		kind: "won",
@@ -446,7 +459,7 @@ var fiveRules = {
 		dice: [],
 		rolls: 0
 	}),
-	currentSeat: (s) => status$1(s).kind === "playing" ? s.turn : null,
+	currentSeat: (s) => status$2(s).kind === "playing" ? s.turn : null,
 	legalMoves(s, seat) {
 		if (this.currentSeat(s) !== seat) return [];
 		const moves = [];
@@ -483,7 +496,7 @@ var fiveRules = {
 			return {
 				state,
 				events: [{
-					kind: status$1(state).kind === "won" ? "win" : "score",
+					kind: status$2(state).kind === "won" ? "win" : "score",
 					seat
 				}]
 			};
@@ -497,7 +510,7 @@ var fiveRules = {
 			events: []
 		};
 	},
-	status: status$1,
+	status: status$2,
 	chooseMove(s, _seat, level) {
 		if (!s.rolls) return {
 			kind: "roll",
@@ -565,7 +578,7 @@ var FACES = [
 	"•",
 	"•"
 ];
-function status(s) {
+function status$1(s) {
 	if (s.delivered) return { kind: "playing" };
 	const funded = s.cash.flatMap((amount, seat) => amount ? [seat] : []);
 	return funded.length === 1 ? {
@@ -577,7 +590,7 @@ function neighbor(seat, count, face) {
 	return (seat + count + (face === "L" ? -1 : 1)) % count;
 }
 function startRoll(s, faces) {
-	if (s.delivered || status(s).kind !== "playing" || faces.length !== Math.min(3, s.cash[s.turn]) || faces.some((face) => !FACES.includes(face))) throw new Error("Invalid Stash roll");
+	if (s.delivered || status$1(s).kind !== "playing" || faces.length !== Math.min(3, s.cash[s.turn]) || faces.some((face) => !FACES.includes(face))) throw new Error("Invalid Stash roll");
 	return {
 		...s,
 		last: {
@@ -624,7 +637,7 @@ var stashRules = {
 		last: null,
 		round: 0
 	}),
-	currentSeat: (s) => status(s).kind === "playing" ? s.turn : null,
+	currentSeat: (s) => status$1(s).kind === "playing" ? s.turn : null,
 	legalMoves(s, seat) {
 		if (this.currentSeat(s) !== seat) return [];
 		if (!s.delivered) return ["roll"];
@@ -651,7 +664,7 @@ var stashRules = {
 			return {
 				state,
 				events: [{
-					kind: status(state).kind === "won" ? "win" : "pass",
+					kind: status$1(state).kind === "won" ? "win" : "pass",
 					seat
 				}]
 			};
@@ -671,7 +684,7 @@ var stashRules = {
 		state: s,
 		events: []
 	}),
-	status,
+	status: status$1,
 	chooseMove(s, seat) {
 		const move = this.legalMoves(s, seat)[0];
 		if (!move) throw new Error("No Stash move available.");
@@ -817,19 +830,19 @@ function legalMoves$17(s) {
 	}
 	return out;
 }
-function nextSeat(s, from) {
+function nextSeat$1(s, from) {
 	return (from + 1) % s.players;
 }
 /** Passes the turn on, consuming any "skip next turn" penalties. */
 function advanceTurn(s, events) {
-	let seat = nextSeat(s, s.turn);
+	let seat = nextSeat$1(s, s.turn);
 	for (let guard = 0; guard < s.players && s.skipNext[seat]; guard++) {
 		s.skipNext[seat] = false;
 		events.push({
 			kind: "skipped",
 			seat
 		});
-		seat = nextSeat(s, seat);
+		seat = nextSeat$1(s, seat);
 	}
 	s.turn = seat;
 }
@@ -896,7 +909,7 @@ function applyMove$23(state, seat, cell, rng) {
 			cell,
 			trap
 		});
-		if (trap === "flip") s.cells[cell] = nextSeat(s, seat);
+		if (trap === "flip") s.cells[cell] = nextSeat$1(s, seat);
 		else if (trap === "wipe") s.cells[cell] = null;
 		else s.skipNext[seat] = true;
 	}
@@ -1010,7 +1023,7 @@ function scoreMove(s, cell, seat) {
 	if (wouldWinBoard(s, cell, seat)) score += 300;
 	for (let o = 0; o < s.players; o++) if (o !== seat && wouldWinBoard(s, cell, o)) score += 200;
 	const target = localOf(cell);
-	const opp = nextSeat(s, seat);
+	const opp = nextSeat$1(s, seat);
 	const after = s.boards.slice();
 	if (wouldWinBoard(s, cell, seat)) after[boardOf$1(cell)] = seat;
 	if (after[target] !== null) score -= 120;
@@ -6207,6 +6220,7 @@ var DOMINO_TARGETS = [
 	6
 ];
 var ONLINE_GAME_IDS = [
+	"settable",
 	"stash",
 	"five-dice",
 	"spades",
@@ -44110,7 +44124,7 @@ var bingoRules = {
 	}
 };
 var pips = (t) => t.split("-").map(Number);
-var total = (h) => h.reduce((n, t) => n + pips(t)[0] + pips(t)[1], 0);
+var total$1 = (h) => h.reduce((n, t) => n + pips(t)[0] + pips(t)[1], 0);
 var isDouble = (t) => pips(t)[0] === pips(t)[1];
 function makeSet() {
 	const out = [];
@@ -44201,7 +44215,7 @@ function teamOf(s, seat) {
 	return s.partners ? [seat % 2, seat % 2 + 2] : [seat];
 }
 function endHand(s, domino, events, rng) {
-	const counts = s.hands.map(total);
+	const counts = s.hands.map(total$1);
 	let winner = domino;
 	if (winner === null) {
 		const low = Math.min(...counts);
@@ -47712,8 +47726,522 @@ function redactSketch(s, seat) {
 		skipAvailable: seat === s.drawer && canSkipWord(s)
 	};
 }
+var ITEMS = [
+	"P",
+	"C",
+	"N",
+	"B"
+];
+var emptyCounts = () => ({
+	P: 0,
+	C: 0,
+	N: 0,
+	B: 0
+});
+var total = (counts) => ITEMS.reduce((n, item) => n + counts[item], 0);
+function start(puzzle) {
+	const palette = puzzle.palette ?? ITEMS;
+	const remap = (item) => palette[ITEMS.indexOf(item)];
+	return {
+		board: puzzle.rows.flatMap((row) => [...row]).map(remap),
+		needs: puzzle.seats.map((seat) => {
+			const counts = emptyCounts();
+			for (const item of seat) counts[remap(item)]++;
+			return counts;
+		}),
+		movesLeft: puzzle.moves,
+		rng: puzzle.seed >>> 0,
+		palette
+	};
+}
+function status(state) {
+	if (state.needs.every((need) => total(need) === 0)) return "won";
+	return state.movesLeft === 0 ? "lost" : "playing";
+}
+function lineIndices(slide, size = 5) {
+	return Array.from({ length: size }, (_, i) => slide.axis === "row" ? slide.line * size + i : i * size + slide.line);
+}
+function shifted(board, slide) {
+	const next = [...board];
+	const size = Math.sqrt(board.length);
+	const line = lineIndices(slide, size);
+	line.forEach((index, i) => {
+		next[line[(i + slide.delta + size) % size]] = board[index];
+	});
+	return next;
+}
+function matches(board) {
+	return matchInfo(board).matched;
+}
+function matchInfo(board) {
+	const size = Math.sqrt(board.length);
+	let longest = 0;
+	const found = /* @__PURE__ */ new Set();
+	function scan(line) {
+		let first = 0;
+		for (let end = 1; end <= line.length; end++) {
+			const item = board[line[first]];
+			if (end < line.length && board[line[end]] === item) continue;
+			if (item && end - first >= 3) {
+				longest = Math.max(longest, end - first);
+				line.slice(first, end).forEach((index) => found.add(index));
+			}
+			first = end;
+		}
+	}
+	for (let line = 0; line < size; line++) {
+		scan(lineIndices({
+			axis: "row",
+			line
+		}, size));
+		scan(lineIndices({
+			axis: "column",
+			line
+		}, size));
+	}
+	return {
+		matched: [...found].sort((a, b) => a - b),
+		longest
+	};
+}
+/** Refill at the top. New tiles don't create matches on insertion. Cascades come from pieces settling. */
+function refill(board, cleared, state) {
+	const size = Math.sqrt(board.length);
+	const gone = new Set(cleared);
+	const filled = Array(board.length).fill(null);
+	const drops = {};
+	let rng = state.rng;
+	for (let col = 0; col < size; col++) {
+		let dest = size - 1;
+		for (let row = size - 1; row >= 0; row--) {
+			const from = row * size + col;
+			if (gone.has(from)) continue;
+			const to = dest * size + col;
+			filled[to] = board[from];
+			if (row !== dest) drops[to] = dest - row;
+			dest--;
+		}
+		for (let row = dest; row >= 0; row--) drops[row * size + col] = dest + 1;
+	}
+	for (let index = 0; index < filled.length; index++) {
+		if (filled[index] !== null) continue;
+		rng = Math.imul(rng, 1664525) + 0x3c6ef35f >>> 0;
+		const offset = (rng >>> 16) % ITEMS.length;
+		for (let k = 0; k < ITEMS.length; k++) {
+			filled[index] = state.palette[(offset + k) % ITEMS.length];
+			if (!matches(filled).includes(index)) break;
+		}
+	}
+	return {
+		board: filled,
+		drops,
+		rng
+	};
+}
+function takeTurn(state, slide, { unlimited = false } = {}) {
+	const size = Math.sqrt(state.board.length);
+	if (status(state) !== "playing" || !Number.isInteger(slide.line) || slide.line < 0 || slide.line >= size || Math.abs(slide.delta) !== 1 || slide.axis !== "row" && slide.axis !== "column") return null;
+	const moved = shifted(state.board, slide);
+	if (moved.every((item, i) => item === state.board[i])) return null;
+	let next = {
+		...state,
+		board: moved,
+		movesLeft: unlimited ? state.movesLeft : state.movesLeft - 1
+	};
+	const cascades = [];
+	while (cascades.length < 12) {
+		const { matched, longest } = matchInfo(next.board);
+		if (!matched.length) break;
+		const needs = next.needs.map((seat) => ({ ...seat }));
+		for (const cell of matched) {
+			const item = next.board[cell];
+			const ready = needs.find((seat) => seat[item] > 0);
+			if (ready) ready[item]--;
+		}
+		const { board, drops, rng } = refill(next.board, matched, next);
+		cascades.push({
+			matched,
+			longest,
+			board,
+			drops,
+			needs
+		});
+		next = {
+			...next,
+			board,
+			needs,
+			rng
+		};
+		if (status(next) === "won") break;
+	}
+	return {
+		moved,
+		cascades,
+		next
+	};
+}
+// src/games/settable/dashPuzzles.ts
+var DASH_PUZZLES = [
+	{
+		rows: [
+			"BPBBCC",
+			"NBPCPP",
+			"CNNBPP",
+			"CNCBBN",
+			"NBNPNC",
+			"BBPPCB"
+		],
+		seats: ["CB", "BN"],
+		seed: 0xfeb5ccd
+	},
+	{
+		rows: [
+			"PBBPNB",
+			"CCNNCB",
+			"PPCBPC",
+			"NCPCBC",
+			"NBBCNB",
+			"PNNPNN"
+		],
+		seats: ["PNN", "CCB"],
+		seed: 403523442
+	},
+	{
+		rows: [
+			"PPNCNP",
+			"BPPBCP",
+			"NCPBBN",
+			"PCNCPB",
+			"NBPBBN",
+			"PCCBCP"
+		],
+		seats: ["NCCP", "PCCB"],
+		seed: 0xcdbaf03e
+	},
+	{
+		rows: [
+			"PBPNBC",
+			"PNNCCB",
+			"CNCNNB",
+			"PCBCBN",
+			"NPNBNC",
+			"CPCBBN"
+		],
+		seats: ["PPP", "PBB"],
+		seed: 0xc68ca304
+	},
+	{
+		rows: [
+			"PCCNNB",
+			"BCBNCB",
+			"CPCBBN",
+			"BBNNBB",
+			"CCBPPC",
+			"NCCPPB"
+		],
+		seats: ["PPPPB", "BCCB"],
+		seed: 0x8771a6bf
+	},
+	{
+		rows: [
+			"CNCCNC",
+			"BCCBNP",
+			"CPBNPP",
+			"CNPNCN",
+			"BCCBPB",
+			"NPPNPB"
+		],
+		seats: ["NNNNCC", "CCPPB"],
+		seed: 375846709
+	},
+	{
+		rows: [
+			"BPPBPP",
+			"PNNPBP",
+			"CBPCBB",
+			"BBCNPC",
+			"BCNCBC",
+			"CBBCCP"
+		],
+		seats: ["CP", "PB"],
+		seed: 0xc6e8fa36
+	},
+	{
+		rows: [
+			"BCBPPN",
+			"NCNPBP",
+			"PNBBCC",
+			"CPCPCC",
+			"CCNBNP",
+			"BPBPNP"
+		],
+		seats: ["BCC", "CC"],
+		seed: 0x9556d581
+	},
+	{
+		rows: [
+			"PPNNPC",
+			"NNCBNB",
+			"BNPBCP",
+			"NCPCBN",
+			"PBCPCN",
+			"CCBBCP"
+		],
+		seats: ["PPPPNN", "NNNNB"],
+		seed: 854819799
+	},
+	{
+		rows: [
+			"NNBNPP",
+			"NPNCBN",
+			"BNCBPC",
+			"BBCNBB",
+			"CPPBBC",
+			"BNPPCB"
+		],
+		seats: ["CB", "BN"],
+		seed: 0x44d27198
+	},
+	{
+		rows: [
+			"NNBPPB",
+			"BBCNNB",
+			"CNNBPN",
+			"CNCBNP",
+			"BPNPNP",
+			"CCNCPN"
+		],
+		seats: ["PPPPN", "NNNN"],
+		seed: 0xb61e1cdf
+	},
+	{
+		rows: [
+			"PPNPCB",
+			"PPBBCP",
+			"NCPNBB",
+			"NPPCBC",
+			"BCBPNP",
+			"PCNPBN"
+		],
+		seats: ["CCCCPP", "BBBBP"],
+		seed: 0x831046a3
+	},
+	{
+		rows: [
+			"CNNCBN",
+			"BBCCBN",
+			"PPNBPP",
+			"PCBCCP",
+			"CCPPNN",
+			"PNNPPC"
+		],
+		seats: ["PPPP", "CCC"],
+		seed: 34561651
+	},
+	{
+		rows: [
+			"CBNBNP",
+			"BPCNNC",
+			"BCNPPN",
+			"NNBPCP",
+			"CPCCBN",
+			"NPCCBC"
+		],
+		seats: ["PPPPC", "CBBN"],
+		seed: 899988187
+	},
+	{
+		rows: [
+			"PCNNBP",
+			"BNPNBP",
+			"NBBPCN",
+			"NBBPNB",
+			"CCNCNC",
+			"PNBPCC"
+		],
+		seats: ["BBBBC", "CNNNN"],
+		seed: 737081800
+	},
+	{
+		rows: [
+			"BBNBPC",
+			"PCNCCB",
+			"PNBPPN",
+			"CPNPPN",
+			"NNCCNC",
+			"PCCNPN"
+		],
+		seats: ["NNNN", "NCC"],
+		seed: 917479025
+	}
+];
+function dashPuzzle(seed, index) {
+	const cycle = Math.floor(index / DASH_PUZZLES.length);
+	const rng = seededRng(seed ^ Math.imul(cycle + 1, 0x9e3779b1));
+	const order = shuffle$2(DASH_PUZZLES, rng);
+	return {
+		...order[index % order.length],
+		title: `Table ${index + 1}`,
+		moves: 1,
+		palette: shuffle$2(ITEMS, rng)
+	};
+}
+// src/games/settable/dashRules.ts
+var DASH_DURATION_MS = 6e4;
+var DASH_ROOM_COUNTDOWN_MS = 6e3;
+function createDash(players, seed, startsAt) {
+	const table = start(dashPuzzle(seed, 0));
+	return {
+		seed,
+		startsAt,
+		players: Array.from({ length: players }, () => ({
+			table,
+			goals: table.needs,
+			sequence: 0,
+			deadline: startsAt + DASH_DURATION_MS,
+			finished: false,
+			tables: 0,
+			points: 0,
+			streak: 0,
+			bestStreak: 0
+		}))
+	};
+}
+function dashBonus(longest) {
+	return longest >= 6 ? 30 : longest === 5 ? 15 : longest === 4 ? 10 : 0;
+}
+function dashStatus(race) {
+	if (race.players.some((player) => !player.finished)) return { kind: "playing" };
+	const best = [...race.players].sort(compareDash)[0];
+	return {
+		kind: "won",
+		winners: race.players.flatMap((player, seat) => compareDash(player, best) === 0 ? [seat] : [])
+	};
+}
+function compareDash(a, b) {
+	return b.tables - a.tables || b.points - a.points;
+}
+function dashView(race, seat) {
+	return {
+		startsAt: race.startsAt,
+		player: seat === null ? null : race.players[seat] ?? null,
+		standings: race.players.map(({ deadline, finished, tables, points, streak, bestStreak }) => ({
+			deadline,
+			finished,
+			tables,
+			points,
+			streak,
+			bestStreak
+		}))
+	};
+}
+function expireDash(race, now) {
+	return {
+		...race,
+		players: race.players.map((player) => !player.finished && now >= player.deadline ? {
+			...player,
+			finished: true
+		} : player)
+	};
+}
+function validSlide(slide) {
+	return !!slide && (slide.axis === "row" || slide.axis === "column") && Number.isInteger(slide.line) && slide.line >= 0 && slide.line < 6 && (slide.delta === 1 || slide.delta === -1);
+}
+function changesDashBoard(board, slide) {
+	return shifted(board, slide).some((item, index) => item !== board[index]);
+}
+function playDash(race, seat, move, now) {
+	const player = race.players[seat];
+	if (!player || player.finished || now < race.startsAt || now >= player.deadline || move?.startsAt !== race.startsAt || move.sequence !== player.sequence || !validSlide(move.slide)) return null;
+	const turn = takeTurn(player.table, move.slide, { unlimited: true });
+	if (!turn) return null;
+	const longest = Math.max(0, ...turn.cascades.map((step) => step.longest));
+	const seconds = dashBonus(longest);
+	const tiles = turn.cascades.reduce((sum, step) => sum + step.matched.length, 0);
+	const served = status(turn.next) === "won";
+	const tables = player.tables + Number(served);
+	const streak = tiles ? player.streak + 1 : 0;
+	const table = served ? start(dashPuzzle(race.seed, tables)) : turn.next;
+	const next = {
+		...player,
+		table,
+		goals: served ? table.needs : player.goals,
+		tables,
+		points: player.points + tiles * 10 + (served ? 100 : 0),
+		streak,
+		bestStreak: Math.max(streak, player.bestStreak),
+		deadline: player.deadline + seconds * 1e3,
+		sequence: player.sequence + 1,
+		last: {
+			longest,
+			seconds,
+			tiles,
+			served
+		}
+	};
+	const updated = expireDash(race, now);
+	return {
+		...updated,
+		players: updated.players.map((entry, i) => i === seat ? next : entry)
+	};
+}
+/** The existing room timer nudges at the next player's deadline, then switches to the next one. */
+function nextSeat(race) {
+	return race.players.reduce((earliest, player, seat) => !player.finished && (earliest === null || player.deadline < race.players[earliest].deadline) ? seat : earliest, null);
+}
+var dashRoomRules = {
+	id: "settable",
+	minPlayers: 2,
+	maxPlayers: 4,
+	setup: (count, _options, rng, now = 0) => createDash(count, Math.floor(rng() * 2 ** 32), now + DASH_ROOM_COUNTDOWN_MS),
+	status: dashStatus,
+	currentSeat: nextSeat,
+	nextDeadline: (race) => {
+		const seat = nextSeat(race);
+		return seat === null ? null : race.players[seat].deadline;
+	},
+	canMove: (race, seat) => !!race.players[seat] && !race.players[seat].finished,
+	legalMoves: (race, seat) => {
+		const player = race.players[seat];
+		if (!player || player.finished) return [];
+		const slides = [];
+		for (const axis of ["row", "column"]) for (let line = 0; line < 6; line++) for (const delta of [-1, 1]) slides.push({
+			axis,
+			line,
+			delta
+		});
+		return slides.filter((slide) => changesDashBoard(player.table.board, slide)).map((slide) => ({
+			sequence: player.sequence,
+			startsAt: race.startsAt,
+			slide
+		}));
+	},
+	applyMove: (race, seat, move, _rng, ctx) => {
+		const next = ctx?.now === void 0 ? null : playDash(race, seat, move, ctx.now);
+		if (!next) throw new Error("That slide is not available.");
+		return {
+			state: next,
+			events: []
+		};
+	},
+	onTimeout: (race, seat, now = race.players[seat].deadline) => ({
+		state: expireDash(race, now),
+		events: []
+	}),
+	chooseMove: () => {
+		throw new Error("Dine-In Dash rooms are for people.");
+	}
+};
 var same = (state) => state;
 var ONLINE_GAMES = {
+	settable: {
+		rules: dashRoomRules,
+		turnSeconds: 60,
+		options: () => ({}),
+		redact: (state, seat) => dashView(state, seat),
+		humansOnly: true,
+		concurrent: true
+	},
 	stash: {
 		rules: stashRules,
 		turnSeconds: 15,
@@ -48223,9 +48751,10 @@ var ALL_GAMES = [
 		category: "brain",
 		name: "Set the Table",
 		tagline: "Slide a row. Make a match. Serve every seat.",
-		minPlayers: 1,
-		maxPlayers: 1,
-		selfPaced: true,
+		minPlayers: 2,
+		maxPlayers: 4,
+		humansOnly: true,
+		alwaysTimed: true,
 		theme: "theme-settable",
 		ready: true
 	},
@@ -49018,7 +49547,7 @@ function cleanConfig(raw) {
 		game: c.game,
 		profiles: clean,
 		seats,
-		timerOn: !gameById(c.game)?.selfPaced && c.timerOn !== false,
+		timerOn: !!game.rules.nextDeadline || !gameById(c.game)?.selfPaced && c.timerOn !== false,
 		variant: typeof c.variant === "string" ? c.variant.slice(0, 20) : void 0,
 		settings
 	};

@@ -23,7 +23,7 @@ const ChessScreen = lazy(() => import('../games/chess/ChessScreen').then((m) => 
 const HoldemScreen = lazy(() => import('../games/holdem/HoldemScreen').then((m) => ({ default: m.HoldemScreen })));
 
 type Screen =
-  | { name: 'settable'; date?: string }
+  | { name: 'settable'; date?: string; dash?: boolean }
   | { name: 'war-playtest'; fromWar?: boolean }
   | { name: 'chess' | 'holdem' }
   | { name: 'lobby'; intro?: boolean }
@@ -32,13 +32,15 @@ type Screen =
   | { name: 'practice'; game: GameInfo }
   | { name: 'play'; game: GameInfo; setup: SetupResult; round: number }
   | { name: 'join'; code?: string; resume?: boolean; prefillName?: string; intro?: boolean }
-  | { name: 'create'; prefillName?: string; intro?: boolean }
+  | { name: 'create'; prefillName?: string; intro?: boolean; dash?: boolean }
   | { name: 'room'; view: SeatView };
 
 /** A shared link (`/?room=CODE`) opens the join screen with the code filled in. */
 function firstScreen(): Screen {
   const params = new URLSearchParams(window.location.search);
-  if (params.has('table')) return { name: 'settable', date: params.get('table') ?? undefined };
+  const table = params.get('table');
+  if (table === 'dash') return { name: 'settable', dash: true };
+  if (table !== null) return { name: 'settable', date: table };
   if (params.get('playtest') === 'war') return { name: 'war-playtest' };
   if (localFixtureMode && params.get('fixture')) return { name: 'lobby' };
   if (params.get('new') === '1') {
@@ -120,7 +122,9 @@ export function App() {
     <>
       {screen.name === 'settable' && (
         <GameLoader onExit={toLobby}>
-          <TableScreen date={screen.date} onExit={toLobby} onCreateRoom={onlineAvailable ? () => { leaveTable(); setScreen({ name: 'create' }); } : undefined} />
+          <TableScreen date={screen.date} dash={screen.dash} onExit={toLobby}
+            onCreateRoom={onlineAvailable ? () => { leaveTable(); setScreen({ name: 'create' }); } : undefined}
+            onCreateDashRoom={onlineAvailable ? () => { leaveTable(); setScreen({ name: 'create', dash: true }); } : undefined} />
         </GameLoader>
       )}
       {screen.name === 'war-playtest' && <GameLoader onExit={toLobby}><WarPlaytest onExit={toLobby} fromWar={screen.fromWar} /></GameLoader>}
@@ -157,7 +161,8 @@ export function App() {
       {rulesOpen && rulesGame && <RulesSheet gameId={rulesGame.id} title={rulesGame.name} onClose={() => setRulesOpen(false)} />}
       {screen.name === 'lobby' && <Lobby intro={screen.intro} onPick={toSetup} onCreateRoom={onlineAvailable ? () => setScreen({ name: 'create' }) : undefined} onJoin={onlineAvailable ? () => setScreen({ name: 'join' }) : undefined} onStats={onlineAvailable ? () => setStatsOpen(true) : undefined} />}
       {statsOpen && <StatsSheet onClose={() => setStatsOpen(false)} />}
-      {screen.name === 'create' && <RoomEntry intro={screen.intro} prefillName={screen.prefillName} onBack={toLobby} onCreated={(view) => setScreen({ name: 'room', view })} onJoined={(view) => setScreen({ name: 'room', view })} />}
+      {screen.name === 'create' && <RoomEntry intro={screen.intro} prefillName={screen.prefillName} dash={screen.dash}
+        onBack={screen.dash ? () => setScreen({ name: 'settable', dash: true }) : toLobby} onCreated={(view) => setScreen({ name: 'room', view })} onJoined={(view) => setScreen({ name: 'room', view })} />}
       {screen.name === 'join' && (screen.resume ? <JoinRoom code={screen.code} resume onBack={toLobby} onJoined={(view) => setScreen({ name: 'room', view })} /> : <RoomEntry intro={screen.intro} code={screen.code} prefillName={screen.prefillName} focusJoin onBack={toLobby} onCreated={(view) => setScreen({ name: 'room', view })} onJoined={(view) => setScreen({ name: 'room', view })} />)}
       {screen.name === 'room' && <RoomScreen key={screen.view.code} initial={screen.view} onExit={toLobby} onGame={setRoomGame} />}
       {screen.name === 'setup' && (

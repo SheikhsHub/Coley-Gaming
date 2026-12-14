@@ -114,7 +114,7 @@ function cleanConfig(raw: unknown): RoomConfig {
     game: c.game as OnlineGameId,
     profiles: clean,
     seats: seats as RoomConfig['seats'],
-    timerOn: !gameById(c.game as string)?.selfPaced && c.timerOn !== false,
+    timerOn: !!game.rules.nextDeadline || (!gameById(c.game as string)?.selfPaced && c.timerOn !== false),
     variant: typeof c.variant === 'string' ? c.variant.slice(0, 20) : undefined,
     settings,
   };

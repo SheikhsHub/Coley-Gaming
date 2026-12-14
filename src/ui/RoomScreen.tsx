@@ -16,8 +16,8 @@ import { roomCall } from '../online/client';
 import { LockInSheet, StatsSheet } from './Stats';
 import { CODE_RE, OPEN_ROOM_MAX, isOpenRoom, isTableSeat, type OnlineGameId, type RoomConfig, type SeatView } from '../online/protocol';
 import { seatControllers, useRoomView, type OnlineHandle } from '../online/useOnlineGame';
-import { StashScreen, FiveDiceScreen, GameLoader, UtttScreen, CheckersScreen, ImposterScreen, MysteryScreen, SketchRoomScreen, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, LowBatteryRoomScreen, MemoryVaultRoomScreen, GrammarRoomScreen, HiddenLinkScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, GoScreen, CorneredScreen, SpadesScreen } from './screens';
-import { colourHex } from './players';
+import { DashRoomScreen, StashScreen, FiveDiceScreen, GameLoader, UtttScreen, CheckersScreen, ImposterScreen, MysteryScreen, SketchRoomScreen, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, LowBatteryRoomScreen, MemoryVaultRoomScreen, GrammarRoomScreen, HiddenLinkScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, GoScreen, CorneredScreen, SpadesScreen } from './screens';
+import { colourHex, defaultProfile } from './players';
 import { Icon } from './Icon';
 import type { AiLevel } from '../engine/types';
 import { ComputerOptions, computerLabel } from './ComputerOptions';
@@ -77,7 +77,7 @@ export function normaliseCode(raw: string): string {
  * "Pass & play" is the existing one-screen mode: it returns to the game list, where
  * every game offers Play on this screen. Nothing here claims a room before it exists.
  */
-export function RoomEntry({ code: given, prefillName, focusJoin = false, intro = false, onCreated, onJoined, onBack }: { code?: string; prefillName?: string; focusJoin?: boolean; intro?: boolean; onCreated: (v: SeatView) => void; onJoined: (v: SeatView) => void; onBack: () => void }) {
+export function RoomEntry({ code: given, prefillName, focusJoin = false, intro = false, dash = false, onCreated, onJoined, onBack }: { code?: string; prefillName?: string; focusJoin?: boolean; intro?: boolean; dash?: boolean; onCreated: (v: SeatView) => void; onJoined: (v: SeatView) => void; onBack: () => void }) {
   const [name, setName] = useState(() => prefillName ?? savedName());
   const [mode, setMode] = useState<'phones' | 'pass'>('phones');
   const [code, setCode] = useState(given ?? '');
@@ -91,7 +91,11 @@ export function RoomEntry({ code: given, prefillName, focusJoin = false, intro =
     setBusy('create');
     setError(null);
     rememberName(name.trim());
-    const r = await roomCall({ action: 'open', name: name.trim() });
+    const r = dash
+      ? await roomCall({ action: 'create', name: name.trim(), config: {
+          game: 'settable', seats: ['remote', 'remote'], profiles: [defaultProfile(0), defaultProfile(1)], timerOn: true,
+        } })
+      : await roomCall({ action: 'open', name: name.trim() });
     setBusy(null);
     if (r.ok) onCreated(r.view);
     else setError({ where: 'create', text: r.error });
@@ -120,30 +124,32 @@ export function RoomEntry({ code: given, prefillName, focusJoin = false, intro =
       <div className="re-cardhead">
         <div>
           <span className="re-eyebrow gold">Start fresh</span>
-          <h2>Create a new room</h2>
+          <h2>{dash ? 'Dine-In Dash room' : 'Create a new room'}</h2>
         </div>
-        <span className="re-chip">Up to {OPEN_ROOM_MAX}</span>
+        <span className="re-chip">Up to {dash ? 4 : OPEN_ROOM_MAX}</span>
       </div>
-      <span className="re-label" id="re-mode">
-        How you're playing
-      </span>
-      <div className="re-seg" role="radiogroup" aria-labelledby="re-mode">
-        <button type="button" role="radio" aria-checked={mode === 'phones'} className={mode === 'phones' ? 'on' : ''} onClick={() => setMode('phones')}>
-          <svg aria-hidden viewBox="0 0 24 24" width="18" height="18">
-            <rect x="7" y="3" width="10" height="18" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2" />
-            <path d="M11 18h2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-          Own phones
-        </button>
-        <button type="button" role="radio" aria-checked={mode === 'pass'} className={mode === 'pass' ? 'on' : ''} onClick={() => setMode('pass')}>
-          <svg aria-hidden viewBox="0 0 24 24" width="18" height="18">
-            <rect x="3" y="5" width="18" height="12" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
-            <path d="M9 20h6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-          Pass &amp; play
-        </button>
-      </div>
-      {mode === 'pass' && <p className="re-note">Pass &amp; play needs no room: pick any game and choose Play on this screen.</p>}
+      {dash ? <p className="re-note">Invite friends and race on your own phones.</p> : <>
+        <span className="re-label" id="re-mode">
+          How you're playing
+        </span>
+        <div className="re-seg" role="radiogroup" aria-labelledby="re-mode">
+          <button type="button" role="radio" aria-checked={mode === 'phones'} className={mode === 'phones' ? 'on' : ''} onClick={() => setMode('phones')}>
+            <svg aria-hidden viewBox="0 0 24 24" width="18" height="18">
+              <rect x="7" y="3" width="10" height="18" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2" />
+              <path d="M11 18h2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+            Own phones
+          </button>
+          <button type="button" role="radio" aria-checked={mode === 'pass'} className={mode === 'pass' ? 'on' : ''} onClick={() => setMode('pass')}>
+            <svg aria-hidden viewBox="0 0 24 24" width="18" height="18">
+              <rect x="3" y="5" width="18" height="12" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
+              <path d="M9 20h6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+            Pass &amp; play
+          </button>
+        </div>
+        {mode === 'pass' && <p className="re-note">Pass &amp; play needs no room: pick any game and choose Play on this screen.</p>}
+      </>}
       {error?.where === 'create' && <p className="warn">{error.text}</p>}
       <button className="re-primary" type="submit" disabled={mode === 'phones' && (!named || busy !== null)}>
         {mode === 'pass' ? (
@@ -429,7 +435,7 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
     seat, profile, member: view.members.find((m) => m.seat === seat), kind: view.config.seats[seat]!,
   }));
   const myProfile = view.config.profiles[view.seat];
-  const variant = variantLabel(game, view.config.variant);
+  const variant = game?.id === 'settable' ? 'Dine-In Dash' : variantLabel(game, view.config.variant);
   // The house rules the host actually chose, as labelled at setup.
   const ruleLabels = (game?.settings ?? []).flatMap((st) => {
     const o = st.options.find((x) => x.id === view.config.settings?.[st.id]);
@@ -746,7 +752,7 @@ function GamePicker({
         </div>
         {game && (
           <>
-            <p className="note">{game.tagline}</p>
+            <p className="note">{game.id === 'settable' ? 'Dine-In Dash · Race the same puzzles on your own clocks.' : game.tagline}</p>
             {variants.length > 0 && (
               <div className="sheet-section">
                 <h3>{game.id === 'sketch' ? 'Categories' : 'Version'}</h3>
@@ -881,6 +887,8 @@ function GameFor({ view, online, onExit }: { view: SeatView; online: OnlineHandl
     online,
   };
   switch (config.game) {
+    case 'settable':
+      return <DashRoomScreen profiles={config.profiles} online={online} onExit={onExit} />;
     case 'ultimate-ttt':
       return <UtttScreen {...common} />;
     case 'morris':

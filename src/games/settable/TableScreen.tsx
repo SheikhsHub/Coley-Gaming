@@ -1,23 +1,22 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { play } from '../../ui/sound';
-import { Dish } from './Dish';
+import { TableBoard, type TableFrame } from './TableBoard';
+import { SoloDash } from './DashScreen';
 import { challengeDate, puzzleForDate, PUZZLES, todayKey } from './puzzles';
-import { ITEMS, LABEL, SIZE, lineIndices, start, status, takeTurn, total, type Counts, type Item, type Puzzle, type Slide } from './rules';
+import { lineIndices, start, status, takeTurn, total, type Puzzle, type Slide } from './rules';
 import { bestFor, puzzleLink, saveBest } from './share';
 
-type Selection = { kind: 'daily'; date: string } | { kind: 'practice'; index: number };
-type Frame = { board: Item[]; needs: Counts[]; clearing?: number[]; motion?: Record<number, CSSProperties>; key: number };
+type Selection = { kind: 'daily'; date: string } | { kind: 'practice'; index: number } | { kind: 'dash' };
 const GUIDE = [
   'Swipe up on the marked column to serve a plate.',
   'Serve the cup and napkin. Match the pieces each seat needs.',
   'Watch the first match set up another as the pieces fall.',
 ];
-const seatNames = ['Rose', 'Gold', 'Jade', 'Slate'];
 const dateFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
-export function TableScreen({ date, onExit, onCreateRoom }: { date?: string; onExit: () => void; onCreateRoom?: () => void }) {
+export function TableScreen({ date, dash, onExit, onCreateRoom, onCreateDashRoom }: { date?: string; dash?: boolean; onExit: () => void; onCreateRoom?: () => void; onCreateDashRoom?: () => void }) {
   const today = todayKey();
-  const [selected, setSelected] = useState<Selection>(() => ({ kind: 'daily', date: challengeDate(date) ?? today }));
+  const [selected, setSelected] = useState<Selection>(() => dash ? { kind: 'dash' } : { kind: 'daily', date: challengeDate(date) ?? today });
   const daily = selected.kind === 'daily' ? selected.date : null;
   const puzzle = daily ? puzzleForDate(daily) : PUZZLES[selected.kind === 'practice' ? selected.index : 0]!;
   return (
@@ -28,7 +27,8 @@ export function TableScreen({ date, onExit, onCreateRoom }: { date?: string; onE
       </header>
       <div className="table-nav" role="group" aria-label="Puzzle mode">
         <button aria-pressed={daily !== null} onClick={() => setSelected({ kind: 'daily', date: today })}>Daily</button>
-        <button aria-pressed={daily === null} onClick={() => setSelected({ kind: 'practice', index: 0 })}>Puzzle book</button>
+        <button aria-pressed={selected.kind === 'practice'} onClick={() => setSelected({ kind: 'practice', index: 0 })}>Puzzle book</button>
+        <button aria-pressed={selected.kind === 'dash'} onClick={() => setSelected({ kind: 'dash' })}>Dine-In Dash</button>
       </div>
       {selected.kind === 'practice' && (
         <label className="table-picker">
@@ -38,30 +38,15 @@ export function TableScreen({ date, onExit, onCreateRoom }: { date?: string; onE
           </select>
         </label>
       )}
-      <Round
+      {selected.kind === 'dash' ? <SoloDash onCreateRoom={onCreateDashRoom} /> : <Round
         key={daily ?? selected.kind + ('index' in selected ? selected.index : '')}
         daily={daily}
         puzzle={puzzle}
         tutorial={selected.kind === 'practice' ? selected.index : -1}
         onNext={selected.kind === 'practice' && selected.index + 1 < PUZZLES.length ? () => setSelected({ kind: 'practice', index: selected.index + 1 }) : undefined}
         onCreateRoom={onCreateRoom}
-      />
+      />}
     </main>
-  );
-}
-
-function Seat({ index, goal, need }: { index: number; goal: Counts; need: Counts }) {
-  const served = total(need) === 0;
-  const missing = ITEMS.flatMap((item) => need[item] ? [`${need[item]} ${LABEL[item]}${need[item] === 1 ? '' : 's'}`] : []);
-  return (
-    <li className={`table-seat seat-${index}${served ? ' served' : ''}`} aria-label={`${seatNames[index]} seat: ${served ? 'served' : 'needs ' + missing.join(', ')}`}>
-      <span className="table-seat-name"><i aria-hidden="true" />{seatNames[index]}{served && <b aria-hidden="true">✓</b>}</span>
-      <span className="table-seat-order" aria-hidden="true">
-        {ITEMS.flatMap((item) => Array.from({ length: goal[item] }, (_, n) => (
-          <span key={item + n} className={n < goal[item] - need[item] ? 'delivered' : 'waiting'}><Dish item={item} /></span>
-        )))}
-      </span>
-    </li>
   );
 }
 
@@ -74,17 +59,14 @@ function Round({ puzzle, daily, tutorial, onNext, onCreateRoom }: {
 }) {
   const initial = useMemo(() => start(puzzle), [puzzle]);
   const [game, setGame] = useState(initial);
-  const [frame, setFrame] = useState<Frame | null>(null);
+  const [frame, setFrame] = useState<TableFrame | null>(null);
   const [selected, setSelected] = useState(tutorial === 0 ? 13 : 12);
   const [message, setMessage] = useState('');
   const [sharing, setSharing] = useState(false);
   const [manualLink, setManualLink] = useState('');
   const [best, setBest] = useState(() => daily ? bestFor(daily) : null);
-  const dragging = useRef<{ id: number; x: number; y: number; index: number } | null>(null);
   const timer = useRef<number | undefined>(undefined);
   const active = useRef(false);
-  const suppressClick = useRef(false);
-  const cells = useRef<Array<HTMLButtonElement | null>>([]);
   const result = status(game);
   const board = frame?.board ?? game.board;
   const needs = frame?.needs ?? game.needs;
@@ -149,44 +131,6 @@ function Round({ puzzle, daily, tutorial, onNext, onCreateRoom }: {
     later(150, () => showCascade(0));
   }
 
-  function choose(axis: Slide['axis'], delta: Slide['delta']) {
-    move({ axis, delta, line: axis === 'row' ? Math.floor(selected / SIZE) : selected % SIZE });
-  }
-
-  function pointerDown(ev: PointerEvent<HTMLButtonElement>, index: number) {
-    if (active.current || result !== 'playing' || !ev.isPrimary || ev.button !== 0) return;
-    suppressClick.current = false;
-    dragging.current = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, index };
-    ev.currentTarget.setPointerCapture?.(ev.pointerId);
-  }
-
-  function pointerUp(ev: PointerEvent<HTMLButtonElement>) {
-    const from = dragging.current;
-    if (!from || from.id !== ev.pointerId) return;
-    dragging.current = null;
-    const x = ev.clientX - from.x;
-    const y = ev.clientY - from.y;
-    if (Math.max(Math.abs(x), Math.abs(y)) < 16) return;
-    suppressClick.current = true;
-    setSelected(from.index);
-    if (Math.abs(x) >= Math.abs(y)) move({ axis: 'row', line: Math.floor(from.index / SIZE), delta: x < 0 ? -1 : 1 });
-    else move({ axis: 'column', line: from.index % SIZE, delta: y < 0 ? -1 : 1 });
-  }
-
-  function keyboard(ev: KeyboardEvent<HTMLButtonElement>, index: number) {
-    const directions: Record<string, [Slide['axis'], Slide['delta']]> = { ArrowLeft: ['row', -1], ArrowRight: ['row', 1], ArrowUp: ['column', -1], ArrowDown: ['column', 1] };
-    const direction = directions[ev.key];
-    if (!direction || ev.altKey || ev.metaKey || ev.ctrlKey) return;
-    ev.preventDefault();
-    const [axis, delta] = direction;
-    const col = index % SIZE;
-    const row = Math.floor(index / SIZE);
-    if (ev.shiftKey) return move({ axis, delta, line: axis === 'row' ? row : col });
-    const next = axis === 'row' ? row * SIZE + (col + delta + SIZE) % SIZE : ((row + delta + SIZE) % SIZE) * SIZE + col;
-    setSelected(next);
-    cells.current[next]?.focus();
-  }
-
   function replay() {
     window.clearTimeout(timer.current);
     active.current = false;
@@ -240,40 +184,8 @@ function Round({ puzzle, daily, tutorial, onNext, onCreateRoom }: {
       </section>
 
       <p className="table-instruction" id="table-instruction">{GUIDE[tutorial] ?? 'Swipe a row or column. Match three to serve a seat.'}</p>
-      <div className="table-felt">
-        <ul className="table-seats" aria-label="Place settings">
-          {initial.needs.map((goal, i) => <Seat key={i} index={i} goal={goal} need={needs[i]!} />)}
-        </ul>
-        <div className="table-grid" aria-label="Puzzle board" aria-describedby="table-instruction" role="group" aria-busy={!!frame}>
-          {board.map((item, i) => (
-            <button
-              key={i} ref={(el) => { cells.current[i] = el; }}
-              className={`table-cell${i === selected ? ' picked' : ''}${tutorial === 0 && game.movesLeft === puzzle.moves && i % SIZE === 3 ? ' guide' : ''}`}
-              aria-label={`${LABEL[item]}, row ${Math.floor(i / SIZE) + 1}, column ${i % SIZE + 1}`}
-              aria-pressed={selected === i}
-              tabIndex={i === selected ? 0 : -1}
-              onPointerDown={(ev) => pointerDown(ev, i)}
-              onPointerUp={pointerUp}
-              onPointerCancel={() => { dragging.current = null; }}
-              onKeyDown={(ev) => keyboard(ev, i)}
-              onClick={() => {
-                if (suppressClick.current) { suppressClick.current = false; return; }
-                setSelected(i);
-              }}
-            >
-              <span key={frame?.key ?? 0} className={`table-cell-piece${frame?.clearing?.includes(i) ? ' clearing' : frame?.motion?.[i] ? ' moving' : ''}`} style={frame?.motion?.[i]}>
-                <Dish item={item} />
-              </span>
-            </button>
-          ))}
-        </div>
-        <div className="table-controls" aria-label="Slide the selected row or column" role="group">
-          <button aria-label="Slide row left" disabled={!!frame || result !== 'playing'} onClick={() => choose('row', -1)}>←</button>
-          <button aria-label="Slide column up" disabled={!!frame || result !== 'playing'} onClick={() => choose('column', -1)}>↑</button>
-          <button aria-label="Slide column down" disabled={!!frame || result !== 'playing'} onClick={() => choose('column', 1)}>↓</button>
-          <button aria-label="Slide row right" disabled={!!frame || result !== 'playing'} onClick={() => choose('row', 1)}>→</button>
-        </div>
-      </div>
+      <TableBoard board={board} goals={initial.needs} needs={needs} frame={frame} selected={selected} setSelected={setSelected} onMove={move}
+        disabled={result !== 'playing'} guideColumn={tutorial === 0 && game.movesLeft === puzzle.moves ? 3 : undefined} />
 
       <div className="table-actions">
         <p className="table-note" role="status">{message || (daily && best !== null ? `Your best: ${best} ${best === 1 ? 'move' : 'moves'} left.` : 'Tap a piece to use the arrow buttons.')}</p>

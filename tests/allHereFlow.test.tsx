@@ -27,7 +27,7 @@ describe('All Here (Variant B) UI & local fixtures', () => {
     expect(screen.getByText('One screen or every phone. No login.')).toBeTruthy();
     expect(screen.queryByText(/Gather around one screen/)).toBeNull();
     expect(screen.queryByText(/Room-first play/i)).toBeNull();
-    expect(screen.getByRole('button', { name: /Daily puzzle.*Set the Table/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Daily Dash.*Set the Table/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Create a room/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Join a room/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Player stats/ })).toBeTruthy();

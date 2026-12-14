@@ -23,10 +23,30 @@ export const DASH_PUZZLES = [
   { rows: ['BBNBPC', 'PCNCCB', 'PNBPPN', 'CPNPPN', 'NNCCNC', 'PCCNPN'], seats: ['NNNN', 'NCC'], seed: 917479025 },
 ] satisfies ReadonlyArray<Pick<Puzzle, 'rows' | 'seats' | 'seed'>>;
 
+const need = (entry: { seats: readonly string[] }) => entry.seats.join('').length;
+const RANKED = [...DASH_PUZZLES].sort((a, b) => need(a) - need(b) || a.seed - b.seed);
+/** Tables get harder as a race goes on: three easy, three medium, then the hardest half on repeat. */
+const TIERS = [RANKED.slice(0, 4), RANKED.slice(4, 8), RANKED.slice(8)] as const;
+const TIER_START = [0, 3, 6] as const;
+
+export function dashTier(index: number): 0 | 1 | 2 {
+  return index >= TIER_START[2] ? 2 : index >= TIER_START[1] ? 1 : 0;
+}
+
 export function dashPuzzle(seed: number, index: number): Puzzle {
-  const cycle = Math.floor(index / DASH_PUZZLES.length);
-  const rng = seededRng(seed ^ Math.imul(cycle + 1, 0x9e3779b1));
-  const order = shuffle(DASH_PUZZLES, rng);
-  const puzzle = order[index % order.length]!;
+  const tier = dashTier(index);
+  const pool = TIERS[tier];
+  const local = index - TIER_START[tier];
+  const cycle = Math.floor(local / pool.length);
+  const rng = seededRng(seed ^ Math.imul(tier * 1009 + cycle + 1, 0x9e3779b1));
+  const order = shuffle(pool, rng);
+  const puzzle = order[local % order.length]!;
   return { ...puzzle, title: `Table ${index + 1}`, moves: 1, palette: shuffle(ITEMS, rng) };
+}
+
+/** Everyone gets the same Daily Dash for a UTC date. */
+export function dailyDashSeed(date: string): number {
+  let hash = 2166136261;
+  for (const char of `daily-dash:${date}`) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
+  return hash >>> 0;
 }

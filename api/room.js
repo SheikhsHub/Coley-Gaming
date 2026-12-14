@@ -48075,12 +48075,31 @@ var DASH_PUZZLES = [
 		seed: 917479025
 	}
 ];
+var need = (entry) => entry.seats.join("").length;
+var RANKED = [...DASH_PUZZLES].sort((a, b) => need(a) - need(b) || a.seed - b.seed);
+/** Tables get harder as a race goes on: three easy, three medium, then the hardest half on repeat. */
+var TIERS = [
+	RANKED.slice(0, 4),
+	RANKED.slice(4, 8),
+	RANKED.slice(8)
+];
+var TIER_START = [
+	0,
+	3,
+	6
+];
+function dashTier(index) {
+	return index >= TIER_START[2] ? 2 : index >= TIER_START[1] ? 1 : 0;
+}
 function dashPuzzle(seed, index) {
-	const cycle = Math.floor(index / DASH_PUZZLES.length);
-	const rng = seededRng(seed ^ Math.imul(cycle + 1, 0x9e3779b1));
-	const order = shuffle$2(DASH_PUZZLES, rng);
+	const tier = dashTier(index);
+	const pool = TIERS[tier];
+	const local = index - TIER_START[tier];
+	const cycle = Math.floor(local / pool.length);
+	const rng = seededRng(seed ^ Math.imul(tier * 1009 + cycle + 1, 0x9e3779b1));
+	const order = shuffle$2(pool, rng);
 	return {
-		...order[index % order.length],
+		...order[local % order.length],
 		title: `Table ${index + 1}`,
 		moves: 1,
 		palette: shuffle$2(ITEMS, rng)

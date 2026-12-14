@@ -164,3 +164,12 @@ export function playBoardCountdown(seconds: number): void {
   tone(a, 150, at, 0.15, 'sine', 0.055, 0.025);
   if (seconds <= 2) tone(a, 185, at + 0.21, 0.12, 'sine', 0.045, 0.022);
 }
+
+/** A light tick each second in the last ten seconds of a Dine-In Dash; brighter in the last three. */
+export function playDashTick(seconds: number): void {
+  if (mutedNow || seconds < 1 || seconds > 10 || (typeof document !== 'undefined' && document.hidden)) return;
+  const a = audio();
+  if (!a) return;
+  const at = a.currentTime;
+  tone(a, seconds <= 3 ? 880 : 660, at, 0.06, 'sine', seconds <= 3 ? 0.06 : 0.04, 0.004);
+}

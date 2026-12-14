@@ -232,12 +232,13 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
     { title: 'How to play', items: [
       'Swipe a row or column one space. A piece that leaves one edge comes back on the other side.',
       'Match three or more in a line. Matching pieces go to the seats that still need them.',
-      'In Daily and Puzzle book, each slide costs a move. Serve every seat before you run out.',
+      'Serve both seats to open the next table. Each table is a little harder than the last.',
     ] },
     { title: 'Dine-In Dash', items: [
       'Start with 60 seconds. Serve both seats to open the next table.',
       'Four in a row earns 10 seconds, five earns 15, and six earns 30. Only the longest match per slide adds time.',
-      'In a room, everyone starts together and gets the same puzzles. Most tables wins, with points breaking ties.',
+      'The Daily Dash gives everyone the same tables each day. Your first race counts; share it to challenge the family.',
+      'In a room, everyone starts together and gets the same puzzles. Most tables wins; pieces matched break ties.',
     ] },
     { title: 'Tips and controls', items: [
       'Start with the item a seat still needs. A bigger match can wait if it serves nobody.',

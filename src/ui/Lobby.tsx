@@ -88,7 +88,7 @@ export function Lobby({ onPick, onCreateRoom, onJoin, onStats, intro }: { intro?
         <button className="daily-row" onClick={() => onPick(dailyGame)}>
           <TableArt />
           <span className="daily-row-text">
-            <span className="daily-row-label">Daily puzzle</span>
+            <span className="daily-row-label">Daily Dash</span>
             <strong className="daily-row-title">{dailyGame.name}</strong>
           </span>
           <span className="daily-row-play" aria-hidden="true">

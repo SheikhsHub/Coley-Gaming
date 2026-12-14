@@ -110,20 +110,26 @@
   transform: rotate(-11deg);
 }
 
-/* A deeper glaze on the bowl gives it a clear profile beside the plate. */
+/* The bowl is the only dark piece and the only side-on shape, so it never reads as the plate. */
 .table-dish-B::before {
-  inset: 34% 10% 18%;
-  border: 1px solid #654477;
-  border-radius: 17% 17% 50% 50% / 25% 25% 76% 76%;
-  background: linear-gradient(108deg, #815e9a, #c7abe1 29%, #a37abf 61%, #685083 89%);
-  box-shadow: inset 0 -.1em .12em #4b2d6173, 0 .08em 0 #5c4272, var(--dish-shadow);
+  inset: 38% 5% 14%;
+  border: 1px solid #16151b;
+  border-radius: 6% 6% 50% 50% / 10% 10% 100% 100%;
+  background: linear-gradient(102deg, #1d1c23, #4b4857 30%, #34323d 62%, #18171d 92%);
+  box-shadow: inset 0 -.1em .1em #00000066, 0 .08em 0 #111015, var(--dish-shadow);
 }
 .table-dish-B::after {
-  inset: 17% 10% 44%;
-  border: 1px solid #654477;
+  inset: 26% 3% 50%;
+  border: .07em solid #16151b;
   border-radius: 50%;
-  background: linear-gradient(147deg, #7b5897, #b28bc8 38%, #dfcaef 82%);
-  box-shadow: inset 0 0 0 .075em #e5d3f4, inset .07em .18em .19em #5c3c7b82, 0 .055em .08em #59416655;
+  background: radial-gradient(ellipse at 50% 70%, #8d8a95, #c9c6ce 55%, #f1eff2);
+  box-shadow: inset 0 .08em .1em #4d4a5699;
+}
+.table-dish-B i {
+  z-index: 1;
+  inset: 58% 22% 26% 16%;
+  border-top: .07em solid #ffffff3d;
+  border-radius: 0 0 50% 50%;
 }
 .table-art .table-dish { font-size: clamp(.37rem, 10cqw, 1.28rem); }
 
@@ -272,4 +278,31 @@
 /* With motion, the flourish shows the bonus; the small tag stays for screen readers only. */
 @media (prefers-reduced-motion: no-preference) {
   .dash-bonus-pop { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* Replay loop: a big table count, a chase line for your best, and a near-miss finish. */
+.dash-tally { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 8px; }
+.dash-tally strong { grid-row: span 2; font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'SOFT' 100, 'WONK' 1; font-size: 3rem; line-height: .95; font-variant-numeric: tabular-nums; }
+.dash-tally strong.bump { animation: dash-bump 380ms cubic-bezier(.3, 1.6, .5, 1); }
+.dash-tally span { font-weight: 800; font-size: .9rem; }
+.dash-tally small { color: var(--grey); font-size: .8rem; font-weight: 700; }
+.dash-newbest { justify-self: start; padding: 1px 9px; border-radius: 9px; background: #e8478b; color: #fff; font-size: .78rem; animation: dash-bump 420ms cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes dash-bump { 0% { transform: scale(.6); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.dash-clock.last { animation: dash-pulse 1s ease-in-out infinite; background: #a13d65; color: #fff; }
+.dash-clock.last span { color: inherit; }
+@keyframes dash-pulse { 0%, 100% { transform: scale(1); } 12% { transform: scale(1.09); } 30% { transform: scale(1); } }
+.dash-tip { padding: 8px 11px; border-radius: 10px; background: #fff6dc; font-size: .86rem; }
+.dash-daily { display: grid; gap: 7px; margin: 0 0 12px; padding: 13px; border-radius: 13px; background: #25242a; color: #fff6dc; }
+.dash-daily strong { font-size: 1rem; }
+.dash-daily .primary { background: #f9d873; color: #25242a; min-height: 52px; font-size: 1.05rem; }
+.dash-daily .secondary { background: #fff6dc; color: #25242a; }
+.dash-label { font-size: .72rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: #e8478b; }
+.dash-result { display: grid; justify-items: center; gap: 4px; }
+.dash-final { font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'SOFT' 100, 'WONK' 1; font-size: 4.4rem; line-height: 1; }
+.dash-final-label { font-weight: 800; color: #43301b; }
+.dash-verdict { margin: 6px 0 2px; font-size: 1.05rem; font-weight: 800; }
+.dash-result .dash-again { width: 100%; min-height: 56px; font-size: 1.15rem; }
+.dash-result button { margin-top: 6px; }
+@media (prefers-reduced-motion: reduce) {
+  .dash-tally strong.bump, .dash-newbest, .dash-clock.last { animation: none; }
 }

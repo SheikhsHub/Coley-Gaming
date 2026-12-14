@@ -17,7 +17,7 @@ import { seatControllers, useRoomView, type OnlineHandle } from '../online/useOn
 import { GameLoader, UtttScreen, CheckersScreen, ImposterScreen, MysteryScreen, SketchRoomScreen, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, LowBatteryRoomScreen, MemoryVaultRoomScreen, GrammarRoomScreen, HiddenLinkScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, GoScreen, CorneredScreen, SpadesScreen } from './screens';
 import { colourHex } from './players';
 import { Icon } from './Icon';
-import { BrandMark, rollCallHeads } from './Logo';
+import { BrandLockup, BrandMark, rollCallHeads } from './Logo';
 import { IdentityPicker, type Identity } from './IdentityPicker';
 
 const NAME_KEY = 'coley-gaming.name';
@@ -73,7 +73,7 @@ export function normaliseCode(raw: string): string {
  * "Pass & play" is the existing one-screen mode: it returns to the game list, where
  * every game offers Play on this screen. Nothing here claims a room before it exists.
  */
-export function RoomEntry({ code: given, prefillName, focusJoin = false, onCreated, onJoined, onBack }: { code?: string; prefillName?: string; focusJoin?: boolean; onCreated: (v: SeatView) => void; onJoined: (v: SeatView) => void; onBack: () => void }) {
+export function RoomEntry({ code: given, prefillName, focusJoin = false, intro = false, onCreated, onJoined, onBack }: { code?: string; prefillName?: string; focusJoin?: boolean; intro?: boolean; onCreated: (v: SeatView) => void; onJoined: (v: SeatView) => void; onBack: () => void }) {
   const [name, setName] = useState(() => prefillName ?? savedName());
   const [mode, setMode] = useState<'phones' | 'pass'>('phones');
   const [code, setCode] = useState(given ?? '');
@@ -209,6 +209,7 @@ export function RoomEntry({ code: given, prefillName, focusJoin = false, onCreat
         </button>
         <span className="re-title">{joinFirst ? 'Join a room' : 'Create or join'}</span>
       </div>
+      {intro && <BrandLockup height={44} className="re-brand" intro />}
       <h1 className="re-h1">{joinFirst ? 'Join the table.' : 'Open a room.'}</h1>
       <p className="re-sub">
         {joinFirst

@@ -1,4 +1,4 @@
-import { LOCKUP_WIDTH, WORDMARK_D } from './brandPaths';
+import { LOCKUP_WIDTH, WORDMARK_D, WORDMARK_SEAT_D } from './brandPaths';
 
 /**
  * All Here mark, variant B (docs/brand/README.md): four people at a square table, seen from above.
@@ -69,6 +69,7 @@ export function BrandLockup({ height = 40, className, intro = false }: { height?
         <circle key={i} className="brand-head" cx={cx} cy={cy} r={12} fill={intro && i === 3 ? LAST : 'currentColor'} />
       ))}
       <path d={WORDMARK_D} fill="currentColor" />
+      <path className="brand-chair" d={WORDMARK_SEAT_D} fill="#F6DE86" />
     </svg>
   );
 }

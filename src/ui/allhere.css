@@ -2055,6 +2055,7 @@ body:has(.dm-page) .mute {
 /* Gravity V1 identity and featured art */
 .lobby-head .lobby-brand { display: flex; margin-bottom: 6px; }
 .lobby-brand .brand-lockup { display: block; margin: 0; }
+.re-page .re-brand { display: block; margin: 12px 0 4px; }
 .wr-listhead .wr-rollcall { display: inline-flex; align-items: center; gap: 7px; }
 .brand-head:nth-of-type(1) { --seat-y: -12px; --seat-delay: 80ms; }
 .brand-head:nth-of-type(2) { --seat-x: 12px; --seat-delay: 220ms; }

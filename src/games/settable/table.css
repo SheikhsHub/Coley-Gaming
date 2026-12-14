@@ -251,7 +251,8 @@
   0% { transform: translate(-50%, -50%) scale(.5); opacity: 0; }
   22% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
   40% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-  100% { transform: translate(calc(-50% + var(--fly-x, 0px)), calc(-50% + var(--fly-y, -200px))) scale(.32); opacity: .9; }
+  85% { opacity: .85; }
+  100% { transform: translate(calc(-50% + var(--fly-x, 0px)), calc(-50% + var(--fly-y, -200px))) scale(.3); opacity: 0; }
 }
 .dash-clock { transition: background-color 200ms ease, box-shadow 200ms ease; }
 .dash-clock.boost { background: #25242a; color: #f9d873; box-shadow: 0 0 0 4px #f9d87380; animation: dash-boost 700ms ease-out; }

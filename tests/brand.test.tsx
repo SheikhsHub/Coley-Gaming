@@ -1,17 +1,23 @@
 // @vitest-environment jsdom
-/** All Here brand: lobby heading, roll-call scaling and the pink last arrival. */
+/** All Here brand (final): lobby heading, mark geometry, roll-call scaling, the pink last arrival and the web icons. */
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import indexHtml from '../index.html?raw';
 import manifest from '../public/site.webmanifest?raw';
 import favicon from '../public/favicon.svg?raw';
 import { Lobby } from '../src/ui/Lobby';
-import { BrandLockup, BrandMark, HEADS, rollCallHeads } from '../src/ui/Logo';
+import { BRAND_PALETTES, BrandLockup, BrandMark, HEADS, rollCallHeads } from '../src/ui/Logo';
+import { MARK } from '../src/ui/brandPaths';
 
 afterEach(cleanup);
 
+/** Seat fills, clockwise from the top. */
+const seatFills = (root: ParentNode) => [...root.querySelectorAll('.brand-head.in > g')].map((g) => g.getAttribute('fill'));
+
 describe('All Here brand', () => {
-  const seatColors = ['#25242A', '#F6DE86', '#A19DA5', '#E8478B'];
+  const light = ['#25242A', '#FFFFFF', '#A19DA5', '#E8478B'];
+  const dark = ['#F9D873', '#FFFFFF', '#B9B3BD', '#E8478B'];
+
   it('names the lobby heading All Here', () => {
     render(<Lobby onPick={() => {}} />);
     expect(screen.getByRole('heading', { level: 1, name: 'All Here' })).toBeTruthy();
@@ -19,18 +25,36 @@ describe('All Here brand', () => {
 
   it('sets the page title, favicon, touch icon and manifest', () => {
     expect(indexHtml).toContain('<title>All Here</title>');
-    for (const f of ['/favicon.svg', '/favicon-32.png', '/favicon-16.png', '/apple-touch-icon.png?v=4', '/site.webmanifest']) {
+    for (const f of ['/favicon.svg?v=5', '/favicon-32.png?v=5', '/favicon-16.png?v=5', '/apple-touch-icon.png?v=5', '/site.webmanifest']) {
       expect(indexHtml).toContain(`"${f}"`);
     }
-    expect(JSON.parse(manifest).name).toBe('All Here');
+    const m = JSON.parse(manifest);
+    expect(m.name).toBe('All Here');
+    expect(m.icons.map((i: { src: string }) => i.src)).toEqual(['/icon-192.png?v=5', '/icon-512.png?v=5']);
+  });
+
+  it('uses the approved palettes', () => {
+    expect(BRAND_PALETTES.light).toEqual({ tile: '#F9D873', table: '#25242A', seats: light });
+    expect(BRAND_PALETTES.dark).toEqual({ tile: '#4A1240', table: '#F9D873', seats: dark });
   });
 
   it('places heads clockwise from the top, each a 90° turn of the last', () => {
+    const c = MARK.size / 2;
     for (let i = 1; i < 4; i++) {
       const [px, py] = HEADS[i - 1]!;
       const [x, y] = HEADS[i]!;
-      expect([x, y]).toEqual([64 - (py - 64), 64 + (px - 64)]);
+      expect([x, y]).toEqual([c - (py - c), c + (px - c)]);
     }
+  });
+
+  it('ends each pair of shoulders where the straight table edge ends', () => {
+    const { table } = MARK;
+    // The top seat's shoulders run from x to x + width; the straight edge ends at table.x + size - r.
+    const nums = MARK.shoulders.match(/-?\d+(\.\d+)?/g)!.map(Number);
+    const left = nums[0]!;
+    const right = nums[nums.length - 2]!;
+    expect(right).toBe(table.x + table.size - table.r);
+    expect(left).toBeGreaterThanOrEqual(table.x + table.r);
   });
 
   it('scales seats to four heads and fills the table only when everyone is in', () => {
@@ -44,18 +68,25 @@ describe('All Here brand', () => {
 
   it('shows pink only at a full table and keeps the seats in brand order', () => {
     const { container, rerender } = render(<BrandMark filled={3} />);
-    const colors = () => [...container.querySelectorAll('circle')].map((circle) => circle.getAttribute('fill'));
-    expect(colors()).toEqual([...seatColors.slice(0, 3), 'none']);
+    expect(seatFills(container)).toEqual(light.slice(0, 3));
+    expect(container.querySelectorAll('.brand-head.out')).toHaveLength(1);
     rerender(<BrandMark filled={4} />);
-    expect(colors()).toEqual(seatColors);
+    expect(seatFills(container)).toEqual(light);
+    rerender(<BrandMark filled={4} tone="dark" />);
+    expect(seatFills(container)).toEqual(dark);
   });
 
-  it('uses the same seats for the lockup and favicon and one fill for the full wordmark', () => {
+  it('draws the lockup with all four seats, one fill for the name and a pink full stop', () => {
     const { container } = render(<BrandLockup intro />);
-    expect([...container.querySelectorAll('circle')].map((circle) => circle.getAttribute('fill'))).toEqual(seatColors);
-    expect([...container.querySelectorAll('path')].map((path) => path.getAttribute('fill'))).toEqual(['currentColor']);
+    expect(seatFills(container)).toEqual(light);
+    expect(container.querySelector('.brand-word')?.getAttribute('fill')).toBe('currentColor');
+    expect(container.querySelector('.brand-dot')?.getAttribute('fill')).toBe('#E8478B');
+  });
 
-    const faviconSvg = new DOMParser().parseFromString(favicon, 'image/svg+xml');
-    expect([...faviconSvg.querySelectorAll('circle')].map((circle) => circle.getAttribute('fill'))).toEqual(seatColors);
+  it('ships a favicon with the light mark and a dark-mode mark', () => {
+    const doc = new DOMParser().parseFromString(favicon, 'image/svg+xml');
+    const fills = (sel: string) => [...doc.querySelectorAll(`${sel} g[fill]`)].map((g) => g.getAttribute('fill'));
+    expect(fills('.l')).toEqual(light);
+    expect(fills('.d')).toEqual(dark);
   });
 });

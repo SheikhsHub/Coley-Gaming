@@ -1,38 +1,81 @@
-import { LOCKUP_WIDTH, WORDMARK_D } from './brandPaths';
+import { LOCKUP_WIDTH, MARK, WORDMARK_D, WORDMARK_DOT } from './brandPaths';
 
 /**
- * All Here mark, variant B (docs/brand/README.md): four people at a square table, seen from above.
- * 128 viewBox. Table 56 at (36,36), corner 16. Heads r 12, gap 5, clockwise offset 12.
- * Heads are listed clockwise from the top: the order players "arrive" in the roll call.
+ * All Here mark (final, docs/brand/final): a square table seen from above, with four
+ * head-and-shoulder seats in a clockwise pinwheel. Each pair of shoulders sits on one straight
+ * table edge and ends where that edge ends. A thin inset rim in the tile colour.
+ * 1024 viewBox. Seats are listed clockwise from the top: the order players "arrive" in the roll call.
  */
-export const TABLE = { x: 36, y: 36, size: 56, r: 16 } as const;
-export const HEADS: readonly (readonly [number, number])[] = [
-  [76, 19],
-  [109, 76],
-  [52, 109],
-  [19, 52],
-];
+export const TABLE = MARK.table;
 
-const BRAND_PALETTE = {
-  table: '#25242A',
-  seats: ['#25242A', '#F6DE86', '#A19DA5', '#E8478B'],
+/** Seat turns, clockwise from the top. */
+const TURNS = [0, 90, 180, 270] as const;
+
+/** Head centres, clockwise from the top (each a 90° turn of the last about the centre). */
+export const HEADS: readonly (readonly [number, number])[] = TURNS.map((deg) => {
+  const c = MARK.size / 2;
+  const a = (deg * Math.PI) / 180;
+  const dx = MARK.head.cx - c;
+  const dy = MARK.head.cy - c;
+  return [Math.round(c + dx * Math.cos(a) - dy * Math.sin(a)), Math.round(c + dx * Math.sin(a) + dy * Math.cos(a))] as const;
+});
+
+export const BRAND_PALETTES = {
+  light: { tile: '#F9D873', table: '#25242A', seats: ['#25242A', '#FFFFFF', '#A19DA5', '#E8478B'] },
+  dark: { tile: '#4A1240', table: '#F9D873', seats: ['#F9D873', '#FFFFFF', '#B9B3BD', '#E8478B'] },
 } as const;
 
+type Tone = keyof typeof BRAND_PALETTES;
+
+/** Tile, table and rim, shared by the mark and the lockup. */
+function MarkBase({ tone }: { tone: Tone }) {
+  const p = BRAND_PALETTES[tone];
+  const { table: t, rim } = MARK;
+  return (
+    <>
+      <rect className="brand-tile" width={MARK.size} height={MARK.size} rx={MARK.tileRadius} fill={p.tile} />
+      <rect x={t.x} y={t.y} width={t.size} height={t.size} rx={t.r} fill={p.table} />
+      <rect x={rim.x} y={rim.y} width={rim.size} height={rim.size} rx={rim.r} fill="none" stroke={p.tile} strokeWidth={rim.width} />
+    </>
+  );
+}
+
+function Seat({ i, color, present = true, outline }: { i: number; color: string; present?: boolean; outline: string }) {
+  const turn = TURNS[i] ? `rotate(${TURNS[i]} ${MARK.size / 2} ${MARK.size / 2})` : undefined;
+  return present ? (
+    <g className="brand-head in">
+      <g transform={turn} fill={color}>
+        <path d={MARK.shoulders} />
+        <circle cx={MARK.head.cx} cy={MARK.head.cy} r={MARK.head.r} />
+      </g>
+    </g>
+  ) : (
+    <g className="brand-head out">
+      <g transform={turn} fill="none" stroke={outline} strokeWidth={16} strokeDasharray="32 30" opacity={0.4}>
+        <path d={MARK.shoulders} />
+        <circle cx={MARK.head.cx} cy={MARK.head.cy} r={MARK.head.r - 8} />
+      </g>
+    </g>
+  );
+}
+
 type MarkProps = {
-  /** Heads present, 0-4. Missing heads draw as faint dashed seats. */
+  /** Seats present, 0-4. Missing seats draw as faint dashed outlines. */
   filled?: number;
   size?: number | string;
   className?: string;
   /** Accessible name. Omit for a decorative mark. */
   title?: string;
+  tone?: Tone;
 };
 
-export function BrandMark({ filled = 4, size = 32, className, title }: MarkProps) {
+export function BrandMark({ filled = 4, size = 32, className, title, tone = 'light' }: MarkProps) {
   const n = Math.max(0, Math.min(4, Math.floor(filled)));
+  const p = BRAND_PALETTES[tone];
   return (
     <svg
       className={['brand-mark', className].filter(Boolean).join(' ')}
-      viewBox="0 0 128 128"
+      viewBox={`0 0 ${MARK.size} ${MARK.size}`}
       width={size}
       height={size}
       role={title ? 'img' : undefined}
@@ -40,40 +83,38 @@ export function BrandMark({ filled = 4, size = 32, className, title }: MarkProps
       aria-hidden={title ? undefined : true}
       focusable="false"
     >
-      <rect x={TABLE.x} y={TABLE.y} width={TABLE.size} height={TABLE.size} rx={TABLE.r} fill={BRAND_PALETTE.table} />
-      {HEADS.map(([cx, cy], i) =>
-        i < n ? (
-          <circle key={i} className="brand-head in" cx={cx} cy={cy} r={12} fill={BRAND_PALETTE.seats[i]} />
-        ) : (
-          <circle key={i} className="brand-head out" cx={cx} cy={cy} r={11} fill="none" stroke="currentColor" strokeWidth={2} strokeDasharray="4 4" opacity={0.35} />
-        ),
-      )}
+      <MarkBase tone={tone} />
+      {p.seats.map((color, i) => (
+        <Seat key={i} i={i} color={color} present={i < n} outline={p.table} />
+      ))}
     </svg>
   );
 }
 
-/** Horizontal lockup: mark + "All Here". Height sets the size; the name is outlined, so no font is loaded. */
-export function BrandLockup({ height = 40, className, intro = false }: { height?: number; className?: string; intro?: boolean }) {
+/** Horizontal lockup: icon + "All Here." Height sets the size; the name is outlined, so no font is loaded. */
+export function BrandLockup({ height = 40, className, intro = false, tone = 'light' }: { height?: number; className?: string; intro?: boolean; tone?: Tone }) {
+  const p = BRAND_PALETTES[tone];
   return (
     <svg
       className={['brand-lockup', intro && 'brand-intro', className].filter(Boolean).join(' ')}
-      viewBox={`0 0 ${LOCKUP_WIDTH} 128`}
+      viewBox={`0 0 ${LOCKUP_WIDTH} ${MARK.size}`}
       height={height}
-      width={(height * LOCKUP_WIDTH) / 128}
+      width={(height * LOCKUP_WIDTH) / MARK.size}
       role="img"
       aria-label="All Here"
       focusable="false"
     >
-      <rect x={TABLE.x} y={TABLE.y} width={TABLE.size} height={TABLE.size} rx={TABLE.r} fill={BRAND_PALETTE.table} />
-      {HEADS.map(([cx, cy], i) => (
-        <circle key={i} className="brand-head" cx={cx} cy={cy} r={12} fill={BRAND_PALETTE.seats[i]} />
+      <MarkBase tone={tone} />
+      {p.seats.map((color, i) => (
+        <Seat key={i} i={i} color={color} outline={p.table} />
       ))}
-      <path d={WORDMARK_D} fill="currentColor" />
+      <path className="brand-word" d={WORDMARK_D} fill="currentColor" />
+      <circle className="brand-dot" cx={WORDMARK_DOT.cx} cy={WORDMARK_DOT.cy} r={WORDMARK_DOT.r} fill="#E8478B" />
     </svg>
   );
 }
 
-/** How many of the mark's four heads to show for a room: seats filled, scaled to four. Full only when everyone is in. */
+/** How many of the mark's four seats to show for a room: seats filled, scaled to four. Full only when everyone is in. */
 export function rollCallHeads(filled: number, total: number): number {
   if (total <= 0 || filled <= 0) return 0;
   if (filled >= total) return 4;

@@ -1,29 +1,5 @@
 /* A linen playing surface, an oak table and four silhouettes readable without color. */
 .theme-settable { --accent: #d9a52d; --surface: #fae5a7; }
-.table-launch {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(100px, 36%);
-  align-items: center;
-  width: 100%;
-  min-height: 142px;
-  overflow: hidden;
-  margin: 2px 0 14px;
-  border: 1px solid #c7a65c;
-  border-radius: 24px;
-  background: #ffe8aa;
-  color: #282422;
-  text-align: left;
-  padding: 16px clamp(14px, 4vw, 25px);
-  box-shadow: 0 6px 16px #63492315;
-}
-.table-launch-text { position: relative; z-index: 1; display: grid; justify-items: start; gap: 4px; }
-.table-launch-label { color: #5d4122; font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
-.table-launch strong { font-size: clamp(1.55rem, 5vw, 2.45rem); letter-spacing: -.05em; line-height: 1; }
-.table-launch-text > span:not(.table-launch-label) { font-size: clamp(.86rem, 2.6vw, 1.03rem); }
-.table-launch b { margin-top: 7px; padding: 6px 12px; border-radius: 999px; color: #fff8df; background: #312723; font-size: .83rem; }
-.table-launch b span { margin-left: .3em; }
-.table-launch > .table-art { position: absolute; right: clamp(9px, 7vw, 80px); width: clamp(112px, 22vw, 210px); top: 48%; transform: translateY(-44%) rotate(-11deg); }
 .table-art {
   position: relative;
   display: grid;
@@ -132,9 +108,6 @@
 .table-result h3, .table-result p { margin: 2px 0; }
 .table-actions input { width: 100%; }
 @media (max-width: 360px) {
-  .table-launch { padding-inline: 10px; }
-  .table-launch-text > span:not(.table-launch-label) { max-width: 16ch; }
-  .table-launch > .table-art { right: -5px; }
   .table-header { gap: 5px; }
 }
 @media (prefers-reduced-motion: reduce) {

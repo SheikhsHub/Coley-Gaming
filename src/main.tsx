@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './ui/App';
+import './ui/fonts.css';
 import './ui/styles.css';
 import './ui/allhere.css';
 import './games/settable/table.css';

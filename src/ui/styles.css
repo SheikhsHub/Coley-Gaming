@@ -18,7 +18,9 @@
   --accent-text: #c2306f;
   --radius: 18px;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+  /* Interface text: Nunito 700-900 (src/ui/fonts.css). Headings take Fraunces (allhere.css, Type). */
+  font-family: 'Nunito', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-weight: 700;
   color: var(--ink);
   background: var(--paper);
   color-scheme: light;
@@ -64,20 +66,13 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 /* Lobby */
 .lobby { max-width: 1100px; margin: 0 auto; padding: 28px 16px 56px; color: var(--ink); }
 .lobby-head h1 { font-size: clamp(2rem, 5.5vw, 3rem); font-weight: 760; margin: 8px 0 6px; letter-spacing: -0.035em; }
-.lobby-head p { color: var(--grey); margin: 0 0 18px; font-size: 1rem; max-width: 46ch; }
 .lobby-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
 .lobby-btn { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--white); color: var(--ink); font-weight: 600; font-size: .95rem; transition: background .15s, border-color .15s; }
 .lobby-btn:hover { border-color: var(--line-strong); }
 .lobby-btn.solid { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .lobby-btn.solid:hover { opacity: .86; }
-.room-first { margin: 0 0 18px; padding: 16px; border-radius: 22px; background: var(--white); border: 1px solid var(--line); box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
-.rf-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-.rf-eyebrow { font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--grey); }
-.rf-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: #e8f7ee; border: 1px solid #bfe8cf; color: #15803d; font-size: .78rem; font-weight: 700; }
-.rf-pill i { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
 .rf-create { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 52px; padding: 0 18px; border-radius: 16px; border: 0; background: #0b0b0b; color: #fff; font-weight: 750; font-size: 1.05rem; }
 .rf-create-label { display: inline-flex; align-items: center; gap: 10px; }
-.rf-create-hint { color: #b4b4b4; font-weight: 650; font-size: .9rem; }
 .rf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .rf-row > :only-child { grid-column: 1 / -1; }
 .rf-join, .rf-stats { display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; border-radius: 14px; font-weight: 700; font-size: .98rem; color: var(--ink); }

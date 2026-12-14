@@ -39,63 +39,61 @@ export function Lobby({ onPick, onCreateRoom, onJoin, onStats, intro }: { intro?
     <main className="lobby">
       <header className="lobby-head">
         <h1 className="lobby-brand" aria-label="All Here">
-          <BrandLockup height={50} intro={intro} />
+          <BrandLockup height={44} intro={intro} />
         </h1>
-        <p>Gather around one screen, or open a room so everyone plays from their own phone.</p>
         {(onCreateRoom || onJoin || onStats) && (
-          <section className="room-first" aria-label="Room-first play">
-            <div className="rf-head">
-              <span className="rf-eyebrow">Room-first play</span>
-              <span className="rf-pill">
-                <i aria-hidden /> Instant · No login
-              </span>
-            </div>
+          <section className="lobby-hero" aria-labelledby="lobby-hero-title">
+            <h2 id="lobby-hero-title" className="lobby-hero-title">Pull up a chair.</h2>
+            <p className="lobby-hero-sub">One screen or every phone. No login.</p>
             {onCreateRoom && (
               <button className="rf-create" onClick={onCreateRoom}>
                 <span className="rf-create-label">
-                  <svg aria-hidden viewBox="0 0 24 24" width="20" height="20">
-                    <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" />
-                    <path d="M12 8v8M8 12h8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                  <svg aria-hidden viewBox="0 0 24 24" width="22" height="22">
+                    <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2.2" />
+                    <path d="M12 8v8M8 12h8" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
                   </svg>
                   Create a room
                 </span>
-                <span className="rf-create-hint" aria-hidden>
-                  Get code →
-                </span>
+                <svg className="rf-create-arrow" aria-hidden viewBox="0 0 24 24" width="20" height="20">
+                  <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
               </button>
             )}
-            <div className="rf-row">
-              {onJoin && (
-                <button className="rf-join" onClick={onJoin}>
-                  <svg aria-hidden viewBox="0 0 24 24" width="18" height="18">
-                    <rect x="3.5" y="5.5" width="17" height="13" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2" />
-                    <path d="M7 12h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                  </svg>
-                  Join a room
-                </button>
-              )}
-              {onStats && (
-                <button className="rf-stats" onClick={onStats}>
-                  <svg aria-hidden viewBox="0 0 24 24" width="18" height="18">
-                    <path d="M6 18v-6M12 18V6M18 18v-9" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-                  </svg>
-                  Player stats
-                </button>
-              )}
-            </div>
+            {(onJoin || onStats) && (
+              <div className="rf-row">
+                {onJoin && (
+                  <button className="rf-join" onClick={onJoin}>
+                    <svg aria-hidden viewBox="0 0 24 24" width="18" height="18">
+                      <rect x="3.5" y="5.5" width="17" height="13" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2" />
+                      <path d="M7 12h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                    </svg>
+                    Join a room
+                  </button>
+                )}
+                {onStats && (
+                  <button className="rf-stats" onClick={onStats}>
+                    <svg aria-hidden viewBox="0 0 24 24" width="18" height="18">
+                      <path d="M6 18v-6M12 18V6M18 18v-9" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+                    </svg>
+                    Player stats
+                  </button>
+                )}
+              </div>
+            )}
           </section>
         )}
       </header>
 
       {dailyGame && !searching && shelf === 'all' && (
-        <button className="table-launch" onClick={() => onPick(dailyGame)}>
-          <span className="table-launch-text">
-            <span className="table-launch-label">Daily puzzle</span>
-            <strong>{dailyGame.name}</strong>
-            <span>{dailyGame.tagline}</span>
-            <b>Play today’s puzzle <span aria-hidden="true">→</span></b>
-          </span>
+        <button className="daily-row" onClick={() => onPick(dailyGame)}>
           <TableArt />
+          <span className="daily-row-text">
+            <span className="daily-row-label">Daily puzzle</span>
+            <strong className="daily-row-title">{dailyGame.name}</strong>
+          </span>
+          <span className="daily-row-play" aria-hidden="true">
+            Play
+          </span>
         </button>
       )}
 

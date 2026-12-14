@@ -18,11 +18,16 @@ afterEach(() => {
 });
 
 describe('All Here (Variant B) UI & local fixtures', () => {
-  it('brands the visible shell All Here with room-first controls, approved table mark, Sketch It featured, and Checkers visible', () => {
+  it('brands the visible shell All Here with the hero room controls, final table mark, Sketch It featured, and Checkers visible', () => {
     render(<Lobby onPick={() => {}} onCreateRoom={() => {}} onJoin={() => {}} onStats={() => {}} />);
     expect(screen.getByRole('heading', { name: 'All Here' })).toBeTruthy();
     expect(screen.queryByText(/Porchlight/i)).toBeNull();
-    expect(document.querySelector('.lobby-brand svg rect[width="56"]')).toBeTruthy();
+    expect(document.querySelector('.lobby-brand svg rect[width="400"]')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: 'Pull up a chair.' })).toBeTruthy();
+    expect(screen.getByText('One screen or every phone. No login.')).toBeTruthy();
+    expect(screen.queryByText(/Gather around one screen/)).toBeNull();
+    expect(screen.queryByText(/Room-first play/i)).toBeNull();
+    expect(screen.getByRole('button', { name: /Daily puzzle.*Set the Table/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Create a room/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Join a room/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Player stats/ })).toBeTruthy();

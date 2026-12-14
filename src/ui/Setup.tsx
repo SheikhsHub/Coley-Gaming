@@ -1,5 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { turnSeconds, variantsFor, type GameInfo } from '../games/catalog';
+import type { AiLevel } from '../engine/types';
+import { ComputerOptions, OpponentPicker } from './ComputerOptions';
 import type { SeatController } from '../engine/session';
 import { Icon } from './Icon';
 import { IdentityPicker } from './IdentityPicker';
@@ -23,7 +25,7 @@ export interface SetupResult {
 }
 
 
-type ControllerChoice = 'human' | 'simple' | 'challenging';
+type ControllerChoice = 'human' | AiLevel;
 
 function toController(c: ControllerChoice): SeatController {
   return c === 'human' ? { kind: 'human' } : { kind: 'computer', level: c };
@@ -71,12 +73,15 @@ export function Setup({
   const result = (): SetupResult => ({
     profiles: active,
     seats: game.humansOnly ? active.map(() => ({ kind: 'human' as const })) : controllers.slice(0, count).map(toController),
-    timerOn,
+    timerOn: !game.selfPaced && timerOn,
     variant: chosen,
     words: needWords ? typed : undefined,
     settings: game.settings ? settings : undefined,
   });
-  const people = controllers.slice(0, count).filter((c) => c === 'human').length;
+  const currentSeats = controllers.slice(0, count);
+  const people = currentSeats.filter((c) => c === 'human').length;
+  const firstOpponent = currentSeats[1];
+  const roomPreset = currentSeats[0] === 'human' && currentSeats.slice(1).every((seat) => seat === firstOpponent);
   // Secret-hand games: one person can practise here; two or more need a room.
   const needsRoom = !!game.privateHands && people > 1;
 
@@ -144,6 +149,14 @@ export function Setup({
         </fieldset>
       )}
 
+      {game.privateHands && (
+        <OpponentPicker
+          level={firstOpponent === 'human' ? null : firstOpponent ?? null}
+          mixed={!roomPreset}
+          onChange={(level) => setControllers((current) => current.map((_, i) => i === 0 || !level ? 'human' : level))}
+        />
+      )}
+
       <ol className="seats">
         {active.map((p, i) => (
           <li key={i} className="seat" style={{ '--seat': colourHex(p.colour) } as CSSProperties}>
@@ -160,8 +173,7 @@ export function Setup({
                 }
               >
                 <option value="human">Person</option>
-                <option value="simple">Computer · Simple</option>
-                <option value="challenging">Computer · Challenging</option>
+                <ComputerOptions chanceOnly={game.chanceOnly} />
               </select>}
             </div>
             {game.seatLabels?.[i] && <p className="seat-label">{game.seatLabels[i]}</p>}
@@ -173,7 +185,7 @@ export function Setup({
         ))}
       </ol>
 
-      {game.alwaysTimed ? (
+      {(game.alwaysTimed || game.selfPaced) ? (
         <p className="variant-hint">{game.timerLabel}</p>
       ) : (
         <label className="toggle">

@@ -1,5 +1,5 @@
-import { shuffle } from '../../engine/rng';
-import type { Rng } from '../../engine/types';
+import { randomInt, shuffle } from '../../engine/rng';
+import type { AiLevel, Rng } from '../../engine/types';
 import { rankOf, suitOf, type Card } from '../spades/rules';
 
 const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
@@ -200,6 +200,46 @@ export function optionsForPoker(state: HoldemState) {
     options.push(bank('raise', state.price ? `Raise to ${state.price + increment}` : `Bet ${increment}`, needed));
   }
   return options;
+}
+
+/** Estimate equity using only our cards and the public board, never the actual hidden cards or deck. */
+export function choosePokerAction(state: HoldemState, level: AiLevel, rng: Rng): PokerAction {
+  const options = optionsForPoker(state);
+  if (state.turn === null || !options.length) throw new Error('No player to act.');
+  const own = state.seats[state.turn]!.hand;
+  const known = new Set([...own, ...state.board]);
+  const remaining = DECK.filter((card) => !known.has(card));
+  const opponents = state.seats.filter(inHand).length - 1;
+  const samples = level === 'expert' ? 60 : level === 'challenging' ? 24 : 10;
+  let share = 0;
+  for (let sample = 0; sample < samples; sample++) {
+    // Shuffle only enough cards for the rest of the board and the opponents' possible hands.
+    const pool = [...remaining];
+    const draws = 5 - state.board.length + 2 * opponents;
+    for (let i = 0; i < draws; i++) {
+      const j = i + randomInt(rng, pool.length - i);
+      [pool[i], pool[j]] = [pool[j]!, pool[i]!];
+    }
+    const board = [...state.board, ...pool.slice(0, 5 - state.board.length)];
+    const rank = bestPokerHand([...board, ...own]);
+    let ties = 1;
+    for (let i = 5 - state.board.length; i < draws; i += 2) {
+      const comparison = comparePokerHands(rank, bestPokerHand([...board, pool[i]!, pool[i + 1]!]));
+      if (comparison < 0) {
+        ties = 0;
+        break;
+      }
+      if (comparison === 0) ties++;
+    }
+    if (ties) share += 1 / ties;
+  }
+  const equity = share / samples;
+  const stay = options[1]!;
+  const pot = state.seats.reduce((sum, seat) => sum + seat.paid, 0);
+  const raise = options.find((option) => option.action === 'raise');
+  if (raise && equity >= 1 / (opponents + 1) + (level === 'simple' ? 0.30 : level === 'challenging' ? 0.19 : 0.12)) return 'raise';
+  if (stay.action === 'check' || equity >= stay.cost / (pot + stay.cost) * (level === 'simple' ? 0.65 : 1)) return stay.action;
+  return 'fold';
 }
 
 export function actInHoldem(state: HoldemState, action: PokerAction): HoldemState {

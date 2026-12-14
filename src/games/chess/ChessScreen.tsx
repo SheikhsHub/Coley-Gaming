@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Chess, type PieceSymbol, type Square } from 'chess.js';
+import { cryptoRng } from '../../engine/rng';
+import type { AiLevel } from '../../engine/types';
+import { OpponentPicker } from '../../ui/ComputerOptions';
+import { chooseChessMove } from './computer';
 import { play } from '../../ui/sound';
 import { opponent, rewardMove, startChessClock, switchChessClock, timeLeft, type ChessClock, type ChessMode, type Side } from './clock';
 import '../experienced.css';
@@ -32,6 +36,7 @@ function outcome(game: Chess) {
 export function ChessScreen({ onExit }: { onExit: () => void }) {
   const [mode, setMode] = useState<ChessMode>('classic');
   const [minutes, setMinutes] = useState<10 | 15>(10);
+  const [level, setLevel] = useState<AiLevel | null>(null);
   const [started, setStarted] = useState(false);
   const [game, setGame] = useState(() => new Chess());
   const [clock, setClock] = useState<ChessClock | null>(null);
@@ -44,6 +49,7 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
   const [award, setAward] = useState('');
   const [notation, setNotation] = useState('');
   const timed = mode !== 'classic';
+  const computerTurn = level !== null && game.turn() === 'b';
   const modeTitle = MODES.find((entry) => entry.id === mode)!.title;
 
   useEffect(() => {
@@ -93,24 +99,29 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
       setPromotion(to);
       return;
     }
-    const played = game.move({ from: selected, to, promotion: promote });
+    commitMove(selected, to, promote, now);
+  }
+
+  function commitMove(from: Square, to: Square, promote: PieceSymbol | undefined, now: number) {
+    const played = game.move({ from, to, promotion: promote });
     setLast([played.from, played.to]);
     setNotation(played.san);
     setSelected(null);
     setPromotion(null);
     setTime(now);
+    const end = outcome(game);
     if (clock) {
-      setClock(rewardMove(clock, mode, Boolean(played.captured), now));
+      const rewarded = rewardMove(clock, mode, Boolean(played.captured), now);
+      setClock(level !== null && !end ? switchChessClock(rewarded, now) : rewarded);
       setAward(mode === 'press' ? (played.captured ? '+1:30 for capturing' : '+0:30 for moving') : '');
     }
-    const end = outcome(game);
     play(end && game.isCheckmate() ? 'win' : played.captured ? 'capture' : 'move');
     if (end) setResult(end);
-    else if (clock) setPendingSwitch(true);
+    else if (clock && level === null) setPendingSwitch(true);
   }
 
   function tap(square: Square) {
-    if (result || pendingSwitch || promotion || flagAt(Date.now())) return;
+    if (result || pendingSwitch || promotion || computerTurn || flagAt(Date.now())) return;
     if (targets.some((item) => item.to === square)) move(square);
     else setSelected(selected !== square && game.get(square)?.color === game.turn() ? square : null);
   }
@@ -126,13 +137,25 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
     play('move');
   }
 
+  useEffect(() => {
+    if (!started || !level || !computerTurn || result) return;
+    const timer = window.setTimeout(() => {
+      if (flagAt(Date.now())) return;
+      const answer = chooseChessMove(game, level, cryptoRng());
+      const now = Date.now();
+      if (answer && !flagAt(now)) commitMove(answer.from, answer.to, answer.promotion, now);
+    }, 340);
+    return () => window.clearTimeout(timer);
+  }, [started, level, computerTurn, result, game, clock]);
+
   if (!started) {
     return (
       <main className="setup strategy-page">
         <div className="play-bar"><button className="re-back" onClick={onExit}>‹ Games</button><h1>Chess</h1></div>
         <section className="strategy-panel strategy-intro">
           <h2>Choose how to play</h2>
-          <p>Checkmate to win. Two players share this board.</p>
+          <p>Checkmate to win.</p>
+          <OpponentPicker level={level} onChange={setLevel} />
           <div className="strategy-modes" aria-label="Chess mode">
             {MODES.map((entry) => (
               <button key={entry.id} type="button" className="strategy-choice" aria-pressed={mode === entry.id} onClick={() => setMode(entry.id)}>
@@ -168,7 +191,7 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
           return (
             <button className={`strategy-clock${active ? ' active' : ''}${pressable ? ' handoff' : ''}${low ? ' low' : ''}`} key={side} disabled={!pressable}
               aria-label={pressable ? `Switch clock after ${NAMES[side]} moves` : undefined} onClick={handoff}>
-              <span className="strategy-clock-side">{NAMES[side]}<span aria-hidden>{pressable ? '↪' : active ? '●' : ''}</span></span>
+              <span className="strategy-clock-side">{side === 'b' && level ? 'Black · Computer' : NAMES[side]}<span aria-hidden>{pressable ? '↪' : active ? '●' : ''}</span></span>
               <strong>{minutesSeconds(remaining)}</strong>
               <span className="strategy-clock-state">{pressable ? 'Tap to switch' : low ? 'Time running low' : active ? 'On the clock' : 'Waiting'}</span>
             </button>
@@ -176,7 +199,7 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
         })}
       </div>}
       <div className={`strategy-turn${result ? ' strategy-outcome' : ''}`} role="status">
-        <strong>{result || (pendingSwitch ? `Tap to pass to ${NAMES[opponent(turnSide)]}` : `${NAMES[turnSide]} to move`)}</strong>
+        <strong>{result || (pendingSwitch ? `Tap to pass to ${NAMES[opponent(turnSide)]}` : `${computerTurn ? 'Computer' : NAMES[turnSide]} to move`)}</strong>
         {!result && (award
           ? <span className="strategy-award">{award}</span>
           : game.isCheck() && !pendingSwitch && <span className="strategy-check">Check</span>)}
@@ -186,7 +209,7 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
           const square = `${'abcdefgh'[file]}${8 - rank}` as Square;
           const target = targets.some((item) => item.to === square);
           return (
-            <button key={square} disabled={Boolean(result) || pendingSwitch || promotion !== null} type="button"
+            <button key={square} disabled={Boolean(result) || pendingSwitch || promotion !== null || computerTurn} type="button"
               className={`strategy-square ${(rank + file) % 2 ? 'dark' : 'light'} ${last.includes(square) ? 'last' : ''} ${target ? 'legal' : ''}`}
               aria-label={`${square}${piece ? `, ${NAMES[piece.color]} ${PIECES[piece.type]}` : ''}${target ? ', legal move' : ''}`}
               aria-pressed={selected === square} onClick={() => tap(square)}>

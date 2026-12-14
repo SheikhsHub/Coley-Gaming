@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Lobby } from '../src/ui/Lobby';
-import { CATEGORIES, GAMES } from '../src/games/catalog';
+import { CATEGORIES, gamesForShelf } from '../src/games/catalog';
 
 afterEach(cleanup);
 
@@ -14,7 +14,7 @@ describe('lobby folder stacks', () => {
     it(`${c.label}: traps Tab both ways, Escape returns focus to the folder`, async () => {
       const picked: string[] = [];
       render(<Lobby onPick={(g) => picked.push(g.id)} />);
-      const n = GAMES.filter((g) => g.category === c.id).length;
+      const n = gamesForShelf(c.id).length;
       const folder = screen.getByRole('button', { name: new RegExp(`^${c.label}: ${n} game`) });
       folder.focus();
       await act(async () => fireEvent.click(folder));
@@ -49,7 +49,7 @@ describe('lobby folder stacks', () => {
       await act(async () => fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${c.label}: `) })));
       const first = screen.getByRole('dialog').querySelector('button')!;
       await act(async () => fireEvent.click(first));
-      expect(picked).toEqual([GAMES.filter((g) => g.category === c.id)[0]!.id]);
+      expect(picked).toEqual([gamesForShelf(c.id)[0]!.id]);
     });
   }
 });

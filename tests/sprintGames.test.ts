@@ -1,25 +1,46 @@
 import { describe, expect, it } from 'vitest';
 import { seededRng } from '../src/engine/rng';
-import { settleRoll, stashRules } from '../src/games/stash/rules';
+import { stashRules, type StashFace, type StashState } from '../src/games/stash/rules';
 import { fiveRules } from '../src/games/fivedice/rules';
 import { solitaireRules } from '../src/games/solitaire/rules';
 
 describe('Left, Right, Stash It', () => {
+  const draw = (s: StashState, faces: StashFace[]) => {
+    const values = { L: 0, R: 0.2, S: 0.4, '•': 0.6 };
+    let next = 0;
+    return stashRules.applyMove(s, s.turn, 'roll', () => values[faces[next++]!]).state;
+  };
+  const move = (s: StashState, die: number) => stashRules.applyMove(s, s.turn, { kind: 'deliver', die }, seededRng(1)).state;
+  const end = (s: StashState) => stashRules.applyMove(s, s.turn, 'end-turn', seededRng(1)).state;
   const start = stashRules.setup(4, {}, seededRng(3));
-  it('moves one dollar per die exactly as described', () => {
-    expect(settleRoll(start, ['L', 'L', 'R']).cash).toEqual([17, 21, 20, 22]);
-    expect(settleRoll(start, ['L', 'R', 'S'])).toMatchObject({ cash: [17, 21, 20, 21], pot: 1 });
-    expect(settleRoll(start, ['L', 'R', '•'])).toMatchObject({ cash: [18, 21, 20, 21], pot: 0 });
+
+  it('shows the roll before moving cash and makes the player give or keep each dollar', () => {
+    const rolled = draw(start, ['L', 'R', 'S']);
+    expect(rolled).toMatchObject({ cash: [20, 20, 20, 20], pot: 0, turn: 0, delivered: [false, false, false] });
+    expect(() => end(rolled)).toThrow();
+    expect(() => stashRules.applyMove(rolled, 1, { kind: 'deliver', die: 0 }, seededRng(1))).toThrow();
+    const paid = move(rolled, 2);
+    expect(paid).toMatchObject({ cash: [19, 20, 20, 20], pot: 1, turn: 0 });
+    expect(() => move(paid, 2)).toThrow();
+    const ready = move(move(paid, 1), 0);
+    expect(ready).toMatchObject({ cash: [17, 21, 20, 21], pot: 1, turn: 0 });
+    expect(end(ready).turn).toBe(1);
   });
-  it('revives a $0 neighbor and limits funded dice', () => {
-    const start = { cash: [2, 0, 18], turn: 0, pot: 40, last: null };
-    const after = settleRoll(start, ['R', '•']);
-    expect(after.cash).toEqual([1, 1, 18]);
-    expect(after.turn).toBe(1);
-    expect(() => settleRoll(start, ['R', '•', 'S'])).toThrow();
+
+  it('revives a $0 neighbor, keeps a dot, and limits the roll to the balance', () => {
+    const state = { cash: [2, 0, 18], turn: 0, pot: 40, last: null };
+    const rolled = draw(state, ['R', '•']);
+    expect(rolled.last?.faces).toEqual(['R', '•']);
+    const paid = move(move(rolled, 0), 1);
+    expect(paid.cash).toEqual([1, 1, 18]);
+    expect(end(paid).turn).toBe(1);
   });
-  it('finds the winner without duplicating the pot or their balance', () => {
-    const after = settleRoll({ cash: [1, 0, 9], turn: 0, pot: 50, last: null }, ['S']);
+
+  it('keeps the last transfer visible before awarding the pot', () => {
+    const rolled = draw({ cash: [1, 0, 9], turn: 0, pot: 50, last: null }, ['S']);
+    const paid = move(rolled, 0);
+    expect(stashRules.status(paid)).toEqual({ kind: 'playing' });
+    const after = end(paid);
     expect(stashRules.status(after)).toEqual({ kind: 'won', winners: [2] });
     expect(after.pot + after.cash[2]!).toBe(60);
     expect(stashRules.legalMoves(after, 2)).toEqual([]);

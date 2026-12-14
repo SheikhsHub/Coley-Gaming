@@ -244,7 +244,9 @@ export function chooseMove(s: DominoState, seat: Seat, level: AiLevel, rng: Rng)
     const e = ends(s);
     let open = y;
     if (e) open = m.end === 'L' ? (y === e[0] ? x : y) : x === e[1] ? y : x;
-    return x + y + (isDouble(m.tile) ? 4 : 0) + holds(open, m.tile) * 3;
+    const otherEnd = e ? e[m.end === 'L' ? 1 : 0] : x;
+    const future = level === 'expert' ? 2 * holds(open, m.tile) + 3 * holds(otherEnd, m.tile) : 0;
+    return x + y + (isDouble(m.tile) ? 4 : 0) + holds(open, m.tile) * 3 + future;
   };
   const best = Math.max(...moves.map(score));
   const top = moves.filter((m) => score(m) === best);

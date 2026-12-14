@@ -1122,7 +1122,7 @@ button.bg-sq.on { color: #fff; }
   transform: translateX(calc((var(--k) - (var(--n) - 1) / 2) * 7px)) rotate(calc((var(--k) - (var(--n) - 1) / 2) * 13deg));
   transition: transform .35s cubic-bezier(.2,.8,.2,1);
 }
-.fan-cover::before { content: ''; position: absolute; inset: 0 0 auto; height: 4px; border-radius: 10px 10px 0 0; background: var(--accent); }
+.fan-cover::before { content: ''; position: absolute; inset: 0 0 auto; height: 4px; border-radius: 10px 10px 0 0; background: var(--cover-accent, var(--accent)); }
 .fan:hover .fan-cover, .fan:focus-visible .fan-cover { transform: translateX(calc((var(--k) - (var(--n) - 1) / 2) * 10px)) rotate(calc((var(--k) - (var(--n) - 1) / 2) * 18deg)) translateY(-4px); }
 .fan:active .fan-cover { transform: rotate(calc((var(--k) - (var(--n) - 1) / 2) * 6deg)); }
 .fan-mark { align-self: flex-start; font-size: 1rem; font-weight: 800; color: var(--accent-text); letter-spacing: -0.02em; }
@@ -1162,7 +1162,7 @@ button.bg-sq.on { color: #fff; }
   animation: spring-out .5s cubic-bezier(.2, .9, .25, 1.2) both; animation-delay: calc(var(--d) * 45ms); }
 @keyframes spring-out { from { transform: translate(0, 60px) rotate(0) scale(.2); opacity: 0; } }
 .stack-cover { position: relative; display: grid; place-items: start; width: 66px; height: 88px; padding: 9px 8px; border-radius: 10px; background: var(--white); border: 1px solid var(--line-strong); box-shadow: 0 10px 22px rgba(0, 0, 0, .18); overflow: hidden; }
-.stack-cover::before { content: ''; position: absolute; inset: 0 0 auto; height: 5px; background: var(--accent); }
+.stack-cover::before { content: ''; position: absolute; inset: 0 0 auto; height: 5px; background: var(--cover-accent, var(--accent)); }
 .stack-cover.small { width: 46px; height: 46px; place-items: center; padding: 0; border-radius: 11px; }
 .stack-cover.small::before { height: 4px; }
 .stack-pill { max-width: 100%; padding: 4px 9px; border-radius: 8px; background: color-mix(in srgb, var(--ink) 82%, transparent); color: var(--paper); font-size: .78rem; font-weight: 650; line-height: 1.2; text-align: center; box-shadow: 0 2px 6px rgba(0, 0, 0, .15); }
@@ -1190,16 +1190,21 @@ button.bg-sq.on { color: #fff; }
 .stack-item { transform: translate(var(--x), var(--y)); }
 .stack-item .stack-cover { place-items: center; transform: rotate(var(--rot)); }
 .stack-item .fan-mark { align-self: center; font-size: 1.5rem; }
-/* Game pictures on the covers: a real screen from each game, over its monogram. */
+/* Illustrated game covers sit over their monogram. */
 .cover-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; pointer-events: none; }
 .fan-cover, .stack-cover { overflow: hidden; }
 .fan-cover::before, .stack-cover::before { z-index: 1; }
 .tile-art { position: relative; display: grid; place-items: center; width: 100%; height: 132px; margin-bottom: 10px; border-radius: 12px; overflow: hidden; background: color-mix(in srgb, var(--accent, var(--ink)) 14%, var(--white)); border: 1px solid var(--line); }
-.tile-art::after { content: ''; position: absolute; inset: 0 0 auto; height: 4px; background: var(--accent, var(--ink)); z-index: 1; }
+.tile-art::after { content: ''; position: absolute; inset: 0 0 auto; height: 4px; background: var(--cover-accent, var(--accent, var(--ink))); z-index: 1; }
 .tile-art .tile-mark { margin: 0; }
 .tile-grid .tile .tile-name { padding-right: 0; }
 @media not all { .cover-art { filter: brightness(.88); } }
 /* Dice & Domino: a light grey folder. */
+.shelf-competitive { --cover-accent: #f19591; }
+.shelf-dice { --cover-accent: #c7c7cc; }
+.shelf-brain { --cover-accent: #f2b705; }
+.folder-red { --accent: #f19591; }
+.folder.folder-red .folder-mark { color: #742b31; text-shadow: none; }
 .folder-grey { --accent: #c7c7cc; }
 .folder.folder-grey .folder-back { fill: #e5e5ea; }
 .folder.folder-grey .folder-mark { color: #48484a; text-shadow: none; }

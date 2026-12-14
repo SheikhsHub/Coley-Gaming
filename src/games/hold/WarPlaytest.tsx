@@ -1,3 +1,5 @@
+import type { AiLevel } from '../../engine/types';
+import { OpponentPicker } from '../../ui/ComputerOptions';
 import { useState } from 'react';
 import { defaultProfile } from '../../ui/players';
 import { WarScreen } from '../../ui/screens';
@@ -13,22 +15,23 @@ export function WarPlaytest({ onExit, fromWar = false }: { onExit: () => void; f
   const [players, setPlayers] = useState<2 | HoldPlayers>(fromWar ? 2 : 4);
   const [rounds, setRounds] = useState<HoldRounds>(10);
   const [length, setLength] = useState<WarLength>('15');
+  const [level, setLevel] = useState<AiLevel | null>(null);
   const [playing, setPlaying] = useState(false);
   const classic = players === 2;
   const gameName = classic ? 'I Declare War' : 'Hold or Release';
 
   if (playing) {
     return classic
-      ? <WarScreen profiles={WAR_PROFILES} seats={[...WAR_SEATS]} timerOn={false} turnSeconds={10} length={length}
+      ? <WarScreen profiles={WAR_PROFILES} seats={level ? [{ kind: 'human' }, { kind: 'computer', level: 'simple' }] : [...WAR_SEATS]} timerOn={false} turnSeconds={10} length={length}
           onExit={() => { if (window.confirm('Leave this match?')) setPlaying(false); }} />
-      : <HoldOrPlay players={players} rounds={rounds} onExit={() => setPlaying(false)} />;
+      : <HoldOrPlay players={players} rounds={rounds} level={level} onExit={() => setPlaying(false)} />;
   }
 
   return (
     <main className="setup hp-page">
       <div className="setup-bar hp-topbar">
         <button className="re-back" onClick={onExit}>‹ Games</button>
-        <span className="hp-mode-pill">Pass &amp; play · One device</span>
+        <span className="hp-mode-pill">{level ? 'Versus computer' : 'Pass & play · One device'}</span>
       </div>
       <section className="hp-panel hp-hero-panel">
         <div className="hp-hero-head">
@@ -89,6 +92,7 @@ export function WarPlaytest({ onExit, fromWar = false }: { onExit: () => void; f
             ))}
           </div>
         </fieldset>
+        <OpponentPicker level={classic && level ? 'simple' : level} onChange={setLevel} chanceOnly={classic} />
         <button className="primary hp-start-btn" onClick={() => setPlaying(true)}>
           Start {gameName}
         </button>

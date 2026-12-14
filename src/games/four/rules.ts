@@ -172,7 +172,7 @@ export function chooseMove(s: FourState, seat: Seat, level: AiLevel, rng: Rng): 
   for (const col of ORDER.filter((c) => moves.includes(c))) {
     const cell = dropCell(cells, col);
     cells[cell] = seat;
-    const v = search(cells, (seat + 1) % 2, seat, 5, -Infinity, Infinity);
+    const v = search(cells, (seat + 1) % 2, seat, level === 'expert' ? 6 : 5, -Infinity, Infinity);
     cells[cell] = null;
     if (v > best) {
       best = v;

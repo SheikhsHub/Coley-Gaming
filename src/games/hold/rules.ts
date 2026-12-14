@@ -1,5 +1,5 @@
-import { shuffle } from '../../engine/rng';
-import type { Rng } from '../../engine/types';
+import { randomInt, shuffle } from '../../engine/rng';
+import type { AiLevel, Rng } from '../../engine/types';
 import { SUIT_SYMBOL, rankOf, type Card } from '../spades/rules';
 import { RANKS } from '../war/rules';
 
@@ -103,4 +103,30 @@ export function nextRound(match: HoldMatch, result: Showdown, press: boolean): H
     pressed: match.pressed.map((used, i) => used || i === stake?.seat),
     stake,
   };
+}
+
+/** Uses only the computer's hand and the public pot. Locked picks stay secret. */
+export function chooseHoldCard(match: HoldMatch, seat: number, level: AiLevel, rng: Rng): Card {
+  const hand = match.hands[seat]!;
+  if (level === 'simple') return hand[randomInt(rng, hand.length)]!;
+  const cards = [...hand].sort((a, b) => strength(a) - strength(b));
+  const players = match.scores.length;
+  const extra = match.carry + (match.stake?.cards ?? 0);
+  if (level === 'challenging') return cards[extra >= players ? cards.length - 1 : Math.floor(cards.length * 0.65)]!;
+  const catchUp = Math.max(...match.scores) > match.scores[seat]! + players;
+  const remaining = match.rounds - match.round;
+  const futureValue = remaining > 0 ? players * (catchUp ? 1.1 : 1.4) : 0;
+  // Estimate the benefit of spending each rank now versus saving it for a later pot.
+  const value = (card: Card) => {
+    const rank = Math.min(1, strength(card) / (RANKS.length + 1));
+    return (players + extra) * rank ** (players - 1) - futureValue * rank ** (players + 1);
+  };
+  return cards.reduce((best, card) => value(card) > value(best) ? card : best);
+}
+
+export function pressHoldPile(match: HoldMatch, result: Showdown, seat: number, level: AiLevel): boolean {
+  if (level === 'simple' || !canPress(match, result)) return false;
+  const behind = Math.max(...result.scores) - result.scores[seat]!;
+  const strongest = Math.max(...match.hands[seat]!.map(strength));
+  return strongest > RANKS.length - (level === 'expert' ? 1 : 0) && behind >= result.pot;
 }

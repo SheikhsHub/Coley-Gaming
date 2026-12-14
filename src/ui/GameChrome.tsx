@@ -1,3 +1,4 @@
+import { computerLabel } from './ComputerOptions';
 /** Pieces every game screen shares: player bar, turn timer, lock code, result panel. */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { GameStatus, Seat } from '../engine/types';
@@ -55,7 +56,7 @@ export function PlayerBar({
           <span className="chip-text">
             <span className="chip-name">{p.name}</span>
             <span className="chip-sub">
-              {seats[i]?.kind === 'computer' ? (seats[i].level === 'simple' ? 'Computer · Simple' : 'Computer · Challenging') : 'Person'}
+              {seats[i]?.kind === 'computer' ? computerLabel(seats[i].level) : 'Person'}
             </span>
             {badges[i] && <span className="chip-badge">{badges[i]}</span>}
             {active === i && <span className="chip-turn">{label(i)}</span>}
@@ -175,10 +176,9 @@ export function ResultPanel({
   return (
     <div className="result" role="status">
       <div className="result-card" style={winner && winnerSeat !== undefined ? seatStyle(winner, seatColours?.[winnerSeat]) : undefined}>
-        <span className="result-eyebrow">{status.kind === 'draw' ? 'Round complete' : 'Match complete'}</span>
         {winner && (
-          <span className="seat-badge big">
-            <Icon id={winner.icon} size={40} />
+          <span className="seat-badge result-token">
+            <Icon id={winner.icon} size={30} />
           </span>
         )}
         <h2>{title}</h2>
@@ -192,7 +192,7 @@ export function ResultPanel({
             <p className="note result-wait">Waiting for the host to play again.</p>
           )}
           <button className="secondary" onClick={onExit}>
-            Games
+            Game selection
           </button>
         </div>
       </div>

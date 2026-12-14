@@ -9,6 +9,7 @@
  * The last player standing wins the round. Each round is one pack. Most round
  * wins takes the match; a tie goes to total right answers.
  */
+import { ACCURACY } from '../../engine/computer';
 import type { AiLevel, GameEvent, GameRules, GameStatus, MoveContext, Rng, Seat, Transition } from '../../engine/types';
 import { cryptoRng, shuffle } from '../../engine/rng';
 import { norm } from '../answers';
@@ -194,7 +195,7 @@ export function onTimeout(state: ClockState, seat: Seat): Transition<ClockState>
 
 /** The computer knows most of them, and the challenging one more. */
 export function chooseMove(s: ClockState, _seat: Seat, level: AiLevel, rng: Rng): ClockMove {
-  const odds = level === 'simple' ? 0.6 : 0.82;
+  const odds = ACCURACY[level] + 0.18;
   if (rng() < odds) return { kind: 'pick', choice: s.correct, at: atOf(s) };
   const wrong = s.choices.map((_, i) => i).filter((i) => i !== s.correct);
   return { kind: 'pick', choice: wrong[Math.floor(rng() * wrong.length)] ?? s.correct, at: atOf(s) };

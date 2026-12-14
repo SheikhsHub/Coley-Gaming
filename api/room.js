@@ -1,6 +1,15 @@
 import { createClient } from "@supabase/supabase-js";
 import "react";
 import "react/jsx-runtime";
+// src/engine/types.ts
+var AI_LEVELS = [
+	"simple",
+	"challenging",
+	"expert"
+];
+function isAiLevel(value) {
+	return AI_LEVELS.some((level) => level === value);
+}
 // src/engine/timer.ts
 /**
 * Turn timer as plain data. Deadline-based (not a countdown) so it survives
@@ -495,11 +504,30 @@ var fiveRules = {
 			keep: 0
 		};
 		const best = bestRow(s);
+		if (level === "expert" && (s.rolls === 3 || best.score >= 24)) {
+			const reserved = [
+				9,
+				16,
+				8,
+				6,
+				8,
+				5,
+				3,
+				19
+			];
+			return {
+				kind: "score",
+				row: SCORE_CARDS.flatMap((card, i) => s.scores[s.turn][i] === null ? [{
+					i,
+					value: card.score(s.dice) - reserved[i]
+				}] : []).reduce((best, next) => next.value > best.value ? next : best).i
+			};
+		}
 		if (s.rolls === 3 || best.score >= 24) return {
 			kind: "score",
 			row: best.i
 		};
-		if (level === "challenging" && s.scores[s.turn][4] === null) {
+		if (level !== "simple" && s.scores[s.turn][4] === null) {
 			const widest = [
 				1,
 				2,
@@ -516,7 +544,8 @@ var fiveRules = {
 			};
 		}
 		const counts = tally$1(s.dice);
-		const value = counts.indexOf(Math.max(...counts)) + 1;
+		const largest = Math.max(...counts);
+		const value = (level === "expert" ? counts.lastIndexOf(largest) : counts.indexOf(largest)) + 1;
 		const keep = s.dice.reduce((mask, n, i) => n === value ? mask | 1 << i : mask, 0);
 		return keep === 31 ? {
 			kind: "score",
@@ -537,40 +566,51 @@ var FACES = [
 	"•"
 ];
 function status(s) {
+	if (s.delivered) return { kind: "playing" };
 	const funded = s.cash.flatMap((amount, seat) => amount ? [seat] : []);
 	return funded.length === 1 ? {
 		kind: "won",
 		winners: funded
 	} : { kind: "playing" };
 }
-function nextSeat$1(cash, seat) {
-	for (let step = 1; step <= cash.length; step++) {
-		const next = (seat + step) % cash.length;
-		if (cash[next] > 0) return next;
-	}
-	return seat;
+function neighbor(seat, count, face) {
+	return (seat + count + (face === "L" ? -1 : 1)) % count;
 }
-function settleRoll(s, faces) {
-	const { turn } = s;
-	if (status(s).kind !== "playing" || faces.length !== Math.min(3, s.cash[turn]) || faces.some((face) => !FACES.includes(face))) throw new Error("Invalid Stash roll");
-	const cash = [...s.cash];
-	const left = (turn + cash.length - 1) % cash.length;
-	const right = (turn + 1) % cash.length;
-	let pot = s.pot;
-	for (const face of faces) {
-		if (face === "•") continue;
-		cash[turn]--;
-		if (face === "S") pot++;
-		else cash[face === "L" ? left : right]++;
-	}
+function startRoll(s, faces) {
+	if (s.delivered || status(s).kind !== "playing" || faces.length !== Math.min(3, s.cash[s.turn]) || faces.some((face) => !FACES.includes(face))) throw new Error("Invalid Stash roll");
 	return {
-		cash,
-		pot,
-		turn: nextSeat$1(cash, turn),
+		...s,
 		last: {
-			seat: turn,
+			seat: s.turn,
 			faces
-		}
+		},
+		delivered: faces.map(() => false),
+		round: (s.round ?? 0) + 1
+	};
+}
+function deliver(s, die) {
+	const face = s.last?.faces[die];
+	if (!Number.isInteger(die) || !face || s.delivered?.[die] !== false) throw new Error("That die has already been handled.");
+	const cash = [...s.cash];
+	if (face !== "•") cash[s.turn]--;
+	if (face === "L" || face === "R") cash[neighbor(s.turn, cash.length, face)]++;
+	return {
+		...s,
+		cash,
+		pot: s.pot + (face === "S" ? 1 : 0),
+		delivered: s.delivered.map((done, index) => index === die || done)
+	};
+}
+function finishTurn$1(s) {
+	if (!s.delivered || s.delivered.includes(false)) throw new Error("Handle each die before ending the turn.");
+	let turn = s.turn;
+	do
+		turn = (turn + 1) % s.cash.length;
+	while (turn !== s.turn && !s.cash[turn]);
+	return {
+		...s,
+		delivered: null,
+		turn
 	};
 }
 var stashRules = {
@@ -581,30 +621,62 @@ var stashRules = {
 		cash: Array(count).fill(20),
 		pot: 0,
 		turn: 0,
-		last: null
+		last: null,
+		round: 0
 	}),
 	currentSeat: (s) => status(s).kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => s.turn === seat && status(s).kind === "playing" ? ["roll"] : [],
+	legalMoves(s, seat) {
+		if (this.currentSeat(s) !== seat) return [];
+		if (!s.delivered) return ["roll"];
+		const todo = s.delivered.flatMap((done, die) => done ? [] : [{
+			kind: "deliver",
+			die
+		}]);
+		return todo.length ? todo : ["end-turn"];
+	},
 	applyMove(s, seat, move, rng) {
-		if (!this.legalMoves(s, seat).includes(move)) throw new Error("Roll on your turn");
-		const state = settleRoll(s, Array.from({ length: Math.min(3, s.cash[seat]) }, () => FACES[randomInt(rng, FACES.length)]));
+		if (this.currentSeat(s) !== seat) throw new Error("Wait for your turn.");
+		if (move === "roll") {
+			if (s.delivered) throw new Error("Finish handing out this roll first.");
+			return {
+				state: startRoll(s, Array.from({ length: Math.min(3, s.cash[seat]) }, () => FACES[randomInt(rng, FACES.length)])),
+				events: [{
+					kind: "roll",
+					seat
+				}]
+			};
+		}
+		if (move === "end-turn") {
+			const state = finishTurn$1(s);
+			return {
+				state,
+				events: [{
+					kind: status(state).kind === "won" ? "win" : "pass",
+					seat
+				}]
+			};
+		}
+		if (!move || move.kind !== "deliver") throw new Error("Choose a die to hand out.");
 		return {
-			state,
+			state: deliver(s, move.die),
 			events: [{
-				kind: status(state).kind === "won" ? "win" : "roll",
-				seat
+				kind: "cash",
+				seat,
+				die: move.die,
+				face: s.last.faces[move.die]
 			}]
 		};
 	},
 	onTimeout: (s) => ({
-		state: {
-			...s,
-			turn: nextSeat$1(s.cash, s.turn)
-		},
+		state: s,
 		events: []
 	}),
 	status,
-	chooseMove: () => "roll"
+	chooseMove(s, seat) {
+		const move = this.legalMoves(s, seat)[0];
+		if (!move) throw new Error("No Stash move available.");
+		return move;
+	}
 };
 // src/games/uttt/rules.ts
 var TRAPS = [
@@ -951,16 +1023,26 @@ function chooseMove$18(s, seat, level, rng) {
 	const moves = legalMoves$17(s);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") return moves.find((m) => wouldWinGame(s, m, seat)) ?? moves[randomInt(rng, moves.length)];
-	let best = -1e400;
-	let picks = [];
-	for (const m of moves) {
-		const v = scoreMove(s, m, seat);
-		if (v > best) {
-			best = v;
-			picks = [m];
-		} else if (v === best) picks.push(m);
+	const ranked = moves.map((move) => ({
+		move,
+		score: scoreMove(s, move, seat)
+	})).sort((a, b) => b.score - a.score);
+	const top = ranked[0];
+	if (level === "challenging" || top.score >= 5e3) {
+		const tied = ranked.filter((entry) => entry.score === top.score);
+		return tied[randomInt(rng, tied.length)].move;
 	}
-	return picks[randomInt(rng, picks.length)];
+	return ranked.slice(0, 10).map(({ move, score }) => {
+		const after = applyMove$23({
+			...s,
+			mines: []
+		}, seat, move, rng).state;
+		const replies = after.result.kind === "playing" ? legalMoves$17(after) : [];
+		return {
+			move,
+			score: score - Math.max(0, ...replies.map((reply) => scoreMove(after, reply, after.turn))) * .55
+		};
+	}).reduce((best, next) => next.score > best.score ? next : best).move;
 }
 var utttRules = {
 	id: "ultimate-ttt",
@@ -1366,7 +1448,7 @@ function chooseMove$17(s, seat, level, rng) {
 			const { s: next } = moveCore(s, seat, m);
 			next.turn = (seat + 1) % 2;
 			next.shielded = [null, null];
-			const v = search$2(next, 4, -1e400, 1e400, seat);
+			const v = search$2(next, level === "expert" ? 5 : 4, -1e400, 1e400, seat);
 			if (v > best) {
 				best = v;
 				picks = [m];
@@ -1640,7 +1722,7 @@ function chooseMove$16(s, seat, level, rng) {
 	}
 	let best = -1e400;
 	let picks = [];
-	const depth = phaseOf(s, seat) === "flying" || phaseOf(s, 1 - seat) === "flying" ? 2 : 3;
+	const depth = phaseOf(s, seat) === "flying" || phaseOf(s, 1 - seat) === "flying" ? 2 : level === "expert" ? 4 : 3;
 	for (const m of moves) {
 		const next = rawApply(s, seat, m);
 		settle$2(next, seat);
@@ -1837,7 +1919,7 @@ function chooseMove$15(s, seat, level, rng) {
 	for (const col of ORDER$1.filter((c) => moves.includes(c))) {
 		const cell = dropCell(cells, col);
 		cells[cell] = seat;
-		const v = search(cells, (seat + 1) % 2, seat, 5, -1e400, 1e400);
+		const v = search(cells, (seat + 1) % 2, seat, level === "expert" ? 6 : 5, -1e400, 1e400);
 		cells[cell] = null;
 		if (v > best) {
 			best = v;
@@ -2009,19 +2091,40 @@ function chooseMove$14(s, seat, level, rng) {
 		const cells = s.cells.slice();
 		let best = -1e400;
 		let top = [];
+		const safe = [];
 		for (const c of moves) {
 			cells[c] = seat;
 			const v = minimax(s, cells, (seat + 1) % 2, seat, 1);
 			cells[c] = null;
+			if (v >= 0) safe.push(c);
 			if (v > best) [best, top] = [v, [c]];
 			else if (v === best) top.push(c);
 		}
-		return pick(top);
+		return pick(level === "challenging" && best === 0 && safe.length ? safe : top);
 	}
-	const scored = moves.map((c) => ({
-		c,
-		v: cellValue(s, c, seat)
-	}));
+	const scored = moves.map((c) => {
+		const cells = s.cells.slice();
+		cells[c] = seat;
+		const threats = moves.filter((next) => next !== c && wins({
+			...s,
+			cells
+		}, next, seat)).length;
+		const enemy = (seat + 1) % s.players;
+		const forks = s.variant === "classic" ? moves.filter((next) => {
+			if (next === c) return false;
+			cells[next] = enemy;
+			const threats = moves.filter((to) => to !== c && to !== next && wins({
+				...s,
+				cells
+			}, to, enemy)).length;
+			cells[next] = null;
+			return threats > 1;
+		}).length : 0;
+		return {
+			c,
+			v: cellValue(s, c, seat) + threats * (level === "expert" ? 14 : 9) - forks * 18
+		};
+	});
 	const best = Math.max(...scored.map((x) => x.v));
 	return pick(scored.filter((x) => x.v >= best - 1e-9).map((x) => x.c));
 }
@@ -2275,6 +2378,11 @@ function chooseMove$13(s, seat, level, rng) {
 		if (fromSq !== null && threatened(s, seat, fromSq, s.pieces)) v += 25;
 		if (sq !== null && threatened(s, seat, sq, after)) v -= 30;
 		if (sq !== null && SAFE.has(sq)) v += 10;
+		if (level === "expert") {
+			if (to === 56) v += 20;
+			if (sq !== null && threatened(s, seat, sq, after)) v -= 20;
+			if (to > 50) v += 10;
+		}
 		if (v > best) [best, picks] = [v, [m]];
 		else if (v === best) picks.push(m);
 	}
@@ -2291,6 +2399,13 @@ var ludiRules = {
 	onTimeout: onTimeout$15,
 	status: (s) => s.result,
 	chooseMove: chooseMove$13
+};
+// src/engine/computer.ts
+/** Baseline accuracy for scripted quiz opponents. It is not a match outcome. */
+var ACCURACY = {
+	simple: .3,
+	challenging: .55,
+	expert: .6
 };
 // src/games/hiddenlink/puzzles.ts
 var PUZZLES$2 = [
@@ -6336,7 +6451,7 @@ function onTimeout$14(state) {
 }
 /** The computer spots a group some of the time. */
 function chooseMove$12(s, _seat, level, rng) {
-	const sharp = level === "simple" ? .3 : .55;
+	const sharp = ACCURACY[level];
 	const at = atOf$3(s);
 	if (s.phase === "link") {
 		const real = puzzleOf$2(s).groups[lastGroup(s)].link;
@@ -7972,6 +8087,17 @@ function closeEnough(guess, target) {
 	return target.length >= 5 && editDistance$1(guess, target) <= (target.length >= 9 ? 2 : 1);
 }
 // src/games/riddles/rules.ts
+/**
+* Riddle Me This, 2–4 players.
+*
+* A riddle appears one line at a time. Anyone may type an answer at any point:
+* - Right on line 1: double points. Line 2: one and a half. Line 3: the base 200, 400 or 600.
+* - Wrong: lose half the base and sit out the rest of that riddle.
+* - "Next line" means you want another clue. When everyone still in has asked
+*   for it (or the clock runs out), the next line shows. After line 3 nobody scores.
+* The last riddle of the match, the Sphinx riddle, is worth double. A tie at
+* the end goes to sudden-death riddles for the tied leaders.
+*/
 var LINE_MULT = [
 	2,
 	1.5,
@@ -8188,14 +8314,10 @@ function onTimeout$13(state) {
 }
 /** The computer works it out sometimes, more often as more lines show. */
 function chooseMove$11(s, _seat, level, rng) {
-	const odds = level === "simple" ? [
-		.08,
-		.2,
-		.35
-	] : [
-		.2,
-		.4,
-		.6
+	const odds = [
+		Math.max(0, ACCURACY[level] - .23),
+		ACCURACY[level] - .12,
+		ACCURACY[level]
 	];
 	return rng() < odds[s.line] ? {
 		kind: "answer",
@@ -9745,6 +9867,18 @@ add(10, "sudden reversed order", "Read the four letters from right to left. What
 	add(10, "sudden grouping", "How many yellow boxes and blue boxes are there combined?", 9, "Three yellow, six blue, nine total.", a, a + txt(500, 340, "3 + 6 = 9", 38, green), 1);
 }
 // src/games/thinktwice/rules.ts
+/**
+* Think Twice, 2–4 players.
+*
+* One observation or trick puzzle at a time, usually a picture. Everyone may type
+* one answer while the clock runs:
+* - First right answer scores the puzzle's value (100, 200 or 300).
+* - Wrong: lose half the value and sit out the rest of that puzzle.
+* - "Pass" gives up on the puzzle. When everyone still in has passed or missed,
+*   or the clock runs out, the answer is shown and nobody scores.
+* Puzzles get harder through the match; the last one is worth double. A tie at
+* the end goes to sudden-death puzzles for the tied leaders.
+*/
 /** Numbers under each tile of the split-word puzzles, so the answer buttons can name a tile without showing its letters. */
 var TILE_RECT = /<rect x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)"/g;
 function numberTiles(svg) {
@@ -10084,7 +10218,7 @@ function onTimeout$12(state) {
 /** The computer spots it sometimes, less often on harder puzzles. */
 function chooseMove$10(s, _seat, level, rng) {
 	const d = puzzleOf$1(s).difficulty;
-	const odds = (level === "simple" ? .35 : .6) - (d - 1) * .12;
+	const odds = ACCURACY[level] - (d - 1) * .09;
 	return rng() < odds ? {
 		kind: "answer",
 		text: puzzleOf$1(s).answer,
@@ -31868,7 +32002,7 @@ function onTimeout$11(state) {
 	};
 }
 function chooseMove$9(s, _seat, level, rng) {
-	const odds = level === "simple" ? .4 : .65;
+	const odds = ACCURACY[level];
 	const r = rng();
 	if (r < odds) return {
 		kind: "answer",
@@ -34978,6 +35112,17 @@ var PACKS = {
 	}
 };
 // src/games/clockclash/rules.ts
+/**
+* Clock Clash, 2–4 players. A chess clock for trivia.
+*
+* Every player starts each round with the same time bank. Only the player on
+* the clock answers; everyone sees the card and four choices.
+* - Right: one point, and the clock passes to the next player still in.
+* - Wrong: three seconds off your bank, and a new card. Still your turn.
+* - Your bank hits zero: you are out of the round.
+* The last player standing wins the round. Each round is one pack. Most round
+* wins takes the match; a tie goes to total right answers.
+*/
 var WRONG_MS = 3e3;
 var atOf = (s) => `${s.round}:${s.pos}`;
 var packOf = (s) => PACKS[s.packs[s.round]];
@@ -35186,7 +35331,7 @@ function onTimeout$10(state, seat) {
 }
 /** The computer knows most of them, and the challenging one more. */
 function chooseMove$8(s, _seat, level, rng) {
-	const odds = level === "simple" ? .6 : .82;
+	const odds = ACCURACY[level] + .18;
 	if (rng() < odds) return {
 		kind: "pick",
 		choice: s.correct,
@@ -43942,7 +44087,9 @@ function chooseMove$6(s, seat, level, rng) {
 		const e = ends(s);
 		let open = y;
 		if (e) open = m.end === "L" ? y === e[0] ? x : y : x === e[1] ? y : x;
-		return x + y + (isDouble(m.tile) ? 4 : 0) + holds(open, m.tile) * 3;
+		const otherEnd = e ? e[m.end === "L" ? 1 : 0] : x;
+		const future = level === "expert" ? 2 * holds(open, m.tile) + 3 * holds(otherEnd, m.tile) : 0;
+		return x + y + (isDouble(m.tile) ? 4 : 0) + holds(open, m.tile) * 3 + future;
 	};
 	const best = Math.max(...moves.map(score));
 	const top = moves.filter((m) => score(m) === best);
@@ -44404,10 +44551,16 @@ function chooseMove$5(s, seat, level, rng) {
 	if (level === "simple") return moves[randomInt(rng, moves.length)];
 	const known = knownRanks(s);
 	const sure = moves.filter((m) => known[m.target].has(m.rank));
-	if (sure.length) return sure[randomInt(rng, sure.length)];
+	if (sure.length && level !== "expert") return sure[randomInt(rng, sure.length)];
+	const pool = sure.length ? sure : moves;
 	const count = (r) => s.hands[seat].filter((c) => rankOf$1(c) === r).length;
-	const best = Math.max(...moves.map((m) => count(m.rank) * 10 + s.hands[m.target].length));
-	const top = moves.filter((m) => count(m.rank) * 10 + s.hands[m.target].length === best);
+	const score = (m) => {
+		const lastAsk = [...s.log].reverse().find((entry) => entry.target === m.target && entry.rank === m.rank);
+		const stale = level === "expert" && !sure.length && lastAsk && s.log.indexOf(lastAsk) >= s.log.length - s.hands.length;
+		return count(m.rank) * 10 + s.hands[m.target].length - (stale ? 25 : 0);
+	};
+	const best = Math.max(...pool.map(score));
+	const top = pool.filter((m) => score(m) === best);
 	return top[randomInt(rng, top.length)];
 }
 var goFishRules = {
@@ -44648,7 +44801,7 @@ function linePreference(size, p, moveCount) {
 	if (size === 9) return line === 3 ? 6 : line === 4 || line === 5 ? 4 : line === 1 ? -10 : 0;
 	return line === 3 || line === 4 ? 6 : line === 1 ? -10 : line === 2 ? -3 : 0;
 }
-function moveValue(s, seat, p) {
+function moveValue(s, seat, p, expert = false) {
 	const placed = tryPlace(s, seat, p);
 	const opp = 1 - seat;
 	let v = placed.captured.length * 30;
@@ -44660,6 +44813,11 @@ function moveValue(s, seat, p) {
 		if (placed.board[n] !== opp) continue;
 		const g = group(placed.board, s.size, n);
 		if (g.liberties.size === 1) v += 8 + g.stones.length * 3;
+	}
+	if (expert) {
+		const contacts = neighbours(s.size, p).filter((n) => s.board[n] === seat).length;
+		v += mine.liberties.size === 2 ? -6 : Math.min(mine.liberties.size, 7);
+		if (contacts > 1 && mine.liberties.size > 2) v += 4;
 	}
 	if (isOwnEye(s.board, s.size, p, seat)) v -= 100;
 	v += linePreference(s.size, p, s.moveCount);
@@ -44687,7 +44845,7 @@ function chooseMove$4(s, seat, level, rng) {
 	let best = -1e400;
 	let picks = [];
 	for (const p of points) {
-		const v = moveValue(s, seat, p) + rng() * .5;
+		const v = moveValue(s, seat, p, level === "expert") + rng() * .5;
 		if (v > best) {
 			best = v;
 			picks = [p];
@@ -45050,20 +45208,22 @@ function onTimeout$1(s) {
 	};
 }
 /** New corner squares this colour would gain minus ones it takes from others. */
-function evaluate(s, colour, m) {
+function evaluate(s, colour, m, expert = false) {
 	const cells = cellsOf(m);
 	const board = s.board.slice();
 	for (const i of cells) board[i] = colour;
-	const mine = anchors({
+	const after = {
 		...s,
 		board,
 		remaining: s.remaining.map((r, c) => c === colour ? r.map((v, p) => p === m.piece ? false : v) : r)
-	}, colour).length - anchors(s, colour).length;
+	};
+	const mine = anchors(after, colour).length - anchors(s, colour).length;
 	let blocked = 0;
 	for (let c = 0; c < s.colours; c++) {
 		if (c === colour || s.out[c] || s.seatOf[c] === s.seatOf[colour]) continue;
 		const set = new Set(anchors(s, c));
 		blocked += cells.filter((i) => set.has(i)).length;
+		if (expert) blocked += Math.max(0, set.size - anchors(after, c).length);
 	}
 	const centre = 9.5;
 	const dist = cells.reduce((d, i) => d + Math.abs(Math.floor(i / 20) - centre) + Math.abs(i % 20 - centre), 0) / cells.length;
@@ -45094,7 +45254,7 @@ function chooseMove$3(s, seat, level, rng) {
 		let best = -1e400;
 		let pick = moves[0];
 		for (const m of moves) {
-			const v = evaluate(s, colour, m) + rng() * .3;
+			const v = evaluate(s, colour, m, level === "expert") + rng() * .3;
 			if (v > best) {
 				best = v;
 				pick = m;
@@ -45595,7 +45755,7 @@ function chooseBid(s, seat, level, rng) {
 		kind: "bid",
 		n: 0
 	};
-	if (level === "challenging" && ok.nil && nilSafe(hand)) return {
+	if (level !== "simple" && ok.nil && nilSafe(hand)) return {
 		kind: "bid",
 		n: 0
 	};
@@ -45631,7 +45791,7 @@ function beats(card, current, led) {
 	}]).seat === 1 && (isTrump(card) || suitOf(card) === led || isTrump(current));
 }
 /** The Challenging computer's choice, with a plain-English reason (used by the "Suggest a card" button). */
-function planCard(s, seat) {
+function planCard(s, seat, expert = false) {
 	const legal = legalCards(s, seat);
 	const low = lowestFirst(legal);
 	const me = s.bids[seat];
@@ -45648,6 +45808,14 @@ function planCard(s, seat) {
 			why: "You bid Nil, so lead your lowest card — let someone else win it."
 		};
 		const bosses = legal.filter((c) => !isTrump(c) && isBoss(s, seat, c));
+		const trumpsLeft = expert ? [...unseen(s, seat)].filter(isTrump).length : 0;
+		if (expert && need > 1 && trumpsLeft > 0) {
+			const boss = legal.find((c) => isTrump(c) && isBoss(s, seat, c));
+			if (boss) return {
+				card: boss,
+				why: "Draw outstanding trumps before cashing your strongest side suits."
+			};
+		}
 		if (need > 0 && bosses.length) {
 			const c = bosses.sort((a, b) => power(b) - power(a))[0];
 			return {
@@ -45732,9 +45900,9 @@ function planCard(s, seat) {
 }
 function chooseMove$2(s, seat, level, rng) {
 	if (s.phase === "bidding") return chooseBid(s, seat, level, rng);
-	if (level === "challenging") return {
+	if (level !== "simple") return {
 		kind: "play",
-		card: planCard(s, seat).card
+		card: planCard(s, seat, level === "expert").card
 	};
 	const legal = legalCards(s, seat);
 	if (rng() < .5) return {
@@ -47696,6 +47864,9 @@ var ALL_GAMES = [
 	},
 	{
 		id: "stash",
+		chanceOnly: true,
+		selfPaced: true,
+		timerLabel: "Take your time handing out each dollar.",
 		category: "dice",
 		name: "Left, Right, Stash It",
 		tagline: "Pass play cash left or right and be the last one to take the pot.",
@@ -48153,6 +48324,7 @@ var ALL_GAMES = [
 	},
 	{
 		id: "bingo",
+		chanceOnly: true,
 		category: "expression",
 		name: "Bingo",
 		tagline: "Take turns calling. First to the pattern wins.",
@@ -48194,6 +48366,7 @@ var ALL_GAMES = [
 	},
 	{
 		id: "war",
+		chanceOnly: true,
 		category: "cards",
 		name: "I Declare War",
 		tagline: "Flip. Highest card takes them all.",
@@ -48531,7 +48704,7 @@ function cleanConfig(raw) {
 	const game = ONLINE_GAMES[c.game];
 	const seats = Array.isArray(c.seats) ? c.seats : [];
 	if (seats.length < game.rules.minPlayers || seats.length > game.rules.maxPlayers) fail("Wrong number of players for this game.");
-	if (!seats.every((s) => s === "remote" || s === "simple" || s === "challenging")) fail("Unknown player type.");
+	if (!seats.every((s) => s === "remote" || isAiLevel(s))) fail("Unknown player type.");
 	if (!seats.includes("remote")) fail("At least one seat must be for a person.");
 	if (game.humansOnly && !seats.every((s) => s === "remote")) fail("This game is for people only.");
 	const profiles = Array.isArray(c.profiles) ? c.profiles : [];
@@ -48548,7 +48721,7 @@ function cleanConfig(raw) {
 		game: c.game,
 		profiles: clean,
 		seats,
-		timerOn: c.timerOn !== false,
+		timerOn: !gameById(c.game)?.selfPaced && c.timerOn !== false,
 		variant: typeof c.variant === "string" ? c.variant.slice(0, 20) : void 0,
 		settings
 	};
@@ -48572,7 +48745,11 @@ function switchConfig(room, raw) {
 	const game = ONLINE_GAMES[c.game];
 	const people = playersOf(room.members).sort((a, b) => a.seat - b.seat);
 	if (people.length > game.rules.maxPlayers) fail(`That game is for up to ${game.rules.maxPlayers} players.`);
-	if ((game.humansOnly || gameById(c.game)?.humansOnly) && people.length < game.rules.minPlayers) fail(`That game needs at least ${game.rules.minPlayers} people.`);
+	const catalogGame = gameById(c.game);
+	const humansOnly = game.humansOnly || catalogGame?.humansOnly;
+	if (c.computerLevel !== void 0 && !isAiLevel(c.computerLevel)) fail("Unknown computer difficulty.");
+	const level = !catalogGame?.chanceOnly && isAiLevel(c.computerLevel) ? c.computerLevel : "simple";
+	if (humansOnly && people.length < game.rules.minPlayers) fail(`That game needs at least ${game.rules.minPlayers} people.`);
 	const profiles = people.map((m) => ({
 		...room.config.profiles[m.seat],
 		name: m.name
@@ -48580,7 +48757,7 @@ function switchConfig(room, raw) {
 	const seats = people.map(() => "remote");
 	while (seats.length < game.rules.minPlayers) {
 		profiles.push(freshProfile(profiles, `Computer ${seats.length + 1 - people.length}`));
-		seats.push("simple");
+		seats.push(level);
 	}
 	const config = cleanConfig({
 		game: c.game,

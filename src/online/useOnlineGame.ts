@@ -145,7 +145,7 @@ export function useOnlineGame<S, M>(handle: OnlineHandle, soundFor: (e: GameEven
     (by: Seat, move: M) => {
       if (by !== mySeat) return;
       setError(null);
-      void roomCall({ action: 'move', code, version: view.version, move }).then((r) => {
+      return roomCall({ action: 'move', code, version: view.version, move }).then((r) => {
         if (r.ok) accept(r.view);
         else if (r.error === 'stale') void refresh();
         else setError(r.error);

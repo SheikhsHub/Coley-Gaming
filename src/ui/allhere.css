@@ -1357,49 +1357,43 @@ body:has(.dm-page) .mute {
 .result-card {
   position: relative;
   overflow: hidden;
-  padding: 24px 18px 20px;
-  border-radius: 24px;
+  padding: 16px 14px 13px;
+  border-radius: 19px;
   background: var(--white);
   border: 1px solid var(--line);
-  border-top: 1px solid var(--line);
   box-shadow: var(--shadow-strong);
 }
 .result-card::before {
   content: '';
   position: absolute;
   inset: 0 0 auto;
-  height: 5px;
+  height: 4px;
   background: var(--seat, var(--amber));
 }
-.result-eyebrow {
-  display: inline-block;
-  margin-bottom: 10px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: var(--blush);
-  color: var(--plum);
-  font-size: 0.68rem;
-  font-weight: 820;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
+.result-card .result-token { width: 50px; height: 50px; margin: 0 auto 4px; }
 .result-card h2 {
-  font-size: 1.75rem;
+  margin: 0;
+  font-size: 1.58rem;
   font-weight: 820;
   letter-spacing: -0.03em;
 }
 .result-card .actions {
-  margin-top: 14px;
-  gap: 10px;
+  margin-top: 10px;
+  gap: 8px;
+}
+.result-card .primary, .result-card .secondary {
+  min-height: 45px;
+  border-radius: 12px;
 }
 .result-card .primary {
-  min-height: 52px;
-  border-radius: 15px;
-  box-shadow: 0 6px 16px rgba(20, 18, 16, 0.16);
+  background: #236746;
+  border-color: #236746;
+  color: #fff;
 }
 .result-card .secondary {
-  min-height: 50px;
-  border-radius: 15px;
+  background: #e8e7ea;
+  border-color: #d2cfd6;
+  color: #25242a;
 }
 .result-wait {
   width: 100%;
@@ -2057,14 +2051,14 @@ body:has(.dm-page) .mute {
 .lobby-brand .brand-lockup { display: block; margin: 0; }
 .re-page .re-brand { display: block; margin: 12px 0 4px; }
 .wr-listhead .wr-rollcall { display: inline-flex; align-items: center; gap: 7px; }
-.brand-head:nth-of-type(1) { --seat-y: -12px; --seat-delay: 80ms; }
-.brand-head:nth-of-type(2) { --seat-x: 12px; --seat-delay: 220ms; }
-.brand-head:nth-of-type(3) { --seat-y: 12px; --seat-delay: 360ms; }
-.brand-head:nth-of-type(4) { --seat-x: -12px; --seat-delay: 500ms; --seat-duration: 380ms; }
+.brand-head:nth-of-type(1) { --seat-y: -12px; --seat-delay: 107ms; }
+.brand-head:nth-of-type(2) { --seat-x: 12px; --seat-delay: 293ms; }
+.brand-head:nth-of-type(3) { --seat-y: 12px; --seat-delay: 480ms; }
+.brand-head:nth-of-type(4) { --seat-x: -12px; --seat-delay: 667ms; --seat-duration: 507ms; }
 
 @media (prefers-reduced-motion: no-preference) {
   .wr-rollcall .brand-head.in,
-  .brand-intro .brand-head { animation: seat-arrival var(--seat-duration, 190ms) cubic-bezier(.2, .7, .3, 1) both; }
+  .brand-intro .brand-head { animation: seat-arrival var(--seat-duration, 253ms) cubic-bezier(.2, .7, .3, 1) both; }
   .brand-intro .brand-head { animation-delay: var(--seat-delay); }
 }
 @keyframes seat-arrival {

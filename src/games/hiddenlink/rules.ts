@@ -12,6 +12,7 @@
  *
  * In a room everyone can play at once; on one screen players take turns.
  */
+import { ACCURACY } from '../../engine/computer';
 import type { AiLevel, GameEvent, GameRules, GameStatus, Rng, Seat, Transition } from '../../engine/types';
 import { shuffle } from '../../engine/rng';
 import { PUZZLES, type LinkPuzzle } from './puzzles';
@@ -209,7 +210,7 @@ export function onTimeout(state: HiddenLinkState): Transition<HiddenLinkState> {
 
 /** The computer spots a group some of the time. */
 export function chooseMove(s: HiddenLinkState, _seat: Seat, level: AiLevel, rng: Rng): HiddenLinkMove {
-  const sharp = level === 'simple' ? 0.3 : 0.55;
+  const sharp = ACCURACY[level];
   const at = atOf(s);
   if (s.phase === 'link') {
     const real = puzzleOf(s).groups[lastGroup(s)]!.link;

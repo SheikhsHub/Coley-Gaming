@@ -131,3 +131,8 @@
 @media (max-width: 350px) {
   .strategy-page .play-bar h1 { font-size: 1.06rem; }
 }
+.strategy-opponent { display: grid; gap: 5px; font-weight: 700; margin-block: 12px; }
+.strategy-opponent select, .sheet-section select {
+  min-height: 44px; width: 100%; padding-inline: 12px; border-radius: 10px;
+  border: 1px solid var(--line-strong); background: var(--card-2); color: var(--ink); font: inherit;
+}

@@ -5,7 +5,7 @@
  * player receives a view of the game with other players' secrets removed
  * (card hands, mine and trap maps, the deal seed).
  */
-import type { GameEvent, GameStatus, Seat } from '../engine/types';
+import type { AiLevel, GameEvent, GameStatus, Seat } from '../engine/types';
 import type { PlayerProfile } from '../ui/players';
 
 export type OnlineGameId = 'stash' | 'five-dice' | 'spades' | 'ultimate-ttt' | 'checkers' | 'morris' | 'go' | 'cornered' | 'imposter' | 'mystery' | 'sketch' | 'gofish' | 'four' | 'ttt' | 'war' | 'ludi' | 'dominoes' | 'hangman' | 'bingo' | 'riddles' | 'thinktwice' | 'hiddenlink' | 'clockclash' | 'tug' | 'lowbattery' | 'memoryvault' | 'grammar';
@@ -21,7 +21,7 @@ export const isOpenRoom = (c: Pick<RoomConfig, 'game'>) => c.game === OPEN_ROOM;
 export interface RoomConfig {
   game: RoomGameId;
   profiles: PlayerProfile[];
-  seats: ('remote' | 'simple' | 'challenging')[];
+  seats: ('remote' | AiLevel)[];
   timerOn: boolean;
   variant?: string;
   settings?: Record<string, string>;
@@ -93,7 +93,7 @@ export type RoomRequest =
   /** Ends the current game; everyone returns to the room lobby. */
   | { action: 'lobby'; code: string }
   /** In the lobby: choose another game for the same people. */
-  | { action: 'switch'; code: string; config: { game: OnlineGameId; variant?: string; settings?: Record<string, string>; timerOn?: boolean } }
+  | { action: 'switch'; code: string; config: { game: OnlineGameId; variant?: string; settings?: Record<string, string>; timerOn?: boolean; computerLevel?: AiLevel } }
   | { action: 'move'; code: string; version: number; move: unknown }
   | { action: 'tick'; code: string }
   /** Lock in this member's name with a 4-digit PIN so their results are saved. */

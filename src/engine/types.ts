@@ -7,7 +7,13 @@
 
 export type Seat = number;
 
-export type AiLevel = 'simple' | 'challenging';
+export const AI_LEVELS = ['simple', 'challenging', 'expert'] as const;
+/** The 'simple' key is kept for saved rooms and is presented as Fair. */
+export type AiLevel = (typeof AI_LEVELS)[number];
+
+export function isAiLevel(value: unknown): value is AiLevel {
+  return AI_LEVELS.some((level) => level === value);
+}
 
 /** A random source returning a float in [0, 1). Injected so tests are deterministic. */
 export type Rng = () => number;

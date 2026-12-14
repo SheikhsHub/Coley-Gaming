@@ -408,7 +408,7 @@ export function chooseMove(s: CheckersState, seat: Seat, level: AiLevel, rng: Rn
       const { s: next } = moveCore(s, seat, m);
       next.turn = (seat + 1) % 2;
       next.shielded = [null, null];
-      const v = search(next, 4, -Infinity, Infinity, seat);
+      const v = search(next, level === 'expert' ? 5 : 4, -Infinity, Infinity, seat);
       if (v > best) {
         best = v;
         picks = [m];

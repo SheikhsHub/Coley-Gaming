@@ -69,8 +69,14 @@ export const fiveRules: GameRules<FiveState, Move> = {
   chooseMove(s, _seat, level) {
     if (!s.rolls) return { kind: 'roll', keep: 0 };
     const best = bestRow(s);
+    if (level === 'expert' && (s.rolls === 3 || best.score >= 24)) {
+      const reserved = [9, 16, 8, 6, 8, 5, 3, 19];
+      const available = SCORE_CARDS.flatMap((card, i) => s.scores[s.turn]![i] === null
+        ? [{ i, value: card.score(s.dice) - reserved[i]! }] : []);
+      return { kind: 'score', row: available.reduce((best, next) => next.value > best.value ? next : best).i };
+    }
     if (s.rolls === 3 || best.score >= 24) return { kind: 'score', row: best.i };
-    if (level === 'challenging' && s.scores[s.turn]![4] === null) {
+    if (level !== 'simple' && s.scores[s.turn]![4] === null) {
       const runs = [1, 2, 3].map(start => new Set([start, start + 1, start + 2, start + 3].filter(n => s.dice.includes(n))));
       const widest = runs.reduce((best, next) => next.size > best.size ? next : best);
       if (widest.size === 3) {
@@ -79,7 +85,8 @@ export const fiveRules: GameRules<FiveState, Move> = {
       }
     }
     const counts = tally(s.dice);
-    const value = counts.indexOf(Math.max(...counts)) + 1;
+    const largest = Math.max(...counts);
+    const value = (level === 'expert' ? counts.lastIndexOf(largest) : counts.indexOf(largest)) + 1;
     const keep = s.dice.reduce((mask, n, i) => n === value ? mask | (1 << i) : mask, 0);
     return keep === 31 ? { kind: 'score', row: best.i } : { kind: 'roll', keep };
   },

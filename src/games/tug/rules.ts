@@ -10,6 +10,7 @@
  * Pull the knot across your line (5 steps) to win. After the puzzle limit,
  * whoever has the knot on their side wins; dead level goes to sudden death.
  */
+import { ACCURACY } from '../../engine/computer';
 import type { AiLevel, GameEvent, GameRules, GameStatus, Rng, Seat, Transition } from '../../engine/types';
 import { shuffle } from '../../engine/rng';
 import { closeEnough, norm } from '../answers';
@@ -153,7 +154,7 @@ export function onTimeout(state: TugState): Transition<TugState> {
 }
 
 export function chooseMove(s: TugState, _seat: Seat, level: AiLevel, rng: Rng): TugMove {
-  const odds = level === 'simple' ? 0.4 : 0.65;
+  const odds = ACCURACY[level];
   const r = rng();
   if (r < odds) return { kind: 'answer', text: puzzleOf(s).a, at: atOf(s) };
   if (r < odds + 0.1) return { kind: 'answer', text: 'not sure', at: atOf(s) };

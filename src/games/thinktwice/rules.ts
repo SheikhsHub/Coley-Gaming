@@ -10,6 +10,7 @@
  * Puzzles get harder through the match; the last one is worth double. A tie at
  * the end goes to sudden-death puzzles for the tied leaders.
  */
+import { ACCURACY } from '../../engine/computer';
 import type { AiLevel, GameEvent, GameRules, GameStatus, Rng, Seat, Transition } from '../../engine/types';
 import { shuffle } from '../../engine/rng';
 import { bank, type Puzzle } from './bank.js';
@@ -297,7 +298,7 @@ export function onTimeout(state: ThinkState): Transition<ThinkState> {
 /** The computer spots it sometimes, less often on harder puzzles. */
 export function chooseMove(s: ThinkState, _seat: Seat, level: AiLevel, rng: Rng): ThinkMove {
   const d = puzzleOf(s).difficulty;
-  const odds = (level === 'simple' ? 0.35 : 0.6) - (d - 1) * 0.12;
+  const odds = ACCURACY[level] - (d - 1) * 0.09;
   return rng() < odds ? { kind: 'answer', text: puzzleOf(s).answer, at: s.idx } : { kind: 'pass', at: s.idx };
 }
 

@@ -423,7 +423,7 @@ export function chooseBid(s: SpadesState, seat: Seat, level: AiLevel, rng: Rng):
   const ok = allowedBids(s, seat);
   const hand = s.hands[seat]!;
   if (!ok.numbers.length) return { kind: 'bid', n: 0 };
-  if (level === 'challenging' && ok.nil && nilSafe(hand)) return { kind: 'bid', n: 0 };
+  if (level !== 'simple' && ok.nil && nilSafe(hand)) return { kind: 'bid', n: 0 };
   let n = Math.round(countBooks(hand).estimate);
   if (level === 'simple') n += randomInt(rng, 3) - 1;
   n = Math.min(Math.max(n, ok.numbers[0]!), ok.numbers[ok.numbers.length - 1]!);
@@ -452,7 +452,7 @@ export interface Plan {
 }
 
 /** The Challenging computer's choice, with a plain-English reason (used by the "Suggest a card" button). */
-export function planCard(s: SpadesState, seat: Seat): Plan {
+export function planCard(s: SpadesState, seat: Seat, expert = false): Plan {
   const legal = legalCards(s, seat);
   const low = lowestFirst(legal);
   const me = s.bids[seat]!;
@@ -467,6 +467,11 @@ export function planCard(s: SpadesState, seat: Seat): Plan {
   if (s.trick.length === 0) {
     if (me.nil) return { card: low[0]!, why: 'You bid Nil, so lead your lowest card — let someone else win it.' };
     const bosses = legal.filter((c) => !isTrump(c) && isBoss(s, seat, c));
+    const trumpsLeft = expert ? [...unseen(s, seat)].filter(isTrump).length : 0;
+    if (expert && need > 1 && trumpsLeft > 0) {
+      const boss = legal.find((c) => isTrump(c) && isBoss(s, seat, c));
+      if (boss) return { card: boss, why: 'Draw outstanding trumps before cashing your strongest side suits.' };
+    }
     if (need > 0 && bosses.length) {
       const c = bosses.sort((a, b) => power(b) - power(a))[0]!;
       return { card: c, why: `${cardName(c)} is the highest ${SUIT_NAME[suitOf(c)].toLowerCase()} left, so leading it should win a book your team needs.` };
@@ -524,7 +529,7 @@ export function planCard(s: SpadesState, seat: Seat): Plan {
 
 export function chooseMove(s: SpadesState, seat: Seat, level: AiLevel, rng: Rng): SpadesMove {
   if (s.phase === 'bidding') return chooseBid(s, seat, level, rng);
-  if (level === 'challenging') return { kind: 'play', card: planCard(s, seat).card };
+  if (level !== 'simple') return { kind: 'play', card: planCard(s, seat, level === 'expert').card };
   const legal = legalCards(s, seat);
   // Simple: usually the lowest legal card, sometimes any.
   if (rng() < 0.5) return { kind: 'play', card: lowestFirst(legal)[0]! };

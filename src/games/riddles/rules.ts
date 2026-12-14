@@ -9,6 +9,7 @@
  * The last riddle of the match, the Sphinx riddle, is worth double. A tie at
  * the end goes to sudden-death riddles for the tied leaders.
  */
+import { ACCURACY } from '../../engine/computer';
 import type { AiLevel, GameEvent, GameRules, GameStatus, Rng, Seat, Transition } from '../../engine/types';
 import { shuffle } from '../../engine/rng';
 import { RIDDLES, type Riddle } from './riddles';
@@ -188,7 +189,7 @@ export function onTimeout(state: RiddleState): Transition<RiddleState> {
 
 /** The computer works it out sometimes, more often as more lines show. */
 export function chooseMove(s: RiddleState, _seat: Seat, level: AiLevel, rng: Rng): RiddleMove {
-  const odds = level === 'simple' ? [0.08, 0.2, 0.35] : [0.2, 0.4, 0.6];
+  const odds = [Math.max(0, ACCURACY[level] - 0.23), ACCURACY[level] - 0.12, ACCURACY[level]];
   return rng() < odds[s.line]! ? { kind: 'answer', text: riddleOf(s).a, at: atOf(s) } : { kind: 'pass', at: atOf(s) };
 }
 

@@ -17,6 +17,8 @@ import { seatControllers, useRoomView, type OnlineHandle } from '../online/useOn
 import { StashScreen, FiveDiceScreen, GameLoader, UtttScreen, CheckersScreen, ImposterScreen, MysteryScreen, SketchRoomScreen, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, LowBatteryRoomScreen, MemoryVaultRoomScreen, GrammarRoomScreen, HiddenLinkScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, GoScreen, CorneredScreen, SpadesScreen } from './screens';
 import { colourHex } from './players';
 import { Icon } from './Icon';
+import type { AiLevel } from '../engine/types';
+import { ComputerOptions, computerLabel } from './ComputerOptions';
 import { BrandLockup, BrandMark, rollCallHeads } from './Logo';
 import { IdentityPicker, type Identity } from './IdentityPicker';
 
@@ -515,7 +517,7 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
               ? member
                 ? [isMe ? 'You' : null, member.stats ? 'Stats saved' : null].filter(Boolean).join(' · ') || 'In the room'
                 : 'Waiting to join…'
-              : `Computer · ${kind === 'simple' ? 'Simple' : 'Challenging'}`;
+              : computerLabel(kind, game?.chanceOnly);
           return (
             <li key={seat} className={`wr-row room-seat ${occupied ? '' : 'empty'}`} style={{ '--seat': colourHex(profile.colour) } as CSSProperties}>
               <span className={`wr-avatar ${isMe ? 'me' : ''}`} aria-hidden>
@@ -689,7 +691,7 @@ function GamePicker({
 }: {
   people: number;
   current: RoomConfig;
-  onPick: (config: { game: OnlineGameId; variant?: string; settings?: Record<string, string> }) => Promise<string | null>;
+  onPick: (config: { game: OnlineGameId; variant?: string; settings?: Record<string, string>; computerLevel?: AiLevel }) => Promise<string | null>;
   onClose: () => void;
 }) {
   const fits = (g: GameInfo) => whyNotFit(g, people) === null;
@@ -701,6 +703,7 @@ function GamePicker({
   const [variant, setVariant] = useState<string | undefined>(id === current.game ? current.variant : undefined);
   const [settings, setSettings] = useState<Record<string, string>>(id === current.game ? (current.settings ?? {}) : {});
   const [busy, setBusy] = useState(false);
+  const [computerLevel, setComputerLevel] = useState<AiLevel>(() => current.seats.find((seat) => seat !== 'remote') ?? 'simple');
   const [error, setError] = useState<string | null>(null);
   const chosenVariant = variants.some((v) => v.id === variant) ? variant : variants[0]?.id;
   const filled = game ? Math.max(0, game.minPlayers - people) : 0;
@@ -766,6 +769,12 @@ function GamePicker({
                 </div>
               );
             })}
+            {filled > 0 && !game.chanceOnly && <label className="sheet-section">
+              Computer difficulty
+              <select aria-label="Computer difficulty" value={computerLevel} onChange={(event) => setComputerLevel(event.target.value as AiLevel)}>
+                <ComputerOptions />
+              </select>
+            </label>}
             {filled > 0 && <p className="note">Needs {game.minPlayers} players: {filled === 1 ? 'a computer takes' : `${filled} computers take`} the empty {filled === 1 ? 'seat' : 'seats'} until someone joins.</p>}
           </>
         )}
@@ -782,7 +791,7 @@ function GamePicker({
             onClick={async () => {
               if (!game || !isOnlineGame(game.id)) return;
               setBusy(true);
-              const err = await onPick({ game: game.id, variant: chosenVariant, settings });
+              const err = await onPick({ game: game.id, variant: chosenVariant, settings, computerLevel: !game.chanceOnly && filled > 0 ? computerLevel : undefined });
               setBusy(false);
               setError(err);
             }}

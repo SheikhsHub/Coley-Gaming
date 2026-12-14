@@ -1,3 +1,4 @@
+import { isAiLevel } from '../src/engine/types';
 /**
  * Online rooms: the referee for remote play.
  *
@@ -94,7 +95,7 @@ function cleanConfig(raw: unknown): RoomConfig {
   const game = ONLINE_GAMES[c.game as OnlineGameId];
   const seats = Array.isArray(c.seats) ? c.seats : [];
   if (seats.length < game.rules.minPlayers || seats.length > game.rules.maxPlayers) fail('Wrong number of players for this game.');
-  if (!seats.every((s) => s === 'remote' || s === 'simple' || s === 'challenging')) fail('Unknown player type.');
+  if (!seats.every((s) => s === 'remote' || isAiLevel(s))) fail('Unknown player type.');
   if (!seats.includes('remote')) fail('At least one seat must be for a person.');
   if (game.humansOnly && !seats.every((s) => s === 'remote')) fail('This game is for people only.');
   const profiles = Array.isArray(c.profiles) ? c.profiles : [];
@@ -111,7 +112,7 @@ function cleanConfig(raw: unknown): RoomConfig {
     game: c.game as OnlineGameId,
     profiles: clean,
     seats: seats as RoomConfig['seats'],
-    timerOn: c.timerOn !== false,
+    timerOn: !gameById(c.game as string)?.selfPaced && c.timerOn !== false,
     variant: typeof c.variant === 'string' ? c.variant.slice(0, 20) : undefined,
     settings,
   };
@@ -130,19 +131,22 @@ function freshProfile(taken: PlayerProfile[], name: string): PlayerProfile {
  * joined are dropped; computers fill up to the new game's minimum.
  */
 function switchConfig(room: RoomRecord, raw: unknown): { config: RoomConfig; members: RoomMember[] } {
-  const c = (raw ?? {}) as Partial<RoomConfig>;
+  const c = (raw ?? {}) as Partial<RoomConfig> & { computerLevel?: unknown };
   if (typeof c.game !== 'string' || !isOnlineGame(c.game)) fail('That game cannot be played online.');
   const game = ONLINE_GAMES[c.game as OnlineGameId];
   const people = playersOf(room.members).sort((a, b) => a.seat - b.seat);
   if (people.length > game.rules.maxPlayers) fail(`That game is for up to ${game.rules.maxPlayers} players.`);
   // People-only at setup (catalog) stays people-only here: no computers fill in.
-  const humansOnly = game.humansOnly || gameById(c.game as string)?.humansOnly;
+  const catalogGame = gameById(c.game as string);
+  const humansOnly = game.humansOnly || catalogGame?.humansOnly;
+  if (c.computerLevel !== undefined && !isAiLevel(c.computerLevel)) fail('Unknown computer difficulty.');
+  const level = !catalogGame?.chanceOnly && isAiLevel(c.computerLevel) ? c.computerLevel : 'simple';
   if (humansOnly && people.length < game.rules.minPlayers) fail(`That game needs at least ${game.rules.minPlayers} people.`);
   const profiles: PlayerProfile[] = people.map((m) => ({ ...room.config.profiles[m.seat]!, name: m.name }));
   const seats: RoomConfig['seats'] = people.map(() => 'remote');
   while (seats.length < game.rules.minPlayers) {
     profiles.push(freshProfile(profiles, `Computer ${seats.length + 1 - people.length}`));
-    seats.push('simple');
+    seats.push(level);
   }
   const config = cleanConfig({ game: c.game, profiles, seats, timerOn: typeof c.timerOn === 'boolean' ? c.timerOn : room.config.timerOn, variant: c.variant, settings: c.settings });
   // Table screens stay for games with a shared table; otherwise they leave the room.

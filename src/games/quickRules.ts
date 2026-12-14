@@ -9,7 +9,7 @@ export interface RuleSection {
 
 export const QUICK_RULES: Record<string, RuleSection[]> = {
   stash: [
-    { title: 'Roll and pass', items: ['Start with $20 in play cash. Roll up to three dice, one for each dollar you can cover.', 'L passes $1 to your left. R passes $1 to your right. S adds $1 to the Stash Pot. A dot keeps $1 with you.'] },
+    { title: 'Roll and pass', items: ['Start with $20 in play cash. Roll up to three dice, one for each dollar you can cover.', 'After rolling, tap each die to give $1 to the left or right, put $1 in the Stash Pot, or keep $1 on a dot. Tap End turn when you are ready.'] },
     { title: 'Tips for the pot', items: ['At $0, skip your turns until you receive cash. The last player with cash takes the pot and keeps their own balance.'] },
   ],
   'five-dice': [
@@ -22,7 +22,7 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
   ],
   chess: [
     { title: 'Rules', items: ['Give checkmate to win. Classic has no clock. Race starts at 10 or 15 minutes each. Press starts at five minutes each.'] },
-    { title: 'Tips', items: ['In timed games, tap the running clock after you move. Press earns 30 seconds per move and an extra minute for a capture.'] },
+    { title: 'Tips', items: ['When playing another person, tap the running clock after you move. Against the computer, the clock switches automatically. Press earns 30 seconds per move and an extra minute for a capture.'] },
   ],
   holdem: [
     { title: 'Rules', items: ['Use any five of your two private cards and the five shared cards. The best hand wins, or the last player left wins when others fold.'] },

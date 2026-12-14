@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import type { AiLevel } from '../../engine/types';
 import { cryptoRng } from '../../engine/rng';
 import { Icon } from '../../ui/Icon';
 import { colourHex, defaultProfile, type PlayerProfile } from '../../ui/players';
 import { CardBack, CardFace } from '../spades/Cards';
 import { cardName, type Card } from '../spades/rules';
-import { canPress, dealMatch, HAND_SIZE, lockCard, nextRound, resolveRound, strength, type HoldPlayers, type HoldRounds, type Showdown } from './rules';
+import { canPress, chooseHoldCard, pressHoldPile, dealMatch, HAND_SIZE, lockCard, nextRound, resolveRound, strength, type HoldPlayers, type HoldRounds, type Showdown } from './rules';
 import './hold.css';
 
 type Phase =
@@ -17,7 +18,6 @@ type Phase =
   | { kind: 'finish'; scores: number[] };
 
 type Order = 'dealt' | 'high' | 'low';
-const name = (seat: number) => `Player ${seat + 1}`;
 const PREP_MS = 15_000;
 
 function finishPrep(seat: number, players: HoldPlayers): Phase {
@@ -78,7 +78,7 @@ function Scores({
           <div key={seat} className={`hp-score-card ${leading ? 'is-leading' : ''}`}>
             <dt>
               <SeatBadge profile={profiles[seat]!} size={24} />
-              <span>{name(seat)}</span>
+              <span>{profiles[seat]!.name}</span>
               {leading && <span className="hp-lead-tag">Lead</span>}
             </dt>
             <dd>
@@ -94,8 +94,13 @@ function Scores({
   );
 }
 
-export function HoldOrPlay({ players, rounds, onExit }: { players: HoldPlayers; rounds: HoldRounds; onExit: () => void }) {
-  const profiles = useMemo(() => Array.from({ length: players }, (_, seat) => ({ ...defaultProfile(seat), name: name(seat) })), [players]);
+export function HoldOrPlay({ players, rounds, level = null, onExit }: { players: HoldPlayers; rounds: HoldRounds; level?: AiLevel | null; onExit: () => void }) {
+  const profiles = useMemo(() => Array.from({ length: players }, (_, seat) => ({
+    ...defaultProfile(seat),
+    name: level && seat > 0 ? `Computer ${seat}` : `Player ${seat + 1}`,
+  })), [players, level]);
+  const name = (seat: number) => profiles[seat]!.name;
+  const afterPrep = (seat: number): Phase => level ? { kind: 'pass', seat: 0, preparing: false } : finishPrep(seat, players);
   const [match, setMatch] = useState(() => dealMatch(players, rounds, cryptoRng()));
   const [phase, setPhase] = useState<Phase>({ kind: 'deal' });
   const [dealt, setDealt] = useState(0);
@@ -117,13 +122,30 @@ export function HoldOrPlay({ players, rounds, onExit }: { players: HoldPlayers; 
     if (phase.kind !== 'prepare') return;
     const ticker = window.setInterval(() => setNow(Date.now()), 150);
     const timeout = window.setTimeout(() => {
-      setPhase(finishPrep(phase.seat, players));
+      setPhase(afterPrep(phase.seat));
     }, Math.max(0, phase.deadline - Date.now()));
     return () => {
       window.clearInterval(ticker);
       window.clearTimeout(timeout);
     };
-  }, [phase, players]);
+  }, [phase, players, level]);
+
+  function lock(seat: number, card: Card) {
+    const updated = lockCard(match, seat, card);
+    setMatch(updated);
+    setSelected(null);
+    setPhase(updated.picks.every((pick) => pick !== null)
+      ? { kind: 'reveal' }
+      : { kind: 'pass', seat: (seat + 1) % players, preparing: false });
+  }
+
+  useEffect(() => {
+    if (!level || phase.kind !== 'pass' || phase.preparing || phase.seat === 0) return;
+    const timer = window.setTimeout(() => {
+      lock(phase.seat, chooseHoldCard(match, phase.seat, level, cryptoRng()));
+    }, 320);
+    return () => window.clearTimeout(timer);
+  }, [phase, level, match]);
 
   function sortedHand(seat: number): Card[] {
     const cards = match.hands[seat]!;
@@ -199,6 +221,13 @@ export function HoldOrPlay({ players, rounds, onExit }: { players: HoldPlayers; 
       break;
 
     case 'pass': {
+      if (level && !phase.preparing && phase.seat > 0) {
+        content = <div className="hp-stage-head" role="status">
+          <h2>{name(phase.seat)} is choosing</h2>
+          <p className="hp-note">Their card stays hidden until the reveal.</p>
+        </div>;
+        break;
+      }
       const lockedCount = match.picks.filter((c) => c !== null).length;
       content = (
         <div className="hp-handoff" data-privacy-curtain="true">
@@ -213,7 +242,7 @@ export function HoldOrPlay({ players, rounds, onExit }: { players: HoldPlayers; 
           </span>
           <div className="hp-handoff-who">
             <SeatBadge profile={profiles[phase.seat]!} size={30} />
-            <h2>Pass to {name(phase.seat)}</h2>
+            <h2>{level ? 'Your hand' : `Pass to ${name(phase.seat)}`}</h2>
           </div>
           <p className="hp-note">
             {phase.preparing
@@ -286,7 +315,7 @@ export function HoldOrPlay({ players, rounds, onExit }: { players: HoldPlayers; 
             ))}
           </div>
           <Hand cards={sortedHand(seat)} />
-          <button className="primary hp-start-btn" onClick={() => setPhase(finishPrep(seat, players))}>
+          <button className="primary hp-start-btn" onClick={() => setPhase(afterPrep(seat))}>
             Ready
           </button>
         </>
@@ -296,7 +325,6 @@ export function HoldOrPlay({ players, rounds, onExit }: { players: HoldPlayers; 
 
     case 'pick': {
       const seat = phase.seat;
-      const order = (seat + 1) % players;
       content = (
         <>
           <div className="hp-heading">
@@ -317,10 +345,7 @@ export function HoldOrPlay({ players, rounds, onExit }: { players: HoldPlayers; 
             disabled={selected === null}
             onClick={() => {
               if (selected === null) return;
-              const updated = lockCard(match, seat, selected);
-              setMatch(updated);
-              setSelected(null);
-              setPhase(updated.picks.every((card) => card !== null) ? { kind: 'reveal' } : { kind: 'pass', seat: order, preparing: false });
+              lock(seat, selected);
             }}
           >
             {selected ? `Lock ${cardName(selected)}` : 'Lock my card'}
@@ -361,6 +386,8 @@ export function HoldOrPlay({ players, rounds, onExit }: { players: HoldPlayers; 
 
     case 'result': {
       const result = phase.result;
+      const computerWinner = level !== null && result.winner !== null && result.winner > 0;
+      const computerPress = computerWinner && decision && pressHoldPile(match, result, result.winner!, level);
       let transferText = `${result.pot} cards carry into Round ${match.round + 1}`;
       if (result.winner === null && result.final) transferText = `Final tie · ${result.pot} cards unclaimed`;
       if (result.winner !== null && decision) {
@@ -399,7 +426,11 @@ export function HoldOrPlay({ players, rounds, onExit }: { players: HoldPlayers; 
               {name(result.settled.seat)} gets their {result.settled.cards}-card pressed pile back.
             </p>
           )}
-          {decision ? (
+          {decision && computerWinner ? (
+            <button className="primary hp-start-btn" onClick={() => next(result, computerPress)}>
+              {name(result.winner!)} {computerPress ? 'presses' : 'banks'} {result.pot} cards · Next round
+            </button>
+          ) : decision ? (
             <div className="hp-press-box">
               <p className="hp-note">
                 <strong>{name(result.winner!)} decides.</strong> Bank the pile to keep it. Press it and the next winner takes both piles.
@@ -427,7 +458,6 @@ export function HoldOrPlay({ players, rounds, onExit }: { players: HoldPlayers; 
         .sort((a, b) => b.score - a.score);
       content = (
         <div className="hp-finish">
-          <span className="result-eyebrow">Match complete</span>
           {winners.length === 1 && (
             <div className="hp-finish-avatar">
               <SeatBadge profile={profiles[winners[0]!]!} size={38} />

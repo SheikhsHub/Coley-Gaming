@@ -10,4 +10,4 @@ Mark variant B from the revision-2 head-to-table study: four people at a square 
 | `all-here-app-icon.svg` | Four-color mark on a pale butter tile #FAF0CA. |
 | `all-here-favicon-16.svg` | 16 px only. Redrawn on the pixel grid (table 48, gap 8, offset 20) because the main mark merges at 16 px. |
 
-The seats fill clockwise from the top in charcoal (#25242A), butter yellow (#F6DE86), grey (#A19DA5), and pink (#E8478B). The table and wordmark are charcoal. In the app, the first three seats arrive in 190 ms each. The pink seat takes 380 ms and appears when the table is full. With reduced motion enabled, seats appear immediately.
+The seats fill clockwise from the top in charcoal (#25242A), butter yellow (#F6DE86), grey (#A19DA5), and pink (#E8478B). The table and wordmark are charcoal. In the app, the first three seats arrive in 253 ms each. The pink seat takes 507 ms and appears when the table is full. With reduced motion enabled, seats appear immediately.

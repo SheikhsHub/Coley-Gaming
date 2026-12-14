@@ -152,16 +152,31 @@ export function chooseMove(s: TttState, seat: Seat, level: AiLevel, rng: Rng): T
     const cells = s.cells.slice();
     let best = -Infinity;
     let top: number[] = [];
+    const safe: number[] = [];
     for (const c of moves) {
       cells[c] = seat;
       const v = minimax(s, cells, (seat + 1) % 2, seat, 1);
       cells[c] = null;
+      if (v >= 0) safe.push(c);
       if (v > best) [best, top] = [v, [c]];
       else if (v === best) top.push(c);
     }
-    return pick(top);
+    return pick(level === 'challenging' && best === 0 && safe.length ? safe : top);
   }
-  const scored = moves.map((c) => ({ c, v: cellValue(s, c, seat) }));
+  const scored = moves.map((c) => {
+    const cells = s.cells.slice();
+    cells[c] = seat;
+    const threats = moves.filter((next) => next !== c && wins({ ...s, cells }, next, seat)).length;
+    const enemy = (seat + 1) % s.players;
+    const forks = s.variant === 'classic' ? moves.filter((next) => {
+      if (next === c) return false;
+      cells[next] = enemy;
+      const threats = moves.filter((to) => to !== c && to !== next && wins({ ...s, cells }, to, enemy)).length;
+      cells[next] = null;
+      return threats > 1;
+    }).length : 0;
+    return { c, v: cellValue(s, c, seat) + threats * (level === 'expert' ? 14 : 9) - forks * 18 };
+  });
   const best = Math.max(...scored.map((x) => x.v));
   return pick(scored.filter((x) => x.v >= best - 1e-9).map((x) => x.c));
 }

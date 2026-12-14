@@ -43,13 +43,11 @@ export function FourScreen({
       </div>
       <PlayerBar profiles={profiles} seats={seats} mySeat={online?.mySeat} active={game.seat} />
       <TurnTimer remaining={game.remaining} total={turnSeconds * 1000} />
-      <p className="turn-line" aria-live="polite">
-        {over
-          ? 'Game over'
-          : game.isHumanTurn
-            ? `${profiles[game.seat!]!.name}, tap a column to drop a disc`
-            : `${profiles[game.seat!]!.name} is thinking…`}
-      </p>
+      {!over && <p className="turn-line" aria-live="polite">
+        {game.isHumanTurn
+          ? `${profiles[game.seat!]!.name}, tap a column to drop a disc`
+          : `${profiles[game.seat!]!.name} is thinking…`}
+      </p>}
       <ResultPanel status={game.session.status} profiles={profiles} onAgain={game.restart} onExit={onExit} />
       <div className="board-wrap">
         <div className="f4-board" role="grid" aria-label="Four in a Row board" style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)` }}>

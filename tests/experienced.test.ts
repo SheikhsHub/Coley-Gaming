@@ -1,8 +1,10 @@
+import { Chess } from 'chess.js';
+import { chooseChessMove } from '../src/games/chess/computer';
 import { describe, expect, it } from 'vitest';
 import { seededRng } from '../src/engine/rng';
 import { GAMES } from '../src/games/catalog';
 import { rewardMove, startChessClock, switchChessClock, timeLeft } from '../src/games/chess/clock';
-import { actInHoldem, bestPokerHand, comparePokerHands, dealHoldem, optionsForPoker } from '../src/games/holdem/rules';
+import { actInHoldem, choosePokerAction, bestPokerHand, comparePokerHands, dealHoldem, optionsForPoker } from '../src/games/holdem/rules';
 
 describe('Experienced Players', () => {
   it('lists the four intended games in order', () => {
@@ -28,6 +30,25 @@ describe('Experienced Players', () => {
     const jackKicker = bestPokerHand(['7C','7H','JS','9D','6D','4H','3C']);
     expect(comparePokerHands(six, wheel)).toBeGreaterThan(0);
     expect(comparePokerHands(queenKicker, jackKicker)).toBeGreaterThan(0);
+  });
+
+  it('keeps a legal Chess history and finds a mate with every computer difficulty', () => {
+    const board = new Chess();
+    for (const move of ['f3', 'e5', 'g4']) board.move(move);
+    for (const level of ['simple', 'challenging', 'expert'] as const) {
+      expect(chooseChessMove(board, level, seededRng(4))?.san).toBe('Qh4#');
+      expect(board.history()).toEqual(['f3', 'e5', 'g4']);
+    }
+  });
+
+  it('chooses legal Hold’em actions without consulting the hidden deck or another hand', () => {
+    const game = dealHoldem([200, 200], 0, seededRng(7));
+    const next = { ...game, deck: [], seats: game.seats.map((seat, i) => i === game.turn ? seat : { ...seat, hand: ['AS', 'AS'] }) };
+    for (const level of ['simple', 'challenging', 'expert'] as const) {
+      const action = choosePokerAction(game, level, seededRng(10));
+      expect(optionsForPoker(game).map((option) => option.action)).toContain(action);
+      expect(choosePokerAction(next, level, seededRng(10))).toBe(action);
+    }
   });
 
   it('settles ordinary and uneven stacks without duplicated cards or lost chips', () => {

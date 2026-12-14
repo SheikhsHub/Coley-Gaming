@@ -331,16 +331,20 @@ export function chooseMove(s: UtttState, seat: Seat, level: AiLevel, rng: Rng): 
     const win = moves.find((m) => wouldWinGame(s, m, seat));
     return win ?? moves[randomInt(rng, moves.length)]!;
   }
-  let best = -Infinity;
-  let picks: number[] = [];
-  for (const m of moves) {
-    const v = scoreMove(s, m, seat);
-    if (v > best) {
-      best = v;
-      picks = [m];
-    } else if (v === best) picks.push(m);
+  const ranked = moves.map((move) => ({ move, score: scoreMove(s, move, seat) })).sort((a, b) => b.score - a.score);
+  const top = ranked[0]!;
+  if (level === 'challenging' || top.score >= 5_000) {
+    const tied = ranked.filter((entry) => entry.score === top.score);
+    return tied[randomInt(rng, tied.length)]!.move;
   }
-  return picks[randomInt(rng, picks.length)]!;
+  // Read the next reply for the most promising moves, using public board state.
+  const candidates = ranked.slice(0, 10).map(({ move, score }) => {
+    const after = applyMove({ ...s, mines: [] }, seat, move, rng).state;
+    const replies = after.result.kind === 'playing' ? legalMoves(after) : [];
+    const danger = Math.max(0, ...replies.map((reply) => scoreMove(after, reply, after.turn)));
+    return { move, score: score - danger * 0.55 };
+  });
+  return candidates.reduce((best, next) => next.score > best.score ? next : best).move;
 }
 
 export const utttRules: GameRules<UtttState, UtttMove, Record<string, never>> = {

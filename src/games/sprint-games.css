@@ -8,11 +8,57 @@
 .sprint-die { width: clamp(40px, 14vw, 58px); min-height: 46px; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--white); color: var(--ink); font-size: 1.4rem; font-weight: 800; }
 .five-die { font-size: 2.08rem; }
 .five-die[aria-pressed=true] { background: #f6de86; border-color: #9b761e; color: #25242a; }
-.stash-pot { display: grid; justify-items: center; gap: 4px; border-radius: 24px; margin: 14px auto; padding: 16px; max-width: 430px; background: #25242a; color: #fcfbf8; }
-.stash-pot h2 { margin: 0; font-size: 1.12rem; }
-.stash-pot strong { font-size: 3rem; line-height: 1.1; color: #f6de86; }
-.stash-pot span { font-size: .82rem; }
-.stash-receipt { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; margin: 12px 0 0; padding: 0; list-style: none; font-size: .88rem; }
+.stash-table {
+  position: relative; max-width: 620px; min-height: clamp(292px, 87vw, 420px);
+  margin: 14px auto; isolation: isolate;
+}
+.stash-table::before {
+  content: ''; position: absolute; inset: 13% 7%; border: 1px solid #c7ac77; border-radius: 50%;
+  background: radial-gradient(ellipse, #f6e4b5, #efe2c6 70%, #e9cf9c);
+  box-shadow: inset 0 0 0 5px #fff5db80, 0 8px 22px #5c48221c;
+}
+.stash-pot {
+  position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%);
+  display: grid; justify-items: center; gap: 2px; min-width: 103px; padding: 12px;
+  border-radius: 20px; background: #25242a; color: #fcfbf8;
+}
+.stash-pot h2 { margin: 0; font-size: .86rem; }
+.stash-pot strong { font-size: clamp(1.7rem, 6vw, 2.5rem); line-height: 1.05; color: #f6de86; }
+.stash-pot span { font-size: .68rem; }
+.stash-seats, .stash-dice-grid { padding: 0; margin: 0; list-style: none; }
+.stash-seat {
+  position: absolute; left: var(--stash-x); top: var(--stash-y); transform: translate(-50%, -50%);
+  display: grid; gap: 1px; width: clamp(66px, 23%, 126px); min-height: 63px; padding: 4px;
+  align-content: center; justify-items: center; border: 1px solid var(--line-strong); border-radius: 13px;
+  background: var(--white); box-shadow: 0 3px 9px #30251d1d; font-size: .74rem;
+}
+.stash-seat[aria-current=true] { outline: 2px solid #78591a; background: #fff2d0; }
+.stash-seat-title { display: flex; align-items: center; gap: 3px; max-width: 100%; }
+.stash-seat-title > :first-child { flex-shrink: 0; }
+.stash-seat-title strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.stash-balance { color: var(--ink); font-size: .92rem; font-weight: 850; font-variant-numeric: tabular-nums; }
+.stash-position { min-height: .9em; color: #58515c; font-size: .65rem; font-weight: 680; }
+.stash-dice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
+.stash-dice-grid > li { display: grid; justify-items: center; gap: 8px; min-width: 0; align-content: start; }
+.stash-dice-grid button, .stash-die-result { width: 100%; min-height: 52px; padding: 6px 3px; font-size: clamp(.69rem, 2.8vw, .94rem); text-align: center; }
+.stash-dice-grid small { display: block; overflow-wrap: anywhere; font-size: .79em; margin-top: 2px; }
+.stash-die-result { color: var(--grey); }
+.stash-die-done .sprint-die { background: var(--card-2); }
+.stash-end-turn { width: 100%; margin-top: 10px; }
+.stash-cash-flight { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .stash-cash-flight {
+    display: block; position: absolute; left: var(--to-x); top: var(--to-y); z-index: 2;
+    transform: translate(-50%, -50%); opacity: 0; border-radius: 999px; padding: 4px 10px;
+    background: #f6de86; color: #25242a; font-weight: 850; pointer-events: none;
+    animation: stash-transfer 540ms ease-in-out;
+  }
+}
+@keyframes stash-transfer {
+  from { left: var(--from-x); top: var(--from-y); opacity: 1; }
+  80% { opacity: 1; }
+  to { left: var(--to-x); top: var(--to-y); opacity: 0; }
+}
 .five-scores { display: grid; gap: 6px; }
 .five-score { display: flex; align-items: center; justify-content: space-between; text-align: left; gap: 12px; min-height: 48px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--card-2); }
 .five-score small { display: block; color: var(--grey); }

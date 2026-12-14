@@ -243,7 +243,7 @@ export function onTimeout(s: CorneredState): Transition<CorneredState> {
 }
 
 /** New corner squares this colour would gain minus ones it takes from others. */
-function evaluate(s: CorneredState, colour: number, m: PlaceMove): number {
+function evaluate(s: CorneredState, colour: number, m: PlaceMove, expert = false): number {
   const cells = cellsOf(m);
   const board = s.board.slice();
   for (const i of cells) board[i] = colour;
@@ -254,6 +254,7 @@ function evaluate(s: CorneredState, colour: number, m: PlaceMove): number {
     if (c === colour || s.out[c] || s.seatOf[c] === s.seatOf[colour]) continue;
     const set = new Set(anchors(s, c));
     blocked += cells.filter((i) => set.has(i)).length;
+    if (expert) blocked += Math.max(0, set.size - anchors(after, c).length);
   }
   // Head for the middle early: distance from centre after the move.
   const centre = (SIZE - 1) / 2;
@@ -285,7 +286,7 @@ export function chooseMove(s: CorneredState, seat: Seat, level: AiLevel, rng: Rn
     let best = -Infinity;
     let pick = moves[0]!;
     for (const m of moves) {
-      const v = evaluate(s, colour, m) + rng() * 0.3;
+      const v = evaluate(s, colour, m, level === 'expert') + rng() * 0.3;
       if (v > best) {
         best = v;
         pick = m;

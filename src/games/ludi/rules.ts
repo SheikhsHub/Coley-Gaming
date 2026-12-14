@@ -166,6 +166,11 @@ export function chooseMove(s: LudiState, seat: Seat, level: AiLevel, rng: Rng): 
     if (fromSq !== null && threatened(s, seat, fromSq, s.pieces)) v += 25;
     if (sq !== null && threatened(s, seat, sq, after)) v -= 30;
     if (sq !== null && SAFE.has(sq)) v += 10;
+    if (level === 'expert') {
+      if (to === HOME) v += 20;
+      if (sq !== null && threatened(s, seat, sq, after)) v -= 20;
+      if (to > LAST_TRACK) v += 10;
+    }
     if (v > best) [best, picks] = [v, [m]];
     else if (v === best) picks.push(m);
   }

@@ -17,12 +17,14 @@ import { CASE_OPTIONS } from './mystery/cases';
 import { PACK_IDS, PACK_LABELS } from './clockclash/packIndex';
 
 export type GameCategory = 'board' | 'cards' | 'dice' | 'brain' | 'expression' | 'experienced';
-export const CATEGORIES: { id: GameCategory; label: string; blurb: string; mark: string }[] = [
+export type GameShelf = GameCategory | 'competitive';
+export const CATEGORIES: { id: GameShelf; label: string; blurb: string; mark: string }[] = [
+  { id: 'competitive', label: 'Highly Competitive', blurb: 'Timed matches, strategy and quick-fire rounds.', mark: '⚑' },
   { id: 'board', label: 'Board', blurb: 'Strategy for two to four.', mark: '♟' },
   { id: 'cards', label: 'Cards', blurb: 'Play a hand together or deal yourself a solo game.', mark: '♠' },
   { id: 'dice', label: 'Dice & Domino', blurb: 'Roll the dice, match the ends.', mark: '⚄' },
   { id: 'brain', label: 'Brain Training', blurb: 'Riddles, memory, words and timed puzzles.', mark: '❖' },
-  { id: 'expression', label: 'Party & Drawing', blurb: 'Draw, bluff, call the numbers or crack the case together.', mark: '✦' },
+  { id: 'expression', label: 'Party Games', blurb: 'Draw, bluff, call the numbers or crack the case together.', mark: '✦' },
   { id: 'experienced', label: 'Experienced Players', blurb: 'Card strategy and chess for players who want a deeper game.', mark: '♞' },
 ];
 
@@ -44,10 +46,14 @@ export interface GameInfo {
   turnSeconds?: number;
   /** Text for the timer switch at setup; default "N-second turn timer". */
   timerLabel?: string;
+  /** Players finish each turn at their own pace. */
+  selfPaced?: boolean;
   /** The clock is the game: no timer switch at setup. */
   alwaysTimed?: boolean;
   /** No computer players (a computer cannot draw or read drawings). */
   humansOnly?: boolean;
+  /** Random outcomes and forced turns have a computer seat without skill levels. */
+  chanceOnly?: boolean;
   /** Secret hands: two or more people must each play on their own phone (owner decision 2026-12-11). */
   privateHands?: boolean;
   /** Variant ids that need a typed word list before starting. */
@@ -87,7 +93,7 @@ export const ALL_GAMES: readonly GameInfo[] = [
     { id: 'modern', label: 'Modern', hint: '6×6, four in a row. Two to four players.' },
   ] },
   { id: 'ludi', category: 'board', name: 'Ludi', tagline: 'Roll a six to come out. Send them home.', minPlayers: 2, maxPlayers: 4, theme: 'theme-ludi', ready: true },
-  { id: 'stash', category: 'dice', name: 'Left, Right, Stash It', tagline: 'Pass play cash left or right and be the last one to take the pot.', minPlayers: 3, maxPlayers: 8, theme: 'theme-dominoes', ready: true },
+  { id: 'stash', chanceOnly: true, selfPaced: true, timerLabel: 'Take your time handing out each dollar.', category: 'dice', name: 'Left, Right, Stash It', tagline: 'Pass play cash left or right and be the last one to take the pot.', minPlayers: 3, maxPlayers: 8, theme: 'theme-dominoes', ready: true },
   { id: 'five-dice', category: 'dice', name: 'Five Dice', tagline: 'Hold, reroll, and fill eight slots on your scorecard.', minPlayers: 1, maxPlayers: 4, theme: 'theme-dominoes', turnSeconds: 30, ready: true },
   { id: 'solitaire', category: 'cards', name: 'Solitaire', tagline: 'Deal a quiet solo game and build each suit from ace to king.', minPlayers: 1, maxPlayers: 1, theme: 'theme-gofish', ready: true },
   { id: 'dominoes', category: 'dice', name: 'Dominoes', tagline: 'Match the ends. Domino!', minPlayers: 2, maxPlayers: 4, theme: 'theme-dominoes', turnSeconds: 20, ready: true,
@@ -144,12 +150,12 @@ export const ALL_GAMES: readonly GameInfo[] = [
     settings: [
       { id: 'rounds', label: 'Words', hint: 'Most points after this many words wins.', options: [{ id: '3', label: '3 words' }, { id: '5', label: '5 words' }] },
     ] },
-  { id: 'bingo', category: 'expression', name: 'Bingo', tagline: 'Take turns calling. First to the pattern wins.', minPlayers: 2, maxPlayers: 4, theme: 'theme-bingo', turnSeconds: 10, ready: true,
+  { id: 'bingo', chanceOnly: true, category: 'expression', name: 'Bingo', tagline: 'Take turns calling. First to the pattern wins.', minPlayers: 2, maxPlayers: 4, theme: 'theme-bingo', turnSeconds: 10, ready: true,
     settings: [
       { id: 'pattern', label: 'Win with', hint: 'Any row, column or diagonal; the four corners; or every square.', options: [{ id: 'line', label: 'A line' }, { id: 'corners', label: 'Four corners' }, { id: 'full', label: 'Full card' }] },
       { id: 'daub', label: 'Marking', hint: 'Automatic daubs every card and spots the winner. Mark it yourself: tap your own numbers and race to call Bingo! A false call sits you out until the next ball.', options: [{ id: 'auto', label: 'Automatic' }, { id: 'self', label: 'Mark it yourself' }] },
     ] },
-  { id: 'war', category: 'cards', name: 'I Declare War', tagline: 'Flip. Highest card takes them all.', minPlayers: 2, maxPlayers: 2, theme: 'theme-war', turnSeconds: 10, ready: true,
+  { id: 'war', chanceOnly: true, category: 'cards', name: 'I Declare War', tagline: 'Flip. Highest card takes them all.', minPlayers: 2, maxPlayers: 2, theme: 'theme-war', turnSeconds: 10, ready: true,
     settings: [
       { id: 'length', label: 'Game length', hint: 'Timed: when time is up, most cards wins. Unlimited: play until one player has every card — can run long into the night.', options: [{ id: '15', label: 'Timed · 15 min' }, { id: '30', label: 'Timed · 30 min' }, { id: '60', label: 'Timed · 1 hour' }, { id: 'full', label: 'Unlimited' }] },
     ] },
@@ -185,6 +191,13 @@ export const ALL_GAMES: readonly GameInfo[] = [
 
 /** The games on offer: every game except retired ones. */
 export const GAMES: readonly GameInfo[] = ALL_GAMES.filter((g) => !g.retired);
+
+const COMPETITIVE_GAMES = ['chess', 'stash', 'spades', 'clockclash', 'sketch', 'thinktwice'];
+
+export function gamesForShelf(shelf: GameShelf): readonly GameInfo[] {
+  if (shelf === 'competitive') return COMPETITIVE_GAMES.map((id) => GAMES.find((game) => game.id === id)!);
+  return GAMES.filter((game) => game.category === shelf);
+}
 
 export function gameById(id: string): GameInfo | undefined {
   return ALL_GAMES.find((g) => g.id === id);

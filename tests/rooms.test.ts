@@ -4,6 +4,7 @@ import { ONLINE_GAMES, HIDDEN_CARD } from '../src/online/registry';
 import type { GoFishState } from '../src/games/gofish/rules';
 import type { OnlineGameId, RoomConfig, RoomResponse, SeatView } from '../src/online/protocol';
 import { defaultProfile } from '../src/ui/players';
+import type { StashState } from '../src/games/stash/rules';
 import type { SpadesState } from '../src/games/spades/rules';
 import type { UtttState } from '../src/games/uttt/rules';
 import type { CheckersState } from '../src/games/checkers/rules';
@@ -126,6 +127,40 @@ describe('online rooms', () => {
     const d = ok(await svc.handle('d', { action: 'join', code: v.code, name: 'Dee' }));
     expect([d.seat, d.config.seats[3], d.config.profiles[3]!.name]).toEqual([3, 'remote', 'Dee']);
     expect(await svc.handle('e', { action: 'join', code: v.code, name: 'Eve' })).toEqual({ ok: false, error: 'This room is full.' });
+  });
+
+  it('queues Expert Spades seats from an open room and leaves room for a person to join', async () => {
+    const { svc } = setup();
+    const { code } = ok(await svc.handle('h', { action: 'open', name: 'Host' }));
+    const prep = ok(await svc.handle('h', { action: 'switch', code, config: { game: 'spades', computerLevel: 'expert' } }));
+    expect(prep.config.seats).toEqual(['remote', 'expert', 'expert', 'expert']);
+    const joined = ok(await svc.handle('g', { action: 'join', code, name: 'Guest' }));
+    expect(joined.config.seats).toEqual(['remote', 'remote', 'expert', 'expert']);
+  });
+
+  it('holds an eight-seat Stash roll in place until its owner distributes the dice', async () => {
+    const { svc, clock } = setup();
+    const { code } = ok(await svc.handle('h', { action: 'open', name: 'Host' }));
+    for (let i = 1; i < 8; i++) ok(await svc.handle(`guest${i}`, { action: 'join', code, name: `Guest ${i}` }));
+    ok(await svc.handle('h', { action: 'switch', code, config: { game: 'stash' } }));
+    const start = ok(await svc.handle('h', { action: 'start', code }));
+    expect(start.config.timerOn).toBe(false);
+    const rolled = ok(await svc.handle('h', { action: 'move', code, version: start.version, move: 'roll' }));
+    expect(rolled.game).toMatchObject({ cash: Array(8).fill(20), turn: 0, delivered: [false, false, false] });
+    clock.advance(300000);
+    expect(ok(await svc.handle('guest1', { action: 'tick', code })).version).toBe(rolled.version);
+    const request = { action: 'move', code, version: rolled.version, move: { kind: 'deliver', die: 0 } } as const;
+    expect(await svc.handle('guest1', request)).toMatchObject({ ok: false });
+    let view = ok(await svc.handle('h', request));
+    expect(await svc.handle('h', request)).toMatchObject({ ok: false, error: 'stale' });
+    for (let die = 1; die < 3; die++) {
+      view = ok(await svc.handle('h', { ...request, version: view.version, move: { kind: 'deliver', die } }));
+    }
+    const state = view.game as StashState;
+    expect(state.pot + state.cash.reduce((a, b) => a + b)).toBe(160);
+    expect(state.turn).toBe(0);
+    const passed = ok(await svc.handle('h', { ...request, version: view.version, move: 'end-turn' }));
+    expect(passed.turnSeat).toBe(1);
   });
 
   it('applies moves only for the seat whose turn it is, with version checks', async () => {

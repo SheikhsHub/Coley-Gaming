@@ -199,11 +199,17 @@ export function chooseMove(s: GoFishState, seat: Seat, level: AiLevel, rng: Rng)
   if (level === 'simple') return moves[randomInt(rng, moves.length)]!;
   const known = knownRanks(s);
   const sure = moves.filter((m) => known[m.target]!.has(m.rank));
-  if (sure.length) return sure[randomInt(rng, sure.length)]!;
+  if (sure.length && level !== 'expert') return sure[randomInt(rng, sure.length)]!;
+  const pool = sure.length ? sure : moves;
   // Otherwise ask for the rank we hold most of, from whoever holds the most cards.
   const count = (r: string) => s.hands[seat]!.filter((c) => rankOf(c) === r).length;
-  const best = Math.max(...moves.map((m) => count(m.rank) * 10 + s.hands[m.target]!.length));
-  const top = moves.filter((m) => count(m.rank) * 10 + s.hands[m.target]!.length === best);
+  const score = (m: GoFishMove) => {
+    const lastAsk = [...s.log].reverse().find((entry) => entry.target === m.target && entry.rank === m.rank);
+    const stale = level === 'expert' && !sure.length && lastAsk && s.log.indexOf(lastAsk) >= s.log.length - s.hands.length;
+    return count(m.rank) * 10 + s.hands[m.target]!.length - (stale ? 25 : 0);
+  };
+  const best = Math.max(...pool.map(score));
+  const top = pool.filter((m) => score(m) === best);
   return top[randomInt(rng, top.length)]!;
 }
 

@@ -227,7 +227,7 @@ function linePreference(size: number, p: number, moveCount: number): number {
   return line === 3 || line === 4 ? 6 : line === 1 ? -10 : line === 2 ? -3 : 0;
 }
 
-function moveValue(s: GoState, seat: Seat, p: number): number {
+function moveValue(s: GoState, seat: Seat, p: number, expert = false): number {
   const placed = tryPlace(s, seat, p)!;
   const opp = 1 - seat;
   let v = placed.captured.length * 30;
@@ -241,6 +241,12 @@ function moveValue(s: GoState, seat: Seat, p: number): number {
     if (placed.board[n] !== opp) continue;
     const g = group(placed.board, s.size, n);
     if (g.liberties.size === 1) v += 8 + g.stones.length * 3;
+  }
+  if (expert) {
+    // Favor connected groups with multiple exits over fragile extensions.
+    const contacts = neighbours(s.size, p).filter((n) => s.board[n] === seat).length;
+    v += mine.liberties.size === 2 ? -6 : Math.min(mine.liberties.size, 7);
+    if (contacts > 1 && mine.liberties.size > 2) v += 4;
   }
   if (isOwnEye(s.board, s.size, p, seat)) v -= 100;
   v += linePreference(s.size, p, s.moveCount);
@@ -270,7 +276,7 @@ export function chooseMove(s: GoState, seat: Seat, level: AiLevel, rng: Rng): Go
   let best = -Infinity;
   let picks: number[] = [];
   for (const p of points) {
-    const v = moveValue(s, seat, p) + rng() * 0.5;
+    const v = moveValue(s, seat, p, level === 'expert') + rng() * 0.5;
     if (v > best) {
       best = v;
       picks = [p];

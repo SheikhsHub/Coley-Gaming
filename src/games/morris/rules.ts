@@ -238,7 +238,8 @@ export function chooseMove(s: MorrisState, seat: Seat, level: AiLevel, rng: Rng)
   }
   let best = -Infinity;
   let picks: MorrisMove[] = [];
-  const depth = phaseOf(s, seat) === 'flying' || phaseOf(s, 1 - seat) === 'flying' ? 2 : 3;
+  const flying = phaseOf(s, seat) === 'flying' || phaseOf(s, 1 - seat) === 'flying';
+  const depth = flying ? 2 : level === 'expert' ? 4 : 3;
   for (const m of moves) {
     const next = rawApply(s, seat, m);
     settle(next, seat);

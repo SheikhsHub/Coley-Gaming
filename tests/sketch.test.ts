@@ -33,7 +33,7 @@ describe('sketch word packs', () => {
     // Sketch leaves out the hard-to-draw ones (Ozempic, Electric Slide); Imposter still has them.
     const shared = PACKS.flatMap((p) => p.words);
     for (const w of ['Game Boy', 'potato salad', 'Ozempic', 'lace front', 'Electric Slide']) expect(shared).toContain(w);
-    for (const w of ['Game Boy', 'lace front']) expect(wordsFor(MIX_ID)).toContain(w);
+    expect(wordsFor(MIX_ID)).toContain('Game Boy');
   });
   it('parses custom words from lines or commas, dropping blanks and repeats', () => {
     expect(parseCustomWords('cat, dog\n\n  cat \nAunt Pat')).toEqual(['cat', 'dog', 'Aunt Pat']);

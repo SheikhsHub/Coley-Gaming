@@ -121,16 +121,4 @@ export const EXTRA_SKETCH_WORDS: Record<string, readonly string[]> = {
     'video game headset', 'portable battery pack', 'digital door lock', 'smart thermostat', 'grocery delivery tote', 'coffee pod machine',
     'smart glasses', 'e-bike charger', 'touchscreen kiosk', 'delivery locker', 'keyboard macro pad',
   ],
-  crew: [
-    'hair salon cape', 'practice jersey', 'graduation gown', 'hair washing station', 'styling comb', 'makeup sponge',
-    'manicure table', 'nail polish rack', 'barber pole', 'facial roller', 'mascot costume', 'cheer pom-poms',
-    'marching baton', 'locker combination', 'dorm room key', 'desk organizer', 'basketball bench', 'youth league trophy',
-    'locker room bench', 'hair claw clip', 'roller derby helmet',
-  ],
-  classics: [
-    'tambourine', 'choir stand', 'lawn domino table', 'church organ', 'marching drum major', 'vinyl record sleeve',
-    'reunion name tag', 'picket fence', 'wooden church pew', 'candy jar', 'porch swing', 'church collection plate',
-    'Sunday shoes', 'bus stop bench', 'cookout banner', 'fish fry basket', 'porch railing',
-    'community garden', 'grandfather clock', 'backyard horseshoes', 'front porch rocking chair', 'quilting frame', 'cassette choir recording',
-  ],
 };

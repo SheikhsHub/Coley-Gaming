@@ -292,6 +292,32 @@ fieldset.row legend { float: left; margin-right: 8px; font-weight: 700; }
 fieldset.variants,
 fieldset.player-count { min-inline-size: 0; flex-wrap: wrap; }
 .variant-hint { flex-basis: 100%; margin: 4px 0 0; color: var(--grey); font-size: 0.9rem; }
+fieldset.sketch-categories legend { float: none; padding: 0; margin: 0 0 8px; }
+.sketch-category-list {
+  width: 100%;
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--white);
+}
+.sketch-category-list button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 47px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: start;
+}
+.sketch-category-list button + button { border-top: 1px solid var(--line); }
+.sketch-category-list button[aria-pressed="true"] { background: var(--card-2); font-weight: 900; }
+.sketch-category-list button:focus-visible { outline-offset: -3px; }
+.sketch-category-list button span { margin-inline-start: 8px; }
 
 /* ---------- Checkers ---------- */
 .ck-board { display: grid; grid-template-columns: repeat(8, 1fr); aspect-ratio: 1; border-radius: 16px; overflow: hidden; border: 8px solid #7f1d1d; box-shadow: var(--shadow); border-color: var(--line); }

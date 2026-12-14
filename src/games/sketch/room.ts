@@ -11,7 +11,7 @@
 import type { GameEvent, GameRules, Rng, Seat, Transition } from '../../engine/types';
 import { BRUSHES, INKS } from './Canvas';
 import { canSkipWord, createGame, giveUp, guess, nextRound, skipWord, winners, type SketchState, type Stroke } from './rules';
-import { EVERYDAY_ID, MIX_ID, SKETCH_PACKS, wordsFor } from './words';
+import { EVERYDAY_ID, MIX_ID, SKETCH_PACKS, sketchPackId, wordsFor } from './words';
 
 /** One pen stroke, or a piece of a long one. Points are x,y pairs in thousandths of the canvas. */
 export interface RoomStroke {
@@ -61,9 +61,11 @@ const FEED_KEEP = 30;
 const INK_IDS: string[] = INKS.map((i) => i.id);
 const BRUSH_WIDTHS: number[] = BRUSHES.map((b) => b.width);
 
-/** Room options from the host's setup. Custom words stay on one screen, so they become the mix. */
+/** Custom words stay on one screen. Use the default pack for unsupported room selections. */
 export function sketchRoomOptions(variant: string | undefined, promptHistory?: readonly string[]): SketchRoomOptions {
-  return { pack: variant === MIX_ID || SKETCH_PACKS.some((p) => p.id === variant) ? variant! : EVERYDAY_ID, ...(promptHistory ? { promptHistory } : {}) };
+  const pack = sketchPackId(variant);
+  const validPack = pack !== undefined && (pack === MIX_ID || SKETCH_PACKS.some((p) => p.id === pack));
+  return { pack: validPack ? pack : EVERYDAY_ID, ...(promptHistory ? { promptHistory } : {}) };
 }
 
 /** "Game Boy" → "_ _ _ _   _ _ _" so guessers know the shape of the answer. */

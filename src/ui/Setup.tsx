@@ -4,6 +4,7 @@ import type { AiLevel } from '../engine/types';
 import { ComputerOptions, OpponentPicker } from './ComputerOptions';
 import type { SeatController } from '../engine/session';
 import { Icon } from './Icon';
+import { SketchCategoryList } from './SketchCategoryList';
 import { IdentityPicker } from './IdentityPicker';
 import { parseCustomWords } from '../games/sketch/words';
 import {
@@ -63,6 +64,7 @@ export function Setup({
   const shownVariants = variantsFor(game, count);
   const chosen = shownVariants.some((v) => v.id === variant) ? variant : shownVariants[0]?.id;
   const noCheckersGuide = game.id === 'checkers' && chosen === 'kitchen';
+  const sketch = game.id === 'sketch';
   const needWords = !!game.wordsInputVariant && chosen === game.wordsInputVariant;
   const typed = parseCustomWords(wordText);
   const minWords = count * 2 + 1;
@@ -105,17 +107,23 @@ export function Setup({
       )}
 
       {game.variants && (
-        <fieldset className="row variants">
-          <legend>Rules</legend>
-          {shownVariants.map((v) => (
-            <button key={v.id} className={`chip wide ${v.id === chosen ? 'on' : ''}`} aria-pressed={v.id === chosen} onClick={() => setVariant(v.id)}>
-              {v.label}
-            </button>
-          ))}
-          <p className="variant-hint">{shownVariants.find((v) => v.id === chosen)?.hint}</p>
+        <fieldset className={`row variants${sketch ? ' sketch-categories' : ''}`}>
+          <legend>{sketch ? 'Categories' : 'Rules'}</legend>
+          {sketch ? (
+            <SketchCategoryList options={shownVariants} selected={chosen} onSelect={setVariant} />
+          ) : (
+            <>
+              {shownVariants.map((v) => (
+                <button key={v.id} className={`chip wide ${v.id === chosen ? 'on' : ''}`} aria-pressed={v.id === chosen} onClick={() => setVariant(v.id)}>
+                  {v.label}
+                </button>
+              ))}
+              <p className="variant-hint">{shownVariants.find((v) => v.id === chosen)?.hint}</p>
+            </>
+          )}
           {needWords && (
             <label className="words-input">
-              Your words — one per line or separated by commas ({typed.length} of at least {minWords})
+              Words (one per line or comma-separated) ({typed.length} of at least {minWords})
               <textarea rows={5} value={wordText} onChange={(e) => setWordText(e.target.value)} placeholder={'Aunt Pat\nthe family van\nGrandpa’s recliner'} />
             </label>
           )}

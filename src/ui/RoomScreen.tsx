@@ -7,6 +7,8 @@ import { Portal } from './Portal';
 import { GAMES, gameById, turnSeconds, variantsFor, type GameInfo } from '../games/catalog';
 import type { SeatController } from '../engine/session';
 import { checkersVariant } from '../games/checkers/rules';
+import { sketchPackId } from '../games/sketch/words';
+import { SketchCategoryList } from './SketchCategoryList';
 import { bingoDaub, bingoPattern, linkPuzzles, riddleCount, riddleLevel, thinkCount, dominoTarget, hangmanRounds, clockRounds, clockBank, clockPack, tugLimit, tugLevel, tugKinds, isOnlineGame, imposterOptions, mysteryOptions, spadesSettings } from '../games/options';
 import { warLength } from '../games/war/rules';
 import type { BoardSize } from '../games/go/rules';
@@ -671,7 +673,8 @@ function RoomIdentityEditor({ profile, takenColours, onSave }: {
 
 function variantLabel(game: GameInfo | undefined, variant: string | undefined): string | null {
   if (game?.id === 'checkers' && variant === 'modern') return 'Modern';
-  return game?.variants?.find((v) => v.id === variant)?.label ?? null;
+  const id = game?.id === 'sketch' ? sketchPackId(variant) : variant;
+  return game?.variants?.find((v) => v.id === id)?.label ?? null;
 }
 
 /** Every game that can be played in a room. */
@@ -706,7 +709,8 @@ function GamePicker({
   const [busy, setBusy] = useState(false);
   const [computerLevel, setComputerLevel] = useState<AiLevel>(() => current.seats.find((seat) => seat !== 'remote') ?? 'simple');
   const [error, setError] = useState<string | null>(null);
-  const chosenVariant = variants.some((v) => v.id === variant) ? variant : variants[0]?.id;
+  const candidateVariant = game?.id === 'sketch' ? sketchPackId(variant) : variant;
+  const chosenVariant = variants.some((v) => v.id === candidateVariant) ? candidateVariant : variants[0]?.id;
   const filled = game ? Math.max(0, game.minPlayers - people) : 0;
 
   return (
@@ -745,14 +749,18 @@ function GamePicker({
             <p className="note">{game.tagline}</p>
             {variants.length > 0 && (
               <div className="sheet-section">
-                <h3>Version</h3>
-                <div className="chips">
-                  {variants.map((v) => (
-                    <button key={v.id} className={`chip wide ${v.id === chosenVariant ? 'on' : ''}`} aria-pressed={v.id === chosenVariant} onClick={() => setVariant(v.id)}>
-                      {v.label}
-                    </button>
-                  ))}
-                </div>
+                <h3>{game.id === 'sketch' ? 'Categories' : 'Version'}</h3>
+                {game.id === 'sketch' ? (
+                  <SketchCategoryList options={variants} selected={chosenVariant} onSelect={setVariant} />
+                ) : (
+                  <div className="chips">
+                    {variants.map((v) => (
+                      <button key={v.id} className={`chip wide ${v.id === chosenVariant ? 'on' : ''}`} aria-pressed={v.id === chosenVariant} onClick={() => setVariant(v.id)}>
+                        {v.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
             {(game.settings ?? []).map((st) => {

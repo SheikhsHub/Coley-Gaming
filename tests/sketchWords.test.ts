@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { seededRng } from '../src/engine/rng';
 import { ROUND_MS, canSkipWord, checkGuess, createGame, giveUp, guess, issuedPrompts, nextRound, skipWord, startDrawing, tick, winners, type SketchState } from '../src/games/sketch/rules';
-import { ALIASES, EVERYDAY_ID, MIX_ID, PACKS, SCENES_ID, SKETCH_PACKS, promptKey, wordsFor } from '../src/games/sketch/words';
+import { ALIASES, EVERYDAY_ID, MIX_ID, PACKS, SCENES_ID, SHARED_MOMENTS_ID, SKETCH_PACKS, promptKey, wordsFor } from '../src/games/sketch/words';
 import { sketchRoomOptions } from '../src/games/sketch/room';
 import { GAMES } from '../src/games/catalog';
 
@@ -20,6 +20,24 @@ describe('sketch prompt bank', () => {
     expect(sketchRoomOptions('nonsense').pack).toBe(EVERYDAY_ID);
     expect(sketchRoomOptions(MIX_ID).pack).toBe(MIX_ID);
     expect(sketchRoomOptions(SCENES_ID).pack).toBe(SCENES_ID);
+  });
+  it('combines both older Sketch It categories into a curated Shared Moments pack', () => {
+    const choices = GAMES.find((g) => g.id === 'sketch')!.variants!.map((v) => v.id);
+    expect(choices).toContain(SHARED_MOMENTS_ID);
+    const words = wordsFor(SHARED_MOMENTS_ID);
+    for (const id of ['crew', 'classics']) {
+      expect(choices).not.toContain(id);
+      expect(sketchRoomOptions(id).pack).toBe(SHARED_MOMENTS_ID);
+      expect(wordsFor(id)).toEqual(words);
+    }
+    for (const word of ['basketball hoop', 'wig stand', 'box braids', 'graduation cap', 'community garden', 'porch swing']) {
+      expect(words).toContain(word);
+      expect(mix).toContain(word);
+    }
+    for (const word of ['lace front', 'durag', 'church fan', 'HBCU marching band']) {
+      expect(words).not.toContain(word);
+      expect(mix).not.toContain(word);
+    }
   });
   it('provides hundreds of short ideas and a larger scenes and mix library', () => {
     expect(everyday.length).toBeGreaterThanOrEqual(550);

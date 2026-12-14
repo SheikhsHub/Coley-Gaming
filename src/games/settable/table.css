@@ -17,27 +17,114 @@
   aspect-ratio: 1;
   border: 1px solid #774f33;
   border-radius: 19%;
-  background: #bd8b61;
-  box-shadow: inset 0 0 0 4px #d3a275, 0 7px 0 #835938, 0 13px 22px #62442438;
+  background: linear-gradient(150deg, #d69b68, #aa704d 78%);
+  box-shadow: inset 0 0 0 4px #dda97a, 0 7px 0 #835938, 0 13px 22px #62442438;
 }
-.tile-art .table-art, .fan-cover .table-art, .stack-cover .table-art { position: absolute; inset: 0; padding: 12%; background: #f7df9c; }
+.tile-art .table-art, .fan-cover .table-art, .stack-cover .table-art {
+  position: absolute;
+  inset: 0;
+  padding: 12%;
+  background: radial-gradient(ellipse at 36% 20%, #fff2c7, #f2cf84 80%);
+}
 .table-dish {
-  --dish-base: #fff1ce;
-  --dish-color: #c58a38;
+  --dish-shadow: 0 .12em .17em #58392445;
   position: relative;
   display: block;
   width: min(100%, 60px);
   aspect-ratio: 1;
 }
-.table-dish::before, .table-dish::after, .table-dish i { position: absolute; content: ''; display: block; }
-.table-dish-P::before { inset: 9%; border-radius: 50%; background: #fff7df; border: .11em solid #a03555; box-shadow: 0 .11em 0 #a035554d; }
-.table-dish-P::after { inset: 25%; border: .08em solid #d48192; border-radius: 50%; background: #f9dce0; }
-.table-dish-C::before { width: 24%; height: 38%; left: 70%; top: 26%; border: .105em solid #376879; border-radius: 40%; background: #e4f1ee; }
-.table-dish-C::after { inset: 17% 24% 14% 12%; border: .11em solid #376879; border-radius: 16% 16% 36% 36%; background: linear-gradient(100deg,#f4fcf9 14%,#a5d2cd 72%); box-shadow: 0 .1em 0 #22594a40; }
-.table-dish-N::before { inset: 15%; transform: rotate(-10deg); background: #f5c65e; border: .1em solid #80520c; border-radius: 12%; box-shadow: 0 .1em 0 #84520145; }
-.table-dish-N::after { top: 19%; left: 48%; width: 2%; height: 63%; background: #936114; transform: rotate(34deg); }
-.table-dish-B::before { inset: 31% 11% 16%; background: #a59ac2; border: .105em solid #514363; border-radius: 20% 20% 50% 50% / 25% 25% 75% 75%; box-shadow: 0 .1em 0 #523b684d; }
-.table-dish-B::after { inset: 18% 11% 52%; border: .105em solid #514363; border-radius: 50%; background: #ebdef6; }
+.table-dish::before, .table-dish::after, .table-dish i {
+  position: absolute;
+  content: '';
+  display: block;
+}
+
+/* Glazed plate. The recessed well has its own highlight and shadow. */
+.table-dish-P::before {
+  inset: 8%;
+  border: 1px solid #ad4d66;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fff4ec, #fac9d2 49%, #e78ba4 89%);
+  box-shadow: inset 0 .07em .05em #fffefa, 0 .09em 0 #ba5b76, var(--dish-shadow);
+}
+.table-dish-P::after {
+  inset: 24%;
+  border-radius: 50%;
+  background: linear-gradient(148deg, #ec96ae, #f8c5d0 62%, #ffe3e2);
+  box-shadow: inset 0 .06em .13em #b351725e, 0 .055em 0 #fff3ec;
+}
+.table-dish-P i {
+  z-index: 1;
+  inset: 13% 15% 49% 13%;
+  border-top: .075em solid #fffaf4;
+  border-radius: 50%;
+  transform: rotate(-30deg);
+}
+
+/* Sea-glass mug, with an open handle and a visible lip. */
+.table-dish-C::before {
+  inset: 32% 8% 29% 64%;
+  border: .17em solid #458979;
+  border-radius: 34% 55% 55% 30%;
+  box-shadow: inset -.06em .06em .06em #2e685f60, 0 .06em .13em #305b564a, 0 -.055em 0 #b0e4d9;
+}
+.table-dish-C::after {
+  inset: 24% 26% 14% 13%;
+  border: 1px solid #397d71;
+  border-radius: 18% 18% 32% 32% / 16% 16% 32% 32%;
+  background: linear-gradient(103deg, #82c4b2, #d4f6e9 25%, #8ed3bf 49%, #4b988b 88%);
+  box-shadow: inset 0 -.12em .12em #24645855, 0 .075em 0 #397467, var(--dish-shadow);
+}
+.table-dish-C i {
+  z-index: 1;
+  inset: 16% 26% 59% 13%;
+  border: 1px solid #397b70;
+  border-radius: 50%;
+  background: linear-gradient(158deg, #428c80, #85c6b5 66%, #dbf8ed);
+  box-shadow: inset 0 0 0 .055em #b8ebdd;
+}
+
+/* Folded gold linen, with a diagonal overlap and fine stitching. */
+.table-dish-N::before {
+  inset: 13% 15%;
+  transform: rotate(-11deg);
+  border: 1px solid #9b611e;
+  border-radius: 12%;
+  background:
+    repeating-linear-gradient(90deg, #ffffff15 0 1px, transparent 1px 3px),
+    linear-gradient(132deg, #fff0ab 0%, #f8cb63 52%, #ce8a30 100%);
+  box-shadow: inset 0 0 0 .08em #fff0b075, 0 .085em 0 #aa712c, var(--dish-shadow);
+}
+.table-dish-N::after {
+  inset: 14% 15% 12%;
+  transform: rotate(-11deg);
+  clip-path: polygon(4% 93%, 93% 9%, 99% 11%, 97% 96%);
+  border-radius: 12%;
+  background: linear-gradient(128deg, transparent 44%, #a66522 53%, #f8d173 55%, #e3a038 94%);
+}
+.table-dish-N i {
+  z-index: 1;
+  inset: 19% 21%;
+  border: 1px dashed #8e551a8c;
+  border-radius: 7%;
+  transform: rotate(-11deg);
+}
+
+/* A deeper glaze on the bowl gives it a clear profile beside the plate. */
+.table-dish-B::before {
+  inset: 34% 10% 18%;
+  border: 1px solid #654477;
+  border-radius: 17% 17% 50% 50% / 25% 25% 76% 76%;
+  background: linear-gradient(108deg, #815e9a, #c7abe1 29%, #a37abf 61%, #685083 89%);
+  box-shadow: inset 0 -.1em .12em #4b2d6173, 0 .08em 0 #5c4272, var(--dish-shadow);
+}
+.table-dish-B::after {
+  inset: 17% 10% 44%;
+  border: 1px solid #654477;
+  border-radius: 50%;
+  background: linear-gradient(147deg, #7b5897, #b28bc8 38%, #dfcaef 82%);
+  box-shadow: inset 0 0 0 .075em #e5d3f4, inset .07em .18em .19em #5c3c7b82, 0 .055em .08em #59416655;
+}
 .table-art .table-dish { font-size: clamp(.37rem, 10cqw, 1.28rem); }
 
 .table-screen { --ink: #282422; max-width: 550px; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
@@ -83,11 +170,12 @@
   padding: clamp(5px, 1.7vw, 9px);
   border-radius: 16px;
   grid-template: repeat(5, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr));
-  background: #b38460;
+  background: linear-gradient(145deg, #c29364, #875b40);
+  box-shadow: inset 0 1px 2px #57362368;
   touch-action: none;
   user-select: none;
 }
-.table-cell { position: relative; display: grid; place-items: center; border-radius: 13%; min-width: 0; min-height: 0; border: 0; padding: 0; background: #f8ead5; overflow: visible; touch-action: none; }
+.table-cell { position: relative; display: grid; place-items: center; border-radius: 13%; min-width: 0; min-height: 0; border: 0; padding: 0; background: linear-gradient(148deg, #fff2df, #edd7bb); box-shadow: inset 0 1px #fff9ec; overflow: visible; touch-action: none; }
 .table-cell.picked { box-shadow: inset 0 0 0 2px #8e5b20; }
 .table-cell.guide { background: #ffe08a; }
 .table-cell:focus-visible { outline: 2px solid #2c251c; outline-offset: -3px; }

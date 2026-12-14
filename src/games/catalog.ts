@@ -5,16 +5,17 @@
 
 const IMPOSTER_PACKS: { id: string; label: string; hint: string }[] = [
   { id: 'art', label: 'Art gallery', hint: 'Easels, murals, the museum gift shop…' },
-  { id: 'mix', label: 'Mix of everything', hint: 'Gallery words plus every Sketch It pack.' },
+  { id: 'mix', label: 'Mix of everything', hint: 'Gallery words plus all themed packs.' },
   { id: '90s', label: '90s nostalgia', hint: 'The Sketch It 90s pack.' },
   { id: 'cookout', label: 'Cookout and family', hint: 'The Sketch It cookout pack.' },
   { id: 'modern', label: 'Modern life', hint: 'The Sketch It modern pack.' },
-  { id: 'crew', label: 'Our crew', hint: 'The Sketch It crew pack.' },
-  { id: 'classics', label: 'Black American classics', hint: 'The Sketch It classics pack.' },
+  { id: 'crew', label: 'Our crew', hint: 'Salon, campus and sports.' },
+  { id: 'classics', label: 'Black American classics', hint: 'Family, music and community.' },
 ];
 
 import { CASE_OPTIONS } from './mystery/cases';
 import { PACK_IDS, PACK_LABELS } from './clockclash/packIndex';
+import { SHARED_MOMENTS_ID, SHARED_MOMENTS_LABEL } from './sketch/words';
 
 export type GameCategory = 'board' | 'cards' | 'dice' | 'brain' | 'expression' | 'experienced';
 export type GameShelf = GameCategory | 'competitive';
@@ -178,8 +179,7 @@ export const ALL_GAMES: readonly GameInfo[] = [
     { id: '90s', label: '90s nostalgia', hint: 'Game Boy, Tamagotchi, pager, Walkman…' },
     { id: 'cookout', label: 'Cookout and family', hint: 'Grandma, uncle at the grill, folding chairs…' },
     { id: 'modern', label: 'Modern life', hint: 'Ozempic, Ring doorbell, air fryer, group chat…' },
-    { id: 'crew', label: 'Our crew', hint: 'Blow dryer, salon chair, lace front, slam dunk…' },
-    { id: 'classics', label: 'Black American classics', hint: 'Soul Train line, durag, Sunday dinner, step show…' },
+    { id: SHARED_MOMENTS_ID, label: SHARED_MOMENTS_LABEL, hint: 'Basketball hoop, graduation cap, porch swing…' },
     { id: 'custom', label: 'Custom', hint: 'Type your own words below.' },
   ] },
   { id: 'imposter', category: 'expression', name: 'Imposter', tagline: 'One of you is faking it. Find them.', minPlayers: 3, maxPlayers: 8, theme: 'theme-imposter', ready: true,

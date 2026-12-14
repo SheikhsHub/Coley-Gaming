@@ -5479,54 +5479,6 @@ var EXTRA_SKETCH_WORDS = {
 		"touchscreen kiosk",
 		"delivery locker",
 		"keyboard macro pad"
-	],
-	crew: [
-		"hair salon cape",
-		"practice jersey",
-		"graduation gown",
-		"hair washing station",
-		"styling comb",
-		"makeup sponge",
-		"manicure table",
-		"nail polish rack",
-		"barber pole",
-		"facial roller",
-		"mascot costume",
-		"cheer pom-poms",
-		"marching baton",
-		"locker combination",
-		"dorm room key",
-		"desk organizer",
-		"basketball bench",
-		"youth league trophy",
-		"locker room bench",
-		"hair claw clip",
-		"roller derby helmet"
-	],
-	classics: [
-		"tambourine",
-		"choir stand",
-		"lawn domino table",
-		"church organ",
-		"marching drum major",
-		"vinyl record sleeve",
-		"reunion name tag",
-		"picket fence",
-		"wooden church pew",
-		"candy jar",
-		"porch swing",
-		"church collection plate",
-		"Sunday shoes",
-		"bus stop bench",
-		"cookout banner",
-		"fish fry basket",
-		"porch railing",
-		"community garden",
-		"grandfather clock",
-		"backyard horseshoes",
-		"front porch rocking chair",
-		"quilting frame",
-		"cassette choir recording"
 	]
 };
 // src/games/sketch/words.ts
@@ -5960,11 +5912,110 @@ var HARD_TO_DRAW = /* @__PURE__ */ new Set([
 	"crossover",
 	"Gak"
 ]);
-/** Every Sketch It pack, default first. Imposter shares only the themed packs above. */
+var SHARED_MOMENTS_ID = "shared-moments";
+var SHARED_MOMENTS_LABEL = "Shared Moments";
+/** Resolve saved Sketch It selections from before the two packs merged. */
+function sketchPackId(id) {
+	return id === "crew" || id === "classics" ? SHARED_MOMENTS_ID : id;
+}
+var SHARED_MOMENTS = {
+	id: SHARED_MOMENTS_ID,
+	label: SHARED_MOMENTS_LABEL,
+	words: [
+		"blow dryer",
+		"salon chair",
+		"flat iron",
+		"hair rollers",
+		"box braids",
+		"wig stand",
+		"nail salon",
+		"false eyelashes",
+		"lipstick",
+		"curling iron",
+		"shampoo bowl",
+		"scissors",
+		"barber clippers",
+		"mirror selfie",
+		"bonnet dryer",
+		"press-on nails",
+		"hair salon cape",
+		"hair washing station",
+		"styling comb",
+		"makeup sponge",
+		"manicure table",
+		"nail polish rack",
+		"barber pole",
+		"facial roller",
+		"hair claw clip",
+		"barbershop",
+		"afro pick",
+		"high-top fade",
+		"satin pillowcase",
+		"college dorm",
+		"graduation cap",
+		"diploma",
+		"textbook",
+		"backpack",
+		"dining hall",
+		"bunk bed",
+		"mini fridge",
+		"ramen noodles",
+		"library",
+		"lecture hall",
+		"graduation gown",
+		"dorm room key",
+		"desk organizer",
+		"slam dunk",
+		"basketball hoop",
+		"jump shot",
+		"sneakers",
+		"jersey",
+		"scoreboard",
+		"referee whistle",
+		"free throw",
+		"buzzer beater",
+		"practice jersey",
+		"mascot costume",
+		"cheer pom-poms",
+		"basketball bench",
+		"youth league trophy",
+		"locker room bench",
+		"roller derby helmet",
+		"backyard horseshoes",
+		"lawn domino table",
+		"Double Dutch",
+		"family reunion T-shirts",
+		"reunion name tag",
+		"block party",
+		"fire hydrant spray",
+		"ice cream truck",
+		"record player",
+		"vinyl record sleeve",
+		"drumline",
+		"marching baton",
+		"marching drum major",
+		"tambourine",
+		"graduation party",
+		"big family photo",
+		"candy dish",
+		"candy jar",
+		"picket fence",
+		"porch swing",
+		"bus stop bench",
+		"cookout banner",
+		"fish fry basket",
+		"porch railing",
+		"community garden",
+		"grandfather clock",
+		"front porch rocking chair",
+		"quilting frame"
+	]
+};
 var SKETCH_PACKS = [
 	EVERYDAY,
 	SCENES,
-	...PACKS$1
+	...PACKS$1.filter((pack) => sketchPackId(pack.id) === pack.id),
+	SHARED_MOMENTS
 ];
 /**
 * Other answers that count, keyed by the prompt as written. Case, spaces,
@@ -6063,7 +6114,7 @@ function wordsFor(packId, custom = []) {
 	if (packId === "custom") return custom;
 	const fromPack = (pack) => [...pack.words.filter((word) => !HARD_TO_DRAW.has(word)), ...EXTRA_SKETCH_WORDS[pack.id] ?? []];
 	if (packId === "mix") return uniquePrompts(SKETCH_PACKS.flatMap(fromPack));
-	const pack = SKETCH_PACKS.find((entry) => entry.id === packId);
+	const pack = SKETCH_PACKS.find((entry) => entry.id === sketchPackId(packId));
 	return pack ? fromPack(pack) : [];
 }
 var PACK_OPTIONS = [
@@ -47400,10 +47451,11 @@ function winners(s) {
 }
 var INK_IDS = INKS.map((i) => i.id);
 var BRUSH_WIDTHS = BRUSHES.map((b) => b.width);
-/** Room options from the host's setup. Custom words stay on one screen, so they become the mix. */
+/** Custom words stay on one screen. Use the default pack for unsupported room selections. */
 function sketchRoomOptions(variant, promptHistory) {
+	const pack = sketchPackId(variant);
 	return {
-		pack: variant === "mix" || SKETCH_PACKS.some((p) => p.id === variant) ? variant : EVERYDAY_ID,
+		pack: pack !== void 0 && (pack === "mix" || SKETCH_PACKS.some((p) => p.id === pack)) ? pack : EVERYDAY_ID,
 		...promptHistory ? { promptHistory } : {}
 	};
 }
@@ -47928,7 +47980,7 @@ var IMPOSTER_PACKS = [
 	{
 		id: "mix",
 		label: "Mix of everything",
-		hint: "Gallery words plus every Sketch It pack."
+		hint: "Gallery words plus all themed packs."
 	},
 	{
 		id: "90s",
@@ -47948,12 +48000,12 @@ var IMPOSTER_PACKS = [
 	{
 		id: "crew",
 		label: "Our crew",
-		hint: "The Sketch It crew pack."
+		hint: "Salon, campus and sports."
 	},
 	{
 		id: "classics",
 		label: "Black American classics",
-		hint: "The Sketch It classics pack."
+		hint: "Family, music and community."
 	}
 ];
 var ALL_GAMES = [
@@ -48753,14 +48805,9 @@ var ALL_GAMES = [
 				hint: "Ozempic, Ring doorbell, air fryer, group chat…"
 			},
 			{
-				id: "crew",
-				label: "Our crew",
-				hint: "Blow dryer, salon chair, lace front, slam dunk…"
-			},
-			{
-				id: "classics",
-				label: "Black American classics",
-				hint: "Soul Train line, durag, Sunday dinner, step show…"
+				id: SHARED_MOMENTS_ID,
+				label: SHARED_MOMENTS_LABEL,
+				hint: "Basketball hoop, graduation cap, porch swing…"
 			},
 			{
 				id: "custom",

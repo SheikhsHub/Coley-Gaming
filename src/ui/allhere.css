@@ -2073,9 +2073,12 @@ body:has(.dm-page) .mute {
 .brand-head:nth-of-type(4) { --seat-x: -96px; --seat-delay: 667ms; --seat-duration: 507ms; }
 
 @media (prefers-reduced-motion: no-preference) {
+  .lobby-brand .brand-intro { --seat-timing: 1.15; }
   .wr-rollcall .brand-head.in,
-  .brand-intro .brand-head { animation: seat-arrival var(--seat-duration, 253ms) cubic-bezier(.2, .7, .3, 1) both; }
-  .brand-intro .brand-head { animation-delay: var(--seat-delay); }
+  .brand-intro .brand-head {
+    animation: seat-arrival calc(var(--seat-duration, 253ms) * var(--seat-timing, 1)) cubic-bezier(.2, .7, .3, 1) both;
+  }
+  .brand-intro .brand-head { animation-delay: calc(var(--seat-delay) * var(--seat-timing, 1)); }
 }
 @keyframes seat-arrival {
   from { opacity: 0; transform: translate(var(--seat-x, 0px), var(--seat-y, 0px)); }

@@ -25,7 +25,7 @@
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
 }
-@media (prefers-color-scheme: dark) {
+@media not all {
   :root {
     --paper: #000000;
     --white: #121212;
@@ -953,7 +953,7 @@ body:has(.dm-page) { background: #0d1b2e; }
 .hm-balloons .burst { transform-box: fill-box; transform-origin: center; animation: hm-burst .45s ease-out forwards; }
 @keyframes hm-burst { from { opacity: 1; transform: scale(.4); } to { opacity: 0; transform: scale(1.3); } }
 .hm-balloons .scrap { opacity: .85; }
-@media (prefers-color-scheme: dark) { .hm-balloons { background: linear-gradient(180deg, #1d2b4a 0%, #2b2140 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); } .hm-balloons .string { stroke: #b7c0d0; } }
+@media not all { .hm-balloons { background: linear-gradient(180deg, #1d2b4a 0%, #2b2140 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); } .hm-balloons .string { stroke: #b7c0d0; } }
 @media (prefers-reduced-motion: reduce) { .hm-balloons .balloon { animation: none; } .hm-balloons .burst { display: none; } }
 .hm-side { min-width: 0; }
 .hm-cat { margin: 0; font-weight: 800; font-size: 1.05rem; }
@@ -1028,7 +1028,7 @@ body:has(.dm-page) { background: #0d1b2e; }
 .tt-choice.big { min-height: 64px; font-size: 1.25rem; }
 .tt-choice:active { transform: scale(.97); background: var(--accent); color: #fff; }
 .tt-pass { grid-column: 1 / -1; min-height: 44px; border-radius: 14px; }
-@media (prefers-color-scheme: dark) { .tt-choice { background: #1c1c1e; } }
+@media not all { .tt-choice { background: #1c1c1e; } }
 .tt-why { margin: 0 0 8px; color: var(--ink-soft, inherit); opacity: .85; }
 
 .bp-nudges { grid-template-columns: 1fr 1fr; }
@@ -1198,7 +1198,7 @@ button.bg-sq.on { color: #fff; }
 .tile-art::after { content: ''; position: absolute; inset: 0 0 auto; height: 4px; background: var(--accent, var(--ink)); z-index: 1; }
 .tile-art .tile-mark { margin: 0; }
 .tile-grid .tile .tile-name { padding-right: 0; }
-@media (prefers-color-scheme: dark) { .cover-art { filter: brightness(.88); } }
+@media not all { .cover-art { filter: brightness(.88); } }
 /* Dice & Domino: a light grey folder. */
 .folder-grey { --accent: #c7c7cc; }
 .folder.folder-grey .folder-back { fill: #e5e5ea; }

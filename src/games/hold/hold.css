@@ -329,7 +329,7 @@
   border-color: #25242a;
   box-shadow: 0 0 0 2px var(--butter, #f6de86);
 }
-@media (prefers-color-scheme: dark) {
+@media not all {
   .hp-winner {
     background: color-mix(in srgb, var(--butter, #f6de86) 18%, var(--card-2));
     border-color: var(--butter, #f6de86);

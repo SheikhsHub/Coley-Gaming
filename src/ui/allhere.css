@@ -31,7 +31,7 @@
   --shadow-strong: 0 14px 34px rgba(37, 36, 42, 0.14);
 }
 
-@media (prefers-color-scheme: dark) {
+@media not all {
   :root {
     --paper: #151418;
     --white: #1f1e24;
@@ -172,7 +172,7 @@ body {
   font-weight: 700;
   font-size: 0.88rem;
 }
-@media (prefers-color-scheme: dark) {
+@media not all {
   .rf-create {
     background: var(--butter);
     color: #25242a;
@@ -488,7 +488,7 @@ body {
   border-color: var(--emerald-line);
   color: var(--emerald);
 }
-@media (prefers-color-scheme: dark) {
+@media not all {
   .re-chip-live {
     color: #86efac;
   }
@@ -555,7 +555,7 @@ body {
   border-color: var(--emerald-line);
   color: var(--emerald);
 }
-@media (prefers-color-scheme: dark) {
+@media not all {
   .wr-live.on {
     color: #86efac;
   }
@@ -1302,7 +1302,7 @@ body:has(.dm-page) .mute {
   border-color: #d6b4fc;
   color: #581c87;
 }
-@media (prefers-color-scheme: dark) {
+@media not all {
   .hl-solved.hl-banner.hl-g0 { background: #12291c; border-color: #215937; color: #bbf7d0; }
   .hl-solved.hl-banner.hl-g1 { background: #12233b; border-color: #244a7c; color: #bfdbfe; }
   .hl-solved.hl-banner.hl-g2 { background: #2c220f; border-color: #6b4e16; color: #fde68a; }
@@ -1344,7 +1344,7 @@ body:has(.dm-page) .mute {
   background: var(--ink);
   color: var(--paper);
 }
-@media (prefers-color-scheme: dark) {
+@media not all {
   .hl-count {
     background: rgba(20, 18, 16, 0.14);
   }
@@ -1457,7 +1457,7 @@ body:has(.dm-page) .mute {
   border: 6px solid #25242a;
   box-shadow: 0 0 0 3px #fcfbf8, 0 0 0 4.5px var(--line-strong), var(--shadow-strong);
 }
-@media (prefers-color-scheme: dark) {
+@media not all {
   .ck-board {
     box-shadow: 0 0 0 2.5px #4a4756, var(--shadow-strong);
   }

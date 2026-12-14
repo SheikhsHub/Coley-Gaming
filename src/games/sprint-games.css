@@ -28,7 +28,7 @@
 .solo-foundation { background: var(--card-2); align-content: center; }
 .solo-foundation:disabled { opacity: 1; }
 .solo-card[aria-pressed=true] { outline: 2px solid #ae3776; outline-offset: -2px; }
-@media (prefers-color-scheme: dark) { .solo-red { color: #ff8fae; } }
+@media not all { .solo-red { color: #ff8fae; } }
 
 .solo-game .sprint-controls > button { flex: 1 1 0; width: auto; min-width: 0; }
 @media (prefers-reduced-motion: no-preference) {

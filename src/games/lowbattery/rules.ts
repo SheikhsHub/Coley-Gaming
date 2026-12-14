@@ -1,6 +1,6 @@
 /**
  * Low Battery: Sheikh's original Party Pack phrase game (code/low-battery/game.js), ported rule
- * for rule. A Game Master runs it on one device; 2 or 3 players call letters out loud.
+ * for rule. A Game Master runs it on one device; 2–6 players call letters out loud.
  *
  * - A phrase hides on a phone screen. Players take turns calling a letter; the Game Master taps it.
  * - In the phrase: +25 / 50 / 75 for each one that lights up, and the same player goes again.
@@ -158,7 +158,7 @@ function newPuzzle(s: LbState, ctx: LbCtx, custom?: { p: string; cat?: string })
 }
 
 export function createState(players: number, opts: { level?: LbMode; rounds?: number; sec?: number }, ctx: LbCtx): LbState {
-  if (players < 2 || players > 3) throw new Error('Low Battery needs 2 or 3 players');
+  if (players < 2 || players > 6) throw new Error('Low Battery needs 2–6 players');
   const adaptive = opts.level === 'adaptive' ? initialAdaptive : undefined;
   const level = opts.level && opts.level !== 'adaptive' && LB_CFG[opts.level] ? opts.level : 'medium';
   const base: LbState = {

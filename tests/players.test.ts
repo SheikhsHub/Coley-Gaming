@@ -32,7 +32,7 @@ describe('game catalogue', () => {
     expect(GAMES.filter((g) => g.featured === 'second').map((g) => g.id)).toEqual(['checkers']);
     for (const g of GAMES) {
       expect(g.minPlayers).toBeGreaterThanOrEqual(1);
-      expect(g.maxPlayers).toBeLessThanOrEqual(['imposter', 'mystery', 'stash'].includes(g.id) ? 8 : ['memoryvault', 'grammar'].includes(g.id) ? 6 : 4);
+      expect(g.maxPlayers).toBeLessThanOrEqual(['imposter', 'mystery', 'stash', 'bingo'].includes(g.id) ? 8 : ['memoryvault', 'grammar', 'lowbattery'].includes(g.id) ? 6 : 4);
       expect(g.minPlayers).toBeLessThanOrEqual(g.maxPlayers);
     }
   });

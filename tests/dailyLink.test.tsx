@@ -68,3 +68,14 @@ describe('Family names', () => {
     expect(rosterProfile(2).name).toBe('Player 3');
   });
 });
+
+import { casePages } from '../src/games/mystery/MysteryScreen';
+
+describe('Murder Mystery read-aloud', () => {
+  it('splits the story two sentences per page, then the facts', () => {
+    const pages = casePages('One. Two! Three? Four. Five.', [['The victim', 'Gerald.']]);
+    expect(pages.map((p) => p.text)).toEqual(['One. Two!', 'Three? Four.', 'Five.', 'Gerald.']);
+    expect(pages[3]!.head).toBe('The victim');
+    expect(casePages('The new investor, Mr. Crane, was found. Doors were bolted.', []).map((p) => p.text)).toEqual(['The new investor, Mr. Crane, was found. Doors were bolted.']);
+  });
+});

@@ -1,5 +1,5 @@
 /**
- * Bingo, 75-ball, 2–4 players, one card each.
+ * Bingo, 75-ball, 2–8 players, one card each.
  *
  * Each card is 5×5 under B I N G O: B holds 1–15, I 16–30, N 31–45 (with a
  * free centre square), G 46–60 and O 61–75. Players take turns as the caller:
@@ -78,7 +78,7 @@ export function winningSquares(card: readonly number[], called: readonly number[
 }
 
 export function createState(players: number, options: BingoOptions, rng: Rng): BingoState {
-  if (players < 2 || players > 4) throw new Error('Bingo needs 2–4 players');
+  if (players < 2 || players > 8) throw new Error('Bingo needs 2–8 players');
   const pattern = PATTERNS.includes(options.pattern as BingoPattern) ? options.pattern! : 'line';
   const daub = DAUBS.includes(options.daub as Daub) ? options.daub! : 'auto';
   return { players, pattern, cards: Array.from({ length: players }, () => makeCard(rng)), called: [], turn: 0, daub, falseAt: Array.from({ length: players }, () => null), result: { kind: 'playing' } };
@@ -138,7 +138,7 @@ export function onTimeout(s: BingoState, seat: Seat): Transition<BingoState> {
 export const bingoRules: GameRules<BingoState, BingoMove, BingoOptions> = {
   id: 'bingo',
   minPlayers: 2,
-  maxPlayers: 4,
+  maxPlayers: 8,
   setup: (players, options, rng) => createState(players, options ?? {}, rng),
   currentSeat: (s) => (s.result.kind === 'playing' ? s.turn : null),
   canMove,

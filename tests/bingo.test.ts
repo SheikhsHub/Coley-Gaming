@@ -87,3 +87,12 @@ describe('Bingo, marking it yourself', () => {
     expect(s.result.kind).toBe('won');
   });
 });
+
+describe('Bingo for a crowd', () => {
+  it('deals a different card to each of 8 players and refuses 9', () => {
+    const s = createState(8, {}, seededRng(4));
+    expect(s.cards).toHaveLength(8);
+    expect(new Set(s.cards.map((c) => JSON.stringify(c))).size).toBe(8);
+    expect(() => createState(9, {}, seededRng(4))).toThrow(/2–8/);
+  });
+});

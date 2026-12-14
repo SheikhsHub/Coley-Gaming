@@ -137,7 +137,7 @@ export const ALL_GAMES: readonly GameInfo[] = [
     settings: [
       { id: 'puzzles', label: 'Puzzles', hint: 'Puzzles get harder as you go. The last one is worth double; ties go to sudden death.', options: [{ id: '8', label: '8 puzzles' }, { id: '12', label: '12 puzzles' }] },
     ] },
-  { id: 'lowbattery', category: 'brain', name: 'Low Battery', tagline: 'Light up the phrase before the phone dies.', minPlayers: 2, maxPlayers: 3, theme: 'theme-lowbattery', turnSeconds: 15, ready: true,
+  { id: 'lowbattery', category: 'brain', name: 'Low Battery', tagline: 'Light up the phrase before the phone dies.', minPlayers: 2, maxPlayers: 6, theme: 'theme-lowbattery', turnSeconds: 15, ready: true,
     sharedDifficulty: true, timerLabel: '15 seconds per letter call',
     settings: [
       { id: 'level', label: 'Difficulty', hint: 'Experienced starts with 7 bars. Vet gives you 5. Adaptive raises the difficulty after three hits and eases up after three misses.', options: [{ id: 'medium', label: 'Experienced' }, { id: 'hard', label: 'Vet' }, { id: 'adaptive', label: 'Adaptive' }] },
@@ -159,7 +159,7 @@ export const ALL_GAMES: readonly GameInfo[] = [
     settings: [
       { id: 'rounds', label: 'Words', hint: 'Most points after this many words wins.', options: [{ id: '3', label: '3 words' }, { id: '5', label: '5 words' }] },
     ] },
-  { id: 'bingo', chanceOnly: true, category: 'expression', name: 'Bingo', tagline: 'Take turns calling. First to the pattern wins.', minPlayers: 2, maxPlayers: 4, theme: 'theme-bingo', turnSeconds: 10, ready: true,
+  { id: 'bingo', chanceOnly: true, category: 'expression', name: 'Bingo', tagline: 'Take turns calling. First to the pattern wins.', minPlayers: 2, maxPlayers: 8, theme: 'theme-bingo', turnSeconds: 10, ready: true,
     settings: [
       { id: 'pattern', label: 'Win with', hint: 'Any row, column or diagonal; the four corners; or every square.', options: [{ id: 'line', label: 'A line' }, { id: 'corners', label: 'Four corners' }, { id: 'full', label: 'Full card' }] },
       { id: 'daub', label: 'Marking', hint: 'Automatic daubs every card and spots the winner. Mark it yourself: tap your own numbers and race to call Bingo! A false call sits you out until the next ball.', options: [{ id: 'auto', label: 'Automatic' }, { id: 'self', label: 'Mark it yourself' }] },

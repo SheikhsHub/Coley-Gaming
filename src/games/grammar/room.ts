@@ -208,7 +208,7 @@ function botAnswer(q: GsQuestion, correct: boolean): GsAnswer {
 export const grammarRoomRules: GameRules<GsRoomState, GsRoomMove, GsRoomOptions> = {
   id: 'grammar',
   minPlayers: 2,
-  maxPlayers: 3,
+  maxPlayers: 6,
   setup: (players, options, rng) => setupRoom(players, options ?? {}, rng),
   currentSeat,
   canMove,

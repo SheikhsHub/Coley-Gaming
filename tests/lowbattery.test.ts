@@ -211,3 +211,12 @@ describe('Low Battery', () => {
     expect(canBuyVowel(s, s.turn)).toBe(true);
   });
 });
+
+describe('Low Battery for bigger families', () => {
+  it('seats up to six and refuses seven', () => {
+    const s = createState(6, {}, ctx());
+    expect(s.scores).toHaveLength(6);
+    expect(s.locked).toHaveLength(6);
+    expect(() => createState(7, {}, ctx())).toThrow(/2–6/);
+  });
+});

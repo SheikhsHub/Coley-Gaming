@@ -37029,7 +37029,7 @@ function newPuzzle(s, ctx, custom) {
 	};
 }
 function createState$10(players, opts, ctx) {
-	if (players < 2 || players > 3) throw new Error("Low Battery needs 2 or 3 players");
+	if (players < 2 || players > 6) throw new Error("Low Battery needs 2–6 players");
 	const adaptive = opts.level === "adaptive" ? initialAdaptive : void 0;
 	const level = opts.level && opts.level !== "adaptive" && LB_CFG[opts.level] ? opts.level : "medium";
 	return newPuzzle({
@@ -37634,7 +37634,7 @@ function chooseComputer(s, seat, rng) {
 var lowBatteryRoomRules = {
 	id: "lowbattery",
 	minPlayers: 2,
-	maxPlayers: 3,
+	maxPlayers: 6,
 	setup: (players, options, rng) => setupRoom$2(players, options ?? {}, rng),
 	currentSeat: currentSeat$2,
 	canMove: canMove$3,
@@ -43545,7 +43545,7 @@ function botAnswer(q, correct) {
 var grammarRoomRules = {
 	id: "grammar",
 	minPlayers: 2,
-	maxPlayers: 3,
+	maxPlayers: 6,
 	setup: (players, options, rng) => setupRoom$1(players, options ?? {}, rng),
 	currentSeat: currentSeat$1,
 	canMove: canMove$2,
@@ -44127,7 +44127,7 @@ function redactMemoryVault(s) {
 var memoryVaultRoomRules = {
 	id: "memoryvault",
 	minPlayers: 2,
-	maxPlayers: 3,
+	maxPlayers: 6,
 	setup: (players, options, rng) => setupRoom(players, options ?? {}, rng),
 	currentSeat,
 	canMove: canMove$1,
@@ -44630,7 +44630,7 @@ function needs(card, called, pattern) {
 	return Math.min(...SHAPES[pattern].map((shape) => shape.filter((i) => !isMarked(called, card[i])).length));
 }
 function createState$6(players, options, rng) {
-	if (players < 2 || players > 4) throw new Error("Bingo needs 2–4 players");
+	if (players < 2 || players > 8) throw new Error("Bingo needs 2–8 players");
 	const pattern = PATTERNS.includes(options.pattern) ? options.pattern : "line";
 	const daub = DAUBS.includes(options.daub) ? options.daub : "auto";
 	return {
@@ -44752,7 +44752,7 @@ function onTimeout$5(s, seat) {
 var bingoRules = {
 	id: "bingo",
 	minPlayers: 2,
-	maxPlayers: 4,
+	maxPlayers: 8,
 	setup: (players, options, rng) => createState$6(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
 	canMove,
@@ -49668,7 +49668,7 @@ var ALL_GAMES = [
 		name: "Low Battery",
 		tagline: "Light up the phrase before the phone dies.",
 		minPlayers: 2,
-		maxPlayers: 3,
+		maxPlayers: 6,
 		theme: "theme-lowbattery",
 		turnSeconds: 15,
 		ready: true,
@@ -49843,7 +49843,7 @@ var ALL_GAMES = [
 		name: "Bingo",
 		tagline: "Take turns calling. First to the pattern wins.",
 		minPlayers: 2,
-		maxPlayers: 4,
+		maxPlayers: 8,
 		theme: "theme-bingo",
 		turnSeconds: 10,
 		ready: true,

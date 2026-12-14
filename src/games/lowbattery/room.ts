@@ -203,7 +203,7 @@ function chooseComputer(s: LbRoomState, seat: Seat, rng: Rng): LbRoomMove {
 export const lowBatteryRoomRules: GameRules<LbRoomState, LbRoomMove, LbRoomOptions> = {
   id: 'lowbattery',
   minPlayers: 2,
-  maxPlayers: 3,
+  maxPlayers: 6,
   setup: (players, options, rng) => setupRoom(players, options ?? {}, rng),
   currentSeat,
   canMove,

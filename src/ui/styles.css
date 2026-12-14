@@ -1574,3 +1574,22 @@ button.bg-sq.on { color: #fff; }
 .gf-splash.fish { background: #cfe7f5; color: #12405e; }
 .gf-splash.got { background: #f9d873; color: #25242a; }
 @media (prefers-reduced-motion: reduce) { .gf-splash { animation: none; } }
+
+/* Murder Mystery read-aloud: the case file as big pages for one reader to perform to the room. */
+.mx-readaloud-open { width: 100%; margin: 8px 0 4px; }
+.mx-readaloud { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; gap: 14px; padding: max(16px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom)); background: #1b1520; color: #f6efe2; overflow-y: auto; }
+.mx-ra-top { display: flex; align-items: center; gap: 12px; }
+.mx-ra-top .ghost { margin-left: auto; color: #f6efe2; }
+.mx-readaloud .mx-stamp { color: #fb7185; }
+.mx-ra-count { font-size: .85rem; color: #c9bfd4; font-weight: 800; }
+.mx-ra-title { margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 1.6rem; line-height: 1.15; }
+.mx-ra-page { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; animation: rm-in .3s ease-out; }
+.mx-ra-head { font-size: .78rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: #f9d873; }
+.mx-ra-page p { margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: clamp(1.5rem, 6.4vw, 2.3rem); line-height: 1.3; }
+.mx-ra-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+.mx-ra-actions button { min-height: 56px; font-size: 1.1rem; }
+.mx-ra-voice { color: #f6efe2; justify-content: center; }
+@media (prefers-reduced-motion: reduce) { .mx-ra-page { animation: none; } }
+.mx-readaloud .primary { background: #f9d873; color: #25242a; }
+.mx-readaloud .secondary { background: transparent; color: #f6efe2; border-color: #f6efe266; }
+.mx-readaloud .secondary:disabled { opacity: .35; }

@@ -76,6 +76,7 @@ export function MysteryScreen({
   const { caseId } = options;
   const namesKey = (options.names ?? []).join('\u0000');
   const config = useMemo(() => ({ seats, options: { caseId, names: namesKey ? namesKey.split('\u0000') : [] }, timerOn, turnSeconds, soundFor }), [seats, caseId, namesKey, timerOn, turnSeconds]);
+  const [reading, setReading] = useState(false);
   const game = useGame(mysteryRules, config, curtain !== null || done !== null, online);
   const s: MysteryState = game.session.game;
   const file = caseById(s.caseId);
@@ -196,6 +197,7 @@ export function MysteryScreen({
         <summary>
           <span className="mx-stamp">CASE FILE</span> {file.title}
         </summary>
+        <button className="primary mx-readaloud-open" onClick={() => setReading(true)}>Read the case aloud</button>
         <p className="mx-intro">{file.intro}</p>
         <dl className="mx-facts">
           <dt>Victim</dt>
@@ -214,6 +216,19 @@ export function MysteryScreen({
           </dd>
         </dl>
       </details>
+
+      {reading && (
+        <ReadAloud
+          title={file.title}
+          pages={casePages(file.intro, [
+            ['The victim', `${file.victim}. ${file.victimNote}`],
+            ['Where they were found', `At the ${places[s.scene]}. ${file.found}`],
+            ['Time of death', file.timeOfDeath],
+            ['The rules of the night', `We have ${s.maxRounds} rounds. If the case is still unsolved after round ${s.maxRounds}, the Killer walks free.`],
+          ])}
+          onClose={() => setReading(false)}
+        />
+      )}
 
       <ul className="mx-suspects" aria-label="Suspects">
         {profiles.map((p, i) => {
@@ -596,5 +611,56 @@ export function MysteryScreen({
         </section>
       )}
     </main>
+  );
+}
+
+/** The case file as big pages for one person to read out to the room: two sentences at a time. */
+export function casePages(intro: string, facts: [string, string][]): { head: string; text: string }[] {
+  // Titles like "Mr." end in a full stop but never end a sentence.
+  const guarded = intro.replace(/\b(Mr|Mrs|Ms|Dr|St|Jr|Sr)\./g, '$1\u2024');
+  const sentences = (guarded.match(/[^.!?]+[.!?]+["”’]?\s*/g) ?? [guarded]).map((x) => x.trim().replace(/\u2024/g, '.')).filter(Boolean);
+  const story: { head: string; text: string }[] = [];
+  for (let i = 0; i < sentences.length; i += 2) story.push({ head: 'The story', text: sentences.slice(i, i + 2).join(' ') });
+  return [...story, ...facts.map(([head, text]) => ({ head, text }))];
+}
+
+function ReadAloud({ title, pages, onClose }: { title: string; pages: { head: string; text: string }[]; onClose: () => void }) {
+  const [i, setI] = useState(0);
+  const [voice, setVoice] = useState(false);
+  const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
+  const page = pages[i]!;
+  useEffect(() => {
+    if (!voice || !canSpeak) return;
+    const say = new SpeechSynthesisUtterance(page.text);
+    say.rate = 0.92;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(say);
+    return () => window.speechSynthesis.cancel();
+  }, [voice, i, page.text, canSpeak]);
+  const close = () => { if (canSpeak) window.speechSynthesis.cancel(); onClose(); };
+  const last = i === pages.length - 1;
+  return (
+    <div className="mx-readaloud" role="dialog" aria-modal="true" aria-label={`Case file: ${title}`}>
+      <div className="mx-ra-top">
+        <span className="mx-stamp">CASE FILE</span>
+        <span className="mx-ra-count">{i + 1} of {pages.length}</span>
+        <button className="ghost" onClick={close}>Close</button>
+      </div>
+      <h2 className="mx-ra-title">{title}</h2>
+      <section key={i} className="mx-ra-page" aria-live="polite">
+        <span className="mx-ra-head">{page.head}</span>
+        <p>{page.text}</p>
+      </section>
+      <div className="mx-ra-actions">
+        <button className="secondary" disabled={i === 0} onClick={() => setI(i - 1)}>Back</button>
+        {last ? <button className="primary" onClick={close}>Start the night</button> : <button className="primary" onClick={() => setI(i + 1)}>Next</button>}
+      </div>
+      {canSpeak && (
+        <label className="toggle mx-ra-voice">
+          <input type="checkbox" checked={voice} onChange={(e) => setVoice(e.target.checked)} />
+          Let the phone read it
+        </label>
+      )}
+    </div>
   );
 }

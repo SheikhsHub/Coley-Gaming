@@ -170,7 +170,7 @@ export function redactMemoryVault(s: MvRoomState): MvRoomState {
 export const memoryVaultRoomRules: GameRules<MvRoomState, MvRoomMove, MvRoomOptions> = {
   id: 'memoryvault',
   minPlayers: 2,
-  maxPlayers: 3,
+  maxPlayers: 6,
   setup: (players, options, rng) => setupRoom(players, options ?? {}, rng),
   currentSeat,
   canMove,

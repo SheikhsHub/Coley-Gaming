@@ -284,7 +284,7 @@ export function ImposterScreen({
 
           {s.phase === 'pick' && (
             <div className="im-pick">
-              <p className="im-lead">Every artist needs a look. Pick the character you'll play as.</p>
+              <p className="im-lead">Pick your character.</p>
               <ul className="im-grid">
                 {CHARACTERS.map((c) => {
                   const owner = s.characters.indexOf(c.id);

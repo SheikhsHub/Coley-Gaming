@@ -229,7 +229,7 @@ export function Placer({
         <>
           <p className={`cn-why ${legal ? 'ok' : ''}`} aria-live="polite">
             {piece === null
-              ? 'Pick a piece below. Tap it again to rotate, or drag it onto the board.'
+              ? 'Pick a piece · tap again to rotate'
               : !move
                 ? 'Tap or drag on the board to position the piece.'
                 : legal

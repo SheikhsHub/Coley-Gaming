@@ -142,7 +142,7 @@ export function ThinkScreen({
               <Art svg={p.art} label="Puzzle picture" />
               <p className="tt-question">{p.instructions}</p>
               <p className="ff-stakes">
-                Right: +{value} · wrong: −{value / 2}, and you sit out
+                +{value} · wrong −{value / 2}
               </p>
               {s.misses.length > 0 && (
                 <ul className="rm-misses">

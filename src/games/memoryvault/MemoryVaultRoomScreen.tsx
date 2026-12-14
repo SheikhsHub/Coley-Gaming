@@ -109,7 +109,7 @@ export function MemoryVaultRoomScreen({
               </div>
               <div className="mv-big">🧠 {t.title}</div>
               <div className="mv-sub">
-                Study nine pictures for {s.study} seconds · worth {v} ({MV_TIER[v]})
+                {s.study}s to study · {v} ({MV_TIER[v]})
               </div>
               <div className="mv-preload" aria-hidden="true">
                 {c.pics.map((p) => (

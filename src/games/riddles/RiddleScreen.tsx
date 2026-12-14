@@ -76,7 +76,7 @@ export function RiddleScreen({
         ? 'Nobody got it'
         : `${names[shown.winner]} got it!`
       : actor !== null
-        ? `${shared ? `${names[actor]}: ` : ''}answer now for ×${LINE_MULT[s.line]}, or ask for the next line`
+        ? `${shared ? `${names[actor]}: ` : ''}answer for ×${LINE_MULT[s.line]} or take the next line`
         : me !== undefined && s.out.includes(me)
           ? 'Wrong answer. You sit out this riddle.'
           : me !== undefined && s.passed.includes(me)
@@ -149,7 +149,7 @@ export function RiddleScreen({
                 )}
               </div>
               <p className="ff-stakes">
-                Right now: +{base * LINE_MULT[s.line]!} · wrong: −{base / 2}, and you sit out
+                +{base * LINE_MULT[s.line]!} · wrong −{base / 2}
               </p>
               {s.misses.length > 0 && (
                 <ul className="rm-misses">

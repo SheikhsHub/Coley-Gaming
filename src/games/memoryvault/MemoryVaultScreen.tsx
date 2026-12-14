@@ -255,7 +255,7 @@ function Vault({ s, names }: { s: MvState; names: string[] }) {
         </div>
         <div className="mv-big">🧠 {t.title}</div>
         <div className="mv-sub">
-          Study nine pictures for {s.study} seconds · worth {v}
+          {s.study}s to study · {v}
         </div>
         {/* Preload the pictures so the vault opens all at once. */}
         <div className="mv-preload" aria-hidden="true">

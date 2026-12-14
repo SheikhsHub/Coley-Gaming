@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Portal } from './Portal';
-import { GAMES, gameById, turnSeconds, variantsFor, type GameInfo } from '../games/catalog';
+import { GAMES, gameById, modeHost, turnSeconds, variantsFor, type GameInfo } from '../games/catalog';
 import type { SeatController } from '../engine/session';
 import { checkersVariant } from '../games/checkers/rules';
 import { sketchPackId } from '../games/sketch/words';
@@ -684,7 +684,14 @@ function variantLabel(game: GameInfo | undefined, variant: string | undefined): 
 }
 
 /** Every game that can be played in a room. */
-const ROOM_GAMES = GAMES.filter((g) => g.ready && isOnlineGame(g.id));
+// Modes of one lobby game (Think Twice's riddles and tug of war) are picked here as their own games.
+const ROOM_GAMES = GAMES.flatMap((g) => [g, ...(g.modes ?? []).filter((m) => m.id !== g.id).map((m) => gameById(m.id)!)])
+  .filter((g) => g.ready && isOnlineGame(g.id));
+const roomGameName = (g: GameInfo) => {
+  const host = modeHost(g);
+  const mode = host.modes?.find((m) => m.id === g.id);
+  return host !== g && mode ? `${host.name} · ${mode.label}` : g.name;
+};
 
 /** Why this group cannot play `g` together (computers fill missing seats where allowed), or null if it can. */
 export function whyNotFit(g: GameInfo, people: number): string | null {
@@ -738,7 +745,7 @@ function GamePicker({
               key={g.id}
               className={`chip wide ${g.id === id ? 'on' : ''} ${fits(g) ? '' : 'unfit'}`}
               aria-pressed={g.id === id}
-              aria-label={fits(g) ? g.name : `${g.name}, doesn’t fit this group`}
+              aria-label={fits(g) ? roomGameName(g) : `${roomGameName(g)}, doesn’t fit this group`}
               onClick={() => {
                 setId(g.id);
                 setVariant(undefined);
@@ -746,7 +753,7 @@ function GamePicker({
                 setError(null);
               }}
             >
-              {fits(g) ? g.name : `✕ ${g.name}`}
+              {fits(g) ? roomGameName(g) : `✕ ${roomGameName(g)}`}
             </button>
           ))}
         </div>

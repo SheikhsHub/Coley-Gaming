@@ -167,7 +167,9 @@ export function App() {
       {screen.name === 'room' && <RoomScreen key={screen.view.code} initial={screen.view} onExit={toLobby} onGame={setRoomGame} />}
       {screen.name === 'setup' && (
         <Setup
+          key={screen.game.id}
           game={screen.game}
+          onMode={(game) => setScreen({ name: 'setup', game })}
           onBack={toLobby}
           onStart={(setup) => setScreen({ name: 'play', game: screen.game, setup, round: Date.now() })}
           onTutorial={tutorialFor(screen.game) ? () => setScreen({ name: 'tutorial', game: screen.game }) : undefined}

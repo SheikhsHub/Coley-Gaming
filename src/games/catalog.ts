@@ -63,6 +63,10 @@ export interface GameInfo {
   wordsInputVariant?: string;
   /** Kept playable for existing rooms, but not offered in the lobby or for new rooms. */
   retired?: boolean;
+  /** Games offered as modes of one lobby game: the first is the host itself. */
+  modes?: readonly { id: string; label: string }[];
+  /** A retired game still played as a mode of this lobby game. */
+  modeOf?: string;
   /** House-rule settings shown at setup; the first option of each is the default. */
   settings?: { id: string; label: string; hint?: string; options: { id: string; label: string }[] }[];
   /** Seat captions at setup, e.g. which seats are partners. */
@@ -83,22 +87,22 @@ export const ALL_GAMES: readonly GameInfo[] = [
       { id: 'target', label: 'Play to', hint: '300 is a shorter game.', options: [{ id: '500', label: '500' }, { id: '300', label: '300' }] },
     ],
     seatLabels: ['Team 1 · partners with the 3rd seat', 'Team 2 · partners with the 4th seat', 'Team 1 · partners with the 1st seat', 'Team 2 · partners with the 2nd seat'] },
-  { id: 'holdem', category: 'experienced', name: 'Hold’em', tagline: 'Build your best five-card hand. Play chips on one device.', minPlayers: 2, maxPlayers: 4, theme: 'theme-spades', ready: true },
-  { id: 'hold-release', category: 'experienced', name: 'Hold or Release', tagline: 'Play one secret card. Bank the pile or risk it on the next reveal.', minPlayers: 3, maxPlayers: 4, theme: 'theme-war', ready: true },
+  { id: 'holdem', category: 'experienced', name: 'Hold’em', tagline: 'Build your best five-card hand. Play chips on one device.', minPlayers: 2, maxPlayers: 4, theme: 'theme-spades', ready: true, retired: true },
+  { id: 'hold-release', category: 'experienced', name: 'Hold or Play', tagline: 'Play one secret card. Bank the pile or play it on the next reveal.', minPlayers: 3, maxPlayers: 4, theme: 'theme-war', ready: true },
   { id: 'chess', category: 'experienced', name: 'Chess', tagline: 'Play Classic, race the clock, or earn time in Chess Press.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', ready: true },
   { id: 'ultimate-ttt', category: 'board', name: 'Ultimate Tic Tac Toe', tagline: 'Nine boards, hidden mines.', minPlayers: 2, maxPlayers: 4, theme: 'theme-uttt', ready: true },
   { id: 'checkers', category: 'board', name: 'Checkers', tagline: 'Play Official rules or settle it at the Kitchen Table.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', featured: 'second', ready: true, variants: [
     { id: 'classic', label: 'Official', hint: 'Captures are required. Kings move one diagonal square at a time.' },
     { id: 'kitchen', label: 'Kitchen Table', hint: 'Skip a jump and your opponent may huff a piece. Start jumps forward, then continue in either direction. Kings fly, and move hints are off.' },
   ] },
-  { id: 'ttt', category: 'board', name: 'Tic Tac Toe', tagline: 'Classic 3×3, or Modern 6×6 for up to four.', minPlayers: 2, maxPlayers: 4, theme: 'theme-ttt', ready: true, variants: [
+  { id: 'ttt', category: 'board', name: 'Tic Tac Toe', tagline: 'Classic 3×3, or Modern 6×6 for up to four.', minPlayers: 2, maxPlayers: 4, theme: 'theme-ttt', ready: true, retired: true, variants: [
     { id: 'classic', label: 'Classic', hint: '3×3, three in a row. Two players.', maxPlayers: 2 },
     { id: 'modern', label: 'Modern', hint: '6×6, four in a row. Two to four players.' },
   ] },
   { id: 'ludi', category: 'board', name: 'Ludi', tagline: 'Roll a six to come out. Send them home.', minPlayers: 2, maxPlayers: 4, theme: 'theme-ludi', ready: true },
   { id: 'stash', chanceOnly: true, selfPaced: true, timerLabel: 'Take your time handing out each dollar.', category: 'dice', name: 'Left, Right, Stash It', tagline: 'Pass play cash left or right and be the last one to take the pot.', minPlayers: 3, maxPlayers: 8, theme: 'theme-dominoes', ready: true },
   { id: 'five-dice', category: 'dice', name: 'Five Dice', tagline: 'Hold, reroll, and fill eight slots on your scorecard.', minPlayers: 1, maxPlayers: 4, theme: 'theme-dominoes', turnSeconds: 30, ready: true },
-  { id: 'solitaire', category: 'cards', name: 'Solitaire', tagline: 'Deal a quiet solo game and build each suit from ace to king.', minPlayers: 1, maxPlayers: 1, theme: 'theme-gofish', ready: true },
+  { id: 'solitaire', category: 'cards', name: 'Solitaire', tagline: 'Deal a quiet solo game and build each suit from ace to king.', minPlayers: 1, maxPlayers: 1, theme: 'theme-gofish', ready: true, retired: true },
   { id: 'dominoes', category: 'dice', name: 'Dominoes', tagline: 'Match the ends. Domino!', minPlayers: 2, maxPlayers: 4, theme: 'theme-dominoes', turnSeconds: 20, ready: true,
     settings: [
       // New games are six love or partners, both to six hands. Older rooms saved with 3 or 1 hands still load and play.
@@ -116,19 +120,20 @@ export const ALL_GAMES: readonly GameInfo[] = [
       { id: 'clock', label: 'Time bank', hint: 'Per player, per round. A wrong answer costs 3 seconds.', options: [{ id: '30', label: '30 seconds' }, { id: '60', label: '60 seconds' }] },
       { id: 'rounds', label: 'Rounds', hint: 'Most rounds won takes the match.', options: [{ id: '3', label: '3 rounds' }, { id: '5', label: '5 rounds' }] },
     ] },
-  { id: 'tug', category: 'brain', name: 'Tug of War', tagline: 'Two players, one puzzle. Answer first to pull the rope your way.', minPlayers: 2, maxPlayers: 2, theme: 'theme-tug', turnSeconds: 20, ready: true,
+  { id: 'tug', category: 'brain', name: 'Tug of War', tagline: 'Two players, one puzzle. Answer first to pull the rope your way.', minPlayers: 2, maxPlayers: 2, theme: 'theme-tug', turnSeconds: 20, ready: true, retired: true, modeOf: 'thinktwice',
     timerLabel: '20 seconds per puzzle',
     settings: [
       { id: 'kinds', label: 'Puzzles', hint: 'Pictures are photos and picture rebuses. Words are spelling, emoji, scrambles, missing vowels and patterns.', options: [{ id: 'all', label: 'All' }, { id: 'words', label: 'Words' }, { id: 'pictures', label: 'Pictures' }] },
       { id: 'level', label: 'Level', hint: 'Mixed takes from every level.', options: [{ id: 'mixed', label: 'Mixed' }, { id: '1', label: 'Medium' }, { id: '2', label: 'Challenging' }, { id: '3', label: 'Hard' }] },
       { id: 'limit', label: 'Length', hint: 'After the last puzzle, whoever has the knot on their side wins.', options: [{ id: '15', label: '15 puzzles' }, { id: '25', label: '25 puzzles' }] },
     ] },
-  { id: 'riddles', category: 'brain', name: 'Riddle Me This', tagline: 'One line at a time. Answer early for double.', minPlayers: 2, maxPlayers: 4, theme: 'theme-riddles', turnSeconds: 15, ready: true,
+  { id: 'riddles', category: 'brain', name: 'Riddles', tagline: 'One line at a time. Answer early for double.', minPlayers: 2, maxPlayers: 4, theme: 'theme-riddles', turnSeconds: 15, ready: true, retired: true, modeOf: 'thinktwice',
     settings: [
       { id: 'riddles', label: 'Riddles', hint: 'The last riddle, the Sphinx, is worth double. Ties go to sudden death.', options: [{ id: '8', label: '8 riddles' }, { id: '12', label: '12 riddles' }] },
       { id: 'level', label: 'Difficulty', hint: 'The Climb starts medium and ends hard.', options: [{ id: 'climb', label: 'The Climb' }, { id: '200', label: 'Medium' }, { id: '400', label: 'Challenging' }, { id: '600', label: 'Hard' }] },
     ] },
-  { id: 'thinktwice', category: 'brain', name: 'Think Twice', tagline: 'Look closely. The obvious answer is usually wrong.', minPlayers: 2, maxPlayers: 4, theme: 'theme-thinktwice', turnSeconds: 25, ready: true,
+  { id: 'thinktwice', category: 'brain', name: 'Think Twice', tagline: 'Trick questions, riddles or a head-to-head tug. Think before you answer.', minPlayers: 2, maxPlayers: 4, theme: 'theme-thinktwice', turnSeconds: 25, ready: true,
+    modes: [{ id: 'thinktwice', label: 'Trick questions' }, { id: 'riddles', label: 'Riddles' }, { id: 'tug', label: 'Tug of War · 2 players' }],
     settings: [
       { id: 'puzzles', label: 'Puzzles', hint: 'Puzzles get harder as you go. The last one is worth double; ties go to sudden death.', options: [{ id: '8', label: '8 puzzles' }, { id: '12', label: '12 puzzles' }] },
     ] },
@@ -159,14 +164,14 @@ export const ALL_GAMES: readonly GameInfo[] = [
       { id: 'pattern', label: 'Win with', hint: 'Any row, column or diagonal; the four corners; or every square.', options: [{ id: 'line', label: 'A line' }, { id: 'corners', label: 'Four corners' }, { id: 'full', label: 'Full card' }] },
       { id: 'daub', label: 'Marking', hint: 'Automatic daubs every card and spots the winner. Mark it yourself: tap your own numbers and race to call Bingo! A false call sits you out until the next ball.', options: [{ id: 'auto', label: 'Automatic' }, { id: 'self', label: 'Mark it yourself' }] },
     ] },
-  { id: 'war', chanceOnly: true, category: 'cards', name: 'I Declare War', tagline: 'Flip. Highest card takes them all.', minPlayers: 2, maxPlayers: 2, theme: 'theme-war', turnSeconds: 10, ready: true,
+  { id: 'war', chanceOnly: true, category: 'cards', name: 'I Declare War', tagline: 'Flip. Highest card takes them all.', minPlayers: 2, maxPlayers: 2, theme: 'theme-war', turnSeconds: 10, ready: true, retired: true,
     settings: [
       { id: 'length', label: 'Game length', hint: 'Timed: when time is up, most cards wins. Unlimited: play until one player has every card — can run long into the night.', options: [{ id: '15', label: 'Timed · 15 min' }, { id: '30', label: 'Timed · 30 min' }, { id: '60', label: 'Timed · 1 hour' }, { id: 'full', label: 'Unlimited' }] },
     ] },
   { id: 'gofish', category: 'cards', name: 'Go Fish', tagline: 'Got any sevens? Collect the most books.', minPlayers: 2, maxPlayers: 4, theme: 'theme-gofish', turnSeconds: 20, ready: true },
   { id: 'four', category: 'board', name: 'Four in a Row', tagline: 'Drop discs. Line up four.', minPlayers: 2, maxPlayers: 2, theme: 'theme-four', ready: true },
-  { id: 'morris', category: 'board', name: "Nine Men's Morris", tagline: 'Make a mill, take a piece.', minPlayers: 2, maxPlayers: 2, theme: 'theme-morris', ready: true },
-  { id: 'go', category: 'board', name: 'Go', tagline: 'Surround to capture.', minPlayers: 2, maxPlayers: 2, theme: 'theme-go', turnSeconds: 30, ready: true, variants: [
+  { id: 'morris', category: 'board', name: "Nine Men's Morris", tagline: 'Make a mill, take a piece.', minPlayers: 2, maxPlayers: 2, theme: 'theme-morris', ready: true, retired: true },
+  { id: 'go', category: 'board', name: 'Go', tagline: 'Surround to capture.', minPlayers: 2, maxPlayers: 2, theme: 'theme-go', turnSeconds: 30, ready: true, retired: true, variants: [
     { id: '9', label: '9×9', hint: 'Quick game, about 15 minutes. Best for learning.' },
     { id: '13', label: '13×13', hint: 'Medium game.' },
     { id: '19', label: '19×19', hint: 'Full-size board. Long game; best on a big screen.' },
@@ -204,6 +209,11 @@ export function gamesForShelf(shelf: GameShelf): readonly GameInfo[] {
 
 export function gameById(id: string): GameInfo | undefined {
   return ALL_GAMES.find((g) => g.id === id);
+}
+
+/** The lobby game that owns a game's modes (the game itself when it has none). */
+export function modeHost(game: GameInfo): GameInfo {
+  return (game.modeOf && gameById(game.modeOf)) || game;
 }
 
 export const DEFAULT_TURN_SECONDS = 15;

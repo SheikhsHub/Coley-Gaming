@@ -48626,13 +48626,14 @@ var ALL_GAMES = [
 		minPlayers: 2,
 		maxPlayers: 4,
 		theme: "theme-spades",
-		ready: true
+		ready: true,
+		retired: true
 	},
 	{
 		id: "hold-release",
 		category: "experienced",
-		name: "Hold or Release",
-		tagline: "Play one secret card. Bank the pile or risk it on the next reveal.",
+		name: "Hold or Play",
+		tagline: "Play one secret card. Bank the pile or play it on the next reveal.",
 		minPlayers: 3,
 		maxPlayers: 4,
 		theme: "theme-war",
@@ -48687,6 +48688,7 @@ var ALL_GAMES = [
 		maxPlayers: 4,
 		theme: "theme-ttt",
 		ready: true,
+		retired: true,
 		variants: [{
 			id: "classic",
 			label: "Classic",
@@ -48740,7 +48742,8 @@ var ALL_GAMES = [
 		minPlayers: 1,
 		maxPlayers: 1,
 		theme: "theme-gofish",
-		ready: true
+		ready: true,
+		retired: true
 	},
 	{
 		id: "dominoes",
@@ -48872,6 +48875,8 @@ var ALL_GAMES = [
 		theme: "theme-tug",
 		turnSeconds: 20,
 		ready: true,
+		retired: true,
+		modeOf: "thinktwice",
 		timerLabel: "20 seconds per puzzle",
 		settings: [
 			{
@@ -48933,13 +48938,15 @@ var ALL_GAMES = [
 	{
 		id: "riddles",
 		category: "brain",
-		name: "Riddle Me This",
+		name: "Riddles",
 		tagline: "One line at a time. Answer early for double.",
 		minPlayers: 2,
 		maxPlayers: 4,
 		theme: "theme-riddles",
 		turnSeconds: 15,
 		ready: true,
+		retired: true,
+		modeOf: "thinktwice",
 		settings: [{
 			id: "riddles",
 			label: "Riddles",
@@ -48979,12 +48986,26 @@ var ALL_GAMES = [
 		id: "thinktwice",
 		category: "brain",
 		name: "Think Twice",
-		tagline: "Look closely. The obvious answer is usually wrong.",
+		tagline: "Trick questions, riddles or a head-to-head tug. Think before you answer.",
 		minPlayers: 2,
 		maxPlayers: 4,
 		theme: "theme-thinktwice",
 		turnSeconds: 25,
 		ready: true,
+		modes: [
+			{
+				id: "thinktwice",
+				label: "Trick questions"
+			},
+			{
+				id: "riddles",
+				label: "Riddles"
+			},
+			{
+				id: "tug",
+				label: "Tug of War · 2 players"
+			}
+		],
 		settings: [{
 			id: "puzzles",
 			label: "Puzzles",
@@ -49225,6 +49246,7 @@ var ALL_GAMES = [
 		theme: "theme-war",
 		turnSeconds: 10,
 		ready: true,
+		retired: true,
 		settings: [{
 			id: "length",
 			label: "Game length",
@@ -49278,7 +49300,8 @@ var ALL_GAMES = [
 		minPlayers: 2,
 		maxPlayers: 2,
 		theme: "theme-morris",
-		ready: true
+		ready: true,
+		retired: true
 	},
 	{
 		id: "go",
@@ -49290,6 +49313,7 @@ var ALL_GAMES = [
 		theme: "theme-go",
 		turnSeconds: 30,
 		ready: true,
+		retired: true,
 		variants: [
 			{
 				id: "9",

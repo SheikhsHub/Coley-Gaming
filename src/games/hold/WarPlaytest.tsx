@@ -18,7 +18,7 @@ export function WarPlaytest({ onExit, fromWar = false }: { onExit: () => void; f
   const [level, setLevel] = useState<AiLevel | null>(null);
   const [playing, setPlaying] = useState(false);
   const classic = players === 2;
-  const gameName = classic ? 'I Declare War' : 'Hold or Release';
+  const gameName = classic ? 'I Declare War' : 'Hold or Play';
 
   if (playing) {
     return classic
@@ -48,7 +48,7 @@ export function WarPlaytest({ onExit, fromWar = false }: { onExit: () => void; f
         <fieldset className="hp-options">
           <legend>How many are playing?</legend>
           <div className="hp-segment">
-            {([2, 3, 4] as const).map((count) => (
+            {(fromWar ? [2, 3, 4] as const : [3, 4] as const).map((count) => (
               <button
                 key={count}
                 type="button"
@@ -60,11 +60,7 @@ export function WarPlaytest({ onExit, fromWar = false }: { onExit: () => void; f
               </button>
             ))}
           </div>
-          <p className="hp-hint">
-            {classic
-              ? 'Two players open classic I Declare War.'
-              : 'Two players switch to I Declare War.'}
-          </p>
+          {classic && <p className="hp-hint">Two players open classic I Declare War.</p>}
         </fieldset>
         <fieldset className="hp-options">
           <legend>{classic ? 'Game length' : 'Rounds'}</legend>

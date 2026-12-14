@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyMove, chooseMove, createState, legalMoves, lines, onTimeout, tttRules, type TttState } from '../src/games/ttt/rules';
-import { variantsFor, GAMES } from '../src/games/catalog';
+import { variantsFor, gameById } from '../src/games/catalog';
 import { seededRng } from '../src/engine/rng';
 
 const play = (s: TttState, cells: number[]) => cells.reduce((x, c) => applyMove(x, x.turn, c).state, s);
@@ -56,7 +56,7 @@ describe('Tic Tac Toe', () => {
   });
 
   it('Setup only offers Classic for two players', () => {
-    const t = GAMES.find((g) => g.id === 'ttt')!;
+    const t = gameById('ttt')!;
     expect(variantsFor(t, 2).map((v) => v.id)).toEqual(['classic', 'modern']);
     expect(variantsFor(t, 3).map((v) => v.id)).toEqual(['modern']);
   });

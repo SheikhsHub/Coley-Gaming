@@ -98,7 +98,7 @@ export function RiddleScreen({
         <button className="ghost" onClick={onExit}>
           ← Games
         </button>
-        <h1>Riddle Me This</h1>
+        <h1>Riddles</h1>
       </div>
       {/* A gold turn label only when exactly one player may act (not while everyone answers at once). */}
       <ul className="dm-seats">

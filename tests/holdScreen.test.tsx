@@ -6,16 +6,18 @@ import { WarPlaytest } from '../src/games/hold/WarPlaytest';
 afterEach(cleanup);
 
 describe('WarPlaytest and Hold or Release UI', () => {
-  it('defaults to 4 players and 10 rounds, supports Quick 7 and 2-player I Declare War', () => {
+  it('defaults to 4 players and 10 rounds, supports Quick 7; two players only from the retired War link', () => {
     render(<WarPlaytest onExit={() => {}} />);
-    expect(screen.getByRole('heading', { name: 'Hold or Release' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Hold or Play' })).toBeTruthy();
     expect(screen.getByRole('button', { name: '4 players' }).getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByRole('button', { name: 'Standard · 10' }).getAttribute('aria-pressed')).toBe('true');
 
     fireEvent.click(screen.getByRole('button', { name: 'Quick · 7' }));
     expect(screen.getByRole('button', { name: 'Quick · 7' }).getAttribute('aria-pressed')).toBe('true');
 
-    fireEvent.click(screen.getByRole('button', { name: '2 players' }));
+    expect(screen.queryByRole('button', { name: '2 players' })).toBeNull();
+    cleanup();
+    render(<WarPlaytest onExit={() => {}} fromWar />);
     expect(screen.getByRole('heading', { name: 'I Declare War' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Start I Declare War' }));
     expect(screen.getByRole('heading', { name: 'I Declare War' })).toBeTruthy();
@@ -25,7 +27,7 @@ describe('WarPlaytest and Hold or Release UI', () => {
     render(<WarPlaytest onExit={() => {}} />);
     fireEvent.click(screen.getByRole('button', { name: '3 players' }));
     fireEvent.click(screen.getByRole('button', { name: 'Quick · 7' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Start Hold or Release' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start Hold or Play' }));
 
     // Skip face-down deal
     fireEvent.click(screen.getByRole('button', { name: 'Skip deal' }));

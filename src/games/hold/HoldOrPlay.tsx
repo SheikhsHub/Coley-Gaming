@@ -489,7 +489,7 @@ export function HoldOrPlay({ players, rounds, level = null, onExit }: { players:
     <main className="play hp-page">
       <div className="play-bar hp-topbar">
         <button className="re-back" onClick={() => window.confirm('Leave this match?') && onExit()}>‹ Setup</button>
-        <h1>Hold or Release</h1>
+        <h1>Hold or Play</h1>
       </div>
       {phase.kind !== 'finish' && (
         <div className="hp-roundbar">

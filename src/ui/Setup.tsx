@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import { turnSeconds, variantsFor, type GameInfo } from '../games/catalog';
+import { gameById, modeHost, turnSeconds, variantsFor, type GameInfo } from '../games/catalog';
 import type { AiLevel } from '../engine/types';
 import { ComputerOptions, OpponentPicker } from './ComputerOptions';
 import type { SeatController } from '../engine/session';
@@ -38,8 +38,11 @@ export function Setup({
   onStart,
   onTutorial,
   onCreateRoom,
+  onMode,
 }: {
   game: GameInfo;
+  /** Switch to another mode of the same lobby game (Think Twice: trick questions, riddles, tug of war). */
+  onMode?: (game: GameInfo) => void;
   onBack: () => void;
   onStart: (r: SetupResult) => void;
   onTutorial?: () => void;
@@ -61,6 +64,7 @@ export function Setup({
   );
   const [creating, setCreating] = useState(false);
   const [roomError, setRoomError] = useState<string | null>(null);
+  const host = modeHost(game);
   const shownVariants = variantsFor(game, count);
   const chosen = shownVariants.some((v) => v.id === variant) ? variant : shownVariants[0]?.id;
   const noCheckersGuide = game.id === 'checkers' && chosen === 'kitchen';
@@ -97,8 +101,21 @@ export function Setup({
         <button className="ghost" onClick={onBack}>
           ← Games
         </button>
-        <h1>{game.name}</h1>
+        <h1>{host.name}</h1>
       </div>
+
+      {host.modes && onMode && (
+        <fieldset className="row variants setup-modes">
+          <legend>Mode</legend>
+          {host.modes.map((m) => (
+            <button key={m.id} className={`chip wide ${m.id === game.id ? 'on' : ''}`} aria-pressed={m.id === game.id}
+              onClick={() => { const next = gameById(m.id); if (next && next.id !== game.id) onMode(next); }}>
+              {m.label}
+            </button>
+          ))}
+          {game.id !== host.id && <p className="variant-hint">{game.tagline}</p>}
+        </fieldset>
+      )}
 
       {onTutorial && !noCheckersGuide && (
         <button className="howto" onClick={onTutorial}>

@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { defaultProfile } from '../src/ui/players';
 import type { SeatController } from '../src/engine/session';
-import { GAMES } from '../src/games/catalog';
+import { gameById } from '../src/games/catalog';
 
 let deck: string[][] = [];
 vi.mock('../src/games/war/rules', async (orig) => {
@@ -44,7 +44,7 @@ afterEach(() => {
 
 describe('I Declare War screen', () => {
   it('is called I Declare War everywhere a player sees it; the id stays war', () => {
-    const g = GAMES.find((x) => x.id === 'war')!;
+    const g = gameById('war')!;
     expect(g.name).toBe('I Declare War');
     deck = [['7S', '2H'], ['9C', '3D']];
     mount();

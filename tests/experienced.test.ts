@@ -9,7 +9,7 @@ import { actInHoldem, choosePokerAction, bestPokerHand, comparePokerHands, dealH
 describe('Experienced Players', () => {
   it('lists the four intended games in order', () => {
     expect(GAMES.filter((g) => g.category === 'experienced').map((g) => g.name))
-      .toEqual(['Spades', 'Hold’em', 'Hold or Release', 'Chess']);
+      .toEqual(['Spades', 'Hold or Play', 'Chess']);
   });
 
   it('charges the player through manual handoff and awards Press time once', () => {

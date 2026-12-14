@@ -177,7 +177,7 @@ export const sketchRoomRules: GameRules<SketchRoomState, SketchRoomMove, SketchR
         const r = guess(s, seat, text, s.correct.length);
         const item: FeedItem = r.result === 'yes' ? { seat, text: '', kind: 'correct' } : r.result === 'close' ? { seat, text: '', kind: 'close' } : { seat, text, kind: 'wrong' };
         const next: SketchRoomState = { ...s, ...r.state, strokes: s.strokes, feed: [...s.feed, item].slice(-FEED_KEEP), skipped: s.skipped };
-        const events: GameEvent[] = r.result === 'yes' ? [{ kind: 'correct', seat }] : [];
+        const events: GameEvent[] = [{ kind: item.kind, seat }];
         if (next.phase === 'roundEnd') events.push({ kind: 'roundEnd' });
         return { state: next, events };
       }

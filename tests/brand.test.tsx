@@ -19,7 +19,7 @@ describe('All Here brand', () => {
 
   it('sets the page title, favicon, touch icon and manifest', () => {
     expect(indexHtml).toContain('<title>All Here</title>');
-    for (const f of ['/favicon.svg', '/favicon-32.png', '/favicon-16.png', '/apple-touch-icon.png', '/site.webmanifest']) {
+    for (const f of ['/favicon.svg', '/favicon-32.png', '/favicon-16.png', '/apple-touch-icon.png?v=2', '/site.webmanifest']) {
       expect(indexHtml).toContain(`"${f}"`);
     }
     expect(JSON.parse(manifest).name).toBe('All Here');

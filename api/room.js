@@ -67,7 +67,7 @@ function resync(rules, s, now) {
 		...s,
 		status
 	};
-	const timed = s.seats[seat]?.kind === "human";
+	const timed = s.seats[seat]?.kind === "human" || rules.computerDelayMs !== void 0;
 	const bank = rules.turnMs?.(s.game);
 	const clock = bank === void 0 ? s.timer : {
 		...s.timer,
@@ -6118,7 +6118,8 @@ var LB_ROUNDS = [
 var LB_LEVELS = [
 	"medium",
 	"challenging",
-	"hard"
+	"hard",
+	"adaptive"
 ];
 var GS_CARDS = [
 	16,
@@ -6130,7 +6131,8 @@ var GS_MODES = [
 	"1",
 	"2",
 	"3",
-	"climb"
+	"climb",
+	"adaptive"
 ];
 var MV_CARDS_OPT = [
 	9,
@@ -35432,6 +35434,27 @@ var clockRules = {
 	status: (s) => s.result,
 	chooseMove: chooseMove$8
 };
+// src/games/adaptive.ts
+var initialAdaptive = {
+	level: 1,
+	streak: 0
+};
+/** A run of three correct answers raises the level. Three misses lower it. */
+function adapt(difficulty, correct) {
+	const streak = correct ? Math.max(0, difficulty.streak) + 1 : Math.min(0, difficulty.streak) - 1;
+	if (streak === 3) return {
+		level: Math.min(3, difficulty.level + 1),
+		streak: 0
+	};
+	if (streak === -3) return {
+		level: Math.max(1, difficulty.level - 1),
+		streak: 0
+	};
+	return {
+		...difficulty,
+		streak
+	};
+}
 // src/games/lowbattery/phrases.ts
 var LB_PHRASES = [
 	{
@@ -36705,14 +36728,27 @@ var LB_CFG = {
 	}
 };
 /** Which banks a level draws from, in order of preference. */
+var LEVELS = [
+	"medium",
+	"challenging",
+	"hard"
+];
 var ORDER = {
-	medium: ["medium", "challenging"],
+	medium: [
+		"medium",
+		"challenging",
+		"hard"
+	],
 	challenging: [
 		"challenging",
 		"medium",
 		"hard"
 	],
-	hard: ["hard", "challenging"]
+	hard: [
+		"hard",
+		"challenging",
+		"medium"
+	]
 };
 var VOWELS = "AEIOU";
 var ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -36742,18 +36778,32 @@ var LB_VOWEL_FLOOR = -100;
 var canBuyVowel = (s, seat) => (s.scores[seat] ?? 0) > LB_VOWEL_FLOOR;
 var after$1 = (s, i) => (i + 1) % s.scores.length;
 var falses = (s) => s.scores.map(() => false);
+var phraseKey = (p) => normPhrase(p).replace(/[^A-Z0-9]/g, "");
+var phraseById = new Map(LB_PHRASES.map((card) => [card.id, card]));
 function pick$1(s, ctx) {
-	const used = new Set(s.used);
-	for (const l of ORDER[s.level]) {
-		const cands = LB_PHRASES.filter((c) => c.lv === l && !used.has(c.id));
-		if (!cands.length) continue;
-		const fresh = cands.filter((c) => !ctx.seen?.has(c.id));
-		const pool = fresh.length ? fresh : cands;
-		return pool[Math.floor(ctx.rng() * pool.length)];
-	}
-	return shuffle$2(LB_PHRASES, ctx.rng)[0];
+	const usedCards = s.used.flatMap((id) => phraseById.get(id) ?? []);
+	const used = new Set(usedCards.map((card) => phraseKey(card.p)));
+	const history = [...ctx.seen ?? []].flatMap((id) => phraseById.get(id)?.p ?? []).map(phraseKey);
+	const seen = new Set(history);
+	const recent = new Set(history.slice(-24));
+	const bank = LB_PHRASES.filter((card) => !used.has(phraseKey(card.p)));
+	const fresh = bank.filter((card) => !seen.has(phraseKey(card.p)));
+	const older = bank.filter((card) => !recent.has(phraseKey(card.p)));
+	const available = fresh.length ? fresh : older.length ? older : bank.length ? bank : LB_PHRASES;
+	const recentCategories = usedCards.slice(-2).map((card) => card.cat);
+	const varied = available.filter((card) => !recentCategories.includes(card.cat));
+	const pool = varied.length ? varied : available;
+	const levelPool = ORDER[s.level].map((level) => pool.filter((card) => card.lv === level)).find((group) => group.length);
+	const categories = [...new Set(levelPool.map((card) => card.cat))];
+	const category = categories[Math.floor(ctx.rng() * categories.length)];
+	const phrases = [...new Map(levelPool.filter((card) => card.cat === category).map((card) => [phraseKey(card.p), card])).values()];
+	return phrases[Math.floor(ctx.rng() * phrases.length)];
 }
 function newPuzzle(s, ctx, custom) {
+	if (s.adaptive) s = {
+		...s,
+		level: LEVELS[s.adaptive.level - 1]
+	};
 	let p, cat, used = s.used;
 	if (custom) {
 		p = normPhrase(custom.p);
@@ -36784,9 +36834,11 @@ function newPuzzle(s, ctx, custom) {
 }
 function createState$10(players, opts, ctx) {
 	if (players < 2 || players > 3) throw new Error("Low Battery needs 2 or 3 players");
-	const level = opts.level && LB_CFG[opts.level] ? opts.level : "medium";
+	const adaptive = opts.level === "adaptive" ? initialAdaptive : void 0;
+	const level = opts.level && opts.level !== "adaptive" && LB_CFG[opts.level] ? opts.level : "medium";
 	return newPuzzle({
 		level,
+		adaptive,
 		rounds: opts.rounds ?? 8,
 		sec: opts.sec ?? 15,
 		r: 0,
@@ -36834,6 +36886,12 @@ function act$2(state, a, ctx) {
 			}]
 		};
 	};
+	const track = (seat, correct) => {
+		if (s.adaptive && !ctx.computerSeats?.includes(seat)) s = {
+			...s,
+			adaptive: adapt(s.adaptive, correct)
+		};
+	};
 	const die = () => {
 		s = {
 			...s,
@@ -36873,6 +36931,7 @@ function act$2(state, a, ctx) {
 		case "tick":
 			if (s.phase !== "play" || tLeft(s.timer, now) > 0) return done(false);
 			sounds.push("lockout");
+			track(s.turn, false);
 			drain(`${name(s.turn)} ran out of time.`);
 			if (s.phase === "play") {
 				s = {
@@ -37000,6 +37059,7 @@ function act$2(state, a, ctx) {
 			};
 			const n = [...s.p].filter((c) => c === ch).length;
 			if ("AEIOU".includes(ch)) award(i, -vowelCost(s), `bought vowel ${ch}`);
+			track(i, n > 0);
 			if (n) {
 				award(i, n * cfgOf(s).per, `${n}× ${ch}`);
 				s = {
@@ -37049,6 +37109,7 @@ function act$2(state, a, ctx) {
 			const who = s.solver;
 			const v = solveValue(s);
 			award(who, v, `solved ${s.cat}`);
+			track(who, true);
 			s = {
 				...s,
 				timer: tStop(s.timer, now),
@@ -37066,6 +37127,7 @@ function act$2(state, a, ctx) {
 			if (s.phase !== "solve" || s.solver === null) return done(false);
 			const i = s.solver;
 			award(i, -cfgOf(s).v / 2, "wrong solve");
+			track(i, false);
 			sounds.push("wrong");
 			s = {
 				...s,
@@ -37155,7 +37217,9 @@ function isSolve(phrase, text) {
 var ctxOf = (s, rng) => ({
 	rng,
 	now: 0,
-	names: s.names
+	names: s.names,
+	seen: s.seen ? new Set(s.seen) : void 0,
+	computerSeats: s.computerSeats
 });
 function step$2(s, a, rng, events) {
 	const r = act$2(s.g, a, ctxOf(s, rng));
@@ -37182,13 +37246,16 @@ function setupRoom$2(players, o, rng) {
 		g: createState$10(players, {
 			level: o.level,
 			rounds: o.rounds,
-			sec: 15
+			sec: o.seconds ?? 15
 		}, {
 			rng,
 			now: 0,
-			names
+			names,
+			seen: new Set(o.seen)
 		}),
 		names,
+		computerSeats: o.computerSeats,
+		seen: o.seen,
 		tried: null,
 		result: { kind: "playing" }
 	};
@@ -37308,25 +37375,64 @@ function turnMs$2(s) {
 	switch (s.g.phase) {
 		case "ready": return LBR_READY_MS;
 		case "play": return s.g.sec * 1e3;
-		case "solve": return LBR_SOLVE_MS;
+		case "solve": return s.g.sec === 86400 ? s.g.sec * 1e3 : LBR_SOLVE_MS;
 		default: return LBR_REVEAL_MS;
 	}
 }
 function currentSeat$2(s) {
 	if (s.result.kind !== "playing") return null;
-	return s.g.phase === "solve" ? s.g.solver : s.g.turn;
+	if (s.g.phase === "solve") return s.g.solver;
+	if (s.g.phase === "play" || !s.computerSeats?.includes(s.g.turn)) return s.g.turn;
+	const human = s.names.findIndex((_, seat) => !s.computerSeats?.includes(seat));
+	return human < 0 ? null : human;
 }
 /** What a seat may see: unlit letters stay on the server until the phrase is over. */
 function redactLowBattery(s) {
-	const p = s.g.phase === "solved" || s.g.phase === "dead" || s.g.phase === "done" ? s.g.p : [...s.g.p].map((ch) => isLetter(ch) && !s.g.called.includes(ch) ? "_" : ch).join("");
+	const p = s.g.phase === "solved" || s.g.phase === "dead" || s.g.phase === "done" ? s.g.p : redactPhrase(s.g);
+	const { seen: _seen, ...view } = s;
 	return {
-		...s,
+		...view,
 		g: {
 			...s.g,
 			p,
 			used: [],
 			log: []
 		}
+	};
+}
+/** Match only the public category, lit letters and known misses. */
+function botCandidates(g, pattern) {
+	const cards = LB_PHRASES.filter((card) => card.cat === g.cat).map((card) => normPhrase(card.p));
+	return [...new Set(cards.filter((phrase) => phrase.length === pattern.length && [...phrase].every((ch, i) => pattern[i] === "_" ? isLetter(ch) && !g.called.includes(ch) : ch === pattern[i])))];
+}
+function redactPhrase(g) {
+	return [...g.p].map((ch) => isLetter(ch) && !g.called.includes(ch) ? "_" : ch).join("");
+}
+function chooseComputer(s, seat, rng) {
+	const g = s.g;
+	const pattern = redactPhrase(g);
+	const candidates = botCandidates(g, pattern);
+	const lit = [...pattern].filter(isLetter).length;
+	const total = lit + [...pattern].filter((ch) => ch === "_").length;
+	const vet = !g.adaptive && g.level === "hard";
+	const skill = g.adaptive?.level ?? (vet ? 3 : 2);
+	if (g.phase === "solve") {
+		const limit = skill === 3 ? 1 : skill === 2 ? .83 : .7;
+		return {
+			kind: "solve",
+			text: (lit === total || rng() < limit ? candidates[Math.floor(rng() * candidates.length)] : void 0) ?? ""
+		};
+	}
+	const legal = [...ABC].filter((ch) => !g.called.includes(ch) && (!"AEIOU".includes(ch) || canBuyVowel(g, seat)));
+	if (!g.locked[seat] && (lit / total >= .84 || candidates.length > 0 && candidates.length <= skill - 1 && lit / total >= (skill === 3 ? .43 : .61))) return { kind: "buzz" };
+	const frequency = "RSTLNDCHMPBGFYWVKXJQZAEIOU";
+	const ranked = legal.map((ch) => ({
+		ch,
+		weight: candidates.filter((phrase) => phrase.includes(ch)).length / Math.max(1, candidates.length) * skill + (26 - frequency.indexOf(ch)) / 26 - ("AEIOU".includes(ch) ? .4 : 0)
+	})).sort((a, b) => b.weight - a.weight);
+	return !ranked.length ? { kind: "buzz" } : {
+		kind: "letter",
+		ch: ranked[Math.floor(rng() * Math.min(ranked.length, 4 - skill))].ch
 	};
 }
 var lowBatteryRoomRules = {
@@ -37338,19 +37444,23 @@ var lowBatteryRoomRules = {
 	canMove: canMove$3,
 	turnKey: turnKey$2,
 	turnMs: turnMs$2,
-	legalMoves: (s, seat) => canMove$3(s, seat) ? s.g.phase === "solve" ? [{
-		kind: "solve",
-		text: s.g.p
-	}] : s.g.turn === seat ? [{
-		kind: "letter",
-		ch: "E"
-	}] : [{ kind: "buzz" }] : [],
+	legalMoves: (s, seat) => {
+		if (!canMove$3(s, seat)) return [];
+		if (s.g.phase === "solve") return [{
+			kind: "solve",
+			text: ""
+		}];
+		if (s.g.turn !== seat) return [{ kind: "buzz" }];
+		return [...ABC].filter((ch) => !s.g.called.includes(ch) && (!"AEIOU".includes(ch) || canBuyVowel(s.g, seat))).map((ch) => ({
+			kind: "letter",
+			ch
+		}));
+	},
 	applyMove: (s, seat, move, rng) => applyMove$12(s, seat, move, rng),
 	onTimeout: (s) => onTimeout$9(s),
 	status: (s) => s.result,
-	chooseMove: () => {
-		throw new Error("Low Battery rooms are people only.");
-	}
+	computerDelayMs: (s) => s.g.phase === "solve" ? 2300 : s.g.adaptive?.level === 3 || s.g.level === "hard" ? 1050 : 1650,
+	chooseMove: (s, seat, _level, rng) => chooseComputer(s, seat, rng)
 };
 // src/games/grammar/judge.ts
 /**
@@ -37498,7 +37608,8 @@ function paragraphScore(q, edits) {
 	};
 }
 /** A "tap the misspelled word" card whose answer is only an explanation (the misquoted lines). */
-var tapOnly = (q) => /\(/.test(q.a);
+var TAP_PROMPT = "One part of this famous line is wrong. Tap it.";
+var tapOnly = (q) => q.prompt === TAP_PROMPT || /\(/.test(q.a);
 function judge(q, ans) {
 	const text = ans.kind === "text" ? ans.text : ans.kind === "pick" ? ans.text ?? "" : "";
 	switch (q.kind) {
@@ -37531,7 +37642,7 @@ function judge(q, ans) {
 }
 /** What a phone may see of a card before the answer is revealed. */
 function openCard(q) {
-	const prompt = q.options && q.t === "spell" && tapOnly(q) ? "One part of this famous line is wrong. Tap it." : q.prompt;
+	const prompt = q.options && q.t === "spell" && tapOnly(q) ? TAP_PROMPT : q.prompt;
 	return {
 		id: "",
 		t: q.t,
@@ -41994,6 +42105,11 @@ function pickLevel(s) {
 			rot: s.rot + 1
 		};
 	}
+	if (s.mode === "adaptive") return {
+		lvl: s.adaptive?.level ?? 1,
+		aim: null,
+		rot: s.rot
+	};
 	if (s.mode === "climb") {
 		const f = s.q / Math.max(1, s.cap);
 		return {
@@ -42070,6 +42186,7 @@ function createState$9(n, opts, ctx) {
 		ans: opts.ans ?? 15,
 		stealSec: opts.stealSec ?? 10,
 		mode: opts.mode ?? "matched",
+		adaptive: opts.mode === "adaptive" ? initialAdaptive : void 0,
 		types,
 		sideLvl: Array.from({ length: players }, (_, i) => opts.levels?.[i] ?? 3),
 		rot: Math.floor(ctx.rng() * players),
@@ -42112,6 +42229,12 @@ function act$1(state, a, ctx) {
 	});
 	const nm = (i) => ctx.names?.[i] ?? `Player ${i + 1}`;
 	const c = cardOf(s);
+	const track = (seat, correct) => {
+		if (s.adaptive && !ctx.computerSeats?.includes(seat)) s = {
+			...s,
+			adaptive: adapt(s.adaptive, correct)
+		};
+	};
 	const award = (i, n, label) => {
 		s = {
 			...s,
@@ -42359,6 +42482,7 @@ function act$1(state, a, ctx) {
 				...s,
 				atimer: pcStop(s.atimer, now)
 			};
+			track(i, true);
 			pull(i, 1, (s.stealing ? "steal · " : "") + c.a);
 			sounds.push(s.winner === i ? "fanfare" : s.stealing ? "cash" : "correct");
 			settle(i, s.stealing ? "steals it!" : "got it!");
@@ -42371,6 +42495,7 @@ function act$1(state, a, ctx) {
 				...s,
 				atimer: pcStop(s.atimer, now)
 			};
+			track(i, false);
 			if (!s.sudden) pull(i, -1, s.stealing ? "wrong steal" : "wrong answer" + (a.auto ? " (time)" : ""));
 			sounds.push("wrong");
 			s = {
@@ -42433,7 +42558,8 @@ function step$1(s, a, rng, events) {
 	const r = act$1(s.g, a, {
 		rng,
 		now: 0,
-		names: s.names
+		names: s.names,
+		computerSeats: s.computerSeats
 	});
 	if (!r.ok) throw new Error(r.state.notice || "Not now.");
 	for (const sound of r.sounds) events.push({ kind: sound });
@@ -42459,16 +42585,17 @@ function setupRoom$1(players, o, rng) {
 		g: createState$9(players, {
 			cap: o.cap,
 			mode: o.mode,
-			shot: 25,
+			shot: o.timerOn === false ? 86400 : 25,
 			hs: 3,
 			ans: 0,
-			stealSec: 10
+			stealSec: o.timerOn === false ? 86400 : 10
 		}, {
 			rng,
 			now: 0,
 			names
 		}),
 		names,
+		computerSeats: o.computerSeats,
 		tried: null,
 		result: { kind: "playing" }
 	};
@@ -42645,7 +42772,7 @@ function turnMs$1(s) {
 			if (headStart(g)) return g.hs * 1e3;
 			return (g.shot - (g.aim !== null ? g.hs : 0)) * 1e3;
 		case "steal": return g.stealSec * 1e3;
-		case "answer": return answerMs(s.q ?? cardOf(g));
+		case "answer": return g.shot === 86400 ? g.shot * 1e3 : answerMs(s.q ?? cardOf(g));
 		default: return GSR_RESULT_MS;
 	}
 }
@@ -42653,8 +42780,14 @@ function currentSeat$1(s) {
 	if (s.result.kind !== "playing") return null;
 	const g = s.g;
 	if (g.phase === "answer") return g.buzzer;
-	if (g.aim !== null && (g.phase === "ready" || headStart(g))) return g.aim;
-	return eligible(g)[0] ?? 0;
+	if (headStart(g)) return g.aim;
+	if (g.phase === "live" || g.phase === "steal") {
+		const computer = s.computerSeats?.find((seat) => canMove$2(s, seat));
+		if (computer !== void 0) return computer;
+	}
+	if (g.aim !== null && g.phase === "ready" && !s.computerSeats?.includes(g.aim)) return g.aim;
+	const human = s.names.findIndex((_, seat) => !s.computerSeats?.includes(seat));
+	return human < 0 ? null : human;
 }
 /**
 * Phones never get the answer before the result: the card is sent as openCard shows it, and the
@@ -42664,14 +42797,41 @@ function redactGrammar(s) {
 	const g = s.g;
 	const q = cardOf(g);
 	const open = g.phase === "result" || g.phase === "done";
+	const tried = !open && s.tried ? {
+		...s.tried,
+		said: ""
+	} : s.tried;
 	return {
 		...s,
+		tried,
 		q: open ? q : openCard(q),
 		g: {
 			...g,
 			card: "",
 			usedAns: []
 		}
+	};
+}
+function botAnswer(q, correct) {
+	if (q.kind === "para") return {
+		kind: "edits",
+		edits: correct ? [{
+			at: tokens(q.show ?? "").map((_, i) => i),
+			text: q.a
+		}] : []
+	};
+	if (q.options) {
+		const right = q.options.indexOf(q.t === "colloc" ? q.a : q.wrong ?? "");
+		return {
+			kind: "pick",
+			i: correct ? right : (right + 1) % q.options.length,
+			text: correct && q.t !== "colloc" ? q.a : void 0
+		};
+	}
+	if (q.kind === "rw" && (correct ? q.show === q.a : q.show !== q.a)) return { kind: "right" };
+	return {
+		kind: "text",
+		text: correct ? q.a : q.show === q.a || q.t === "spot" ? "" : q.show ?? ""
 	};
 }
 var grammarRoomRules = {
@@ -42683,18 +42843,30 @@ var grammarRoomRules = {
 	canMove: canMove$2,
 	turnKey: turnKey$1,
 	turnMs: turnMs$1,
-	legalMoves: (s, seat) => canMove$2(s, seat) ? [s.g.phase === "answer" ? {
-		kind: "answer",
-		answer: {
-			kind: "text",
-			text: ""
-		}
-	} : s.g.phase === "ready" ? { kind: "power" } : { kind: "buzz" }] : [],
+	legalMoves: (s, seat) => {
+		if (!canMove$2(s, seat)) return [];
+		if (s.g.phase === "ready") return !s.g.lead && s.g.power[seat] > 0 && !s.g.powerNow[seat] ? [{ kind: "power" }] : [];
+		if (s.g.phase === "answer") return [{
+			kind: "answer",
+			answer: {
+				kind: "text",
+				text: ""
+			}
+		}];
+		return [{ kind: "buzz" }];
+	},
 	applyMove: (s, seat, move, rng) => applyMove$11(s, seat, move, rng),
 	onTimeout: (s) => onTimeout$8(s),
 	status: (s) => s.result,
-	chooseMove: () => {
-		throw new Error("Grammar & Spelling rooms are people only.");
+	computerDelayMs: (s) => s.g.phase === "answer" ? 2600 : headStart(s.g) ? 2300 : s.g.mode === "3" ? 5500 : 8200,
+	chooseMove: (s, _seat, _level, rng) => {
+		if (s.g.phase !== "answer") return { kind: "buzz" };
+		const q = cardOf(s.g);
+		const accuracy = s.g.mode === "3" ? .82 : s.g.mode === "adaptive" ? .48 + (s.g.adaptive?.level ?? 1) * .1 : .65;
+		return {
+			kind: "answer",
+			answer: botAnswer(q, rng() < accuracy - .08 * (q.lvl - 1))
+		};
 	}
 };
 // src/games/memoryvault/library.ts
@@ -47380,10 +47552,10 @@ var sketchRoomRules = {
 					feed: [...s.feed, item].slice(-30),
 					skipped: s.skipped
 				};
-				const events = r.result === "yes" ? [{
-					kind: "correct",
+				const events = [{
+					kind: item.kind,
 					seat
-				}] : [];
+				}];
 				if (next.phase === "roundEnd") events.push({ kind: "roundEnd" });
 				return {
 					state: next,
@@ -47604,10 +47776,10 @@ var ONLINE_GAMES = {
 		options: (c) => ({
 			level: lbLevel(c.settings?.level),
 			rounds: lbRounds(c.settings?.rounds),
-			names: c.profiles.map((p) => p.name)
+			names: c.profiles.map((p) => p.name),
+			computerSeats: c.seats.flatMap((seat, i) => seat === "remote" ? [] : [i])
 		}),
 		redact: (state) => redactLowBattery(state),
-		humansOnly: true,
 		concurrent: true
 	},
 	grammar: {
@@ -47615,11 +47787,11 @@ var ONLINE_GAMES = {
 		turnSeconds: 25,
 		options: (c) => ({
 			cap: gsCards(c.settings?.cards),
-			mode: gsMode(c.settings?.level),
-			names: c.profiles.map((p) => p.name)
+			mode: gsMode(c.settings?.level ?? "2"),
+			names: c.profiles.map((p) => p.name),
+			computerSeats: c.seats.flatMap((seat, i) => seat === "remote" ? [] : [i])
 		}),
 		redact: (state) => redactGrammar(state),
-		humansOnly: true,
 		concurrent: true
 	},
 	memoryvault: {
@@ -47995,6 +48167,17 @@ var ALL_GAMES = [
 		}]
 	},
 	{
+		id: "settable",
+		category: "brain",
+		name: "Set the Table",
+		tagline: "Slide a row. Make a match. Serve every seat.",
+		minPlayers: 1,
+		maxPlayers: 1,
+		selfPaced: true,
+		theme: "theme-settable",
+		ready: true
+	},
+	{
 		id: "hiddenlink",
 		category: "brain",
 		name: "Hidden Link",
@@ -48225,24 +48408,24 @@ var ALL_GAMES = [
 		theme: "theme-lowbattery",
 		turnSeconds: 15,
 		ready: true,
-		humansOnly: true,
+		sharedDifficulty: true,
 		timerLabel: "15 seconds per letter call",
 		settings: [{
 			id: "level",
 			label: "Difficulty",
-			hint: "Medium: 7 bars, 25 a letter, solve 200 + 100 a bar. Challenging: 6 bars, 50 a letter, 400 + 100 a bar. Hard: 5 bars, 75 a letter, 600 + 100 a bar.",
+			hint: "Experienced starts with 7 bars. Vet gives you 5. Adaptive raises the difficulty after three hits and eases up after three misses.",
 			options: [
 				{
 					id: "medium",
-					label: "Medium"
-				},
-				{
-					id: "challenging",
-					label: "Challenging"
+					label: "Experienced"
 				},
 				{
 					id: "hard",
-					label: "Hard"
+					label: "Vet"
+				},
+				{
+					id: "adaptive",
+					label: "Adaptive"
 				}
 			]
 		}, {
@@ -48275,32 +48458,24 @@ var ALL_GAMES = [
 		theme: "theme-grammar",
 		turnSeconds: 25,
 		ready: true,
-		humansOnly: true,
-		timerLabel: "25 seconds to buzz, 15 to answer, 10 to steal",
+		sharedDifficulty: true,
+		timerLabel: "25 seconds to buzz · answer time varies by question",
 		settings: [{
 			id: "level",
 			label: "Difficulty",
-			hint: "Matched levels: set each player’s level before the first question; questions rotate between players and that player gets a 3-second head start. The Climb starts Medium and ends Hard.",
+			hint: "The computer hosts and judges every answer. Adaptive adjusts after three correct or three wrong answers.",
 			options: [
 				{
-					id: "matched",
-					label: "Matched levels"
-				},
-				{
-					id: "1",
-					label: "Medium"
-				},
-				{
 					id: "2",
-					label: "Challenging"
+					label: "Experienced"
 				},
 				{
 					id: "3",
-					label: "Hard"
+					label: "Vet"
 				},
 				{
-					id: "climb",
-					label: "The Climb"
+					id: "adaptive",
+					label: "Adaptive"
 				}
 			]
 		}, {
@@ -48868,11 +49043,18 @@ function sketchHistory(room) {
 	if (room.config.game === "sketch" && room.session) return issuedPrompts(room.session.game);
 	return room.sketchPromptHistory;
 }
+function lowBatteryHistory(room) {
+	const used = room.config.game === "lowbattery" ? (room.session?.game)?.g.used ?? [] : [];
+	const recent = new Set(used);
+	return [...(room.lowBatteryHistory ?? []).filter((id) => !recent.has(id)), ...recent];
+}
 /** A seat's view of the room. The only path by which game data leaves the server. */
 function viewFor(room, seat, now) {
 	const over = room.phase === "over";
 	const s = isOpenRoom(room.config) ? null : room.session;
 	const game = s ? ONLINE_GAMES[room.config.game] : null;
+	const turnSeat = s && game && s.status.kind === "playing" ? game.rules.currentSeat(s.game) : null;
+	const computerDelay = s && game && turnSeat !== null && s.seats[turnSeat]?.kind === "computer" ? game.rules.computerDelayMs?.(s.game) : void 0;
 	return {
 		code: room.code,
 		seat,
@@ -48888,7 +49070,8 @@ function viewFor(room, seat, now) {
 		host: room.host,
 		game: s && game ? game.redact(s.game, isTableSeat(seat) ? null : seat, over) : null,
 		status: s ? s.status : { kind: "playing" },
-		turnSeat: s && game && s.status.kind === "playing" ? game.rules.currentSeat(s.game) : null,
+		turnSeat,
+		...computerDelay === void 0 ? {} : { computerAt: room.updatedAt + computerDelay },
 		deadline: s ? s.timer.deadline : null,
 		resumeAt: room.resumeAt,
 		lastEvents: s ? s.lastEvents : [],
@@ -49108,7 +49291,13 @@ function createRoomService(store, deps = {
 					if (playersOf(room.members).length < remote) fail("Waiting for everyone to join.");
 					const game = gameOf(room);
 					const timer = createTimer(room.config.timerOn, game.turnSeconds * 1e3);
-					const options = room.config.game === "sketch" ? sketchRoomOptions(room.config.variant, sketchHistory(room)) : game.options(room.config);
+					const lowBatterySeen = lowBatteryHistory(room);
+					let options = game.options(room.config);
+					if (room.config.game === "sketch") options = sketchRoomOptions(room.config.variant, sketchHistory(room));
+					if (room.config.game === "lowbattery") options = {
+						...options,
+						seen: lowBatterySeen
+					};
 					const session = startSession(game.rules, controllers(room.config), options, timer, deps.rng, now);
 					const map = game.hiddenMap?.(session.game) ?? [];
 					let lock = null;
@@ -49125,7 +49314,8 @@ function createRoomService(store, deps = {
 						session,
 						lock,
 						phase: "playing",
-						resumeAt: now
+						resumeAt: now,
+						lowBatteryHistory: lowBatterySeen
 					};
 				});
 				case "lockin": {
@@ -49161,6 +49351,7 @@ function createRoomService(store, deps = {
 					return {
 						...room,
 						sketchPromptHistory: sketchHistory(room),
+						lowBatteryHistory: lowBatteryHistory(room),
 						phase: "lobby",
 						session: null,
 						lock: null,
@@ -49204,8 +49395,10 @@ function createRoomService(store, deps = {
 				case "step": return await mutate(req.code, userId, (room, now) => {
 					memberOf(room, userId) ?? fail("You are not in this room.");
 					if (room.phase !== "playing" || !room.session) return null;
-					if (now < room.resumeAt || now < room.updatedAt + 700) return null;
-					const session = playComputerTurn(gameOf(room).rules, room.session, deps.rng, now);
+					const game = gameOf(room);
+					const delay = game.rules.computerDelayMs?.(room.session.game) ?? 700;
+					if (now < room.resumeAt || now < room.updatedAt + delay) return null;
+					const session = playComputerTurn(game.rules, room.session, deps.rng, now);
 					return session === room.session ? null : advance(room, session, now);
 				});
 				default: return fail("Unknown request.");

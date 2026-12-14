@@ -78,7 +78,7 @@ export function MorrisScreen({
         <h1>{coach ? 'Practice game' : "Nine Men's Morris"}</h1>
       </div>
       <PlayerBar profiles={profiles} seats={seats} mySeat={online?.mySeat} active={game.seat} badges={badges} />
-      <TurnTimer remaining={game.remaining} total={turnSeconds * 1000} />
+      <TurnTimer boardPulse remaining={game.remaining} total={turnSeconds * 1000} />
       <p className="turn-line" aria-live="polite">
         {over
           ? 'Game over'

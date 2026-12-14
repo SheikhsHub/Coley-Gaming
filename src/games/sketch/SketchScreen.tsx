@@ -52,7 +52,7 @@ export function SketchScreen({
       setNow(t);
       setS((cur) => {
         const next = tick(cur, t);
-        if (next !== cur) play('timeout');
+        if (next !== cur) play('timeout', 'sketch');
         return next;
       });
     }, 200);
@@ -60,7 +60,7 @@ export function SketchScreen({
   }, [s.phase, s.endsAt]);
 
   useEffect(() => {
-    if (s.phase === 'over') play('win');
+    if (s.phase === 'over') play('win', 'sketch');
   }, [s.phase]);
 
   const drawer = profiles[s.drawer]!;
@@ -71,7 +71,7 @@ export function SketchScreen({
     setStrokes([]);
     setS((cur) => startDrawing(cur, Date.now(), timerOn ? ROUND_MS : null));
     setNow(Date.now());
-    play('move');
+    play('move', 'sketch');
   };
   const next = () => {
     setRevealed(false);
@@ -195,7 +195,7 @@ export function SketchScreen({
                     disabled={s.correct.some((c) => c.seat === i)}
                     onClick={() => {
                       setS((cur) => markCorrect(cur, i, Date.now()));
-                      play('capture');
+                      play('good', 'sketch');
                     }}
                   >
                     {p.name}

@@ -1,0 +1,33 @@
+const KEY = 'allhere.settable.best.v1';
+
+function scores(): Record<string, number> {
+  try {
+    const val: unknown = JSON.parse(localStorage.getItem(KEY) ?? '{}');
+    if (val && typeof val === 'object' && !Array.isArray(val)) return val as Record<string, number>;
+  } catch {
+    // Private browsing can prevent storage.
+  }
+  return {};
+}
+
+export function bestFor(date: string): number | null {
+  const best = scores()[date];
+  return typeof best === 'number' && Number.isInteger(best) && best >= 0 ? best : null;
+}
+
+export function saveBest(date: string, movesLeft: number): number {
+  const best = Math.max(bestFor(date) ?? 0, movesLeft);
+  try {
+    const updated = { ...scores(), [date]: best };
+    localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(Object.entries(updated).sort(([a], [b]) => a.localeCompare(b)).slice(-90))));
+  } catch {
+    // A score is still shown for the current visit.
+  }
+  return best;
+}
+
+export function puzzleLink(date: string): string {
+  const url = new URL(window.location.pathname, window.location.origin);
+  url.searchParams.set('table', date);
+  return url.href;
+}

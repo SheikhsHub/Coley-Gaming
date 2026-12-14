@@ -98,7 +98,7 @@ export function UtttScreen({
         <h1>{s.mode === 'nine' ? 'Ultimate Tic Tac Toe' : 'Four in a Row'}</h1>
       </div>
       <PlayerBar profiles={profiles} seats={seats} active={over ? null : game.seat} badges={badges} mySeat={online?.mySeat} />
-      <TurnTimer remaining={game.remaining} total={turnSeconds * 1000} />
+      <TurnTimer boardPulse remaining={game.remaining} total={turnSeconds * 1000} />
       <p className="turn-line" aria-live="polite">
         {over
           ? 'Game over'

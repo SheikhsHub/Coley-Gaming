@@ -4,14 +4,15 @@ import type { SeatController } from '../../engine/session';
 import { ResultPanel, TurnTag, TurnTimer, seatStyle } from '../../ui/GameChrome';
 import { Icon } from '../../ui/Icon';
 import type { PlayerProfile } from '../../ui/players';
-import { useOnlineGame, type OnlineHandle } from '../../online/useOnlineGame';
+import { useGame, type OnlineHandle } from '../../online/useGame';
 import { playLb } from '../lowbattery/audio';
-import { GS_SOUND } from './GrammarScreen';
+import type { LbSound } from '../lowbattery/rules';
 import { tapOnly, tokens, type GsAnswer } from './judge';
 import type { GsQuestion } from './questions';
-import { GS_LV, GS_TYPES, eligible, half, type GsSound } from './rules';
-import { answerMs, turnMs, type GsRoomMove, type GsRoomState } from './room';
+import { GS_LV, GS_TYPES, eligible, half, type GsLevelMode, type GsSound } from './rules';
+import { answerMs, canMove, grammarRoomRules, redactGrammar, turnMs } from './room';
 
+const GS_SOUND: Record<GsSound, LbSound> = { reveal: 'whoosh', buzz: 'buzz', correct: 'stamp', wrong: 'wrong', cash: 'charge', fanfare: 'startup', lockout: 'lockout', drumroll: 'drumroll', level: 'letter' };
 const SHAPES = ['◆', '●', '▲'];
 const typeOf = (id: string) => GS_TYPES.find((t) => t.id === id)!;
 
@@ -26,25 +27,36 @@ function runs(sel: number[]): number[][] {
   return out;
 }
 
-/** Grammar & Spelling in a room: the computer is the Game Master; this is one player's phone. */
+/** The same computer Game Master runs a shared screen or each player's phone. */
 export function GrammarRoomScreen({
   profiles,
+  seats,
+  timerOn,
+  turnSeconds,
   onExit,
   online,
+  cards,
+  mode,
 }: {
   profiles: PlayerProfile[];
   seats: SeatController[];
   timerOn: boolean;
   turnSeconds: number;
   onExit: () => void;
-  online: OnlineHandle;
+  online?: OnlineHandle;
+  cards?: number;
+  mode?: GsLevelMode;
 }) {
   const names = profiles.map((p) => p.name);
-  const game = useOnlineGame<GsRoomState, GsRoomMove>(online, () => null);
-  const rs = game.session.game as GsRoomState;
+  const options = { cap: cards, mode, names, timerOn, computerSeats: seats.flatMap((seat, i) => seat.kind === 'computer' ? [i] : []) };
+  const game = useGame(grammarRoomRules, { seats, options, timerOn, turnSeconds, soundFor: () => null }, false, online);
+  const rs = online ? game.session.game : redactGrammar(game.session.game);
   const s = rs.g;
   const q = rs.q;
-  const me = online.mySeat;
+  const me = online?.mySeat;
+  const people = seats.flatMap((seat, i) => seat.kind === 'human' && (me === undefined || i === me) ? [i] : []);
+  const error = 'error' in game ? game.error : null;
+  const timed = !!online || timerOn;
   const over = game.session.status.kind !== 'playing';
 
   const events = game.session.lastEvents as GameEvent[];
@@ -55,13 +67,13 @@ export function GrammarRoomScreen({
   if (!q) return null;
   const ty = typeOf(q.t);
   const v = q.lvl * 200 * (s.final ? 2 : 1);
-  const answering = s.phase === 'answer' && s.buzzer === me;
+  const answering = s.phase === 'answer' && s.buzzer !== null && people.includes(s.buzzer);
   const headStart = s.phase === 'live' && s.aim !== null && s.hs > 0 && !s.hsDone;
-  const canBuzz = (s.phase === 'live' || s.phase === 'steal') && eligible(s).includes(me) && (!headStart || s.aim === me);
+  const buzzers = s.phase === 'live' || s.phase === 'steal' ? people.filter((seat) => canMove(rs, seat)) : [];
   const head = s.sudden ? 'Sudden death' : `Question ${s.q} of ${s.cap}`;
   const hot = s.phase === 'answer' ? s.buzzer : null;
   const doubled = s.powerNow.map((p, i) => (p ? i : -1)).filter((i) => i >= 0);
-  const x2 = s.powerNow[me] ? 2 : 1;
+  const x2 = me !== undefined && s.powerNow[me] ? 2 : 1;
 
   const status =
     s.phase === 'ready'
@@ -104,7 +116,7 @@ export function GrammarRoomScreen({
                   {i === me ? ' (you)' : ''}
                 </span>
                 <span className="chip-sub">
-                  {s.scores[i]}
+                  {s.scores[i]}{seats[i]?.kind === 'computer' ? ' · Computer' : ''}
                   {s.power[i]! > 0 && !over ? ` · ${s.power[i]} Double Down` : ''}
                 </span>
                 {!over && tag && (hot === i ? <TurnTag text={i === me ? 'Your answer' : tag} /> : <span className="lb-tag">{tag}</span>)}
@@ -114,7 +126,7 @@ export function GrammarRoomScreen({
         })}
       </ul>
 
-      {!over && <TurnTimer remaining={game.remaining} total={turnMs(rs)} />}
+      {!over && (timed || s.phase === 'ready' || s.phase === 'result') && <TurnTimer remaining={game.remaining} total={turnMs(rs)} />}
 
       <ResultPanel status={game.session.status} profiles={profiles} onAgain={game.restart} onExit={onExit}>
         <p className="result-sub">{profiles.map((pr, i) => `${pr.name} ${s.scores[i]}`).join(' · ')}</p>
@@ -156,7 +168,7 @@ export function GrammarRoomScreen({
             {status}
           </p>
           {(s.notice || triedLine) && <p className="lb-notice" role="status">{triedLine || s.notice}</p>}
-          {game.error && <p className="lb-notice" role="alert">{game.error}</p>}
+          {error && <p className="lb-notice" role="alert">{error}</p>}
 
           <section className="lb-gm" aria-label="Your controls">
             <span className="ff-kicker">
@@ -165,43 +177,35 @@ export function GrammarRoomScreen({
               {x2 > 1 ? ' · you doubled down: ×2, right or wrong' : ''}
             </span>
 
-            {s.phase === 'ready' && s.mode === 'matched' && s.q === 1 && !s.sudden && (
-              <div className="gs-levels" role="group" aria-label="Your level">
-                <p className="ff-kicker">Your level (set before the first question)</p>
-                <div className="gs-lvrow">
-                  <span>
-                    {SHAPES[me]} {names[me]}
-                  </span>
-                  {[1, 2, 3].map((l) => (
-                    <button key={l} className={s.sideLvl[me] === l ? 'on' : ''} aria-pressed={s.sideLvl[me] === l} onClick={() => game.humanMove(me, { kind: 'level', lvl: l })}>
-                      {GS_LV[l]}
-                    </button>
-                  ))}
-                </div>
+            {s.phase === 'ready' && s.mode === 'matched' && s.q === 1 && !s.sudden && people.map((seat) => (
+              <div key={seat} className="gs-lvrow" role="group" aria-label={`${names[seat]}’s level`}>
+                <span>{SHAPES[seat]} {names[seat]}</span>
+                {[1, 2, 3].map((lvl) => (
+                  <button key={lvl} className={s.sideLvl[seat] === lvl ? 'on' : ''} aria-pressed={s.sideLvl[seat] === lvl} onClick={() => game.humanMove(seat, { kind: 'level', lvl })}>
+                    {GS_LV[lvl]}
+                  </button>
+                ))}
               </div>
-            )}
+            ))}
             {s.phase === 'ready' && !s.lead && (
               <div className="lb-row">
-                {s.powerNow[me] ? (
-                  <button className="gs-dd on" onClick={() => game.humanMove(me, { kind: 'unpower' })}>
-                    ✓ You doubled down · undo
+                {people.map((seat) => (
+                  <button key={seat} className={`gs-dd ${s.powerNow[seat] ? 'on' : ''}`} disabled={!s.powerNow[seat] && s.power[seat]! <= 0} onClick={() => game.humanMove(seat, { kind: s.powerNow[seat] ? 'unpower' : 'power' })}>
+                    {me === undefined ? `${names[seat]} · ` : ''}{s.powerNow[seat] ? 'Double Down ✓' : `2× Double Down (${s.power[seat]} left)`}
                   </button>
-                ) : (
-                  <button className="gs-dd" disabled={s.power[me]! <= 0} onClick={() => game.humanMove(me, { kind: 'power' })}>
-                    2× Double Down this question ({s.power[me]} left)
-                  </button>
-                )}
+                ))}
               </div>
             )}
 
-            {canBuzz && (
-              <button className="primary lb-big lb-buzzme" onClick={() => game.humanMove(me, { kind: 'buzz' })}>
-                🔔 Buzz{s.phase === 'steal' ? ` to steal +${half(v) * x2}` : x2 > 1 ? ` (doubled: +${v * 2})` : ''}
-              </button>
-            )}
-            {(s.phase === 'live' || s.phase === 'steal') && s.locked[me] && <p className="lb-meta">You are locked out of this one.</p>}
+            {buzzers.map((seat) => {
+              const value = (s.phase === 'steal' ? half(v) : v) * (s.powerNow[seat] ? 2 : 1);
+              return <button key={seat} className="primary lb-big lb-buzzme" onClick={() => game.humanMove(seat, { kind: 'buzz' })}>
+                🔔 {me === undefined ? `${names[seat]} · ` : ''}Buzz{s.phase === 'steal' ? ' to steal' : ''} · +{value}
+              </button>;
+            })}
+            {(s.phase === 'live' || s.phase === 'steal') && me !== undefined && s.locked[me] && <p className="lb-meta">You are locked out of this one.</p>}
 
-            {answering && <AnswerPad key={`${s.q}:${s.buzzer}:${s.stealing}`} q={q} onAnswer={(answer) => game.humanMove(me, { kind: 'answer', answer })} />}
+            {answering && <AnswerPad key={`${s.q}:${s.buzzer}:${s.stealing}`} q={q} timerOn={timed} onAnswer={(answer) => game.humanMove(s.buzzer!, { kind: 'answer', answer })} />}
           </section>
         </>
       )}
@@ -261,13 +265,14 @@ function Reveal({ q }: { q: GsQuestion }) {
 }
 
 /** The answering player's controls: type, tap, or tap words and type their fixes. */
-function AnswerPad({ q, onAnswer }: { q: GsQuestion; onAnswer: (a: GsAnswer) => void }) {
+function AnswerPad({ q, onAnswer, timerOn }: { q: GsQuestion; timerOn: boolean; onAnswer: (a: GsAnswer) => void }) {
   const [text, setText] = useState('');
   const [pick, setPick] = useState<number | null>(null);
   const [sel, setSel] = useState<number[]>([]);
   const [fix, setFix] = useState<Record<number, string>>({});
   const secs = answerMs(q) / 1000;
-  const meta = <p className="lb-meta">You have {secs} seconds.</p>;
+  const timing = timerOn ? ` You have ${secs} seconds.` : '';
+  const meta = timerOn && <p className="lb-meta">{timing.trim()}</p>;
 
   if (q.t === 'colloc') {
     const [a, b] = (q.show ?? '').split('___');
@@ -312,14 +317,14 @@ function AnswerPad({ q, onAnswer }: { q: GsQuestion; onAnswer: (a: GsAnswer) => 
               <span>
                 <s>{was}</s> →
               </span>
-              <input type="text" maxLength={120} value={fix[g[0]!] ?? was} onChange={(e) => setFix((f) => ({ ...f, [g[0]!]: e.target.value }))} aria-label={`Fix for ${was}`} autoComplete="off" autoCapitalize="off" spellCheck={false} />
+              <input type="text" maxLength={120} value={fix[g[0]!] ?? was} onChange={(e) => setFix((f) => ({ ...f, [g[0]!]: e.target.value }))} aria-label={`Fix for ${was}`} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
             </label>
           );
         })}
         <button className="lb-good lb-big" disabled={!groups.length} onClick={send}>
           Submit {groups.length} fix{groups.length === 1 ? '' : 'es'}
         </button>
-        <p className="lb-meta">Each mistake fixed scores. Changing a word that was right costs one. You have {secs} seconds.</p>
+        <p className="lb-meta">Each mistake fixed scores. Changing a word that was right costs one.{timing}</p>
       </div>
     );
   }
@@ -344,7 +349,7 @@ function AnswerPad({ q, onAnswer }: { q: GsQuestion; onAnswer: (a: GsAnswer) => 
         </div>
         {!quick && (
           <>
-            <input type="text" maxLength={80} placeholder={q.t === 'spell' ? 'Spell it right' : 'Type the fix'} value={text} onChange={(e) => setText(e.target.value)} aria-label="Your fix" autoComplete="off" autoCapitalize="off" spellCheck={false} />
+            <input type="text" maxLength={80} placeholder={q.t === 'spell' ? 'Spell it right' : 'Type the fix'} value={text} onChange={(e) => setText(e.target.value)} aria-label="Your fix" autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
             <button className="lb-good lb-big" type="submit" disabled={pick === null || !text.trim()}>
               Answer
             </button>
@@ -366,9 +371,9 @@ function AnswerPad({ q, onAnswer }: { q: GsQuestion; onAnswer: (a: GsAnswer) => 
     >
       <div className={q.t === 'spell' ? 'gs-mis' : 'gs-sent'}>{q.show}</div>
       {sentence ? (
-        <textarea rows={3} maxLength={300} placeholder={q.t === 'spot' ? 'Type the corrected sentence (or just the right fact)' : 'Type the sentence correctly'} value={text} onChange={(e) => setText(e.target.value)} aria-label="Your answer" autoCapitalize="sentences" spellCheck={false} autoFocus />
+        <textarea rows={3} maxLength={300} placeholder={q.t === 'spot' ? 'Type the corrected sentence (or just the right fact)' : 'Type the sentence correctly'} value={text} onChange={(e) => setText(e.target.value)} aria-label="Your answer" autoCapitalize="off" autoCorrect="off" spellCheck={false} autoFocus />
       ) : (
-        <input type="text" maxLength={60} placeholder="Spell it right" value={text} onChange={(e) => setText(e.target.value)} aria-label="Your spelling" autoComplete="off" autoCapitalize="off" spellCheck={false} autoFocus />
+        <input type="text" maxLength={60} placeholder="Spell it right" value={text} onChange={(e) => setText(e.target.value)} aria-label="Your spelling" autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} autoFocus />
       )}
       <div className="lb-row">
         <button className="lb-good lb-big" type="submit" disabled={!text.trim()}>
@@ -380,7 +385,7 @@ function AnswerPad({ q, onAnswer }: { q: GsQuestion; onAnswer: (a: GsAnswer) => 
           </button>
         )}
       </div>
-      <p className="lb-meta">{q.t === 'spell' ? 'Spell it exactly.' : 'Capitals, punctuation and a small typo outside the fix are forgiven.'} You have {secs} seconds.</p>
+      <p className="lb-meta">{q.t === 'spell' ? 'Spell it exactly.' : 'Capitals, punctuation and a small typo outside the fix are forgiven.'}{timing}</p>
     </form>
   );
 }

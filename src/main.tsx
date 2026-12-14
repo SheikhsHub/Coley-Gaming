@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './ui/App';
 import './ui/styles.css';
 import './ui/allhere.css';
+import './games/settable/table.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

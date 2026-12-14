@@ -44,7 +44,7 @@ export function TttScreen({
         <h1>Tic Tac Toe</h1>
       </div>
       <PlayerBar profiles={profiles} seats={seats} mySeat={online?.mySeat} active={game.seat} />
-      <TurnTimer remaining={game.remaining} total={turnSeconds * 1000} />
+      <TurnTimer boardPulse remaining={game.remaining} total={turnSeconds * 1000} />
       <p className="turn-line" aria-live="polite">
         {over
           ? 'Game over'

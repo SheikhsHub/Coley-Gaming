@@ -8,15 +8,15 @@ import { play, type SoundName } from './sound';
 const COMPUTER_DELAY_MS = 700;
 
 /** One sound per update; the most dramatic wins. */
-export function playEventSounds(events: GameEvent[], soundFor: (e: GameEvent) => SoundName | null) {
+export function playEventSounds(events: GameEvent[], soundFor: (e: GameEvent) => SoundName | null, gameId?: string) {
   const sounds = new Set<SoundName>();
   for (const e of events) {
     const s = e.kind === 'timeout' ? 'timeout' : soundFor(e);
     if (s) sounds.add(s);
   }
-  for (const s of ['win', 'explosion', 'capture', 'timeout', 'move'] as SoundName[]) {
+  for (const s of ['win', 'explosion', 'surprise', 'capture', 'good', 'close', 'wrong', 'timeout', 'move'] as SoundName[]) {
     if (sounds.has(s)) {
-      play(s);
+      play(s, gameId);
       break;
     }
   }
@@ -48,7 +48,7 @@ export function useLocalGame<S, M, O>(rules: GameRules<S, M, O>, config: LocalGa
   const [now, setNow] = useState(Date.now);
 
   // Sounds for whatever just happened.
-  useEffect(() => playEventSounds(session.lastEvents, config.soundFor), [session.lastEvents]);
+  useEffect(() => playEventSounds(session.lastEvents, config.soundFor, rules.id), [session.lastEvents]);
 
   // Clock.
   useEffect(() => {
@@ -72,7 +72,7 @@ export function useLocalGame<S, M, O>(rules: GameRules<S, M, O>, config: LocalGa
   const seat = session.status.kind === 'playing' ? rules.currentSeat(session.game) : null;
   useEffect(() => {
     if (hold || seat === null || session.seats[seat]?.kind !== 'computer') return;
-    const id = setTimeout(() => setSession((s) => playComputerTurn(rules, s, rng, Date.now())), COMPUTER_DELAY_MS);
+    const id = setTimeout(() => setSession((s) => playComputerTurn(rules, s, rng, Date.now())), rules.computerDelayMs?.(session.game) ?? COMPUTER_DELAY_MS);
     return () => clearTimeout(id);
   }, [rules, rng, seat, session.game, session.seats, hold]);
 

@@ -12,20 +12,27 @@
  */
 import type { GameEvent, GameRules, GameStatus, Rng, Seat, Transition } from '../../engine/types';
 import { editDistance } from '../answers';
-import { act, createState, isLetter, normPhrase, type LbAction, type LbLevel, type LbState } from './rules';
+import { ABC, VOWELS, act, canBuyVowel, createState, isLetter, normPhrase, type LbAction, type LbMode, type LbState } from './rules';
+
+import { LB_PHRASES } from './phrases';
 
 export const LBR_READY_MS = 4000;
 export const LBR_SOLVE_MS = 30_000;
 export const LBR_REVEAL_MS = 5000;
 
 export interface LbRoomOptions {
-  level?: LbLevel;
+  level?: LbMode;
   rounds?: number;
   names?: string[];
+  computerSeats?: number[];
+  seen?: string[];
+  seconds?: number;
 }
 export interface LbRoomState {
   g: LbState;
   names: string[];
+  computerSeats?: number[];
+  seen?: string[];
   /** The last solve attempt, for the screens. */
   tried: { seat: Seat; text: string; ok: boolean } | null;
   result: GameStatus;
@@ -41,7 +48,7 @@ export function isSolve(phrase: string, text: string): boolean {
   return g === a || editDistance(g, a) <= Math.floor(a.length / 12);
 }
 
-const ctxOf = (s: LbRoomState, rng: Rng) => ({ rng, now: 0, names: s.names });
+const ctxOf = (s: LbRoomState, rng: Rng) => ({ rng, now: 0, names: s.names, seen: s.seen ? new Set(s.seen) : undefined, computerSeats: s.computerSeats });
 
 function step(s: LbRoomState, a: LbAction, rng: Rng, events: GameEvent[]): LbRoomState {
   const r = act(s.g, a, ctxOf(s, rng));
@@ -55,8 +62,8 @@ function step(s: LbRoomState, a: LbAction, rng: Rng, events: GameEvent[]): LbRoo
 
 export function setupRoom(players: number, o: LbRoomOptions, rng: Rng): LbRoomState {
   const names = Array.from({ length: players }, (_, i) => o.names?.[i] ?? `Player ${i + 1}`);
-  const g = createState(players, { level: o.level, rounds: o.rounds, sec: 15 }, { rng, now: 0, names });
-  return { g, names, tried: null, result: { kind: 'playing' } };
+  const g = createState(players, { level: o.level, rounds: o.rounds, sec: o.seconds ?? 15 }, { rng, now: 0, names, seen: new Set(o.seen) });
+  return { g, names, computerSeats: o.computerSeats, seen: o.seen, tried: null, result: { kind: 'playing' } };
 }
 
 const live = (s: LbRoomState) => s.g.phase === 'play';
@@ -133,7 +140,7 @@ export function turnMs(s: LbRoomState): number {
     case 'play':
       return s.g.sec * 1000;
     case 'solve':
-      return LBR_SOLVE_MS;
+      return s.g.sec === 86_400 ? s.g.sec * 1000 : LBR_SOLVE_MS;
     default:
       return LBR_REVEAL_MS;
   }
@@ -141,14 +148,56 @@ export function turnMs(s: LbRoomState): number {
 
 export function currentSeat(s: LbRoomState): Seat | null {
   if (s.result.kind !== 'playing') return null;
-  return s.g.phase === 'solve' ? s.g.solver : s.g.turn;
+  if (s.g.phase === 'solve') return s.g.solver;
+  if (s.g.phase === 'play' || !s.computerSeats?.includes(s.g.turn)) return s.g.turn;
+  const human = s.names.findIndex((_, seat) => !s.computerSeats?.includes(seat));
+  return human < 0 ? null : human;
 }
 
 /** What a seat may see: unlit letters stay on the server until the phrase is over. */
 export function redactLowBattery(s: LbRoomState): LbRoomState {
   const open = s.g.phase === 'solved' || s.g.phase === 'dead' || s.g.phase === 'done';
-  const p = open ? s.g.p : [...s.g.p].map((ch) => (isLetter(ch) && !s.g.called.includes(ch) ? '_' : ch)).join('');
-  return { ...s, g: { ...s.g, p, used: [], log: [] } };
+  const p = open ? s.g.p : redactPhrase(s.g);
+  const { seen: _seen, ...view } = s;
+  return { ...view, g: { ...s.g, p, used: [], log: [] } };
+}
+
+/** Match only the public category, lit letters and known misses. */
+function botCandidates(g: LbState, pattern: string): string[] {
+  const cards = LB_PHRASES.filter((card) => card.cat === g.cat).map((card) => normPhrase(card.p));
+  return [...new Set(cards.filter((phrase) =>
+    phrase.length === pattern.length && [...phrase].every((ch, i) =>
+      pattern[i] === '_' ? isLetter(ch) && !g.called.includes(ch) : ch === pattern[i],
+    ),
+  ))];
+}
+
+function redactPhrase(g: LbState): string {
+  return [...g.p].map((ch) => isLetter(ch) && !g.called.includes(ch) ? '_' : ch).join('');
+}
+
+function chooseComputer(s: LbRoomState, seat: Seat, rng: Rng): LbRoomMove {
+  const g = s.g;
+  const pattern = redactPhrase(g);
+  const candidates = botCandidates(g, pattern);
+  const lit = [...pattern].filter(isLetter).length;
+  const total = lit + [...pattern].filter((ch) => ch === '_').length;
+  const vet = !g.adaptive && g.level === 'hard';
+  const skill = g.adaptive?.level ?? (vet ? 3 : 2);
+  if (g.phase === 'solve') {
+    const limit = skill === 3 ? 1 : skill === 2 ? 0.83 : 0.7;
+    const guess = lit === total || rng() < limit ? candidates[Math.floor(rng() * candidates.length)] : undefined;
+    return { kind: 'solve', text: guess ?? '' };
+  }
+  const legal = [...ABC].filter((ch) => !g.called.includes(ch) && (!VOWELS.includes(ch) || canBuyVowel(g, seat)));
+  if (!g.locked[seat] && (lit / total >= 0.84 || (candidates.length > 0 && candidates.length <= skill - 1 && lit / total >= (skill === 3 ? 0.43 : 0.61)))) return { kind: 'buzz' };
+  const frequency = 'RSTLNDCHMPBGFYWVKXJQZAEIOU';
+  const ranked = legal.map((ch) => ({
+    ch,
+    weight: candidates.filter((phrase) => phrase.includes(ch)).length / Math.max(1, candidates.length) * skill
+      + (26 - frequency.indexOf(ch)) / 26 - (VOWELS.includes(ch) ? 0.4 : 0),
+  })).sort((a, b) => b.weight - a.weight);
+  return !ranked.length ? { kind: 'buzz' } : { kind: 'letter', ch: ranked[Math.floor(rng() * Math.min(ranked.length, 4 - skill))]!.ch };
 }
 
 export const lowBatteryRoomRules: GameRules<LbRoomState, LbRoomMove, LbRoomOptions> = {
@@ -160,11 +209,15 @@ export const lowBatteryRoomRules: GameRules<LbRoomState, LbRoomMove, LbRoomOptio
   canMove,
   turnKey,
   turnMs,
-  legalMoves: (s, seat) => (canMove(s, seat) ? (s.g.phase === 'solve' ? [{ kind: 'solve', text: s.g.p }] : s.g.turn === seat ? [{ kind: 'letter', ch: 'E' }] : [{ kind: 'buzz' }]) : []),
+  legalMoves: (s, seat) => {
+    if (!canMove(s, seat)) return [];
+    if (s.g.phase === 'solve') return [{ kind: 'solve', text: '' }];
+    if (s.g.turn !== seat) return [{ kind: 'buzz' }];
+    return [...ABC].filter((ch) => !s.g.called.includes(ch) && (!VOWELS.includes(ch) || canBuyVowel(s.g, seat))).map((ch) => ({ kind: 'letter', ch }));
+  },
   applyMove: (s, seat, move, rng) => applyMove(s, seat, move, rng),
   onTimeout: (s) => onTimeout(s),
   status: (s) => s.result,
-  chooseMove: () => {
-    throw new Error('Low Battery rooms are people only.');
-  },
+  computerDelayMs: (s) => s.g.phase === 'solve' ? 2300 : s.g.adaptive?.level === 3 || s.g.level === 'hard' ? 1050 : 1650,
+  chooseMove: (s, seat, _level, rng) => chooseComputer(s, seat, rng),
 };

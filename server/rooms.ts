@@ -18,6 +18,7 @@ import type { Rng, Seat } from '../src/engine/types';
 import { PLAYER_COLOURS, PLAYER_ICONS, isPlayerIcon, type PlayerProfile } from '../src/ui/players';
 import { ONLINE_GAMES, isOnlineGame } from '../src/online/registry';
 import { gameById } from '../src/games/catalog';
+import type { LbRoomState } from '../src/games/lowbattery/room';
 import { sketchRoomOptions, type SketchRoomState } from '../src/games/sketch/room';
 import { issuedPrompts } from '../src/games/sketch/rules';
 import { StatsError, outcomes, type ResultRow, type StatsService } from './stats';
@@ -55,6 +56,7 @@ export interface RoomRecord {
   session: SessionState<unknown> | null;
   /** Server-only prompt history when the group returns to the lobby. */
   sketchPromptHistory?: string[];
+  lowBatteryHistory?: string[];
   lock: { hash: string; secret: string; map: number[] } | null;
   /** Computers and timeouts wait until this time. */
   resumeAt: number;
@@ -174,12 +176,21 @@ function sketchHistory(room: RoomRecord): string[] | undefined {
   return room.sketchPromptHistory;
 }
 
+function lowBatteryHistory(room: RoomRecord): string[] {
+  const used = room.config.game === 'lowbattery' ? (room.session?.game as LbRoomState | undefined)?.g.used ?? [] : [];
+  const recent = new Set(used);
+  return [...(room.lowBatteryHistory ?? []).filter((id) => !recent.has(id)), ...recent];
+}
+
+
 /** A seat's view of the room. The only path by which game data leaves the server. */
 export function viewFor(room: RoomRecord, seat: Seat, now: number): SeatView {
   const over = room.phase === 'over';
   // An open room has no game and so no session.
   const s = isOpenRoom(room.config) ? null : room.session;
   const game = s ? ONLINE_GAMES[room.config.game as OnlineGameId] : null;
+  const turnSeat = s && game && s.status.kind === 'playing' ? game.rules.currentSeat(s.game) : null;
+  const computerDelay = s && game && turnSeat !== null && s.seats[turnSeat]?.kind === 'computer' ? game.rules.computerDelayMs?.(s.game) : undefined;
   return {
     code: room.code,
     seat,
@@ -191,7 +202,8 @@ export function viewFor(room: RoomRecord, seat: Seat, now: number): SeatView {
     // A table screen is nobody's seat: every secret stays hidden.
     game: s && game ? game.redact(s.game, isTableSeat(seat) ? null : seat, over) : null,
     status: s ? s.status : { kind: 'playing' },
-    turnSeat: s && game && s.status.kind === 'playing' ? game.rules.currentSeat(s.game) : null,
+    turnSeat,
+    ...(computerDelay === undefined ? {} : { computerAt: room.updatedAt + computerDelay }),
     deadline: s ? s.timer.deadline : null,
     resumeAt: room.resumeAt,
     lastEvents: s ? s.lastEvents : [],
@@ -374,9 +386,10 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
             if (playersOf(room.members).length < remote) fail('Waiting for everyone to join.');
             const game = gameOf(room);
             const timer = createTimer(room.config.timerOn, game.turnSeconds * 1000);
-            const options = room.config.game === 'sketch'
-              ? sketchRoomOptions(room.config.variant, sketchHistory(room))
-              : game.options(room.config);
+            const lowBatterySeen = lowBatteryHistory(room);
+            let options = game.options(room.config);
+            if (room.config.game === 'sketch') options = sketchRoomOptions(room.config.variant, sketchHistory(room));
+            if (room.config.game === 'lowbattery') options = { ...(options as object), seen: lowBatterySeen };
             const session = startSession(game.rules, controllers(room.config), options, timer, deps.rng, now);
             const map = game.hiddenMap?.(session.game) ?? [];
             let lock: RoomRecord['lock'] = null;
@@ -384,7 +397,7 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
               const secret = generateSecret();
               lock = { hash: (await commit({ cells: map }, secret)).hash, secret, map: [...map].sort((a, b) => a - b) };
             }
-            return { ...room, session, lock, phase: 'playing', resumeAt: now };
+            return { ...room, session, lock, phase: 'playing', resumeAt: now, lowBatteryHistory: lowBatterySeen };
           });
 
         case 'lockin': {
@@ -415,7 +428,7 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
           return await mutate(req.code, userId, (room, now) => {
             memberOf(room, userId) ?? fail('You are not in this room.');
             if (room.phase === 'lobby') return null;
-            return { ...room, sketchPromptHistory: sketchHistory(room), phase: 'lobby', session: null, lock: null, resumeAt: now };
+            return { ...room, sketchPromptHistory: sketchHistory(room), lowBatteryHistory: lowBatteryHistory(room), phase: 'lobby', session: null, lock: null, resumeAt: now };
           });
 
         case 'switch':
@@ -462,8 +475,9 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
           return await mutate(req.code, userId, (room, now) => {
             memberOf(room, userId) ?? fail('You are not in this room.');
             if (room.phase !== 'playing' || !room.session) return null;
-            if (now < room.resumeAt || now < room.updatedAt + COMPUTER_DELAY_MS) return null;
             const game = gameOf(room);
+            const delay = game.rules.computerDelayMs?.(room.session.game) ?? COMPUTER_DELAY_MS;
+            if (now < room.resumeAt || now < room.updatedAt + delay) return null;
             const session = playComputerTurn(game.rules, room.session, deps.rng, now);
             return session === room.session ? null : advance(room, session, now);
           });

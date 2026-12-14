@@ -42,7 +42,7 @@ export function FourScreen({
         <h1>Four in a Row</h1>
       </div>
       <PlayerBar profiles={profiles} seats={seats} mySeat={online?.mySeat} active={game.seat} />
-      <TurnTimer remaining={game.remaining} total={turnSeconds * 1000} />
+      <TurnTimer boardPulse remaining={game.remaining} total={turnSeconds * 1000} />
       {!over && <p className="turn-line" aria-live="polite">
         {game.isHumanTurn
           ? `${profiles[game.seat!]!.name}, tap a column to drop a disc`

@@ -115,7 +115,7 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
       setClock(level !== null && !end ? switchChessClock(rewarded, now) : rewarded);
       setAward(mode === 'press' ? (played.captured ? '+1:30 for capturing' : '+0:30 for moving') : '');
     }
-    play(end && game.isCheckmate() ? 'win' : played.captured ? 'capture' : 'move');
+    play(end && game.isCheckmate() ? 'win' : played.captured ? 'capture' : 'move', 'chess');
     if (end) setResult(end);
     else if (clock && level === null) setPendingSwitch(true);
   }
@@ -134,7 +134,7 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
     setClock(switchChessClock(clock, now));
     setPendingSwitch(false);
     setAward('');
-    play('move');
+    play('move', 'chess');
   }
 
   useEffect(() => {

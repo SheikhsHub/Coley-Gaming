@@ -1,31 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { seededRng } from '../../engine/rng';
+import { cryptoRng } from '../../engine/rng';
 import type { SeatController } from '../../engine/session';
 import { ResultPanel, TurnTag, seatStyle } from '../../ui/GameChrome';
 import { Icon } from '../../ui/Icon';
 import type { PlayerProfile } from '../../ui/players';
 import { playLb } from './audio';
-import { ABC, LB_CFG, VOWELS, act, createState, hotSeat, isLetter, recover, seatTag, solveValue, tLeft, tRunning, vowelCost, canBuyVowel, type LbAction, type LbLevel, type LbState } from './rules';
+import { ABC, LB_CFG, VOWELS, act, createState, hotSeat, isLetter, recover, seatTag, solveValue, tLeft, tRunning, vowelCost, canBuyVowel, type LbAction, type LbMode, type LbState } from './rules';
 
-const SEEN_KEY = 'porchlight.lowbattery.seen';
+import { loadSeen, remember } from './history';
 const SHAPES = ['◆', '●', '▲'];
 const BUZZ_KEYS = ['a', 'l', 'j'];
-
-function loadSeen(): Set<string> {
-  try {
-    return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) ?? '[]') as string[]);
-  } catch {
-    return new Set();
-  }
-}
-function remember(ids: string[]) {
-  try {
-    const all = [...new Set([...loadSeen(), ...ids])].slice(-4000);
-    localStorage.setItem(SEEN_KEY, JSON.stringify(all));
-  } catch {
-    /* storage unavailable */
-  }
-}
 
 export function LowBatteryScreen({
   profiles,
@@ -41,10 +25,10 @@ export function LowBatteryScreen({
   turnSeconds: number;
   onExit: () => void;
   rounds: number;
-  level: LbLevel;
+  level: LbMode;
 }) {
   const names = profiles.map((p) => p.name);
-  const rng = useMemo(() => seededRng(Date.now() >>> 0), []);
+  const rng = useMemo(() => cryptoRng(), []);
   const ctx = useCallback((now = Date.now()) => ({ rng, now, names, seen: loadSeen() }), [rng, names]);
   const sec = timerOn ? turnSeconds : 24 * 3600; // timer off: a clock that never runs out
   const fresh = () => createState(profiles.length, { level, rounds, sec }, ctx());
@@ -81,8 +65,8 @@ export function LowBatteryScreen({
   }, [s.phase, s.timer, run]);
 
   useEffect(() => {
-    if (s.phase === 'done') remember(s.used);
-  }, [s.phase, s.used]);
+    remember(s.used);
+  }, [s.used]);
 
   const doUndo = () => {
     const prev = undo.current.pop();

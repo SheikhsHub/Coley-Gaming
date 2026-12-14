@@ -13,6 +13,7 @@
  * - Ties at the top go to sudden death: first right answer wins.
  */
 import type { Rng } from '../../engine/types';
+import { adapt, initialAdaptive, type AdaptiveLevel } from '../adaptive';
 import { shuffle } from '../../engine/rng';
 import { pcDone, pcLeft, pcMake, pcRunning, pcStart, pcStop, type PauseClock } from '../../engine/pauseClock';
 import { GS_QUESTIONS, type GsQuestion, type GsType } from './questions';
@@ -24,7 +25,7 @@ export const GS_TYPES: { id: GsType; title: string; icon: string }[] = [
   { id: 'spell', title: 'Fix the Spelling', icon: '✏️' },
 ];
 export const GS_LV: Record<number, string> = { 1: 'Medium', 2: 'Challenging', 3: 'Hard' };
-export type GsLevelMode = 'matched' | '1' | '2' | '3' | 'climb';
+export type GsLevelMode = 'matched' | '1' | '2' | '3' | 'climb' | 'adaptive';
 export type GsPhase = 'ready' | 'live' | 'paused' | 'answer' | 'steal' | 'result' | 'done';
 export type GsSound = 'reveal' | 'buzz' | 'correct' | 'wrong' | 'cash' | 'fanfare' | 'lockout' | 'drumroll' | 'level';
 
@@ -41,6 +42,7 @@ export interface GsState {
   ans: number;
   stealSec: number;
   mode: GsLevelMode;
+  adaptive?: AdaptiveLevel;
   types: GsType[];
   /** Each player's own level, for matched levels. */
   sideLvl: number[];
@@ -81,6 +83,7 @@ export interface GsCtx {
   rng: Rng;
   now: number;
   names?: string[];
+  computerSeats?: readonly number[];
 }
 export interface GsResult {
   state: GsState;
@@ -107,6 +110,7 @@ function pickLevel(s: GsState): { lvl: number; aim: number | null; rot: number }
     const aim = s.rot % s.n;
     return { lvl: lv[aim]!, aim, rot: s.rot + 1 };
   }
+  if (s.mode === 'adaptive') return { lvl: s.adaptive?.level ?? 1, aim: null, rot: s.rot };
   if (s.mode === 'climb') {
     const f = s.q / Math.max(1, s.cap);
     return { lvl: f < 1 / 3 ? 1 : f < 2 / 3 ? 2 : 3, aim: null, rot: s.rot };
@@ -172,6 +176,7 @@ export function createState(
     ans: opts.ans ?? 15,
     stealSec: opts.stealSec ?? 10,
     mode: opts.mode ?? 'matched',
+    adaptive: opts.mode === 'adaptive' ? initialAdaptive : undefined,
     types,
     sideLvl: Array.from({ length: players }, (_, i) => opts.levels?.[i] ?? 3),
     rot: Math.floor(ctx.rng() * players),
@@ -210,6 +215,9 @@ export function act(state: GsState, a: GsAction, ctx: GsCtx): GsResult {
   const nm = (i: number) => ctx.names?.[i] ?? `Player ${i + 1}`;
   const c = cardOf(s);
 
+  const track = (seat: number, correct: boolean) => {
+    if (s.adaptive && !ctx.computerSeats?.includes(seat)) s = { ...s, adaptive: adapt(s.adaptive, correct) };
+  };
   const award = (i: number, n: number, label: string) => {
     s = { ...s, scores: s.scores.map((v, j) => (j === i ? v + n : v)), log: [...s.log, { who: i, n, label }] };
   };
@@ -348,6 +356,7 @@ export function act(state: GsState, a: GsAction, ctx: GsCtx): GsResult {
       if (s.phase !== 'answer' || s.buzzer === null) return done(false);
       const i = s.buzzer;
       s = { ...s, atimer: pcStop(s.atimer, now) };
+      track(i, true);
       pull(i, 1, (s.stealing ? 'steal · ' : '') + c.a);
       sounds.push(s.winner === i ? 'fanfare' : s.stealing ? 'cash' : 'correct');
       settle(i, s.stealing ? 'steals it!' : 'got it!');
@@ -357,6 +366,7 @@ export function act(state: GsState, a: GsAction, ctx: GsCtx): GsResult {
       if (s.phase !== 'answer' || s.buzzer === null) return done(false);
       const i = s.buzzer;
       s = { ...s, atimer: pcStop(s.atimer, now) };
+      track(i, false);
       if (!s.sudden) pull(i, -1, s.stealing ? 'wrong steal' : 'wrong answer' + (a.auto ? ' (time)' : ''));
       sounds.push('wrong');
       s = { ...s, locked: s.locked.map((v, j) => (j === i ? true : v)), buzzer: null };

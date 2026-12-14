@@ -153,6 +153,23 @@ describe('Grammar & Spelling', () => {
     expect(back.phase).toBe('paused');
   });
 
+  it('updates Adaptive from judged human answers and uses the new level on the next question', () => {
+    let s = live({ mode: 'adaptive', cap: 10 });
+    expect(cardOf(s).lvl).toBe(1);
+    for (let i = 0; i < 3; i++) {
+      s = go(go(s, { kind: 'buzz', seat: 0 }), { kind: 'correct' });
+      s = go(go(s, { kind: 'next' }), { kind: 'space' });
+    }
+    expect(cardOf(s).lvl).toBe(2);
+    for (let i = 0; i < 3; i++) {
+      s = go(go(s, { kind: 'buzz', seat: 0 }), { kind: 'wrong' });
+      clock += s.stealSec * 1000 + 1;
+      s = go(s, { kind: 'tick' });
+      s = go(go(s, { kind: 'next' }), { kind: 'space' });
+    }
+    expect(cardOf(s).lvl).toBe(1);
+  });
+
   it('never repeats an answer in a match; swap draws a new question', () => {
     let s = createState(2, { mode: 'climb', cap: 24 }, ctx());
     const seen = new Set<string>();

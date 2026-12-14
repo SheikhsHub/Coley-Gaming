@@ -10,18 +10,20 @@ import { localFixtureMode, onlineAvailable, roomCall } from '../online/client';
 import type { SeatView } from '../online/protocol';
 import { defaultProfile } from './players';
 import { Lobby } from './Lobby';
-import { StashScreen, FiveDiceScreen, SolitaireScreen, GameLoader, UtttScreen, UtttTutorial, CheckersScreen, CheckersTutorial, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, LowBatteryScreen, GrammarScreen, MemoryVaultScreen, HiddenLinkScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, MorrisTutorial, GoScreen, GoTutorial, SketchScreen, SketchTutorial, CorneredScreen, CorneredTutorial, SpadesScreen, ImposterScreen, MysteryScreen, SpadesTutorial } from './screens';
+import { StashScreen, FiveDiceScreen, SolitaireScreen, GameLoader, UtttScreen, UtttTutorial, CheckersScreen, CheckersTutorial, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, LowBatteryScreen, LowBatteryRoomScreen, GrammarRoomScreen, MemoryVaultScreen, HiddenLinkScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, MorrisTutorial, GoScreen, GoTutorial, SketchScreen, SketchTutorial, CorneredScreen, CorneredTutorial, SpadesScreen, ImposterScreen, MysteryScreen, SpadesTutorial } from './screens';
 import { Setup, type SetupResult } from './Setup';
 import { RulesSheet } from './RulesSheet';
 import { StatsSheet } from './Stats';
 import { JoinRoom, RoomEntry, RoomScreen, normaliseCode, roomConfig, savedRoom } from './RoomScreen';
-import { isMuted, play, setMuted } from './sound';
+import { isMuted, play, primeSound, setMuted } from './sound';
 
+const TableScreen = lazy(() => import('../games/settable/TableScreen').then((m) => ({ default: m.TableScreen })));
 const WarPlaytest = lazy(() => import('../games/hold/WarPlaytest').then((m) => ({ default: m.WarPlaytest })));
 const ChessScreen = lazy(() => import('../games/chess/ChessScreen').then((m) => ({ default: m.ChessScreen })));
 const HoldemScreen = lazy(() => import('../games/holdem/HoldemScreen').then((m) => ({ default: m.HoldemScreen })));
 
 type Screen =
+  | { name: 'settable'; date?: string }
   | { name: 'war-playtest'; fromWar?: boolean }
   | { name: 'chess' | 'holdem' }
   | { name: 'lobby'; intro?: boolean }
@@ -36,6 +38,7 @@ type Screen =
 /** A shared link (`/?room=CODE`) opens the join screen with the code filled in. */
 function firstScreen(): Screen {
   const params = new URLSearchParams(window.location.search);
+  if (params.has('table')) return { name: 'settable', date: params.get('table') ?? undefined };
   if (params.get('playtest') === 'war') return { name: 'war-playtest' };
   if (localFixtureMode && params.get('fixture')) return { name: 'lobby' };
   if (params.get('new') === '1') {
@@ -52,6 +55,10 @@ function firstScreen(): Screen {
 }
 
 export function App() {
+  useEffect(() => {
+    document.addEventListener('click', primeSound, { once: true });
+    return () => document.removeEventListener('click', primeSound);
+  }, []);
   const [screen, setScreen] = useState<Screen>(firstScreen);
   const sketchPrompts = useRef<string[]>([]);
   const [muted, setMutedState] = useState(isMuted);
@@ -80,7 +87,7 @@ export function App() {
   const [roomGame, setRoomGame] = useState<string | null>(null);
   // The game whose rules the "?" button shows, on screens where a game is in play.
   const rulesGame =
-    screen.name === 'chess' || screen.name === 'holdem' ? gameById(screen.name) :
+    screen.name === 'chess' || screen.name === 'holdem' || screen.name === 'settable' ? gameById(screen.name) :
     screen.name === 'play' || screen.name === 'practice' || screen.name === 'setup'
       ? screen.game
       : screen.name === 'room'
@@ -89,11 +96,21 @@ export function App() {
   const toSetup = (game: GameInfo) => {
     if (game.id === 'solitaire') {
       setScreen({ name: 'play', game, round: Date.now(), setup: { profiles: [defaultProfile(0)], seats: [{ kind: 'human' }], timerOn: false } });
-    } else if (game.id === 'war' || game.id === 'hold-release') setScreen({ name: 'war-playtest', fromWar: game.id === 'war' });
+    } else if (game.id === 'settable') setScreen({ name: 'settable' });
+    else if (game.id === 'war' || game.id === 'hold-release') setScreen({ name: 'war-playtest', fromWar: game.id === 'war' });
     else if (game.id === 'chess' || game.id === 'holdem') setScreen({ name: game.id });
     else setScreen({ name: 'setup', game });
   };
-  const toLobby = () => setScreen({ name: 'lobby' });
+  const leaveTable = () => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has('table')) return;
+    url.searchParams.delete('table');
+    window.history.replaceState(null, '', url);
+  };
+  const toLobby = () => {
+    if (screen.name === 'settable') leaveTable();
+    setScreen({ name: 'lobby' });
+  };
   // Leaving mid-game loses it, so ask first; no question once the result is showing.
   const confirmLeave = (message: string, then: () => void) => () => {
     if (document.querySelector('.result') || window.confirm(message)) then();
@@ -101,6 +118,11 @@ export function App() {
 
   return (
     <>
+      {screen.name === 'settable' && (
+        <GameLoader onExit={toLobby}>
+          <TableScreen date={screen.date} onExit={toLobby} onCreateRoom={onlineAvailable ? () => { leaveTable(); setScreen({ name: 'create' }); } : undefined} />
+        </GameLoader>
+      )}
       {screen.name === 'war-playtest' && <GameLoader onExit={toLobby}><WarPlaytest onExit={toLobby} fromWar={screen.fromWar} /></GameLoader>}
       {screen.name === 'chess' && <GameLoader onExit={toLobby}><ChessScreen onExit={toLobby} /></GameLoader>}
       {screen.name === 'holdem' && <GameLoader onExit={toLobby}><HoldemScreen onExit={toLobby} /></GameLoader>}
@@ -225,10 +247,12 @@ function playFor(game: GameInfo, setup: SetupResult, onExit: () => void, sketchP
       return <RiddleScreen {...common} riddles={riddleCount(setup.settings?.riddles)} level={riddleLevel(setup.settings?.level)} />;
     case 'hangman':
       return <HangmanScreen {...common} rounds={hangmanRounds(setup.settings?.rounds)} />;
-    case 'lowbattery':
-      return <LowBatteryScreen {...common} rounds={lbRounds(setup.settings?.rounds)} level={lbLevel(setup.settings?.level)} />;
+    case 'lowbattery': {
+      const config = { ...common, rounds: lbRounds(setup.settings?.rounds), level: lbLevel(setup.settings?.level) };
+      return setup.seats.some((seat) => seat.kind === 'computer') ? <LowBatteryRoomScreen {...config} /> : <LowBatteryScreen {...config} />;
+    }
     case 'grammar':
-      return <GrammarScreen {...common} cards={gsCards(setup.settings?.cards)} mode={gsMode(setup.settings?.level)} />;
+      return <GrammarRoomScreen {...common} cards={gsCards(setup.settings?.cards)} mode={gsMode(setup.settings?.level)} />;
     case 'memoryvault':
       return <MemoryVaultScreen {...common} cards={mvCards(setup.settings?.cards)} study={mvStudy(setup.settings?.study)} />;
     case 'bingo':

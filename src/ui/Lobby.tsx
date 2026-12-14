@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { CATEGORIES, GAMES, gamesForShelf, type GameShelf, type GameInfo } from '../games/catalog';
+import { TableArt } from '../games/settable/Dish';
 import { BrandLockup } from './Logo';
 
 type Shelf = 'all' | GameShelf;
@@ -23,6 +24,7 @@ export function Lobby({ onPick, onCreateRoom, onJoin, onStats, intro }: { intro?
   const [query, setQuery] = useState('');
   const results = useMemo(() => searchGames(query), [query]);
   const searching = query.trim().length > 0;
+  const dailyGame = GAMES.find((g) => g.id === 'settable');
   const featured = GAMES.find((g) => g.featured === 'lead')!;
   const second = GAMES.find((g) => g.featured === 'second')!;
   const [stack, setStack] = useState<GameShelf | null>(null);
@@ -84,6 +86,18 @@ export function Lobby({ onPick, onCreateRoom, onJoin, onStats, intro }: { intro?
           </section>
         )}
       </header>
+
+      {dailyGame && !searching && shelf === 'all' && (
+        <button className="table-launch" onClick={() => onPick(dailyGame)}>
+          <span className="table-launch-text">
+            <span className="table-launch-label">Daily puzzle</span>
+            <strong>{dailyGame.name}</strong>
+            <span>{dailyGame.tagline}</span>
+            <b>Play today’s puzzle <span aria-hidden="true">→</span></b>
+          </span>
+          <TableArt />
+        </button>
+      )}
 
       <div className="lobby-search">
         <svg aria-hidden viewBox="0 0 24 24" width="18" height="18">
@@ -295,6 +309,7 @@ function FolderStack({ cat, onPick, onClose }: { cat: GameShelf; onPick: (g: Gam
  * It sits over the monogram, which shows through if the picture fails to load.
  */
 function Art({ game }: { game: GameInfo }) {
+  if (game.id === 'settable') return <TableArt />;
   return <img className="cover-art" src={`/covers/${game.id}.webp`} alt="" loading="lazy" decoding="async" onError={(e) => e.currentTarget.remove()} />;
 }
 

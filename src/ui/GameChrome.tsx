@@ -1,3 +1,4 @@
+import { playBoardCountdown } from './sound';
 import { computerLabel } from './ComputerOptions';
 /** Pieces every game screen shares: player bar, turn timer, lock code, result panel. */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
@@ -67,12 +68,15 @@ export function PlayerBar({
   );
 }
 
-export function TurnTimer({ remaining, total }: { remaining: number | null; total: number }) {
+export function TurnTimer({ remaining, total, boardPulse = false }: { remaining: number | null; total: number; boardPulse?: boolean }) {
+  const secs = remaining === null ? null : Math.ceil(remaining / 1000);
+  useEffect(() => {
+    if (boardPulse && secs !== null) playBoardCountdown(secs);
+  }, [boardPulse, secs]);
   if (remaining === null) return <div className="turn-timer off" aria-hidden />;
   const frac = Math.max(0, Math.min(1, remaining / total));
-  const secs = Math.ceil(remaining / 1000);
   return (
-    <div className={`turn-timer ${secs <= 5 ? 'low' : ''}`} role="timer" aria-label={`${secs} seconds left`}>
+    <div className={`turn-timer ${secs !== null && secs <= 5 ? 'low' : ''}`} role="timer" aria-label={`${secs} seconds left`}>
       <div className="turn-fill" style={{ transform: `scaleX(${frac})` }} />
       <span className="turn-secs">{secs}s</span>
     </div>

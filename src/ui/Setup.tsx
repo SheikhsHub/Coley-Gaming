@@ -169,12 +169,13 @@ export function Setup({
               {!game.humansOnly && <select
                 aria-label={`Seat ${i + 1} player`}
                 value={controllers[i]}
+                disabled={game.sharedDifficulty && i === 0}
                 onChange={(e) =>
                   setControllers((cs) => cs.map((c, j) => (j === i ? (e.target.value as ControllerChoice) : c)))
                 }
               >
                 <option value="human">Person</option>
-                <ComputerOptions chanceOnly={game.chanceOnly} />
+                <ComputerOptions chanceOnly={game.chanceOnly || game.sharedDifficulty} />
               </select>}
             </div>
             {game.seatLabels?.[i] && <p className="seat-label">{game.seatLabels[i]}</p>}

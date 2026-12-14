@@ -228,15 +228,26 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: ['Small typos are forgiven. If you are fairly sure on line 1, answer: the double is worth the risk.'],
     },
   ],
+  settable: [
+    { title: 'How to play', items: [
+      'Swipe a row or column one space. A piece that leaves one edge comes back on the other side.',
+      'Match three or more in a line. Matching pieces go to the seats that still need them. Each slide costs one move, even if it is a setup move.',
+      'Serve every seat before you run out of moves. The daily challenge gives everyone the same board and refill sequence.',
+    ] },
+    { title: 'Tips and controls', items: [
+      'Start with the item a seat still needs. A bigger match can wait if it serves nobody.',
+      'Tap any piece and use the buttons to slide its row or column. On a keyboard, use the arrow keys to select a piece and Shift plus an arrow key to slide.',
+    ] },
+  ],
   grammar: [
     {
       title: 'Rules',
       items: [
-        'One device is the Game Master. A sentence, paragraph or word appears. Buzz and fix it out loud. Medium 200, Challenging 400, Hard 600.',
-        'Right or wrong? Find the mistake and say the whole sentence correctly. Say "right" only if you are sure there is none.',
-        'Fix the paragraph: catch every mistake. A partial answer scores for each mistake found and ends the question. Finish the phrase: pick the word that belongs. Spot the mistake: say what is wrong and fix it.',
+        'The computer shows each question and judges the answers. Buzz, then submit your fix. Questions are worth 200, 400 or 600.',
+        'Right or wrong? Find the mistake and type the corrected sentence. Tap “It’s right” if the sentence needs no fix.',
+        'Fix the paragraph: catch every mistake. A partial answer scores for each mistake found and ends the question. Finish the phrase: pick the word that belongs. Spot the mistake: type the corrected fact or sentence.',
         'Wrong: lose half and you are locked out. The others get a steal for half; a wrong steal loses half.',
-        'Matched levels: questions rotate between players at each one’s level, and that player gets a head start before the other buzzers go live.',
+        'Pick Experienced, Vet or Adaptive. Adaptive steps up after three right answers and eases after three wrong answers in a row.',
         'Double Down once per match, before a question shows: that question counts double, right or wrong. The last question is the Red Pen Finale, worth double. Ties go to sudden death.',
       ],
     },
@@ -247,7 +258,7 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
     {
       title: 'In a room',
       items: [
-        'The computer is the Game Master and everyone plays on their own phone. Buzz on your phone, then answer there: type the corrected sentence or tap “It’s right”, tap each wrong word in a paragraph and type its fix, type the spelling, or tap a choice.',
+        'On a shared screen, tap the buzzer with your name. In a room, buzz and submit your answer on your own phone.',
         'Capitals, punctuation and a small typo outside the fix are forgiven; the fix itself must be exact. Spellings must be exact.',
       ],
     },
@@ -275,12 +286,12 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
     {
       title: 'Rules',
       items: [
-        'One device is the Game Master. A phrase hides on a phone screen. Players take turns calling a letter out loud and the Game Master taps it in.',
+        'A phrase hides on the phone screen. Call letters in turns and buzz when you can solve. Playing against the computer also gives you a computer Game Master.',
         'Letter in the phrase: +25, 50 or 75 for each one that lights up, and you go again. Not in it: one battery bar drains and your turn ends.',
         'Vowels are not free: calling one costs 50, 100 or 150, hit or miss. At −100 points or below you can’t buy a vowel: call consonants only.',
         'Buzz to solve at any time, even on a rival’s turn. Right: 200, 400 or 600 plus 100 for every bar still left. Wrong: lose half the level value, a bar drains, and you are locked out until the next letter lights up.',
-        'Battery: Medium 7 bars, Challenging 6, Hard 5. At 0% the phone dies and nobody scores. Running out of time on a call drains a bar too.',
-        'The Game Master can type their own phrase, add a bar of charge, reveal a letter as a hint, skip a phrase or undo a tap. Most points wins; a tie plays sudden death.',
+        'Battery: Experienced starts with 7 bars, Vet with 5. Adaptive uses 7, 6 or 5 based on your calls and solves. At 0% the phone dies and nobody scores. Running out of time on a call drains a bar too.',
+        'When everyone plays on one screen, a person can host and add a custom phrase, charge the battery, give a hint, skip or undo. Most points wins; a tie plays sudden death.',
       ],
     },
     {

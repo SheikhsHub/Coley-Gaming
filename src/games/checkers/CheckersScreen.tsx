@@ -20,8 +20,9 @@ export function soundFor(e: GameEvent): SoundName | null {
   switch (e.kind) {
     case 'move':
       return 'move';
-    case 'capture':
     case 'huff':
+      return 'surprise';
+    case 'capture':
     case 'crown':
     case 'shield':
     case 'mine-blocked':
@@ -191,7 +192,7 @@ export function CheckersScreen({
         <h1>Checkers · {variant === 'modern' ? 'Modern' : kitchen ? 'Kitchen Table' : 'Official'}</h1>
       </div>
       <PlayerBar profiles={profiles} seats={seats} mySeat={online?.mySeat} active={s.phase === 'plant' ? null : game.seat} badges={badges} seatColours={seatColours} />
-      <TurnTimer remaining={curtain !== null ? null : game.remaining} total={turnSeconds * 1000} />
+      <TurnTimer boardPulse remaining={curtain !== null ? null : game.remaining} total={turnSeconds * 1000} />
       <div className="ck-statusrow">
         <p className={`turn-line ${mustCapture ? 'ck-must-line' : ''}`} aria-live="polite">
           {mustCapture && <span className="ck-jump-badge">Jump required</span>}

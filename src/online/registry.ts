@@ -138,20 +138,18 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
   lowbattery: {
     rules: lowBatteryRoomRules,
     turnSeconds: 15,
-    options: (c) => ({ level: lbLevel(c.settings?.level), rounds: lbRounds(c.settings?.rounds), names: c.profiles.map((p) => p.name) }),
+    options: (c) => ({ level: lbLevel(c.settings?.level), rounds: lbRounds(c.settings?.rounds), names: c.profiles.map((p) => p.name), computerSeats: c.seats.flatMap((seat, i) => seat === 'remote' ? [] : [i]) }),
     // The phrase stays on the server until it is solved or the phone dies.
     redact: (state) => redactLowBattery(state as LbRoomState),
-    humansOnly: true,
     // Anyone may buzz on anyone's turn.
     concurrent: true,
   },
   grammar: {
     rules: grammarRoomRules,
     turnSeconds: 25,
-    options: (c) => ({ cap: gsCards(c.settings?.cards), mode: gsMode(c.settings?.level), names: c.profiles.map((p) => p.name) }),
+    options: (c) => ({ cap: gsCards(c.settings?.cards), mode: gsMode(c.settings?.level ?? '2'), names: c.profiles.map((p) => p.name), computerSeats: c.seats.flatMap((seat, i) => seat === 'remote' ? [] : [i]) }),
     // The answer stays on the server until the result.
     redact: (state) => redactGrammar(state as GsRoomState),
-    humansOnly: true,
     // Anyone may buzz, Double Down or set their level at once.
     concurrent: true,
   },

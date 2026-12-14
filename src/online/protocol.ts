@@ -69,6 +69,8 @@ export interface SeatView<S = unknown> {
   game: S | null;
   status: GameStatus;
   turnSeat: Seat | null;
+  /** Earliest server time a computer can act. */
+  computerAt?: number;
   /** Epoch ms when the current turn ends (server clock), or null. */
   deadline: number | null;
   /** Computers and timeouts wait until this time (pauses after a trick or hand). */

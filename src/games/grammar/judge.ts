@@ -163,7 +163,8 @@ export function paragraphScore(q: GsQuestion, edits: { at: number[]; text: strin
 }
 
 /** A "tap the misspelled word" card whose answer is only an explanation (the misquoted lines). */
-export const tapOnly = (q: GsQuestion) => /\(/.test(q.a);
+const TAP_PROMPT = 'One part of this famous line is wrong. Tap it.';
+export const tapOnly = (q: GsQuestion) => q.prompt === TAP_PROMPT || /\(/.test(q.a);
 
 export function judge(q: GsQuestion, ans: GsAnswer): Verdict {
   const text = ans.kind === 'text' ? ans.text : ans.kind === 'pick' ? (ans.text ?? '') : '';
@@ -196,6 +197,6 @@ export function judge(q: GsQuestion, ans: GsAnswer): Verdict {
 
 /** What a phone may see of a card before the answer is revealed. */
 export function openCard(q: GsQuestion): GsQuestion {
-  const prompt = q.options && q.t === 'spell' && tapOnly(q) ? 'One part of this famous line is wrong. Tap it.' : q.prompt;
+  const prompt = q.options && q.t === 'spell' && tapOnly(q) ? TAP_PROMPT : q.prompt;
   return { id: '', t: q.t, kind: q.kind, lvl: q.lvl, a: '', prompt, show: q.show, options: q.options, title: q.title };
 }

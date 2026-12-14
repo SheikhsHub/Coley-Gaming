@@ -11,7 +11,7 @@
  * - The answer never reaches a phone before the result.
  */
 import type { GameEvent, GameRules, GameStatus, Rng, Seat, Transition } from '../../engine/types';
-import { judge, openCard, type GsAnswer, type Verdict } from './judge';
+import { judge, openCard, tokens, type GsAnswer, type Verdict } from './judge';
 import type { GsQuestion } from './questions';
 import { act, cardOf, createState, eligible, type GsAction, type GsLevelMode, type GsState } from './rules';
 
@@ -23,10 +23,13 @@ export interface GsRoomOptions {
   cap?: number;
   mode?: GsLevelMode;
   names?: string[];
+  computerSeats?: number[];
+  timerOn?: boolean;
 }
 export interface GsRoomState {
   g: GsState;
   names: string[];
+  computerSeats?: number[];
   /** The last answer judged, for the screens. */
   tried: { seat: Seat; verdict: Verdict; said: string } | null;
   result: GameStatus;
@@ -53,7 +56,7 @@ export function answerMs(q: GsQuestion): number {
 }
 
 function step(s: GsRoomState, a: GsAction, rng: Rng, events: GameEvent[]): GsRoomState {
-  const r = act(s.g, a, { rng, now: 0, names: s.names });
+  const r = act(s.g, a, { rng, now: 0, names: s.names, computerSeats: s.computerSeats });
   if (!r.ok) throw new Error(r.state.notice || 'Not now.');
   for (const sound of r.sounds) events.push({ kind: sound });
   const g = r.state;
@@ -67,8 +70,8 @@ const headStart = (g: GsState) => g.phase === 'live' && g.aim !== null && g.hs >
 export function setupRoom(players: number, o: GsRoomOptions, rng: Rng): GsRoomState {
   const names = Array.from({ length: players }, (_, i) => o.names?.[i] ?? `Player ${i + 1}`);
   // The engine's own clocks only mark time here; the server's clock decides when they run out.
-  const g = createState(players, { cap: o.cap, mode: o.mode, shot: 25, hs: 3, ans: 0, stealSec: 10 }, { rng, now: 0, names });
-  return { g, names, tried: null, result: { kind: 'playing' } };
+  const g = createState(players, { cap: o.cap, mode: o.mode, shot: o.timerOn === false ? 86_400 : 25, hs: 3, ans: 0, stealSec: o.timerOn === false ? 86_400 : 10 }, { rng, now: 0, names });
+  return { g, names, computerSeats: o.computerSeats, tried: null, result: { kind: 'playing' } };
 }
 
 export function canMove(s: GsRoomState, seat: Seat): boolean {
@@ -159,7 +162,7 @@ export function turnMs(s: GsRoomState): number {
       return g.stealSec * 1000;
     case 'answer':
       // On a phone the card id is redacted; the card it was sent is used instead.
-      return answerMs(s.q ?? cardOf(g));
+      return g.shot === 86_400 ? g.shot * 1000 : answerMs(s.q ?? cardOf(g));
     default:
       return GSR_RESULT_MS;
   }
@@ -168,8 +171,14 @@ export function currentSeat(s: GsRoomState): Seat | null {
   if (s.result.kind !== 'playing') return null;
   const g = s.g;
   if (g.phase === 'answer') return g.buzzer;
-  if (g.aim !== null && (g.phase === 'ready' || headStart(g))) return g.aim;
-  return eligible(g)[0] ?? 0;
+  if (headStart(g)) return g.aim;
+  if (g.phase === 'live' || g.phase === 'steal') {
+    const computer = s.computerSeats?.find((seat) => canMove(s, seat));
+    if (computer !== undefined) return computer;
+  }
+  if (g.aim !== null && g.phase === 'ready' && !s.computerSeats?.includes(g.aim)) return g.aim;
+  const human = s.names.findIndex((_, seat) => !s.computerSeats?.includes(seat));
+  return human < 0 ? null : human;
 }
 
 /**
@@ -180,7 +189,20 @@ export function redactGrammar(s: GsRoomState): GsRoomState {
   const g = s.g;
   const q = cardOf(g);
   const open = g.phase === 'result' || g.phase === 'done';
-  return { ...s, q: open ? q : openCard(q), g: { ...g, card: '', usedAns: [] } };
+  const tried = !open && s.tried ? { ...s.tried, said: '' } : s.tried;
+  return { ...s, tried, q: open ? q : openCard(q), g: { ...g, card: '', usedAns: [] } };
+}
+
+function botAnswer(q: GsQuestion, correct: boolean): GsAnswer {
+  if (q.kind === 'para') {
+    return { kind: 'edits', edits: correct ? [{ at: tokens(q.show ?? '').map((_, i) => i), text: q.a }] : [] };
+  }
+  if (q.options) {
+    const right = q.options.indexOf(q.t === 'colloc' ? q.a : q.wrong ?? '');
+    return { kind: 'pick', i: correct ? right : (right + 1) % q.options.length, text: correct && q.t !== 'colloc' ? q.a : undefined };
+  }
+  if (q.kind === 'rw' && (correct ? q.show === q.a : q.show !== q.a)) return { kind: 'right' };
+  return { kind: 'text', text: correct ? q.a : q.show === q.a || q.t === 'spot' ? '' : q.show ?? '' };
 }
 
 export const grammarRoomRules: GameRules<GsRoomState, GsRoomMove, GsRoomOptions> = {
@@ -192,11 +214,20 @@ export const grammarRoomRules: GameRules<GsRoomState, GsRoomMove, GsRoomOptions>
   canMove,
   turnKey,
   turnMs,
-  legalMoves: (s, seat) => (canMove(s, seat) ? [s.g.phase === 'answer' ? { kind: 'answer', answer: { kind: 'text', text: '' } } : s.g.phase === 'ready' ? { kind: 'power' } : { kind: 'buzz' }] : []),
+  legalMoves: (s, seat) => {
+    if (!canMove(s, seat)) return [];
+    if (s.g.phase === 'ready') return !s.g.lead && s.g.power[seat]! > 0 && !s.g.powerNow[seat] ? [{ kind: 'power' }] : [];
+    if (s.g.phase === 'answer') return [{ kind: 'answer', answer: { kind: 'text', text: '' } }];
+    return [{ kind: 'buzz' }];
+  },
   applyMove: (s, seat, move, rng) => applyMove(s, seat, move, rng),
   onTimeout: (s) => onTimeout(s),
   status: (s) => s.result,
-  chooseMove: () => {
-    throw new Error('Grammar & Spelling rooms are people only.');
+  computerDelayMs: (s) => s.g.phase === 'answer' ? 2600 : headStart(s.g) ? 2300 : s.g.mode === '3' ? 5500 : 8200,
+  chooseMove: (s, _seat, _level, rng) => {
+    if (s.g.phase !== 'answer') return { kind: 'buzz' };
+    const q = cardOf(s.g);
+    const accuracy = s.g.mode === '3' ? 0.82 : s.g.mode === 'adaptive' ? 0.48 + (s.g.adaptive?.level ?? 1) * 0.1 : 0.65;
+    return { kind: 'answer', answer: botAnswer(q, rng() < accuracy - 0.08 * (q.lvl - 1)) };
   },
 };

@@ -84,5 +84,8 @@ export interface GameRules<S, M, O = Record<string, never>> {
    */
   turnMs?(state: S): number;
 
+  /** Optional reaction time for a computer seat. */
+  computerDelayMs?(state: S): number;
+
   chooseMove(state: S, seat: Seat, level: AiLevel, rng: Rng): M;
 }

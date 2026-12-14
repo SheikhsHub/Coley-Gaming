@@ -54,6 +54,8 @@ export interface GameInfo {
   humansOnly?: boolean;
   /** Random outcomes and forced turns have a computer seat without skill levels. */
   chanceOnly?: boolean;
+  /** The selected game difficulty also sets the computer opponent’s ability. */
+  sharedDifficulty?: boolean;
   /** Secret hands: two or more people must each play on their own phone (owner decision 2026-12-11). */
   privateHands?: boolean;
   /** Variant ids that need a typed word list before starting. */
@@ -101,6 +103,7 @@ export const ALL_GAMES: readonly GameInfo[] = [
       // New games are six love or partners, both to six hands. Older rooms saved with 3 or 1 hands still load and play.
       { id: 'partners', label: 'Mode', hint: 'Six love: everyone for themselves, first to win six hands. Partners: four players, partners sit across (Players 1 & 3 against 2 & 4), first team to six hands.', options: [{ id: 'off', label: 'Six love' }, { id: 'on', label: 'Partners (4 players)' }] },
     ] },
+  { id: 'settable', category: 'brain', name: 'Set the Table', tagline: 'Slide a row. Make a match. Serve every seat.', minPlayers: 1, maxPlayers: 1, selfPaced: true, theme: 'theme-settable', ready: true },
   { id: 'hiddenlink', category: 'brain', name: 'Hidden Link', tagline: 'Twelve tiles, four hidden groups of three.', minPlayers: 2, maxPlayers: 4, theme: 'theme-hiddenlink', turnSeconds: 90, ready: true,
     settings: [
       { id: 'puzzles', label: 'Puzzles', hint: 'They climb from medium to hard. Ties go to sudden death.', options: [{ id: '6', label: '6 puzzles' }, { id: '4', label: '4 puzzles' }] },
@@ -129,15 +132,15 @@ export const ALL_GAMES: readonly GameInfo[] = [
       { id: 'puzzles', label: 'Puzzles', hint: 'Puzzles get harder as you go. The last one is worth double; ties go to sudden death.', options: [{ id: '8', label: '8 puzzles' }, { id: '12', label: '12 puzzles' }] },
     ] },
   { id: 'lowbattery', category: 'brain', name: 'Low Battery', tagline: 'Light up the phrase before the phone dies.', minPlayers: 2, maxPlayers: 3, theme: 'theme-lowbattery', turnSeconds: 15, ready: true,
-    humansOnly: true, timerLabel: '15 seconds per letter call',
+    sharedDifficulty: true, timerLabel: '15 seconds per letter call',
     settings: [
-      { id: 'level', label: 'Difficulty', hint: 'Medium: 7 bars, 25 a letter, solve 200 + 100 a bar. Challenging: 6 bars, 50 a letter, 400 + 100 a bar. Hard: 5 bars, 75 a letter, 600 + 100 a bar.', options: [{ id: 'medium', label: 'Medium' }, { id: 'challenging', label: 'Challenging' }, { id: 'hard', label: 'Hard' }] },
+      { id: 'level', label: 'Difficulty', hint: 'Experienced starts with 7 bars. Vet gives you 5. Adaptive raises the difficulty after three hits and eases up after three misses.', options: [{ id: 'medium', label: 'Experienced' }, { id: 'hard', label: 'Vet' }, { id: 'adaptive', label: 'Adaptive' }] },
       { id: 'rounds', label: 'Puzzles', hint: 'Most points after the last puzzle wins; a tie plays sudden death.', options: [{ id: '8', label: '8 puzzles' }, { id: '5', label: '5 puzzles' }, { id: '12', label: '12 puzzles' }] },
     ] },
   { id: 'grammar', category: 'brain', name: 'Grammar & Spelling', tagline: 'Red-pen buzzer battle. Spot it, fix it.', minPlayers: 2, maxPlayers: 3, theme: 'theme-grammar', turnSeconds: 25, ready: true,
-    humansOnly: true, timerLabel: '25 seconds to buzz, 15 to answer, 10 to steal',
+    sharedDifficulty: true, timerLabel: '25 seconds to buzz · answer time varies by question',
     settings: [
-      { id: 'level', label: 'Difficulty', hint: 'Matched levels: set each player’s level before the first question; questions rotate between players and that player gets a 3-second head start. The Climb starts Medium and ends Hard.', options: [{ id: 'matched', label: 'Matched levels' }, { id: '1', label: 'Medium' }, { id: '2', label: 'Challenging' }, { id: '3', label: 'Hard' }, { id: 'climb', label: 'The Climb' }] },
+      { id: 'level', label: 'Difficulty', hint: 'The computer hosts and judges every answer. Adaptive adjusts after three correct or three wrong answers.', options: [{ id: '2', label: 'Experienced' }, { id: '3', label: 'Vet' }, { id: 'adaptive', label: 'Adaptive' }] },
       { id: 'cards', label: 'Questions', hint: 'The last question is the Red Pen Finale, worth double. Ties go to sudden death.', options: [{ id: '16', label: '16 questions' }, { id: '10', label: '10 questions' }, { id: '24', label: '24 questions' }] },
     ] },
   { id: 'memoryvault', category: 'brain', name: 'Memory Vault', tagline: 'Study nine pictures. Then something changes.', minPlayers: 2, maxPlayers: 3, theme: 'theme-memoryvault', turnSeconds: 20, ready: true,

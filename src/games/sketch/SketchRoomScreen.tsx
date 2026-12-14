@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { GameEvent } from '../../engine/types';
+import type { GameEvent, Seat } from '../../engine/types';
 import type { SeatController } from '../../engine/session';
 import { PlayerBar, ResultPanel } from '../../ui/GameChrome';
 import type { PlayerProfile } from '../../ui/players';
@@ -14,10 +14,13 @@ const clock = (ms: number) => {
   return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
 };
 
-function soundFor(e: GameEvent): SoundName | null {
+function soundFor(e: GameEvent, seat: Seat): SoundName | null {
   switch (e.kind) {
     case 'correct':
-      return 'capture';
+      return 'good';
+    case 'close':
+    case 'wrong':
+      return e.seat === seat ? e.kind : null;
     case 'start':
     case 'round':
       return 'move';
@@ -47,9 +50,8 @@ export function SketchRoomScreen({
   onExit: () => void;
 }) {
   const config = useMemo(
-    () => ({ seats, options: sketchRoomOptions(variant), timerOn, turnSeconds: ROUND_MS / 1000, soundFor }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [variant, timerOn],
+    () => ({ seats, options: sketchRoomOptions(variant), timerOn, turnSeconds: ROUND_MS / 1000, soundFor: (e: GameEvent) => soundFor(e, online.mySeat) }),
+    [seats, variant, timerOn, online.mySeat],
   );
   const game = useGame(sketchRoomRules, config, false, online);
   const s = game.session.game as SketchRoomState;

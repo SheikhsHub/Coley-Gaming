@@ -43,8 +43,8 @@ function resync<S, M, O>(rules: GameRules<S, M, O>, s: SessionState<S>, now: num
   const key = rules.turnKey?.(s.game);
   // Same turn still running (e.g. a stroke or a guess mid-round): keep the clock.
   if (key !== undefined && key === s.timedKey && seat === s.timedSeat && s.timer.deadline !== null) return { ...s, status };
-  // Computer seats are not timed.
-  const timed = s.seats[seat]?.kind === 'human';
+  // Games with a staged computer reaction can keep a clock running for human responses.
+  const timed = s.seats[seat]?.kind === 'human' || rules.computerDelayMs !== undefined;
   const bank = rules.turnMs?.(s.game);
   const clock = bank === undefined ? s.timer : { ...s.timer, enabled: true, durationMs: Math.max(0, bank) };
   const timer = timed ? startTurn(clock, now) : stopTurn(clock);

@@ -770,7 +770,7 @@ function GamePicker({
                 </div>
               );
             })}
-            {filled > 0 && !game.chanceOnly && <label className="sheet-section">
+            {filled > 0 && !game.chanceOnly && !game.sharedDifficulty && <label className="sheet-section">
               Computer difficulty
               <select aria-label="Computer difficulty" value={computerLevel} onChange={(event) => setComputerLevel(event.target.value as AiLevel)}>
                 <ComputerOptions />

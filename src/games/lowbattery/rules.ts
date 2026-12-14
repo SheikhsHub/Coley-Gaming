@@ -15,17 +15,19 @@
  * Highest score after the last puzzle wins; a tie plays sudden-death puzzles.
  */
 import type { Rng } from '../../engine/types';
-import { shuffle } from '../../engine/rng';
+import { adapt, initialAdaptive, type AdaptiveLevel } from '../adaptive';
 import { LB_PHRASES, type LbLevel, type LbPhrase } from './phrases';
 
 export type { LbLevel };
+export type LbMode = LbLevel | 'adaptive';
 export const LB_CFG: Record<LbLevel, { bars: number; per: number; v: number; label: string }> = {
   medium: { bars: 7, per: 25, v: 200, label: 'Medium' },
   challenging: { bars: 6, per: 50, v: 400, label: 'Challenging' },
   hard: { bars: 5, per: 75, v: 600, label: 'Hard' },
 };
 /** Which banks a level draws from, in order of preference. */
-const ORDER: Record<LbLevel, LbLevel[]> = { medium: ['medium', 'challenging'], challenging: ['challenging', 'medium', 'hard'], hard: ['hard', 'challenging'] };
+const LEVELS: readonly LbLevel[] = ['medium', 'challenging', 'hard'];
+const ORDER: Record<LbLevel, LbLevel[]> = { medium: ['medium', 'challenging', 'hard'], challenging: ['challenging', 'medium', 'hard'], hard: ['hard', 'challenging', 'medium'] };
 export const VOWELS = 'AEIOU';
 export const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 export const isLetter = (ch: string) => ch >= 'A' && ch <= 'Z';
@@ -43,6 +45,7 @@ export interface LbTimer {
 
 export interface LbState {
   level: LbLevel;
+  adaptive?: AdaptiveLevel;
   rounds: number;
   /** Seconds per letter call. */
   sec: number;
@@ -90,6 +93,7 @@ export interface LbCtx {
   names: string[];
   /** Phrase ids seen in earlier matches on this device: drawn last. */
   seen?: ReadonlySet<string>;
+  computerSeats?: readonly number[];
 }
 
 export interface LbResult {
@@ -115,19 +119,31 @@ export const canBuyVowel = (s: Pick<LbState, 'scores'>, seat: number) => (s.scor
 const after = (s: LbState, i: number) => (i + 1) % s.scores.length;
 const falses = (s: LbState) => s.scores.map(() => false);
 
+const phraseKey = (p: string) => normPhrase(p).replace(/[^A-Z0-9]/g, '');
+const phraseById = new Map(LB_PHRASES.map((card) => [card.id, card]));
+
 function pick(s: LbState, ctx: LbCtx): LbPhrase {
-  const used = new Set(s.used);
-  for (const l of ORDER[s.level]) {
-    const cands = LB_PHRASES.filter((c) => c.lv === l && !used.has(c.id));
-    if (!cands.length) continue;
-    const fresh = cands.filter((c) => !ctx.seen?.has(c.id));
-    const pool = fresh.length ? fresh : cands;
-    return pool[Math.floor(ctx.rng() * pool.length)]!;
-  }
-  return shuffle(LB_PHRASES, ctx.rng)[0]!;
+  const usedCards = s.used.flatMap((id) => phraseById.get(id) ?? []);
+  const used = new Set(usedCards.map((card) => phraseKey(card.p)));
+  const history = [...(ctx.seen ?? [])].flatMap((id) => phraseById.get(id)?.p ?? []).map(phraseKey);
+  const seen = new Set(history);
+  const recent = new Set(history.slice(-24));
+  const bank = LB_PHRASES.filter((card) => !used.has(phraseKey(card.p)));
+  const fresh = bank.filter((card) => !seen.has(phraseKey(card.p)));
+  const older = bank.filter((card) => !recent.has(phraseKey(card.p)));
+  const available = fresh.length ? fresh : older.length ? older : bank.length ? bank : LB_PHRASES;
+  const recentCategories = usedCards.slice(-2).map((card) => card.cat);
+  const varied = available.filter((card) => !recentCategories.includes(card.cat));
+  const pool = varied.length ? varied : available;
+  const levelPool = ORDER[s.level].map((level) => pool.filter((card) => card.lv === level)).find((group) => group.length)!;
+  const categories = [...new Set(levelPool.map((card) => card.cat))];
+  const category = categories[Math.floor(ctx.rng() * categories.length)]!;
+  const phrases = [...new Map(levelPool.filter((card) => card.cat === category).map((card) => [phraseKey(card.p), card])).values()];
+  return phrases[Math.floor(ctx.rng() * phrases.length)]!;
 }
 
 function newPuzzle(s: LbState, ctx: LbCtx, custom?: { p: string; cat?: string }): LbState {
+  if (s.adaptive) s = { ...s, level: LEVELS[s.adaptive.level - 1]! };
   let p: string, cat: string, used = s.used;
   if (custom) {
     p = normPhrase(custom.p);
@@ -141,11 +157,12 @@ function newPuzzle(s: LbState, ctx: LbCtx, custom?: { p: string; cat?: string })
   return { ...s, used, p, cat, custom: !!custom, called: [], missed: [], bars: cfgOf(s).bars, turn: s.starter, locked: falses(s), solver: null, res: null, lastHit: null, timer: tMake(s.sec * 1000), phase: 'ready' };
 }
 
-export function createState(players: number, opts: { level?: LbLevel; rounds?: number; sec?: number }, ctx: LbCtx): LbState {
+export function createState(players: number, opts: { level?: LbMode; rounds?: number; sec?: number }, ctx: LbCtx): LbState {
   if (players < 2 || players > 3) throw new Error('Low Battery needs 2 or 3 players');
-  const level = opts.level && LB_CFG[opts.level] ? opts.level : 'medium';
+  const adaptive = opts.level === 'adaptive' ? initialAdaptive : undefined;
+  const level = opts.level && opts.level !== 'adaptive' && LB_CFG[opts.level] ? opts.level : 'medium';
   const base: LbState = {
-    level, rounds: opts.rounds ?? 8, sec: opts.sec ?? 15, r: 0, starter: 0, sudden: false,
+    level, adaptive, rounds: opts.rounds ?? 8, sec: opts.sec ?? 15, r: 0, starter: 0, sudden: false,
     scores: Array.from({ length: players }, () => 0), log: [], used: [],
     phase: 'ready', p: '', cat: '', custom: false, called: [], missed: [], bars: LB_CFG[level].bars, turn: 0,
     locked: Array.from({ length: players }, () => false), solver: null, res: null, lastHit: null, timer: tMake((opts.sec ?? 15) * 1000), winner: null, notice: '',
@@ -164,6 +181,9 @@ export function act(state: LbState, a: LbAction, ctx: LbCtx): LbResult {
   const award = (i: number, n: number, label: string) => {
     if (!n) return;
     s = { ...s, scores: s.scores.map((x, j) => (j === i ? x + n : x)), log: [...s.log, { who: i, n, label }] };
+  };
+  const track = (seat: number, correct: boolean) => {
+    if (s.adaptive && !ctx.computerSeats?.includes(seat)) s = { ...s, adaptive: adapt(s.adaptive, correct) };
   };
   const die = () => {
     s = { ...s, timer: tStop(s.timer, now), res: { who: null }, called: ABC.split(''), phase: 'dead' };
@@ -186,6 +206,7 @@ export function act(state: LbState, a: LbAction, ctx: LbCtx): LbResult {
     case 'tick': {
       if (s.phase !== 'play' || tLeft(s.timer, now) > 0) return done(false);
       sounds.push('lockout');
+      track(s.turn, false);
       drain(`${name(s.turn)} ran out of time.`);
       if (s.phase === 'play') {
         s = { ...s, turn: after(s, s.turn) };
@@ -249,6 +270,7 @@ export function act(state: LbState, a: LbAction, ctx: LbCtx): LbResult {
       s = { ...s, called: [...s.called, ch] };
       const n = [...s.p].filter((c) => c === ch).length;
       if (VOWELS.includes(ch)) award(i, -vowelCost(s), `bought vowel ${ch}`);
+      track(i, n > 0);
       if (n) {
         award(i, n * cfgOf(s).per, `${n}× ${ch}`);
         s = { ...s, lastHit: ch, locked: falses(s) };
@@ -278,6 +300,7 @@ export function act(state: LbState, a: LbAction, ctx: LbCtx): LbResult {
       const who = s.solver;
       const v = solveValue(s);
       award(who, v, `solved ${s.cat}`);
+      track(who, true);
       s = { ...s, timer: tStop(s.timer, now), res: { who, v }, called: ABC.split(''), phase: 'solved' };
       sounds.push('charge');
       return done();
@@ -286,6 +309,7 @@ export function act(state: LbState, a: LbAction, ctx: LbCtx): LbResult {
       if (s.phase !== 'solve' || s.solver === null) return done(false);
       const i = s.solver;
       award(i, -cfgOf(s).v / 2, 'wrong solve');
+      track(i, false);
       sounds.push('wrong');
       s = { ...s, locked: s.locked.map((l, j) => l || j === i), solver: null };
       drain(`${name(i)} is locked out until the next letter lights up.`);

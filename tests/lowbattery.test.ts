@@ -169,6 +169,31 @@ describe('Low Battery', () => {
     expect(fresh.used[0]).toBe(hard[0]);
   });
 
+  it('spreads categories and avoids the last match’s phrases even when the RNG repeats', () => {
+    let s = createState(2, { rounds: 8 }, ctx());
+    const categories = [s.cat];
+    for (let i = 0; i < 7; i++) {
+      s = go(go(s, { kind: 'skip' }), { kind: 'next' });
+      expect(categories.slice(-2)).not.toContain(s.cat);
+      categories.push(s.cat);
+    }
+    const rematch = createState(2, { rounds: 8 }, { ...ctx(), seen: new Set(s.used) });
+    expect(s.used).not.toContain(rematch.used[0]);
+  });
+
+  it('adjusts Adaptive for human hits and misses across phrases', () => {
+    let s = createState(2, { level: 'adaptive', rounds: 5 }, ctx());
+    s = go(s, { kind: 'custom', p: 'BEACH PARTY' });
+    s = go(s, { kind: 'space' });
+    for (const ch of ['B', 'C', 'P']) s = go(s, { kind: 'letter', ch });
+    expect(s.adaptive?.level).toBe(2);
+    s = go(go(s, { kind: 'skip' }), { kind: 'next', custom: { p: 'BEACH PARTY' } });
+    expect(s.level).toBe('challenging');
+    s = go(s, { kind: 'space' });
+    for (const ch of ['X', 'Z', 'Q']) s = go(s, { kind: 'letter', ch });
+    expect(s.adaptive?.level).toBe(1);
+  });
+
   it('at −100 or below a player may not buy a vowel, only call consonants', () => {
     let s = withPhrase('NAP TIME');
     const t = s.turn;

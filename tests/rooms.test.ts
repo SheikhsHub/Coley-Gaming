@@ -335,7 +335,12 @@ describe('online rooms', () => {
         clock.advance(10_000);
         if (s.turnSeat === 0) {
           const moves = rules.legalMoves(s.game, 0);
-          s = ok(await svc.handle('h', { action: 'move', code: v.code, version: s.version, move: moves[moves.length - 1] }));
+          if (!moves.length && s.deadline !== null) {
+            clock.advance(Math.max(0, s.deadline - s.serverNow));
+            s = ok(await svc.handle('h', { action: 'tick', code: v.code }));
+          } else {
+            s = ok(await svc.handle('h', { action: 'move', code: v.code, version: s.version, move: moves[moves.length - 1] }));
+          }
         } else s = ok(await svc.handle('h', { action: 'step', code: v.code }));
       }
       expect(s.phase, game).toBe('over');

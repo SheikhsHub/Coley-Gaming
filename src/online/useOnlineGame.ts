@@ -112,7 +112,7 @@ export function useOnlineGame<S, M>(handle: OnlineHandle, soundFor: (e: GameEven
   useEffect(() => {
     if (view.version <= heard.current) return;
     heard.current = view.version;
-    playEventSounds(view.lastEvents, soundFor);
+    playEventSounds(view.lastEvents, soundFor, view.config.game);
   }, [view.version, view.lastEvents, soundFor]);
 
   // Clock: show the countdown and ask the server to end an expired turn.
@@ -133,7 +133,7 @@ export function useOnlineGame<S, M>(handle: OnlineHandle, soundFor: (e: GameEven
         return;
       }
       const computerTurn = v.turnSeat !== null && seats[v.turnSeat]?.kind === 'computer';
-      if (computerTurn && driver && t >= v.resumeAt && t >= v.serverNow + COMPUTER_MS) {
+      if (computerTurn && driver && t >= v.resumeAt && t >= (v.computerAt ?? v.serverNow + COMPUTER_MS)) {
         lastNudge.current = t;
         void roomCall({ action: 'step', code }).then((r) => r.ok && accept(r.view));
       }

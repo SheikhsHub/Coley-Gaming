@@ -73,7 +73,7 @@ export function LudiScreen({
       element.querySelector<HTMLElement>(`[data-ludi-piece="${player}-${token}"]`);
     const token = findPiece(seat, piece);
     if (!token || !token.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      play(landingSound);
+      play(landingSound, 'ludi');
       return;
     }
     const arm = s.arms[seat]!;
@@ -88,7 +88,7 @@ export function LudiScreen({
       ], CAPTURE_HOP_MS, duration));
     }
     setMoving(seat);
-    const sound = window.setTimeout(() => play(landingSound), duration);
+    const sound = window.setTimeout(() => play(landingSound, 'ludi'), duration);
     const finish = window.setTimeout(() => {
       token.classList.remove('hopping');
       animations.forEach((animation) => animation.cancel());
@@ -154,7 +154,7 @@ export function LudiScreen({
         <h1>Ludi</h1>
       </div>
       <PlayerBar profiles={profiles} seats={seats} mySeat={online?.mySeat} active={moving ?? game.seat} badges={badges} />
-      <TurnTimer remaining={waiting ? null : game.remaining} total={turnSeconds * 1000} />
+      <TurnTimer boardPulse remaining={waiting ? null : game.remaining} total={turnSeconds * 1000} />
       {(!over || waiting) && <p className="turn-line" aria-live="polite">{line}</p>}
       {!waiting && <ResultPanel status={game.session.status} profiles={profiles} onAgain={game.restart} onExit={onExit} />}
       <div className="board-wrap">

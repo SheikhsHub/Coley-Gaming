@@ -37,7 +37,7 @@
 .strategy-square:focus-visible, .strategy-square[aria-pressed="true"] { outline: 3px solid #2a4266; outline-offset: -3px; }
 .strategy-square.legal::after { content: ''; position: absolute; inset: 38%; border-radius: 50%; background: #232b358c; pointer-events: none; }
 .strategy-square.legal:has(.strategy-chess-piece)::after { inset: 5%; border: 2px solid #232b35; background: transparent; }
-.strategy-chess-piece { line-height: 1; color: #241a16; font-family: 'Apple Symbols', 'Segoe UI Symbol', serif; }
+.strategy-chess-piece { line-height: 1; color: #241a16; font-family: 'Apple Symbols', 'Segoe UI Symbol', 'DejaVu Sans', 'Noto Sans Symbols 2', serif; }
 .strategy-chess-piece.side-w { color: #fff8e8; -webkit-text-stroke: 1px #35241c; }
 .poker-cards { display: flex; gap: 5px; flex-wrap: wrap; }
 .poker-seats { margin: 12px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
@@ -136,3 +136,23 @@
   min-height: 44px; width: 100%; padding-inline: 12px; border-radius: 10px;
   border: 1px solid var(--line-strong); background: var(--card-2); color: var(--ink); font: inherit;
 }
+
+/* Chess in house colours: four boards, eight piece colours, chosen at setup. */
+.strategy-chess-board { position: relative; border-color: #25242a; }
+.strategy-square.light { background: var(--sq-light, #f4f1ea); color: #25242a; }
+.strategy-square.dark { background: var(--sq-dark, #3a3940); color: #f4f1ea; }
+.strategy-square.last { box-shadow: inset 0 0 0 3px #f9d873; }
+.strategy-chess-piece.side-w { color: var(--pc-w, #fffaf0); -webkit-text-stroke: 1.2px var(--pc-w-edge, #25242a); }
+.strategy-chess-piece.side-b { color: var(--pc-b, #1b1a1f); -webkit-text-stroke: 1.2px var(--pc-b-edge, #f4f1ea); }
+.strategy-square:focus-visible, .strategy-square[aria-pressed="true"] { outline: 3px solid #f9d873; outline-offset: -3px; }
+.strategy-square.legal::after { background: #f9d873cc; box-shadow: 0 0 0 2px #25242a66; }
+.strategy-square.legal:has(.strategy-chess-piece)::after { border-color: #f9d873; background: transparent; box-shadow: none; }
+.strategy-chess-board .board-stamp { opacity: .14; filter: grayscale(1) contrast(1.4); mix-blend-mode: normal; }
+.chess-look { display: grid; gap: 10px; }
+.chess-swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.chess-board-swatch { width: 52px; height: 52px; padding: 0; border-radius: 10px; border: 2px solid var(--line); background-size: 50% 50% !important; }
+.chess-board-swatch[aria-pressed="true"] { outline: 3px solid #e8478b; outline-offset: 2px; }
+.chess-piece-row { display: grid; gap: 4px; font-size: .85rem; font-weight: 700; }
+.chess-piece-swatch { width: 38px; height: 38px; padding: 0; border-radius: 50%; border: 2px solid var(--line); background: #ece9ef; font-size: 1.5rem; line-height: 1; font-family: 'Apple Symbols', 'Segoe UI Symbol', 'DejaVu Sans', 'Noto Sans Symbols 2', serif; }
+.chess-piece-swatch[aria-pressed="true"] { border-color: #25242a; box-shadow: 0 0 0 3px #f9d873; }
+.chess-piece-swatch:disabled { opacity: .25; }

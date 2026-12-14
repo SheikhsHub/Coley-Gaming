@@ -95,7 +95,7 @@ export function UtttScreen({
         <button className="ghost" onClick={onExit}>
           ← Games
         </button>
-        <h1>{s.mode === 'nine' ? 'Ultimate Tic Tac Toe' : 'Four in a Row'}</h1>
+        <h1>{s.mode === 'nine' ? 'Ultimate Tic Tac Toe' : 'Ultimate Tic Tac Toe · Big Board'}</h1>
       </div>
       <PlayerBar profiles={profiles} seats={seats} active={over ? null : game.seat} badges={badges} mySeat={online?.mySeat} />
       <TurnTimer boardPulse remaining={game.remaining} total={turnSeconds * 1000} />

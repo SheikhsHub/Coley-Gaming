@@ -56,9 +56,7 @@ export function PlayerBar({
           </span>
           <span className="chip-text">
             <span className="chip-name">{p.name}</span>
-            <span className="chip-sub">
-              {seats[i]?.kind === 'computer' ? computerLabel(seats[i].level) : 'Person'}
-            </span>
+            {seats[i]?.kind === 'computer' && <span className="chip-sub">{computerLabel(seats[i].level)}</span>}
             {badges[i] && <span className="chip-badge">{badges[i]}</span>}
             {active === i && <span className="chip-turn">{label(i)}</span>}
           </span>

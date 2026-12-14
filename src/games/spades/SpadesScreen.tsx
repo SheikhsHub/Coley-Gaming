@@ -72,9 +72,9 @@ export function HandSummary({ r, profiles }: { r: HandResult; profiles: PlayerPr
 const TIPS_KEY = 'coley-gaming.spades-tips';
 function readTips(): boolean {
   try {
-    return localStorage.getItem(TIPS_KEY) !== '0';
+    return localStorage.getItem(TIPS_KEY) === '1'; // off until a player turns it on: the table stays clean
   } catch {
-    return true;
+    return false;
   }
 }
 

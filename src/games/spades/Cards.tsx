@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { BrandMark } from '../../ui/Logo';
 import { SUIT_SYMBOL, cardName, rankOf, suitOf, type Card } from './rules';
 
 const red = (c: Card) => c === 'BJ' || ['H', 'D'].includes(suitOf(c));
@@ -36,6 +37,13 @@ export function CardFace({
   );
 }
 
+/** Our own deck: black back, a fine heather border, the All Here table in the middle. Every card game shares it. */
 export function CardBack({ small = true }: { small?: boolean }) {
-  return <span className={`sp-card back ${small ? 'small' : ''}`} aria-hidden />;
+  return (
+    <span className={`sp-card back ${small ? 'small' : ''}`} aria-hidden>
+      <span className="sp-back-mark">
+        <BrandMark size="100%" />
+      </span>
+    </span>
+  );
 }

@@ -1,3 +1,4 @@
+import { BoardStamp } from '../../ui/BoardStamp';
 import { useEffect, useState } from 'react';
 import { Chess, type PieceSymbol, type Square } from 'chess.js';
 import { cryptoRng } from '../../engine/rng';
@@ -6,6 +7,8 @@ import { OpponentPicker } from '../../ui/ComputerOptions';
 import { chooseChessMove } from './computer';
 import { play } from '../../ui/sound';
 import { opponent, rewardMove, startChessClock, switchChessClock, timeLeft, type ChessClock, type ChessMode, type Side } from './clock';
+import { BOARDS, PIECE_COLOURS, boardOf, loadLook, pieceOf, saveLook, type ChessLook } from './looks';
+import type { CSSProperties } from 'react';
 import '../experienced.css';
 
 const MODES = [
@@ -14,9 +17,10 @@ const MODES = [
   { id: 'press', title: 'Chess Press', note: 'Start with 5 minutes. Each move adds 30 seconds. A capture adds another minute.' },
 ] as const;
 const SIDES: Side[] = ['w', 'b'];
-const NAMES = { w: 'White', b: 'Black' };
+let NAMES: Record<Side, string> = { w: 'White', b: 'Black' };
 const PIECES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
-const GLYPHS = { p: '♟', n: '♞', b: '♝', r: '♜', q: '♛', k: '♚' };
+// \uFE0E asks for the plain text glyph, so phones never swap in a colour emoji that ignores the piece colour.
+const GLYPHS = { p: '♟\uFE0E', n: '♞\uFE0E', b: '♝\uFE0E', r: '♜\uFE0E', q: '♛\uFE0E', k: '♚\uFE0E' };
 const PROMOTIONS: PieceSymbol[] = ['q', 'r', 'b', 'n'];
 
 function minutesSeconds(milliseconds: number) {
@@ -48,6 +52,14 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
   const [promotion, setPromotion] = useState<Square | null>(null);
   const [award, setAward] = useState('');
   const [notation, setNotation] = useState('');
+  const [look, setLookState] = useState<ChessLook>(loadLook);
+  const setLook = (next: ChessLook) => { setLookState(next); saveLook(next); };
+  NAMES = { w: pieceOf(look.w).name, b: pieceOf(look.b).name };
+  const boardStyle = {
+    '--sq-light': boardOf(look.board).light, '--sq-dark': boardOf(look.board).dark,
+    '--pc-w': pieceOf(look.w).fill, '--pc-w-edge': pieceOf(look.w).edge,
+    '--pc-b': pieceOf(look.b).fill, '--pc-b-edge': pieceOf(look.b).edge,
+  } as CSSProperties;
   const timed = mode !== 'classic';
   const computerTurn = level !== null && game.turn() === 'b';
   const modeTitle = MODES.find((entry) => entry.id === mode)!.title;
@@ -169,6 +181,29 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
               <button key={n} className="chip" type="button" aria-pressed={minutes === n} onClick={() => setMinutes(n as 10 | 15)}>{n} minutes</button>
             ))}
           </fieldset>}
+          <fieldset className="strategy-options chess-look">
+            <legend>Board</legend>
+            <div className="chess-swatches">
+              {BOARDS.map((b) => (
+                <button key={b.id} type="button" className="chess-board-swatch" aria-pressed={look.board === b.id} aria-label={b.name} title={b.name}
+                  style={{ background: `conic-gradient(${b.dark} 0 25%, ${b.light} 0 50%, ${b.dark} 0 75%, ${b.light} 0)` }}
+                  onClick={() => setLook({ ...look, board: b.id })} />
+              ))}
+            </div>
+            {(['w', 'b'] as const).map((side) => (
+              <div key={side} className="chess-piece-row">
+                <span>{side === 'w' ? 'Moves first' : level ? 'Computer' : 'Moves second'}</span>
+                <div className="chess-swatches">
+                  {PIECE_COLOURS.map((c) => (
+                    <button key={c.id} type="button" className="chess-piece-swatch" aria-label={`${side === 'w' ? 'First' : 'Second'} player: ${c.name}`} title={c.name}
+                      aria-pressed={look[side] === c.id} disabled={look[side === 'w' ? 'b' : 'w'] === c.id}
+                      style={{ color: c.fill, WebkitTextStroke: `1px ${c.edge}` } as CSSProperties}
+                      onClick={() => setLook({ ...look, [side]: c.id })}>{'♚\uFE0E'}</button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </fieldset>
           <button className="primary strategy-start" onClick={start}>Start {mode === 'classic' ? 'Classic' : modeTitle}</button>
         </section>
       </main>
@@ -191,7 +226,7 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
           return (
             <button className={`strategy-clock${active ? ' active' : ''}${pressable ? ' handoff' : ''}${low ? ' low' : ''}`} key={side} disabled={!pressable}
               aria-label={pressable ? `Switch clock after ${NAMES[side]} moves` : undefined} onClick={handoff}>
-              <span className="strategy-clock-side">{side === 'b' && level ? 'Black · Computer' : NAMES[side]}<span aria-hidden>{pressable ? '↪' : active ? '●' : ''}</span></span>
+              <span className="strategy-clock-side">{side === 'b' && level ? `${NAMES.b} · Computer` : NAMES[side]}<span aria-hidden>{pressable ? '↪' : active ? '●' : ''}</span></span>
               <strong>{minutesSeconds(remaining)}</strong>
               <span className="strategy-clock-state">{pressable ? 'Tap to switch' : low ? 'Time running low' : active ? 'On the clock' : 'Waiting'}</span>
             </button>
@@ -204,7 +239,8 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
           ? <span className="strategy-award">{award}</span>
           : game.isCheck() && !pendingSwitch && <span className="strategy-check">Check</span>)}
       </div>
-      <div className="strategy-chess-board" aria-label="Chess board">
+      <div className="strategy-chess-board" aria-label="Chess board" style={boardStyle}>
+        <BoardStamp size="24%" />
         {game.board().flatMap((row, rank) => row.map((piece, file) => {
           const square = `${'abcdefgh'[file]}${8 - rank}` as Square;
           const target = targets.some((item) => item.to === square);

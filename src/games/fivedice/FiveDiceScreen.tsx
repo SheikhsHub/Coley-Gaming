@@ -67,7 +67,7 @@ export function FiveDiceScreen({ profiles, seats, timerOn, turnSeconds, onExit, 
           {SCORE_CARDS.map((row, i) => (
             <button key={row.name} className={`five-score${canScore && card[i] === null && potentials[i] === bestPotential && bestPotential > 0 ? ' best' : ''}${canScore && card[i] === null && potentials[i] === 0 ? ' zero' : ''}`} disabled={!canScore || card[i] !== null}
               onClick={() => game.humanMove(s.turn, { kind: 'score', row: i })}>
-              <span><strong>{row.name}</strong><small>{row.detail}</small></span>
+              <span title={row.detail}><strong>{row.name}</strong></span>
               <b>{card[i] ?? (canScore ? row.score(s.dice) : '—')}</b>
             </button>
           ))}

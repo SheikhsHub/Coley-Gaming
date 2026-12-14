@@ -7,6 +7,7 @@ import type { SoundName } from '../../ui/sound';
 import { useGame, type OnlineHandle } from '../../online/useGame';
 import { SketchCanvas, Tools } from './Canvas';
 import { COUNTDOWN_MS, ROUND_MS, drawerEarned, type Stroke } from './rules';
+import { PLAYER_COLOURS } from '../../ui/players';
 import { Countdown, LastTen, PassScreen, buzz } from './RoundFx';
 import { MAX_GUESS, fromStroke, sketchRoomOptions, sketchRoomRules, toStroke, type RoomStroke, type SketchRoomMove, type SketchRoomState } from './room';
 
@@ -151,7 +152,7 @@ export function SketchRoomScreen({
       </ResultPanel>
 
       {s.phase === 'reveal' && drawing && seenTurn !== turnId && (
-        <PassScreen profile={profiles[me]!} title="Your turn to draw," note="Your word is next. Keep it hidden." onReady={() => setSeenTurn(turnId)} />
+        <PassScreen profile={profiles[me]!} title="Your turn to draw," note="Keep your word hidden." button="Show my word" onReady={() => setSeenTurn(turnId)} />
       )}
       {s.phase === 'reveal' &&
         (drawing ? (
@@ -322,7 +323,7 @@ export function SketchRoomScreen({
           <p className="sk-label">{s.ended === 'time' ? "Time's up! The word was" : 'The word was'}</p>
           <p className="sk-word">{s.word}</p>
           <SketchCanvas strokes={shown} disabled />
-          <ul className="sk-round">
+          <ul className="sk-round sk-round-big">
             {s.correct.length === 0 && <li>Nobody got it this time.</li>}
             {s.correct.map((c) => (
               <li key={c.seat}>
@@ -336,8 +337,8 @@ export function SketchRoomScreen({
             )}
           </ul>
           {s.feed.length > 0 && (
-            <div className="sk-round-feed">
-              <p className="sk-label">Guess history</p>
+            <details className="sk-round-feed">
+              <summary className="sk-label">Guesses</summary>
               <ul className="sk-feed">
                 {s.feed
                   .slice(-8)
@@ -349,13 +350,24 @@ export function SketchRoomScreen({
                     </li>
                   ))}
               </ul>
-            </div>
+            </details>
           )}
-          <button className="primary sk-passbtn" onClick={() => send({ type: 'next' })}>
-            {s.round >= s.totalRounds ? 'See final scores' : (s.drawer + 1) % s.players === me ? 'Your turn to draw →' : `Next up: ${name((s.drawer + 1) % s.players)} draws →`}
-          </button>
         </section>
       )}
+      {s.phase === 'roundEnd' && (() => {
+        // Everyone is on their own phone: one big bar on every screen moves the game to the next turn.
+        const last = s.round >= s.totalRounds;
+        const nextSeat = (s.drawer + 1) % s.players;
+        const colour = PLAYER_COLOURS.find((c) => c.id === profiles[nextSeat]?.colour)?.hex ?? '#25242a';
+        return (
+          <div className="sk-nextbar" style={{ ['--next' as string]: last ? '#25242a' : colour }}>
+            <span className="sk-nextbar-label">{last ? 'Last round done' : 'Next turn'}</span>
+            <button className="sk-nextbar-btn" onClick={() => send({ type: 'next' })}>
+              {last ? 'See final scores' : nextSeat === me ? 'My turn to draw →' : `${name(nextSeat)} draws next →`}
+            </button>
+          </div>
+        );
+      })()}
 
       {s.phase === 'over' && <SketchCanvas strokes={shown} disabled />}
     </main>

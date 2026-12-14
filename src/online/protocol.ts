@@ -80,6 +80,8 @@ export interface SeatView<S = unknown> {
   lock: { hash: string; secret: string | null; map: number[] | null } | null;
   /** Server clock when this view was made; lets the browser correct its own clock. */
   serverNow: number;
+  /** Who left the room recently, newest last, so every phone can say so. */
+  departed?: { name: string; at: number }[];
 }
 
 export type RoomRequest =
@@ -92,6 +94,8 @@ export type RoomRequest =
   | { action: 'view'; code: string }
   | { action: 'identity'; code: string; icon: PlayerProfile['icon']; colour: PlayerProfile['colour'] }
   | { action: 'start'; code: string }
+  /** Leave the room for good: the seat goes, and everyone is told. */
+  | { action: 'leave'; code: string }
   /** Ends the current game; everyone returns to the room lobby. */
   | { action: 'lobby'; code: string }
   /** In the lobby: choose another game for the same people. */

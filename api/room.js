@@ -50342,7 +50342,8 @@ function viewFor(room, seat, now) {
 			secret: over ? room.lock.secret : null,
 			map: over ? room.lock.map : null
 		} : null,
-		serverNow: now
+		serverNow: now,
+		...room.departed?.length ? { departed: room.departed } : {}
 	};
 }
 function allViews(room, now) {
@@ -50544,6 +50545,97 @@ function createRoomService(store, deps = {
 						}
 					};
 				});
+				case "leave":
+					for (let attempt = 0; attempt < 4; attempt++) {
+						const room = await load(req.code);
+						const now = deps.now();
+						const me = memberOf(room, userId);
+						if (!me) return {
+							ok: true,
+							view: viewFor(room, -1, now)
+						};
+						const departed = [...room.departed ?? [], {
+							name: me.name,
+							at: now
+						}].slice(-3);
+						let next;
+						if (isTableSeat(me.seat)) next = {
+							...room,
+							members: room.members.filter((m) => m.userId !== userId),
+							departed
+						};
+						else {
+							const seats = room.config.seats.filter((_, i) => i !== me.seat);
+							const profiles = room.config.profiles.filter((_, i) => i !== me.seat);
+							const members = room.members.filter((m) => m.userId !== userId).map((m) => !isTableSeat(m.seat) && m.seat > me.seat ? {
+								...m,
+								seat: m.seat - 1
+							} : m);
+							const midGame = room.phase !== "lobby";
+							next = {
+								...room,
+								config: {
+									...room.config,
+									seats: seats.length ? seats : room.config.seats.slice(0, 1),
+									profiles: profiles.length ? profiles : room.config.profiles.slice(0, 1)
+								},
+								members,
+								departed,
+								...midGame ? {
+									sketchPromptHistory: sketchHistory(room),
+									lowBatteryHistory: lowBatteryHistory(room),
+									phase: "lobby",
+									session: null,
+									lock: null,
+									resumeAt: now
+								} : {}
+							};
+						}
+						if (!isTableSeat(me.seat) && !isOpenRoom(next.config)) {
+							const computer = room.config.seats.find((s) => s !== "remote");
+							try {
+								next = {
+									...next,
+									...switchConfig(next, {
+										...next.config,
+										computerLevel: computer
+									})
+								};
+							} catch {
+								const people = playersOf(next.members).sort((a, b) => a.seat - b.seat);
+								next = {
+									...next,
+									config: {
+										...next.config,
+										game: OPEN_ROOM,
+										seats: people.map(() => "remote"),
+										profiles: people.map((m) => next.config.profiles[m.seat])
+									},
+									members: [...people.map((m, i) => ({
+										...m,
+										seat: i
+									})), ...tablesOf(next.members)]
+								};
+							}
+						}
+						if (room.host === userId) {
+							const heir = playersOf(next.members).sort((a, b) => a.seat - b.seat)[0] ?? next.members[0];
+							if (heir) next = {
+								...next,
+								host: heir.userId
+							};
+						}
+						const saved = {
+							...next,
+							version: room.version + 1,
+							updatedAt: now
+						};
+						if (await store.save(saved, room.version, allViews(saved, now))) return {
+							ok: true,
+							view: viewFor(saved, -1, now)
+						};
+					}
+					return fail("The room is busy. Try again.");
 				case "start": return await mutate(req.code, userId, async (room, now) => {
 					memberOf(room, userId) ?? fail("You are not in this room.");
 					if (room.phase === "playing") return null;

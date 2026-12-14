@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameEvent, Seat } from '../../engine/types';
 import type { SeatController } from '../../engine/session';
-import { ResultPanel, TurnTag, TurnTimer, seatStyle, turnLabel } from '../../ui/GameChrome';
+import { ResultPanel, TurnTimer, seatStyle, turnLabel } from '../../ui/GameChrome';
 import { Icon } from '../../ui/Icon';
 import type { PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
@@ -23,7 +23,8 @@ export function soundFor(e: GameEvent): SoundName | null {
   }
 }
 
-function describe(a: Ask, names: string[]): string {
+/** Full sentence for screen readers and tests. */
+export function describeAsk(a: Ask, names: string[]): string {
   const asked = `${names[a.seat]} asked ${names[a.target]} for ${rankName(a.rank)}`;
   if (a.got > 0) return `${asked} and got ${a.got === 1 ? 'one' : a.got}.`;
   return a.lucky ? `${asked}. Go fish! Caught one from the pond.` : `${asked}. Go fish!`;
@@ -78,7 +79,7 @@ export function GoFishScreen({
     if (g && g.rank === rankOf(c)) g.cards.push(c);
     else groups.push({ rank: rankOf(c), cards: [c] });
   }
-  const recent = s.log.slice(-3).reverse();
+  const last = s.log.length ? s.log[s.log.length - 1]! : null;
   const hideHand = curtainFor !== null || (shared && lastViewer.current === null);
 
   return (
@@ -105,15 +106,17 @@ export function GoFishScreen({
                 }}
                 aria-label={canAsk ? `Ask ${p.name} for ${rankName(rank!)}` : `${p.name}: ${s.hands[i]!.length} cards, ${s.books[i]!.length} books`}
               >
+                {canAsk && <span className="gf-now ask" aria-hidden>ASK</span>}
+                {game.seat === i && !over && <span className="gf-now" aria-hidden>{turnLabel(i, seats, online?.mySeat) === 'Your turn' ? 'YOU' : 'TURN'}</span>}
                 <span className="seat-badge small">
                   <Icon id={p.icon} size={20} />
                 </span>
                 <span className="gf-seat-text">
-                  <span className="chip-name">{canAsk ? `Ask ${p.name}` : p.name}</span>
-                  <span className="chip-sub">
-                    {s.hands[i]!.length} cards · {s.books[i]!.length} {s.books[i]!.length === 1 ? 'book' : 'books'}
+                  <span className="chip-name">{p.name}</span>
+                  <span className="gf-counts" aria-hidden>
+                    <span className="gf-count-cards">{s.hands[i]!.length}</span>
+                    <span className="gf-count-books">{s.books[i]!.length}</span>
                   </span>
-                  {game.seat === i && !over && <TurnTag text={turnLabel(i, seats, online?.mySeat)} />}
                 </span>
               </button>
             </li>
@@ -128,32 +131,29 @@ export function GoFishScreen({
             ? `Pass the device to ${names[curtainFor]}`
             : myTurn
               ? rank
-                ? `Now tap who to ask for ${rankName(rank)}`
-                : `${names[viewer]}, tap a card to choose what to ask for`
-              : game.isHumanTurn
-                ? `${names[game.seat!]}'s turn`
-                : `${names[game.seat!]} is thinking…`}
+                ? `Ask who for ${rankName(rank)}?`
+                : 'Your turn · pick a card'
+              : `${names[game.seat!]}'s turn`}
       </p>
       <ResultPanel status={game.session.status} profiles={profiles} onAgain={game.restart} onExit={onExit}>
         <p className="result-sub">{profiles.map((p, i) => `${p.name} ${s.books[i]!.length}`).join(' · ')} books</p>
       </ResultPanel>
 
-      {!over && s.log.length > 0 && (() => {
-        const a = s.log[s.log.length - 1]!;
-        return (
-          <p key={s.log.length} className={`gf-splash ${a.got > 0 ? 'got' : 'fish'}`} aria-hidden="true">
-            {a.got > 0 ? `${names[a.target]} hands over ${a.got === 1 ? 'one' : a.got}!` : a.lucky ? 'Go fish… and it’s a match!' : 'Go fish!'}
-          </p>
-        );
-      })()}
+      {/* One clear line for the last ask: who asked whom, for what, and what happened. */}
       <section className="gf-pond" aria-label={`${s.pond.length} cards in the pond`}>
         <span className="gf-pond-pile">
           <CardBack small={false} />
           <span className="sp-count">{s.pond.length}</span>
         </span>
-        <ul className="gf-log" aria-live="polite">
-          {recent.length === 0 ? <li>No one has asked yet.</li> : recent.map((a, k) => <li key={s.log.length - k}>{describe(a, names)}</li>)}
-        </ul>
+        {last ? (
+          <div key={s.log.length} className={`gf-last ${last.got > 0 ? "got" : "fish"}`} aria-live="polite" aria-label={describeAsk(last, names)}>
+            <span className="gf-last-who">{names[last.seat]} → {names[last.target]}</span>
+            <span className="gf-last-rank">{rankName(last.rank)}?</span>
+            <strong className="gf-last-out">{last.got > 0 ? `Got ${last.got === 1 ? 'one' : last.got}!` : last.lucky ? 'Go fish… match!' : 'Go fish!'}</strong>
+          </div>
+        ) : (
+          <p className="gf-last gf-last-empty">Ask for a rank you hold. Four of a kind makes a book.</p>
+        )}
       </section>
 
       {curtainFor !== null && (
@@ -175,9 +175,7 @@ export function GoFishScreen({
 
       {!hideHand && (
         <section className="gf-mine">
-          <h2 className="gf-h">
-            {shared || online ? `${names[viewer]}'s hand` : 'Your hand'} · {hand.length}
-          </h2>
+
           {hand.length === 0 ? (
             <p className="note">No cards right now.</p>
           ) : (
@@ -194,7 +192,7 @@ export function GoFishScreen({
                     aria-pressed={rank === g.rank}
                   >
                     {g.cards.map((c, k) => (
-                      <CardFace key={c} card={c} style={{ marginLeft: k ? -40 : 0 }} />
+                      <CardFace key={c} card={c} style={{ marginLeft: k ? -52 : 0 }} />
                     ))}
                   </button>
                 );
@@ -203,7 +201,7 @@ export function GoFishScreen({
           )}
           {s.books[viewer]!.length > 0 && (
             <p className="gf-books">
-              Books: {s.books[viewer]!.map(rankName).join(', ')}
+              Your books: {s.books[viewer]!.map(rankName).join(', ')}
             </p>
           )}
         </section>

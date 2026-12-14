@@ -58,6 +58,8 @@ export interface RoomRecord {
   sketchPromptHistory?: string[];
   lowBatteryHistory?: string[];
   lock: { hash: string; secret: string; map: number[] } | null;
+  /** Who left recently (kept short), shown to everyone still in the room. */
+  departed?: { name: string; at: number }[];
   /** Computers and timeouts wait until this time. */
   resumeAt: number;
   updatedAt: number;
@@ -209,6 +211,7 @@ export function viewFor(room: RoomRecord, seat: Seat, now: number): SeatView {
     lastEvents: s ? s.lastEvents : [],
     lock: room.lock ? { hash: room.lock.hash, secret: over ? room.lock.secret : null, map: over ? room.lock.map : null } : null,
     serverNow: now,
+    ...(room.departed?.length ? { departed: room.departed } : {}),
   };
 }
 
@@ -374,6 +377,59 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
             const profiles = room.config.profiles.map((p, seat) => seat === me.seat ? { ...p, icon, colour } : p);
             return { ...room, config: { ...room.config, profiles } };
           });
+
+        case 'leave': {
+          for (let attempt = 0; attempt < 4; attempt++) {
+            const room = await load(req.code);
+            const now = deps.now();
+            const me = memberOf(room, userId);
+            // Already gone (a second tap, or a reload after leaving): nothing to do.
+            if (!me) return { ok: true, view: viewFor(room, -1, now) };
+            const departed = [...(room.departed ?? []), { name: me.name, at: now }].slice(-3);
+            let next: RoomRecord;
+            if (isTableSeat(me.seat)) {
+              next = { ...room, members: room.members.filter((m) => m.userId !== userId), departed };
+            } else {
+              // The seat goes and everyone after it moves up one, so nobody waits on an empty chair.
+              const seats = room.config.seats.filter((_, i) => i !== me.seat);
+              const profiles = room.config.profiles.filter((_, i) => i !== me.seat);
+              const members = room.members
+                .filter((m) => m.userId !== userId)
+                .map((m) => (!isTableSeat(m.seat) && m.seat > me.seat ? { ...m, seat: m.seat - 1 } : m));
+              // A game can't carry on with a player missing: everyone goes back to the room together.
+              const midGame = room.phase !== 'lobby';
+              next = {
+                ...room,
+                config: { ...room.config, seats: seats.length ? seats : room.config.seats.slice(0, 1), profiles: profiles.length ? profiles : room.config.profiles.slice(0, 1) },
+                members,
+                departed,
+                ...(midGame ? { sketchPromptHistory: sketchHistory(room), lowBatteryHistory: lowBatteryHistory(room), phase: 'lobby' as const, session: null, lock: null, resumeAt: now } : {}),
+              };
+            }
+            // Re-seat the game for who's left: computers fill up to its minimum, or back to picking a game.
+            if (!isTableSeat(me.seat) && !isOpenRoom(next.config)) {
+              const computer = room.config.seats.find((s) => s !== 'remote');
+              try {
+                next = { ...next, ...switchConfig(next, { ...next.config, computerLevel: computer }) };
+              } catch {
+                const people = playersOf(next.members).sort((a, b) => a.seat - b.seat);
+                next = {
+                  ...next,
+                  config: { ...next.config, game: OPEN_ROOM, seats: people.map(() => 'remote'), profiles: people.map((m) => next.config.profiles[m.seat]!) },
+                  members: [...people.map((m, i) => ({ ...m, seat: i })), ...tablesOf(next.members)],
+                };
+              }
+            }
+            // The host's job passes to the next player in the room.
+            if (room.host === userId) {
+              const heir = playersOf(next.members).sort((a, b) => a.seat - b.seat)[0] ?? next.members[0];
+              if (heir) next = { ...next, host: heir.userId };
+            }
+            const saved: RoomRecord = { ...next, version: room.version + 1, updatedAt: now };
+            if (await store.save(saved, room.version, allViews(saved, now))) return { ok: true, view: viewFor(saved, -1, now) };
+          }
+          return fail('The room is busy. Try again.');
+        }
 
         case 'start':
           return await mutate(req.code, userId, async (room, now) => {

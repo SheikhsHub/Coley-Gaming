@@ -1,3 +1,4 @@
+import { BoardStamp } from '../../ui/BoardStamp';
 import type { CSSProperties } from 'react';
 import { Icon } from '../../ui/Icon';
 import { colourHex, type PlayerProfile } from '../../ui/players';
@@ -67,15 +68,17 @@ function Cell({
 function NineBoard(props: BoardProps & { legal: Set<number> }) {
   const { state, profiles } = props;
   return (
-    <div className="uttt-big" role="grid" aria-label="Ultimate tic tac toe board">
+    <div className={`uttt-big ${state.forced !== null && state.result.kind === 'playing' ? 'focus' : ''}`} role="grid" aria-label="Ultimate tic tac toe board">
       {Array.from({ length: 9 }, (_, b) => {
         const res = state.boards[b];
         const winner = typeof res === 'number' ? profiles[res] : undefined;
-        const active = props.interactive && state.result.kind === 'playing' && res === null && (state.forced === null || state.forced === b);
+        // The board the next move must go in, shown on every turn (the computer's too) so nobody has to hunt for it.
+        const target = state.result.kind === 'playing' && res === null && (state.forced === null || state.forced === b);
+        const active = props.interactive && target;
         return (
           <div
             key={b}
-            className={`uttt-small ${active ? 'active' : ''} ${res !== null ? 'decided' : ''}`}
+            className={`uttt-small ${active ? 'active' : ''} ${target ? 'target' : ''} ${res !== null ? 'decided' : ''}`}
             style={winner ? ({ '--mark': colourHex(winner.colour) } as CSSProperties) : undefined}
           >
             {Array.from({ length: 9 }, (_, c) => (
@@ -94,11 +97,21 @@ function NineBoard(props: BoardProps & { legal: Set<number> }) {
   );
 }
 
+/** The big board in four clear quarters, so it reads at a glance instead of as one flat sheet. */
 function GridBoard(props: BoardProps & { legal: Set<number> }) {
+  const half = GRID / 2;
   return (
-    <div className="uttt-grid" style={{ gridTemplateColumns: `repeat(${GRID}, 1fr)` }} role="grid" aria-label="Four in a row board">
-      {props.state.cells.map((_, i) => (
-        <Cell key={i} cell={i} props={props} legal={props.legal} />
+    <div className="uttt-grid quarters" role="grid" aria-label="Big board">
+      <BoardStamp size="22%" />
+      {[0, 1, 2, 3].map((q) => (
+        <div key={q} className="uttt-quarter" style={{ gridTemplateColumns: `repeat(${half}, 1fr)` }}>
+          {Array.from({ length: half * half }, (_, k) => {
+            const row = Math.floor(q / 2) * half + Math.floor(k / half);
+            const col = (q % 2) * half + (k % half);
+            const cell = row * GRID + col;
+            return <Cell key={cell} cell={cell} props={props} legal={props.legal} />;
+          })}
+        </div>
       ))}
     </div>
   );

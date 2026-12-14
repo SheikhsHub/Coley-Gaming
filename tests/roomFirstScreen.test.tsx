@@ -74,10 +74,16 @@ describe('room-first screens', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Pick a game' }));
     const dialog = screen.getByRole('dialog', { name: 'Pick a game' });
     expect(dialog.textContent).toContain('3 people in the room.');
-    fireEvent.click(screen.getByRole('button', { name: 'Checkers, doesn’t fit this group' }));
-    expect(screen.getByRole('status').textContent).toBe('Checkers is for up to 2 players, and 3 people are in the room. Pick another game; nobody has to leave.');
-    expect((screen.getByRole('button', { name: /^Choose/ }) as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Think Twice' }));
+    // Games that don't fit are tucked into one line with their player counts, not mixed into the list.
+    expect(dialog.querySelector('.gp-unfit')!.textContent).toContain('Not for 3 people');
+    expect(dialog.querySelector('.gp-unfit')!.textContent).toContain('Checkers · 2 players');
+    expect(screen.queryByRole('button', { name: /^Checkers/ })).toBeNull();
+    expect((screen.getByRole('button', { name: 'Tap a game above' }) as HTMLButtonElement).disabled).toBe(true);
+    // Think Twice appears once; its modes come on its own page.
+    expect(screen.getAllByRole('button', { name: /^Think Twice/ })).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: /^Think Twice/ }));
+    expect(screen.getByRole('button', { name: 'Riddles' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '‹ All games' })).toBeTruthy();
     await act(async () => void fireEvent.click(screen.getByRole('button', { name: /^Choose/ })));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByRole('heading', { name: 'Think Twice' })).toBeTruthy();

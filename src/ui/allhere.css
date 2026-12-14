@@ -2170,3 +2170,20 @@ h1, h2,
 .hl-grid-share i { width: 26px; height: 26px; border-radius: 6px; }
 @media (prefers-reduced-motion: reduce) { .hl-shake, .hl-daily-group { animation: none; } }
 @keyframes ah-bump { 0% { transform: scale(.6); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+
+/* Room game picker: grouped tiles, then one game's options on its own page. */
+.gp-group { margin: 12px 0 4px; }
+.gp-group h3 { margin: 0 0 8px; font-size: .78rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--grey, #6b6872); }
+.gp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gp-tile { display: grid; gap: 2px; justify-items: start; min-height: 58px; padding: 10px 12px; border-radius: 14px; border: 1.5px solid #e4e0d8; background: #fff; text-align: left; }
+.gp-tile strong { font-size: .95rem; line-height: 1.2; }
+.gp-tile small { font-size: .74rem; color: var(--grey, #6b6872); font-weight: 700; }
+.gp-tile.on { border-color: #25242a; box-shadow: inset 0 0 0 1.5px #25242a; }
+.gp-unfit { margin: 14px 0 4px; font-size: .88rem; color: var(--grey, #6b6872); }
+.gp-unfit summary { cursor: pointer; font-weight: 800; }
+.gp-unfit ul { margin: 6px 0 0; padding-left: 18px; }
+.gp-back { padding-left: 0; font-weight: 800; }
+.gp-name { margin: 2px 0 4px; font-family: 'Fraunces', Georgia, serif; font-size: 1.6rem; }
+.wr-leave { color: #a13d65; font-weight: 800; }
+.wr-leave-yes { background: #a13d65; }
+.wr-departed { margin: 8px 0; padding: 10px 14px; border-radius: 12px; background: #fde4ef; color: #7a1d47; font-weight: 800; text-align: center; animation: rm-in .3s ease-out; }

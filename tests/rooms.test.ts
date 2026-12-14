@@ -537,3 +537,48 @@ describe('online rooms', () => {
     expect(s.status.kind).toBe('won');
   });
 });
+
+describe('leaving a room', () => {
+  it('removes the seat, passes the host on, renumbers the rest and tells everyone', async () => {
+    const { svc } = setup();
+    const v = ok(await svc.handle('a', { action: 'open', name: 'Ana' }));
+    ok(await svc.handle('b', { action: 'join', code: v.code, name: 'Bo' }));
+    ok(await svc.handle('c', { action: 'join', code: v.code, name: 'Cy' }));
+    expect((await svc.handle('a', { action: 'leave', code: v.code })).ok).toBe(true);
+    const b = ok(await svc.handle('b', { action: 'view', code: v.code }));
+    expect(b.members.map((m) => [m.name, m.seat])).toEqual([['Bo', 0], ['Cy', 1]]);
+    expect(b.host).toBe('b');
+    expect(b.seat).toBe(0);
+    expect(b.departed?.at(-1)?.name).toBe('Ana');
+    expect(b.config.seats).toHaveLength(2);
+    // Leaving twice is harmless; a leaver can come back with the code.
+    expect((await svc.handle('a', { action: 'leave', code: v.code })).ok).toBe(true);
+    expect((await svc.handle('a', { action: 'view', code: v.code })).ok).toBe(false);
+    ok(await svc.handle('a', { action: 'join', code: v.code, name: 'Ana' }));
+  });
+
+  it('mid-game, sends everyone back to the room and keeps the game seated', async () => {
+    const { svc } = setup();
+    const v = ok(await svc.handle('a', { action: 'create', config: config('ludi', ['remote', 'remote', 'remote']), name: 'A' }));
+    ok(await svc.handle('b', { action: 'join', code: v.code, name: 'B' }));
+    ok(await svc.handle('c', { action: 'join', code: v.code, name: 'C' }));
+    ok(await svc.handle('a', { action: 'start', code: v.code }));
+    ok(await svc.handle('b', { action: 'leave', code: v.code }));
+    const a = ok(await svc.handle('a', { action: 'view', code: v.code }));
+    expect(a.phase).toBe('lobby');
+    expect(a.config.game).toBe('ludi');
+    expect(a.members.map((m) => m.name)).toEqual(['A', 'C']);
+    expect(a.departed?.at(-1)?.name).toBe('B');
+    ok(await svc.handle('a', { action: 'start', code: v.code }));
+  });
+
+  it('a people-only game too small after someone leaves goes back to picking a game', async () => {
+    const { svc } = setup();
+    const v = ok(await svc.handle('a', { action: 'create', config: config('sketch', ['remote', 'remote']), name: 'A' }));
+    ok(await svc.handle('b', { action: 'join', code: v.code, name: 'B' }));
+    ok(await svc.handle('b', { action: 'leave', code: v.code }));
+    const a = ok(await svc.handle('a', { action: 'view', code: v.code }));
+    expect(a.config.game).not.toBe('sketch');
+    expect(a.members).toHaveLength(1);
+  });
+});

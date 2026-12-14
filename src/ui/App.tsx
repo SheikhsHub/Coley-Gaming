@@ -14,7 +14,8 @@ import { StashScreen, FiveDiceScreen, SolitaireScreen, GameLoader, UtttScreen, U
 import { Setup, type SetupResult } from './Setup';
 
 const DailyLink = lazy(() => import('../games/hiddenlink/DailyLink').then((m) => ({ default: m.DailyLink })));
-import { RulesSheet } from './RulesSheet';
+import { RulesSheet, markRulesSeen, seenRules } from './RulesSheet';
+import { QUICK_RULES } from '../games/quickRules';
 import { StatsSheet } from './Stats';
 import { JoinRoom, RoomEntry, RoomScreen, normaliseCode, roomConfig, savedRoom } from './RoomScreen';
 import { isMuted, play, primeSound, setMuted } from './sound';
@@ -101,6 +102,12 @@ export function App() {
       : screen.name === 'room'
         ? gameById(roomGame ?? screen.view.config.game)
         : undefined;
+  // The first time this phone opens a game, show How to play once, with a "Got it". After that it lives behind "?".
+  const [introFor, setIntroFor] = useState<string | null>(null);
+  useEffect(() => {
+    if (!rulesGame || import.meta.env.MODE === 'test' || !QUICK_RULES[rulesGame.id]) return;
+    if (!seenRules().includes(rulesGame.id)) setIntroFor(rulesGame.id);
+  }, [rulesGame?.id]);
   const toSetup = (game: GameInfo) => {
     if (game.id === 'solitaire') {
       setScreen({ name: 'play', game, round: Date.now(), setup: { profiles: [defaultProfile(0)], seats: [{ kind: 'human' }], timerOn: false } });
@@ -177,6 +184,9 @@ export function App() {
         </button>
       )}
       {rulesOpen && rulesGame && <RulesSheet gameId={rulesGame.id} title={rulesGame.name} onClose={() => setRulesOpen(false)} />}
+      {!rulesOpen && rulesGame && introFor === rulesGame.id && (
+        <RulesSheet gameId={rulesGame.id} title={rulesGame.name} intro onClose={() => { markRulesSeen(rulesGame.id); setIntroFor(null); }} />
+      )}
       {screen.name === 'lobby' && <Lobby intro={screen.intro} onPick={toSetup} onDailyLink={() => setScreen({ name: 'dailylink' })} onCreateRoom={onlineAvailable ? () => setScreen({ name: 'create' }) : undefined} onJoin={onlineAvailable ? () => setScreen({ name: 'join' }) : undefined} onStats={onlineAvailable ? () => setStatsOpen(true) : undefined} />}
       {statsOpen && <StatsSheet onClose={() => setStatsOpen(false)} />}
       {screen.name === 'create' && <RoomEntry intro={screen.intro} prefillName={screen.prefillName} dash={screen.dash}

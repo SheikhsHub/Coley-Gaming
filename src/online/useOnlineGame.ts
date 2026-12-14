@@ -47,8 +47,14 @@ export function useRoomView(code: string, mySeat: Seat, initial: SeatView, onVie
   const offset = useRef(initial.serverNow - Date.now());
   const latest = useRef(initial);
 
+  const resync = useRef<() => void>(() => {});
   const accept = useCallback(
-    (v: SeatView) => {
+    (v: SeatView, own = false) => {
+      // Seats renumber when someone leaves: a push for another seat is never shown; fetch our own view instead.
+      if (!own && v.seat !== mySeat) {
+        resync.current();
+        return;
+      }
       if (v.code !== code || v.version < latest.current.version) return;
       if (v.version === latest.current.version && v.serverNow <= latest.current.serverNow) return;
       offset.current = v.serverNow - Date.now();
@@ -56,14 +62,15 @@ export function useRoomView(code: string, mySeat: Seat, initial: SeatView, onVie
       setView(v);
       onView?.(v);
     },
-    [code, onView],
+    [code, onView, mySeat],
   );
 
   const refresh = useCallback(async () => {
     const r = await roomCall({ action: 'view', code });
-    if (r.ok) accept(r.view);
+    if (r.ok) accept(r.view, true);
     return r;
   }, [code, accept]);
+  resync.current = () => void refresh();
 
   useEffect(() => {
     let stop: (() => void) | null = null;

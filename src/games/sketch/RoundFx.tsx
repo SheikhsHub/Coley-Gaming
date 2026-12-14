@@ -44,11 +44,12 @@ export function LastTen({ msLeft }: { msLeft: number }) {
 }
 
 /** The whole screen says who has the phone next, so nobody forgets to pass it. */
-export function PassScreen({ profile, onReady, title = 'Pass the phone to', note = 'Everyone else, look away.' }: {
+export function PassScreen({ profile, onReady, title = 'Pass the phone to', note = 'Everyone else, look away.', button }: {
   profile: PlayerProfile;
   onReady: () => void;
   title?: string;
   note?: string;
+  button?: string;
 }) {
   const colour = PLAYER_COLOURS.find((c) => c.id === profile.colour)?.hex ?? '#25242a';
   useEffect(() => buzz([80, 60, 80]), []);
@@ -56,9 +57,9 @@ export function PassScreen({ profile, onReady, title = 'Pass the phone to', note
     <div className="sk-pass" style={{ ['--pass' as string]: colour }} role="dialog" aria-modal="true" aria-label={`${title} ${profile.name}`}>
       <span className="sk-pass-label">{title}</span>
       <strong className="sk-pass-name">{profile.name}</strong>
-      <span className="sk-pass-arrow" aria-hidden="true">→</span>
+      {!button && <span className="sk-pass-arrow" aria-hidden="true">→</span>}
       <p>{note}</p>
-      <button className="primary" onClick={onReady}>I’m {profile.name} — show my word</button>
+      <button className="primary" onClick={onReady}>{button ?? `I’m ${profile.name} — show my word`}</button>
     </div>
   );
 }

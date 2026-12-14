@@ -265,8 +265,6 @@ fieldset.row legend { float: left; margin-right: 8px; font-weight: 700; }
 
 .uttt-grid { display: grid; gap: 3px; padding: 8px; border-radius: 20px; background: linear-gradient(135deg, #2e1065, #4c1d95); aspect-ratio: 1; box-shadow: var(--shadow); border-color: var(--line); }
 .uttt-grid .cell { background: color-mix(in srgb, #7c3aed 20%, var(--white)); }
-.uttt-grid .cell:nth-child(10n + 5) { margin-right: 3px; }
-.uttt-grid .cell:nth-child(n + 41):nth-child(-n + 50) { margin-bottom: 3px; }
 
 .cell { position: relative; display: grid; place-items: center; min-width: 0; aspect-ratio: 1; padding: 0; border: 0; border-radius: 6px; background: var(--white); color: var(--mark, var(--ink)); transition: background 150ms, transform 120ms; }
 .cell:disabled { opacity: 1; cursor: default; }
@@ -512,7 +510,7 @@ fieldset.sketch-categories legend { float: none; padding: 0; margin: 0 0 8px; }
 .sp-seat-text b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sp-seat-text span { color: var(--grey); font-weight: 650; }
 .sp-backs { position: relative; display: inline-flex; align-items: center; }
-.sp-count { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 0.8rem; }
+.sp-count { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); padding: 0 7px; border-radius: 999px; background: #f9d873; color: #25242a; font-weight: 800; font-size: 0.75rem; line-height: 1.5; box-shadow: 0 1px 3px rgba(0,0,0,.25); white-space: nowrap; }
 .sp-trick { grid-area: mid; position: relative; display: grid; grid-template-areas: '. t .' 'l . r' '. b .'; grid-template-columns: repeat(3, auto); justify-content: center; align-content: center; gap: 2px; min-height: 160px; }
 .sp-trick .sp-card { animation-duration: 320ms; animation-fill-mode: both; animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.2); }
 .sp-trick .from-top { grid-area: t; animation-name: sp-from-top; }
@@ -534,7 +532,10 @@ fieldset.sketch-categories legend { float: none; padding: 0; margin: 0 0 8px; }
 .sp-card.joker { background: linear-gradient(160deg, #fff, var(--pink-soft)); }
 .sp-card.joker:not(.red) { background: linear-gradient(160deg, #fff, #e7e5e4); }
 .sp-joker { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; font-size: 0.62rem; line-height: 1.2; letter-spacing: 0.04em; padding-top: 8px; }
-.sp-card.back { background: repeating-linear-gradient(45deg, var(--pink), var(--pink) 4px, #f06ba3 4px, #f06ba3 8px); border: 2px solid #fff; }
+.sp-card.back { display: inline-grid; place-items: center; background: radial-gradient(circle at 50% 50%, #3a3940 0 34%, transparent 35%), repeating-linear-gradient(45deg, #25242a 0 3px, #2f2e35 3px 6px); border: 2px solid #fff; box-shadow: inset 0 0 0 2px #25242a, inset 0 0 0 3px #a19da5, 0 2px 6px rgba(0, 0, 0, 0.2); }
+.sp-back-mark { display: block; width: 52%; aspect-ratio: 1; }
+.sp-back-mark svg { display: block; }
+.sp-card.back.small .sp-back-mark { width: 62%; }
 
 /* Each card gets an equal column and overlaps the next, so 13 cards always fit the width. */
 .sp-hand { display: grid; grid-template-columns: repeat(var(--n, 13), minmax(0, 42px)); justify-content: center; padding: 22px 22px 6px 0; margin-top: 4px; }
@@ -1620,3 +1621,63 @@ button.bg-sq.on { color: #fff; }
 .sk-dock.typing .sk-guess { flex: none; }
 @media (prefers-reduced-motion: reduce) { .sk-count, .sk-clock.low, .sk-pass-name, .sk-pass-arrow { animation: none; } }
 .sk-pass .primary { flex: none; height: auto; max-height: 72px; }
+
+/* Ultimate Tic Tac Toe: clear boards, an unmissable target board, and pieces that fill their squares. */
+.uttt-big { gap: 10px; padding: 10px; }
+.uttt-small { border: 2px solid transparent; transition: opacity 220ms, filter 220ms, box-shadow 220ms, transform 220ms; }
+.uttt-big.focus .uttt-small:not(.target) { opacity: .55; filter: saturate(.5); }
+.uttt-big.focus .uttt-small.target { border-color: #f9d873; box-shadow: 0 0 0 3px #f9d873, 0 0 26px rgba(249, 216, 115, .75); transform: scale(1.03); z-index: 1; }
+.uttt-big.focus .uttt-small.target::after { content: 'Play here'; position: absolute; top: -11px; left: 50%; transform: translateX(-50%); padding: 1px 8px; border-radius: 999px; background: #f9d873; color: #25242a; font-size: .62rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.uttt-grid.quarters { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; padding: 9px; }
+.uttt-quarter { display: grid; gap: 3px; padding: 4px; border-radius: 12px; background: rgba(255, 255, 255, .14); }
+.uttt-quarter .cell { background: color-mix(in srgb, #7c3aed 20%, var(--white)); aspect-ratio: 1; }
+.cell .mark .player-token, .cell .mark svg { width: 90% !important; height: 90% !important; }
+.uttt-grid .cell .mark .player-token, .uttt-grid .cell .mark svg { width: 96% !important; height: 96% !important; }
+@media (prefers-reduced-motion: reduce) { .uttt-small { transition: none; } }
+
+/* Brand stamp: the All Here table, faint, in the middle of a board. */
+.board-stamp { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); aspect-ratio: 1; opacity: .13; pointer-events: none; z-index: 2; mix-blend-mode: multiply; }
+.board-stamp svg { display: block; }
+.uttt-grid.quarters { position: relative; }
+
+/* Go Fish, tidied: compact seats with counts, one big line for the last ask, big cards. */
+.gf-seats { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); }
+.gf-seat { position: relative; padding: 8px; gap: 6px; }
+.gf-seat .chip-name { font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gf-counts { display: flex; gap: 8px; font-weight: 800; font-size: .85rem; color: var(--ink); }
+.gf-count-cards::before { content: ''; display: inline-block; width: 9px; height: 12px; margin-right: 3px; border-radius: 2px; background: #25242a; box-shadow: inset 0 0 0 1px #a19da5; vertical-align: -1px; }
+.gf-count-books::before { content: '★'; margin-right: 2px; color: #e8478b; }
+.gf-now { position: absolute; top: -9px; right: 8px; padding: 0 7px; border-radius: 999px; background: #f9d873; color: #25242a; font-size: .62rem; font-weight: 900; letter-spacing: .06em; }
+.theme-gofish .turn-line { font-family: 'Fraunces', Georgia, serif; font-size: 1.35rem; font-weight: 700; margin: 8px 0 4px; }
+.gf-last { display: grid; gap: 2px; min-width: 0; animation: ah-bump 460ms cubic-bezier(.3, 1.6, .5, 1); }
+.gf-last-who { font-weight: 700; font-size: .95rem; }
+.gf-last-rank { font-size: 1rem; }
+.gf-last-out { font-family: 'Fraunces', Georgia, serif; font-size: 1.5rem; line-height: 1.1; }
+.gf-last.got .gf-last-out { color: #8a5a00; }
+.gf-last.fish .gf-last-out { color: #12405e; }
+.gf-last-empty { margin: 0; font-weight: 700; animation: none; }
+.gf-pond { padding: 14px 12px 18px; }
+.gf-hand { justify-content: center; gap: 14px 16px; padding: 18px 2px 12px; }
+.gf-hand .sp-card { width: 76px; height: 108px; border-radius: 10px; }
+.gf-hand .sp-corner { font-size: 1.05rem; top: 6px; left: 7px; }
+.gf-hand .sp-pip { font-size: 2.5rem; }
+.gf-group.up { transform: translateY(-14px); }
+.gf-books { text-align: center; font-size: .9rem; }
+@media (prefers-reduced-motion: reduce) { .gf-last { animation: none; } }
+.gf-now.ask { background: #e8478b; color: #fff; }
+
+/* Sketch It rooms: an unmissable Next turn bar on every phone at the end of a round. */
+.sk-nextbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: grid; gap: 6px; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); background: var(--next, #25242a); color: #fff; box-shadow: 0 -8px 24px rgba(0,0,0,.25); animation: sk-rise 380ms cubic-bezier(.2, 1.4, .4, 1); }
+.sk-nextbar-label { font-weight: 900; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; text-align: center; opacity: .9; }
+.sk-nextbar-btn { min-height: 64px; border: 0; border-radius: 16px; background: #fff; color: #25242a; font-family: 'Fraunces', Georgia, serif; font-size: 1.4rem; font-weight: 700; box-shadow: 0 0 0 4px rgba(255,255,255,.35); animation: sk-throb 1.4s ease-in-out infinite; }
+@keyframes sk-rise { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes sk-throb { 50% { box-shadow: 0 0 0 10px rgba(255,255,255,.12); transform: scale(1.02); } }
+.play:has(.sk-nextbar) { padding-bottom: 140px; }
+.sk-round-big li { font-size: 1.05rem; font-weight: 700; }
+details.sk-round-feed summary { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .sk-nextbar, .sk-nextbar-btn { animation: none; } }
+.sheet-gotit { width: 100%; margin-top: 14px; min-height: 56px; }
+/* Fair-play lock: kept, but quiet, so it never competes with the board. */
+.lock { margin-top: 10px; background: transparent; border: 0; box-shadow: none; text-align: center; }
+.lock summary { font-size: .75rem; opacity: .55; list-style: none; cursor: pointer; }
+.lock summary code { font-size: .72rem; }

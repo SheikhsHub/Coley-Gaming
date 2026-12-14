@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Portal } from './Portal';
-import { GAMES, gameById, modeHost, turnSeconds, variantsFor, type GameInfo } from '../games/catalog';
+import { CATEGORIES, GAMES, gameById, modeHost, turnSeconds, variantsFor, type GameInfo } from '../games/catalog';
 import type { SeatController } from '../engine/session';
 import { checkersVariant } from '../games/checkers/rules';
 import { sketchPackId } from '../games/sketch/words';
@@ -356,10 +356,12 @@ export function RoomScreen({
   onGame?: (game: string) => void;
 }) {
   useEffect(() => rememberRoom(initial.code), [initial.code]);
+  // Leaving tells the room, so your seat goes and everyone sees you left.
   const onExit = useCallback(() => {
     rememberRoom(null);
+    void roomCall({ action: 'leave', code: initial.code }).catch(() => {});
     leave();
-  }, [leave]);
+  }, [leave, initial.code]);
   // The view this screen was last switched by: a game start, a return to the lobby, or a new seat.
   const [current, setCurrent] = useState<SeatView>(initial);
   const [game, setGame] = useState(initial.config.game);
@@ -383,6 +385,8 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
   const [showStats, setShowStats] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [confirmLeave, setConfirmLeave] = useState(false);
+  const leftRecently = (view.departed ?? []).filter((d) => view.serverNow - d.at < 45_000);
   const [inviteStatus, setInviteStatus] = useState<'copied' | 'manual' | null>(null);
   const inviteField = useRef<HTMLInputElement>(null);
   const game = gameById(view.config.game);
@@ -446,13 +450,31 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
   return (
     <main className={`setup room wr-page ${game?.theme ?? ''}`}>
       <div className="setup-bar wr-bar">
-        <button className="re-back" onClick={onExit}>
-          ‹ Leave
+        <button className="re-back wr-leave" onClick={() => setConfirmLeave(true)}>
+          Leave room
         </button>
         <span className={`wr-live ${live ? 'on' : ''}`}>
           <i aria-hidden /> {live ? 'Live lobby' : 'Connecting…'}
         </span>
       </div>
+
+      {leftRecently.length > 0 && (
+        <p className="wr-departed" role="status">
+          {leftRecently.map((d) => d.name).join(' and ')} left the room.
+        </p>
+      )}
+      {confirmLeave && (
+        <Portal>
+          <div className="sheet-backdrop" onClick={() => setConfirmLeave(false)}>
+            <section className="sheet room-menu" role="dialog" aria-modal="true" aria-label="Leave the room?" onClick={(e) => e.stopPropagation()}>
+              <div className="sheet-head"><h2>Leave room {view.code}?</h2></div>
+              <p className="note">Your seat goes and everyone sees that you left. You can come back with the code.</p>
+              <button className="primary wr-leave-yes" onClick={onExit}>Leave room</button>
+              <button className="ghost" onClick={() => setConfirmLeave(false)}>Stay</button>
+            </section>
+          </div>
+        </Portal>
+      )}
 
       <section className="wr-invite room-code" aria-label="Room code">
         <span className="wr-eyebrow">Room invite code</span>
@@ -722,6 +744,21 @@ function GamePicker({
   const [busy, setBusy] = useState(false);
   const [computerLevel, setComputerLevel] = useState<AiLevel>(() => current.seats.find((seat) => seat !== 'remote') ?? 'simple');
   const [error, setError] = useState<string | null>(null);
+  // Two steps: a tidy grouped list, then one game's options on its own page.
+  const [step, setStep] = useState<'list' | 'detail'>('list');
+  const choose = (gid: string) => {
+    setId(gid);
+    setVariant(undefined);
+    setSettings({});
+    setError(null);
+  };
+  const hosts = ROOM_GAMES.filter((g) => !g.modeOf);
+  const modesFit = (g: GameInfo) => [g, ...ROOM_GAMES.filter((m) => m.modeOf === g.id)].some(fits);
+  const fitting = hosts.filter(modesFit);
+  const unfit = hosts.filter((g) => !modesFit(g));
+  const host = picked ? modeHost(picked) : undefined;
+  const modes = host?.modes?.map((m) => ({ ...m, game: ROOM_GAMES.find((g) => g.id === m.id) })).filter((m) => m.game) ?? [];
+  const range = (g: GameInfo) => (g.minPlayers === g.maxPlayers ? `${g.maxPlayers} players` : `${g.minPlayers}–${g.maxPlayers} players`);
   const candidateVariant = game?.id === 'sketch' ? sketchPackId(variant) : variant;
   const chosenVariant = variants.some((v) => v.id === candidateVariant) ? candidateVariant : variants[0]?.id;
   const filled = game ? Math.max(0, game.minPlayers - people) : 0;
@@ -736,28 +773,53 @@ function GamePicker({
             Close
           </button>
         </div>
-        <p className="note">
-          {people} {people === 1 ? 'person' : 'people'} in the room. Games marked ✕ don’t fit this group; tap one to see why.
-        </p>
-        <div className="chips room-pick">
-          {ROOM_GAMES.map((g) => (
-            <button
-              key={g.id}
-              className={`chip wide ${g.id === id ? 'on' : ''} ${fits(g) ? '' : 'unfit'}`}
-              aria-pressed={g.id === id}
-              aria-label={fits(g) ? roomGameName(g) : `${roomGameName(g)}, doesn’t fit this group`}
-              onClick={() => {
-                setId(g.id);
-                setVariant(undefined);
-                setSettings({});
-                setError(null);
-              }}
-            >
-              {fits(g) ? roomGameName(g) : `✕ ${roomGameName(g)}`}
-            </button>
-          ))}
-        </div>
-        {game && (
+        {step === 'list' ? (
+          <>
+            <p className="note">{people} {people === 1 ? 'person' : 'people'} in the room. Tap a game.</p>
+            {CATEGORIES.filter((c) => c.id !== 'competitive').map((c) => {
+              const list = fitting.filter((g) => g.category === c.id);
+              if (!list.length) return null;
+              return (
+                <div className="gp-group" key={c.id}>
+                  <h3><span aria-hidden>{c.mark}</span> {c.label}</h3>
+                  <div className="gp-grid">
+                    {list.map((g) => (
+                      <button key={g.id} className={`gp-tile ${host?.id === g.id ? 'on' : ''}`} aria-pressed={host?.id === g.id}
+                        onClick={() => { choose(fits(g) ? g.id : (ROOM_GAMES.find((m) => m.modeOf === g.id && fits(m))?.id ?? g.id)); setStep('detail'); }}>
+                        <strong>{g.name}</strong>
+                        <small>{range(g)}</small>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+            {unfit.length > 0 && (
+              <details className="gp-unfit">
+                <summary>Not for {people} {people === 1 ? 'person' : 'people'} · {unfit.length}</summary>
+                <ul>{unfit.map((g) => <li key={g.id}><b>{g.name}</b> · {range(g)}</li>)}</ul>
+              </details>
+            )}
+          </>
+        ) : (
+          <>
+            <button className="ghost gp-back" onClick={() => setStep('list')}>‹ All games</button>
+            {host && <h3 className="gp-name">{host.name}</h3>}
+            {modes.length > 1 && (
+              <div className="sheet-section">
+                <h3>Mode</h3>
+                <div className="chips">
+                  {modes.map((m) => (
+                    <button key={m.id} className={`chip wide ${m.id === id ? 'on' : ''} ${fits(m.game!) ? '' : 'unfit'}`} aria-pressed={m.id === id} onClick={() => choose(m.id)}>
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
+        )}
+        {step === 'detail' && game && (
           <>
             <p className="note">{game.id === 'settable' ? 'Dine-In Dash · Race the same puzzles on your own clocks.' : game.tagline}</p>
             {variants.length > 0 && (
@@ -801,7 +863,7 @@ function GamePicker({
           </>
         )}
         <div className="actions gp-actions">
-          {reason && (
+          {step === 'detail' && reason && (
             <p className="warn" role="status">
               {reason}
             </p>
@@ -809,7 +871,7 @@ function GamePicker({
           {error && <p className="warn">{error}</p>}
           <button
             className="primary"
-            disabled={!game || busy}
+            disabled={step !== 'detail' || !game || busy}
             onClick={async () => {
               if (!game || !isOnlineGame(game.id)) return;
               setBusy(true);
@@ -818,7 +880,7 @@ function GamePicker({
               setError(err);
             }}
           >
-            {busy ? 'Choosing…' : `Choose ${game?.name ?? ''}`}
+            {busy ? 'Choosing…' : step === 'list' ? 'Tap a game above' : `Choose ${game ? roomGameName(game) : ''}`}
           </button>
         </div>
       </section>
@@ -865,7 +927,7 @@ function RoomGame({ view, onLobby, onExit }: { view: SeatView; onLobby: (v: Seat
             <button className="secondary" onClick={onExit}>
               Leave the room
             </button>
-            <p className="note">Just you. You can rejoin with the code.</p>
+            <p className="note">Your seat goes, the game ends for everyone, and they all see that you left.</p>
             <button className="ghost" onClick={() => setMenu(false)}>
               Keep playing
             </button>

@@ -444,7 +444,7 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
             const timer = createTimer(room.config.timerOn, game.turnSeconds * 1000);
             const lowBatterySeen = lowBatteryHistory(room);
             let options = game.options(room.config);
-            if (room.config.game === 'sketch') options = sketchRoomOptions(room.config.variant, sketchHistory(room));
+            if (room.config.game === 'sketch') options = sketchRoomOptions(room.config.variant, sketchHistory(room), room.config.settings?.rounds);
             if (room.config.game === 'lowbattery') options = { ...(options as object), seen: lowBatterySeen };
             const session = startSession(game.rules, controllers(room.config), options, timer, deps.rng, now);
             const map = game.hiddenMap?.(session.game) ?? [];

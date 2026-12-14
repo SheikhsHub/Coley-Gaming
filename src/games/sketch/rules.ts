@@ -10,7 +10,7 @@
  */
 import type { Rng, Seat } from '../../engine/types';
 import { shuffle } from '../../engine/rng';
-import { ALIASES, normalize, promptKey, uniquePrompts } from './words';
+import { ALIASES, normalize, promptKey, tierOf, uniquePrompts } from './words';
 
 export { normalize } from './words';
 
@@ -24,8 +24,14 @@ export const DRAWER_POINTS = 5;
 /** A guess this soon after the countdown earns both players a bonus. */
 export const QUICK_MS = 15_000;
 export const QUICK_BONUS = 5;
-/** Each player draws this many times. */
+/** Each player draws this many times when no round count is chosen. */
 export const TURNS_EACH = 2;
+/** Round counts players can pick. */
+export const ROUND_CHOICES = [10, 12, 15] as const;
+/** The default: 10 rounds for two players, 12 for more. */
+export function defaultRounds(players: number): number {
+  return players <= 2 ? 10 : 12;
+}
 
 export type Phase = 'reveal' | 'drawing' | 'roundEnd' | 'over';
 
@@ -60,6 +66,27 @@ export interface SketchState {
   scores: number[];
   /** Why the last round ended. */
   ended: 'first-guess' | 'all-guessed' | 'time' | 'gave-up' | null;
+  /** Rounds in a row nobody got. Two in a row eases the words off until someone gets one. */
+  misses?: number;
+}
+
+/** The difficulty a round aims for: easy in the first third, medium in the middle, hard at the end, one step easier after two misses. */
+export function targetTier(round: number, totalRounds: number, misses = 0): 1 | 2 | 3 {
+  const part = round / Math.max(1, totalRounds);
+  const base = part <= 1 / 3 ? 1 : part <= 2 / 3 ? 2 : 3;
+  return Math.max(1, base - (misses >= 2 ? 1 : 0)) as 1 | 2 | 3;
+}
+
+/** Moves the best word for this round to the front: the target tier, else the closest easier one, else anything. Order is otherwise kept. */
+export function pickFor(deck: readonly string[], tier: 1 | 2 | 3, seen: readonly string[] = []): string[] {
+  // Words not shown in earlier games always come before repeats.
+  const old = new Set(seen);
+  const fresh = deck.some((w) => !old.has(promptKey(w)));
+  for (const t of [tier, tier - 1, tier - 2, tier + 1, tier + 2]) {
+    const i = deck.findIndex((w) => tierOf(w) === t && (!fresh || !old.has(promptKey(w))));
+    if (i >= 0) return [deck[i]!, ...deck.slice(0, i), ...deck.slice(i + 1)];
+  }
+  return deck.slice();
 }
 
 export function issuedPrompts(s: SketchState): string[] {
@@ -71,14 +98,14 @@ function recordPrompt(history: readonly string[], word: string): string[] {
   return [...history.filter((seen) => seen !== key), key];
 }
 
-export function createGame(players: number, words: string[], rng: Rng, turnsEach = TURNS_EACH, history: readonly string[] = []): SketchState {
+export function createGame(players: number, words: string[], rng: Rng, turnsEach = TURNS_EACH, history: readonly string[] = [], rounds?: number): SketchState {
   const unique = uniquePrompts(words);
-  const totalRounds = players * turnsEach;
+  const totalRounds = rounds ?? players * turnsEach;
   if (unique.length < totalRounds) throw new Error(`Need at least ${totalRounds} words`);
   const lastIssued = new Map(history.map((key, index) => [key, index]));
   // Unseen prompts stay shuffled. When the pack runs low, bring back the oldest prompts first.
   const order = (word: string) => lastIssued.get(promptKey(word)) ?? -1;
-  const deck = shuffle(unique, rng).sort((a, b) => order(a) - order(b));
+  const deck = pickFor(shuffle(unique, rng).sort((a, b) => order(a) - order(b)), targetTier(1, totalRounds), history);
   return {
     players,
     deck: deck.slice(1),
@@ -182,13 +209,16 @@ export function giveUp(s: SketchState): SketchState {
 export function nextRound(s: SketchState): SketchState {
   if (s.phase !== 'roundEnd') return s;
   if (s.round >= s.totalRounds) return { ...s, phase: 'over' };
+  const misses = s.correct.length > 0 ? 0 : (s.misses ?? 0) + 1;
+  const deck = pickFor(s.deck, targetTier(s.round + 1, s.totalRounds, misses), issuedPrompts(s));
   return {
     ...s,
+    misses,
     round: s.round + 1,
     drawer: (s.drawer + 1) % s.players,
-    word: s.deck[0]!,
-    promptHistory: recordPrompt(issuedPrompts(s), s.deck[0]!),
-    deck: s.deck.slice(1),
+    word: deck[0]!,
+    promptHistory: recordPrompt(issuedPrompts(s), deck[0]!),
+    deck: deck.slice(1),
     phase: 'reveal',
     correct: [],
     startedAt: null,
@@ -203,7 +233,7 @@ export function canSkipWord(s: SketchState): boolean {
 /** Issued prompts, including skips, stay out of the deck for the rest of the match. */
 export function skipWord(s: SketchState): SketchState {
   if (!canSkipWord(s)) return s;
-  const [word, ...deck] = s.deck;
+  const [word, ...deck] = pickFor(s.deck, tierOf(s.word), issuedPrompts(s));
   return { ...s, word: word!, deck, promptHistory: recordPrompt(issuedPrompts(s), word!) };
 }
 

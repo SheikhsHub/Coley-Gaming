@@ -216,3 +216,39 @@ describe('Sketch It session rotation', () => {
     expect(createGame(2, words, rng, undefined, issuedPrompts(game)).word).toBe(first);
   });
 });
+
+describe('Sketch It difficulty and rounds', () => {
+  it('two players default to 10 rounds, more to 12, and words climb from easy to hard', async () => {
+    const { createGame, defaultRounds, targetTier, nextRound } = await import('../src/games/sketch/rules');
+    const { wordsFor, tierOf } = await import('../src/games/sketch/words');
+    expect(defaultRounds(2)).toBe(10);
+    expect(defaultRounds(3)).toBe(12);
+    expect(targetTier(1, 12)).toBe(1);
+    expect(targetTier(6, 12)).toBe(2);
+    expect(targetTier(12, 12)).toBe(3);
+    expect(targetTier(12, 12, 2)).toBe(2);
+    let s = createGame(2, wordsFor('everyday'), () => 0.5, undefined, [], 10);
+    expect(s.totalRounds).toBe(10);
+    expect(tierOf(s.word)).toBe(1);
+    const tiers: number[] = [tierOf(s.word)];
+    while (s.round < s.totalRounds) {
+      // Someone guesses every round, so nothing eases off.
+      s = nextRound({ ...s, phase: 'roundEnd', correct: [{ seat: 1, at: 0, points: 10 }] });
+      tiers.push(tierOf(s.word));
+    }
+    expect(tiers[0]).toBe(1);
+    expect(tiers[tiers.length - 1]).toBe(3);
+  });
+
+  it('two misses in a row ease the next word down a step', async () => {
+    const { createGame, nextRound } = await import('../src/games/sketch/rules');
+    const { wordsFor, tierOf } = await import('../src/games/sketch/words');
+    let s = createGame(2, wordsFor('everyday'), () => 0.5, undefined, [], 10);
+    for (let i = 0; i < 7; i++) s = nextRound({ ...s, phase: 'roundEnd', correct: [{ seat: 1, at: 0, points: 10 }] });
+    expect(tierOf(s.word)).toBe(3);
+    s = nextRound({ ...s, phase: 'roundEnd', correct: [] });
+    s = nextRound({ ...s, phase: 'roundEnd', correct: [] });
+    expect(s.misses).toBe(2);
+    expect(tierOf(s.word)).toBe(2);
+  });
+});

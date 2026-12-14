@@ -308,7 +308,7 @@ function playFor(game: GameInfo, setup: SetupResult, onExit: () => void, sketchP
     case 'spades':
       return <SpadesScreen {...common} settings={spadesSettings(setup.settings)} />;
     case 'sketch':
-      return <SketchScreen profiles={setup.profiles} seats={setup.seats} timerOn={setup.timerOn} words={wordsFor(setup.variant ?? EVERYDAY_ID, setup.words)} promptHistory={sketchPrompts} onExit={onExit} />;
+      return <SketchScreen profiles={setup.profiles} seats={setup.seats} timerOn={setup.timerOn} words={wordsFor(setup.variant ?? EVERYDAY_ID, setup.words)} promptHistory={sketchPrompts} rounds={setup.settings?.rounds} onExit={onExit} />;
     case 'checkers':
       return <CheckersScreen {...common} variant={checkersVariant(setup.variant)} />;
     case 'imposter':

@@ -1011,7 +1011,7 @@ function GameFor({ view, online, onExit }: { view: SeatView; online: OnlineHandl
     case 'mystery':
       return <MysteryScreen {...common} options={mysteryOptions(config.variant, config.profiles.map((p) => p.name))} />;
     case 'sketch':
-      return <SketchRoomScreen profiles={config.profiles} seats={common.seats} timerOn={config.timerOn} variant={config.variant} online={online} onExit={onExit} />;
+      return <SketchRoomScreen profiles={config.profiles} seats={common.seats} timerOn={config.timerOn} variant={config.variant} rounds={config.settings?.rounds} online={online} onExit={onExit} />;
   }
 }
 

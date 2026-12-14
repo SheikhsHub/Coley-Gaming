@@ -178,15 +178,21 @@ export const ALL_GAMES: readonly GameInfo[] = [
   ] },
   { id: 'sketch', category: 'expression', name: 'Sketch It', tagline: 'Draw it. Guess it. Fast.', minPlayers: 2, maxPlayers: 4, theme: 'theme-sketch', featured: 'lead', ready: true,
     humansOnly: true, timerLabel: '60-second drawing timer', wordsInputVariant: 'custom', variants: [
-    { id: 'everyday', label: 'Everyday things', hint: 'Kite, umbrella, snowman, octopus, pizza…' },
+    { id: 'everyday', label: 'Everyday things', hint: 'Toothbrush, kite, teddy bear, giraffe, pizza… gets harder each round.' },
     { id: 'scenes', label: 'Silly scenes', hint: 'Dog on a skateboard, cat in a box, penguin with a scarf…' },
+    { id: 'holidays', label: 'Holidays', hint: 'Christmas tree, mistletoe, jack-o’-lantern, Easter egg, fireworks…' },
+    { id: 'landmarks', label: 'American landmarks', hint: 'Mount Rushmore, Statue of Liberty, Golden Gate Bridge…' },
+    { id: 'logos', label: 'Logos and icons', hint: 'Instagram logo, Twitter bird, Nike swoosh, Wi-Fi symbol…' },
     { id: 'mix', label: 'Mix of all', hint: 'Words from every pack.' },
     { id: '90s', label: '90s nostalgia', hint: 'Game Boy, Tamagotchi, pager, Walkman…' },
     { id: 'cookout', label: 'Cookout and family', hint: 'Grandma, uncle at the grill, folding chairs…' },
     { id: 'modern', label: 'Modern life', hint: 'Ozempic, Ring doorbell, air fryer, group chat…' },
     { id: SHARED_MOMENTS_ID, label: SHARED_MOMENTS_LABEL, hint: 'Basketball hoop, graduation cap, porch swing…' },
     { id: 'custom', label: 'Custom', hint: 'Type your own words below.' },
-  ] },
+  ],
+    settings: [
+      { id: 'rounds', label: 'Rounds', hint: 'Words start easy and get harder. Two misses in a row eases them off.', options: [{ id: 'auto', label: 'Best fit (10 or 12)' }, { id: '10', label: '10' }, { id: '12', label: '12' }, { id: '15', label: '15' }] },
+    ] },
   { id: 'imposter', category: 'expression', name: 'Imposter', tagline: 'One of you is faking it. Find them.', minPlayers: 3, maxPlayers: 8, theme: 'theme-imposter', ready: true,
     humansOnly: true, turnSeconds: 40, timerLabel: '40-second turn timer', variants: IMPOSTER_PACKS,
     settings: [

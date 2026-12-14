@@ -158,9 +158,74 @@ const SHARED_MOMENTS: WordPack = {
   ],
 };
 
-export const SKETCH_PACKS: WordPack[] = [
-  EVERYDAY, SCENES, ...PACKS.filter((pack) => sketchPackId(pack.id) === pack.id), SHARED_MOMENTS,
+/** Around the house: the easiest things to draw, used first in a game. */
+const HOME_EASY = [
+  'toothbrush', 'razor', 'spoon', 'fork', 'cup', 'comb', 'sock', 'shoe', 'hat', 'bed', 'door', 'window', 'phone',
+  'TV', 'pencil', 'book', 'scissors', 'sun', 'moon', 'star', 'heart', 'cloud', 'teddy bear', 'bear', 'horse', 'deer',
+  'cow', 'bird', 'baby bottle', 'toilet paper', 'soap', 'fridge', 'microwave', 'pot', 'frying pan', 'bowl', 'plate',
+  'table', 'couch', 'pillow', 'towel', 'shirt', 'pants', 'dress', 'belt', 'ring', 'necklace', 'watch', 'egg', 'cookie',
+  'carrot', 'cheese', 'bread', 'donut', 'hot dog', 'hamburger', 'french fries', 'mug', 'bottle', 'jar', 'box', 'bag',
 ];
+
+const HOLIDAYS: WordPack = {
+  id: 'holidays',
+  label: 'Holidays',
+  words: [
+    'Christmas tree', 'Santa hat', 'mistletoe', 'candy cane', 'stocking', 'gift', 'reindeer', 'snowman', 'gingerbread man',
+    'ornament', 'wreath', 'sleigh', 'elf hat', 'jingle bells', 'fireplace', 'jack-o’-lantern', 'ghost', 'witch hat',
+    'bat', 'candy corn', 'trick-or-treat bag', 'Easter egg', 'Easter bunny', 'Easter basket', 'turkey',
+    'pumpkin pie', 'Pilgrim hat', 'cornucopia', 'fireworks', 'American flag', 'Uncle Sam hat', 'heart balloon',
+    'box of chocolates', 'Cupid’s arrow', 'love letter', 'four-leaf clover', 'pot of gold', 'party hat', 'confetti',
+    'New Year’s ball drop', 'champagne glasses', 'birthday cake', 'party horn', 'graduation cap',
+  ],
+};
+
+const LANDMARKS: WordPack = {
+  id: 'landmarks',
+  label: 'American landmarks',
+  words: [
+    'Mount Rushmore', 'Statue of Liberty', 'Golden Gate Bridge', 'White House', 'Washington Monument', 'Lincoln Memorial',
+    'Liberty Bell', 'Gateway Arch', 'Space Needle', 'Hollywood sign', 'Empire State Building', 'Grand Canyon',
+    'Hoover Dam', 'Niagara Falls', 'Brooklyn Bridge', 'Las Vegas sign', 'Capitol building', 'Alcatraz', 'Old Faithful',
+    'Times Square', 'Route 66 sign', 'Wrigley Field', 'Disney castle', 'Kennedy Space Center rocket',
+    'Pentagon', 'Alamo', 'Mount Everest', 'Eiffel Tower', 'Pyramids', 'Big Ben', 'Leaning Tower of Pisa', 'Great Wall',
+  ],
+};
+
+const LOGOS: WordPack = {
+  id: 'logos',
+  label: 'Logos and icons',
+  words: [
+    'Instagram logo', 'Twitter bird', 'Apple logo', 'Nike swoosh', 'McDonald’s arches', 'Target logo', 'Starbucks cup',
+    'YouTube play button', 'Snapchat ghost', 'Wi-Fi symbol', 'Bluetooth symbol', 'Netflix N', 'Google G', 'Olympic rings',
+    'peace sign', 'recycling symbol', 'battery icon', 'thumbs up', 'heart emoji', 'smiley face', 'play button', 'pause button',
+    'power button', 'magnifying glass', 'shopping cart icon', 'location pin', 'gear icon', 'trash can icon', 'envelope icon',
+    'camera icon', 'music note', 'lock icon', 'Pepsi logo', 'Mercedes logo', 'Shell logo', 'Michelin Man', 'Pac-Man',
+  ],
+};
+
+export const SKETCH_PACKS: WordPack[] = [
+  EVERYDAY, SCENES, HOLIDAYS, LANDMARKS, LOGOS, ...PACKS.filter((pack) => sketchPackId(pack.id) === pack.id), SHARED_MOMENTS,
+];
+
+/**
+ * How hard a prompt is to draw: 1 easy (around the house, simple shapes), 2 medium, 3 hard
+ * (long scenes and things with many parts). A game climbs from 1 to 3 and eases off when nobody gets it.
+ */
+export type Tier = 1 | 2 | 3;
+const EASY = new Set([...EVERYDAY.words, ...HOME_EASY].map((w) => promptKey(w)));
+const HARD = new Set([
+  'Mount Rushmore', 'Hoover Dam', 'Grand Canyon', 'Pentagon', 'Alamo', 'Times Square', 'Capitol building', 'Alcatraz',
+  'Old Faithful', 'Great Wall', 'Kennedy Space Center rocket', 'cornucopia', 'New Year’s ball drop', 'Michelin Man',
+  'Mercedes logo', 'Shell logo', 'sewing machine', 'typewriter', 'vending machine', 'cash register', 'roller coaster',
+  'Ferris wheel', 'carousel', 'stethoscope', 'microscope', 'accordion', 'bagpipes', 'covered wagon', 'drawbridge',
+].map((w) => promptKey(w)));
+export function tierOf(word: string): Tier {
+  const key = promptKey(word);
+  if (EASY.has(key)) return 1;
+  if (HARD.has(key) || word.trim().split(/\s+/).length >= 3) return 3;
+  return 2;
+}
 
 /**
  * Other answers that count, keyed by the prompt as written. Case, spaces,
@@ -250,6 +315,8 @@ export function uniquePrompts(words: readonly string[]): string[] {
 
 export function wordsFor(packId: string, custom: string[] = []): string[] {
   if (packId === CUSTOM_ID) return custom;
+  // Everyday things starts with the easy household words too.
+  if (packId === EVERYDAY_ID) return uniquePrompts([...HOME_EASY, ...EVERYDAY.words, ...(EXTRA_SKETCH_WORDS[EVERYDAY_ID] ?? [])]);
   const fromPack = (pack: WordPack) => [
     ...pack.words.filter((word) => !HARD_TO_DRAW.has(word)),
     ...(EXTRA_SKETCH_WORDS[pack.id] ?? []),

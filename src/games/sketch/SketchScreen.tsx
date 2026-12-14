@@ -6,7 +6,7 @@ import type { PlayerProfile } from '../../ui/players';
 import { play } from '../../ui/sound';
 import { Countdown, LastTen, PassScreen } from './RoundFx';
 import { SketchCanvas, Tools } from './Canvas';
-import { ROUND_MS, canSkipWord, countingDown, drawerEarned, createGame, giveUp, issuedPrompts, markCorrect, nextRound, skipWord, startDrawing, tick, winners, type SketchState, type Stroke } from './rules';
+import { ROUND_MS, ROUND_CHOICES, defaultRounds, canSkipWord, countingDown, drawerEarned, createGame, giveUp, issuedPrompts, markCorrect, nextRound, skipWord, startDrawing, tick, winners, type SketchState, type Stroke } from './rules';
 
 /** "Game Boy" → "_ _ _ _   _ _ _" so guessers know the shape of the answer. */
 export function blanks(word: string): string {
@@ -22,6 +22,7 @@ export function SketchScreen({
   timerOn,
   words,
   promptHistory,
+  rounds,
   onExit,
 }: {
   profiles: PlayerProfile[];
@@ -29,9 +30,10 @@ export function SketchScreen({
   timerOn: boolean;
   words: string[];
   promptHistory: RefObject<string[]>;
+  rounds?: string;
   onExit: () => void;
 }) {
-  const fresh = (history: string[]) => createGame(profiles.length, words, cryptoRng(), undefined, history);
+  const fresh = (history: string[]) => createGame(profiles.length, words, cryptoRng(), undefined, history, ROUND_CHOICES.includes(Number(rounds) as 10) ? Number(rounds) : defaultRounds(profiles.length));
   const [s, setS] = useState<SketchState>(() => fresh(promptHistory.current));
   const [revealed, setRevealed] = useState(false);
   const [skipped, setSkipped] = useState(false);

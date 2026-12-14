@@ -4998,19 +4998,12 @@ var EXTRA_SKETCH_WORDS = {
 	everyday: [
 		"alligator",
 		"alpaca",
-		"anteater",
 		"armadillo",
-		"axolotl",
-		"baboon",
-		"badger",
 		"barn",
 		"beaver",
-		"bison",
 		"bluebird",
-		"boa constrictor",
 		"bulldog",
 		"camel",
-		"canary",
 		"capybara",
 		"caterpillar",
 		"chameleon",
@@ -5027,15 +5020,10 @@ var EXTRA_SKETCH_WORDS = {
 		"dragon",
 		"dragonfly",
 		"eagle",
-		"earthworm",
-		"eel",
-		"emu",
 		"falcon",
-		"ferret",
 		"flamingo",
 		"fox",
 		"garden gnome",
-		"gazelle",
 		"gecko",
 		"goldfish",
 		"gorilla",
@@ -5043,31 +5031,23 @@ var EXTRA_SKETCH_WORDS = {
 		"hamster",
 		"hedgehog",
 		"hermit crab",
-		"heron",
 		"hippopotamus",
-		"hornet",
 		"hummingbird",
 		"igloo",
 		"iguana",
 		"jaguar",
 		"kangaroo",
 		"koala",
-		"komodo dragon",
-		"lemur",
 		"leopard",
 		"lion",
 		"llama",
 		"lobster",
-		"lynx",
 		"meerkat",
-		"mole",
 		"moose",
 		"moth",
 		"mountain goat",
 		"narwhal",
-		"newt",
 		"opossum",
-		"orangutan",
 		"ostrich",
 		"otter",
 		"panda",
@@ -5080,12 +5060,10 @@ var EXTRA_SKETCH_WORDS = {
 		"poodle",
 		"porcupine",
 		"pufferfish",
-		"quail",
 		"raccoon",
 		"reindeer",
 		"rhinoceros",
 		"rooster",
-		"salamander",
 		"salmon",
 		"sand dollar",
 		"scorpion",
@@ -5106,10 +5084,7 @@ var EXTRA_SKETCH_WORDS = {
 		"turkey",
 		"vulture",
 		"walrus",
-		"warthog",
-		"weasel",
 		"woodpecker",
-		"yak",
 		"zebra",
 		"accordion",
 		"acorn",
@@ -5121,8 +5096,6 @@ var EXTRA_SKETCH_WORDS = {
 		"bathtub",
 		"blanket",
 		"blender",
-		"blowtorch",
-		"bolt cutter",
 		"broom",
 		"bubble wrap",
 		"butterfly net",
@@ -5135,14 +5108,9 @@ var EXTRA_SKETCH_WORDS = {
 		"chain",
 		"chalkboard",
 		"chessboard",
-		"chisel",
 		"clothespin",
-		"coin purse",
-		"colander",
-		"combination lock",
 		"comb",
 		"compass",
-		"corkscrew",
 		"couch",
 		"crayon",
 		"cutting board",
@@ -5155,7 +5123,6 @@ var EXTRA_SKETCH_WORDS = {
 		"earmuffs",
 		"eraser",
 		"extension cord",
-		"face shield",
 		"feather duster",
 		"fire extinguisher",
 		"flagpole",
@@ -5163,7 +5130,6 @@ var EXTRA_SKETCH_WORDS = {
 		"gas pump",
 		"garden hose",
 		"garbage bag",
-		"garlic press",
 		"gate",
 		"globe",
 		"glue stick",
@@ -5174,13 +5140,10 @@ var EXTRA_SKETCH_WORDS = {
 		"hand saw",
 		"hanger",
 		"harmonica",
-		"headlamp",
 		"high chair",
-		"hinge",
 		"ice tray",
 		"iron",
 		"jackhammer",
-		"juicer",
 		"knitting needles",
 		"laundry basket",
 		"lawn mower",
@@ -5200,21 +5163,12 @@ var EXTRA_SKETCH_WORDS = {
 		"paintbrush",
 		"paper clip",
 		"paper towel",
-		"penknife",
-		"pepper mill",
 		"piano",
-		"pickaxe",
 		"picture frame",
 		"pillow",
-		"pincushion",
-		"pipe wrench",
 		"pizza cutter",
 		"pliers",
 		"pocket watch",
-		"podium",
-		"pressure cooker",
-		"projector",
-		"pulley",
 		"pushpin",
 		"quilt",
 		"rake",
@@ -5226,7 +5180,6 @@ var EXTRA_SKETCH_WORDS = {
 		"safety pin",
 		"salt shaker",
 		"sewing machine",
-		"shoehorn",
 		"shoe rack",
 		"shopping basket",
 		"shower curtain",
@@ -5235,15 +5188,12 @@ var EXTRA_SKETCH_WORDS = {
 		"slipper",
 		"smoke detector",
 		"soap dish",
-		"socket wrench",
 		"solar panel",
-		"soldering iron",
 		"sponge",
 		"stapler",
 		"stethoscope",
 		"suitcase",
 		"sunglasses",
-		"suspenders",
 		"tablecloth",
 		"tape measure",
 		"telescope",
@@ -5255,7 +5205,6 @@ var EXTRA_SKETCH_WORDS = {
 		"tongs",
 		"towel",
 		"traffic cone",
-		"tripod",
 		"trumpet",
 		"tuba",
 		"typewriter",
@@ -5274,9 +5223,7 @@ var EXTRA_SKETCH_WORDS = {
 		"workbench",
 		"wrench",
 		"zipper",
-		"anvil",
 		"archery target",
-		"avalanche",
 		"bagpipes",
 		"baseball glove",
 		"baseball diamond",
@@ -5289,7 +5236,6 @@ var EXTRA_SKETCH_WORDS = {
 		"canoe",
 		"car tire",
 		"car wash",
-		"caravan",
 		"cargo ship",
 		"carousel",
 		"cheerleader",
@@ -5320,20 +5266,15 @@ var EXTRA_SKETCH_WORDS = {
 		"log cabin",
 		"monster truck",
 		"motorcycle",
-		"mudslide",
 		"obstacle course",
-		"oil rig",
 		"parachute",
 		"parking meter",
 		"pedal boat",
-		"pendulum",
 		"playground",
 		"pogo stick",
 		"police car",
-		"pool cue",
 		"pool float",
 		"racing flag",
-		"rickshaw",
 		"roller coaster",
 		"rowboat",
 		"running track",
@@ -5343,7 +5284,6 @@ var EXTRA_SKETCH_WORDS = {
 		"ski lift",
 		"sled",
 		"slot machine",
-		"smoke stack",
 		"snorkel",
 		"snow boots",
 		"snowflake",
@@ -5351,11 +5291,8 @@ var EXTRA_SKETCH_WORDS = {
 		"soccer ball",
 		"space helmet",
 		"speedboat",
-		"spyglass",
 		"stadium",
-		"streetcar",
 		"submarine",
-		"sundial",
 		"sunflower",
 		"surfboard",
 		"swimming pool",
@@ -5365,14 +5302,12 @@ var EXTRA_SKETCH_WORDS = {
 		"ticket booth",
 		"tow truck",
 		"trampoline",
-		"trolley",
 		"unicycle",
 		"volleyball net",
 		"watchtower",
 		"water slide",
 		"waterfall",
 		"wind turbine",
-		"windsock",
 		"wooden raft",
 		"wrecking ball",
 		"yacht",
@@ -5393,17 +5328,14 @@ var EXTRA_SKETCH_WORDS = {
 		"cucumber",
 		"cupcake",
 		"doughnut",
-		"dumpling",
 		"egg carton",
 		"eggplant",
 		"garlic",
-		"grapefruit",
 		"grapes",
 		"gumball machine",
 		"honeycomb",
 		"ice cube",
 		"jelly bean",
-		"kebab",
 		"lemon",
 		"lime",
 		"lollipop",
@@ -5411,17 +5343,14 @@ var EXTRA_SKETCH_WORDS = {
 		"nachos",
 		"olive",
 		"onion",
-		"oyster",
 		"pancake",
 		"peanut",
 		"pear",
-		"pecan",
 		"pickle",
 		"pineapple",
 		"popcorn",
 		"pretzel",
 		"pumpkin",
-		"radish",
 		"rice cooker",
 		"sandwich",
 		"soda can",
@@ -5449,7 +5378,6 @@ var EXTRA_SKETCH_WORDS = {
 		"full moon",
 		"genie lamp",
 		"giant footprint",
-		"goblet",
 		"horseshoe",
 		"jigsaw puzzle",
 		"jingle bells",
@@ -5458,12 +5386,9 @@ var EXTRA_SKETCH_WORDS = {
 		"mermaid",
 		"meteor",
 		"mittens",
-		"nested doll",
 		"origami crane",
-		"oxygen tank",
 		"paint palette",
 		"peace sign",
-		"pitchfork",
 		"planet Saturn",
 		"popsicle",
 		"rain cloud",
@@ -5476,7 +5401,6 @@ var EXTRA_SKETCH_WORDS = {
 		"thunderbolt",
 		"tin robot",
 		"top hat",
-		"weather vane",
 		"wizard staff",
 		"wooden sword"
 	],
@@ -6155,12 +6079,246 @@ var SHARED_MOMENTS = {
 		"quilting frame"
 	]
 };
+/** Around the house: the easiest things to draw, used first in a game. */
+var HOME_EASY = [
+	"toothbrush",
+	"razor",
+	"spoon",
+	"fork",
+	"cup",
+	"comb",
+	"sock",
+	"shoe",
+	"hat",
+	"bed",
+	"door",
+	"window",
+	"phone",
+	"TV",
+	"pencil",
+	"book",
+	"scissors",
+	"sun",
+	"moon",
+	"star",
+	"heart",
+	"cloud",
+	"teddy bear",
+	"bear",
+	"horse",
+	"deer",
+	"cow",
+	"bird",
+	"baby bottle",
+	"toilet paper",
+	"soap",
+	"fridge",
+	"microwave",
+	"pot",
+	"frying pan",
+	"bowl",
+	"plate",
+	"table",
+	"couch",
+	"pillow",
+	"towel",
+	"shirt",
+	"pants",
+	"dress",
+	"belt",
+	"ring",
+	"necklace",
+	"watch",
+	"egg",
+	"cookie",
+	"carrot",
+	"cheese",
+	"bread",
+	"donut",
+	"hot dog",
+	"hamburger",
+	"french fries",
+	"mug",
+	"bottle",
+	"jar",
+	"box",
+	"bag"
+];
 var SKETCH_PACKS = [
 	EVERYDAY,
 	SCENES,
+	{
+		id: "holidays",
+		label: "Holidays",
+		words: [
+			"Christmas tree",
+			"Santa hat",
+			"mistletoe",
+			"candy cane",
+			"stocking",
+			"gift",
+			"reindeer",
+			"snowman",
+			"gingerbread man",
+			"ornament",
+			"wreath",
+			"sleigh",
+			"elf hat",
+			"jingle bells",
+			"fireplace",
+			"jack-o’-lantern",
+			"ghost",
+			"witch hat",
+			"bat",
+			"candy corn",
+			"trick-or-treat bag",
+			"Easter egg",
+			"Easter bunny",
+			"Easter basket",
+			"turkey",
+			"pumpkin pie",
+			"Pilgrim hat",
+			"cornucopia",
+			"fireworks",
+			"American flag",
+			"Uncle Sam hat",
+			"heart balloon",
+			"box of chocolates",
+			"Cupid’s arrow",
+			"love letter",
+			"four-leaf clover",
+			"pot of gold",
+			"party hat",
+			"confetti",
+			"New Year’s ball drop",
+			"champagne glasses",
+			"birthday cake",
+			"party horn",
+			"graduation cap"
+		]
+	},
+	{
+		id: "landmarks",
+		label: "American landmarks",
+		words: [
+			"Mount Rushmore",
+			"Statue of Liberty",
+			"Golden Gate Bridge",
+			"White House",
+			"Washington Monument",
+			"Lincoln Memorial",
+			"Liberty Bell",
+			"Gateway Arch",
+			"Space Needle",
+			"Hollywood sign",
+			"Empire State Building",
+			"Grand Canyon",
+			"Hoover Dam",
+			"Niagara Falls",
+			"Brooklyn Bridge",
+			"Las Vegas sign",
+			"Capitol building",
+			"Alcatraz",
+			"Old Faithful",
+			"Times Square",
+			"Route 66 sign",
+			"Wrigley Field",
+			"Disney castle",
+			"Kennedy Space Center rocket",
+			"Pentagon",
+			"Alamo",
+			"Mount Everest",
+			"Eiffel Tower",
+			"Pyramids",
+			"Big Ben",
+			"Leaning Tower of Pisa",
+			"Great Wall"
+		]
+	},
+	{
+		id: "logos",
+		label: "Logos and icons",
+		words: [
+			"Instagram logo",
+			"Twitter bird",
+			"Apple logo",
+			"Nike swoosh",
+			"McDonald’s arches",
+			"Target logo",
+			"Starbucks cup",
+			"YouTube play button",
+			"Snapchat ghost",
+			"Wi-Fi symbol",
+			"Bluetooth symbol",
+			"Netflix N",
+			"Google G",
+			"Olympic rings",
+			"peace sign",
+			"recycling symbol",
+			"battery icon",
+			"thumbs up",
+			"heart emoji",
+			"smiley face",
+			"play button",
+			"pause button",
+			"power button",
+			"magnifying glass",
+			"shopping cart icon",
+			"location pin",
+			"gear icon",
+			"trash can icon",
+			"envelope icon",
+			"camera icon",
+			"music note",
+			"lock icon",
+			"Pepsi logo",
+			"Mercedes logo",
+			"Shell logo",
+			"Michelin Man",
+			"Pac-Man"
+		]
+	},
 	...PACKS$1.filter((pack) => sketchPackId(pack.id) === pack.id),
 	SHARED_MOMENTS
 ];
+var EASY = new Set([...EVERYDAY.words, ...HOME_EASY].map((w) => promptKey(w)));
+var HARD = new Set([
+	"Mount Rushmore",
+	"Hoover Dam",
+	"Grand Canyon",
+	"Pentagon",
+	"Alamo",
+	"Times Square",
+	"Capitol building",
+	"Alcatraz",
+	"Old Faithful",
+	"Great Wall",
+	"Kennedy Space Center rocket",
+	"cornucopia",
+	"New Year’s ball drop",
+	"Michelin Man",
+	"Mercedes logo",
+	"Shell logo",
+	"sewing machine",
+	"typewriter",
+	"vending machine",
+	"cash register",
+	"roller coaster",
+	"Ferris wheel",
+	"carousel",
+	"stethoscope",
+	"microscope",
+	"accordion",
+	"bagpipes",
+	"covered wagon",
+	"drawbridge"
+].map((w) => promptKey(w)));
+function tierOf(word) {
+	const key = promptKey(word);
+	if (EASY.has(key)) return 1;
+	if (HARD.has(key) || word.trim().split(/\s+/).length >= 3) return 3;
+	return 2;
+}
 /**
 * Other answers that count, keyed by the prompt as written. Case, spaces,
 * articles and simple plurals are already ignored when matching.
@@ -6256,6 +6414,11 @@ function uniquePrompts(words) {
 }
 function wordsFor(packId, custom = []) {
 	if (packId === "custom") return custom;
+	if (packId === "everyday") return uniquePrompts([
+		...HOME_EASY,
+		...EVERYDAY.words,
+		...EXTRA_SKETCH_WORDS["everyday"] ?? []
+	]);
 	const fromPack = (pack) => [...pack.words.filter((word) => !HARD_TO_DRAW.has(word)), ...EXTRA_SKETCH_WORDS[pack.id] ?? []];
 	if (packId === "mix") return uniquePrompts(SKETCH_PACKS.flatMap(fromPack));
 	const pack = SKETCH_PACKS.find((entry) => entry.id === sketchPackId(packId));
@@ -47961,6 +48124,41 @@ var BRUSHES = [
 // src/games/sketch/rules.ts
 /** The 3-2-1 before the clock starts; nobody draws or guesses during it. */
 var COUNTDOWN_MS = 3e3;
+/** Round counts players can pick. */
+var ROUND_CHOICES = [
+	10,
+	12,
+	15
+];
+/** The default: 10 rounds for two players, 12 for more. */
+function defaultRounds(players) {
+	return players <= 2 ? 10 : 12;
+}
+/** The difficulty a round aims for: easy in the first third, medium in the middle, hard at the end, one step easier after two misses. */
+function targetTier(round, totalRounds, misses = 0) {
+	const part = round / Math.max(1, totalRounds);
+	return Math.max(1, (part <= 1 / 3 ? 1 : part <= 2 / 3 ? 2 : 3) - (misses >= 2 ? 1 : 0));
+}
+/** Moves the best word for this round to the front: the target tier, else the closest easier one, else anything. Order is otherwise kept. */
+function pickFor(deck, tier, seen = []) {
+	const old = new Set(seen);
+	const fresh = deck.some((w) => !old.has(promptKey(w)));
+	for (const t of [
+		tier,
+		tier - 1,
+		tier - 2,
+		tier + 1,
+		tier + 2
+	]) {
+		const i = deck.findIndex((w) => tierOf(w) === t && (!fresh || !old.has(promptKey(w))));
+		if (i >= 0) return [
+			deck[i],
+			...deck.slice(0, i),
+			...deck.slice(i + 1)
+		];
+	}
+	return deck.slice();
+}
 function issuedPrompts(s) {
 	return s.promptHistory ?? [promptKey(s.word)];
 }
@@ -47968,13 +48166,13 @@ function recordPrompt(history, word) {
 	const key = promptKey(word);
 	return [...history.filter((seen) => seen !== key), key];
 }
-function createGame(players, words, rng, turnsEach = 2, history = []) {
+function createGame(players, words, rng, turnsEach = 2, history = [], rounds) {
 	const unique = uniquePrompts(words);
-	const totalRounds = players * turnsEach;
+	const totalRounds = rounds ?? players * turnsEach;
 	if (unique.length < totalRounds) throw new Error(`Need at least ${totalRounds} words`);
 	const lastIssued = new Map(history.map((key, index) => [key, index]));
 	const order = (word) => lastIssued.get(promptKey(word)) ?? -1;
-	const deck = shuffle$2(unique, rng).sort((a, b) => order(a) - order(b));
+	const deck = pickFor(shuffle$2(unique, rng).sort((a, b) => order(a) - order(b)), targetTier(1, totalRounds), history);
 	return {
 		players,
 		deck: deck.slice(1),
@@ -48072,13 +48270,16 @@ function nextRound(s) {
 		...s,
 		phase: "over"
 	};
+	const misses = s.correct.length > 0 ? 0 : (s.misses ?? 0) + 1;
+	const deck = pickFor(s.deck, targetTier(s.round + 1, s.totalRounds, misses), issuedPrompts(s));
 	return {
 		...s,
+		misses,
 		round: s.round + 1,
 		drawer: (s.drawer + 1) % s.players,
-		word: s.deck[0],
-		promptHistory: recordPrompt(issuedPrompts(s), s.deck[0]),
-		deck: s.deck.slice(1),
+		word: deck[0],
+		promptHistory: recordPrompt(issuedPrompts(s), deck[0]),
+		deck: deck.slice(1),
 		phase: "reveal",
 		correct: [],
 		startedAt: null,
@@ -48091,7 +48292,7 @@ function canSkipWord(s) {
 /** Issued prompts, including skips, stay out of the deck for the rest of the match. */
 function skipWord(s) {
 	if (!canSkipWord(s)) return s;
-	const [word, ...deck] = s.deck;
+	const [word, ...deck] = pickFor(s.deck, tierOf(s.word), issuedPrompts(s));
 	return {
 		...s,
 		word,
@@ -48106,11 +48307,14 @@ function winners(s) {
 var INK_IDS = INKS.map((i) => i.id);
 var BRUSH_WIDTHS = BRUSHES.map((b) => b.width);
 /** Custom words stay on one screen. Use the default pack for unsupported room selections. */
-function sketchRoomOptions(variant, promptHistory) {
+function sketchRoomOptions(variant, promptHistory, rounds) {
 	const pack = sketchPackId(variant);
+	const validPack = pack !== void 0 && (pack === "mix" || SKETCH_PACKS.some((p) => p.id === pack));
+	const n = Number(rounds);
 	return {
-		pack: pack !== void 0 && (pack === "mix" || SKETCH_PACKS.some((p) => p.id === pack)) ? pack : EVERYDAY_ID,
-		...promptHistory ? { promptHistory } : {}
+		pack: validPack ? pack : EVERYDAY_ID,
+		...promptHistory ? { promptHistory } : {},
+		...ROUND_CHOICES.includes(n) ? { rounds: n } : {}
 	};
 }
 /** "Game Boy" → "_ _ _ _   _ _ _" so guessers know the shape of the answer. */
@@ -48135,7 +48339,7 @@ var sketchRoomRules = {
 	maxPlayers: 4,
 	setup(players, options, rng) {
 		return {
-			...createGame(players, wordsFor(sketchRoomOptions(options.pack).pack), rng, void 0, options.promptHistory),
+			...createGame(players, wordsFor(sketchRoomOptions(options.pack).pack), rng, void 0, options.promptHistory, options.rounds ?? defaultRounds(players)),
 			...newRound()
 		};
 	},
@@ -49143,7 +49347,7 @@ var ONLINE_GAMES = {
 	sketch: {
 		rules: sketchRoomRules,
 		turnSeconds: 63,
-		options: (c) => sketchRoomOptions(c.variant),
+		options: (c) => sketchRoomOptions(c.variant, void 0, c.settings?.rounds),
 		redact: (state, seat) => redactSketch(state, seat),
 		humansOnly: true,
 		concurrent: true
@@ -49992,12 +50196,27 @@ var ALL_GAMES = [
 			{
 				id: "everyday",
 				label: "Everyday things",
-				hint: "Kite, umbrella, snowman, octopus, pizza…"
+				hint: "Toothbrush, kite, teddy bear, giraffe, pizza… gets harder each round."
 			},
 			{
 				id: "scenes",
 				label: "Silly scenes",
 				hint: "Dog on a skateboard, cat in a box, penguin with a scarf…"
+			},
+			{
+				id: "holidays",
+				label: "Holidays",
+				hint: "Christmas tree, mistletoe, jack-o’-lantern, Easter egg, fireworks…"
+			},
+			{
+				id: "landmarks",
+				label: "American landmarks",
+				hint: "Mount Rushmore, Statue of Liberty, Golden Gate Bridge…"
+			},
+			{
+				id: "logos",
+				label: "Logos and icons",
+				hint: "Instagram logo, Twitter bird, Nike swoosh, Wi-Fi symbol…"
 			},
 			{
 				id: "mix",
@@ -50029,7 +50248,30 @@ var ALL_GAMES = [
 				label: "Custom",
 				hint: "Type your own words below."
 			}
-		]
+		],
+		settings: [{
+			id: "rounds",
+			label: "Rounds",
+			hint: "Words start easy and get harder. Two misses in a row eases them off.",
+			options: [
+				{
+					id: "auto",
+					label: "Best fit (10 or 12)"
+				},
+				{
+					id: "10",
+					label: "10"
+				},
+				{
+					id: "12",
+					label: "12"
+				},
+				{
+					id: "15",
+					label: "15"
+				}
+			]
+		}]
 	},
 	{
 		id: "imposter",
@@ -50647,7 +50889,7 @@ function createRoomService(store, deps = {
 					const timer = createTimer(room.config.timerOn, game.turnSeconds * 1e3);
 					const lowBatterySeen = lowBatteryHistory(room);
 					let options = game.options(room.config);
-					if (room.config.game === "sketch") options = sketchRoomOptions(room.config.variant, sketchHistory(room));
+					if (room.config.game === "sketch") options = sketchRoomOptions(room.config.variant, sketchHistory(room), room.config.settings?.rounds);
 					if (room.config.game === "lowbattery") options = {
 						...options,
 						seen: lowBatterySeen

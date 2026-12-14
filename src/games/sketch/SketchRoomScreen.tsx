@@ -41,6 +41,7 @@ export function SketchRoomScreen({
   seats,
   timerOn,
   variant,
+  rounds,
   online,
   onExit,
 }: {
@@ -48,12 +49,13 @@ export function SketchRoomScreen({
   seats: SeatController[];
   timerOn: boolean;
   variant: string | undefined;
+  rounds?: string;
   online: OnlineHandle;
   onExit: () => void;
 }) {
   const config = useMemo(
-    () => ({ seats, options: sketchRoomOptions(variant), timerOn, turnSeconds: (ROUND_MS + COUNTDOWN_MS) / 1000, soundFor: (e: GameEvent) => soundFor(e, online.mySeat) }),
-    [seats, variant, timerOn, online.mySeat],
+    () => ({ seats, options: sketchRoomOptions(variant, undefined, rounds), timerOn, turnSeconds: (ROUND_MS + COUNTDOWN_MS) / 1000, soundFor: (e: GameEvent) => soundFor(e, online.mySeat) }),
+    [seats, variant, rounds, timerOn, online.mySeat],
   );
   const game = useGame(sketchRoomRules, config, false, online);
   const s = game.session.game as SketchRoomState;

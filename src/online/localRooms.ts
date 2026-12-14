@@ -292,7 +292,7 @@ export async function buildFixture(name: string): Promise<FixtureScreen | null> 
       }
     }
     if (name !== 'sketch-guess') {
-      const g1 = await svc.handle(FICTIONAL_USERS.guest1.id, { action: 'move', code, version: cur.version, move: { type: 'guess', text: 'horseshoe' } });
+      const g1 = await svc.handle(FICTIONAL_USERS.guest1.id, { action: 'move', code, version: cur.version, move: { type: 'guess', text: 'horse' } });
       if (g1.ok) cur = g1.view;
     }
     const g2 = await svc.handle(FICTIONAL_USERS.guest2.id, { action: 'move', code, version: cur.version, move: { type: 'guess', text: 'compass' } });

@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { seededRng } from '../src/engine/rng';
-import { ROUND_MS, canSkipWord, checkGuess, createGame, giveUp, guess, issuedPrompts, nextRound, skipWord, startDrawing, tick, winners, type SketchState } from '../src/games/sketch/rules';
+import { COUNTDOWN_MS, ROUND_MS, canSkipWord, checkGuess, createGame, giveUp, guess, issuedPrompts, nextRound, skipWord, startDrawing, tick, winners, type SketchState } from '../src/games/sketch/rules';
 import { ALIASES, EVERYDAY_ID, MIX_ID, PACKS, SCENES_ID, SHARED_MOMENTS_ID, SKETCH_PACKS, promptKey, wordsFor } from '../src/games/sketch/words';
 import { sketchRoomOptions } from '../src/games/sketch/room';
 import { GAMES } from '../src/games/catalog';
@@ -156,23 +156,24 @@ describe('a timed family match on Everyday things', () => {
       expect(seen.has(s.word.toLowerCase()), s.word).toBe(false);
       seen.add(s.word.toLowerCase());
       s = startDrawing(s, now);
-      expect(s.endsAt).toBe(now + ROUND_MS);
+      expect(s.endsAt).toBe(now + COUNTDOWN_MS + ROUND_MS);
       const others = [0, 1, 2, 3].filter((p) => p !== s.drawer);
       if (rounds % 3 === 2) {
         // Nobody gets it: the 60-second timer ends the round.
         s = guess(s, others[0]!, 'zzz', now + 5000).state;
-        s = tick(s, now + ROUND_MS);
+        s = tick(s, now + COUNTDOWN_MS + ROUND_MS);
         expect(s.ended).toBe('time');
       } else {
         // Shouted answers in different cases and plurals all count.
-        s = guess(s, others[0]!, s.word.toUpperCase(), now + 8000).state;
-        s = guess(s, others[1]!, `${s.word}s`, now + 12000).state;
-        s = guess(s, others[2]!, s.word, now + 20000).state;
-        expect(s.ended).toBe('all-guessed');
+        // The first right answer (any case, or a plural) ends the round.
+        const word = s.word;
+        s = guess(s, others[0]!, 'zzz', now + 8000).state;
+        s = guess(s, others[1]!, rounds % 2 ? word.toUpperCase() : `${word}s`, now + 12000).state;
+        expect(s.ended).toBe('first-guess');
       }
       expect(s.phase).toBe('roundEnd');
       s = nextRound(s);
-      now += ROUND_MS + 5000;
+      now += COUNTDOWN_MS + ROUND_MS + 5000;
       rounds++;
     }
     expect(rounds).toBe(8);

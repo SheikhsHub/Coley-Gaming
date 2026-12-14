@@ -47959,12 +47959,8 @@ var BRUSHES = [
 	}
 ];
 // src/games/sketch/rules.ts
-/** Points for the 1st, 2nd, 3rd correct guesser in a round. */
-var GUESS_POINTS = [
-	10,
-	7,
-	5
-];
+/** The 3-2-1 before the clock starts; nobody draws or guesses during it. */
+var COUNTDOWN_MS = 3e3;
 function issuedPrompts(s) {
 	return s.promptHistory ?? [promptKey(s.word)];
 }
@@ -48022,9 +48018,6 @@ function checkGuess(guess, word) {
 	if (dist <= 2 && w.length >= 4) return "close";
 	return "no";
 }
-function guessers(s) {
-	return s.players - 1;
-}
 function endRound(s, why) {
 	return {
 		...s,
@@ -48039,21 +48032,24 @@ function endRound(s, why) {
 */
 function markCorrect(s, seat, now) {
 	if (s.phase !== "drawing" || seat === s.drawer || seat < 0 || seat >= s.players) return s;
-	if (s.correct.some((c) => c.seat === seat)) return s;
-	const points = GUESS_POINTS[Math.min(s.correct.length, GUESS_POINTS.length - 1)];
+	if (s.correct.length > 0) return s;
+	const quick = typeof s.startedAt === "number" && now - s.startedAt <= 15e3;
+	const points = 10 + (quick ? 5 : 0);
+	const drawer = 5 + (quick ? 5 : 0);
 	const scores = s.scores.slice();
 	scores[seat] += points;
-	scores[s.drawer] += 4;
-	const next = {
+	scores[s.drawer] += drawer;
+	return endRound({
 		...s,
 		scores,
-		correct: [...s.correct, {
+		correct: [{
 			seat,
 			at: now,
-			points
+			points,
+			drawer,
+			quick
 		}]
-	};
-	return next.correct.length >= guessers(next) ? endRound(next, "all-guessed") : next;
+	}, "first-guess");
 }
 function guess(s, seat, text, now) {
 	if (s.phase !== "drawing" || seat === s.drawer) return {
@@ -48085,6 +48081,7 @@ function nextRound(s) {
 		deck: s.deck.slice(1),
 		phase: "reveal",
 		correct: [],
+		startedAt: null,
 		ended: null
 	};
 }
@@ -48147,7 +48144,7 @@ var sketchRoomRules = {
 	},
 	canMove(s, seat) {
 		if (s.phase === "over" || seat < 0 || seat >= s.players) return false;
-		return s.phase === "drawing" || seat === s.drawer;
+		return s.phase === "drawing" || s.phase === "roundEnd" || seat === s.drawer;
 	},
 	turnKey(s) {
 		return `${s.round}:${s.phase}`;
@@ -48162,10 +48159,11 @@ var sketchRoomRules = {
 			type: "guess",
 			text: ""
 		}];
-		if (s.phase === "roundEnd" && seat === s.drawer) return [{ type: "next" }];
+		if (s.phase === "roundEnd") return [{ type: "next" }];
 		return [];
 	},
-	applyMove(s, seat, move) {
+	applyMove(s, seat, move, _rng, ctx) {
+		const now = ctx?.now ?? 0;
 		const drawer = seat === s.drawer;
 		const bad = () => {
 			throw new Error("illegal move");
@@ -48177,7 +48175,8 @@ var sketchRoomRules = {
 					state: {
 						...s,
 						phase: "drawing",
-						endsAt: null
+						endsAt: null,
+						startedAt: now + COUNTDOWN_MS
 					},
 					events: [{
 						kind: "start",
@@ -48240,7 +48239,7 @@ var sketchRoomRules = {
 				if (drawer || s.phase !== "drawing" || s.correct.some((c) => c.seat === seat)) bad();
 				const text = typeof move.text === "string" ? move.text.replace(/\s+/g, " ").trim().slice(0, 40) : "";
 				if (!text) bad();
-				const r = guess(s, seat, text, s.correct.length);
+				const r = guess(s, seat, text, ctx?.now ?? (s.startedAt ?? 0) + 6e4);
 				const item = r.result === "yes" ? {
 					seat,
 					text: "",
@@ -48284,7 +48283,7 @@ var sketchRoomRules = {
 					events: [{ kind: "roundEnd" }]
 				};
 			case "next": {
-				if (!drawer || s.phase !== "roundEnd") bad();
+				if (s.phase !== "roundEnd") bad();
 				const n = nextRound(s);
 				if (n.phase === "over") return {
 					state: {
@@ -48304,12 +48303,13 @@ var sketchRoomRules = {
 			default: return bad();
 		}
 	},
-	onTimeout(s) {
+	onTimeout(s, _seat, now) {
 		if (s.phase === "reveal") return {
 			state: {
 				...s,
 				phase: "drawing",
-				endsAt: null
+				endsAt: null,
+				startedAt: (now ?? 0) + COUNTDOWN_MS
 			},
 			events: [{ kind: "start" }]
 		};
@@ -49142,7 +49142,7 @@ var ONLINE_GAMES = {
 	},
 	sketch: {
 		rules: sketchRoomRules,
-		turnSeconds: 60,
+		turnSeconds: 63,
 		options: (c) => sketchRoomOptions(c.variant),
 		redact: (state, seat) => redactSketch(state, seat),
 		humansOnly: true,

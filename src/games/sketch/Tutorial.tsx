@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { play } from '../../ui/sound';
 import { SketchCanvas, Tools } from './Canvas';
-import { DRAWER_POINTS, GUESS_POINTS, type Stroke } from './rules';
+import { DRAWER_POINTS, GUESS_POINTS, QUICK_BONUS, QUICK_MS, type Stroke } from './rules';
 
 const STEPS = [
   {
@@ -16,8 +16,8 @@ const STEPS = [
   },
   {
     title: 'Who got it?',
-    ask: 'On one screen, guessers shout their answers. When someone gets it, the drawer taps their name. Tap Mia, who guessed first.',
-    after: `Mia gets ${GUESS_POINTS[0]} for the fastest guess (then ${GUESS_POINTS[1]}, ${GUESS_POINTS[2]} for the next ones), and the drawer gets ${DRAWER_POINTS} for each correct guess. Rounds last 60 seconds. Highest score after everyone has drawn twice wins.`,
+    ask: 'On one screen, guessers shout their answers. The moment someone gets it, the drawer taps their name. Tap Mia.',
+    after: `The first right answer ends the round. Mia gets ${GUESS_POINTS} and the drawer gets ${DRAWER_POINTS}. Guess inside the first ${QUICK_MS / 1000} seconds and you both get ${QUICK_BONUS} more. Rounds last 60 seconds after a 3-2-1. Then pass the phone to the next drawer. Highest score after everyone has drawn twice wins.`,
   },
 ] as const;
 
@@ -86,7 +86,7 @@ export function SketchTutorial({ onDone }: { onDone: () => void }) {
             {['Mia', 'Dre'].map((n) => (
               <button key={n} className={`chip wide sk-name ${done && n === 'Mia' ? 'on' : ''}`} disabled={done || n !== 'Mia'} onClick={finish}>
                 {n}
-                {done && n === 'Mia' ? ` +${GUESS_POINTS[0]}` : ''}
+                {done && n === 'Mia' ? ` +${GUESS_POINTS}` : ''}
               </button>
             ))}
           </div>

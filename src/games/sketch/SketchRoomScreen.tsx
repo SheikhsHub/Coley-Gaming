@@ -6,7 +6,8 @@ import type { PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
 import { useGame, type OnlineHandle } from '../../online/useGame';
 import { SketchCanvas, Tools } from './Canvas';
-import { DRAWER_POINTS, ROUND_MS, type Stroke } from './rules';
+import { COUNTDOWN_MS, ROUND_MS, drawerEarned, type Stroke } from './rules';
+import { Countdown, LastTen, PassScreen, buzz } from './RoundFx';
 import { MAX_GUESS, fromStroke, sketchRoomOptions, sketchRoomRules, toStroke, type RoomStroke, type SketchRoomMove, type SketchRoomState } from './room';
 
 const clock = (ms: number) => {
@@ -50,7 +51,7 @@ export function SketchRoomScreen({
   onExit: () => void;
 }) {
   const config = useMemo(
-    () => ({ seats, options: sketchRoomOptions(variant), timerOn, turnSeconds: ROUND_MS / 1000, soundFor: (e: GameEvent) => soundFor(e, online.mySeat) }),
+    () => ({ seats, options: sketchRoomOptions(variant), timerOn, turnSeconds: (ROUND_MS + COUNTDOWN_MS) / 1000, soundFor: (e: GameEvent) => soundFor(e, online.mySeat) }),
     [seats, variant, timerOn, online.mySeat],
   );
   const game = useGame(sketchRoomRules, config, false, online);
@@ -86,6 +87,34 @@ export function SketchRoomScreen({
   };
 
   const iGotIt = s.correct.some((c) => c.seat === me);
+  // The room clock includes the 3-2-1; the drawing clock is what's left after it.
+  const counting = s.phase === 'drawing' && game.remaining !== null && game.remaining > ROUND_MS;
+  const drawLeft = game.remaining === null ? null : Math.min(ROUND_MS, game.remaining);
+  // Keyboard open: shrink the drawing into the space above it so guessers can see and type at once.
+  const [typing, setTyping] = useState(false);
+  const dock = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const el = dock.current;
+    if (!typing || !vv || !el) return;
+    const fit = () => {
+      el.style.setProperty('--vv-top', `${vv.offsetTop}px`);
+      el.style.setProperty('--vv-h', `${vv.height}px`);
+    };
+    fit();
+    vv.addEventListener('resize', fit);
+    vv.addEventListener('scroll', fit);
+    return () => {
+      vv.removeEventListener('resize', fit);
+      vv.removeEventListener('scroll', fit);
+    };
+  }, [typing]);
+  // The new drawer's phone buzzes and shows their turn.
+  const [seenTurn, setSeenTurn] = useState('');
+  const turnId = `${s.round}`;
+  useEffect(() => {
+    if (s.phase === 'reveal' && drawing) buzz([80, 60, 80]);
+  }, [s.phase, drawing, turnId]);
   const latestFeed = s.feed.length > 0 ? s.feed[s.feed.length - 1]! : null;
   const badges = Object.fromEntries(s.scores.map((v, i) => [i, `${v} pts${i === s.drawer && s.phase !== 'over' ? ' · drawing' : ''}`]));
   const guess = () => {
@@ -121,6 +150,9 @@ export function SketchRoomScreen({
         {!game.restart && <p className="result-sub">The host can start another game.</p>}
       </ResultPanel>
 
+      {s.phase === 'reveal' && drawing && seenTurn !== turnId && (
+        <PassScreen profile={profiles[me]!} title="Your turn to draw," note="Your word is next. Keep it hidden." onReady={() => setSeenTurn(turnId)} />
+      )}
       {s.phase === 'reveal' &&
         (drawing ? (
           <section className="sk-card">
@@ -129,7 +161,7 @@ export function SketchRoomScreen({
             <p>Draw it — no letters or numbers. Everyone else types guesses on their own phone.</p>
             <div className="actions">
               <button className="primary" onClick={() => send({ type: 'start' })}>
-                Start drawing{timerOn ? ' (60 seconds)' : ''}
+                Ready — start the countdown
               </button>
               {!s.skipped && s.skipAvailable !== false && (
                 <button className="secondary" onClick={() => send({ type: 'skip' })}>
@@ -151,11 +183,12 @@ export function SketchRoomScreen({
             <span className={`sk-turnpill ${drawing ? 'me' : ''}`}>
               <i aria-hidden /> {drawing ? '✎ Your turn · Draw' : `${name(s.drawer)} is drawing`}
             </span>
-            {game.remaining !== null && (
-              <span className={`sk-clock ${game.remaining <= 10000 ? 'low' : ''}`} role="timer" aria-label={`${Math.ceil(game.remaining / 1000)} seconds left`}>
-                ◷ {clock(game.remaining)}
+            {drawLeft !== null && (
+              <span className={`sk-clock ${!counting && drawLeft <= 10000 ? 'low' : ''}`} role="timer" aria-label={`${Math.ceil(drawLeft / 1000)} seconds left`}>
+                ◷ {clock(drawLeft)}
               </span>
             )}
+            {drawLeft !== null && !counting && <LastTen msLeft={drawLeft} />}
           </div>
           {drawing ? (
             <section className={`sk-prompt ${hidePrompt ? 'is-hidden' : ''}`} aria-label="Your word">
@@ -172,11 +205,19 @@ export function SketchRoomScreen({
               {s.shape}
             </p>
           )}
+          <div ref={dock} className={`sk-dock ${typing && !drawing ? 'typing' : ''}`}>
+          {typing && !drawing && (
+            <div className="sk-dock-top">
+              <span className="sk-blanks">{s.shape}</span>
+              {drawLeft !== null && <span className={`sk-clock ${drawLeft <= 10000 ? 'low' : ''}`}>◷ {clock(drawLeft)}</span>}
+            </div>
+          )}
           <div className={`sk-canvaswrap ${!drawing ? 'guesser' : ''}`}>
             <span className="sk-canvaspill">
               Round {Math.min(s.round, s.totalRounds)} / {s.totalRounds} · Sketch It
             </span>
-            <SketchCanvas strokes={shown} onStroke={drawing ? onStroke : undefined} ink={ink} brush={brush} disabled={!drawing} />
+            <SketchCanvas strokes={shown} onStroke={drawing && !counting ? onStroke : undefined} ink={ink} brush={brush} disabled={!drawing || counting} />
+            {counting && game.remaining !== null && <Countdown msToGo={game.remaining - ROUND_MS} />}
           </div>
           {!drawing && latestFeed && (
             <p className={`sk-instant-fb ${latestFeed.kind}`} role="status" aria-live="polite">
@@ -206,7 +247,7 @@ export function SketchRoomScreen({
               }}
             />
           ) : iGotIt ? (
-            <p className="sk-got">You got it! Wait for the others.</p>
+            <p className="sk-got">You got it!</p>
           ) : (
             <form
               className="sk-guess"
@@ -226,13 +267,17 @@ export function SketchRoomScreen({
                 maxLength={MAX_GUESS}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
+                onFocus={() => setTyping(true)}
+                onBlur={() => setTyping(false)}
+                disabled={counting}
                 autoComplete="off"
               />
-              <button className="primary" type="submit" disabled={!text.trim()}>
+              <button className="primary" type="submit" disabled={!text.trim() || counting} onPointerDown={(e) => e.preventDefault()}>
                 Guess
               </button>
             </form>
           )}
+          </div>
           {s.feed.length > 0 && (
             <details className="sk-panel sk-feedpanel">
               <summary>
@@ -279,14 +324,14 @@ export function SketchRoomScreen({
           <SketchCanvas strokes={shown} disabled />
           <ul className="sk-round">
             {s.correct.length === 0 && <li>Nobody got it this time.</li>}
-            {s.correct.map((c, n) => (
+            {s.correct.map((c) => (
               <li key={c.seat}>
-                {n + 1}. {name(c.seat)} +{c.points}
+                {name(c.seat)} got it first +{c.points}{c.quick ? ' ⚡ quick bonus' : ''}
               </li>
             ))}
             {s.correct.length > 0 && (
               <li>
-                {name(s.drawer)} (drawer) +{s.correct.length * DRAWER_POINTS}
+                {name(s.drawer)} (drawer) +{drawerEarned(s)}
               </li>
             )}
           </ul>
@@ -306,13 +351,9 @@ export function SketchRoomScreen({
               </ul>
             </div>
           )}
-          {drawing ? (
-            <button className="primary" onClick={() => send({ type: 'next' })}>
-              {s.round >= s.totalRounds ? 'See final scores' : `Next: ${name((s.drawer + 1) % s.players)} draws`}
-            </button>
-          ) : (
-            <p>Waiting for {name(s.drawer)} to start the next round…</p>
-          )}
+          <button className="primary sk-passbtn" onClick={() => send({ type: 'next' })}>
+            {s.round >= s.totalRounds ? 'See final scores' : (s.drawer + 1) % s.players === me ? 'Your turn to draw →' : `Next up: ${name((s.drawer + 1) % s.players)} draws →`}
+          </button>
         </section>
       )}
 

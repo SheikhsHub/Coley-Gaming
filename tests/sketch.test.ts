@@ -14,6 +14,11 @@ import {
   startDrawing,
   tick,
   winners,
+  COUNTDOWN_MS,
+  QUICK_BONUS,
+  QUICK_MS,
+  countingDown,
+  drawerEarned,
 } from '../src/games/sketch/rules';
 import { CUSTOM_ID, MIX_ID, PACKS, parseCustomWords, wordsFor } from '../src/games/sketch/words';
 
@@ -82,30 +87,44 @@ describe('sketch rounds', () => {
   it('needs enough words for every round', () => {
     expect(() => createGame(4, ['a', 'b', 'c'], seededRng(1))).toThrow();
   });
-  it('scores the fastest guesser highest and the drawer per correct guess', () => {
+  it('ends the round on the first correct guess: 10 to the guesser, 5 to the drawer', () => {
     let s = startDrawing(game(4), 1000);
-    s = guess(s, 2, s.word, 2000).state;
-    s = guess(s, 1, 'nope', 2500).state;
-    s = guess(s, 1, s.word, 3000).state;
-    expect(s.scores).toEqual([2 * DRAWER_POINTS, GUESS_POINTS[1], GUESS_POINTS[0], 0]);
-    s = markCorrect(s, 3, 4000);
-    expect(s.scores[3]).toBe(GUESS_POINTS[2]);
+    const live = 1000 + COUNTDOWN_MS;
+    s = guess(s, 1, 'nope', live + 20_000).state;
+    s = guess(s, 2, s.word, live + 20_000).state;
+    expect(s.scores).toEqual([DRAWER_POINTS, 0, GUESS_POINTS, 0]);
     expect(s.phase).toBe('roundEnd');
-    expect(s.ended).toBe('all-guessed');
+    expect(s.ended).toBe('first-guess');
+    expect(drawerEarned(s)).toBe(5);
+    expect(markCorrect(s, 3, live + 21_000)).toBe(s);
+  });
+  it('gives both players 5 more for a guess in the first 15 seconds', () => {
+    let s = startDrawing(game(3), 0);
+    s = markCorrect(s, 1, COUNTDOWN_MS + QUICK_MS);
+    expect(s.scores).toEqual([DRAWER_POINTS + QUICK_BONUS, GUESS_POINTS + QUICK_BONUS, 0]);
+    expect(s.correct[0]!.quick).toBe(true);
+    let t = startDrawing(game(3), 0);
+    t = markCorrect(t, 1, COUNTDOWN_MS + QUICK_MS + 1);
+    expect(t.scores).toEqual([5, 10, 0]);
+  });
+  it('runs a 3-2-1 before the clock starts', () => {
+    const s = startDrawing(game(3), 0);
+    expect(countingDown(s, COUNTDOWN_MS - 1)).toBe(true);
+    expect(countingDown(s, COUNTDOWN_MS)).toBe(false);
   });
   it('ignores the drawer guessing, repeat guesses, and guesses outside drawing', () => {
     let s = game(3);
     expect(guess(s, 1, s.word, 0).state).toBe(s); // still revealing
     s = startDrawing(s, 0);
     expect(guess(s, 0, s.word, 1).state).toBe(s); // drawer
-    s = guess(s, 1, s.word, 1).state;
-    expect(markCorrect(s, 1, 2)).toBe(s);
+    s = guess(s, 1, s.word, COUNTDOWN_MS + 1).state;
+    expect(markCorrect(s, 1, COUNTDOWN_MS + 2)).toBe(s);
   });
   it('ends the round when the 60-second timer runs out, not before', () => {
     let s = startDrawing(game(), 0);
-    expect(s.endsAt).toBe(ROUND_MS);
-    expect(tick(s, ROUND_MS - 1).phase).toBe('drawing');
-    s = tick(s, ROUND_MS);
+    expect(s.endsAt).toBe(COUNTDOWN_MS + ROUND_MS);
+    expect(tick(s, COUNTDOWN_MS + ROUND_MS - 1).phase).toBe('drawing');
+    s = tick(s, COUNTDOWN_MS + ROUND_MS);
     expect(s.phase).toBe('roundEnd');
     expect(s.ended).toBe('time');
   });

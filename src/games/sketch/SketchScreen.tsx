@@ -4,8 +4,9 @@ import { cryptoRng } from '../../engine/rng';
 import { PlayerBar, ResultPanel } from '../../ui/GameChrome';
 import type { PlayerProfile } from '../../ui/players';
 import { play } from '../../ui/sound';
+import { Countdown, LastTen, PassScreen } from './RoundFx';
 import { SketchCanvas, Tools } from './Canvas';
-import { DRAWER_POINTS, ROUND_MS, canSkipWord, createGame, giveUp, issuedPrompts, markCorrect, nextRound, skipWord, startDrawing, tick, winners, type SketchState, type Stroke } from './rules';
+import { ROUND_MS, canSkipWord, countingDown, drawerEarned, createGame, giveUp, issuedPrompts, markCorrect, nextRound, skipWord, startDrawing, tick, winners, type SketchState, type Stroke } from './rules';
 
 /** "Game Boy" → "_ _ _ _   _ _ _" so guessers know the shape of the answer. */
 export function blanks(word: string): string {
@@ -46,7 +47,7 @@ export function SketchScreen({
 
   // Round clock.
   useEffect(() => {
-    if (s.phase !== 'drawing' || s.endsAt === null) return;
+    if (s.phase !== 'drawing' || (s.endsAt === null && !countingDown(s, Date.now()))) return;
     const id = setInterval(() => {
       const t = Date.now();
       setNow(t);
@@ -64,6 +65,8 @@ export function SketchScreen({
   }, [s.phase]);
 
   const drawer = profiles[s.drawer]!;
+  const counting = countingDown(s, now);
+  const left = s.endsAt === null ? null : Math.max(0, s.endsAt - Math.max(now, s.startedAt ?? now));
   const status = useMemo(() => (s.phase === 'over' ? { kind: 'won' as const, winners: winners(s) } : { kind: 'playing' as const }), [s]);
   const badges = Object.fromEntries(s.scores.map((v, i) => [i, `${v} pts${i === s.drawer && s.phase !== 'over' ? ' · drawing' : ''}`]));
 
@@ -113,21 +116,15 @@ export function SketchScreen({
       {s.phase === 'reveal' && (
         <section className="sk-card">
           {!revealed ? (
-            <>
-              <h2>Pass the device to {drawer.name}</h2>
-              <p>Everyone else, look away. {drawer.name}, tap below to see your secret word.</p>
-              <button className="primary" onClick={() => setRevealed(true)}>
-                I'm {drawer.name} — show my word
-              </button>
-            </>
+            <PassScreen profile={drawer} onReady={() => setRevealed(true)} />
           ) : (
             <>
               <p className="sk-label">Your word</p>
               <p className="sk-word">{s.word}</p>
-              <p>Draw it — no letters or numbers. Everyone else shouts guesses. Tap a name when someone gets it.</p>
+              <p>Draw it — no letters or numbers. Everyone else shouts guesses. The moment someone gets it, tap their name.</p>
               <div className="actions">
                 <button className="primary" onClick={begin}>
-                  Start drawing{timerOn ? ' (60 seconds)' : ''}
+                  Ready — start the countdown
                 </button>
                 {!skipped && canSkipWord(s) && (
                   <button
@@ -152,11 +149,12 @@ export function SketchScreen({
             <span className="sk-turnpill me">
               <i aria-hidden /> ✎ {drawer.name} is drawing
             </span>
-            {s.endsAt !== null && (
-              <span className={`sk-clock ${Math.max(0, s.endsAt - now) <= 10000 ? 'low' : ''}`} role="timer" aria-label={`${Math.ceil(Math.max(0, s.endsAt - now) / 1000)} seconds left`}>
-                ◷ {Math.floor(Math.ceil(Math.max(0, s.endsAt - now) / 1000) / 60)}:{String(Math.ceil(Math.max(0, s.endsAt - now) / 1000) % 60).padStart(2, '0')}
+            {left !== null && (
+              <span className={`sk-clock ${!counting && left <= 10000 ? 'low' : ''}`} role="timer" aria-label={`${Math.ceil(left / 1000)} seconds left`}>
+                ◷ {Math.floor(Math.ceil(left / 1000) / 60)}:{String(Math.ceil(left / 1000) % 60).padStart(2, '0')}
               </span>
             )}
+            {left !== null && !counting && <LastTen msLeft={left} />}
           </div>
           <section className="sk-prompt" aria-label="Secret word">
             <div>
@@ -181,25 +179,26 @@ export function SketchScreen({
             <span className="sk-canvaspill">
               Round {Math.min(s.round, s.totalRounds)} / {s.totalRounds} · Sketch It
             </span>
-            <SketchCanvas strokes={strokes} onStroke={(st) => setStrokes((ss) => [...ss, st])} ink={ink} brush={brush} />
+            <SketchCanvas strokes={strokes} onStroke={(st) => setStrokes((ss) => [...ss, st])} ink={ink} brush={brush} disabled={counting} />
+            {counting && <Countdown msToGo={(s.startedAt ?? now) - now} />}
           </div>
           <Tools ink={ink} brush={brush} onInk={setInk} onBrush={setBrush} onUndo={() => setStrokes((ss) => ss.slice(0, -1))} onClear={() => setStrokes([])} />
           <section className="sk-who">
-            <h2>Got it? Tap who guessed, in order:</h2>
+            <h2>Got it? Tap who guessed first:</h2>
             <div className="sk-names">
               {profiles.map((p, i) =>
                 i === s.drawer ? null : (
                   <button
                     key={i}
                     className={`chip wide sk-name ${s.correct.some((c) => c.seat === i) ? 'on' : ''}`}
-                    disabled={s.correct.some((c) => c.seat === i)}
+                    disabled={counting || s.correct.some((c) => c.seat === i)}
                     onClick={() => {
                       setS((cur) => markCorrect(cur, i, Date.now()));
                       play('good', 'sketch');
                     }}
                   >
                     {p.name}
-                    {s.correct.find((c) => c.seat === i) ? ` +${s.correct.find((c) => c.seat === i)!.points}` : ''}
+
                   </button>
                 ),
               )}
@@ -207,7 +206,7 @@ export function SketchScreen({
           </section>
           <div className="sk-foot">
             <button className="sk-done" onClick={() => setS((cur) => giveUp(cur))}>
-              {s.correct.length ? '✓ End round' : 'Nobody got it — end round'}
+              Nobody can get it — end round
             </button>
           </div>
         </>
@@ -220,19 +219,19 @@ export function SketchScreen({
           <SketchCanvas strokes={strokes} disabled />
           <ul className="sk-round">
             {s.correct.length === 0 && <li>Nobody got it this time.</li>}
-            {s.correct.map((c, n) => (
+            {s.correct.map((c) => (
               <li key={c.seat}>
-                {n + 1}. {profiles[c.seat]!.name} +{c.points}
+                {profiles[c.seat]!.name} got it +{c.points}{c.quick ? ' ⚡ quick bonus' : ''}
               </li>
             ))}
             {s.correct.length > 0 && (
               <li>
-                {drawer.name} (drawer) +{s.correct.length * DRAWER_POINTS}
+                {drawer.name} (drawer) +{drawerEarned(s)}
               </li>
             )}
           </ul>
-          <button className="primary" onClick={next}>
-            {s.round >= s.totalRounds ? 'See final scores' : `Next: ${profiles[(s.drawer + 1) % profiles.length]!.name} draws`}
+          <button className="primary sk-passbtn" onClick={next}>
+            {s.round >= s.totalRounds ? 'See final scores' : `Pass the phone to ${profiles[(s.drawer + 1) % profiles.length]!.name} →`}
           </button>
         </section>
       )}

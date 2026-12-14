@@ -4,8 +4,9 @@
  * remote room, and in tests.
  *
  * A game is a series of rounds. Each round one player draws a secret word and
- * the others guess. Guessers score by order of correct guesses (fastest
- * scores most); the drawer scores for every correct guesser.
+ * the others guess. The first correct guess ends the round: the guesser gets
+ * 10, the drawer 5, and both get 5 more if it came in the first 15 seconds.
+ * A 3-2-1 countdown runs before the clock starts.
  */
 import type { Rng, Seat } from '../../engine/types';
 import { shuffle } from '../../engine/rng';
@@ -14,10 +15,15 @@ import { ALIASES, normalize, promptKey, uniquePrompts } from './words';
 export { normalize } from './words';
 
 export const ROUND_MS = 60_000;
-/** Points for the 1st, 2nd, 3rd correct guesser in a round. */
-export const GUESS_POINTS = [10, 7, 5] as const;
-/** Points the drawer gets for each correct guesser. */
-export const DRAWER_POINTS = 4;
+/** The 3-2-1 before the clock starts; nobody draws or guesses during it. */
+export const COUNTDOWN_MS = 3_000;
+/** Points for the first (and only) correct guess. */
+export const GUESS_POINTS = 10;
+/** Points the drawer gets when someone guesses. */
+export const DRAWER_POINTS = 5;
+/** A guess this soon after the countdown earns both players a bonus. */
+export const QUICK_MS = 15_000;
+export const QUICK_BONUS = 5;
 /** Each player draws this many times. */
 export const TURNS_EACH = 2;
 
@@ -47,10 +53,13 @@ export interface SketchState {
   phase: Phase;
   /** Timer deadline while drawing; null when the timer is off. */
   endsAt: number | null;
-  correct: { seat: Seat; at: number; points: number }[];
+  /** The correct guess, if any. `drawer` is what the drawer earned for it; `quick` marks the early bonus. */
+  correct: { seat: Seat; at: number; points: number; drawer?: number; quick?: boolean }[];
+  /** When drawing may begin: the end of the 3-2-1. Missing in rooms saved by an older build. */
+  startedAt?: number | null;
   scores: number[];
   /** Why the last round ended. */
-  ended: 'all-guessed' | 'time' | 'gave-up' | null;
+  ended: 'first-guess' | 'all-guessed' | 'time' | 'gave-up' | null;
 }
 
 export function issuedPrompts(s: SketchState): string[] {
@@ -117,11 +126,13 @@ export function checkGuess(guess: string, word: string): 'yes' | 'close' | 'no' 
 
 export function startDrawing(s: SketchState, now: number, roundMs: number | null = ROUND_MS): SketchState {
   if (s.phase !== 'reveal') return s;
-  return { ...s, phase: 'drawing', endsAt: roundMs === null ? null : now + roundMs };
+  const startedAt = now + COUNTDOWN_MS;
+  return { ...s, phase: 'drawing', startedAt, endsAt: roundMs === null ? null : startedAt + roundMs };
 }
 
-function guessers(s: SketchState): number {
-  return s.players - 1;
+/** True during the 3-2-1, before anyone may draw or guess. */
+export function countingDown(s: SketchState, now: number): boolean {
+  return s.phase === 'drawing' && typeof s.startedAt === 'number' && now < s.startedAt;
 }
 
 function endRound(s: SketchState, why: NonNullable<SketchState['ended']>): SketchState {
@@ -134,13 +145,21 @@ function endRound(s: SketchState, why: NonNullable<SketchState['ended']>): Sketc
  */
 export function markCorrect(s: SketchState, seat: Seat, now: number): SketchState {
   if (s.phase !== 'drawing' || seat === s.drawer || seat < 0 || seat >= s.players) return s;
-  if (s.correct.some((c) => c.seat === seat)) return s;
-  const points = GUESS_POINTS[Math.min(s.correct.length, GUESS_POINTS.length - 1)]!;
+  // The screens block guessing during the 3-2-1; a guess that lands anyway still counts.
+  if (s.correct.length > 0) return s;
+  const quick = typeof s.startedAt === 'number' && now - s.startedAt <= QUICK_MS;
+  const points = GUESS_POINTS + (quick ? QUICK_BONUS : 0);
+  const drawer = DRAWER_POINTS + (quick ? QUICK_BONUS : 0);
   const scores = s.scores.slice();
   scores[seat]! += points;
-  scores[s.drawer]! += DRAWER_POINTS;
-  const next = { ...s, scores, correct: [...s.correct, { seat, at: now, points }] };
-  return next.correct.length >= guessers(next) ? endRound(next, 'all-guessed') : next;
+  scores[s.drawer]! += drawer;
+  // The first correct guess ends the round: nobody waits for everyone else.
+  return endRound({ ...s, scores, correct: [{ seat, at: now, points, drawer, quick }] }, 'first-guess');
+}
+
+/** What the drawer earned this round. */
+export function drawerEarned(s: SketchState): number {
+  return s.correct.reduce((sum, c) => sum + (c.drawer ?? DRAWER_POINTS), 0);
 }
 
 export function guess(s: SketchState, seat: Seat, text: string, now: number): { state: SketchState; result: 'yes' | 'close' | 'no' } {
@@ -172,6 +191,7 @@ export function nextRound(s: SketchState): SketchState {
     deck: s.deck.slice(1),
     phase: 'reveal',
     correct: [],
+    startedAt: null,
     ended: null,
   };
 }

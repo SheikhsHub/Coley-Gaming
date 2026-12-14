@@ -10,7 +10,7 @@
  */
 import type { GameEvent, GameRules, Rng, Seat, Transition } from '../../engine/types';
 import { BRUSHES, INKS } from './Canvas';
-import { canSkipWord, createGame, giveUp, guess, nextRound, skipWord, winners, type SketchState, type Stroke } from './rules';
+import { COUNTDOWN_MS, canSkipWord, createGame, giveUp, guess, nextRound, skipWord, winners, type SketchState, type Stroke } from './rules';
 import { EVERYDAY_ID, MIX_ID, SKETCH_PACKS, sketchPackId, wordsFor } from './words';
 
 /** One pen stroke, or a piece of a long one. Points are x,y pairs in thousandths of the canvas. */
@@ -131,7 +131,8 @@ export const sketchRoomRules: GameRules<SketchRoomState, SketchRoomMove, SketchR
 
   canMove(s, seat) {
     if (s.phase === 'over' || seat < 0 || seat >= s.players) return false;
-    return s.phase === 'drawing' || seat === s.drawer;
+    // Anyone can move the game on after a round, so nobody waits on the drawer.
+    return s.phase === 'drawing' || s.phase === 'roundEnd' || seat === s.drawer;
   },
 
   turnKey(s) {
@@ -141,11 +142,12 @@ export const sketchRoomRules: GameRules<SketchRoomState, SketchRoomMove, SketchR
   legalMoves(s, seat) {
     if (s.phase === 'reveal' && seat === s.drawer) return s.skipped || !canSkipWord(s) ? [{ type: 'start' }] : [{ type: 'start' }, { type: 'skip' }];
     if (s.phase === 'drawing') return seat === s.drawer ? [{ type: 'undo' }, { type: 'clear' }, { type: 'giveUp' }] : [{ type: 'guess', text: '' }];
-    if (s.phase === 'roundEnd' && seat === s.drawer) return [{ type: 'next' }];
+    if (s.phase === 'roundEnd') return [{ type: 'next' }];
     return [];
   },
 
-  applyMove(s, seat, move): Transition<SketchRoomState> {
+  applyMove(s, seat, move, _rng, ctx): Transition<SketchRoomState> {
+    const now = ctx?.now ?? 0;
     const drawer = seat === s.drawer;
     const bad = (): never => {
       throw new Error('illegal move');
@@ -153,7 +155,7 @@ export const sketchRoomRules: GameRules<SketchRoomState, SketchRoomMove, SketchR
     switch (move?.type) {
       case 'start':
         if (!drawer || s.phase !== 'reveal') bad();
-        return { state: { ...s, phase: 'drawing', endsAt: null }, events: [{ kind: 'start', seat }] };
+        return { state: { ...s, phase: 'drawing', endsAt: null, startedAt: now + COUNTDOWN_MS }, events: [{ kind: 'start', seat }] };
       case 'skip':
         if (!drawer || s.skipped || !canSkipWord(s)) bad();
         return { state: { ...s, ...skipWord(s), skipped: true }, events: [] };
@@ -176,7 +178,7 @@ export const sketchRoomRules: GameRules<SketchRoomState, SketchRoomMove, SketchR
         if (drawer || s.phase !== 'drawing' || s.correct.some((c) => c.seat === seat)) bad();
         const text = typeof move.text === 'string' ? move.text.replace(/\s+/g, ' ').trim().slice(0, MAX_GUESS) : '';
         if (!text) bad();
-        const r = guess(s, seat, text, s.correct.length);
+        const r = guess(s, seat, text, ctx?.now ?? (s.startedAt ?? 0) + 60_000);
         const item: FeedItem = r.result === 'yes' ? { seat, text: '', kind: 'correct' } : r.result === 'close' ? { seat, text: '', kind: 'close' } : { seat, text, kind: 'wrong' };
         const next: SketchRoomState = { ...s, ...r.state, strokes: s.strokes, feed: [...s.feed, item].slice(-FEED_KEEP), skipped: s.skipped };
         const events: GameEvent[] = [{ kind: item.kind, seat }];
@@ -187,7 +189,7 @@ export const sketchRoomRules: GameRules<SketchRoomState, SketchRoomMove, SketchR
         if (!drawer || s.phase !== 'drawing') bad();
         return { state: { ...s, ...giveUp(s), strokes: s.strokes, feed: s.feed, skipped: s.skipped }, events: [{ kind: 'roundEnd' }] };
       case 'next': {
-        if (!drawer || s.phase !== 'roundEnd') bad();
+        if (s.phase !== 'roundEnd') bad();
         const n = nextRound(s);
         if (n.phase === 'over') return { state: { ...s, phase: 'over' }, events: [{ kind: 'win' }] };
         return { state: { ...n, ...newRound() }, events: [{ kind: 'round' }] };
@@ -197,8 +199,8 @@ export const sketchRoomRules: GameRules<SketchRoomState, SketchRoomMove, SketchR
     }
   },
 
-  onTimeout(s) {
-    if (s.phase === 'reveal') return { state: { ...s, phase: 'drawing', endsAt: null }, events: [{ kind: 'start' }] };
+  onTimeout(s, _seat, now) {
+    if (s.phase === 'reveal') return { state: { ...s, phase: 'drawing', endsAt: null, startedAt: (now ?? 0) + COUNTDOWN_MS }, events: [{ kind: 'start' }] };
     if (s.phase === 'drawing') return { state: { ...s, phase: 'roundEnd', endsAt: null, ended: 'time' }, events: [{ kind: 'roundEnd' }] };
     if (s.phase === 'roundEnd') {
       const n = nextRound(s);

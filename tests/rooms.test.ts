@@ -504,7 +504,8 @@ describe('online rooms', () => {
     expect((await svc.handle(guessers[0]!, { action: 'move', code: v.code, version: s.version, move: { type: 'start' } })).ok).toBe(false);
     s = ok(await svc.handle(drawer, { action: 'move', code: v.code, version: s.version, move: { type: 'start' } }));
     const deadline = s.deadline!;
-    expect(deadline).toBe(s.serverNow + 60_000);
+    // 60 seconds to draw after a 3-2-1.
+    expect(deadline).toBe(s.serverNow + 63_000);
     clock.advance(5000);
     // Moves on an old version are fine here: several people act at once.
     s = ok(await svc.handle(drawer, { action: 'move', code: v.code, version: 0, move: { type: 'stroke', s: { id: 0, part: 0, c: '#111827', w: 0.018, p: [100, 100, 500, 500] } } }));
@@ -516,19 +517,20 @@ describe('online rooms', () => {
     // Wrong guesses show in the feed; a right one scores and is not shown.
     s = ok(await svc.handle(guessers[0]!, { action: 'move', code: v.code, version: 0, move: { type: 'guess', text: 'zzzz qqqq' } }));
     expect((s.game as SketchRoomState).feed.at(-1)).toMatchObject({ kind: 'wrong', text: 'zzzz qqqq' });
+    // The first right guess ends the round: 10 + 5 quick bonus to the guesser, 5 + 5 to the drawer.
     s = ok(await svc.handle(guessers[1]!, { action: 'move', code: v.code, version: 0, move: { type: 'guess', text: word } }));
-    let g = s.game as SketchRoomState;
+    const g = s.game as SketchRoomState;
     expect(g.feed.at(-1)).toMatchObject({ kind: 'correct', text: '' });
-    expect(JSON.stringify(await look(guessers[0]!)).toLowerCase().includes(word.toLowerCase())).toBe(false);
-    expect(s.deadline).toBe(deadline);
-    s = ok(await svc.handle(guessers[0]!, { action: 'move', code: v.code, version: 0, move: { type: 'guess', text: word } }));
-    g = s.game as SketchRoomState;
     expect(g.phase).toBe('roundEnd');
     expect(g.word).toBe(word);
-    expect(g.scores[drawerSeat]).toBeGreaterThan(0);
+    expect(g.scores[drawerSeat]).toBe(10);
+    expect(g.scores[who.indexOf(guessers[1]!)]).toBe(15);
+    // Anyone can move the game on, not just the drawer.
+    s = ok(await svc.handle(guessers[0]!, { action: 'move', code: v.code, version: s.version, move: { type: 'next' } }));
+    expect((s.game as SketchRoomState).phase).toBe('reveal');
     // The rest of the game runs out on timeouts.
     for (let i = 0; i < 200 && s.phase === 'playing'; i++) {
-      clock.advance(61_000);
+      clock.advance(64_000);
       s = ok(await svc.handle('a', { action: 'tick', code: v.code }));
     }
     expect(s.phase).toBe('over');

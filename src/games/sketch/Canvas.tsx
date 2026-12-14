@@ -17,28 +17,56 @@ export const BRUSHES = [
   { width: 0.04, label: 'Thick' },
 ] as const;
 
+/** Dot-grid paper: one dot every 1/24 of the width, so it lines up the same on every screen. */
+export const DOT_GRID = 24;
+
+function dots(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  const gap = w / DOT_GRID;
+  const r = Math.max(1, w / 520);
+  ctx.fillStyle = '#c9c4ba';
+  for (let y = gap / 2; y < h; y += gap)
+    for (let x = gap / 2; x < w; x += gap) {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+}
+
+let ink: HTMLCanvasElement | null = null;
+
 function paint(ctx: CanvasRenderingContext2D, w: number, h: number, strokes: Stroke[]) {
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, w, h);
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
+  dots(ctx, w, h);
+  // Ink goes on its own layer, so the eraser lifts ink and the dots show through.
+  if (typeof document === 'undefined') return;
+  ink ??= document.createElement('canvas');
+  if (ink.width !== w || ink.height !== h) { ink.width = w; ink.height = h; }
+  const layer = ink.getContext('2d');
+  if (!layer) return;
+  layer.clearRect(0, 0, w, h);
+  layer.lineCap = 'round';
+  layer.lineJoin = 'round';
   for (const s of strokes) {
     if (!s.points.length) continue;
-    ctx.strokeStyle = s.colour;
-    ctx.fillStyle = s.colour;
-    ctx.lineWidth = s.width * w;
+    layer.globalCompositeOperation = s.colour === '#ffffff' ? 'destination-out' : 'source-over';
+    layer.strokeStyle = s.colour;
+    layer.fillStyle = s.colour;
+    layer.lineWidth = s.width * w;
     const [first, ...rest] = s.points;
     if (!rest.length) {
-      ctx.beginPath();
-      ctx.arc(first!.x * w, first!.y * h, (s.width * w) / 2, 0, Math.PI * 2);
-      ctx.fill();
+      layer.beginPath();
+      layer.arc(first!.x * w, first!.y * h, (s.width * w) / 2, 0, Math.PI * 2);
+      layer.fill();
       continue;
     }
-    ctx.beginPath();
-    ctx.moveTo(first!.x * w, first!.y * h);
-    for (const p of rest) ctx.lineTo(p.x * w, p.y * h);
-    ctx.stroke();
+    layer.beginPath();
+    layer.moveTo(first!.x * w, first!.y * h);
+    for (const p of rest) layer.lineTo(p.x * w, p.y * h);
+    layer.stroke();
   }
+  layer.globalCompositeOperation = 'source-over';
+  ctx.drawImage(ink, 0, 0);
 }
 
 /**

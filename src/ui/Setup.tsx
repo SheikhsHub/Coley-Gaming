@@ -62,6 +62,7 @@ export function Setup({
   const [roomError, setRoomError] = useState<string | null>(null);
   const shownVariants = variantsFor(game, count);
   const chosen = shownVariants.some((v) => v.id === variant) ? variant : shownVariants[0]?.id;
+  const noCheckersGuide = game.id === 'checkers' && chosen === 'kitchen';
   const needWords = !!game.wordsInputVariant && chosen === game.wordsInputVariant;
   const typed = parseCustomWords(wordText);
   const minWords = count * 2 + 1;
@@ -89,7 +90,7 @@ export function Setup({
     setProfiles((ps) => ps.map((p, j) => (j === i ? { ...p, ...patch } : p)));
 
   return (
-    <main className={`setup ${game.theme}`}>
+    <main className={`setup ${game.theme}`} data-checkers-guide={noCheckersGuide ? 'off' : undefined}>
       <div className="setup-bar">
         <button className="ghost" onClick={onBack}>
           ← Games
@@ -97,7 +98,7 @@ export function Setup({
         <h1>{game.name}</h1>
       </div>
 
-      {onTutorial && (
+      {onTutorial && !noCheckersGuide && (
         <button className="howto" onClick={onTutorial}>
           <span aria-hidden>🎓</span> How to play <span className="howto-sub">Short guided practice</span>
         </button>

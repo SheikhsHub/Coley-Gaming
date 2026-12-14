@@ -72,4 +72,25 @@ describe('Checkers screen polish', () => {
     fireEvent.click(targets[0]!);
     expect(screen.getByText(/Player 2, tap a piece/)).toBeTruthy();
   });
+
+  it('plays an unmarked Kitchen Table move and huffs the piece that passed on a capture', () => {
+    render(<CheckersScreen profiles={profiles} seats={seats} timerOn={false} turnSeconds={15} variant="kitchen" onExit={() => {}} />);
+    const click = (r: number, c: number) => fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Row ${8-r}, column ${c+1}(,|$)`) }));
+    click(5, 0);
+    expect(document.querySelector('.ck-sq.selected')).not.toBeNull();
+    expect(document.querySelector('.ck-sq.target')).toBeNull();
+    click(4, 1);
+    click(2, 3);
+    click(3, 2);
+    click(5, 4);
+    click(4, 5);
+    expect(screen.queryByText('Jump required')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Huff a piece' }));
+    click(4, 1);
+    expect(screen.getByRole('alert').textContent).toContain('Player 2 huffed a piece');
+    expect(screen.queryByRole('button', { name: 'Huff a piece' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Row 4, column 2' })).toBeTruthy();
+    expect(screen.getByText('Player 2, tap a piece, then where it goes')).toBeTruthy();
+  });
+
 });

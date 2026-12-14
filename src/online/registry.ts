@@ -9,7 +9,7 @@ import { stashRules } from '../games/stash/rules';
  */
 import type { GameEvent, GameRules, Seat } from '../engine/types';
 import { utttRules, type UtttState } from '../games/uttt/rules';
-import { checkersRules, type CheckersState, type Variant } from '../games/checkers/rules';
+import { checkersRules, checkersVariant, type CheckersState } from '../games/checkers/rules';
 import { morrisRules } from '../games/morris/rules';
 import { fourRules } from '../games/four/rules';
 import { tttRules } from '../games/ttt/rules';
@@ -93,7 +93,7 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
   checkers: {
     rules: checkersRules,
     turnSeconds: 15,
-    options: (c) => ({ variant: (c.variant === 'modern' ? 'modern' : 'classic') as Variant }),
+    options: (c) => ({ variant: checkersVariant(c.variant) }),
     // Each player sees only their own mines until the game is over.
     redact: (state, seat, over) => {
       const s = state as CheckersState;

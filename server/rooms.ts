@@ -435,7 +435,8 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
             if (room.phase !== 'playing' || !room.session) fail('The game is not running.');
             const game = gameOf(room);
             // Games where several people act at once accept moves on any version; the rules check them.
-            if (!game.concurrent && req.version !== room.version) fail('stale');
+            const kitchenCheckers = game.rules.id === 'checkers' && room.config.variant === 'kitchen';
+            if ((!game.concurrent || kitchenCheckers) && req.version !== room.version) fail('stale');
             if (game.rules.id === 'ludi' && now < room.resumeAt) fail('Wait for the piece to land.');
             if (!mayMove(game.rules, room.session!.game, me.seat)) fail('It is not your turn.');
             let session: SessionState<unknown>;

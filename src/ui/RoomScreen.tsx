@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { Portal } from './Portal';
 import { GAMES, gameById, turnSeconds, variantsFor, type GameInfo } from '../games/catalog';
 import type { SeatController } from '../engine/session';
-import type { Variant } from '../games/checkers/rules';
+import { checkersVariant } from '../games/checkers/rules';
 import { bingoDaub, bingoPattern, linkPuzzles, riddleCount, riddleLevel, thinkCount, dominoTarget, hangmanRounds, clockRounds, clockBank, clockPack, tugLimit, tugLevel, tugKinds, isOnlineGame, imposterOptions, mysteryOptions, spadesSettings } from '../games/options';
 import { warLength } from '../games/war/rules';
 import type { BoardSize } from '../games/go/rules';
@@ -670,6 +670,7 @@ function RoomIdentityEditor({ profile, takenColours, onSave }: {
 }
 
 function variantLabel(game: GameInfo | undefined, variant: string | undefined): string | null {
+  if (game?.id === 'checkers' && variant === 'modern') return 'Modern';
   return game?.variants?.find((v) => v.id === variant)?.label ?? null;
 }
 
@@ -919,7 +920,7 @@ function GameFor({ view, online, onExit }: { view: SeatView; online: OnlineHandl
     case 'spades':
       return <SpadesScreen {...common} settings={spadesSettings(config.settings)} />;
     case 'checkers':
-      return <CheckersScreen {...common} variant={(config.variant === 'modern' ? 'modern' : 'classic') as Variant} />;
+      return <CheckersScreen {...common} variant={checkersVariant(config.variant)} />;
     case 'imposter':
       return <ImposterScreen {...common} options={imposterOptions(config.variant, config.settings)} />;
     case 'mystery':

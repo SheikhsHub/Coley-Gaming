@@ -7,7 +7,11 @@
  * keep jumping while it can; a man that reaches the far row is crowned and
  * its turn ends. Kings move one square diagonally either way.
  *
- * Modern adds flying kings: a king slides any distance along an open
+ * Kitchen Table allows quiet moves when a jump is available. The opponent
+ * can huff one piece that missed its jump before taking their own turn.
+ * First jumps go forward. Later jumps can go backward. Kings can fly.
+ *
+ * Legacy Modern adds flying kings: a king slides any distance along an open
  * diagonal, and jumps a piece any distance away when the squares between are
  * empty, landing on any empty square beyond it (then keeps jumping if it can).
  * Men still move and jump forward only.
@@ -26,7 +30,11 @@
 import type { AiLevel, GameEvent, GameRules, GameStatus, Rng, Seat, Transition } from '../../engine/types';
 import { cryptoRng, randomInt } from '../../engine/rng';
 
-export type Variant = 'classic' | 'modern';
+export type Variant = 'classic' | 'kitchen' | 'modern';
+
+export function checkersVariant(value: string | undefined): Variant {
+  return value === 'kitchen' || value === 'modern' ? value : 'classic';
+}
 export const DRAW_PLIES = 80;
 /** Mines each player plants in Modern. */
 export const MINES = 2;
@@ -54,6 +62,8 @@ export interface CheckersState {
   shielded: (number | null)[];
   pliesSinceCapture: number;
   lastMove: CheckersMove | null;
+  /** Pieces the current player may remove before making their own move. */
+  huffable?: number[];
   result: GameStatus;
 }
 
@@ -72,8 +82,13 @@ export interface PlantMove {
   squares: number[];
 }
 
-export type CheckersAction = CheckersMove | PlantMove;
-const isPlant = (m: CheckersAction): m is PlantMove => (m as PlantMove).kind === 'plant';
+export interface HuffMove {
+  kind: 'huff';
+  square: number;
+}
+
+export type CheckersAction = CheckersMove | PlantMove | HuffMove;
+const isPlant = (m: CheckersAction): m is PlantMove => (m as PlantMove | null)?.kind === 'plant';
 
 export interface CheckersOptions {
   variant: Variant;
@@ -130,31 +145,32 @@ export function createState(variant: Variant): CheckersState {
   };
 }
 
-function dirs(p: Piece): [number, number][] {
+function dirs(p: Piece, backward = false): [number, number][] {
   const f = forward(p.seat);
-  return p.king ? [[-1, -1], [-1, 1], [1, -1], [1, 1]] : [[f, -1], [f, 1]];
+  return p.king || backward ? [[-1, -1], [-1, 1], [1, -1], [1, 1]] : [[f, -1], [f, 1]];
 }
 
 /** Squares a piece may occupy mid-move: empty, or the square it started on. */
-const open = (board: readonly (Piece | null)[], sq: number, from: number) => sq === from || !board[sq];
+const open = (board: readonly (Piece | null)[], sq: number, from: number, cleared: number[]) =>
+  sq === from || !board[sq] || cleared.includes(sq);
 
 /** Flying-king jumps from `sq`: [captured square, landing square] pairs. */
-function flyingJumps(board: readonly (Piece | null)[], seat: Seat, from: number, sq: number, captures: number[], guard: number | null): [number, number][] {
+function flyingJumps(board: readonly (Piece | null)[], seat: Seat, from: number, sq: number, captures: number[], guard: number | null, cleared: number[], firstForward: boolean): [number, number][] {
   const out: [number, number][] = [];
-  for (const [dr, dc] of [[-1, -1], [-1, 1], [1, -1], [1, 1]] as const) {
+  for (const [dr, dc] of dirs({ seat, king: !firstForward })) {
     let r = rowOf(sq) + dr;
     let c = colOf(sq) + dc;
     // Glide over empty squares to the first piece on this diagonal.
-    while (at(r, c) >= 0 && open(board, at(r, c), from)) {
+    while (at(r, c) >= 0 && open(board, at(r, c), from, cleared)) {
       r += dr;
       c += dc;
     }
     const victim = at(r, c);
-    // A piece already jumped this move stays on the board until the end and blocks the way.
+    // In Modern, a piece already jumped blocks the way until the turn ends.
     if (victim < 0 || board[victim]!.seat === seat || captures.includes(victim) || victim === guard) continue;
     r += dr;
     c += dc;
-    while (at(r, c) >= 0 && open(board, at(r, c), from)) {
+    while (at(r, c) >= 0 && open(board, at(r, c), from, cleared)) {
       out.push([victim, at(r, c)]);
       r += dr;
       c += dc;
@@ -163,14 +179,16 @@ function flyingJumps(board: readonly (Piece | null)[], seat: Seat, from: number,
   return out;
 }
 
-/** All jump sequences for the piece on `from` (American rules; flying kings in Modern). `guard` is a shielded enemy piece. */
-function jumpsFrom(board: readonly (Piece | null)[], from: number, flying = false, guard: number | null = null): CheckersMove[] {
+/** All complete capture paths, with one enemy and an empty landing per jump. */
+function jumpsFrom(board: readonly (Piece | null)[], from: number, variant: Variant, guard: number | null): CheckersMove[] {
+  const kitchen = variant === 'kitchen';
   const piece = board[from]!;
   const out: CheckersMove[] = [];
   const walk = (sq: number, path: number[], captures: number[], king: boolean) => {
     let extended = false;
-    if (king && flying) {
-      for (const [mid, land] of flyingJumps(board, piece.seat, from, sq, captures, guard)) {
+    const cleared = kitchen ? captures : [];
+    if (king && variant !== 'classic') {
+      for (const [mid, land] of flyingJumps(board, piece.seat, from, sq, captures, guard, cleared, kitchen && path.length === 0)) {
         extended = true;
         walk(land, [...path, land], [...captures, mid], king);
       }
@@ -178,13 +196,13 @@ function jumpsFrom(board: readonly (Piece | null)[], from: number, flying = fals
       return;
     }
     // A man crowned mid-sequence stops (handled by caller); dirs use current status.
-    for (const [dr, dc] of dirs({ seat: piece.seat, king })) {
+    for (const [dr, dc] of dirs({ seat: piece.seat, king }, kitchen && captures.length > 0)) {
       const mid = at(rowOf(sq) + dr, colOf(sq) + dc);
       const land = at(rowOf(sq) + 2 * dr, colOf(sq) + 2 * dc);
       if (mid < 0 || land < 0) continue;
       const victim = board[mid];
       if (!victim || victim.seat === piece.seat || captures.includes(mid) || mid === guard) continue;
-      if (board[land] && land !== from) continue;
+      if (!open(board, land, from, cleared)) continue;
       const nextPath = [...path, land];
       const nextCaps = [...captures, mid];
       extended = true;
@@ -216,11 +234,15 @@ export function legalMoves(s: CheckersState, seat: Seat = s.turn): CheckersMove[
   if (s.result.kind !== 'playing' || s.phase !== 'play' || seat !== s.turn) return [];
   const mine: number[] = [];
   for (let sq = 0; sq < 64; sq++) if (s.board[sq]?.seat === seat) mine.push(sq);
-  const flying = s.variant === 'modern';
   const guard = s.shielded[(seat + 1) % 2] ?? null;
-  const jumps = mine.flatMap((sq) => jumpsFrom(s.board, sq, flying, guard));
-  if (jumps.length) return jumps;
-  return mine.flatMap((sq) => stepsFrom(s.board, sq, flying));
+  const jumps = mine.flatMap((sq) => jumpsFrom(s.board, sq, s.variant, guard));
+  if (jumps.length && s.variant !== 'kitchen') return jumps;
+  return [...jumps, ...mine.flatMap((sq) => stepsFrom(s.board, sq, s.variant !== 'classic'))];
+}
+
+export function availableHuffs(s: CheckersState, seat: Seat): HuffMove[] {
+  if (s.variant !== 'kitchen' || s.result.kind !== 'playing' || s.turn !== seat) return [];
+  return (s.huffable ?? []).filter((square) => s.board[square]?.seat === 1 - seat).map((square) => ({ kind: 'huff', square }));
 }
 
 function pieceCount(board: readonly (Piece | null)[], seat: Seat): number {
@@ -256,7 +278,7 @@ function finishTurn(s: CheckersState, mover: Seat, events: GameEvent[]): void {
     s.result = { kind: 'won', winners: [mover] };
   } else if (s.pliesSinceCapture >= DRAW_PLIES) {
     s.result = { kind: 'draw' };
-  } else if (legalMoves(s).length === 0) {
+  } else if (legalMoves(s).length === 0 && availableHuffs(s, next).length === 0) {
     s.result = { kind: 'won', winners: [mover] };
   }
   if (s.result.kind === 'won') events.push({ kind: 'win', winners: s.result.winners });
@@ -267,6 +289,12 @@ function moveCore(state: CheckersState, seat: Seat, move: CheckersMove): { s: Ch
   const s = clone(state);
   const piece = s.board[move.from]!;
   const to = move.path[move.path.length - 1]!;
+  if (state.variant === 'kitchen') {
+    const guard = state.shielded[1 - seat] ?? null;
+    s.huffable = move.captures.length ? [] : state.board.flatMap((candidate, square) =>
+      candidate?.seat === seat && jumpsFrom(state.board, square, state.variant, guard).length
+        ? [square === move.from ? to : square] : []);
+  }
   s.board[move.from] = null;
   for (const c of move.captures) s.board[c] = null;
   const crowned = !piece.king && rowOf(to) === kingRow(seat);
@@ -297,11 +325,29 @@ function plant(state: CheckersState, seat: Seat, move: PlantMove): Transition<Ch
   return { state: s, events };
 }
 
+function huff(state: CheckersState, seat: Seat, square: number): Transition<CheckersState> {
+  if (!availableHuffs(state, seat).some((move) => move.square === square)) throw new Error('That piece cannot be huffed.');
+  const s = clone(state);
+  s.board[square] = null;
+  s.huffable = [];
+  s.pliesSinceCapture = 0;
+  const events: GameEvent[] = [{ kind: 'huff', seat, square }];
+  if (pieceCount(s.board, 1 - seat) === 0) s.result = { kind: 'won', winners: [seat] };
+  else if (legalMoves(s).length === 0) s.result = { kind: 'won', winners: [1 - seat] };
+  if (s.result.kind === 'won') events.push({ kind: 'win', winners: s.result.winners });
+  return { state: s, events };
+}
+
 export function applyMove(state: CheckersState, seat: Seat, move: CheckersAction, _rng?: Rng): Transition<CheckersState> {
   if (state.result.kind !== 'playing') throw new Error('game over');
+  if (!move || typeof move !== 'object') throw new Error('illegal move');
   if (isPlant(move)) return plant(state, seat, move);
   if (state.phase !== 'play') throw new Error('Plant your mines first.');
   if (seat !== state.turn) throw new Error('not your turn');
+  if ('kind' in move) {
+    if (move.kind !== 'huff') throw new Error('illegal move');
+    return huff(state, seat, move.square);
+  }
   const legal = legalMoves(state).find((m) => sameMove(m, move));
   if (!legal) throw new Error('illegal move');
   const { s, events } = moveCore(state, seat, legal);
@@ -336,6 +382,7 @@ export function onTimeout(state: CheckersState, seat: Seat): Transition<Checkers
   if (seat !== state.turn) return { state, events: [] };
   const s = clone(state);
   s.pliesSinceCapture += 1;
+  if (s.variant === 'kitchen') s.huffable = [];
   const events: GameEvent[] = [];
   finishTurn(s, seat, events);
   return { state: s, events };
@@ -359,6 +406,12 @@ function evaluate(board: readonly (Piece | null)[], seat: Seat): number {
 }
 
 function search(s: CheckersState, depth: number, alpha: number, beta: number, me: Seat): number {
+  const penalty = chooseHuff(s, s.turn);
+  if (penalty) {
+    const after = huff(s, s.turn, penalty.square).state;
+    if (after.result.kind === 'won') return after.result.winners.includes(me) ? 100_000 + depth : -100_000 - depth;
+    return search(after, depth, alpha, beta, me);
+  }
   const moves = legalMoves(s);
   if (moves.length === 0) return s.turn === me ? -100_000 - depth : 100_000 + depth;
   if (depth === 0) return evaluate(s.board, me);
@@ -390,8 +443,15 @@ function exposed(s: CheckersState, seat: Seat, m: CheckersMove): boolean {
   return legalMoves(next).some((r) => r.captures.includes(to));
 }
 
+function chooseHuff(s: CheckersState, seat: Seat): HuffMove | undefined {
+  const moves = availableHuffs(s, seat);
+  return moves.find((move) => s.board[move.square]?.king) ?? moves[0];
+}
+
 export function chooseMove(s: CheckersState, seat: Seat, level: AiLevel, rng: Rng): CheckersAction {
   if (s.phase === 'plant') return randomPlant(seat, rng);
+  const penalty = chooseHuff(s, seat);
+  if (penalty) return penalty;
   const moves = legalMoves(s, seat);
   if (moves.length === 0) throw new Error('no legal moves');
   let pick: CheckersMove;
@@ -401,6 +461,7 @@ export function chooseMove(s: CheckersState, seat: Seat, level: AiLevel, rng: Rn
     const pool = most > 0 ? moves.filter((m) => m.captures.length === most) : moves;
     pick = pool[randomInt(rng, pool.length)]!;
   } else {
+    const depth = s.variant === 'kitchen' ? (level === 'expert' ? 3 : 2) : (level === 'expert' ? 5 : 4);
     // Blind to the other player's mines: search the position as if there were none.
     let best = -Infinity;
     let picks: CheckersMove[] = [];
@@ -408,7 +469,7 @@ export function chooseMove(s: CheckersState, seat: Seat, level: AiLevel, rng: Rn
       const { s: next } = moveCore(s, seat, m);
       next.turn = (seat + 1) % 2;
       next.shielded = [null, null];
-      const v = search(next, level === 'expert' ? 5 : 4, -Infinity, Infinity, seat);
+      const v = search(next, depth, -Infinity, Infinity, seat);
       if (v > best) {
         best = v;
         picks = [m];
@@ -432,7 +493,10 @@ export const checkersRules: GameRules<CheckersState, CheckersAction, CheckersOpt
   currentSeat: (s) => (s.result.kind !== 'playing' ? null : s.phase === 'plant' ? (toPlant(s)[0] ?? null) : s.turn),
   canMove: (s, seat) => s.result.kind === 'playing' && (s.phase === 'plant' ? toPlant(s).includes(seat) : s.turn === seat),
   legalMoves: (s, seat) =>
-    s.phase === 'plant' ? (toPlant(s).includes(seat) ? [{ kind: 'plant', squares: plantSquares(seat).slice(0, MINES) }] : []) : legalMoves(s, seat),
+    s.phase === 'plant'
+      ? (toPlant(s).includes(seat) ? [{ kind: 'plant', squares: plantSquares(seat).slice(0, MINES) }] : [])
+      : [...availableHuffs(s, seat), ...legalMoves(s, seat)],
+  turnKey: (s) => s.variant === 'kitchen' ? String(s.turn) : undefined,
   applyMove,
   onTimeout,
   status: (s) => s.result,

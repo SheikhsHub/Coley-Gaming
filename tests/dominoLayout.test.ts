@@ -48,10 +48,10 @@ function check(s: Pick<DominoState, 'line' | 'leftPlays'>, cols: number) {
 }
 
 describe('domino chain layout', () => {
-  it('picks 10–22 columns: narrow phones keep pips legible, wide tables use more', () => {
-    expect(columnsFor(288)).toBe(11);
-    expect(columnsFor(358)).toBe(13);
-    expect(columnsFor(1000)).toBe(22);
+  it('keeps tile halves near 34px on phones and 46px on desktop', () => {
+    expect(columnsFor(288)).toBe(8);
+    expect(columnsFor(358)).toBe(10);
+    expect(columnsFor(850)).toBe(18);
   });
   it('keeps one continuous chain with matching joints, no overlaps, at phone and laptop widths', () => {
     let bends = 0;
@@ -59,7 +59,7 @@ describe('domino chain layout', () => {
     let longest = 0;
     for (let seed = 1; seed <= 120; seed++)
       for (const s of playedLines(seed, 2 + (seed % 3)))
-        for (const cols of [11, 13, 22]) {
+        for (const cols of [8, 10, 18]) {
           const tiles = check(s, cols);
           longest = Math.max(longest, tiles.length);
           crosswise += tiles.filter((t) => t.vertical && t.first === t.second).length;
@@ -70,7 +70,7 @@ describe('domino chain layout', () => {
     expect(crosswise).toBeGreaterThan(0);
     expect(longest).toBeGreaterThanOrEqual(15);
   });
-  it('lays a long chain of every double-six tile on an 11-column phone table', () => {
+  it('lays a long chain of every double-six tile on an 8-column phone table', () => {
     // A hand-built 28-long legal line: 6-6 6-5 5-5 5-4 4-4 4-3 3-3 3-2 2-2 2-1 1-1 1-0 0-0 0-6 6-4 4-2 2-0 0-5 5-3 3-1 1-6 6-3 3-0 0-4 4-1 1-5 5-2 2-6
     const seq = [6, 6, 5, 5, 4, 4, 3, 3, 2, 2, 1, 1, 0, 0, 6, 4, 2, 0, 5, 3, 1, 6, 3, 0, 4, 1, 5, 2, 6];
     const line = seq.slice(0, -1).map((a, i) => {
@@ -79,7 +79,7 @@ describe('domino chain layout', () => {
     });
     expect(new Set(line.map((t) => t.tile)).size).toBe(28);
     for (const left of [0, 9, 27]) {
-      const tiles = check({ line, leftPlays: left }, 11);
+      const tiles = check({ line, leftPlays: left }, 8);
       expect(tiles).toHaveLength(28);
     }
   });

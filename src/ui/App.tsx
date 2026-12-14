@@ -1,6 +1,6 @@
 import { lazy, useEffect, useRef, useState, type JSX, type RefObject } from 'react';
 import { gameById, turnSeconds, type GameInfo } from '../games/catalog';
-import type { Variant } from '../games/checkers/rules';
+import { checkersVariant } from '../games/checkers/rules';
 import { bingoDaub, bingoPattern, linkPuzzles, riddleCount, riddleLevel, thinkCount, dominoTarget, hangmanRounds, lbRounds, lbLevel, gsCards, gsMode, mvCards, mvStudy, clockRounds, clockBank, clockPack, tugLimit, tugLevel, tugKinds, isOnlineGame, imposterOptions, mysteryOptions, spadesSettings } from '../games/options';
 import { warLength } from '../games/war/rules';
 import type { BoardSize } from '../games/go/rules';
@@ -250,7 +250,7 @@ function playFor(game: GameInfo, setup: SetupResult, onExit: () => void, sketchP
     case 'sketch':
       return <SketchScreen profiles={setup.profiles} seats={setup.seats} timerOn={setup.timerOn} words={wordsFor(setup.variant ?? EVERYDAY_ID, setup.words)} promptHistory={sketchPrompts} onExit={onExit} />;
     case 'checkers':
-      return <CheckersScreen {...common} variant={(setup.variant ?? 'classic') as Variant} />;
+      return <CheckersScreen {...common} variant={checkersVariant(setup.variant)} />;
     case 'imposter':
       return <ImposterScreen {...common} options={imposterOptions(setup.variant, setup.settings)} />;
     case 'mystery':

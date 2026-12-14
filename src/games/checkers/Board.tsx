@@ -60,6 +60,8 @@ export interface CheckersBoardProps {
   pieceColours?: [CheckersPieceColour, CheckersPieceColour];
   /** True when the active player has a compulsory capture. */
   mustCapture?: boolean;
+  guide?: boolean;
+  huff?: { onTap: (sq: number) => void };
 }
 
 export function CheckersBoard({
@@ -74,6 +76,8 @@ export function CheckersBoard({
   boardLook = 'rose',
   pieceColours,
   mustCapture = false,
+  guide = true,
+  huff,
 }: CheckersBoardProps) {
   const [from, setFrom] = useState<number | null>(null);
   const [path, setPath] = useState<number[]>([]);
@@ -84,7 +88,7 @@ export function CheckersBoard({
   useEffect(() => {
     setFrom(null);
     setPath([]);
-  }, [state]);
+  }, [state.lastMove?.from, state.lastMove?.path.join('.'), state.board.filter(Boolean).length, state.turn, state.phase, state.result.kind, Boolean(huff)]);
 
   const resolvedColours = pieceColours ?? defaultPieceColours(profiles);
   const colourOfSeat = (seat: number): CheckersPieceColour => resolvedColours[seat === 1 ? 1 : 0];
@@ -97,6 +101,10 @@ export function CheckersBoard({
   const tap = (sq: number) => {
     if (plant) {
       plant.onTap(sq);
+      return;
+    }
+    if (huff) {
+      huff.onTap(sq);
       return;
     }
     if (targets.has(sq)) {
@@ -113,6 +121,7 @@ export function CheckersBoard({
       setFrom(sq === from ? null : sq);
       return;
     }
+    if (!guide && path.length > 0) return;
     setFrom(null);
     setPath([]);
   };
@@ -123,9 +132,9 @@ export function CheckersBoard({
   if (from !== null && path.length > 0) {
     const piece = board[from]!;
     board[from] = null;
-    board[path[path.length - 1]!] = piece;
     taken = candidates[0]?.captures.slice(0, path.length) ?? [];
     for (const sq of taken) board[sq] = null;
+    board[path[path.length - 1]!] = piece;
   }
 
   const last = state.lastMove;
@@ -142,7 +151,7 @@ export function CheckersBoard({
   const shown = sent.current && last && sameMove(sent.current.move, last) ? sent.current.shown : 0;
   const route = last ? [last.from, ...last.path].slice(shown) : [];
   const moving = useRef<HTMLSpanElement | null>(null);
-  const moveKey = last ? `${last.from}-${last.path.join('.')}-${state.board.filter(Boolean).length}` : '';
+  const moveKey = last ? `${last.from}-${last.path.join('.')}` : '';
   useLayoutEffect(() => {
     const el = moving.current;
     sent.current = null;
@@ -177,7 +186,7 @@ export function CheckersBoard({
         const jumpIdx = last ? last.captures.indexOf(sq) : -1;
         const ghost = jumpIdx >= shown;
         const shielded = !!piece && state.shielded[piece.seat] === sq;
-        const canMoveSq = movable.has(sq);
+        const canMoveSq = guide && movable.has(sq);
         const forcedJumpSq = mustCapture && canMoveSq;
         return (
           <button
@@ -185,10 +194,10 @@ export function CheckersBoard({
             className={[
               'ck-sq',
               dark ? 'dark' : 'light',
-              targets.has(sq) ? 'target' : '',
+              guide && targets.has(sq) ? 'target' : '',
               sq === cursor ? `selected ${pColour === 'yellow' ? 'sel-yellow' : ''}` : '',
               forcedJumpSq ? 'forced-jump' : '',
-              dark && last && !plant && (sq === last.from || sq === lastTo) ? 'last' : '',
+              guide && dark && last && !plant && (sq === last.from || sq === lastTo) ? 'last' : '',
               hintSquares.includes(sq) ? 'hint' : '',
               pickable ? 'pickable' : '',
               picked ? 'picked' : '',
@@ -197,7 +206,7 @@ export function CheckersBoard({
             onClick={() => tap(sq)}
             aria-label={`Row ${8 - rowOf(sq)}, column ${colOf(sq) + 1}${p ? `, ${p.name}${piece!.king ? ' king' : ''}` : ''}${
               shielded ? ', shielded' : ''
-            }${showMine ? (blown ? ', spent mine' : ', mine') : ''}${forcedJumpSq ? ', must jump' : canMoveSq ? ', can move' : ''}${targets.has(sq) ? ', legal destination' : ''}`}
+            }${showMine ? (blown ? ', spent mine' : ', mine') : ''}${forcedJumpSq ? ', must jump' : canMoveSq ? ', can move' : ''}${guide && targets.has(sq) ? ', legal destination' : ''}`}
           >
             {ghost && (
               <span
@@ -230,7 +239,7 @@ export function CheckersBoard({
               </span>
             )}
             {showMine && <span className={`ck-mine ${blown ? 'spent' : ''}`}>✹</span>}
-            {targets.has(sq) && <span className="ck-dot" aria-hidden />}
+            {guide && targets.has(sq) && <span className="ck-dot" aria-hidden />}
           </button>
         );
       })}

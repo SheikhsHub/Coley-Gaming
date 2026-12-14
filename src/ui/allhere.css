@@ -1092,18 +1092,21 @@ body:has(.dm-page) .mute {
   color: #d4e3ef;
 }
 .dm-table {
+  position: relative;
   flex: 1 1 auto;
   min-height: 132px;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: auto;
+  flex-direction: column;
+  overflow-y: auto;
   padding: 2px 0;
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: #6d879b transparent;
 }
-.dm-table::-webkit-scrollbar {
-  display: none;
+.dm-table .dm-chain {
+  flex: none;
+  margin-block: auto;
 }
+.dm-table .note { margin-block: auto; }
 .dm-endpill {
   padding: 3px 10px;
   border: 1px solid rgba(246, 222, 134, 0.28);
@@ -1216,27 +1219,21 @@ body:has(.dm-page) .mute {
   color: #25242a;
 }
 .dm-hand {
-  padding: 22px 0 2px;
+  padding: 28px 0 5px;
   gap: 4px;
+  justify-content: flex-start;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #6d879b transparent;
 }
+.dm-hand .dm-pick:first-child { margin-inline-start: auto; }
+.dm-hand .dm-pick:last-child { margin-inline-end: auto; }
 .dm-pick {
-  flex: 0 1 48px;
-  min-width: 40px;
+  flex: 0 0 48px;
+  min-width: 48px;
   padding: 3px 2px;
 }
-@media (max-width: 350px) {
-  .dm-pick {
-    flex: 0 1 40px;
-    min-width: 36px;
-  }
-  .dm-pick .dm-tile {
-    width: 33px;
-    height: 66px;
-  }
-}
-.dm-pick.up {
-  transform: translateY(-9px);
-}
+.dm-pick.up { transform: translateY(-5px); }
 .dm-picklabel {
   top: -22px;
   font-size: 0.66rem;
@@ -2091,3 +2088,5 @@ input.wr-link {
   text-align: center;
 }
 .wr-invite-feedback { color: #fcfbf8; margin: 9px 0 0; font-size: 0.9rem; }
+
+body:has([data-checkers-guide='off']) .rules-btn { display: none; }

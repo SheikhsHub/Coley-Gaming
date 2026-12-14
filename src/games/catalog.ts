@@ -84,9 +84,9 @@ export const ALL_GAMES: readonly GameInfo[] = [
   { id: 'hold-release', category: 'experienced', name: 'Hold or Release', tagline: 'Play one secret card. Bank the pile or risk it on the next reveal.', minPlayers: 3, maxPlayers: 4, theme: 'theme-war', ready: true },
   { id: 'chess', category: 'experienced', name: 'Chess', tagline: 'Play Classic, race the clock, or earn time in Chess Press.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', ready: true },
   { id: 'ultimate-ttt', category: 'board', name: 'Ultimate Tic Tac Toe', tagline: 'Nine boards, hidden mines.', minPlayers: 2, maxPlayers: 4, theme: 'theme-uttt', ready: true },
-  { id: 'checkers', category: 'board', name: 'Checkers', tagline: 'Classic, or Modern with mines and a shield.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', featured: 'second', ready: true, variants: [
-    { id: 'classic', label: 'Classic', hint: 'Standard American rules.' },
-    { id: 'modern', label: 'Modern', hint: 'Flying kings, 2 secret mines each that you plant in your own half, and one shield per game.' },
+  { id: 'checkers', category: 'board', name: 'Checkers', tagline: 'Play Official rules or settle it at the Kitchen Table.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', featured: 'second', ready: true, variants: [
+    { id: 'classic', label: 'Official', hint: 'Captures are required. Kings move one diagonal square at a time.' },
+    { id: 'kitchen', label: 'Kitchen Table', hint: 'Skip a jump and your opponent may huff a piece. Start jumps forward, then continue in either direction. Kings fly, and move hints are off.' },
   ] },
   { id: 'ttt', category: 'board', name: 'Tic Tac Toe', tagline: 'Classic 3×3, or Modern 6×6 for up to four.', minPlayers: 2, maxPlayers: 4, theme: 'theme-ttt', ready: true, variants: [
     { id: 'classic', label: 'Classic', hint: '3×3, three in a row. Two players.', maxPlayers: 2 },

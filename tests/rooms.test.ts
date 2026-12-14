@@ -138,6 +138,30 @@ describe('online rooms', () => {
     expect(joined.config.seats).toEqual(['remote', 'remote', 'expert', 'expert']);
   });
 
+  it('keeps a Checkers Huff and its timer in sync across a Kitchen Table room', async () => {
+    const { svc, clock } = setup();
+    const { code } = ok(await svc.handle('host', { action: 'create', config: config('checkers', ['remote', 'remote'], { variant: 'kitchen' }), name: 'Host' }));
+    ok(await svc.handle('guest', { action: 'join', code, name: 'Guest' }));
+    let view = ok(await svc.handle('host', { action: 'start', code }));
+    expect(view.game).toMatchObject({ variant: 'kitchen', phase: 'play' });
+    const play = async (user: string, from: number, to: number) => {
+      view = ok(await svc.handle(user, { action: 'move', code, version: view.version, move: { from, path: [to], captures: [] } }));
+    };
+    await play('host', 40, 33);
+    await play('guest', 19, 26);
+    await play('host', 44, 37);
+    expect(view.game).toMatchObject({ huffable: [33] });
+    const deadline = view.deadline;
+    clock.advance(1000);
+    const huff = { action: 'move', code, version: view.version, move: { kind: 'huff', square: 33 } } as const;
+    expect(await svc.handle('guest', { ...huff, version: huff.version - 1 })).toEqual({ ok: false, error: 'stale' });
+    const after = ok(await svc.handle('guest', huff));
+    expect(after.turnSeat).toBe(1);
+    expect(after.deadline).toBe(deadline);
+    expect((after.game as CheckersState).board[33]).toBeNull();
+    expect(ok(await svc.handle('host', { action: 'view', code })).game).toEqual(after.game);
+  });
+
   it('waits for the Ludi piece to land before accepting the bonus roll', async () => {
     let now = 5000;
     const svc = createRoomService(memoryStore(), { now: () => now, rng: () => 0.99 });

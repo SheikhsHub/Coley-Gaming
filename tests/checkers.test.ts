@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyMove,
+  availableHuffs,
   checkersRules,
   chooseMove,
   choosePlay,
@@ -225,8 +226,8 @@ describe('computer opponent', () => {
         for (let i = 0; i < 400 && s.result.kind === 'playing'; i++) {
           const seat = checkersRules.currentSeat(s)!;
           const m = chooseMove(s, seat, level, r);
-          if ('kind' in m) expect(m.squares).toHaveLength(2);
-          else expect(legalMoves(s).some((x) => x.from === m.from && x.path.join() === m.path.join())).toBe(true);
+          if ('kind' in m && m.kind === 'plant') expect(m.squares).toHaveLength(2);
+          else if (!('kind' in m)) expect(legalMoves(s).some((x) => x.from === m.from && x.path.join() === m.path.join())).toBe(true);
           s = applyMove(s, seat, m, r).state;
         }
         expect(s.result.kind).not.toBe('playing');
@@ -303,4 +304,58 @@ describe('Modern flying kings', () => {
     }
     expect(s.result.kind).not.toBe('playing');
   }, 30_000);
+});
+
+
+describe('Kitchen Table', () => {
+  const kitchen = (pieces: [number, Piece][]) => board(pieces, { variant: 'kitchen' });
+
+  it('lets the opponent huff a piece that passed up a jump and keep their turn', () => {
+    const start = kitchen([[sq(5, 2), man(0)], [sq(5, 6), man(0)], [sq(4, 3), man(1)], [sq(4, 5), man(1)]]);
+    expect(legalMoves(start).some((move) => move.captures.length > 0)).toBe(true);
+    const missed = applyMove(start, 0, { from: sq(5, 2), path: [sq(4, 1)], captures: [] }, rng).state;
+    expect(availableHuffs(missed, 0)).toEqual([]);
+    expect(availableHuffs(missed, 1).map((move) => move.square)).toEqual([sq(4, 1), sq(5, 6)]);
+    expect(() => applyMove(missed, 1, { kind: 'huff', square: sq(5, 2) }, rng)).toThrow();
+    const after = applyMove(missed, 1, { kind: 'huff', square: sq(4, 1) }, rng).state;
+    expect(after.turn).toBe(1);
+    expect(after.board[sq(4, 1)]).toBeNull();
+    expect(after.board[sq(5, 6)]).toEqual(man(0));
+    expect(availableHuffs(after, 1)).toEqual([]);
+    const declined = applyMove(missed, 1, { from: sq(4, 3), path: [sq(5, 2)], captures: [] }, rng).state;
+    expect(declined.board[sq(4, 1)]).toEqual(man(0));
+    expect(availableHuffs(declined, 1)).toEqual([]);
+  });
+
+  it('allows backward second and third jumps and a fourth landing back on the starting square', () => {
+    const from = sq(4, 3);
+    const start = kitchen([
+      [from, man(0)], [sq(3, 4), man(1)], [sq(3, 6), man(1)],
+      [sq(5, 6), man(1)], [sq(5, 4), man(1)], [sq(0, 1), man(1)],
+    ]);
+    const path = [sq(2, 5), sq(4, 7), sq(6, 5), from];
+    const moves = legalMoves(start);
+    const chain = moves.find((candidate) => candidate.path.join() === path.join())!;
+    expect(chain.captures).toEqual([sq(3, 4), sq(3, 6), sq(5, 6), sq(5, 4)]);
+    expect(moves.some((candidate) => candidate.captures.length && candidate.path[0] === sq(6, 5))).toBe(false);
+    const settled = applyMove(start, 0, chain).state;
+    expect(settled.board[from]).toEqual(man(0));
+    expect(settled.board.filter((piece) => piece?.seat === 1)).toHaveLength(1);
+  });
+
+  it('makes a flying king land after each victim and rejects an initial backward jump', () => {
+    const blocked = kitchen([[sq(7, 0), king(0)], [sq(5, 2), man(1)], [sq(4, 3), man(1)]]);
+    expect(legalMoves(blocked).every((move) => move.captures.length === 0)).toBe(true);
+    expect(dests(legalMoves(blocked))).toEqual([sq(6, 1)]);
+
+    const spaced = kitchen([[sq(7, 0), king(0)], [sq(5, 2), man(1)], [sq(3, 4), man(1)]]);
+    const jumps = legalMoves(spaced).filter((move) => move.captures.length > 0);
+    expect(jumps.length).toBeGreaterThan(0);
+    expect(jumps.every((move) => move.path[0] === sq(4, 3) && move.path.length === 2 && move.captures.length === 2)).toBe(true);
+
+    const reverse = kitchen([[sq(7, 0), king(0)], [sq(5, 2), man(1)], [sq(5, 4), man(1)]]);
+    expect(legalMoves(reverse).some((move) => move.path.join() === [sq(4, 3), sq(6, 5)].join())).toBe(true);
+    const backwards = kitchen([[sq(4, 3), king(0)], [sq(5, 4), man(1)]]);
+    expect(legalMoves(backwards).every((move) => move.captures.length === 0)).toBe(true);
+  });
 });

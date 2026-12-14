@@ -74,13 +74,25 @@ const END_NAME: Record<End, string> = { L: 'Left', R: 'Right' };
  * slot and a label at each open end. When a picked tile fits an end, that
  * end's slot lights up and tapping it plays there.
  */
-function Table({ s, legalEnds, onEnd, impact }: { s: DominoState; legalEnds: End[]; onEnd: (e: End) => void; impact: string | null }) {
+function Table({ s, legalEnds, onEnd, impact, lastTile }: {
+  s: DominoState; legalEnds: End[]; onEnd: (e: End) => void; impact: string | null; lastTile: Tile | undefined;
+}) {
   const [ref, px] = useWidth<HTMLDivElement>();
   const cols = columnsFor(px || 320);
   const unit = (px || 320) / cols;
   const { tiles, height } = useMemo(() => layoutLine(s.line, s.leftPlays ?? 0, cols), [s.line, s.leftPlays, cols]);
   const open = ends(s);
-  const pad = 2.4; // room above and below the chain for the end labels
+  const pad = 2.2; // room above and below the chain for the end labels
+  useLayoutEffect(() => {
+    const chain = ref.current;
+    const viewport = chain?.parentElement;
+    const latest = tiles.find((tile) => tile.tile === lastTile);
+    if (!chain || !viewport || !latest || viewport.scrollHeight <= viewport.clientHeight) return;
+    const top = chain.offsetTop + (latest.y + pad - 0.5) * unit;
+    const bottom = top + (latest.h + 1) * unit;
+    if (top < viewport.scrollTop) viewport.scrollTop = Math.max(0, top);
+    else if (bottom > viewport.scrollTop + viewport.clientHeight) viewport.scrollTop = bottom - viewport.clientHeight;
+  }, [ref, tiles, unit, lastTile]);
   // Where each open end's slot goes: one unit beyond the end tile, in the direction the chain runs there.
   const slot = (e: End) => {
     const t = e === 'L' ? tiles[0]! : tiles[tiles.length - 1]!;
@@ -307,8 +319,8 @@ export function DominoScreen({
             </span>
           )}
         </div>
-        <div className="dm-table" aria-label="The line of play">
-          {s.line.length === 0 ? <p className="note">{picked ? 'Tap Play below to open.' : 'The table is empty.'}</p> : <Table s={s} legalEnds={legalEnds} onEnd={(e) => picked && play(picked, e)} impact={slammer ? (slammer.tile as string) : null} />}
+        <div className="dm-table" role="region" aria-label="The line of play" tabIndex={s.line.length ? 0 : undefined}>
+          {s.line.length === 0 ? <p className="note">{picked ? 'Tap Play below to open.' : 'The table is empty.'}</p> : <Table s={s} legalEnds={legalEnds} onEnd={(e) => picked && play(picked, e)} lastTile={last?.tile} impact={slammer ? (slammer.tile as string) : null} />}
         </div>
         <div className="dm-feltfoot">
           <span>{last ? `Last played: ${names[last.seat]} · ${pips(last.tile).join('-')}` : 'No tiles played yet'}</span>

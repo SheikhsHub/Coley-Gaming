@@ -117,21 +117,17 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       ],
     },
     {
-      title: 'Modern rules: flying kings, planted mines and a shield',
+      title: 'Kitchen Table',
       items: [
-        'Kings fly: a king slides any distance along an open diagonal, and can jump a piece several squares away if nothing is in between, landing on any empty square beyond it.',
-        'Men still move and jump forward only.',
-        'Before the first move, each player secretly plants 2 mines on dark squares in their own half. Under your own pieces is fine.',
-        'Only enemy pieces set your mines off. A piece that ends its move on an enemy mine is blown off the board, and the mine is then shown to both players.',
-        'Each player has one shield per game. Switch it on before a move: the piece that moves survives a mine and cannot be jumped until your next turn.',
-        'All the mines are shown at the end.',
+        'A jump is optional. If you skip a capture, your opponent may huff one of the pieces that could have jumped before they take their turn.',
+        'Start a capture forward. After the first jump, continue forward or backward with the same piece when another jump is available.',
+        'Flying kings slide along clear diagonals. Each jump must clear one opposing piece and land in an empty square before the next jump.',
       ],
     },
     {
       title: 'Tips',
       items: [
         'Keep your back row filled as long as you can — it stops the other side getting kings.',
-        'Modern: mine the squares your opponent must cross to crown, and save your shield for a king.',
       ],
     },
   ],

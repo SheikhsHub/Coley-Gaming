@@ -75,7 +75,7 @@ export interface GameRules<S, M, O = Record<string, never>> {
    * Optional: the turn timer restarts only when this changes. Without it the
    * timer restarts after every move.
    */
-  turnKey?(state: S): string;
+  turnKey?(state: S): string | undefined;
 
   /**
    * Optional: a chess clock. The length of the turn that is starting, taken

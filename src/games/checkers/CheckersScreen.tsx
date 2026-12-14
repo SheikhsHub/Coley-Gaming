@@ -14,13 +14,14 @@ import {
   type CheckersBoardLook,
   type CheckersPieceColour,
 } from './Board';
-import { checkersRules, legalMoves, MINES, plantSquares, toPlant, type CheckersMove, type Variant } from './rules';
+import { availableHuffs, checkersRules, legalMoves, MINES, plantSquares, toPlant, type CheckersMove, type Variant } from './rules';
 
 export function soundFor(e: GameEvent): SoundName | null {
   switch (e.kind) {
     case 'move':
       return 'move';
     case 'capture':
+    case 'huff':
     case 'crown':
     case 'shield':
     case 'mine-blocked':
@@ -37,6 +38,8 @@ export function soundFor(e: GameEvent): SoundName | null {
 /** The banner line for a turn's events, or null. */
 export function eventMessage(events: GameEvent[], name: (seat: Seat) => string): string | null {
   const find = (kind: string) => events.find((e) => e.kind === kind);
+  const huff = find('huff');
+  if (huff) return `${name(huff.seat as Seat)} huffed a piece.`;
   const mine = find('mine');
   if (mine) return `Boom! ${name(mine.seat as Seat)}'s piece hit a mine.`;
   const blocked = find('mine-blocked');
@@ -72,6 +75,8 @@ export function CheckersScreen({
   const [curtain, setCurtain] = useState<Seat | null>(null);
   const [picks, setPicks] = useState<number[]>([]);
   const [armed, setArmed] = useState(false);
+  const [huffing, setHuffing] = useState(false);
+  const [huffError, setHuffError] = useState(false);
   const stylesId = useId();
   const [boardLook, setBoardLook] = useState<CheckersBoardLook>('rose');
   const [pieceColours, setPieceColours] = useState<[CheckersPieceColour, CheckersPieceColour]>(() => defaultPieceColours(profiles));
@@ -124,12 +129,30 @@ export function CheckersScreen({
     1: `${seatMarker(1)} ${counts[1]} pieces${variant === 'modern' && s.shieldUsed[1] ? '' : variant === 'modern' ? ' · 🛡' : ''}`,
   };
   const moves = actor !== null && s.phase === 'play' ? legalMoves(s, actor) : [];
-  const mustCapture = moves.length > 0 && moves[0]!.captures.length > 0;
+  const kitchen = variant === 'kitchen';
+  const huffs = actor !== null ? availableHuffs(s, actor) : [];
+  const mayHuff = huffs.length > 0;
+  useEffect(() => {
+    if (mayHuff) return;
+    setHuffing(false);
+    setHuffError(false);
+  }, [mayHuff]);
+  const mustCapture = !kitchen && moves.length > 0 && moves[0]!.captures.length > 0;
   const canShield = variant === 'modern' && actor !== null && s.phase === 'play' && !s.shieldUsed[actor];
 
   const move = (m: CheckersMove) => {
     if (actor === null) return;
     game.humanMove(actor, armed ? { ...m, shield: true } : m);
+  };
+  const tapHuff = (square: number) => {
+    const match = huffs.find((action) => action.square === square);
+    if (actor === null || !match) {
+      setHuffError(true);
+      return;
+    }
+    setHuffError(false);
+    setHuffing(false);
+    void game.humanMove(actor, match);
   };
   const tapPlant = (sq: number) => setPicks((p) => (p.includes(sq) ? p.filter((x) => x !== sq) : p.length < MINES ? [...p, sq] : [p[1]!, sq]));
   const confirmPlant = () => {
@@ -156,16 +179,16 @@ export function CheckersScreen({
           ? 'Planting mines in secret…'
           : `Waiting for ${waitingFor.map(name).join(' and ')} to plant…`
       : actor !== null
-        ? `${name(actor)}, ${mustCapture ? 'forced jump — tap a highlighted piece' : 'tap a piece, then where it goes'}`
+        ? `${name(actor)}, ${mayHuff && huffing ? 'tap the opponent’s piece you want to huff' : mustCapture ? 'forced jump — tap a highlighted piece' : 'tap a piece, then where it goes'}`
         : `${name(s.turn)} is ${seats[s.turn]?.kind === 'computer' ? 'thinking' : 'moving'}…`;
 
   return (
-    <main className="play theme-checkers ck-page">
+    <main className="play theme-checkers ck-page" data-checkers-guide={kitchen ? 'off' : undefined}>
       <div className="play-bar">
         <button className="re-back" onClick={onExit}>
           ‹ Games
         </button>
-        <h1>Checkers · {variant === 'modern' ? 'Modern' : 'Classic'}</h1>
+        <h1>Checkers · {variant === 'modern' ? 'Modern' : kitchen ? 'Kitchen Table' : 'Official'}</h1>
       </div>
       <PlayerBar profiles={profiles} seats={seats} mySeat={online?.mySeat} active={s.phase === 'plant' ? null : game.seat} badges={badges} seatColours={seatColours} />
       <TurnTimer remaining={curtain !== null ? null : game.remaining} total={turnSeconds * 1000} />
@@ -189,6 +212,15 @@ export function CheckersScreen({
         </section>
       )}
 
+      {mayHuff && (
+        <div className="ck-tools">
+          <button className={`chip ${huffing ? 'on' : ''}`} aria-pressed={huffing} onClick={() => {
+            setHuffError(false);
+            setHuffing((active) => !active);
+          }}>{huffing ? 'Cancel huff' : 'Huff a piece'}</button>
+          {huffError && <p className="note" role="status">Choose a piece that missed its jump.</p>}
+        </div>
+      )}
       <div className="board-wrap ck-board-wrap">
         <CheckersBoard
           state={s}
@@ -201,6 +233,8 @@ export function CheckersScreen({
           boardLook={boardLook}
           pieceColours={pieceColours}
           mustCapture={mustCapture}
+          guide={!kitchen}
+          huff={mayHuff && huffing ? { onTap: tapHuff } : undefined}
         />
         {banner && (
           <div key={banner.key} className="banner" role="alert">

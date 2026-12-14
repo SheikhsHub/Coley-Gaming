@@ -37,9 +37,10 @@ export interface Layout {
   height: number;
 }
 
-/** Columns for a table this many pixels wide: about 26 px a unit, between 10 and 22. */
-export function columnsFor(px: number): number {
-  return Math.max(10, Math.min(22, Math.floor(px / 26)));
+/** Tile scale depends on the viewport. A longer chain wraps instead of shrinking. */
+export function columnsFor(width: number): number {
+  const targetUnit = width < 480 ? 34 : 46;
+  return Math.max(8, Math.min(18, Math.floor(width / targetUnit)));
 }
 
 function lay(tile: string, x: number, y: number, vertical: boolean, first: number, second: number): LaidTile {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useOnlineGame, type OnlineHandle } from '../../online/useOnlineGame';
 import type { PlayerProfile } from '../../ui/players';
 import { play } from '../../ui/sound';
@@ -144,6 +144,53 @@ function BonusList() {
   );
 }
 
+/** Bonus flourish: the seconds fly from the board to the clock, then the clock counts up by them. */
+export const FLY_MS = 560;
+export const COUNT_MS = 700;
+const FLOURISH_MS = FLY_MS + COUNT_MS + 250;
+const RUN_NAME: Record<number, string> = { 4: 'Four in a row', 5: 'Five in a row', 6: 'Six in a row!' };
+type Flourish = { key: number; seconds: number; longest: number; at: number };
+
+/** Seconds of a fresh bonus not yet shown on the clock, `elapsed` ms after it landed. */
+export function heldBack(seconds: number, elapsed: number): number {
+  if (elapsed < FLY_MS) return seconds;
+  if (elapsed >= FLY_MS + COUNT_MS) return 0;
+  return Math.ceil(seconds * (1 - (elapsed - FLY_MS) / COUNT_MS));
+}
+
+const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+/** Watches the player's moves and runs the flourish clock while one plays. */
+function useFlourish(player: DashPlayer | null | undefined) {
+  const [flourish, setFlourish] = useState<Flourish | null>(null);
+  const [elapsed, setElapsed] = useState(0);
+  const seen = useRef(player?.sequence ?? 0);
+  const sequence = player?.sequence ?? 0;
+  const bonus = player?.last?.seconds ?? 0;
+  const longest = player?.last?.longest ?? 0;
+  useEffect(() => {
+    if (sequence === seen.current) return;
+    seen.current = sequence;
+    if (bonus > 0 && !reducedMotion()) {
+      setFlourish({ key: sequence, seconds: bonus, longest, at: performance.now() });
+      setElapsed(0);
+    }
+  }, [sequence, bonus, longest]);
+  useEffect(() => {
+    if (!flourish) return;
+    let frame = 0;
+    const step = () => {
+      const t = performance.now() - flourish.at;
+      if (t >= FLOURISH_MS) { setFlourish(null); return; }
+      setElapsed(t);
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [flourish]);
+  return { flourish, elapsed, held: flourish ? heldBack(flourish.seconds, elapsed) : 0 };
+}
+
 function DashBoard({ view, status, now, mySeat, onMove, restart, profiles, busy, best }: {
   view: DashView;
   status: GameStatus;
@@ -157,10 +204,30 @@ function DashBoard({ view, status, now, mySeat, onMove, restart, profiles, busy,
 }) {
   const [selected, setSelected] = useState(14);
   const player = view.player;
+  const { flourish, elapsed, held } = useFlourish(player);
+  const runRef = useRef<HTMLElement>(null);
+  const clockRef = useRef<HTMLDivElement>(null);
+  const boardRef = useRef<HTMLDivElement>(null);
+  const [path, setPath] = useState<CSSProperties>({});
+  useLayoutEffect(() => {
+    const run = runRef.current?.getBoundingClientRect();
+    const clock = clockRef.current?.getBoundingClientRect();
+    const board = boardRef.current?.getBoundingClientRect();
+    if (!flourish || !run || !clock || !board) return;
+    const fromX = board.left + board.width / 2 - run.left;
+    const fromY = board.top + board.height * 0.42 - run.top;
+    setPath({
+      left: fromX, top: fromY,
+      '--fly-x': `${clock.left + clock.width / 2 - run.left - fromX}px`,
+      '--fly-y': `${clock.top + clock.height / 2 - run.top - fromY}px`,
+    } as CSSProperties);
+  }, [flourish]);
   if (!player) return null;
   const countdown = clockSeconds(view.startsAt - now);
-  const remainingMs = countdown ? DASH_DURATION_MS : Math.max(0, player.deadline - now);
+  // During a flourish the clock holds back the new seconds until they arrive, then counts them on.
+  const remainingMs = countdown ? DASH_DURATION_MS : Math.max(0, player.deadline - now - held * 1000);
   const seconds = player.finished ? 0 : clockSeconds(remainingMs);
+  const boosting = !!flourish && elapsed >= FLY_MS;
   const done = status.kind !== 'playing';
   const racing = !countdown && !done && seconds > 0;
   const last = player.last;
@@ -172,20 +239,20 @@ function DashBoard({ view, status, now, mySeat, onMove, restart, profiles, busy,
   const feedback = last?.served ? 'Table set!' : last?.longest ? `${last.longest} in a row` : '';
 
   return (
-    <section className="dash-run" aria-label="Dine-In Dash">
+    <section className="dash-run" aria-label="Dine-In Dash" ref={runRef}>
       <div className="dash-score">
         <div>
           <h2>Dine-In Dash</h2>
           <p>{tableCount(player.tables)} set · {player.points} pts</p>
         </div>
-        <div className={`table-moves${seconds > 0 && seconds <= 10 ? ' last' : ''}`} role="timer" aria-label="Time remaining">
+        <div ref={clockRef} className={`table-moves dash-clock${seconds > 0 && seconds <= 10 && !boosting ? ' last' : ''}${boosting ? ' boost' : ''}${flourish ? ` tier-${flourish.seconds}` : ''}`} role="timer" aria-label="Time remaining">
           <strong>{clockText(seconds)}</strong><span>Time left</span>
         </div>
       </div>
       <div className="dash-meter">
         <progress className="dash-progress" aria-label="Time remaining" value={Math.min(DASH_DURATION_MS, player.finished ? 0 : remainingMs)} max={DASH_DURATION_MS} />
         <span className="dash-meter-feedback" role="status">
-          {bonusSeconds > 0 && <b className="dash-bonus-pop" key={player.sequence}>+{bonusSeconds}s</b>}
+          {bonusSeconds > 0 && <b className="dash-bonus-pop" key={player.sequence} aria-label={`Plus ${bonusSeconds} seconds`}>+{bonusSeconds}s</b>}
         </span>
       </div>
       {profiles && (
@@ -212,10 +279,16 @@ function DashBoard({ view, status, now, mySeat, onMove, restart, profiles, busy,
             <span>{!racing ? 'Your time is up. Waiting for the race to finish.' : feedback}</span>
             {racing && player.streak > 1 && <span>{player.streak} matches in a row</span>}
           </div>
-          {racing && <TableBoard board={player.table.board} goals={player.goals} needs={player.table.needs}
+          {racing && <div ref={boardRef}><TableBoard board={player.table.board} goals={player.goals} needs={player.table.needs}
             selected={selected} setSelected={setSelected} busy={busy} onMove={(slide) => {
               if (changesDashBoard(player.table.board, slide)) onMove(slide);
-            }} />}
+            }} /></div>}
+          {racing && flourish && elapsed < FLY_MS + 80 && (
+            <div key={flourish.key} className={`dash-flourish tier-${flourish.seconds}`} style={path} aria-hidden="true">
+              <span>{RUN_NAME[flourish.longest] ?? `${flourish.longest} in a row`}</span>
+              <strong>+{flourish.seconds}s</strong>
+            </div>
+          )}
           <BonusList />
         </>
       )}

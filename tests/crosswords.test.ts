@@ -8,7 +8,7 @@ const r = () => seededRng(5);
 const start = (players = 2, puzzle = 'old-time-sayings') => createState(players, { puzzle }, r());
 const answerOf = (s: CrossState, e: number) => entriesOf(CROSS_PUZZLES[s.p]!)[e]!.answer;
 
-describe('Cross Words puzzles', () => {
+describe('Crosswise puzzles', () => {
   it('matches every answer to its squares and uses every letter square', () => {
     for (const p of CROSS_PUZZLES) {
       const width = p.grid[0]!.length;
@@ -37,13 +37,37 @@ describe('Cross Words puzzles', () => {
     expect(crossPuzzle('nope')).toBe('random');
   });
 
+  it('keeps every board phone-sized with 18 to 20 clues and no stray words', () => {
+    expect(CROSS_PUZZLES.length).toBeGreaterThanOrEqual(15);
+    for (const p of CROSS_PUZZLES) {
+      expect(p.entries.length, p.id).toBeGreaterThanOrEqual(18);
+      expect(p.entries.length, p.id).toBeLessThanOrEqual(20);
+      expect(p.grid[0]!.length, p.id).toBeLessThanOrEqual(16);
+      expect(p.grid.length, p.id).toBeLessThanOrEqual(16);
+      const starts = new Map(entriesOf(p).map((e) => [`${e.x},${e.y},${e.dir}`, e.answer]));
+      const W = p.grid[0]!.length;
+      const H = p.grid.length;
+      const at = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H ? p.grid[y]![x]! : '#');
+      for (const dir of ['a', 'd'] as const) {
+        const [dx, dy] = dir === 'a' ? [1, 0] : [0, 1];
+        for (let y = 0; y < H; y++)
+          for (let x = 0; x < W; x++) {
+            if (at(x, y) === '#' || at(x - dx, y - dy) !== '#') continue;
+            let run = '';
+            for (let k = 0; at(x + dx * k, y + dy * k) !== '#'; k++) run += at(x + dx * k, y + dy * k);
+            if (run.length > 1) expect(starts.get(`${x},${y},${dir}`), `${p.id} stray ${run}`).toBe(run);
+          }
+      }
+    }
+  });
+
   it('keeps the clues family-safe', () => {
     const text = CROSS_PUZZLES.flatMap((p) => p.entries.map(([a, c]) => `${a} ${c}`)).join(' ').toLowerCase();
     for (const bad of ['vape', 'fuck', 'damn', 'sex', 'safe word', 'drank', 'bartender', 'rum ', 'crack', 'weed']) expect(text.includes(bad), bad).toBe(false);
   });
 });
 
-describe('Cross Words rules', () => {
+describe('Crosswise rules', () => {
   it('scores a right word, locks it in and restarts the clock', () => {
     const s = start();
     const at = atOf(s);

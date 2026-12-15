@@ -143,7 +143,7 @@ export function CrossWordsScreen({
         <button className="re-back" onClick={onExit}>
           ‹ {online ? 'Room' : 'Games'}
         </button>
-        <h1>Cross Words</h1>
+        <h1>Crosswise</h1>
       </div>
       <ul className="dm-seats">
         {profiles.map((pr, i) => (

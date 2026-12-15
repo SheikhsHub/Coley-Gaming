@@ -308,3 +308,15 @@ html body .im-frame.unmasked { border: 1.5px solid var(--h-pink-deep); box-shado
 html body .im-char { border: 1px solid var(--h-grey-2); border-radius: var(--h-radius); box-shadow: none; background: var(--h-white); }
 /* Spades sits on a golden table, so its turn seat uses the soft pink to stand out. */
 html body .sp-seat.active { background: var(--h-pink); border: 2px solid var(--h-ink); }
+
+/* Game headline cards keep their colours but drop the heavy outlines and offset shadows. */
+html body .gs-splash {
+  border: 1px solid var(--h-grey-2);
+  border-radius: var(--h-radius);
+  box-shadow: none;
+}
+html body .mv-splash {
+  border: 1px solid rgba(242, 193, 78, 0.45);
+  border-radius: var(--h-radius);
+  box-shadow: none;
+}

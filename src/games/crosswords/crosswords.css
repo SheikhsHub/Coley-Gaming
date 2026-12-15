@@ -1,4 +1,4 @@
-/* Cross Words: a clean grid in All Here colours. Solved words take a soft tint of the solver's colour. */
+/* Crosswise: a clean grid in All Here colours. Solved words take a soft tint of the solver's colour. */
 .cw-page { padding-bottom: 32px; }
 .cw-meta { margin: 2px 0 8px; text-align: center; font-size: 0.85rem; font-weight: 700; color: var(--h-grey-text, #6f6a78); }
 

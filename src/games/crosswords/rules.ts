@@ -1,5 +1,5 @@
 /**
- * Cross Words, 1–4 players: one crossword, everyone racing to fill it.
+ * Crosswise, 1–4 players: one crossword, everyone racing to fill it.
  *
  * - Pick a clue, type the answer, check it. Right: the word locks in under your
  *   colour and scores 10 a letter. Wrong: lose half that, and sit out until
@@ -88,7 +88,7 @@ function showing(s: CrossState, i: number): number {
 }
 
 export function createState(players: number, options: CrossOptions, rng: Rng): CrossState {
-  if (players < 1 || players > 4) throw new Error('Cross Words needs 1–4 players');
+  if (players < 1 || players > 4) throw new Error('Crosswise needs 1–4 players');
   const chosen = CROSS_PUZZLES.findIndex((p) => p.id === options.puzzle);
   const p = chosen >= 0 ? chosen : Math.floor(rng() * CROSS_PUZZLES.length);
   const seats = Array.from({ length: players }, (_, i) => i);

@@ -6674,13 +6674,24 @@ var pick$2 = (list, raw, fallback) => list.includes(Number(raw)) ? Number(raw) :
 var pickText = (list, raw, fallback) => list.includes(raw) ? raw : fallback;
 /** Puzzles in a Hidden Link game; unknown values become 6. */
 var linkPuzzles = (raw) => pick$2(LINK_PUZZLE_COUNTS, raw, 6);
-/** Cross Words puzzle ids, easiest first (kept here so the lobby never loads the grids). */
+/** Crosswise puzzle ids, easiest first (kept here so the lobby never loads the grids). */
 var CROSS_PUZZLE_IDS = [
+	"animal-kingdom",
+	"around-the-house",
+	"baby-shower",
+	"computer-terms",
+	"cookout",
+	"holidays",
+	"kitchen",
 	"old-time-sayings",
-	"nappy-roots",
+	"school-days",
+	"jamaican-kitchen",
 	"laugh-lines",
-	"hip-hop-rnb",
-	"hip-hop-rnb-part2"
+	"nappy-roots",
+	"new-dad",
+	"riddles",
+	"sports-talk",
+	"hip-hop-rnb"
 ];
 var crossPuzzle = (raw) => pickText(["random", ...CROSS_PUZZLE_IDS], raw, "random");
 /** Riddles in a Riddle Me This game; unknown values become 8. */
@@ -7075,293 +7086,1563 @@ var hiddenLinkRules = {
 // src/games/crosswords/puzzles.ts
 var CROSS_PUZZLES = [
 	{
+		id: "animal-kingdom",
+		title: "Animal Kingdom",
+		level: 1,
+		grid: [
+			"#G#Z###SLOTH###",
+			"#I#E#O###W#####",
+			"#R#B#CAMEL#E###",
+			"PARROT#####L###",
+			"#F#A#O#BEAVER##",
+			"#F###P#U###P###",
+			"#E##TURTLE#H###",
+			"###F#S#T##PANDA",
+			"###L###E#D#N###",
+			"##KANGAROO#T###",
+			"###M###F#L#####",
+			"SQUIRREL#P#####",
+			"###N###Y#H#####",
+			"###G#####I#####",
+			"#LION##PENGUIN#"
+		],
+		entries: [
+			[
+				"GIRAFFE",
+				"Tallest animal, with a very long neck.",
+				1,
+				0,
+				"d"
+			],
+			[
+				"ZEBRA",
+				"Striped horse of the savanna.",
+				3,
+				0,
+				"d"
+			],
+			[
+				"SLOTH",
+				"Slowest hanger-on in the rainforest.",
+				7,
+				0,
+				"a"
+			],
+			[
+				"OWL",
+				"Night bird that hoots.",
+				9,
+				0,
+				"d"
+			],
+			[
+				"OCTOPUS",
+				"Eight arms and lots of ink.",
+				5,
+				1,
+				"d"
+			],
+			[
+				"CAMEL",
+				"Desert animal with a hump.",
+				5,
+				2,
+				"a"
+			],
+			[
+				"ELEPHANT",
+				"Never forgets, they say. Has a trunk.",
+				11,
+				2,
+				"d"
+			],
+			[
+				"PARROT",
+				"Bird that can copy what you say.",
+				0,
+				3,
+				"a"
+			],
+			[
+				"BEAVER",
+				"Builds dams with its teeth.",
+				7,
+				4,
+				"a"
+			],
+			[
+				"BUTTERFLY",
+				"Starts life as a caterpillar.",
+				7,
+				4,
+				"d"
+			],
+			[
+				"TURTLE",
+				"Carries its house on its back.",
+				4,
+				6,
+				"a"
+			],
+			[
+				"FLAMINGO",
+				"Pink bird standing on one leg.",
+				3,
+				7,
+				"d"
+			],
+			[
+				"PANDA",
+				"Black-and-white bear that eats bamboo.",
+				10,
+				7,
+				"a"
+			],
+			[
+				"DOLPHIN",
+				"Clever sea mammal that clicks and whistles.",
+				9,
+				8,
+				"d"
+			],
+			[
+				"KANGAROO",
+				"Hops around with a pouch.",
+				2,
+				9,
+				"a"
+			],
+			[
+				"SQUIRREL",
+				"Hides acorns for winter.",
+				0,
+				11,
+				"a"
+			],
+			[
+				"LION",
+				"King of the jungle.",
+				1,
+				14,
+				"a"
+			],
+			[
+				"PENGUIN",
+				"Bird in a tuxedo that cannot fly.",
+				7,
+				14,
+				"a"
+			]
+		]
+	},
+	{
+		id: "around-the-house",
+		title: "Around the House",
+		level: 1,
+		grid: [
+			"F#S##C#C###P##C",
+			"R#T##L#U###I##O",
+			"I#A#DOORBELL##U",
+			"D#I##S#T###L##C",
+			"GARAGE#A##PORCH",
+			"E#S##T#I###W#A#",
+			"#######N#####R#",
+			"##BLINDS##LAMP#",
+			"###A#########E#",
+			"VACUUM###REMOTE",
+			"###N#######I###",
+			"WINDOW####BROOM",
+			"###R#######R###",
+			"###Y##MAILBOX##",
+			"###########R###"
+		],
+		entries: [
+			[
+				"FRIDGE",
+				"Keeps the milk cold.",
+				0,
+				0,
+				"d"
+			],
+			[
+				"STAIRS",
+				"Climb them to go up a floor.",
+				2,
+				0,
+				"d"
+			],
+			[
+				"CLOSET",
+				"Where the coats and shoes hide.",
+				5,
+				0,
+				"d"
+			],
+			[
+				"CURTAINS",
+				"Close them to block the sun.",
+				7,
+				0,
+				"d"
+			],
+			[
+				"PILLOW",
+				"Rest your head on it.",
+				11,
+				0,
+				"d"
+			],
+			[
+				"COUCH",
+				"Living-room seat for movie night.",
+				14,
+				0,
+				"d"
+			],
+			[
+				"DOORBELL",
+				"Ding-dong at the front door.",
+				4,
+				2,
+				"a"
+			],
+			[
+				"GARAGE",
+				"Where the car sleeps.",
+				0,
+				4,
+				"a"
+			],
+			[
+				"PORCH",
+				"Covered spot by the front door.",
+				10,
+				4,
+				"a"
+			],
+			[
+				"CARPET",
+				"Soft floor covering.",
+				13,
+				4,
+				"d"
+			],
+			[
+				"BLINDS",
+				"Slats you tilt to let light in.",
+				2,
+				7,
+				"a"
+			],
+			[
+				"LAUNDRY",
+				"Wash, dry and fold it.",
+				3,
+				7,
+				"d"
+			],
+			[
+				"LAMP",
+				"Turn it on to read.",
+				10,
+				7,
+				"a"
+			],
+			[
+				"VACUUM",
+				"Sucks up the crumbs.",
+				0,
+				9,
+				"a"
+			],
+			[
+				"REMOTE",
+				"Who has the TV ___?",
+				9,
+				9,
+				"a"
+			],
+			[
+				"MIRROR",
+				"Shows your reflection.",
+				11,
+				9,
+				"d"
+			],
+			[
+				"WINDOW",
+				"Glass you look out of.",
+				0,
+				11,
+				"a"
+			],
+			[
+				"BROOM",
+				"Sweep the kitchen floor.",
+				10,
+				11,
+				"a"
+			],
+			[
+				"MAILBOX",
+				"Where letters arrive.",
+				6,
+				13,
+				"a"
+			]
+		]
+	},
+	{
+		id: "baby-shower",
+		title: "Baby Shower",
+		level: 1,
+		grid: [
+			"####B###CRIB##O",
+			"####L######O##N",
+			"####A####RATTLE",
+			"####N###P##T##S",
+			"##C#K#SWADDLE#I",
+			"DIAPER##C##E##E",
+			"##R#T##BIB#####",
+			"##S#####F#T###L",
+			"##E#BASSINET##U",
+			"##A#O###E#E###L",
+			"#STROLLER#T###L",
+			"####T#####H###A",
+			"#MOBILE###E###B",
+			"####E###NURSERY",
+			"REGISTRY#######"
+		],
+		entries: [
+			[
+				"BLANKET",
+				"Soft cover for naps and cuddles.",
+				4,
+				0,
+				"d"
+			],
+			[
+				"CRIB",
+				"Bed with slats and a mattress.",
+				8,
+				0,
+				"a"
+			],
+			[
+				"BOTTLE",
+				"Warm it up for a feeding.",
+				11,
+				0,
+				"d"
+			],
+			[
+				"ONESIE",
+				"One-piece outfit that snaps at the bottom.",
+				14,
+				0,
+				"d"
+			],
+			[
+				"RATTLE",
+				"Shake it and baby smiles.",
+				9,
+				2,
+				"a"
+			],
+			[
+				"PACIFIER",
+				"Soother some families call a binky.",
+				8,
+				3,
+				"d"
+			],
+			[
+				"CARSEAT",
+				"Needed before the ride home from the hospital (two words).",
+				2,
+				4,
+				"d"
+			],
+			[
+				"SWADDLE",
+				"Wrap baby snugly like a burrito.",
+				6,
+				4,
+				"a"
+			],
+			[
+				"DIAPER",
+				"Changed many times a day.",
+				0,
+				5,
+				"a"
+			],
+			[
+				"BIB",
+				"Catches the spills at mealtime.",
+				7,
+				6,
+				"a"
+			],
+			[
+				"TEETHER",
+				"Something to chew on when gums ache.",
+				10,
+				7,
+				"d"
+			],
+			[
+				"LULLABY",
+				"Song sung softly at bedtime.",
+				14,
+				7,
+				"d"
+			],
+			[
+				"BASSINET",
+				"Small first bed for the newborn weeks.",
+				4,
+				8,
+				"a"
+			],
+			[
+				"BOOTIES",
+				"Tiny knitted socks for tiny feet.",
+				4,
+				8,
+				"d"
+			],
+			[
+				"STROLLER",
+				"Push it on a walk around the block.",
+				1,
+				10,
+				"a"
+			],
+			[
+				"MOBILE",
+				"Hangs over the crib and slowly spins.",
+				1,
+				12,
+				"a"
+			],
+			[
+				"NURSERY",
+				"Baby’s own room.",
+				8,
+				13,
+				"a"
+			],
+			[
+				"REGISTRY",
+				"Wish list guests shop from before the party.",
+				0,
+				14,
+				"a"
+			]
+		]
+	},
+	{
+		id: "computer-terms",
+		title: "Computer Terms",
+		level: 1,
+		grid: [
+			"#L###ROUTER####",
+			"#A#B#####M#####",
+			"UPDATE#D#A##K##",
+			"#T#C##LOGIN#E##",
+			"#O#K###W#L##Y##",
+			"#P#U###N####B##",
+			"###PIXEL##CLOUD",
+			"#######O####A##",
+			"####B#PASSWORD#",
+			"##V#R##D##I#D##",
+			"##I#O###M#F##T#",
+			"##R#W##MONITOR#",
+			"#CURSOR#U####A#",
+			"##S#E###S####S#",
+			"###PRINTER###H#"
+		],
+		entries: [
+			[
+				"LAPTOP",
+				"Computer that folds shut.",
+				1,
+				0,
+				"d"
+			],
+			[
+				"ROUTER",
+				"Box that shares the internet around the house.",
+				5,
+				0,
+				"a"
+			],
+			[
+				"EMAIL",
+				"Message with an inbox and a subject line.",
+				9,
+				0,
+				"d"
+			],
+			[
+				"BACKUP",
+				"Spare copy, just in case.",
+				3,
+				1,
+				"d"
+			],
+			[
+				"UPDATE",
+				"New version that fixes bugs.",
+				0,
+				2,
+				"a"
+			],
+			[
+				"DOWNLOAD",
+				"Copy a file from the internet onto your device.",
+				7,
+				2,
+				"d"
+			],
+			[
+				"KEYBOARD",
+				"Rows of keys you type on.",
+				12,
+				2,
+				"d"
+			],
+			[
+				"LOGIN",
+				"Enter your username and password to do this.",
+				6,
+				3,
+				"a"
+			],
+			[
+				"PIXEL",
+				"Tiny dot that makes up a screen picture.",
+				3,
+				6,
+				"a"
+			],
+			[
+				"CLOUD",
+				"Online storage, not up in the sky.",
+				10,
+				6,
+				"a"
+			],
+			[
+				"BROWSER",
+				"App you use to visit websites.",
+				4,
+				8,
+				"d"
+			],
+			[
+				"PASSWORD",
+				"Secret word that unlocks an account.",
+				6,
+				8,
+				"a"
+			],
+			[
+				"WIFI",
+				"Wireless internet at home or a café.",
+				10,
+				8,
+				"d"
+			],
+			[
+				"VIRUS",
+				"Harmful program that spreads between computers.",
+				2,
+				9,
+				"d"
+			],
+			[
+				"MOUSE",
+				"Click it and roll it; no cheese needed.",
+				8,
+				10,
+				"d"
+			],
+			[
+				"TRASH",
+				"Where deleted files go before they’re gone for good.",
+				13,
+				10,
+				"d"
+			],
+			[
+				"MONITOR",
+				"Screen on a desk.",
+				7,
+				11,
+				"a"
+			],
+			[
+				"CURSOR",
+				"Blinking line that shows where you’re typing.",
+				1,
+				12,
+				"a"
+			],
+			[
+				"PRINTER",
+				"Puts the page on paper.",
+				3,
+				14,
+				"a"
+			]
+		]
+	},
+	{
+		id: "cookout",
+		title: "Family Cookout",
+		level: 1,
+		grid: [
+			"##########U####",
+			"####CHICKEN####",
+			"##N#O#####C####",
+			"CHAIRS#H##L####",
+			"##P#N#COOLER###",
+			"##K####T#E##C##",
+			"FOIL###DOMINOES",
+			"##N####O#O##U#L",
+			"MUSIC##G#N##S#I",
+			"#####R###A##I#D",
+			"##B##I#G#D##N#E",
+			"##E##BURGER#S##",
+			"SPADES#I#######",
+			"##N###PLATE####",
+			"##S####L#######"
+		],
+		entries: [
+			[
+				"UNCLE",
+				"Relative manning the grill and telling stories.",
+				10,
+				0,
+				"d"
+			],
+			[
+				"CHICKEN",
+				"Barbecue ___: drumsticks and thighs.",
+				4,
+				1,
+				"a"
+			],
+			[
+				"CORN",
+				"Grilled on the cob with butter.",
+				4,
+				1,
+				"d"
+			],
+			[
+				"NAPKINS",
+				"Paper ones blow away in the breeze.",
+				2,
+				2,
+				"d"
+			],
+			[
+				"CHAIRS",
+				"Folding seats set out on the lawn.",
+				0,
+				3,
+				"a"
+			],
+			[
+				"HOTDOG",
+				"Frank in a bun (two words).",
+				7,
+				3,
+				"d"
+			],
+			[
+				"COOLER",
+				"Ice chest full of drinks.",
+				6,
+				4,
+				"a"
+			],
+			[
+				"LEMONADE",
+				"Sweet-and-sour drink in a big glass jug.",
+				9,
+				4,
+				"d"
+			],
+			[
+				"COUSINS",
+				"Family you see every summer at the reunion.",
+				12,
+				5,
+				"d"
+			],
+			[
+				"FOIL",
+				"Wrap the leftovers in aluminum ___.",
+				0,
+				6,
+				"a"
+			],
+			[
+				"DOMINOES",
+				"Slap the bones down and call your points.",
+				7,
+				6,
+				"a"
+			],
+			[
+				"SLIDE",
+				"Electric ___: everybody to the dance floor.",
+				14,
+				6,
+				"d"
+			],
+			[
+				"MUSIC",
+				"The DJ keeps it playing.",
+				0,
+				8,
+				"a"
+			],
+			[
+				"RIBS",
+				"Saucy rack, slow cooked.",
+				5,
+				9,
+				"d"
+			],
+			[
+				"BEANS",
+				"Baked side dish in a pan.",
+				2,
+				10,
+				"d"
+			],
+			[
+				"GRILL",
+				"Fire up the ___.",
+				7,
+				10,
+				"d"
+			],
+			[
+				"BURGER",
+				"Patty on a bun.",
+				5,
+				11,
+				"a"
+			],
+			[
+				"SPADES",
+				"Card game where the books get counted.",
+				0,
+				12,
+				"a"
+			],
+			[
+				"PLATE",
+				"Make me a ___ to take home.",
+				6,
+				13,
+				"a"
+			]
+		]
+	},
+	{
+		id: "holidays",
+		title: "Holiday Season",
+		level: 1,
+		grid: [
+			"#CAROLS######G#",
+			"#O####L######I#",
+			"#C###MENORAH#F#",
+			"TOAST#I##E###T#",
+			"#A####G#LIGHTS#",
+			"S#####H##N#####",
+			"N##K###M#D#####",
+			"O##W##FIREWORKS",
+			"WREATH#S#E####T",
+			"M##N###TURKEY#O",
+			"A##Z###L######C",
+			"N#PARADE######K",
+			"###A###TINSEL#I",
+			"#######O###L##N",
+			"##ORNAMENT#F##G"
+		],
+		entries: [
+			[
+				"CAROLS",
+				"Songs sung door to door.",
+				1,
+				0,
+				"a"
+			],
+			[
+				"COCOA",
+				"Hot drink topped with marshmallows.",
+				1,
+				0,
+				"d"
+			],
+			[
+				"SLEIGH",
+				"Santa’s ride.",
+				6,
+				0,
+				"d"
+			],
+			[
+				"GIFTS",
+				"Wrapped and waiting under the tree.",
+				13,
+				0,
+				"d"
+			],
+			[
+				"MENORAH",
+				"Eight-night candle holder.",
+				5,
+				2,
+				"a"
+			],
+			[
+				"REINDEER",
+				"Santa’s sleigh team.",
+				9,
+				2,
+				"d"
+			],
+			[
+				"TOAST",
+				"Raise a glass of cider and make one at midnight.",
+				0,
+				3,
+				"a"
+			],
+			[
+				"LIGHTS",
+				"Strings of bulbs along the roofline.",
+				8,
+				4,
+				"a"
+			],
+			[
+				"SNOWMAN",
+				"Carrot nose, coal eyes, three big snowballs.",
+				0,
+				5,
+				"d"
+			],
+			[
+				"KWANZAA",
+				"Seven-day celebration with the kinara.",
+				3,
+				6,
+				"d"
+			],
+			[
+				"MISTLETOE",
+				"Hang it up and wait for a kiss on the cheek.",
+				7,
+				6,
+				"d"
+			],
+			[
+				"FIREWORKS",
+				"Bursts of color at midnight.",
+				6,
+				7,
+				"a"
+			],
+			[
+				"STOCKING",
+				"Hung by the chimney with care.",
+				14,
+				7,
+				"d"
+			],
+			[
+				"WREATH",
+				"Ring of evergreen on the door.",
+				0,
+				8,
+				"a"
+			],
+			[
+				"TURKEY",
+				"Carved at the big dinner.",
+				7,
+				9,
+				"a"
+			],
+			[
+				"PARADE",
+				"Thanksgiving morning floats and balloons.",
+				2,
+				11,
+				"a"
+			],
+			[
+				"TINSEL",
+				"Shiny strands draped on branches.",
+				7,
+				12,
+				"a"
+			],
+			[
+				"ELF",
+				"Santa’s little helper.",
+				11,
+				12,
+				"d"
+			],
+			[
+				"ORNAMENT",
+				"Glass ball hung on the tree.",
+				2,
+				14,
+				"a"
+			]
+		]
+	},
+	{
+		id: "kitchen",
+		title: "In the Kitchen",
+		level: 1,
+		grid: [
+			"####P####G#O###",
+			"####A##C#R#V###",
+			"APRON##O#A#E###",
+			"####T##L#TONGS#",
+			"#MICROWAVE####P",
+			"#U##Y##N#RECIPE",
+			"#G#####D######E",
+			"##SKILLET#####L",
+			"#####A#R#KETTLE",
+			"###W#D#####O##R",
+			"###H#L#####A###",
+			"##TIMER####S###",
+			"###S####SPATULA",
+			"RACK#######E###",
+			"#####BLENDER###"
+		],
+		entries: [
+			[
+				"PANTRY",
+				"Cupboard for cans and dry goods.",
+				4,
+				0,
+				"d"
+			],
+			[
+				"GRATER",
+				"Shreds the cheese.",
+				9,
+				0,
+				"d"
+			],
+			[
+				"OVEN",
+				"Bake the cake in here.",
+				11,
+				0,
+				"d"
+			],
+			[
+				"COLANDER",
+				"Bowl with holes for draining pasta.",
+				7,
+				1,
+				"d"
+			],
+			[
+				"APRON",
+				"Keeps your clothes clean while you cook.",
+				0,
+				2,
+				"a"
+			],
+			[
+				"TONGS",
+				"Grab hot food with these.",
+				9,
+				3,
+				"a"
+			],
+			[
+				"MICROWAVE",
+				"Reheats leftovers in a minute.",
+				1,
+				4,
+				"a"
+			],
+			[
+				"MUG",
+				"Cup with a handle for cocoa.",
+				1,
+				4,
+				"d"
+			],
+			[
+				"PEELER",
+				"Takes the skin off potatoes.",
+				14,
+				4,
+				"d"
+			],
+			[
+				"RECIPE",
+				"Steps and ingredients for a dish.",
+				9,
+				5,
+				"a"
+			],
+			[
+				"SKILLET",
+				"Cast-iron frying pan.",
+				2,
+				7,
+				"a"
+			],
+			[
+				"LADLE",
+				"Big spoon for serving soup.",
+				5,
+				7,
+				"d"
+			],
+			[
+				"KETTLE",
+				"It whistles when the water boils.",
+				9,
+				8,
+				"a"
+			],
+			[
+				"TOASTER",
+				"Pops the bread up golden.",
+				11,
+				8,
+				"d"
+			],
+			[
+				"WHISK",
+				"Beat the eggs with this wire tool.",
+				3,
+				9,
+				"d"
+			],
+			[
+				"TIMER",
+				"It beeps when the cookies are done.",
+				2,
+				11,
+				"a"
+			],
+			[
+				"SPATULA",
+				"Flip the pancakes with this.",
+				8,
+				12,
+				"a"
+			],
+			[
+				"RACK",
+				"Cool the cookies on a wire ___.",
+				0,
+				13,
+				"a"
+			],
+			[
+				"BLENDER",
+				"Whirls fruit into a smoothie.",
+				5,
+				14,
+				"a"
+			]
+		]
+	},
+	{
 		id: "old-time-sayings",
 		title: "Old-Time Sayings",
 		level: 1,
 		grid: [
-			"####FACE#######",
-			"####E#O#####M#T",
-			"####A#ROCKSTONE",
-			"##R#T#N#O###N#E",
-			"##A#H###C#E#K#T",
-			"#TIGER#TONGUE#H",
-			"##N#R##A##G#Y##",
-			"###S###I##S##P#",
-			"#C#T#BELLY###U#",
-			"#O#I#A##I####P#",
-			"#M#T#R##N####P#",
-			"#P#C#R#PICKNEY#",
-			"DASHWEH#N######",
-			"#N###L##G######",
-			"#Y#############"
+			"###BARREL#L####",
+			"###E#O####I####",
+			"#R#L#COMPANY###",
+			"TAIL#K####I####",
+			"#I#Y#S##T#N####",
+			"#N###T##E#G###D",
+			"####MONKEY####A",
+			"#####N##T#####S",
+			"####FEATHER###H",
+			"####A##O#G####W",
+			"##P#CORN#G#T##E",
+			"##U#E##G#STITCH",
+			"##P####U###G#O#",
+			"##PICKNEY##E#C#",
+			"##Y########R#O#"
 		],
 		entries: [
 			[
-				"FACE",
-				"‘Nuh watch nuh ___.’ Don’t worry about who is judging you. Which body part has your eyes, nose and mouth?",
-				4,
+				"BARREL",
+				"An empty one makes the most noise in the proverb. What large round container can hold water or oil?",
+				3,
 				0,
+				"a"
+			],
+			[
+				"BELLY",
+				"‘Wah sweet nanny goat a go run him ___.’ A sweet treat now can upset this part of the goat’s body later.",
+				3,
+				0,
+				"d"
+			],
+			[
+				"ROCKSTONE",
+				"‘Hard ears pickney nyam ___.’ What does the stubborn child eat? Join ROCK and STONE into one word.",
+				5,
+				0,
+				"d"
+			],
+			[
+				"LINING",
+				"‘Every cloud has a silver ___.’ Finish the familiar saying about finding good in a bad situation.",
+				10,
+				0,
+				"d"
+			],
+			[
+				"RAIN",
+				"‘Trouble nuh set like ___.’ Clouds can warn that this wet weather is coming; trouble may give no warning.",
+				1,
+				2,
+				"d"
+			],
+			[
+				"COMPANY",
+				"‘Show mi yuh ___ an mi will tell yuh who yuh be.’ The people you spend time with reveal your character.",
+				5,
+				2,
+				"a"
+			],
+			[
+				"TAIL",
+				"‘Cow neber know di use a him ___ till him lose it.’ What does the cow swish to chase flies?",
+				0,
+				3,
+				"a"
+			],
+			[
+				"TEETH",
+				"‘No every skin ___ a laugh.’ These white things appear in a grin—even a fake one.",
+				8,
+				4,
+				"d"
+			],
+			[
+				"DASHWEH",
+				"‘Wha nuh dead nuh ___ ___.’ Don’t give up too soon. Jamaican words for ‘throw away’: DASH ___.",
+				14,
+				5,
+				"d"
+			],
+			[
+				"MONKEY",
+				"‘Softly, softly ketch ___.’ Move patiently to catch this playful, tree-climbing animal.",
+				4,
+				6,
 				"a"
 			],
 			[
 				"FEATHER",
 				"‘Birds of a ___ flock together.’ What light, soft covering grows on a bird?",
 				4,
-				0,
-				"d"
-			],
-			[
-				"CORN",
-				"‘Yuh cyaan sow ___ an expect fi reap peas.’ Which crop grows yellow kernels on a cob?",
-				6,
-				0,
-				"d"
-			],
-			[
-				"MONKEY",
-				"‘Softly, softly ketch ___.’ Move patiently to catch this playful, tree-climbing animal.",
-				12,
-				1,
-				"d"
-			],
-			[
-				"TEETH",
-				"‘No every skin ___ a laugh.’ These white things appear in a grin—even a fake one.",
-				14,
-				1,
-				"d"
-			],
-			[
-				"ROCKSTONE",
-				"‘Hard ears pickney nyam ___.’ What does the stubborn child eat? Join ROCK and STONE into one word.",
-				6,
-				2,
-				"a"
-			],
-			[
-				"COCO",
-				"‘One-one ___ full basket.’ Add one root vegetable at a time: small efforts build up. Starts CO; use four letters.",
 				8,
-				2,
-				"d"
-			],
-			[
-				"RAIN",
-				"‘Trouble nuh set like ___.’ Clouds can warn that this wet weather is coming; trouble may give no warning.",
-				2,
-				3,
-				"d"
-			],
-			[
-				"EGGS",
-				"‘Don’t put all your ___ in one basket.’ These fragile things come from hens.",
-				10,
-				4,
-				"d"
-			],
-			[
-				"TIGER",
-				"‘Put yuh hand inna ___ mouth’ and take it out carefully. Which big cat has stripes?",
-				1,
-				5,
 				"a"
+			],
+			[
+				"FACE",
+				"‘Nuh watch nuh ___.’ Don’t worry about who is judging you. Which body part has your eyes, nose and mouth?",
+				4,
+				8,
+				"d"
 			],
 			[
 				"TONGUE",
 				"‘Teeth an ___ haffi meet.’ This soft body part shares your mouth with your teeth.",
 				7,
-				5,
-				"a"
-			],
-			[
-				"TAIL",
-				"‘Cow neber know di use a him ___ till him lose it.’ What does the cow swish to chase flies?",
-				7,
-				5,
+				8,
 				"d"
 			],
 			[
-				"STITCH",
-				"‘A ___ in time saves nine.’ One small sewing repair now prevents more work later.",
-				3,
-				7,
+				"EGGS",
+				"‘Don’t put all your ___ in one basket.’ These fragile things come from hens.",
+				9,
+				8,
 				"d"
 			],
 			[
 				"PUPPY",
 				"‘Play wid ___, ___ lick yuh mouth.’ A baby dog fills both gaps. Enter the word once.",
-				13,
-				7,
+				2,
+				10,
 				"d"
 			],
 			[
-				"COMPANY",
-				"‘Show mi yuh ___ an mi will tell yuh who yuh be.’ The people you spend time with reveal your character.",
-				1,
-				8,
-				"d"
-			],
-			[
-				"BELLY",
-				"‘Wah sweet nanny goat a go run him ___.’ A sweet treat now can upset this part of the goat’s body later.",
-				5,
-				8,
+				"CORN",
+				"‘Yuh cyaan sow ___ an expect fi reap peas.’ Which crop grows yellow kernels on a cob?",
+				4,
+				10,
 				"a"
 			],
 			[
-				"BARREL",
-				"An empty one makes the most noise in the proverb. What large round container can hold water or oil?",
-				5,
-				8,
+				"TIGER",
+				"‘Put yuh hand inna ___ mouth’ and take it out carefully. Which big cat has stripes?",
+				11,
+				10,
 				"d"
 			],
 			[
-				"LINING",
-				"‘Every cloud has a silver ___.’ Finish the familiar saying about finding good in a bad situation.",
-				8,
-				8,
+				"STITCH",
+				"‘A ___ in time saves nine.’ One small sewing repair now prevents more work later.",
+				9,
+				11,
+				"a"
+			],
+			[
+				"COCO",
+				"‘One-one ___ full basket.’ Add one root vegetable at a time: small efforts build up. Starts CO; use four letters.",
+				13,
+				11,
 				"d"
 			],
 			[
 				"PICKNEY",
 				"‘Parson christen him ___ first.’ Jamaican word for child; seven letters, starting PICK.",
-				7,
-				11,
-				"a"
-			],
-			[
-				"DASHWEH",
-				"‘Wha nuh dead nuh ___ ___.’ Don’t give up too soon. Jamaican words for ‘throw away’: DASH ___.",
-				0,
-				12,
+				2,
+				13,
 				"a"
 			]
 		]
 	},
 	{
-		id: "nappy-roots",
-		title: "Nappy Roots",
-		level: 2,
+		id: "school-days",
+		title: "School Days",
+		level: 1,
 		grid: [
-			"###SILKPRESS#",
-			"#######I#####",
-			"#BANTUKNOTS##",
-			"S######K#####",
-			"H#P#B##L####A",
-			"E#I#O##O#L##F",
-			"A#CONDITIONER",
-			"B#K#N##I#C##O",
-			"U###E#MOUSSE#",
-			"TWISTS#N###D#",
-			"T#####D####G#",
-			"E#####U####E#",
-			"R###CORNROWS#",
-			"######A######",
-			"BLUEMAGIC####"
+			"#LUNCHBOX##B#T#",
+			"#O###O####RULER",
+			"#C###M#####S#A#",
+			"#K##PENCIL###C#",
+			"BELL#W#####B#H#",
+			"#R###O###E#A#E#",
+			"###L#REPORTCARD",
+			"###I#K#R#A#K###",
+			"###B###I#S#P#D#",
+			"##CRAYON#E#A#E#",
+			"###A###C#RECESS",
+			"###R#QUIZ##K#K#",
+			"##GYM##P#######",
+			"#######A#######",
+			"####FIELDTRIP##"
 		],
 		entries: [
 			[
-				"SILKPRESS",
-				"Smooth, straight finish created with a blow-dryer and flat iron, without a chemical relaxer. (Two words)",
-				3,
-				0,
-				"a"
-			],
-			[
-				"PINKLOTION",
-				"Color-plus-product nickname for Luster’s classic Oil Moisturizer Hair Lotion. (Two words)",
-				7,
-				0,
-				"d"
-			],
-			[
-				"BANTUKNOTS",
-				"Sectioned hair coiled into small, raised buns: these are called ___ ___. (Two words)",
+				"LUNCHBOX",
+				"Carries your sandwich to school.",
 				1,
-				2,
+				0,
 				"a"
 			],
 			[
-				"SHEABUTTER",
-				"Rich plant butter found in many curl creams; its first word sounds like ‘shay.’ (Two words)",
+				"LOCKER",
+				"Metal cabinet in the hallway.",
+				1,
 				0,
+				"d"
+			],
+			[
+				"HOMEWORK",
+				"Assignment you finish at home.",
+				5,
+				0,
+				"d"
+			],
+			[
+				"BUS",
+				"Big yellow ride to school.",
+				11,
+				0,
+				"d"
+			],
+			[
+				"TEACHER",
+				"Leads the class.",
+				13,
+				0,
+				"d"
+			],
+			[
+				"RULER",
+				"Measures in inches.",
+				10,
+				1,
+				"a"
+			],
+			[
+				"PENCIL",
+				"Sharpen it before the test.",
+				4,
 				3,
-				"d"
+				"a"
 			],
 			[
-				"PICK",
-				"Long-toothed comb used to lift and shape an Afro; some handles feature a raised fist.",
-				2,
+				"BELL",
+				"It rings to end the period.",
+				0,
+				4,
+				"a"
+			],
+			[
+				"BACKPACK",
+				"Carries your books on your shoulders.",
+				11,
 				4,
 				"d"
 			],
 			[
-				"BONNET",
-				"Silk or satin bedtime hair covering; the style’s overnight bodyguard.",
-				4,
-				4,
-				"d"
-			],
-			[
-				"AFRO",
-				"Rounded natural hairstyle that became a powerful symbol of Black pride in the 1960s.",
-				12,
-				4,
-				"d"
-			],
-			[
-				"LOCS",
-				"Rope-like strands formed as hair mats and intertwines over time; often maintained with a retwist.",
+				"ERASER",
+				"Fixes a pencil mistake.",
 				9,
 				5,
 				"d"
 			],
 			[
-				"CONDITIONER",
-				"Shampoo’s wash-day partner that softens strands and helps with detangling.",
-				2,
+				"LIBRARY",
+				"Room full of books to borrow.",
+				3,
+				6,
+				"d"
+			],
+			[
+				"REPORTCARD",
+				"Shows your grades (two words).",
+				5,
 				6,
 				"a"
 			],
 			[
-				"MOUSSE",
-				"Airy styling foam used for curl definition and setting styles; sounds like a dessert.",
+				"PRINCIPAL",
+				"In charge of the whole school.",
+				7,
 				6,
-				8,
-				"a"
+				"d"
 			],
 			[
-				"EDGES",
-				"Short hairs around the hairline, often laid into swoops with a little brush and styling product.",
-				11,
+				"DESK",
+				"Your seat and tabletop in class.",
+				13,
 				8,
 				"d"
 			],
 			[
-				"TWISTS",
-				"Two-strand styles made by wrapping sections around each other rather than three-strand braiding.",
-				0,
+				"CRAYON",
+				"Wax stick for coloring.",
+				2,
 				9,
 				"a"
 			],
 			[
-				"DURAG",
-				"Tied head covering associated with maintaining waves; the wave check begins when it comes off. Use the DU spelling.",
-				6,
+				"RECESS",
+				"Outdoor break between classes.",
+				9,
 				10,
-				"d"
+				"a"
 			],
 			[
-				"CORNROWS",
-				"Braids worked close to the scalp in rows or patterned paths; these crops need no soil.",
-				4,
+				"QUIZ",
+				"Short test.",
+				5,
+				11,
+				"a"
+			],
+			[
+				"GYM",
+				"Where you play dodgeball.",
+				2,
 				12,
 				"a"
 			],
 			[
-				"BLUEMAGIC",
-				"Two-word hair-care brand behind the familiar blue Conditioner/Hair Dress jar. No wand required.",
+				"FIELDTRIP",
+				"Class outing to a museum or zoo (two words).",
+				4,
+				14,
+				"a"
+			]
+		]
+	},
+	{
+		id: "jamaican-kitchen",
+		title: "Jamaican Kitchen",
+		level: 2,
+		grid: [
+			"E#####P##B#####",
+			"S#SORREL#OXTAIL",
+			"C#####P##N##C##",
+			"O##DUMPLING#K#F",
+			"V#####E##E##E#E",
+			"I##J##R##T#PEAS",
+			"T##E##P####L##T",
+			"CURRYGOAT#YAM#I",
+			"H##K##T#H##N##V",
+			"########Y##T##A",
+			"#####BAMMY#A##L",
+			"#####U##E##I###",
+			"CALLALOO#GINGER",
+			"#####L#########",
+			"####PATTY######"
+		],
+		entries: [
+			[
+				"ESCOVITCH",
+				"Fried fish topped with pickled peppers and onions.",
 				0,
+				0,
+				"d"
+			],
+			[
+				"PEPPERPOT",
+				"Hearty soup of greens and meat (two words).",
+				6,
+				0,
+				"d"
+			],
+			[
+				"BONNET",
+				"Scotch ___: the very hot pepper that gives the heat.",
+				9,
+				0,
+				"d"
+			],
+			[
+				"SORREL",
+				"Red Christmas drink with ginger.",
+				2,
+				1,
+				"a"
+			],
+			[
+				"OXTAIL",
+				"Stewed with butter beans.",
+				9,
+				1,
+				"a"
+			],
+			[
+				"ACKEE",
+				"National fruit, cooked with saltfish.",
+				12,
+				1,
+				"d"
+			],
+			[
+				"DUMPLING",
+				"Boiled or fried flour ball, a breakfast favorite.",
+				3,
+				3,
+				"a"
+			],
+			[
+				"FESTIVAL",
+				"Sweet fried dumpling served with fish.",
+				14,
+				3,
+				"d"
+			],
+			[
+				"JERK",
+				"Spicy smoked seasoning for chicken or pork.",
+				3,
+				5,
+				"d"
+			],
+			[
+				"PEAS",
+				"Rice and ___: Sunday dinner staple, made with kidney beans.",
+				11,
+				5,
+				"a"
+			],
+			[
+				"PLANTAIN",
+				"Fried until sweet and golden.",
+				11,
+				5,
+				"d"
+			],
+			[
+				"CURRYGOAT",
+				"Party favorite cooked slow with spices (two words).",
+				0,
+				7,
+				"a"
+			],
+			[
+				"THYME",
+				"Herb tied in a bundle for the pot.",
+				8,
+				7,
+				"d"
+			],
+			[
+				"YAM",
+				"Boiled yellow ___, served at breakfast with ackee.",
+				10,
+				7,
+				"a"
+			],
+			[
+				"BAMMY",
+				"Flatbread made from cassava.",
+				5,
+				10,
+				"a"
+			],
+			[
+				"BULLA",
+				"Dark, sweet spice cake, eaten with cheese or butter.",
+				5,
+				10,
+				"d"
+			],
+			[
+				"CALLALOO",
+				"Leafy green steamed with onion and tomato.",
+				0,
+				12,
+				"a"
+			],
+			[
+				"GINGER",
+				"Spicy root in the beer and the tea.",
+				9,
+				12,
+				"a"
+			],
+			[
+				"PATTY",
+				"Flaky pastry filled with spiced beef.",
+				4,
 				14,
 				"a"
 			]
@@ -7372,127 +8653,118 @@ var CROSS_PUZZLES = [
 		title: "Laugh Lines & Leading Men",
 		level: 2,
 		grid: [
-			"####P#H#########",
-			"####I#E#########",
-			"####N#I#########",
-			"####E#M#CHECKING",
-			"####A#D####H####",
-			"##T#P#A#MADEA###",
-			"##E#P#L##L#S##W#",
-			"##M#L#LEARNTODAY",
-			"K#P#E####I####D#",
-			"I#T#SAVINGS#U#E#",
-			"L#A##C###H##N###",
-			"LUTHER#OSTRICH##",
-			"M#I##I####I#L###",
-			"O#O##M####CREED#",
-			"N#N##O####K#####",
-			"G####NOBODYSFOOL",
-			"E####Y#####H####",
-			"R#####GOODDEEDS#"
+			"#####ALRIGHT####",
+			"#L#######O#E#P##",
+			"#E#K#####O#M#I##",
+			"SAVINGS##D#P#N##",
+			"#R#L###H#D#T#E##",
+			"UNCLE##E#E#A#A##",
+			"#T#M###I#E#T#P##",
+			"#O#O###M#D#I#P##",
+			"#D#NOBODYSFOOL#C",
+			"#A#G###A###N#E#H",
+			"#Y#E###L#####SHE",
+			"###R#M#LUTHER##S",
+			"#####A######I##T",
+			"#####D#OSTRICH##",
+			"##WADE######K###",
+			"#####ACRIMONY###"
 		],
 		entries: [
 			[
-				"PINEAPPLES",
-				"Fruit Hart keeps shouting in a panicked stand-up bit.",
-				4,
+				"ALRIGHT",
+				"Reassuring word repeated three times in Hart’s impression of his father.",
+				5,
 				0,
-				"d"
-			],
-			[
-				"HEIMDALL",
-				"Idris Elba’s all-seeing guardian of the Bifrost in the Thor films.",
-				6,
-				0,
-				"d"
-			],
-			[
-				"CHECKING",
-				"In that bank-account bit, the account that needs the transfer before he can spend.",
-				8,
-				3,
 				"a"
 			],
 			[
-				"CHEST",
-				"Body part Hart’s uncle wants him to put into his delivery.",
-				11,
-				3,
+				"GOODDEEDS",
+				"Perry plays businessman Wesley in this 2012 romance. (Two words)",
+				9,
+				0,
 				"d"
 			],
 			[
 				"TEMPTATION",
 				"Perry film whose subtitle is Confessions of a Marriage Counselor.",
-				2,
-				5,
-				"d"
-			],
-			[
-				"MADEA",
-				"___’s Family Reunion: finish the title of Tyler Perry’s 2006 film.",
-				8,
-				5,
-				"a"
-			],
-			[
-				"ALRIGHT",
-				"Reassuring word repeated three times in Hart’s impression of his father.",
-				9,
-				5,
-				"d"
-			],
-			[
-				"WADE",
-				"Basketball star Dwyane’s surname in Hart’s unaffordable-boat story.",
-				14,
-				6,
+				11,
+				0,
 				"d"
 			],
 			[
 				"LEARNTODAY",
 				"Finish Hart’s dad-inspired warning: You gon’ ___ ___. (Two words)",
-				6,
-				7,
-				"a"
+				1,
+				1,
+				"d"
+			],
+			[
+				"PINEAPPLES",
+				"Fruit Hart keeps shouting in a panicked stand-up bit.",
+				13,
+				1,
+				"d"
 			],
 			[
 				"KILLMONGER",
 				"Michael B. Jordan’s Erik, who challenges T’Challa in Black Panther.",
-				0,
-				8,
+				3,
+				2,
 				"d"
 			],
 			[
 				"SAVINGS",
 				"In Hart’s bank-account excuse, the account holding the money he needs to move.",
-				4,
-				9,
+				0,
+				3,
 				"a"
 			],
 			[
-				"ACRIMONY",
-				"Perry’s 2018 thriller starring Taraji P. Henson as a wife consumed by betrayal.",
-				5,
-				9,
+				"HEIMDALL",
+				"Idris Elba’s all-seeing guardian of the Bifrost in the Thor films.",
+				7,
+				4,
 				"d"
 			],
 			[
 				"UNCLE",
 				"Relative whose prison-hardened manner inspires Hart’s chest-speaking routine.",
-				12,
-				9,
+				0,
+				5,
+				"a"
+			],
+			[
+				"NOBODYSFOOL",
+				"Perry’s 2018 comedy in which Tiffany Haddish’s Tanya disrupts her sister Danica’s life. (Two words)",
+				3,
+				8,
+				"a"
+			],
+			[
+				"CHEST",
+				"Body part Hart’s uncle wants him to put into his delivery.",
+				15,
+				8,
+				"d"
+			],
+			[
+				"SHE",
+				"Pronoun that starts Hart’s much-memed complaint ending in wasn’t ready.",
+				13,
+				10,
+				"a"
+			],
+			[
+				"MADEA",
+				"___’s Family Reunion: finish the title of Tyler Perry’s 2006 film.",
+				5,
+				11,
 				"d"
 			],
 			[
 				"LUTHER",
 				"Surname of Idris Elba’s intense London detective, John.",
-				0,
-				11,
-				"a"
-			],
-			[
-				"OSTRICH",
-				"Tall, flightless bird that terrifies Hart in an animal-encounter routine.",
 				7,
 				11,
 				"a"
@@ -7500,36 +8772,643 @@ var CROSS_PUZZLES = [
 			[
 				"RICKY",
 				"Morris Chestnut’s football-playing character in Boyz n the Hood. (First name)",
-				10,
+				12,
 				11,
 				"d"
 			],
 			[
-				"CREED",
-				"Adonis’s boxing-family surname, played by Michael B. Jordan.",
-				10,
+				"OSTRICH",
+				"Tall, flightless bird that terrifies Hart in an animal-encounter routine.",
+				7,
 				13,
 				"a"
 			],
 			[
-				"NOBODYSFOOL",
-				"Perry’s 2018 comedy in which Tiffany Haddish’s Tanya disrupts her sister Danica’s life. (Two words)",
-				5,
-				15,
+				"WADE",
+				"Basketball star Dwyane’s surname in Hart’s unaffordable-boat story.",
+				2,
+				14,
 				"a"
 			],
 			[
-				"SHE",
-				"Pronoun that starts Hart’s much-memed complaint ending in wasn’t ready.",
-				11,
+				"ACRIMONY",
+				"Perry’s 2018 thriller starring Taraji P. Henson as a wife consumed by betrayal.",
+				5,
 				15,
+				"a"
+			]
+		]
+	},
+	{
+		id: "nappy-roots",
+		title: "Nappy Roots",
+		level: 2,
+		grid: [
+			"B#D#########T##",
+			"O#U#M##PICK#W##",
+			"N#R#O####O#OIL#",
+			"N#A#U##AFRO#S#C",
+			"EDGES#B##N##T#O",
+			"T###SILKPRESS#N",
+			"####E#U##O#H##D",
+			"##B##GEL#W#E##I",
+			"##R###M##S#A##T",
+			"#WASHDAY###B##I",
+			"##I###G####U##O",
+			"##D##PINKLOTION",
+			"##S###C##O#T##E",
+			"#########C#E##R",
+			"BANTUKNOTS#R###"
+		],
+		entries: [
+			[
+				"BONNET",
+				"Silk or satin bedtime hair covering; the style’s overnight bodyguard.",
+				0,
+				0,
 				"d"
 			],
 			[
-				"GOODDEEDS",
-				"Perry plays businessman Wesley in this 2012 romance. (Two words)",
+				"DURAG",
+				"Tied head covering associated with maintaining waves; the wave check begins when it comes off. Use the DU spelling.",
+				2,
+				0,
+				"d"
+			],
+			[
+				"TWISTS",
+				"Two-strand styles made by wrapping sections around each other rather than three-strand braiding.",
+				12,
+				0,
+				"d"
+			],
+			[
+				"MOUSSE",
+				"Airy styling foam used for curl definition and setting styles; sounds like a dessert.",
+				4,
+				1,
+				"d"
+			],
+			[
+				"PICK",
+				"Long-toothed comb used to lift and shape an Afro; some handles feature a raised fist.",
+				7,
+				1,
+				"a"
+			],
+			[
+				"CORNROWS",
+				"Braids worked close to the scalp in rows or patterned paths; these crops need no soil.",
+				9,
+				1,
+				"d"
+			],
+			[
+				"OIL",
+				"Scalp ___: jojoba, castor or coconut.",
+				11,
+				2,
+				"a"
+			],
+			[
+				"AFRO",
+				"Rounded natural hairstyle that became a powerful symbol of Black pride in the 1960s.",
+				7,
+				3,
+				"a"
+			],
+			[
+				"CONDITIONER",
+				"Shampoo’s wash-day partner that softens strands and helps with detangling.",
+				14,
+				3,
+				"d"
+			],
+			[
+				"EDGES",
+				"Short hairs around the hairline, often laid into swoops with a little brush and styling product.",
+				0,
+				4,
+				"a"
+			],
+			[
+				"BLUEMAGIC",
+				"Two-word hair-care brand behind the familiar blue Conditioner/Hair Dress jar. No wand required.",
 				6,
-				17,
+				4,
+				"d"
+			],
+			[
+				"SILKPRESS",
+				"Smooth, straight finish created with a blow-dryer and flat iron, without a chemical relaxer. (Two words)",
+				4,
+				5,
+				"a"
+			],
+			[
+				"SHEABUTTER",
+				"Rich plant butter found in many curl creams; its first word sounds like ‘shay.’ (Two words)",
+				11,
+				5,
+				"d"
+			],
+			[
+				"BRAIDS",
+				"Three strands woven together.",
+				2,
+				7,
+				"d"
+			],
+			[
+				"GEL",
+				"Holds the edges and slicks back a ponytail.",
+				5,
+				7,
+				"a"
+			],
+			[
+				"WASHDAY",
+				"The weekly ritual of shampoo, condition and detangle (one word).",
+				1,
+				9,
+				"a"
+			],
+			[
+				"PINKLOTION",
+				"Color-plus-product nickname for Luster’s classic Oil Moisturizer Hair Lotion. (Two words)",
+				5,
+				11,
+				"a"
+			],
+			[
+				"LOCS",
+				"Rope-like strands formed as hair mats and intertwines over time; often maintained with a retwist.",
+				9,
+				11,
+				"d"
+			],
+			[
+				"BANTUKNOTS",
+				"Sectioned hair coiled into small, raised buns: these are called ___ ___. (Two words)",
+				0,
+				14,
+				"a"
+			]
+		]
+	},
+	{
+		id: "new-dad",
+		title: "New Dad",
+		level: 2,
+		grid: [
+			"##CAMERA#######",
+			"##A############",
+			"##R##TUMMYTIME#",
+			"BURP########O##",
+			"##I#########NAP",
+			"SLEEP###P###I##",
+			"T#R###H#A###T##",
+			"O#####I#T#PROUD",
+			"ROCKING#I#E#R#A",
+			"Y#O###H#E#E###D",
+			"##F###C#N#K#H#J",
+			"##F###H#C#A#U#O",
+			"##E#DIAPERBAG#K",
+			"##E###I###O###E",
+			"####FIRSTWORD##"
+		],
+		entries: [
+			[
+				"CAMERA",
+				"Your phone becomes this full-time: 400 photos a day.",
+				2,
+				0,
+				"a"
+			],
+			[
+				"CARRIER",
+				"Strap baby to your chest and keep both hands free.",
+				2,
+				0,
+				"d"
+			],
+			[
+				"TUMMYTIME",
+				"Floor practice that builds strong necks (two words).",
+				5,
+				2,
+				"a"
+			],
+			[
+				"MONITOR",
+				"Listen in from the next room with a baby ___.",
+				12,
+				2,
+				"d"
+			],
+			[
+				"BURP",
+				"Pat-pat-pat over the shoulder until you hear this.",
+				0,
+				3,
+				"a"
+			],
+			[
+				"NAP",
+				"Sleep when the baby does, they said. Take one of these.",
+				12,
+				4,
+				"a"
+			],
+			[
+				"SLEEP",
+				"What you used to get eight hours of.",
+				0,
+				5,
+				"a"
+			],
+			[
+				"STORY",
+				"Read one, then another one, then just one more.",
+				0,
+				5,
+				"d"
+			],
+			[
+				"PATIENCE",
+				"What every new dad needs plenty of.",
+				8,
+				5,
+				"d"
+			],
+			[
+				"HIGHCHAIR",
+				"Mealtime throne with a tray (two words).",
+				6,
+				6,
+				"d"
+			],
+			[
+				"PROUD",
+				"How you feel at every little milestone.",
+				10,
+				7,
+				"a"
+			],
+			[
+				"PEEKABOO",
+				"Hide your face, then reveal it to big giggles.",
+				10,
+				7,
+				"d"
+			],
+			[
+				"DADJOKE",
+				"Pun so corny it makes the kids groan (two words).",
+				14,
+				7,
+				"d"
+			],
+			[
+				"ROCKING",
+				"Gentle back-and-forth that finally gets them to sleep.",
+				0,
+				8,
+				"a"
+			],
+			[
+				"COFFEE",
+				"Fuel for a 3 a.m. feeding, and the 7 a.m. one too.",
+				2,
+				8,
+				"d"
+			],
+			[
+				"HUG",
+				"Squeeze given at the end of a long day.",
+				12,
+				10,
+				"d"
+			],
+			[
+				"DIAPERBAG",
+				"Never leave home without it, even with the baby on your hip (two words).",
+				4,
+				12,
+				"a"
+			],
+			[
+				"FIRSTWORD",
+				"The big milestone: is it mama or dada? (two words)",
+				4,
+				14,
+				"a"
+			]
+		]
+	},
+	{
+		id: "riddles",
+		title: "Riddle Me This",
+		level: 2,
+		grid: [
+			"#########R#####",
+			"##ECHO##PIANO##",
+			"####O####V#####",
+			"####L##F#E#####",
+			"###KEYBOARD####",
+			"#######O#####C#",
+			"##SECRET#####O#",
+			"##H#L##S##STAMP",
+			"TEAPOT#T##I##B#",
+			"O#D#C#NEEDLE###",
+			"W#O#K##P##E####",
+			"E#W####SPONGE##",
+			"L#####M###C#G##",
+			"#####CANDLE#G##",
+			"######P########"
+		],
+		entries: [
+			[
+				"RIVER",
+				"I run but never walk, and I have a mouth but never eat.",
+				9,
+				0,
+				"d"
+			],
+			[
+				"ECHO",
+				"I speak without a mouth and answer only after you call.",
+				2,
+				1,
+				"a"
+			],
+			[
+				"HOLE",
+				"The more you take out of me, the bigger I get.",
+				4,
+				1,
+				"d"
+			],
+			[
+				"PIANO",
+				"I have keys but open no locks, and you can play me.",
+				8,
+				1,
+				"a"
+			],
+			[
+				"FOOTSTEPS",
+				"The more you take, the more you leave behind.",
+				7,
+				3,
+				"d"
+			],
+			[
+				"KEYBOARD",
+				"I have keys and space but no room inside.",
+				3,
+				4,
+				"a"
+			],
+			[
+				"COMB",
+				"I have teeth but never bite.",
+				13,
+				5,
+				"d"
+			],
+			[
+				"SECRET",
+				"Share me and I’m gone.",
+				2,
+				6,
+				"a"
+			],
+			[
+				"SHADOW",
+				"I follow you all day, and I vanish in the dark.",
+				2,
+				6,
+				"d"
+			],
+			[
+				"CLOCK",
+				"I have hands and a face, but I can’t clap or smile.",
+				4,
+				6,
+				"d"
+			],
+			[
+				"STAMP",
+				"I travel the world while staying in one corner.",
+				10,
+				7,
+				"a"
+			],
+			[
+				"SILENCE",
+				"Say my name and I break.",
+				10,
+				7,
+				"d"
+			],
+			[
+				"TEAPOT",
+				"I start with T, end with T, and have T inside.",
+				0,
+				8,
+				"a"
+			],
+			[
+				"TOWEL",
+				"The more I dry, the wetter I get.",
+				0,
+				8,
+				"d"
+			],
+			[
+				"NEEDLE",
+				"I have one eye but cannot see.",
+				6,
+				9,
+				"a"
+			],
+			[
+				"SPONGE",
+				"I’m full of holes but still hold water.",
+				7,
+				11,
+				"a"
+			],
+			[
+				"EGG",
+				"You have to break me before you can use me.",
+				12,
+				11,
+				"d"
+			],
+			[
+				"MAP",
+				"I have cities but no houses, rivers but no water.",
+				6,
+				12,
+				"d"
+			],
+			[
+				"CANDLE",
+				"I’m tall when I’m young and short when I’m old.",
+				5,
+				13,
+				"a"
+			]
+		]
+	},
+	{
+		id: "sports-talk",
+		title: "Sports Talk",
+		level: 2,
+		grid: [
+			"C##############",
+			"O####BUZZER####",
+			"A#H#######E####",
+			"CHAMPION##B####",
+			"H#L######GOAL##",
+			"##F#######U####",
+			"##TOUCHDOWN###R",
+			"T#I#######D###E",
+			"R#M####J###H##F",
+			"OVERTIME#ROOKIE",
+			"P######R###M##R",
+			"HUDDLE#SERVE##E",
+			"Y##U###E###R##E",
+			"#PENALTY###U###",
+			"###K#####FANS##"
+		],
+		entries: [
+			[
+				"COACH",
+				"Calls the plays from the sideline.",
+				0,
+				0,
+				"d"
+			],
+			[
+				"BUZZER",
+				"Sounds when the clock hits zero.",
+				5,
+				1,
+				"a"
+			],
+			[
+				"REBOUND",
+				"Grab the missed shot off the rim.",
+				10,
+				1,
+				"d"
+			],
+			[
+				"HALFTIME",
+				"Break in the middle of the game.",
+				2,
+				2,
+				"d"
+			],
+			[
+				"CHAMPION",
+				"Winner of the title.",
+				0,
+				3,
+				"a"
+			],
+			[
+				"GOAL",
+				"Score in soccer or hockey.",
+				9,
+				4,
+				"a"
+			],
+			[
+				"TOUCHDOWN",
+				"Six points in football.",
+				2,
+				6,
+				"a"
+			],
+			[
+				"REFEREE",
+				"Official with the whistle.",
+				14,
+				6,
+				"d"
+			],
+			[
+				"TROPHY",
+				"Shiny prize for the winners.",
+				0,
+				7,
+				"d"
+			],
+			[
+				"JERSEY",
+				"Shirt with your number on the back.",
+				7,
+				8,
+				"d"
+			],
+			[
+				"HOMERUN",
+				"Clear the fence and round the bases (two words).",
+				11,
+				8,
+				"d"
+			],
+			[
+				"OVERTIME",
+				"Extra period when the score is tied.",
+				0,
+				9,
+				"a"
+			],
+			[
+				"ROOKIE",
+				"First-year player.",
+				9,
+				9,
+				"a"
+			],
+			[
+				"HUDDLE",
+				"Team circle before the play.",
+				0,
+				11,
+				"a"
+			],
+			[
+				"DUNK",
+				"Slam it through the hoop.",
+				3,
+				11,
+				"d"
+			],
+			[
+				"SERVE",
+				"Start the point in tennis or volleyball.",
+				7,
+				11,
+				"a"
+			],
+			[
+				"PENALTY",
+				"Flag thrown for breaking a rule.",
+				1,
+				13,
+				"a"
+			],
+			[
+				"FANS",
+				"Cheering crowd in the stands.",
+				9,
+				14,
 				"a"
 			]
 		]
@@ -7539,329 +9418,162 @@ var CROSS_PUZZLES = [
 		title: "Hip Hop & R&B",
 		level: 3,
 		grid: [
-			"DESTINYSCHILD#####",
-			"##Z####W#O##R#####",
-			"CIARA##V#N#JAYZ###",
-			"######M##E##K####M",
-			"#ALICIAKEYS#E##H#I",
-			"######S########Y#S",
-			"##LUTHER#####B#P#S",
-			"###S#########E#N#Y",
-			"###H##A#D####Y#O#E",
-			"##KEHLANI####O#T#L",
-			"#C#R##L#LAURYNHILL",
-			"#U####I#E####C#Z#I",
-			"#P####Y#M####E#E#O",
-			"RIHANNA#M########T",
-			"#D####H#A########T"
+			"K#####RIHANNA###",
+			"E#C#####O###A###",
+			"H#U#####N###L##J",
+			"L#P#M###E##CIARA",
+			"ALICIAKEYS##Y##Y",
+			"N#D#S#######A##Z",
+			"I###SWV###USHER#",
+			"####Y####H######",
+			"###DESTINYSCHILD",
+			"##M#L####P#####I",
+			"SZA#LAURYNHILL#L",
+			"##S#I####O##U##E",
+			"#BEYONCE#T##T##M",
+			"####T####I##H##M",
+			"####T####Z##E##A",
+			"#####DRAKE##R###"
 		],
 		entries: [
 			[
-				"DESTINYSCHILD",
-				"Group behind Say My Name, which won two R&B Grammys at the 2001 ceremony. (Group name)",
+				"KEHLANI",
+				"Singer whose Folded won Best R&B Performance and Best R&B Song at the 2026 Grammys.",
 				0,
+				0,
+				"d"
+			],
+			[
+				"RIHANNA",
+				"Artist whose 2007 Good Girl Gone Bad includes Breakin’ Dishes and Shut Up and Drive.",
+				6,
 				0,
 				"a"
 			],
 			[
-				"SZA",
-				"Three-letter stage name of Solána Rowe, whose 2022 SOS includes Kill Bill.",
-				2,
-				0,
-				"d"
-			],
-			[
-				"SWV",
-				"Three-letter trio behind 1996’s You’re the One and Use Your Heart.",
-				7,
-				0,
-				"d"
-			],
-			[
 				"HONEY",
 				"Mariah Carey’s 1997 single whose Bad Boy remix features Mase and the LOX.",
-				9,
+				8,
 				0,
 				"d"
 			],
 			[
-				"DRAKE",
-				"Lead artist on 2016’s One Dance, featuring Wizkid and Kyla.",
+				"AALIYAH",
+				"Singer whose 1996 sophomore album includes 4 Page Letter, Hot Like Fire and A Girl Like You.",
 				12,
 				0,
 				"d"
 			],
 			[
-				"CIARA",
-				"Singer who launched her 2004 debut era with Goodies, featuring Petey Pablo.",
-				0,
+				"CUPID",
+				"Five-letter title of 112’s 1997 ballad, also found on their 1996 debut album.",
 				2,
-				"a"
+				1,
+				"d"
 			],
 			[
 				"JAYZ",
 				"Rapper whose 2003 The Black Album pairs 99 Problems with Public Service Announcement. (Stage name)",
-				11,
+				15,
 				2,
-				"a"
-			],
-			[
-				"MASE",
-				"Harlem World rapper whose 1997 debut includes Feel So Good and What You Want. (Stage name)",
-				6,
-				3,
 				"d"
 			],
 			[
 				"MISSYELLIOTT",
 				"Rapper behind 1997’s The Rain (Supa Dupa Fly) and its album Supa Dupa Fly. (First and last stage name)",
-				17,
+				4,
 				3,
 				"d"
 			],
 			[
+				"CIARA",
+				"Singer who launched her 2004 debut era with Goodies, featuring Petey Pablo.",
+				11,
+				3,
+				"a"
+			],
+			[
 				"ALICIAKEYS",
 				"Singer-pianist whose 2001 Songs in A Minor includes Fallin’ and A Woman’s Worth. (Full stage name)",
-				1,
+				0,
 				4,
 				"a"
 			],
 			[
-				"HYPNOTIZE",
-				"Biggie’s 1997 Life After Death lead single built around a sample of Herb Alpert’s Rise.",
-				15,
+				"SWV",
+				"Three-letter trio behind 1996’s You’re the One and Use Your Heart.",
 				4,
-				"d"
-			],
-			[
-				"LUTHER",
-				"Kendrick Lamar and SZA duet that won Record of the Year at the 2026 Grammys; its title honours Vandross.",
-				2,
 				6,
 				"a"
 			],
 			[
 				"USHER",
 				"Artist whose 2004 Confessions includes Burn and the Jadakiss collaboration Throwback.",
-				3,
+				10,
 				6,
+				"a"
+			],
+			[
+				"HYPNOTIZE",
+				"Biggie’s 1997 Life After Death lead single built around a sample of Herb Alpert’s Rise.",
+				9,
+				7,
+				"d"
+			],
+			[
+				"DESTINYSCHILD",
+				"Group behind Say My Name, which won two R&B Grammys at the 2001 ceremony. (Group name)",
+				3,
+				8,
+				"a"
+			],
+			[
+				"DILEMMA",
+				"Nelly and Kelly Rowland’s 2002 duet that won the 2003 Best Rap/Sung Collaboration Grammy.",
+				15,
+				8,
+				"d"
+			],
+			[
+				"MASE",
+				"Harlem World rapper whose 1997 debut includes Feel So Good and What You Want. (Stage name)",
+				2,
+				9,
+				"d"
+			],
+			[
+				"SZA",
+				"Three-letter stage name of Solána Rowe, whose 2022 SOS includes Kill Bill.",
+				0,
+				10,
+				"a"
+			],
+			[
+				"LAURYNHILL",
+				"Artist whose 1998 solo debut includes Ex-Factor and Doo Wop (That Thing). (First and last name)",
+				4,
+				10,
+				"a"
+			],
+			[
+				"LUTHER",
+				"Kendrick Lamar and SZA duet that won Record of the Year at the 2026 Grammys; its title honours Vandross.",
+				12,
+				10,
 				"d"
 			],
 			[
 				"BEYONCE",
 				"Singer whose 2003 solo debut pairs Me, Myself and I with the Sean Paul collaboration Baby Boy.",
-				13,
-				6,
-				"d"
-			],
-			[
-				"AALIYAH",
-				"Singer whose 1996 sophomore album includes 4 Page Letter, Hot Like Fire and A Girl Like You.",
-				6,
-				8,
-				"d"
-			],
-			[
-				"DILEMMA",
-				"Nelly and Kelly Rowland’s 2002 duet that won the 2003 Best Rap/Sung Collaboration Grammy.",
-				8,
-				8,
-				"d"
-			],
-			[
-				"KEHLANI",
-				"Singer whose Folded won Best R&B Performance and Best R&B Song at the 2026 Grammys.",
-				2,
-				9,
-				"a"
-			],
-			[
-				"CUPID",
-				"Five-letter title of 112’s 1997 ballad, also found on their 1996 debut album.",
 				1,
-				10,
-				"d"
-			],
-			[
-				"LAURYNHILL",
-				"Artist whose 1998 solo debut includes Ex-Factor and Doo Wop (That Thing). (First and last name)",
-				8,
-				10,
-				"a"
-			],
-			[
-				"RIHANNA",
-				"Artist whose 2007 Good Girl Gone Bad includes Breakin’ Dishes and Shut Up and Drive.",
-				0,
-				13,
-				"a"
-			]
-		]
-	},
-	{
-		id: "hip-hop-rnb-part2",
-		title: "Hip Hop & R&B — Part 2",
-		level: 4,
-		grid: [
-			"A######JUICYFRUIT######",
-			"GOODLIFE###############",
-			"A######R###############",
-			"R######MEMPHISBLEEK####",
-			"D####Y#A########P######",
-			"E####O#I#BARRYWHITE####",
-			"N####U#N########P######",
-			"O####N#EXFACTOR#H######",
-			"F##H#G#D########A#B####",
-			"P##A#B#U##IMCOMINGOUT#S",
-			"E##R#U#P########Y#W#A#T",
-			"A#BLACKROB########W#K#L",
-			"C##E#K#I##BUSTINLOOSE#U",
-			"E##M##############W#C#N",
-			"###W###THEDYNASTY###A#A",
-			"###O###O############R#T",
-			"###R###THROUGHTHEFIRE#I",
-			"###L###A##############C",
-			"###D###LASTTRAINTOPARIS"
-		],
-		entries: [
-			[
-				"AGARDENOFPEACE",
-				"Ski Beatz planted Lonnie Liston Smith’s piano under Jay-Z’s Dead Presidents II. Name the source instrumental, not the Nas vocal sample.",
-				0,
-				0,
-				"d"
-			],
-			[
-				"JUICYFRUIT",
-				"Before Biggie made his come-up juicy, Mtume supplied this two-word original. Name the sampled song.",
-				7,
-				0,
-				"a"
-			],
-			[
-				"JERMAINEDUPRI",
-				"His label was So So Def; his own debut was Life in 1472. Give the producer’s first and last names, not his initials.",
-				7,
-				0,
-				"d"
-			],
-			[
-				"GOODLIFE",
-				"On Graduation, Kanye enlisted T-Pain for this two-word celebration; it later won the 2008 Best Rap Song Grammy.",
-				0,
-				1,
-				"a"
-			],
-			[
-				"MEMPHISBLEEK",
-				"His first two Roc-A-Fella albums went from Coming of Age to The Understanding. Name the rapper; the apparent Tennessee connection is a trap.",
-				7,
-				3,
-				"a"
-			],
-			[
-				"EPIPHANY",
-				"T-Pain followed Rappa Ternt Sanga with this 2007 album.",
-				16,
-				3,
-				"d"
-			],
-			[
-				"YOUNGBUCK",
-				"50 Cent’s G-Unit camp headed Straight Outta Cashville with this rapper’s 2004 album. Give his stage name.",
-				5,
-				4,
-				"d"
-			],
-			[
-				"BARRYWHITE",
-				"21 Questions borrowed its guitar figure from It’s Only Love Doing Its Thing. Name the deep-voiced soul singer behind that source recording.",
-				9,
-				5,
-				"a"
-			],
-			[
-				"EXFACTOR",
-				"Murda Beatz chopped Lauryn Hill for Drake’s Nice for What. Name her source song, not his hit.",
-				7,
-				7,
-				"a"
-			],
-			[
-				"HARLEMWORLD",
-				"Mase’s Bad Boy debut offered 24 Hrs. to Live and a Jealous Guy. Name the album, not the later rap group bearing its name.",
-				3,
-				8,
-				"d"
-			],
-			[
-				"BOWWOW",
-				"Beware of Dog introduced this So So Def star in 2000. Give the two-word name he used after dropping Lil’.",
-				18,
-				8,
-				"d"
-			],
-			[
-				"IMCOMINGOUT",
-				"Biggie, Puff and Mase brought the problems; Diana Ross supplied this disco declaration. Name the song sampled on their 1997 hit.",
-				10,
-				9,
-				"a"
-			],
-			[
-				"TAKECARE",
-				"A farewell became both Drake’s second studio album title and its Rihanna duet. Give those two words.",
-				20,
-				9,
-				"d"
-			],
-			[
-				"STLUNATICS",
-				"Nelly was part of this Free City crew. Give the group name with its official two-letter opening abbreviation, not the city spelled out.",
-				22,
-				9,
-				"d"
-			],
-			[
-				"BLACKROB",
-				"Bad Boy’s Life Story arrived with an exclamation: Whoa! Give the rapper’s two-word stage name.",
-				2,
-				11,
-				"a"
-			],
-			[
-				"BUSTINLOOSE",
-				"Before Nelly heated up the room, Chuck Brown and the Soul Searchers supplied this go-go foundation. Name the song borrowed for Hot in Herre.",
-				10,
 				12,
 				"a"
 			],
 			[
-				"THEDYNASTY",
-				"Jay-Z’s 2000 album carries the subtitle Roc La Familia. Give only the two-word main title.",
-				7,
-				14,
-				"a"
-			],
-			[
-				"TOTAL",
-				"Biggie guests on their debut single Can’t You See; Mase later wants What You Want with them. Name this Bad Boy trio.",
-				7,
-				14,
-				"d"
-			],
-			[
-				"THROUGHTHEFIRE",
-				"Kanye’s jaw was wired, but Chaka Khan’s voice wasn’t: name the original song sped up for his breakthrough single.",
-				7,
-				16,
-				"a"
-			],
-			[
-				"LASTTRAINTOPARIS",
-				"Dawn Richard and Kalenna joined Diddy as Dirty Money. Name their 2010 album: a romantic journey with a European destination.",
-				7,
-				18,
+				"DRAKE",
+				"Lead artist on 2016’s One Dance, featuring Wizkid and Kyla.",
+				5,
+				15,
 				"a"
 			]
 		]
@@ -7904,7 +9616,7 @@ function showing(s, i) {
 	return cellsOf$2(entriesOf(puzzleOf$2(s))[i]).filter(([x, y]) => shown.has(y * 1e3 + x)).length;
 }
 function createState$15(players, options, rng) {
-	if (players < 1 || players > 4) throw new Error("Cross Words needs 1–4 players");
+	if (players < 1 || players > 4) throw new Error("Crosswise needs 1–4 players");
 	const chosen = CROSS_PUZZLES.findIndex((p) => p.id === options.puzzle);
 	const p = chosen >= 0 ? chosen : Math.floor(rng() * CROSS_PUZZLES.length);
 	const seats = Array.from({ length: players }, (_, i) => i);
@@ -50332,8 +52044,8 @@ var ALL_GAMES = [
 	{
 		id: "crosswords",
 		category: "brain",
-		name: "Cross Words",
-		tagline: "One crossword, everyone racing to fill it.",
+		name: "Crosswise",
+		tagline: "Themed crosswords. Everyone races to fill the grid.",
 		minPlayers: 1,
 		maxPlayers: 4,
 		theme: "theme-crosswords",
@@ -50342,31 +52054,75 @@ var ALL_GAMES = [
 		settings: [{
 			id: "puzzle",
 			label: "Crossword",
-			hint: "Each right word scores 10 a letter. A wrong check costs half and sits you out until a word falls.",
+			hint: "Listed easiest first. Each right word scores 10 a letter. A wrong check costs half and sits you out until a word falls.",
 			options: [
 				{
 					id: "random",
 					label: "Surprise me"
 				},
 				{
-					id: "old-time-sayings",
-					label: "Old-Time Sayings · easy"
+					id: "animal-kingdom",
+					label: "Animal Kingdom"
 				},
 				{
-					id: "nappy-roots",
-					label: "Nappy Roots · medium"
+					id: "around-the-house",
+					label: "Around the House"
+				},
+				{
+					id: "baby-shower",
+					label: "Baby Shower"
+				},
+				{
+					id: "computer-terms",
+					label: "Computer Terms"
+				},
+				{
+					id: "cookout",
+					label: "Family Cookout"
+				},
+				{
+					id: "holidays",
+					label: "Holiday Season"
+				},
+				{
+					id: "kitchen",
+					label: "In the Kitchen"
+				},
+				{
+					id: "old-time-sayings",
+					label: "Old-Time Sayings"
+				},
+				{
+					id: "school-days",
+					label: "School Days"
+				},
+				{
+					id: "jamaican-kitchen",
+					label: "Jamaican Kitchen"
 				},
 				{
 					id: "laugh-lines",
-					label: "Laugh Lines · medium"
+					label: "Laugh Lines & Leading Men"
+				},
+				{
+					id: "nappy-roots",
+					label: "Nappy Roots"
+				},
+				{
+					id: "new-dad",
+					label: "New Dad"
+				},
+				{
+					id: "riddles",
+					label: "Riddle Me This"
+				},
+				{
+					id: "sports-talk",
+					label: "Sports Talk"
 				},
 				{
 					id: "hip-hop-rnb",
-					label: "Hip Hop & R&B · hard"
-				},
-				{
-					id: "hip-hop-rnb-part2",
-					label: "Hip Hop & R&B 2 · hardest"
+					label: "Hip Hop & R&B"
 				}
 			]
 		}]

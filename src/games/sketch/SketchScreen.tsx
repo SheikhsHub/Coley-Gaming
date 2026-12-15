@@ -1,10 +1,12 @@
+import { rememberSketchWords } from './recent';
 import { useEffect, useMemo, useState, type RefObject } from 'react';
 import type { SeatController } from '../../engine/session';
 import { cryptoRng } from '../../engine/rng';
 import { PlayerBar, ResultPanel } from '../../ui/GameChrome';
 import type { PlayerProfile } from '../../ui/players';
 import { play } from '../../ui/sound';
-import { Countdown, LastTen, PassScreen } from './RoundFx';
+import { Countdown, LastTen, PassScreen, RoundBurst } from './RoundFx';
+import { PLAYER_COLOURS } from '../../ui/players';
 import { SketchCanvas, Tools } from './Canvas';
 import { ROUND_MS, ROUND_CHOICES, defaultRounds, canSkipWord, countingDown, drawerEarned, createGame, giveUp, issuedPrompts, markCorrect, nextRound, skipWord, startDrawing, tick, winners, type SketchState, type Stroke } from './rules';
 
@@ -45,6 +47,7 @@ export function SketchScreen({
 
   useEffect(() => {
     if (s.promptHistory) promptHistory.current = s.promptHistory;
+    rememberSketchWords([s.word]);
   }, [s.promptHistory, promptHistory]);
 
   // Round clock.
@@ -196,7 +199,6 @@ export function SketchScreen({
                     disabled={counting || s.correct.some((c) => c.seat === i)}
                     onClick={() => {
                       setS((cur) => markCorrect(cur, i, Date.now()));
-                      play('good', 'sketch');
                     }}
                   >
                     {p.name}
@@ -214,6 +216,17 @@ export function SketchScreen({
         </>
       )}
 
+      {s.phase === 'roundEnd' && s.correct.length > 0 && (
+        <RoundBurst
+          roundKey={`r${s.round}`}
+          guesser={profiles[s.correct[0]!.seat]!.name}
+          colour={PLAYER_COLOURS.find((c) => c.id === profiles[s.correct[0]!.seat]?.colour)?.hex ?? '#e8478b'}
+          points={s.correct[0]!.points}
+          quick={!!s.correct[0]!.quick}
+          drawer={profiles[s.drawer]!.name}
+          drawerPoints={drawerEarned(s)}
+        />
+      )}
       {s.phase === 'roundEnd' && (
         <section className="sk-card">
           <p className="sk-label">{s.ended === 'time' ? "Time's up! The word was" : 'The word was'}</p>

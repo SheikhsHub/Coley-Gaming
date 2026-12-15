@@ -50675,6 +50675,17 @@ function controllers(config) {
 		level: s
 	});
 }
+/** Words the host's phone saw lately (Sketch It), kept short and plain. */
+function cleanRecent(raw) {
+	if (!Array.isArray(raw)) return [];
+	return raw.filter((w) => typeof w === "string" && w.length > 0 && w.length <= 40).slice(-400);
+}
+/** Adds a phone's recent words to the room's own history, without repeats; the room's newest stay last. */
+function withRecent(history, recent) {
+	if (!recent.length) return history ? [...history] : void 0;
+	const own = new Set(history ?? []);
+	return [...recent.filter((w) => !own.has(w)), ...history ?? []].slice(-600);
+}
 function sketchHistory(room) {
 	if (room.config.game === "sketch" && room.session) return issuedPrompts(room.session.game);
 	return room.sketchPromptHistory;
@@ -50796,7 +50807,7 @@ function createRoomService(store, deps = {
 		};
 	}
 	/** `built` is a config the server made itself (an open room); anything from a browser goes through cleanConfig. */
-	async function create(userId, rawConfig, rawName, built) {
+	async function create(userId, rawConfig, rawName, built, recent = []) {
 		const config = built ?? cleanConfig(rawConfig);
 		const name = cleanName(rawName);
 		const seat = config.seats.indexOf("remote");
@@ -50821,7 +50832,8 @@ function createRoomService(store, deps = {
 				session: null,
 				lock: null,
 				resumeAt: now,
-				updatedAt: now
+				updatedAt: now,
+				...config.game === "sketch" && recent.length ? { sketchPromptHistory: withRecent(void 0, recent) } : {}
 			};
 			if (await store.save(room, null, allViews(room, now))) return respond(room, userId, now);
 		}
@@ -50830,7 +50842,7 @@ function createRoomService(store, deps = {
 	async function handle(userId, req) {
 		try {
 			switch (req?.action) {
-				case "create": return await create(userId, req.config, req.name);
+				case "create": return await create(userId, req.config, req.name, void 0, cleanRecent(req.recent));
 				case "open": {
 					const name = cleanName(req.name);
 					return await create(userId, null, name, {
@@ -51090,9 +51102,11 @@ function createRoomService(store, deps = {
 					if (isTableSeat((memberOf(room, userId) ?? fail("You are not in this room.")).seat)) fail("Pick the game on a player’s phone.");
 					if (room.phase !== "lobby") fail("Go back to the room lobby first.");
 					if (userId !== room.host) fail("Only the host can pick the game.");
+					const recent = req.config?.game === "sketch" ? cleanRecent(req.recent) : [];
 					return {
 						...room,
-						...switchConfig(room, req.config)
+						...switchConfig(room, req.config),
+						...recent.length ? { sketchPromptHistory: withRecent(sketchHistory(room), recent) } : {}
 					};
 				});
 				case "move":

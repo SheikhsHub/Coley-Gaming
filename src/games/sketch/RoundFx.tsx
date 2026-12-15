@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { PlayerProfile } from '../../ui/players';
 import { PLAYER_COLOURS } from '../../ui/players';
-import { playDashTick } from '../../ui/sound';
+import { play, playChime, playDashTick } from '../../ui/sound';
 
 /** Buzz the phone where the browser allows it (Android; iPhone browsers ignore it). */
 export function buzz(pattern: number | number[]): void {
@@ -81,6 +81,48 @@ export function PassScreen({ profile, onReady, title = 'Pass the phone to', note
       {!button && <span className="sk-pass-arrow" aria-hidden="true">→</span>}
       <p>{note}</p>
       <button className="primary" onClick={onReady}>{button ?? `I’m ${profile.name} — show my word`}</button>
+    </div>
+  );
+}
+
+/** Sparks thrown out from the points: [angle deg, distance %, colour]. */
+const SPARKS: [number, number, string][] = Array.from({ length: 18 }, (_, i) => [i * 20 + (i % 2 ? 8 : 0), i % 3 === 0 ? 130 : i % 3 === 1 ? 100 : 75, ['y', 'p', 'w'][i % 3]!]);
+
+/**
+ * The end of a Sketch It round, on every phone. A correct guess gets a Candy Crush-style pop: the
+ * guesser's points burst onto the screen with sparks and a chime, then the drawer's points follow.
+ * Nobody got it: a short low tone and nothing else.
+ */
+export function RoundBurst({ roundKey, guesser, colour, points, quick, drawer, drawerPoints }: {
+  roundKey: string;
+  guesser: string | null;
+  colour: string;
+  points: number;
+  quick: boolean;
+  drawer: string;
+  drawerPoints: number;
+}) {
+  const played = useRef('');
+  useEffect(() => {
+    if (played.current === roundKey) return;
+    played.current = roundKey;
+    if (guesser) {
+      playChime();
+      buzz(40);
+    } else play('timeout', 'sketch');
+  }, [roundKey, guesser]);
+  if (!guesser) return null;
+  return (
+    <div key={roundKey} className="sk-burst" style={{ ['--who' as string]: colour }} role="status" aria-live="polite">
+      <div className="sk-burst-sparks" aria-hidden>
+        {SPARKS.map(([deg, dist, c], i) => (
+          <i key={i} className={`c-${c}`} style={{ ['--a' as string]: `${deg}deg`, ['--d' as string]: `${dist}px` }} />
+        ))}
+      </div>
+      <strong className="sk-burst-points">+{points}</strong>
+      <span className="sk-burst-who">{guesser} got it!</span>
+      {quick && <span className="sk-burst-quick">⚡ Quick bonus</span>}
+      <span className="sk-burst-drawer">+{drawerPoints} {drawer}</span>
     </div>
   );
 }

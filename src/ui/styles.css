@@ -1704,3 +1704,19 @@ details.sk-round-feed summary { cursor: pointer; }
   100% { transform: translateX(-55%) skewX(-14deg); opacity: 0; filter: blur(4px); }
 }
 @media (prefers-reduced-motion: reduce) { .race .sk-count, .sk-streaks i { animation: none; } .sk-streaks { display: none; } }
+
+/* Sketch It correct-guess burst: big points pop with sparks, then fade, Candy Crush style. */
+.sk-burst { position: fixed; left: 50%; top: 47%; z-index: 80; display: grid; justify-items: center; gap: 4px; transform: translate(-50%, -50%); pointer-events: none; animation: sk-burst-life 2400ms ease-in both; }
+.sk-burst-points { position: relative; font-family: 'Nunito', 'Outfit', system-ui, sans-serif; font-weight: 900; font-size: clamp(5rem, 30vw, 8rem); line-height: 1; color: #f9d873; -webkit-text-stroke: 4px #25242a; paint-order: stroke fill; text-shadow: 0 6px 0 var(--who, #e8478b), 0 12px 28px rgba(0,0,0,.35); animation: sk-pop 700ms cubic-bezier(.2, 1.8, .4, 1) both; }
+.sk-burst-who { padding: 6px 16px; border-radius: 999px; background: var(--who, #e8478b); color: #fff; font-weight: 900; font-size: 1.15rem; box-shadow: 0 4px 0 #25242a; animation: sk-pop 600ms 180ms cubic-bezier(.2, 1.6, .4, 1) both; }
+.sk-burst-quick { padding: 3px 12px; border-radius: 999px; background: #25242a; color: #f9d873; font-weight: 900; font-size: .85rem; animation: sk-pop 500ms 320ms cubic-bezier(.2, 1.6, .4, 1) both; }
+.sk-burst-drawer { margin-top: 6px; font-family: 'Nunito', 'Outfit', system-ui, sans-serif; font-weight: 900; font-size: 1.6rem; color: #fff; -webkit-text-stroke: 2px #25242a; paint-order: stroke fill; text-shadow: 0 3px 0 #a19da5; animation: sk-rise-pts 900ms 520ms cubic-bezier(.2, 1.4, .4, 1) both; }
+.sk-burst-sparks { position: absolute; left: 50%; top: 32%; width: 0; height: 0; }
+.sk-burst-sparks i { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; animation: sk-spark 900ms cubic-bezier(.15, .8, .3, 1) both; }
+.sk-burst-sparks i:nth-child(3n) { width: 8px; height: 18px; border-radius: 4px; }
+.sk-burst-sparks .c-y { background: #f9d873; } .sk-burst-sparks .c-p { background: #e8478b; } .sk-burst-sparks .c-w { background: #fff; box-shadow: 0 0 0 2px #25242a33; }
+@keyframes sk-pop { 0% { transform: scale(.2); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes sk-rise-pts { 0% { transform: translateY(24px) scale(.6); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes sk-spark { 0% { transform: rotate(var(--a)) translateY(0) scale(.4); opacity: 1; } 100% { transform: rotate(var(--a)) translateY(calc(var(--d) * -1)) scale(1); opacity: 0; } }
+@keyframes sk-burst-life { 0%, 80% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .sk-burst, .sk-burst *, .sk-burst-sparks i { animation: none; } .sk-burst-sparks { display: none; } .sk-burst { animation: sk-burst-life 2400ms linear both; } }

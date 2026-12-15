@@ -2,6 +2,7 @@
  * Online rooms: create a room from setup, join with a code or link, wait in
  * the room until the host starts, then play with this device as one seat.
  */
+import { recentSketchWords } from '../games/sketch/recent';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Portal } from './Portal';
 import { CATEGORIES, GAMES, gameById, modeHost, turnSeconds, variantsFor, type GameInfo } from '../games/catalog';
@@ -648,7 +649,7 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
           current={view.config}
           onClose={() => setPicking(false)}
           onPick={async (config) => {
-            const r = await roomCall({ action: 'switch', code: view.code, config });
+            const r = await roomCall({ action: 'switch', code: view.code, config, ...(config.game === 'sketch' ? { recent: recentSketchWords() } : {}) });
             if (!r.ok) return r.error;
             accept(r.view);
             setPicking(false);

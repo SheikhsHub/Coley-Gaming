@@ -1,3 +1,4 @@
+import { recentSketchWords } from '../games/sketch/recent';
 import { lazy, useEffect, useRef, useState, type JSX, type RefObject } from 'react';
 import { gameById, turnSeconds, type GameInfo } from '../games/catalog';
 import { checkersVariant } from '../games/checkers/rules';
@@ -69,7 +70,8 @@ export function App() {
     return () => document.removeEventListener('click', primeSound);
   }, []);
   const [screen, setScreen] = useState<Screen>(firstScreen);
-  const sketchPrompts = useRef<string[]>([]);
+  // Starts from the words this phone saw lately, so a new game reaches for other words first.
+  const sketchPrompts = useRef<string[]>(recentSketchWords());
   const [muted, setMutedState] = useState(isMuted);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
@@ -209,7 +211,7 @@ export function App() {
                   if (!isOnlineGame(id)) return null;
                   if (id === 'sketch' && setup.variant === 'custom') return 'Custom words work on one screen for now. Pick a word pack to create a room.';
                   const host = setup.seats.findIndex((s) => s.kind === 'human');
-                  const r = await roomCall({ action: 'create', config: roomConfig(id, setup), name: setup.profiles[host]?.name ?? 'Host' });
+                  const r = await roomCall({ action: 'create', config: roomConfig(id, setup), name: setup.profiles[host]?.name ?? 'Host', ...(id === 'sketch' ? { recent: recentSketchWords() } : {}) });
                   if (!r.ok) return r.error;
                   setScreen({ name: 'room', view: r.view });
                   return null;

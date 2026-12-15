@@ -172,6 +172,17 @@ export function playBoardCountdown(seconds: number): void {
   if (seconds <= 2) tone(a, 185, at + 0.21, 0.12, 'sine', 0.045, 0.022);
 }
 
+/** A bright, sparkling chime for a correct answer: a quick rising arpeggio with a shimmer on top. */
+export function playChime(): void {
+  if (mutedNow || (typeof document !== 'undefined' && document.hidden)) return;
+  const a = audio();
+  if (!a) return;
+  const t = a.currentTime;
+  [784, 988, 1175, 1568].forEach((f, i) => tone(a, f, t + i * 0.07, i === 3 ? 0.6 : 0.22, 'triangle', 0.09, 0.006));
+  [2349, 3136].forEach((f, i) => tone(a, f, t + 0.26 + i * 0.06, 0.35, 'sine', 0.03, 0.004));
+  tone(a, 392, t + 0.2, 0.5, 'sine', 0.08, 0.02);
+}
+
 /** A light tick each second in the last ten seconds of a Dine-In Dash; brighter in the last three. */
 export function playDashTick(seconds: number): void {
   if (mutedNow || seconds < 1 || seconds > 10 || (typeof document !== 'undefined' && document.hidden)) return;

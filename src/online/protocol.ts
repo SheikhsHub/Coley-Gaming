@@ -85,7 +85,7 @@ export interface SeatView<S = unknown> {
 }
 
 export type RoomRequest =
-  | { action: 'create'; config: RoomConfig; name: string }
+  | { action: 'create'; config: RoomConfig; name: string; recent?: string[] }
   /** Room first: a room with no game yet; the host picks one once people have joined. */
   | { action: 'open'; name: string }
   | { action: 'join'; code: string; name: string }
@@ -99,7 +99,7 @@ export type RoomRequest =
   /** Ends the current game; everyone returns to the room lobby. */
   | { action: 'lobby'; code: string }
   /** In the lobby: choose another game for the same people. */
-  | { action: 'switch'; code: string; config: { game: OnlineGameId; variant?: string; settings?: Record<string, string>; timerOn?: boolean; computerLevel?: AiLevel } }
+  | { action: 'switch'; code: string; config: { game: OnlineGameId; variant?: string; settings?: Record<string, string>; timerOn?: boolean; computerLevel?: AiLevel }; recent?: string[] }
   | { action: 'move'; code: string; version: number; move: unknown }
   | { action: 'tick'; code: string }
   /** Lock in this member's name with a 4-digit PIN so their results are saved. */

@@ -1,3 +1,4 @@
+import { rememberSketchWords } from './recent';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameEvent, Seat } from '../../engine/types';
 import type { SeatController } from '../../engine/session';
@@ -8,7 +9,7 @@ import { useGame, type OnlineHandle } from '../../online/useGame';
 import { SketchCanvas, Tools } from './Canvas';
 import { COUNTDOWN_MS, ROUND_MS, drawerEarned, type Stroke } from './rules';
 import { PLAYER_COLOURS } from '../../ui/players';
-import { Countdown, LastTen, PassScreen, buzz } from './RoundFx';
+import { Countdown, LastTen, PassScreen, RoundBurst, buzz } from './RoundFx';
 import { MAX_GUESS, fromStroke, sketchRoomOptions, sketchRoomRules, toStroke, type RoomStroke, type SketchRoomMove, type SketchRoomState } from './room';
 
 const clock = (ms: number) => {
@@ -19,7 +20,7 @@ const clock = (ms: number) => {
 function soundFor(e: GameEvent, seat: Seat): SoundName | null {
   switch (e.kind) {
     case 'correct':
-      return 'good';
+      return null; // the round-end burst plays the chime
     case 'close':
     case 'wrong':
       return e.seat === seat ? e.kind : null;
@@ -27,7 +28,7 @@ function soundFor(e: GameEvent, seat: Seat): SoundName | null {
     case 'round':
       return 'move';
     case 'roundEnd':
-      return 'timeout';
+      return null; // the round-end burst plays the chime or the time-up tone
     case 'win':
       return 'win';
     default:
@@ -74,6 +75,10 @@ export function SketchRoomScreen({
   const nextId = useRef(0);
   const roundKey = `${s.round}:${s.phase}`;
   useEffect(() => setPending([]), [roundKey]);
+  // Every phone remembers the words it saw, so its next game or room reaches for other words first.
+  useEffect(() => {
+    if (s.phase === 'roundEnd' && s.word) rememberSketchWords([s.word]);
+  }, [s.phase, s.word]);
 
   const serverIds = useMemo(() => new Set(s.strokes.map((x) => `${x.id}:${x.part}`)), [s.strokes]);
   const shown: Stroke[] = useMemo(() => {
@@ -320,6 +325,17 @@ export function SketchRoomScreen({
         </>
       )}
 
+      {s.phase === 'roundEnd' && (
+        <RoundBurst
+          roundKey={`r${s.round}`}
+          guesser={s.correct[0] ? name(s.correct[0].seat) : null}
+          colour={PLAYER_COLOURS.find((c) => c.id === profiles[s.correct[0]?.seat ?? 0]?.colour)?.hex ?? '#e8478b'}
+          points={s.correct[0]?.points ?? 0}
+          quick={!!s.correct[0]?.quick}
+          drawer={name(s.drawer)}
+          drawerPoints={drawerEarned(s)}
+        />
+      )}
       {s.phase === 'roundEnd' && (
         <section className="sk-card">
           <p className="sk-label">{s.ended === 'time' ? "Time's up! The word was" : 'The word was'}</p>

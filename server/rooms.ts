@@ -171,6 +171,19 @@ function controllers(config: RoomConfig): SeatController[] {
   return config.seats.map((s) => (s === 'remote' ? { kind: 'human' } : { kind: 'computer', level: s }));
 }
 
+/** Words the host's phone saw lately (Sketch It), kept short and plain. */
+function cleanRecent(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter((w): w is string => typeof w === 'string' && w.length > 0 && w.length <= 40).slice(-400);
+}
+
+/** Adds a phone's recent words to the room's own history, without repeats; the room's newest stay last. */
+function withRecent(history: readonly string[] | undefined, recent: readonly string[]): string[] | undefined {
+  if (!recent.length) return history ? [...history] : undefined;
+  const own = new Set(history ?? []);
+  return [...recent.filter((w) => !own.has(w)), ...(history ?? [])].slice(-600);
+}
+
 function sketchHistory(room: RoomRecord): string[] | undefined {
   if (room.config.game === 'sketch' && room.session) {
     return issuedPrompts(room.session.game as SketchRoomState);
@@ -280,7 +293,7 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
   }
 
   /** `built` is a config the server made itself (an open room); anything from a browser goes through cleanConfig. */
-  async function create(userId: string, rawConfig: unknown, rawName: unknown, built?: RoomConfig): Promise<RoomResponse> {
+  async function create(userId: string, rawConfig: unknown, rawName: unknown, built?: RoomConfig, recent: string[] = []): Promise<RoomResponse> {
     const config = built ?? cleanConfig(rawConfig);
     const name = cleanName(rawName);
     const seat = config.seats.indexOf('remote');
@@ -298,6 +311,7 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
         lock: null,
         resumeAt: now,
         updatedAt: now,
+        ...(config.game === 'sketch' && recent.length ? { sketchPromptHistory: withRecent(undefined, recent) } : {}),
       };
       if (await store.save(room, null, allViews(room, now))) return respond(room, userId, now);
     }
@@ -308,7 +322,7 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
     try {
       switch (req?.action) {
         case 'create':
-          return await create(userId, req.config, req.name);
+          return await create(userId, req.config, req.name, undefined, cleanRecent(req.recent));
 
         case 'open': {
           const name = cleanName(req.name);
@@ -493,7 +507,8 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
             if (isTableSeat(me.seat)) fail('Pick the game on a player’s phone.');
             if (room.phase !== 'lobby') fail('Go back to the room lobby first.');
             if (userId !== room.host) fail('Only the host can pick the game.');
-            return { ...room, ...switchConfig(room, req.config) };
+            const recent = req.config?.game === 'sketch' ? cleanRecent(req.recent) : [];
+            return { ...room, ...switchConfig(room, req.config), ...(recent.length ? { sketchPromptHistory: withRecent(sketchHistory(room), recent) } : {}) };
           });
 
         case 'move': {

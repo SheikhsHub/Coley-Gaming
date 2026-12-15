@@ -1,0 +1,266 @@
+/*
+ * Heather: the All Here play surface, Dec 2026.
+ * Influenced by the clean, quiet game screens of daily puzzle apps — not a copy of them.
+ * One header, flat surfaces, hairline edges, one line of instruction, pill buttons,
+ * and the game itself as the loudest thing on the screen.
+ *
+ * House colours, softened ("heather"): ink, white, and light blended tints of
+ * grey, pink and yellow. Full-strength pink and yellow are kept for moments that matter:
+ * whose turn it is, a timer running low, a win.
+ *
+ * This file loads last and only restyles shared chrome; boards and game art keep their own looks.
+ */
+
+:root {
+  --h-ink: #25242a;
+  --h-paper: #fbfafb;
+  --h-white: #ffffff;
+  --h-grey: #efedf1;      /* heather grey: quiet surfaces */
+  --h-grey-2: #dedbe3;    /* hairlines */
+  --h-grey-3: #b9b5c0;    /* disabled, dividers on grey */
+  --h-grey-text: #6f6a78; /* secondary text */
+  --h-pink: #f8e3eb;      /* heather pink */
+  --h-pink-deep: #e8478b;
+  --h-yellow: #fcf1cc;    /* heather yellow */
+  --h-yellow-deep: #f2c94c;
+  --h-radius: 14px;
+}
+
+/* ---------- Page ---------- */
+html body .play:not(.dm-page) {
+  background: var(--h-paper);
+  padding-top: 0;
+}
+
+/* ---------- Header: back chevron left, title, tools right, one hairline ---------- */
+html body .setup:not(.dm-page) { background: var(--h-paper); padding-top: 0; }
+html body .setup-bar,
+html body .play-bar {
+  position: relative;
+  min-height: 56px;
+  margin: 0 -12px 14px;
+  padding: 6px 112px 6px 8px;
+  gap: 4px;
+  border-bottom: 1px solid var(--h-grey-2);
+  background: var(--h-paper);
+}
+html body .setup-bar { margin: 0 -16px 16px; }
+html body .setup-bar h1,
+html body .play-bar h1 {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  color: var(--h-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The back button reads as a single chevron; its words stay for screen readers. */
+html body .setup-bar > button:first-child,
+html body .play-bar > button:first-child {
+  position: relative;
+  flex: none;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  color: transparent;
+  font-size: 0;
+  overflow: hidden;
+}
+html body .setup-bar > button:first-child::before,
+html body .play-bar > button:first-child::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 13px;
+  width: 12px;
+  height: 12px;
+  border-left: 2.5px solid var(--h-ink);
+  border-bottom: 2.5px solid var(--h-ink);
+  transform: rotate(45deg);
+}
+html body .setup-bar > button:first-child:active,
+html body .play-bar > button:first-child:active { background: var(--h-grey); }
+
+/* ---------- Setup: the same calm surfaces ---------- */
+html body .setup .seat {
+  border: 1px solid var(--h-grey-2);
+  border-left: 1px solid var(--h-grey-2);
+  border-radius: 18px;
+  background: var(--h-white);
+  box-shadow: none;
+}
+html body .setup .seat input[type='text'],
+html body .setup .seat select {
+  border: 1px solid var(--h-grey-2);
+  border-radius: 12px;
+  background: var(--h-paper);
+  font-weight: 700;
+}
+html body .setup .primary,
+html body .setup .secondary {
+  min-height: 52px;
+  border-radius: 26px;
+  font-weight: 800;
+  box-shadow: none;
+}
+html body .setup .primary { background: var(--h-ink); color: var(--h-white); }
+html body .setup .secondary { border: 1.5px solid var(--h-ink); background: transparent; color: var(--h-ink); }
+html body .setup .chip { border-color: var(--h-grey-2); font-weight: 800; }
+html body .setup .chip.on { background: var(--h-ink); border-color: var(--h-ink); color: var(--h-white); }
+html body .setup .note { color: var(--h-grey-text); font-weight: 600; }
+
+/* Rules and sound: plain line icons, top right, no boxes. */
+html body .mute {
+  top: 8px;
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--h-ink);
+}
+html body .mute.rules-btn {
+  right: 54px;
+  border-color: var(--h-ink);
+  width: 30px;
+  height: 30px;
+  top: 13px;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+/* ---------- Players: flat pills; whose turn is a soft yellow fill and an ink edge ---------- */
+html body .player-bar { gap: 6px; margin: 0 0 10px; }
+html body .player-chip,
+html body .player-bar.strong-turn .player-chip {
+  padding: 6px 10px;
+  border: 1px solid var(--h-grey-2);
+  border-radius: var(--h-radius);
+  background: var(--h-white);
+  box-shadow: none;
+  transform: none;
+}
+html body .player-chip.active,
+html body .player-bar.strong-turn .player-chip.active {
+  border: 1.5px solid var(--h-ink);
+  background: var(--h-yellow);
+  box-shadow: none;
+  transform: none;
+}
+html body .player-chip.active::after,
+html body .player-bar.strong-turn .player-chip.active::after { display: none; }
+html body .chip-name { font-weight: 800; font-size: 0.92rem; }
+html body .chip-sub { color: var(--h-grey-text); font-weight: 600; }
+/* The fill already says whose turn it is; the label stays for screen readers only. */
+html body .player-chip .chip-turn {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+html body .chip-badge { background: var(--h-grey); color: var(--h-ink); font-weight: 700; }
+
+/* ---------- Turn timer: a thin line with the seconds beside it ---------- */
+html body .turn-timer {
+  height: 6px;
+  margin: 2px 34px 2px 0;
+  border-radius: 999px;
+  background: var(--h-grey);
+  overflow: visible;
+}
+html body .turn-fill {
+  border-radius: 999px;
+  background: var(--h-ink);
+}
+html body .turn-timer.low .turn-fill { background: var(--h-pink-deep); }
+html body .turn-secs {
+  position: absolute;
+  right: -34px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  line-height: 1;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-align: right;
+  color: var(--h-grey-text);
+}
+html body .turn-timer.low .turn-secs { color: var(--h-pink-deep); }
+
+/* ---------- One line of instruction ---------- */
+html body .turn-line {
+  margin: 12px 0 14px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--h-ink);
+  letter-spacing: -0.005em;
+}
+
+/* ---------- Buttons: pills. Primary is ink; secondary is an outline ---------- */
+html body .play .primary {
+  min-height: 52px;
+  /* A pill on ordinary buttons; tall panel-sized buttons stay softly rounded. */
+  border-radius: 26px;
+  background: var(--h-ink);
+  color: var(--h-white);
+  font-weight: 800;
+  box-shadow: none;
+}
+html body .play .primary:disabled { background: var(--h-grey-3); color: var(--h-white); opacity: 1; }
+html body .play .secondary,
+html body .play button.ghost:not(.play-bar > button:first-child) {
+  border-radius: 999px;
+}
+html body .play .chip {
+  border-color: var(--h-grey-2);
+  background: var(--h-white);
+  font-weight: 800;
+}
+html body .play .chip.on { background: var(--h-ink); border-color: var(--h-ink); color: var(--h-white); }
+
+/* ---------- Surfaces: flat, hairline edged, no drop shadows ---------- */
+html body .play .card,
+html body .play .panel,
+html body .play .sk-card,
+html body .play .sk-panel,
+html body .play .result {
+  box-shadow: none;
+  border: 1px solid var(--h-grey-2);
+  border-radius: 18px;
+  background: var(--h-white);
+}
+
+/* Fair-play lock and other footnotes: quiet. */
+html body .play .note { color: var(--h-grey-text); font-weight: 600; }
+
+/* ---------- Rules sheet: the same calm look ---------- */
+html body .sheet { border-radius: 22px 22px 0 0; box-shadow: 0 -10px 40px rgba(37, 36, 42, 0.12); }
+html body .sheet-gotit { border-radius: 999px; }
+
+/* ---------- Dark-felt pages (Dominoes): the same header, inverted ---------- */
+html body .dm-page .play-bar {
+  background: transparent;
+  border-bottom-color: rgba(255, 255, 255, 0.14);
+}
+html body .dm-page .play-bar h1 { color: #fff; }
+html body .dm-page .play-bar > button:first-child::before { border-color: #fff; }
+html body:has(.dm-page) .mute { color: #fff; background: transparent; }
+html body:has(.dm-page) .mute.rules-btn { border-color: #fff; }
+html body .dm-page .turn-timer { background: rgba(255, 255, 255, 0.16); }
+html body .dm-page .turn-fill { background: #f9d873; }
+html body .dm-page .turn-secs { color: rgba(255, 255, 255, 0.8); }
+
+@media (prefers-reduced-motion: reduce) {
+  html body .turn-fill { transition: none; }
+}
+html body .dm-page .turn-line { color: #faf8f4; }

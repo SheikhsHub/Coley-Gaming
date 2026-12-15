@@ -266,7 +266,6 @@ export function Setup({
           {game.name} hands are secret, so two or more people each play on their own phone. Tap Create room; a TV or tablet can join as the table screen to show the trick and score.
         </p>
       )}
-      {onCreateRoom && <p className="note">Create room: each “Person” seat is filled by someone joining on their own phone. You take the first one.</p>}
       {roomError && <p className="warn">{roomError}</p>}
       {!game.ready && <p className="note">{game.name} is still being built. Setup is shown so you can try the controls.</p>}
     </main>

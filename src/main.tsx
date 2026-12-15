@@ -5,6 +5,8 @@ import './ui/fonts.css';
 import './ui/styles.css';
 import './ui/allhere.css';
 import './games/settable/table.css';
+// Loads last: the shared Heather play surface across every game.
+import './ui/heather.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

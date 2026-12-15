@@ -13,8 +13,20 @@ export function buzz(pattern: number | number[]): void {
 }
 
 /** A see-through 3, 2, 1 over the canvas, like the start of a race. */
+/** Speed streaks for the countdown: [top %, length %, colour, delay ms, thickness px]. Fixed, so every phone shows the same. */
+const STREAKS: [number, number, string, number, number][] = [
+  [8, 30, 'y', 0, 6], [14, 18, 'w', 120, 3], [21, 42, 'p', 60, 5], [27, 12, 'g', 200, 3], [33, 26, 'y', 160, 4],
+  [40, 38, 'w', 20, 3], [46, 16, 'p', 260, 6], [55, 34, 'g', 90, 4], [61, 22, 'y', 220, 3], [67, 44, 'w', 140, 5],
+  [73, 14, 'p', 40, 3], [80, 30, 'y', 180, 6], [86, 20, 'g', 100, 3], [92, 36, 'p', 240, 4],
+];
+
+/**
+ * A see-through race-start 3, 2, 1 over the canvas, in the house colours: each number streaks in
+ * with layered pink, yellow and grey outlines while speed lines fly past. Always counts from 3,
+ * even if a slow connection reports a little more time.
+ */
 export function Countdown({ msToGo }: { msToGo: number }) {
-  const n = Math.max(1, Math.ceil(msToGo / 1000));
+  const n = Math.min(3, Math.max(1, Math.ceil(msToGo / 1000)));
   const last = useRef(0);
   useEffect(() => {
     if (last.current === n) return;
@@ -23,9 +35,18 @@ export function Countdown({ msToGo }: { msToGo: number }) {
     buzz(60);
   }, [n]);
   return (
-    <div className="sk-countdown" role="timer" aria-live="assertive" aria-label={`Starting in ${n}`}>
-      <span key={n} className={`sk-count n${n}`}>{n}</span>
-      <small>Get ready</small>
+    <div className="sk-countdown race" role="timer" aria-live="assertive" aria-label={`Starting in ${n}`}>
+      <div key={`s${n}`} className="sk-streaks" aria-hidden>
+        {STREAKS.map(([top, len, c, delay, h], i) => (
+          <i key={i} className={`c-${c}`} style={{ top: `${top}%`, width: `${len}%`, height: h, animationDelay: `${delay}ms` }} />
+        ))}
+      </div>
+      <span key={n} className="sk-count" aria-hidden>
+        <b className="l-pink">{n}</b>
+        <b className="l-yellow">{n}</b>
+        <b className="l-grey">{n}</b>
+        <b className="l-face">{n}</b>
+      </span>
     </div>
   );
 }

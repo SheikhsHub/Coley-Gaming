@@ -1681,3 +1681,26 @@ details.sk-round-feed summary { cursor: pointer; }
 .lock { margin-top: 10px; background: transparent; border: 0; box-shadow: none; text-align: center; }
 .lock summary { font-size: .75rem; opacity: .55; list-style: none; cursor: pointer; }
 .lock summary code { font-size: .72rem; }
+
+/* Sketch It race countdown: see-through charcoal, layered outline numbers, speed streaks. */
+.sk-countdown.race { overflow: hidden; background: rgba(37, 36, 42, 0.62); backdrop-filter: blur(1.5px); }
+.sk-countdown.race small { display: none; }
+.sk-streaks { position: absolute; inset: 0; pointer-events: none; }
+.sk-streaks i { position: absolute; right: -50%; border-radius: 999px; opacity: 0; animation: sk-streak 820ms cubic-bezier(.25, .7, .3, 1) both; }
+.sk-streaks .c-y { background: #f9d873; } .sk-streaks .c-p { background: #e8478b; }
+.sk-streaks .c-g { background: #a19da5; } .sk-streaks .c-w { background: #fff; }
+@keyframes sk-streak { 0% { transform: translateX(0); opacity: 0; } 15% { opacity: .95; } 80% { opacity: .8; } 100% { transform: translateX(-260%); opacity: 0; } }
+.race .sk-count { position: relative; display: grid; font-family: 'Nunito', 'Outfit', system-ui, sans-serif; font-weight: 900; font-size: clamp(8rem, 46vw, 13rem); line-height: 1; text-shadow: none; color: transparent; animation: sk-race-in 900ms cubic-bezier(.2, 1.1, .35, 1) both; }
+.race .sk-count b { grid-area: 1 / 1; font-weight: 900; }
+.race .sk-count .l-pink { color: transparent; -webkit-text-stroke: 7px #e8478b; transform: translate(-7px, 5px); }
+.race .sk-count .l-yellow { color: transparent; -webkit-text-stroke: 7px #f9d873; transform: translate(7px, -4px); }
+.race .sk-count .l-grey { color: transparent; -webkit-text-stroke: 5px #a19da5; transform: translate(3px, 8px); }
+.race .sk-count .l-face { color: #fff; -webkit-text-stroke: 3px #25242a; paint-order: stroke fill; }
+@keyframes sk-race-in {
+  0% { transform: translateX(70%) skewX(-18deg); opacity: 0; filter: blur(6px); }
+  28% { transform: translateX(-4%) skewX(4deg); opacity: 1; filter: blur(0); }
+  40% { transform: none; }
+  82% { transform: none; opacity: 1; }
+  100% { transform: translateX(-55%) skewX(-14deg); opacity: 0; filter: blur(4px); }
+}
+@media (prefers-reduced-motion: reduce) { .race .sk-count, .sk-streaks i { animation: none; } .sk-streaks { display: none; } }

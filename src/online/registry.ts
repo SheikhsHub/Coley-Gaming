@@ -16,6 +16,7 @@ import { tttRules } from '../games/ttt/rules';
 import { ludiPause, ludiRules } from '../games/ludi/rules';
 import { hiddenLinkRules } from '../games/hiddenlink/rules';
 import { crossWordsRules } from '../games/crosswords/rules';
+import { redHerringFamilyRules } from '../games/redherring/family';
 import { riddleRules } from '../games/riddles/rules';
 import { thinkRules } from '../games/thinktwice/rules';
 import { tugRules } from '../games/tug/rules';
@@ -127,6 +128,14 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
     // Everyone hunts at once.
     concurrent: true,
     pauseAfter: (events) => (events.some((e) => e.kind === 'done') ? 5000 : 0),
+  },
+  redherring: {
+    rules: redHerringFamilyRules,
+    turnSeconds: 90,
+    options: () => ({}),
+    redact: same,
+    // Everyone races on the same board.
+    concurrent: true,
   },
   crosswords: {
     rules: crossWordsRules,

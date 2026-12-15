@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { isMuted, playChime, setMuted } from '../../ui/sound';
+import { isMuted, playChime } from '../../ui/sound';
 import { GLYPHS } from './glyphs';
 import { LEVELS, RH_PUZZLES } from './puzzles';
 import { MAX_ASSUMPTIONS, commit, entangled, nextPuzzle, puzzleOf, reshuffle, start, type Progress, type RhState, type Verdict } from './game';
 import './redherring.css';
 
 const PROGRESS_KEY = 'rh_progress_v1';
-const HELP_KEY = 'rh_seen_help_v1';
 
 function load<T>(key: string, fallback: T): T {
   try {
@@ -74,13 +73,13 @@ function tone(kind: 'click' | 'thud' | 'solve' | 'bait') {
   }
 }
 
-function Glyph({ id, size = 20 }: { id: string; size?: number }) {
+export function Glyph({ id, size = 20 }: { id: string; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden dangerouslySetInnerHTML={{ __html: GLYPHS[id] ?? '' }} />
   );
 }
 
-function Fish() {
+export function Fish() {
   return (
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M2 12s4-6 10-6 8 6 10 6-4 6-10 6-10-6-10-6Z" />
@@ -98,8 +97,8 @@ export function RedHerringScreen({ onExit }: { onExit: () => void }) {
   const [picked, setPicked] = useState<string[]>([]);
   const [banner, setBanner] = useState<Banner>(null);
   const [shake, setShake] = useState(0);
-  const [modal, setModal] = useState<'help' | 'archive' | 'end' | null>(() => (load(HELP_KEY, false) ? null : 'help'));
-  const [muted, setMute] = useState(isMuted());
+  // How to play and sound live in the app's shared "?" and speaker buttons, like every other game.
+  const [modal, setModal] = useState<'archive' | 'end' | null>(null);
   const puzzle = puzzleOf(s);
   const pulls = useMemo(() => entangled(puzzle, picked, s.order), [puzzle, picked, s.order]);
   const tiles = useMemo(() => new Map(puzzle.tiles.map((t) => [t.w, t])), [puzzle]);
@@ -165,11 +164,6 @@ export function RedHerringScreen({ onExit }: { onExit: () => void }) {
     }
   };
 
-  const toggleSound = () => {
-    setMuted(!muted);
-    setMute(!muted);
-  };
-
   const status = pulls.size ? `${pulls.size} entangled` : 'Board stable';
 
   return (
@@ -191,15 +185,7 @@ export function RedHerringScreen({ onExit }: { onExit: () => void }) {
             <Glyph id="grid" size={14} />
             <span>{RH_PUZZLES.length}</span>
           </button>
-          <button className="rh-icon rh-sound" onClick={toggleSound} aria-pressed={!muted} aria-label={muted ? 'Sound off' : 'Sound on'}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M11 5 6 9H2v6h4l5 4V5z" />
-              {muted ? <path d="m23 9-6 6m0-6 6 6" /> : <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />}
-            </svg>
-          </button>
-          <button className="rh-icon rh-help" onClick={() => setModal('help')} aria-label="How to play">
-            ?
-          </button>
+
         </div>
       </header>
 
@@ -298,36 +284,8 @@ export function RedHerringScreen({ onExit }: { onExit: () => void }) {
       </div>
 
       {modal && (
-        <div className="rh-backdrop" role="dialog" aria-modal="true" aria-labelledby="rh-modal-title" onClick={(e) => e.target === e.currentTarget && modal !== 'help' && setModal(null)}>
+        <div className="rh-backdrop" role="dialog" aria-modal="true" aria-labelledby="rh-modal-title" onClick={(e) => e.target === e.currentTarget && setModal(null)}>
           <div className="rh-modal">
-            {modal === 'help' && (
-              <>
-                <h2 id="rh-modal-title">How to play Red Herring</h2>
-                <ol className="rh-rules">
-                  <li>
-                    <b>Find four Links.</b> Sort all sixteen words into four hidden Links of four.
-                  </li>
-                  <li>
-                    <b>Watch the anchors.</b> Words with an icon have two meanings. Pick one and it flips to its other meaning, and every word it pulls on flips too.
-                  </li>
-                  <li>
-                    <b>Spot the Red Herring.</b> One obvious four is a trap that crosses two Links. Fall for it and you’ll see why it fooled you.
-                  </li>
-                  <li>
-                    <b>Four Assumptions.</b> Each wrong four costs one. The same wrong four twice only costs once.
-                  </li>
-                </ol>
-                <button
-                  className="rh-btn rh-primary rh-wide"
-                  onClick={() => {
-                    save(HELP_KEY, true);
-                    setModal(null);
-                  }}
-                >
-                  Start playing
-                </button>
-              </>
-            )}
             {modal === 'archive' && (
               <>
                 <div className="rh-modalhead">

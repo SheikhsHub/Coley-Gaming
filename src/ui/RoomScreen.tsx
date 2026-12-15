@@ -17,7 +17,7 @@ import { roomCall } from '../online/client';
 import { LockInSheet, StatsSheet } from './Stats';
 import { CODE_RE, OPEN_ROOM_MAX, isOpenRoom, isTableSeat, type OnlineGameId, type RoomConfig, type SeatView } from '../online/protocol';
 import { seatControllers, useRoomView, type OnlineHandle } from '../online/useOnlineGame';
-import { DashRoomScreen, StashScreen, FiveDiceScreen, GameLoader, UtttScreen, CheckersScreen, ImposterScreen, MysteryScreen, SketchRoomScreen, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, LowBatteryRoomScreen, MemoryVaultRoomScreen, GrammarRoomScreen, HiddenLinkScreen, CrossWordsScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, GoScreen, CorneredScreen, SpadesScreen } from './screens';
+import { DashRoomScreen, StashScreen, FiveDiceScreen, GameLoader, UtttScreen, CheckersScreen, ImposterScreen, MysteryScreen, SketchRoomScreen, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, LowBatteryRoomScreen, MemoryVaultRoomScreen, GrammarRoomScreen, HiddenLinkScreen, CrossWordsScreen, RedHerringFamilyScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, GoScreen, CorneredScreen, SpadesScreen } from './screens';
 import { colourHex, defaultProfile } from './players';
 import { Icon } from './Icon';
 import type { AiLevel } from '../engine/types';
@@ -975,6 +975,8 @@ function GameFor({ view, online, onExit }: { view: SeatView; online: OnlineHandl
       return <HiddenLinkScreen {...common} puzzles={linkPuzzles(config.settings?.puzzles)} />;
     case 'crosswords':
       return <CrossWordsScreen {...common} puzzle={crossPuzzle(config.settings?.puzzle)} />;
+    case 'redherring':
+      return <RedHerringFamilyScreen {...common} />;
     case 'tug':
       return <TugScreen {...common} limit={tugLimit(config.settings?.limit)} level={tugLevel(config.settings?.level)} kinds={tugKinds(config.settings?.kinds)} />;
     case 'clockclash':

@@ -6665,7 +6665,8 @@ var ONLINE_GAME_IDS = [
 	"lowbattery",
 	"memoryvault",
 	"grammar",
-	"crosswords"
+	"crosswords",
+	"redherring"
 ];
 function isOnlineGame(id) {
 	return ONLINE_GAME_IDS.includes(id);
@@ -6759,9 +6760,9 @@ function imposterOptions(variant, settings = {}) {
 }
 var ALL = Array.from({ length: 4 }, (_, g) => g);
 var boardOf = (s) => s.boards[s.idx];
-var puzzleOf$3 = (s) => PUZZLES$2[boardOf(s).p];
+var puzzleOf$4 = (s) => PUZZLES$2[boardOf(s).p];
 var isSudden$2 = (s) => s.idx >= s.total;
-var atOf$4 = (s) => `${s.idx}:${s.phase}:${s.solved.length}`;
+var atOf$5 = (s) => `${s.idx}:${s.phase}:${s.solved.length}`;
 /** The group not yet found. */
 var lastGroup = (s) => ALL.find((g) => !s.solved.some((f) => f.g === g));
 function makeBoard(p, rng) {
@@ -6796,7 +6797,7 @@ function createState$16(players, options, rng) {
 }
 var eligible$2 = (s) => s.inPlay.filter((i) => !s.locked.includes(i));
 /** The next player after `from` who may still play. */
-function nextTurn$1(s, from) {
+function nextTurn$2(s, from) {
 	const el = eligible$2(s);
 	if (!el.length) return s.turn;
 	return [...s.inPlay.filter((i) => i > from), ...s.inPlay.filter((i) => i <= from)].find((i) => el.includes(i)) ?? el[0];
@@ -6805,7 +6806,7 @@ function leaders$2(scores, among) {
 	const best = Math.max(...among.map((i) => scores[i]));
 	return among.filter((i) => scores[i] === best);
 }
-function finish$5(s, linker, events) {
+function finish$6(s, linker, events) {
 	const last = {
 		board: boardOf(s),
 		solved: s.solved,
@@ -6859,12 +6860,12 @@ function finish$5(s, linker, events) {
 		turn: idx % s.players
 	};
 }
-function canMove$8(s, seat) {
+function canMove$9(s, seat) {
 	return s.result.kind === "playing" && eligible$2(s).includes(seat);
 }
 function legalMoves$12(s, seat) {
-	if (!canMove$8(s, seat)) return [];
-	const at = atOf$4(s);
+	if (!canMove$9(s, seat)) return [];
+	const at = atOf$5(s);
 	if (s.phase === "link") return s.options.map((pick) => ({
 		kind: "link",
 		pick,
@@ -6896,10 +6897,10 @@ function applyMove$18(state, seat, move, rng) {
 }
 function play(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
-	if (!canMove$8(state, seat)) throw new Error("You sit this one out.");
-	if (move?.at !== void 0 && move.at !== atOf$4(state)) throw new Error("Too late: the board has changed.");
+	if (!canMove$9(state, seat)) throw new Error("You sit this one out.");
+	if (move?.at !== void 0 && move.at !== atOf$5(state)) throw new Error("Too late: the board has changed.");
 	const events = [];
-	const v = puzzleOf$3(state).v;
+	const v = puzzleOf$4(state).v;
 	const score = (n) => state.scores.map((x, i) => i === seat ? x + n : x);
 	if (move?.kind === "pass") {
 		events.push({
@@ -6912,20 +6913,20 @@ function play(state, seat, move, rng) {
 			passed
 		};
 		if (eligible$2(s).every((i) => passed.includes(i))) return {
-			state: finish$5(s, null, events),
+			state: finish$6(s, null, events),
 			events
 		};
 		return {
 			state: {
 				...s,
-				turn: nextTurn$1(s, seat)
+				turn: nextTurn$2(s, seat)
 			},
 			events
 		};
 	}
 	if (state.phase === "link") {
 		if (move?.kind !== "link" || !state.options.includes(move.pick)) throw new Error("Pick a link.");
-		if (move.pick === puzzleOf$3(state).groups[lastGroup(state)].link) {
+		if (move.pick === puzzleOf$4(state).groups[lastGroup(state)].link) {
 			const s = {
 				...state,
 				scores: score(v / 2),
@@ -6939,7 +6940,7 @@ function play(state, seat, move, rng) {
 				seat
 			});
 			return {
-				state: finish$5(s, seat, events),
+				state: finish$6(s, seat, events),
 				events
 			};
 		}
@@ -6954,8 +6955,8 @@ function play(state, seat, move, rng) {
 		return {
 			state: eligible$2(s).length ? {
 				...s,
-				turn: nextTurn$1(s, seat)
-			} : finish$5(s, null, events),
+				turn: nextTurn$2(s, seat)
+			} : finish$6(s, null, events),
 			events
 		};
 	}
@@ -6979,7 +6980,7 @@ function play(state, seat, move, rng) {
 			locked: []
 		};
 		if (solved.length === 3) {
-			const real = puzzleOf$3(s).groups[lastGroup(s)].link;
+			const real = puzzleOf$4(s).groups[lastGroup(s)].link;
 			s = {
 				...s,
 				phase: "link",
@@ -6990,7 +6991,7 @@ function play(state, seat, move, rng) {
 		return {
 			state: {
 				...s,
-				turn: nextTurn$1(s, seat)
+				turn: nextTurn$2(s, seat)
 			},
 			events
 		};
@@ -7011,7 +7012,7 @@ function play(state, seat, move, rng) {
 	return {
 		state: {
 			...s,
-			turn: nextTurn$1(s, seat)
+			turn: nextTurn$2(s, seat)
 		},
 		events
 	};
@@ -7024,16 +7025,16 @@ function onTimeout$15(state) {
 	};
 	const events = [];
 	return {
-		state: finish$5(state, null, events),
+		state: finish$6(state, null, events),
 		events
 	};
 }
 /** The computer spots a group some of the time. */
 function chooseMove$13(s, _seat, level, rng) {
 	const sharp = ACCURACY[level];
-	const at = atOf$4(s);
+	const at = atOf$5(s);
 	if (s.phase === "link") {
-		const real = puzzleOf$3(s).groups[lastGroup(s)].link;
+		const real = puzzleOf$4(s).groups[lastGroup(s)].link;
 		const wrong = s.options.filter((o) => o !== real);
 		return {
 			kind: "link",
@@ -7075,7 +7076,7 @@ var hiddenLinkRules = {
 	maxPlayers: 4,
 	setup: (players, options, rng) => createState$16(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind !== "playing" ? null : eligible$2(s).includes(s.turn) ? s.turn : eligible$2(s)[0] ?? null,
-	canMove: canMove$8,
+	canMove: canMove$9,
 	turnKey: (s) => `${s.idx}:${s.phase}`,
 	legalMoves: legalMoves$12,
 	applyMove: applyMove$18,
@@ -8801,16 +8802,16 @@ function entriesOf(p) {
 function cellsOf$2(e) {
 	return Array.from(e.answer, (_, i) => e.dir === "a" ? [e.x + i, e.y] : [e.x, e.y + i]);
 }
-var puzzleOf$2 = (s) => CROSS_PUZZLES[s.p];
+var puzzleOf$3 = (s) => CROSS_PUZZLES[s.p];
 var openCount = (s) => s.solved.filter((x) => x === null).length;
 /** Changes whenever a word falls, so a stale check is refused. */
-var atOf$3 = (s) => `${s.solved.length - openCount(s)}`;
+var atOf$4 = (s) => `${s.solved.length - openCount(s)}`;
 /** Only letters and digits go in the grid. */
 var clean$1 = (text) => text.toUpperCase().replace(/[^A-Z0-9]/g, "");
 /** Letters showing on the grid: every square of a solved or revealed word. Key is y * 1000 + x. */
 function shownLetters(s) {
 	const shown = /* @__PURE__ */ new Map();
-	entriesOf(puzzleOf$2(s)).forEach((e, i) => {
+	entriesOf(puzzleOf$3(s)).forEach((e, i) => {
 		if (s.solved[i] === null) return;
 		cellsOf$2(e).forEach(([x, y], k) => shown.set(y * 1e3 + x, e.answer[k]));
 	});
@@ -8819,7 +8820,7 @@ function shownLetters(s) {
 /** How many of an entry's squares are already showing. */
 function showing(s, i) {
 	const shown = shownLetters(s);
-	return cellsOf$2(entriesOf(puzzleOf$2(s))[i]).filter(([x, y]) => shown.has(y * 1e3 + x)).length;
+	return cellsOf$2(entriesOf(puzzleOf$3(s))[i]).filter(([x, y]) => shown.has(y * 1e3 + x)).length;
 }
 function createState$15(players, options, rng) {
 	if (players < 1 || players > 4) throw new Error("Crosswise needs 1–4 players");
@@ -8837,18 +8838,18 @@ function createState$15(players, options, rng) {
 		result: { kind: "playing" }
 	};
 }
-var seatsOf = (s) => Array.from({ length: s.players }, (_, i) => i);
-var eligible$1 = (s) => seatsOf(s).filter((i) => !s.locked.includes(i));
-function nextTurn(s, from) {
+var seatsOf$1 = (s) => Array.from({ length: s.players }, (_, i) => i);
+var eligible$1 = (s) => seatsOf$1(s).filter((i) => !s.locked.includes(i));
+function nextTurn$1(s, from) {
 	const el = eligible$1(s);
 	if (!el.length) return s.turn;
-	return [...seatsOf(s).filter((i) => i > from), ...seatsOf(s).filter((i) => i <= from)].find((i) => el.includes(i)) ?? el[0];
+	return [...seatsOf$1(s).filter((i) => i > from), ...seatsOf$1(s).filter((i) => i <= from)].find((i) => el.includes(i)) ?? el[0];
 }
 /** Ends the game once every word is in. */
 function settle$2(s, events) {
 	if (openCount(s) > 0) return s;
 	const best = Math.max(...s.scores);
-	const winners = seatsOf(s).filter((i) => s.scores[i] === best);
+	const winners = seatsOf$1(s).filter((i) => s.scores[i] === best);
 	events.push({
 		kind: "win",
 		winners
@@ -8863,7 +8864,7 @@ function settle$2(s, events) {
 }
 /** Reveals, for nobody, the open word with the most letters showing (shortest first on a tie). */
 function reveal(s, events) {
-	const entries = entriesOf(puzzleOf$2(s));
+	const entries = entriesOf(puzzleOf$3(s));
 	const open = s.solved.flatMap((x, i) => x === null ? [i] : []);
 	if (!open.length) return s;
 	const pick = [...open].sort((a, b) => showing(s, b) - showing(s, a) || entries[a].answer.length - entries[b].answer.length || a - b)[0];
@@ -8879,13 +8880,13 @@ function reveal(s, events) {
 		passed: []
 	}, events);
 }
-function canMove$7(s, seat) {
+function canMove$8(s, seat) {
 	return s.result.kind === "playing" && eligible$1(s).includes(seat);
 }
 function legalMoves$11(s, seat) {
-	if (!canMove$7(s, seat)) return [];
-	const at = atOf$3(s);
-	const entries = entriesOf(puzzleOf$2(s));
+	if (!canMove$8(s, seat)) return [];
+	const at = atOf$4(s);
+	const entries = entriesOf(puzzleOf$3(s));
 	return [{
 		kind: "pass",
 		at
@@ -8898,8 +8899,8 @@ function legalMoves$11(s, seat) {
 }
 function applyMove$17(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
-	if (!canMove$7(state, seat)) throw new Error("You sit this one out.");
-	if (move?.at !== void 0 && move.at !== atOf$3(state)) throw new Error("Too late: the board has changed.");
+	if (!canMove$8(state, seat)) throw new Error("You sit this one out.");
+	if (move?.at !== void 0 && move.at !== atOf$4(state)) throw new Error("Too late: the board has changed.");
 	const events = [];
 	if (move?.kind === "pass") {
 		events.push({
@@ -8916,7 +8917,7 @@ function applyMove$17(state, seat, move) {
 			return {
 				state: {
 					...r,
-					turn: nextTurn(r, seat)
+					turn: nextTurn$1(r, seat)
 				},
 				events
 			};
@@ -8924,13 +8925,13 @@ function applyMove$17(state, seat, move) {
 		return {
 			state: {
 				...s,
-				turn: nextTurn(s, seat)
+				turn: nextTurn$1(s, seat)
 			},
 			events
 		};
 	}
 	if (move?.kind !== "word") throw new Error("Pick a clue.");
-	const entries = entriesOf(puzzleOf$2(state));
+	const entries = entriesOf(puzzleOf$3(state));
 	const e = move.e;
 	if (!Number.isInteger(e) || e < 0 || e >= entries.length || state.solved[e] !== null) throw new Error("Pick a clue that is still open.");
 	const answer = entries[e].answer;
@@ -8954,7 +8955,7 @@ function applyMove$17(state, seat, move) {
 		return {
 			state: {
 				...s,
-				turn: nextTurn(s, seat)
+				turn: nextTurn$1(s, seat)
 			},
 			events
 		};
@@ -8977,7 +8978,7 @@ function applyMove$17(state, seat, move) {
 	return {
 		state: {
 			...s,
-			turn: nextTurn(s, seat)
+			turn: nextTurn$1(s, seat)
 		},
 		events
 	};
@@ -8993,15 +8994,15 @@ function onTimeout$14(state) {
 	return {
 		state: {
 			...r,
-			turn: nextTurn(r, state.turn)
+			turn: nextTurn$1(r, state.turn)
 		},
 		events
 	};
 }
 /** The computer solves the word with the most letters showing some of the time. */
 function chooseMove$12(s, _seat, level, rng) {
-	const at = atOf$3(s);
-	const entries = entriesOf(puzzleOf$2(s));
+	const at = atOf$4(s);
+	const entries = entriesOf(puzzleOf$3(s));
 	const open = s.solved.flatMap((x, i) => x === null ? [i] : []);
 	if (!open.length) return {
 		kind: "pass",
@@ -9039,13 +9040,3157 @@ var crossWordsRules = {
 	maxPlayers: 4,
 	setup: (players, options, rng) => createState$15(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind !== "playing" ? null : eligible$1(s).includes(s.turn) ? s.turn : eligible$1(s)[0] ?? null,
-	canMove: canMove$7,
-	turnKey: (s) => atOf$3(s),
+	canMove: canMove$8,
+	turnKey: (s) => atOf$4(s),
 	legalMoves: legalMoves$11,
 	applyMove: (s, seat, move) => applyMove$17(s, seat, move),
 	onTimeout: (s) => onTimeout$14(s),
 	status: (s) => s.result,
 	chooseMove: chooseMove$12
+};
+// src/games/redherring/puzzles.ts
+var RH_PUZZLES = [
+	{
+		"id": "RH-001",
+		"title": "Double Agents",
+		"level": 1,
+		"links": [
+			{
+				"title": "Heavy Construction",
+				"words": [
+					"CRANE",
+					"DOZER",
+					"HOIST",
+					"RIG"
+				]
+			},
+			{
+				"title": "Marsh & Wading Birds",
+				"words": [
+					"HERON",
+					"STORK",
+					"IBIS",
+					"EGRET"
+				]
+			},
+			{
+				"title": "Card Suits & Actions",
+				"words": [
+					"SPADE",
+					"CLUB",
+					"DIAMOND",
+					"FOLD"
+				]
+			},
+			{
+				"title": "Garden Tools",
+				"words": [
+					"RAKE",
+					"TROWEL",
+					"HOE",
+					"SHEARS"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Long-Legged Birds",
+			"words": [
+				"CRANE",
+				"HERON",
+				"STORK",
+				"IBIS"
+			],
+			"why": "CRANE looks like a bird alongside Heron, Stork, and Ibis—but locking CRANE as a bird leaves Heavy Construction (Dozer, Hoist, Rig) unsolvable without it."
+		}],
+		"tiles": [
+			{
+				"w": "CRANE",
+				"g": ["bird", "crane"],
+				"s": ["Bird", "Hoist"],
+				"e": [
+					"DOZER",
+					"HOIST",
+					"RIG",
+					"HERON",
+					"STORK"
+				]
+			},
+			{ "w": "DOZER" },
+			{ "w": "HOIST" },
+			{ "w": "RIG" },
+			{ "w": "HERON" },
+			{ "w": "STORK" },
+			{ "w": "IBIS" },
+			{ "w": "EGRET" },
+			{
+				"w": "SPADE",
+				"g": ["shovel", "spade"],
+				"s": ["Dig", "Suit"],
+				"e": [
+					"CLUB",
+					"DIAMOND",
+					"RAKE",
+					"TROWEL"
+				]
+			},
+			{
+				"w": "CLUB",
+				"g": ["bat", "club"],
+				"s": ["Weapon", "Suit"],
+				"e": [
+					"SPADE",
+					"DIAMOND",
+					"FOLD"
+				]
+			},
+			{ "w": "DIAMOND" },
+			{ "w": "FOLD" },
+			{
+				"w": "RAKE",
+				"g": ["garden", "rake"],
+				"s": ["Yard", "Angle"],
+				"e": [
+					"TROWEL",
+					"HOE",
+					"SHEARS"
+				]
+			},
+			{ "w": "TROWEL" },
+			{ "w": "HOE" },
+			{ "w": "SHEARS" }
+		]
+	},
+	{
+		"id": "RH-002",
+		"title": "Silent Partners",
+		"level": 1,
+		"links": [
+			{
+				"title": "Things with Keys",
+				"words": [
+					"PIANO",
+					"LOCK",
+					"FLORIDA",
+					"CRYPTO"
+				]
+			},
+			{
+				"title": "Tropical Islands",
+				"words": [
+					"MAUI",
+					"ARUBA",
+					"FIJI",
+					"BALI"
+				]
+			},
+			{
+				"title": "Musical Instruments",
+				"words": [
+					"CELLO",
+					"FLUTE",
+					"HARP",
+					"OBOE"
+				]
+			},
+			{
+				"title": "Security Hardware",
+				"words": [
+					"BOLT",
+					"LATCH",
+					"HASP",
+					"PADLOCK"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Orchestra Instruments",
+			"words": [
+				"PIANO",
+				"CELLO",
+				"FLUTE",
+				"HARP"
+			],
+			"why": "PIANO belongs to 'Things with Keys' (Piano, Lock, Florida, Crypto). Pulling it into Orchestra leaves 'Things with Keys' one short!"
+		}],
+		"tiles": [
+			{
+				"w": "PIANO",
+				"g": ["music", "key"],
+				"s": ["Instrument", "Keys"],
+				"e": [
+					"LOCK",
+					"FLORIDA",
+					"CRYPTO",
+					"CELLO",
+					"FLUTE"
+				]
+			},
+			{
+				"w": "LOCK",
+				"g": ["lock", "key"],
+				"s": ["Fasten", "Keys"],
+				"e": [
+					"PIANO",
+					"FLORIDA",
+					"BOLT",
+					"LATCH"
+				]
+			},
+			{
+				"w": "FLORIDA",
+				"g": ["sun", "key"],
+				"s": ["State", "Keys"],
+				"e": [
+					"PIANO",
+					"LOCK",
+					"MAUI",
+					"ARUBA"
+				]
+			},
+			{ "w": "CRYPTO" },
+			{ "w": "MAUI" },
+			{ "w": "ARUBA" },
+			{ "w": "FIJI" },
+			{ "w": "BALI" },
+			{ "w": "CELLO" },
+			{ "w": "FLUTE" },
+			{ "w": "HARP" },
+			{ "w": "OBOE" },
+			{
+				"w": "BOLT",
+				"g": ["lightning", "lock"],
+				"s": ["Flash", "Hardware"],
+				"e": [
+					"LATCH",
+					"HASP",
+					"PADLOCK"
+				]
+			},
+			{ "w": "LATCH" },
+			{ "w": "HASP" },
+			{ "w": "PADLOCK" }
+		]
+	},
+	{
+		"id": "RH-003",
+		"title": "Sharp Edges",
+		"level": 1,
+		"links": [
+			{
+				"title": "Cheese Varieties",
+				"words": [
+					"CHEDDAR",
+					"BRIE",
+					"GOUDA",
+					"SWISS"
+				]
+			},
+			{
+				"title": "Things That Can Be Sharp",
+				"words": [
+					"TONGUE",
+					"TURN",
+					"SUIT",
+					"KNIFE"
+				]
+			},
+			{
+				"title": "Poker Hands & Moves",
+				"words": [
+					"BLUFF",
+					"FLUSH",
+					"CALL",
+					"CHECK"
+				]
+			},
+			{
+				"title": "Tailoring Terms",
+				"words": [
+					"HEM",
+					"CUFF",
+					"LAPEL",
+					"PLEAT"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Sharp Cheddar & Blades",
+			"words": [
+				"CHEDDAR",
+				"TONGUE",
+				"KNIFE",
+				"TURN"
+			],
+			"why": "CHEDDAR is strictly a Cheese here—'Sharp' links Tongue, Turn, Suit, and Knife."
+		}],
+		"tiles": [
+			{
+				"w": "CHEDDAR",
+				"g": ["cheese", "spark"],
+				"s": ["Dairy", "Sharp"],
+				"e": [
+					"BRIE",
+					"GOUDA",
+					"SWISS",
+					"KNIFE"
+				]
+			},
+			{ "w": "BRIE" },
+			{ "w": "GOUDA" },
+			{ "w": "SWISS" },
+			{ "w": "TONGUE" },
+			{ "w": "TURN" },
+			{
+				"w": "SUIT",
+				"g": ["tie", "spark"],
+				"s": ["Apparel", "Sharp"],
+				"e": [
+					"TONGUE",
+					"TURN",
+					"KNIFE",
+					"HEM",
+					"LAPEL"
+				]
+			},
+			{ "w": "KNIFE" },
+			{ "w": "BLUFF" },
+			{ "w": "FLUSH" },
+			{ "w": "CALL" },
+			{
+				"w": "CHECK",
+				"g": ["check", "cards"],
+				"s": ["Verify", "Wager"],
+				"e": [
+					"BLUFF",
+					"FLUSH",
+					"CALL"
+				]
+			},
+			{ "w": "HEM" },
+			{ "w": "CUFF" },
+			{ "w": "LAPEL" },
+			{ "w": "PLEAT" }
+		]
+	},
+	{
+		"id": "RH-004",
+		"title": "Cold Front",
+		"level": 1,
+		"links": [
+			{
+				"title": "Types of Banks",
+				"words": [
+					"RIVER",
+					"BLOOD",
+					"MEMORY",
+					"SNOW"
+				]
+			},
+			{
+				"title": "Winter Weather",
+				"words": [
+					"SLEET",
+					"FROST",
+					"HAIL",
+					"BLIZZARD"
+				]
+			},
+			{
+				"title": "Human Anatomy",
+				"words": [
+					"VEIN",
+					"MARROW",
+					"TENDON",
+					"RIB"
+				]
+			},
+			{
+				"title": "Body of Water",
+				"words": [
+					"CREEK",
+					"BAY",
+					"LAGOON",
+					"FJORD"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Winter Precipitation",
+			"words": [
+				"SNOW",
+				"SLEET",
+				"FROST",
+				"HAIL"
+			],
+			"why": "SNOW is the anchor for 'Types of Banks' (River, Blood, Memory, Snow). Taking Snow for Winter Weather strands River, Blood, and Memory."
+		}],
+		"tiles": [
+			{
+				"w": "RIVER",
+				"g": ["wave", "vault"],
+				"s": ["Water", "Bank"],
+				"e": [
+					"BLOOD",
+					"MEMORY",
+					"SNOW",
+					"CREEK"
+				]
+			},
+			{
+				"w": "BLOOD",
+				"g": ["drop", "vault"],
+				"s": ["Fluid", "Bank"],
+				"e": [
+					"RIVER",
+					"MEMORY",
+					"VEIN",
+					"MARROW"
+				]
+			},
+			{ "w": "MEMORY" },
+			{
+				"w": "SNOW",
+				"g": ["snow", "vault"],
+				"s": ["Weather", "Bank"],
+				"e": [
+					"RIVER",
+					"BLOOD",
+					"MEMORY",
+					"SLEET",
+					"FROST"
+				]
+			},
+			{ "w": "SLEET" },
+			{ "w": "FROST" },
+			{ "w": "HAIL" },
+			{ "w": "BLIZZARD" },
+			{ "w": "VEIN" },
+			{ "w": "MARROW" },
+			{ "w": "TENDON" },
+			{ "w": "RIB" },
+			{ "w": "CREEK" },
+			{ "w": "BAY" },
+			{ "w": "LAGOON" },
+			{ "w": "FJORD" }
+		]
+	},
+	{
+		"id": "RH-005",
+		"title": "Lead Role",
+		"level": 1,
+		"links": [
+			{
+				"title": "Periodic Elements",
+				"words": [
+					"LEAD",
+					"IRON",
+					"NEON",
+					"GOLD"
+				]
+			},
+			{
+				"title": "Golf Clubs",
+				"words": [
+					"DRIVER",
+					"WEDGE",
+					"PUTTER",
+					"HYBRID"
+				]
+			},
+			{
+				"title": "Journalism Terms",
+				"words": [
+					"SCOOP",
+					"BYLINE",
+					"SOURCE",
+					"PRESS"
+				]
+			},
+			{
+				"title": "Laundry Actions",
+				"words": [
+					"WASH",
+					"RINSE",
+					"SPIN",
+					"FOLD"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Golf Bag",
+			"words": [
+				"IRON",
+				"DRIVER",
+				"WEDGE",
+				"PUTTER"
+			],
+			"why": "IRON is needed in Periodic Elements alongside Lead, Neon, and Gold. HYBRID completes the Golf Clubs link!"
+		}],
+		"tiles": [
+			{
+				"w": "LEAD",
+				"g": ["compass", "atom"],
+				"s": ["Guide", "Element"],
+				"e": [
+					"IRON",
+					"NEON",
+					"SCOOP"
+				]
+			},
+			{
+				"w": "IRON",
+				"g": ["golf", "atom"],
+				"s": ["Club", "Element"],
+				"e": [
+					"LEAD",
+					"NEON",
+					"GOLD",
+					"DRIVER",
+					"WEDGE"
+				]
+			},
+			{ "w": "NEON" },
+			{ "w": "GOLD" },
+			{ "w": "DRIVER" },
+			{ "w": "WEDGE" },
+			{ "w": "PUTTER" },
+			{ "w": "HYBRID" },
+			{ "w": "SCOOP" },
+			{ "w": "BYLINE" },
+			{ "w": "SOURCE" },
+			{
+				"w": "PRESS",
+				"g": ["iron", "news"],
+				"s": ["Flatten", "Media"],
+				"e": [
+					"SCOOP",
+					"BYLINE",
+					"SOURCE"
+				]
+			},
+			{ "w": "WASH" },
+			{ "w": "RINSE" },
+			{ "w": "SPIN" },
+			{ "w": "FOLD" }
+		]
+	},
+	{
+		"id": "RH-006",
+		"title": "Pitch Perfect",
+		"level": 1,
+		"links": [
+			{
+				"title": "Baseball Terms",
+				"words": [
+					"PITCH",
+					"BUNT",
+					"STEAL",
+					"SLIDE"
+				]
+			},
+			{
+				"title": "Sales & Startup",
+				"words": [
+					"DECK",
+					"SEED",
+					"ANGEL",
+					"EXIT"
+				]
+			},
+			{
+				"title": "Camping Gear",
+				"words": [
+					"TENT",
+					"LANTERN",
+					"TARP",
+					"COT"
+				]
+			},
+			{
+				"title": "Sticky Substances",
+				"words": [
+					"RESIN",
+					"GLUE",
+					"SAP",
+					"TAR"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Startup Fundraising",
+			"words": [
+				"PITCH",
+				"DECK",
+				"SEED",
+				"ANGEL"
+			],
+			"why": "PITCH belongs to Baseball (Pitch, Bunt, Steal, Slide), while EXIT completes the Startup Fundraising link!"
+		}],
+		"tiles": [
+			{
+				"w": "PITCH",
+				"g": ["chart", "target"],
+				"s": ["Startup", "Baseball"],
+				"e": [
+					"BUNT",
+					"STEAL",
+					"SLIDE",
+					"DECK",
+					"SEED"
+				]
+			},
+			{ "w": "BUNT" },
+			{ "w": "STEAL" },
+			{ "w": "SLIDE" },
+			{
+				"w": "DECK",
+				"g": ["cards", "chart"],
+				"s": ["Cards", "Slides"],
+				"e": [
+					"SEED",
+					"ANGEL",
+					"EXIT"
+				]
+			},
+			{ "w": "SEED" },
+			{ "w": "ANGEL" },
+			{ "w": "EXIT" },
+			{ "w": "TENT" },
+			{ "w": "LANTERN" },
+			{ "w": "TARP" },
+			{ "w": "COT" },
+			{ "w": "RESIN" },
+			{ "w": "GLUE" },
+			{ "w": "SAP" },
+			{
+				"w": "TAR",
+				"g": ["drop", "road"],
+				"s": ["Resin", "Pave"],
+				"e": [
+					"RESIN",
+					"GLUE",
+					"SAP"
+				]
+			}
+		]
+	},
+	{
+		"id": "RH-007",
+		"title": "Ring Leader",
+		"level": 1,
+		"links": [
+			{
+				"title": "Things with Rings",
+				"words": [
+					"SATURN",
+					"BOXING",
+					"TREE",
+					"ONION"
+				]
+			},
+			{
+				"title": "Planets & Moons",
+				"words": [
+					"MARS",
+					"VENUS",
+					"TITAN",
+					"EUROPA"
+				]
+			},
+			{
+				"title": "Kitchen Prep",
+				"words": [
+					"DICE",
+					"MINCE",
+					"PEEL",
+					"GRATE"
+				]
+			},
+			{
+				"title": "Board Game Pieces",
+				"words": [
+					"PAWN",
+					"TOKEN",
+					"TILE",
+					"SPINNER"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Solar System",
+			"words": [
+				"SATURN",
+				"MARS",
+				"VENUS",
+				"TITAN"
+			],
+			"why": "SATURN is the anchor for 'Things with Rings' (Saturn, Boxing, Tree, Onion). EUROPA joins Mars, Venus, and Titan."
+		}],
+		"tiles": [
+			{
+				"w": "SATURN",
+				"g": ["planet", "ring"],
+				"s": ["Planet", "Has Rings"],
+				"e": [
+					"BOXING",
+					"TREE",
+					"ONION",
+					"MARS",
+					"VENUS"
+				]
+			},
+			{ "w": "BOXING" },
+			{ "w": "TREE" },
+			{
+				"w": "ONION",
+				"g": ["leaf", "ring"],
+				"s": ["Produce", "Has Rings"],
+				"e": [
+					"SATURN",
+					"BOXING",
+					"TREE"
+				]
+			},
+			{ "w": "MARS" },
+			{ "w": "VENUS" },
+			{ "w": "TITAN" },
+			{ "w": "EUROPA" },
+			{
+				"w": "DICE",
+				"g": ["dice", "knife"],
+				"s": ["Game", "Chop"],
+				"e": [
+					"MINCE",
+					"PEEL",
+					"GRATE",
+					"PAWN"
+				]
+			},
+			{ "w": "MINCE" },
+			{ "w": "PEEL" },
+			{ "w": "GRATE" },
+			{ "w": "PAWN" },
+			{ "w": "TOKEN" },
+			{ "w": "TILE" },
+			{ "w": "SPINNER" }
+		]
+	},
+	{
+		"id": "RH-008",
+		"title": "Court Order",
+		"level": 1,
+		"links": [
+			{
+				"title": "Legal Proceedings",
+				"words": [
+					"TRIAL",
+					"BRIEF",
+					"VERDICT",
+					"APPEAL"
+				]
+			},
+			{
+				"title": "Tennis & Racket Sports",
+				"words": [
+					"COURT",
+					"SERVE",
+					"VOLLEY",
+					"ACE"
+				]
+			},
+			{
+				"title": "Royal Retinue",
+				"words": [
+					"JESTER",
+					"PAGE",
+					"HERALD",
+					"SQUIRE"
+				]
+			},
+			{
+				"title": "Book Parts",
+				"words": [
+					"SPINE",
+					"INDEX",
+					"COVER",
+					"PREFACE"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Law & Justice",
+			"words": [
+				"COURT",
+				"TRIAL",
+				"VERDICT",
+				"APPEAL"
+			],
+			"why": "COURT is Tennis Court here! BRIEF is the fourth Legal Proceeding."
+		}],
+		"tiles": [
+			{ "w": "TRIAL" },
+			{
+				"w": "BRIEF",
+				"g": ["tie", "gavel"],
+				"s": ["Short", "Filing"],
+				"e": [
+					"TRIAL",
+					"VERDICT",
+					"APPEAL"
+				]
+			},
+			{ "w": "VERDICT" },
+			{ "w": "APPEAL" },
+			{
+				"w": "COURT",
+				"g": ["gavel", "target"],
+				"s": ["Legal", "Tennis"],
+				"e": [
+					"SERVE",
+					"VOLLEY",
+					"ACE",
+					"TRIAL",
+					"VERDICT"
+				]
+			},
+			{ "w": "SERVE" },
+			{ "w": "VOLLEY" },
+			{ "w": "ACE" },
+			{ "w": "JESTER" },
+			{
+				"w": "PAGE",
+				"g": ["book", "crown"],
+				"s": ["Paper", "Attendant"],
+				"e": [
+					"JESTER",
+					"HERALD",
+					"SQUIRE",
+					"SPINE"
+				]
+			},
+			{ "w": "HERALD" },
+			{ "w": "SQUIRE" },
+			{ "w": "SPINE" },
+			{ "w": "INDEX" },
+			{ "w": "COVER" },
+			{ "w": "PREFACE" }
+		]
+	},
+	{
+		"id": "RH-009",
+		"title": "Current Events",
+		"level": 1,
+		"links": [
+			{
+				"title": "Electrical Units & Terms",
+				"words": [
+					"VOLT",
+					"AMP",
+					"WATT",
+					"OHM"
+				]
+			},
+			{
+				"title": "Ocean Movement",
+				"words": [
+					"CURRENT",
+					"TIDE",
+					"SWELL",
+					"DRIFT"
+				]
+			},
+			{
+				"title": "Dried Fruits",
+				"words": [
+					"RAISIN",
+					"PRUNE",
+					"DATE",
+					"FIG"
+				]
+			},
+			{
+				"title": "Calendar Entries",
+				"words": [
+					"EVENT",
+					"MEETING",
+					"DEADLINE",
+					"HOLIDAY"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Electricity",
+			"words": [
+				"CURRENT",
+				"VOLT",
+				"AMP",
+				"WATT"
+			],
+			"why": "CURRENT is Ocean Current (with Tide, Swell, Drift). OHM completes the Electrical Units."
+		}],
+		"tiles": [
+			{ "w": "VOLT" },
+			{ "w": "AMP" },
+			{ "w": "WATT" },
+			{ "w": "OHM" },
+			{
+				"w": "CURRENT",
+				"g": ["bolt", "wave"],
+				"s": ["Electric", "Ocean"],
+				"e": [
+					"TIDE",
+					"SWELL",
+					"DRIFT",
+					"VOLT",
+					"AMP"
+				]
+			},
+			{ "w": "TIDE" },
+			{ "w": "SWELL" },
+			{ "w": "DRIFT" },
+			{ "w": "RAISIN" },
+			{ "w": "PRUNE" },
+			{
+				"w": "DATE",
+				"g": ["calendar", "leaf"],
+				"s": ["Day", "Fruit"],
+				"e": [
+					"RAISIN",
+					"PRUNE",
+					"FIG",
+					"EVENT"
+				]
+			},
+			{ "w": "FIG" },
+			{ "w": "EVENT" },
+			{ "w": "MEETING" },
+			{ "w": "DEADLINE" },
+			{ "w": "HOLIDAY" }
+		]
+	},
+	{
+		"id": "RH-010",
+		"title": "Mint Condition",
+		"level": 1,
+		"links": [
+			{
+				"title": "Coin Production",
+				"words": [
+					"MINT",
+					"STAMP",
+					"ALLOY",
+					"DIE"
+				]
+			},
+			{
+				"title": "Herbs & Spices",
+				"words": [
+					"BASIL",
+					"THYME",
+					"SAGE",
+					"DILL"
+				]
+			},
+			{
+				"title": "Wise & Prudent",
+				"words": [
+					"ASTUTE",
+					"SHREWD",
+					"KEEN",
+					"CANNY"
+				]
+			},
+			{
+				"title": "Postal Items",
+				"words": [
+					"PARCEL",
+					"SEAL",
+					"ENVELOPE",
+					"POSTMARK"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Culinary Herbs",
+			"words": [
+				"MINT",
+				"BASIL",
+				"THYME",
+				"SAGE"
+			],
+			"why": "MINT is Coin Mint (Mint, Stamp, Alloy, Die), and DILL completes the Herbs link!"
+		}],
+		"tiles": [
+			{
+				"w": "MINT",
+				"g": ["leaf", "coin"],
+				"s": ["Herb", "Coinage"],
+				"e": [
+					"STAMP",
+					"ALLOY",
+					"DIE",
+					"BASIL",
+					"THYME"
+				]
+			},
+			{
+				"w": "STAMP",
+				"g": ["mail", "coin"],
+				"s": ["Postage", "Press"],
+				"e": [
+					"MINT",
+					"ALLOY",
+					"DIE",
+					"PARCEL"
+				]
+			},
+			{ "w": "ALLOY" },
+			{ "w": "DIE" },
+			{ "w": "BASIL" },
+			{ "w": "THYME" },
+			{
+				"w": "SAGE",
+				"g": ["spark", "leaf"],
+				"s": ["Wise", "Herb"],
+				"e": [
+					"BASIL",
+					"THYME",
+					"DILL",
+					"ASTUTE"
+				]
+			},
+			{ "w": "DILL" },
+			{ "w": "ASTUTE" },
+			{ "w": "SHREWD" },
+			{ "w": "KEEN" },
+			{ "w": "CANNY" },
+			{ "w": "PARCEL" },
+			{ "w": "SEAL" },
+			{ "w": "ENVELOPE" },
+			{ "w": "POSTMARK" }
+		]
+	},
+	{
+		"id": "RH-011",
+		"title": "Double Vision",
+		"level": 2,
+		"links": [
+			{
+				"title": "Eye Anatomy",
+				"words": [
+					"IRIS",
+					"PUPIL",
+					"LENS",
+					"CORNEA"
+				]
+			},
+			{
+				"title": "Flowers",
+				"words": [
+					"LILY",
+					"DAISY",
+					"TULIP",
+					"ORCHID"
+				]
+			},
+			{
+				"title": "School & Learning",
+				"words": [
+					"DEAN",
+					"GRADE",
+					"TERM",
+					"QUIZ"
+				]
+			},
+			{
+				"title": "Camera Gear",
+				"words": [
+					"SHUTTER",
+					"FLASH",
+					"TRIPOD",
+					"FILTER"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Spring Blooms",
+			"words": [
+				"IRIS",
+				"LILY",
+				"DAISY",
+				"TULIP"
+			],
+			"why": "IRIS is Eye Anatomy here (Iris, Pupil, Lens, Cornea). ORCHID completes the Flowers link."
+		}],
+		"tiles": [
+			{
+				"w": "IRIS",
+				"g": ["flower", "eye"],
+				"s": ["Flower", "Eye"],
+				"e": [
+					"PUPIL",
+					"LENS",
+					"CORNEA",
+					"LILY",
+					"DAISY"
+				]
+			},
+			{
+				"w": "PUPIL",
+				"g": ["book", "eye"],
+				"s": ["Student", "Eye"],
+				"e": [
+					"IRIS",
+					"LENS",
+					"CORNEA",
+					"DEAN"
+				]
+			},
+			{
+				"w": "LENS",
+				"g": ["camera", "eye"],
+				"s": ["Optic", "Eye"],
+				"e": [
+					"IRIS",
+					"PUPIL",
+					"CORNEA",
+					"SHUTTER"
+				]
+			},
+			{ "w": "CORNEA" },
+			{ "w": "LILY" },
+			{ "w": "DAISY" },
+			{ "w": "TULIP" },
+			{ "w": "ORCHID" },
+			{ "w": "DEAN" },
+			{ "w": "GRADE" },
+			{ "w": "TERM" },
+			{ "w": "QUIZ" },
+			{ "w": "SHUTTER" },
+			{ "w": "FLASH" },
+			{ "w": "TRIPOD" },
+			{ "w": "FILTER" }
+		]
+	},
+	{
+		"id": "RH-012",
+		"title": "Breaking Point",
+		"level": 2,
+		"links": [
+			{
+				"title": "Pool & Billiards",
+				"words": [
+					"BREAK",
+					"CUE",
+					"RACK",
+					"POCKET"
+				]
+			},
+			{
+				"title": "Theater Signals",
+				"words": [
+					"STAGE",
+					"PROMPT",
+					"CURTAIN",
+					"ENCORE"
+				]
+			},
+			{
+				"title": "Spice Storage",
+				"words": [
+					"JAR",
+					"MILL",
+					"TIN",
+					"SHAKER"
+				]
+			},
+			{
+				"title": "Clothing Fasteners",
+				"words": [
+					"ZIPPER",
+					"SNAP",
+					"HOOK",
+					"BUCKLE"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Theater Production",
+			"words": [
+				"CUE",
+				"STAGE",
+				"PROMPT",
+				"CURTAIN"
+			],
+			"why": "CUE is Billiards Cue (Break, Cue, Rack, Pocket). ENCORE is the fourth Theater Signal!"
+		}],
+		"tiles": [
+			{ "w": "BREAK" },
+			{
+				"w": "CUE",
+				"g": ["mask", "target"],
+				"s": ["Stage", "Billiards"],
+				"e": [
+					"BREAK",
+					"RACK",
+					"POCKET",
+					"STAGE"
+				]
+			},
+			{
+				"w": "RACK",
+				"g": ["shelf", "target"],
+				"s": ["Shelf", "Billiards"],
+				"e": [
+					"BREAK",
+					"CUE",
+					"POCKET"
+				]
+			},
+			{ "w": "POCKET" },
+			{ "w": "STAGE" },
+			{ "w": "PROMPT" },
+			{ "w": "CURTAIN" },
+			{ "w": "ENCORE" },
+			{ "w": "JAR" },
+			{ "w": "MILL" },
+			{ "w": "TIN" },
+			{ "w": "SHAKER" },
+			{ "w": "ZIPPER" },
+			{
+				"w": "SNAP",
+				"g": ["camera", "lock"],
+				"s": ["Photo", "Clasp"],
+				"e": [
+					"ZIPPER",
+					"HOOK",
+					"BUCKLE"
+				]
+			},
+			{ "w": "HOOK" },
+			{ "w": "BUCKLE" }
+		]
+	},
+	{
+		"id": "RH-013",
+		"title": "Paper Trail",
+		"level": 2,
+		"links": [
+			{
+				"title": "Rock Paper Scissors",
+				"words": [
+					"ROCK",
+					"PAPER",
+					"SCISSORS",
+					"SHOOT"
+				]
+			},
+			{
+				"title": "Photography Gear",
+				"words": [
+					"ZOOM",
+					"PRISM",
+					"MOUNT",
+					"STRAP"
+				]
+			},
+			{
+				"title": "Music Genres",
+				"words": [
+					"JAZZ",
+					"FUNK",
+					"SOUL",
+					"BLUES"
+				]
+			},
+			{
+				"title": "Office Supplies",
+				"words": [
+					"STAPLE",
+					"TAPE",
+					"CLIP",
+					"BINDER"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Music Genres",
+			"words": [
+				"ROCK",
+				"JAZZ",
+				"FUNK",
+				"SOUL"
+			],
+			"why": "ROCK belongs to Rock-Paper-Scissors! BLUES completes the Music Genres link."
+		}],
+		"tiles": [
+			{
+				"w": "ROCK",
+				"g": ["music", "hand"],
+				"s": ["Genre", "RPS"],
+				"e": [
+					"PAPER",
+					"SCISSORS",
+					"SHOOT",
+					"JAZZ",
+					"FUNK"
+				]
+			},
+			{ "w": "PAPER" },
+			{ "w": "SCISSORS" },
+			{
+				"w": "SHOOT",
+				"g": ["camera", "hand"],
+				"s": ["Photo", "RPS"],
+				"e": [
+					"ROCK",
+					"PAPER",
+					"SCISSORS",
+					"ZOOM"
+				]
+			},
+			{ "w": "ZOOM" },
+			{ "w": "PRISM" },
+			{ "w": "MOUNT" },
+			{ "w": "STRAP" },
+			{ "w": "JAZZ" },
+			{ "w": "FUNK" },
+			{ "w": "SOUL" },
+			{ "w": "BLUES" },
+			{ "w": "STAPLE" },
+			{ "w": "TAPE" },
+			{
+				"w": "CLIP",
+				"g": ["scissors", "paperclip"],
+				"s": ["Cut", "Fasten"],
+				"e": [
+					"STAPLE",
+					"TAPE",
+					"BINDER"
+				]
+			},
+			{ "w": "BINDER" }
+		]
+	},
+	{
+		"id": "RH-014",
+		"title": "Deep Space",
+		"level": 2,
+		"links": [
+			{
+				"title": "Keyboard Keys",
+				"words": [
+					"SPACE",
+					"SHIFT",
+					"TAB",
+					"RETURN"
+				]
+			},
+			{
+				"title": "Astronomy",
+				"words": [
+					"NEBULA",
+					"QUASAR",
+					"PULSAR",
+					"COMET"
+				]
+			},
+			{
+				"title": "Work Schedules",
+				"words": [
+					"ROSTER",
+					"SWING",
+					"GRAVEYARD",
+					"SPLIT"
+				]
+			},
+			{
+				"title": "Browser Actions",
+				"words": [
+					"RELOAD",
+					"BOOKMARK",
+					"HISTORY",
+					"CACHE"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Outer Space",
+			"words": [
+				"SPACE",
+				"NEBULA",
+				"QUASAR",
+				"COMET"
+			],
+			"why": "SPACE is the Spacebar on a keyboard (Space, Shift, Tab, Return). PULSAR completes Astronomy."
+		}],
+		"tiles": [
+			{
+				"w": "SPACE",
+				"g": ["planet", "key"],
+				"s": ["Cosmos", "Key"],
+				"e": [
+					"SHIFT",
+					"TAB",
+					"RETURN",
+					"NEBULA"
+				]
+			},
+			{
+				"w": "SHIFT",
+				"g": ["clock", "key"],
+				"s": ["Work", "Key"],
+				"e": [
+					"SPACE",
+					"TAB",
+					"RETURN",
+					"ROSTER"
+				]
+			},
+			{
+				"w": "TAB",
+				"g": ["globe", "key"],
+				"s": ["Browser", "Key"],
+				"e": [
+					"SPACE",
+					"SHIFT",
+					"RETURN",
+					"RELOAD"
+				]
+			},
+			{ "w": "RETURN" },
+			{ "w": "NEBULA" },
+			{ "w": "QUASAR" },
+			{ "w": "PULSAR" },
+			{ "w": "COMET" },
+			{ "w": "ROSTER" },
+			{ "w": "SWING" },
+			{ "w": "GRAVEYARD" },
+			{ "w": "SPLIT" },
+			{ "w": "RELOAD" },
+			{ "w": "BOOKMARK" },
+			{ "w": "HISTORY" },
+			{ "w": "CACHE" }
+		]
+	},
+	{
+		"id": "RH-015",
+		"title": "Crown Jewel",
+		"level": 2,
+		"links": [
+			{
+				"title": "Dental Terms",
+				"words": [
+					"CROWN",
+					"BRIDGE",
+					"ROOT",
+					"ENAMEL"
+				]
+			},
+			{
+				"title": "Royal Regalia",
+				"words": [
+					"SCEPTER",
+					"ORB",
+					"THRONE",
+					"MANTLE"
+				]
+			},
+			{
+				"title": "Chess Pieces",
+				"words": [
+					"KING",
+					"ROOK",
+					"BISHOP",
+					"KNIGHT"
+				]
+			},
+			{
+				"title": "Civil Engineering",
+				"words": [
+					"ARCH",
+					"TRUSS",
+					"PIER",
+					"SPAN"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Royal Symbols",
+			"words": [
+				"CROWN",
+				"SCEPTER",
+				"ORB",
+				"THRONE"
+			],
+			"why": "CROWN and BRIDGE are Dental Terms here! MANTLE completes Royal Regalia, and SPAN belongs to Civil Engineering."
+		}],
+		"tiles": [
+			{
+				"w": "CROWN",
+				"g": ["crown", "shield"],
+				"s": ["Royal", "Dental"],
+				"e": [
+					"BRIDGE",
+					"ROOT",
+					"ENAMEL",
+					"SCEPTER"
+				]
+			},
+			{
+				"w": "BRIDGE",
+				"g": ["arch", "shield"],
+				"s": ["Structure", "Dental"],
+				"e": [
+					"CROWN",
+					"ROOT",
+					"ENAMEL",
+					"TRUSS"
+				]
+			},
+			{ "w": "ROOT" },
+			{ "w": "ENAMEL" },
+			{ "w": "SCEPTER" },
+			{ "w": "ORB" },
+			{ "w": "THRONE" },
+			{ "w": "MANTLE" },
+			{ "w": "KING" },
+			{ "w": "ROOK" },
+			{ "w": "BISHOP" },
+			{ "w": "KNIGHT" },
+			{ "w": "ARCH" },
+			{ "w": "TRUSS" },
+			{ "w": "PIER" },
+			{ "w": "SPAN" }
+		]
+	},
+	{
+		"id": "RH-016",
+		"title": "Crossroads",
+		"level": 2,
+		"links": [
+			{
+				"title": "Wordplay & Puzzles",
+				"words": [
+					"CROSS",
+					"CLUE",
+					"GRID",
+					"DOWN"
+				]
+			},
+			{
+				"title": "Emotional States",
+				"words": [
+					"BLUE",
+					"GLUM",
+					"SOUR",
+					"IRATE"
+				]
+			},
+			{
+				"title": "Bird Plumage",
+				"words": [
+					"PLUME",
+					"QUILL",
+					"PINION",
+					"CREST"
+				]
+			},
+			{
+				"title": "Traffic Signs",
+				"words": [
+					"YIELD",
+					"MERGE",
+					"DETOUR",
+					"STOP"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Feeling Down",
+			"words": [
+				"DOWN",
+				"BLUE",
+				"GLUM",
+				"SOUR"
+			],
+			"why": "DOWN is Crossword 'Down' (with Cross, Clue, Grid). IRATE is the fourth Emotional State."
+		}],
+		"tiles": [
+			{
+				"w": "CROSS",
+				"g": ["road", "grid"],
+				"s": ["Angry", "Puzzle"],
+				"e": [
+					"CLUE",
+					"GRID",
+					"DOWN",
+					"IRATE"
+				]
+			},
+			{ "w": "CLUE" },
+			{ "w": "GRID" },
+			{
+				"w": "DOWN",
+				"g": ["feather", "grid"],
+				"s": ["Feather", "Puzzle"],
+				"e": [
+					"CROSS",
+					"CLUE",
+					"GRID",
+					"PLUME"
+				]
+			},
+			{ "w": "BLUE" },
+			{ "w": "GLUM" },
+			{ "w": "SOUR" },
+			{ "w": "IRATE" },
+			{ "w": "PLUME" },
+			{ "w": "QUILL" },
+			{ "w": "PINION" },
+			{ "w": "CREST" },
+			{ "w": "YIELD" },
+			{ "w": "MERGE" },
+			{ "w": "DETOUR" },
+			{ "w": "STOP" }
+		]
+	},
+	{
+		"id": "RH-017",
+		"title": "Cast Iron",
+		"level": 2,
+		"links": [
+			{
+				"title": "Fishing Gear",
+				"words": [
+					"CAST",
+					"REEL",
+					"LURE",
+					"TACKLE"
+				]
+			},
+			{
+				"title": "Film & Cinema",
+				"words": [
+					"DIRECTOR",
+					"SCRIPT",
+					"SCENE",
+					"TRAILER"
+				]
+			},
+			{
+				"title": "Football Actions",
+				"words": [
+					"BLITZ",
+					"PUNT",
+					"SACK",
+					"FLEA"
+				]
+			},
+			{
+				"title": "Camping Vehicles",
+				"words": [
+					"CAMPER",
+					"VAN",
+					"RV",
+					"CARAVAN"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Movie Set",
+			"words": [
+				"CAST",
+				"DIRECTOR",
+				"SCRIPT",
+				"SCENE"
+			],
+			"why": "CAST is Fishing Cast (Cast, Reel, Lure, Tackle). TRAILER completes Film & Cinema—not Camping Vehicles!"
+		}],
+		"tiles": [
+			{
+				"w": "CAST",
+				"g": ["film", "hook"],
+				"s": ["Actors", "Fishing"],
+				"e": [
+					"REEL",
+					"LURE",
+					"TACKLE",
+					"DIRECTOR"
+				]
+			},
+			{ "w": "REEL" },
+			{ "w": "LURE" },
+			{
+				"w": "TACKLE",
+				"g": ["target", "hook"],
+				"s": ["Football", "Fishing"],
+				"e": [
+					"CAST",
+					"REEL",
+					"LURE",
+					"BLITZ"
+				]
+			},
+			{ "w": "DIRECTOR" },
+			{ "w": "SCRIPT" },
+			{ "w": "SCENE" },
+			{
+				"w": "TRAILER",
+				"g": ["truck", "film"],
+				"s": ["Vehicle", "Cinema"],
+				"e": [
+					"DIRECTOR",
+					"SCRIPT",
+					"SCENE",
+					"CAMPER"
+				]
+			},
+			{ "w": "BLITZ" },
+			{ "w": "PUNT" },
+			{ "w": "SACK" },
+			{ "w": "FLEA" },
+			{ "w": "CAMPER" },
+			{ "w": "VAN" },
+			{ "w": "RV" },
+			{ "w": "CARAVAN" }
+		]
+	},
+	{
+		"id": "RH-018",
+		"title": "Spring Loaded",
+		"level": 2,
+		"links": [
+			{
+				"title": "Mechanical Parts",
+				"words": [
+					"SPRING",
+					"GEAR",
+					"AXLE",
+					"CAM"
+				]
+			},
+			{
+				"title": "Seasons",
+				"words": [
+					"SUMMER",
+					"AUTUMN",
+					"WINTER",
+					"MONSOON"
+				]
+			},
+			{
+				"title": "Water Sources",
+				"words": [
+					"WELL",
+					"STREAM",
+					"GEYSER",
+					"AQUIFER"
+				]
+			},
+			{
+				"title": "Photography Terms",
+				"words": [
+					"FOCUS",
+					"ISO",
+					"BOKEH",
+					"RAW"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Calendar Seasons",
+			"words": [
+				"SPRING",
+				"SUMMER",
+				"AUTUMN",
+				"WINTER"
+			],
+			"why": "SPRING is a Mechanical Coil (Spring, Gear, Axle, Cam). MONSOON is the fourth season in this puzzle."
+		}],
+		"tiles": [
+			{
+				"w": "SPRING",
+				"g": ["leaf", "gear"],
+				"s": ["Season", "Coil"],
+				"e": [
+					"GEAR",
+					"AXLE",
+					"CAM",
+					"SUMMER",
+					"WINTER"
+				]
+			},
+			{ "w": "GEAR" },
+			{ "w": "AXLE" },
+			{ "w": "CAM" },
+			{ "w": "SUMMER" },
+			{ "w": "AUTUMN" },
+			{ "w": "WINTER" },
+			{ "w": "MONSOON" },
+			{
+				"w": "WELL",
+				"g": ["check", "drop"],
+				"s": ["Healthy", "Water"],
+				"e": [
+					"STREAM",
+					"GEYSER",
+					"AQUIFER"
+				]
+			},
+			{ "w": "STREAM" },
+			{ "w": "GEYSER" },
+			{ "w": "AQUIFER" },
+			{ "w": "FOCUS" },
+			{ "w": "ISO" },
+			{ "w": "BOKEH" },
+			{ "w": "RAW" }
+		]
+	},
+	{
+		"id": "RH-019",
+		"title": "Scale Model",
+		"level": 2,
+		"links": [
+			{
+				"title": "Reptile & Fish Armor",
+				"words": [
+					"SCALE",
+					"SHELL",
+					"SCUTE",
+					"PLATE"
+				]
+			},
+			{
+				"title": "Music Theory",
+				"words": [
+					"CHORD",
+					"OCTAVE",
+					"CLEF",
+					"TEMPO"
+				]
+			},
+			{
+				"title": "Mountain Climbing",
+				"words": [
+					"SUMMIT",
+					"RIDGE",
+					"CRAG",
+					"BELAY"
+				]
+			},
+			{
+				"title": "Dining Ware",
+				"words": [
+					"SAUCER",
+					"BOWL",
+					"MUG",
+					"PLATTER"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Music Notation",
+			"words": [
+				"SCALE",
+				"CHORD",
+				"OCTAVE",
+				"CLEF"
+			],
+			"why": "SCALE is Reptile Armor (Scale, Shell, Scute, Plate). TEMPO finishes Music Theory."
+		}],
+		"tiles": [
+			{
+				"w": "SCALE",
+				"g": ["music", "shield"],
+				"s": ["Notes", "Armor"],
+				"e": [
+					"SHELL",
+					"SCUTE",
+					"PLATE",
+					"CHORD"
+				]
+			},
+			{ "w": "SHELL" },
+			{ "w": "SCUTE" },
+			{
+				"w": "PLATE",
+				"g": ["dish", "shield"],
+				"s": ["Dinner", "Armor"],
+				"e": [
+					"SCALE",
+					"SHELL",
+					"SCUTE",
+					"SAUCER"
+				]
+			},
+			{ "w": "CHORD" },
+			{ "w": "OCTAVE" },
+			{ "w": "CLEF" },
+			{ "w": "TEMPO" },
+			{ "w": "SUMMIT" },
+			{ "w": "RIDGE" },
+			{ "w": "CRAG" },
+			{ "w": "BELAY" },
+			{ "w": "SAUCER" },
+			{ "w": "BOWL" },
+			{ "w": "MUG" },
+			{ "w": "PLATTER" }
+		]
+	},
+	{
+		"id": "RH-020",
+		"title": "Second Nature",
+		"level": 2,
+		"links": [
+			{
+				"title": "Time Units",
+				"words": [
+					"SECOND",
+					"MINUTE",
+					"HOUR",
+					"EPOCH"
+				]
+			},
+			{
+				"title": "Ordinal Ranks",
+				"words": [
+					"FIRST",
+					"THIRD",
+					"FOURTH",
+					"FIFTH"
+				]
+			},
+			{
+				"title": "Tiny & Detailed",
+				"words": [
+					"MICRO",
+					"TINY",
+					"SLIGHT",
+					"WEE"
+				]
+			},
+			{
+				"title": "Legal Support",
+				"words": [
+					"WITNESS",
+					"ALIBI",
+					"COUNSEL",
+					"OATH"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Ordinal Numbers",
+			"words": [
+				"FIRST",
+				"SECOND",
+				"THIRD",
+				"FOURTH"
+			],
+			"why": "SECOND is a Time Unit (Second, Minute, Hour, Epoch). FIFTH completes Ordinal Ranks."
+		}],
+		"tiles": [
+			{
+				"w": "SECOND",
+				"g": ["medal", "clock"],
+				"s": ["Rank", "Time"],
+				"e": [
+					"MINUTE",
+					"HOUR",
+					"EPOCH",
+					"FIRST"
+				]
+			},
+			{
+				"w": "MINUTE",
+				"g": ["spark", "clock"],
+				"s": ["Tiny", "Time"],
+				"e": [
+					"SECOND",
+					"HOUR",
+					"EPOCH",
+					"MICRO"
+				]
+			},
+			{ "w": "HOUR" },
+			{ "w": "EPOCH" },
+			{ "w": "FIRST" },
+			{ "w": "THIRD" },
+			{ "w": "FOURTH" },
+			{ "w": "FIFTH" },
+			{ "w": "MICRO" },
+			{ "w": "TINY" },
+			{ "w": "SLIGHT" },
+			{ "w": "WEE" },
+			{ "w": "WITNESS" },
+			{ "w": "ALIBI" },
+			{ "w": "COUNSEL" },
+			{ "w": "OATH" }
+		]
+	},
+	{
+		"id": "RH-021",
+		"title": "Blind Spot",
+		"level": 3,
+		"links": [
+			{
+				"title": "Window Coverings",
+				"words": [
+					"BLIND",
+					"SHADE",
+					"DRAPE",
+					"VALANCE"
+				]
+			},
+			{
+				"title": "Color Variations",
+				"words": [
+					"TINT",
+					"HUE",
+					"TONE",
+					"CHROMA"
+				]
+			},
+			{
+				"title": "Dalmatian & Leopard",
+				"words": [
+					"SPOT",
+					"PATCH",
+					"SPECK",
+					"DAPPLE"
+				]
+			},
+			{
+				"title": "Poker Forced Bets",
+				"words": [
+					"ANTE",
+					"STRADDLE",
+					"BRING",
+					"BUYIN"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Color Spectrum",
+			"words": [
+				"SHADE",
+				"TINT",
+				"HUE",
+				"TONE"
+			],
+			"why": "SHADE is a Window Covering (Blind, Shade, Drape, Valance). CHROMA completes Color Variations!"
+		}],
+		"tiles": [
+			{
+				"w": "BLIND",
+				"g": ["cards", "grid"],
+				"s": ["Poker", "Window"],
+				"e": [
+					"SHADE",
+					"DRAPE",
+					"VALANCE",
+					"ANTE"
+				]
+			},
+			{
+				"w": "SHADE",
+				"g": ["palette", "grid"],
+				"s": ["Color", "Window"],
+				"e": [
+					"BLIND",
+					"DRAPE",
+					"VALANCE",
+					"TINT"
+				]
+			},
+			{ "w": "DRAPE" },
+			{ "w": "VALANCE" },
+			{ "w": "TINT" },
+			{ "w": "HUE" },
+			{ "w": "TONE" },
+			{ "w": "CHROMA" },
+			{ "w": "SPOT" },
+			{ "w": "PATCH" },
+			{ "w": "SPECK" },
+			{ "w": "DAPPLE" },
+			{ "w": "ANTE" },
+			{ "w": "STRADDLE" },
+			{ "w": "BRING" },
+			{ "w": "BUYIN" }
+		]
+	},
+	{
+		"id": "RH-022",
+		"title": "File Under",
+		"level": 3,
+		"links": [
+			{
+				"title": "Things That Fly",
+				"words": [
+					"KITE",
+					"JET",
+					"DRONE",
+					"BLIMP"
+				]
+			},
+			{
+				"title": "Computer Commands",
+				"words": [
+					"SAVE",
+					"PRINT",
+					"COPY",
+					"PASTE"
+				]
+			},
+			{
+				"title": "Manicure Kit",
+				"words": [
+					"FILE",
+					"BUFFER",
+					"CLIPPER",
+					"POLISH"
+				]
+			},
+			{
+				"title": "Woodworking Tools",
+				"words": [
+					"CHISEL",
+					"PLANE",
+					"LATHE",
+					"AUGER"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Computer Files",
+			"words": [
+				"FILE",
+				"SAVE",
+				"PRINT",
+				"COPY"
+			],
+			"why": "FILE is a nail file here (File, Buffer, Clipper, Polish). PASTE completes the computer commands."
+		}, {
+			"title": "Up in the Air",
+			"words": [
+				"PLANE",
+				"KITE",
+				"JET",
+				"DRONE"
+			],
+			"why": "PLANE is the woodworking plane (Chisel, Plane, Lathe, Auger). BLIMP is the fourth flyer."
+		}],
+		"tiles": [
+			{
+				"w": "FILE",
+				"g": ["book", "scissors"],
+				"s": ["Document", "Nail"],
+				"e": [
+					"SAVE",
+					"PRINT",
+					"COPY",
+					"BUFFER",
+					"CLIPPER",
+					"POLISH"
+				]
+			},
+			{
+				"w": "PLANE",
+				"g": ["plane", "hammer"],
+				"s": ["Aircraft", "Woodwork"],
+				"e": [
+					"KITE",
+					"JET",
+					"DRONE",
+					"CHISEL",
+					"LATHE",
+					"AUGER"
+				]
+			},
+			{ "w": "BUFFER" },
+			{ "w": "CLIPPER" },
+			{ "w": "POLISH" },
+			{ "w": "SAVE" },
+			{ "w": "PRINT" },
+			{ "w": "COPY" },
+			{ "w": "PASTE" },
+			{ "w": "CHISEL" },
+			{ "w": "LATHE" },
+			{ "w": "AUGER" },
+			{ "w": "KITE" },
+			{ "w": "JET" },
+			{ "w": "DRONE" },
+			{ "w": "BLIMP" }
+		]
+	},
+	{
+		"id": "RH-023",
+		"title": "Draft Pick",
+		"level": 3,
+		"links": [
+			{
+				"title": "Mining Tools",
+				"words": [
+					"PICK",
+					"SHOVEL",
+					"PAN",
+					"DRILL"
+				]
+			},
+			{
+				"title": "Writing Stages",
+				"words": [
+					"OUTLINE",
+					"EDIT",
+					"PROOF",
+					"PUBLISH"
+				]
+			},
+			{
+				"title": "Building a Team",
+				"words": [
+					"DRAFT",
+					"TRADE",
+					"ROOKIE",
+					"ROSTER"
+				]
+			},
+			{
+				"title": "Locksmithing",
+				"words": [
+					"TUMBLER",
+					"KEYWAY",
+					"SHIM",
+					"TORQUE"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Writing Process",
+			"words": [
+				"DRAFT",
+				"OUTLINE",
+				"EDIT",
+				"PROOF"
+			],
+			"why": "DRAFT is the sports draft here (Draft, Trade, Rookie, Roster). PUBLISH finishes Writing Stages."
+		}, {
+			"title": "Lock Picking",
+			"words": [
+				"PICK",
+				"TUMBLER",
+				"KEYWAY",
+				"SHIM"
+			],
+			"why": "PICK is a miner’s pick (Pick, Shovel, Pan, Drill). TORQUE completes Locksmithing."
+		}],
+		"tiles": [
+			{
+				"w": "DRAFT",
+				"g": ["book", "trophy"],
+				"s": ["Essay", "Sports"],
+				"e": [
+					"OUTLINE",
+					"EDIT",
+					"PROOF",
+					"TRADE",
+					"ROOKIE",
+					"ROSTER"
+				]
+			},
+			{
+				"w": "PICK",
+				"g": ["lock", "hammer"],
+				"s": ["Lockpick", "Mining"],
+				"e": [
+					"SHOVEL",
+					"PAN",
+					"DRILL",
+					"TUMBLER",
+					"SHIM"
+				]
+			},
+			{ "w": "TRADE" },
+			{ "w": "ROOKIE" },
+			{ "w": "ROSTER" },
+			{ "w": "OUTLINE" },
+			{ "w": "EDIT" },
+			{ "w": "PROOF" },
+			{ "w": "PUBLISH" },
+			{ "w": "SHOVEL" },
+			{ "w": "PAN" },
+			{ "w": "DRILL" },
+			{ "w": "TUMBLER" },
+			{ "w": "KEYWAY" },
+			{ "w": "SHIM" },
+			{ "w": "TORQUE" }
+		]
+	},
+	{
+		"id": "RH-024",
+		"title": "Pound Sterling",
+		"level": 3,
+		"links": [
+			{
+				"title": "Currencies",
+				"words": [
+					"POUND",
+					"YEN",
+					"FRANC",
+					"PESO"
+				]
+			},
+			{
+				"title": "Weight & Mass",
+				"words": [
+					"OUNCE",
+					"GRAM",
+					"STONE",
+					"TON"
+				]
+			},
+			{
+				"title": "Precious Metals",
+				"words": [
+					"STERLING",
+					"PLATINUM",
+					"PEWTER",
+					"BRONZE"
+				]
+			},
+			{
+				"title": "Animal Shelters",
+				"words": [
+					"KENNEL",
+					"SANCTUARY",
+					"REFUGE",
+					"HAVEN"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Units of Weight",
+			"words": [
+				"POUND",
+				"OUNCE",
+				"GRAM",
+				"TON"
+			],
+			"why": "POUND is British Currency (Pound, Yen, Franc, Peso). STONE completes Weight & Mass!"
+		}],
+		"tiles": [
+			{
+				"w": "POUND",
+				"g": ["weight", "coin"],
+				"s": ["Mass", "Currency"],
+				"e": [
+					"YEN",
+					"FRANC",
+					"PESO",
+					"OUNCE"
+				]
+			},
+			{ "w": "YEN" },
+			{ "w": "FRANC" },
+			{ "w": "PESO" },
+			{ "w": "OUNCE" },
+			{ "w": "GRAM" },
+			{
+				"w": "STONE",
+				"g": ["gem", "weight"],
+				"s": ["Rock", "14 lbs"],
+				"e": [
+					"OUNCE",
+					"GRAM",
+					"TON"
+				]
+			},
+			{ "w": "TON" },
+			{ "w": "STERLING" },
+			{ "w": "PLATINUM" },
+			{ "w": "PEWTER" },
+			{ "w": "BRONZE" },
+			{ "w": "KENNEL" },
+			{ "w": "SANCTUARY" },
+			{ "w": "REFUGE" },
+			{ "w": "HAVEN" }
+		]
+	},
+	{
+		"id": "RH-025",
+		"title": "Net Worth",
+		"level": 3,
+		"links": [
+			{
+				"title": "Butterfly Catching",
+				"words": [
+					"NET",
+					"JAR",
+					"PIN",
+					"MOUNT"
+				]
+			},
+			{
+				"title": "Financial Metrics",
+				"words": [
+					"GROSS",
+					"MARGIN",
+					"YIELD",
+					"EQUITY"
+				]
+			},
+			{
+				"title": "Web Infrastructure",
+				"words": [
+					"SERVER",
+					"ROUTER",
+					"PROXY",
+					"NODE"
+				]
+			},
+			{
+				"title": "Basketball Equipment",
+				"words": [
+					"HOOP",
+					"BACKBOARD",
+					"RIM",
+					"COURT"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Accounting",
+			"words": [
+				"NET",
+				"GROSS",
+				"MARGIN",
+				"EQUITY"
+			],
+			"why": "NET is a Butterfly Net here! YIELD completes Financial Metrics."
+		}],
+		"tiles": [
+			{
+				"w": "NET",
+				"g": ["chart", "grid"],
+				"s": ["Profit", "Mesh"],
+				"e": [
+					"JAR",
+					"PIN",
+					"MOUNT",
+					"GROSS"
+				]
+			},
+			{ "w": "JAR" },
+			{ "w": "PIN" },
+			{ "w": "MOUNT" },
+			{ "w": "GROSS" },
+			{ "w": "MARGIN" },
+			{
+				"w": "YIELD",
+				"g": ["road", "chart"],
+				"s": ["Traffic", "Return"],
+				"e": [
+					"GROSS",
+					"MARGIN",
+					"EQUITY"
+				]
+			},
+			{ "w": "EQUITY" },
+			{ "w": "SERVER" },
+			{ "w": "ROUTER" },
+			{ "w": "PROXY" },
+			{ "w": "NODE" },
+			{ "w": "HOOP" },
+			{ "w": "BACKBOARD" },
+			{ "w": "RIM" },
+			{ "w": "COURT" }
+		]
+	},
+	{
+		"id": "RH-026",
+		"title": "Charge Account",
+		"level": 3,
+		"links": [
+			{
+				"title": "Cavalry Tactics",
+				"words": [
+					"CHARGE",
+					"FLANK",
+					"RALLY",
+					"ROUT"
+				]
+			},
+			{
+				"title": "Battery & Power",
+				"words": [
+					"CELL",
+					"CATHODE",
+					"ANODE",
+					"SURGE"
+				]
+			},
+			{
+				"title": "Bank Accounts",
+				"words": [
+					"CHECKING",
+					"SAVINGS",
+					"ESCROW",
+					"TRUST"
+				]
+			},
+			{
+				"title": "Biology & Micro",
+				"words": [
+					"NUCLEUS",
+					"MEMBRANE",
+					"MITOSIS",
+					"SPORE"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Battery Science",
+			"words": [
+				"CHARGE",
+				"CELL",
+				"CATHODE",
+				"ANODE"
+			],
+			"why": "CHARGE is a Cavalry Charge (Charge, Flank, Rally, Rout). SURGE finishes Battery & Power!"
+		}],
+		"tiles": [
+			{
+				"w": "CHARGE",
+				"g": ["bolt", "compass"],
+				"s": ["Battery", "Cavalry"],
+				"e": [
+					"FLANK",
+					"RALLY",
+					"ROUT",
+					"CELL"
+				]
+			},
+			{ "w": "FLANK" },
+			{ "w": "RALLY" },
+			{ "w": "ROUT" },
+			{
+				"w": "CELL",
+				"g": ["micro", "bolt"],
+				"s": ["Biology", "Battery"],
+				"e": [
+					"CATHODE",
+					"ANODE",
+					"SURGE",
+					"NUCLEUS"
+				]
+			},
+			{ "w": "CATHODE" },
+			{ "w": "ANODE" },
+			{ "w": "SURGE" },
+			{ "w": "CHECKING" },
+			{ "w": "SAVINGS" },
+			{ "w": "ESCROW" },
+			{ "w": "TRUST" },
+			{ "w": "NUCLEUS" },
+			{ "w": "MEMBRANE" },
+			{ "w": "MITOSIS" },
+			{ "w": "SPORE" }
+		]
+	},
+	{
+		"id": "RH-027",
+		"title": "Match Point",
+		"level": 3,
+		"links": [
+			{
+				"title": "Fire Starting",
+				"words": [
+					"MATCH",
+					"FLINT",
+					"TINDER",
+					"EMBER"
+				]
+			},
+			{
+				"title": "Twosomes",
+				"words": [
+					"COUPLE",
+					"DUO",
+					"PAIR",
+					"TANDEM"
+				]
+			},
+			{
+				"title": "Soccer Competition",
+				"words": [
+					"DERBY",
+					"CUP",
+					"FIXTURE",
+					"TIE"
+				]
+			},
+			{
+				"title": "Neckwear",
+				"words": [
+					"CRAVAT",
+					"ASCOT",
+					"BOW",
+					"BOLO"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Paired Things",
+			"words": [
+				"MATCH",
+				"COUPLE",
+				"PAIR",
+				"TIE"
+			],
+			"why": "MATCH is a wooden Match (Match, Flint, Tinder, Ember) and TIE is a Soccer Tie!"
+		}],
+		"tiles": [
+			{
+				"w": "MATCH",
+				"g": ["heart", "flame"],
+				"s": ["Pair", "Fire"],
+				"e": [
+					"FLINT",
+					"TINDER",
+					"EMBER",
+					"COUPLE"
+				]
+			},
+			{ "w": "FLINT" },
+			{ "w": "TINDER" },
+			{ "w": "EMBER" },
+			{ "w": "COUPLE" },
+			{ "w": "DUO" },
+			{ "w": "PAIR" },
+			{ "w": "TANDEM" },
+			{ "w": "DERBY" },
+			{ "w": "CUP" },
+			{ "w": "FIXTURE" },
+			{
+				"w": "TIE",
+				"g": ["tie", "trophy"],
+				"s": ["Neckwear", "Draw"],
+				"e": [
+					"DERBY",
+					"CUP",
+					"FIXTURE",
+					"CRAVAT"
+				]
+			},
+			{ "w": "CRAVAT" },
+			{ "w": "ASCOT" },
+			{ "w": "BOW" },
+			{ "w": "BOLO" }
+		]
+	},
+	{
+		"id": "RH-028",
+		"title": "Volume Control",
+		"level": 3,
+		"links": [
+			{
+				"title": "Library Collection",
+				"words": [
+					"VOLUME",
+					"FOLIO",
+					"TOME",
+					"CODEX"
+				]
+			},
+			{
+				"title": "Audio Controls",
+				"words": [
+					"GAIN",
+					"MUTE",
+					"TREBLE",
+					"BASS"
+				]
+			},
+			{
+				"title": "Geometry Terms",
+				"words": [
+					"AREA",
+					"RADIUS",
+					"VERTEX",
+					"PRISM"
+				]
+			},
+			{
+				"title": "Fishing Targets",
+				"words": [
+					"TROUT",
+					"SALMON",
+					"PERCH",
+					"PIKE"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Sound & Audio",
+			"words": [
+				"VOLUME",
+				"GAIN",
+				"TREBLE",
+				"BASS"
+			],
+			"why": "VOLUME is a bound book (Volume, Folio, Tome, Codex). MUTE finishes Audio Controls, and BASS is audio—not fish!"
+		}],
+		"tiles": [
+			{
+				"w": "VOLUME",
+				"g": ["music", "book"],
+				"s": ["Sound", "Book"],
+				"e": [
+					"FOLIO",
+					"TOME",
+					"CODEX",
+					"GAIN"
+				]
+			},
+			{ "w": "FOLIO" },
+			{ "w": "TOME" },
+			{ "w": "CODEX" },
+			{ "w": "GAIN" },
+			{ "w": "MUTE" },
+			{ "w": "TREBLE" },
+			{
+				"w": "BASS",
+				"g": ["fish", "music"],
+				"s": ["Fish", "Low End"],
+				"e": [
+					"GAIN",
+					"MUTE",
+					"TREBLE",
+					"TROUT"
+				]
+			},
+			{ "w": "AREA" },
+			{ "w": "RADIUS" },
+			{ "w": "VERTEX" },
+			{ "w": "PRISM" },
+			{ "w": "TROUT" },
+			{ "w": "SALMON" },
+			{ "w": "PERCH" },
+			{ "w": "PIKE" }
+		]
+	},
+	{
+		"id": "RH-029",
+		"title": "Bear Market",
+		"level": 3,
+		"links": [
+			{
+				"title": "Stock Market",
+				"words": [
+					"BULL",
+					"BEAR",
+					"SHORT",
+					"OPTION"
+				]
+			},
+			{
+				"title": "Forest Wildlife",
+				"words": [
+					"ELK",
+					"LYNX",
+					"MOOSE",
+					"WOLF"
+				]
+			},
+			{
+				"title": "Endure & Carry",
+				"words": [
+					"STAND",
+					"ABIDE",
+					"STOMACH",
+					"WEATHER"
+				]
+			},
+			{
+				"title": "Electrical Safety",
+				"words": [
+					"FUSE",
+					"BREAKER",
+					"GROUND",
+					"TRIP"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Forest Animals",
+			"words": [
+				"BEAR",
+				"ELK",
+				"LYNX",
+				"MOOSE"
+			],
+			"why": "BEAR is Bear Market (Bull, Bear, Short, Option). WOLF completes Forest Wildlife!"
+		}],
+		"tiles": [
+			{ "w": "BULL" },
+			{
+				"w": "BEAR",
+				"g": ["paw", "chart"],
+				"s": ["Animal", "Market"],
+				"e": [
+					"BULL",
+					"SHORT",
+					"OPTION",
+					"ELK"
+				]
+			},
+			{
+				"w": "SHORT",
+				"g": ["bolt", "chart"],
+				"s": ["Circuit", "Market"],
+				"e": [
+					"BULL",
+					"BEAR",
+					"OPTION",
+					"FUSE"
+				]
+			},
+			{ "w": "OPTION" },
+			{ "w": "ELK" },
+			{ "w": "LYNX" },
+			{ "w": "MOOSE" },
+			{ "w": "WOLF" },
+			{ "w": "STAND" },
+			{ "w": "ABIDE" },
+			{ "w": "STOMACH" },
+			{ "w": "WEATHER" },
+			{ "w": "FUSE" },
+			{ "w": "BREAKER" },
+			{ "w": "GROUND" },
+			{ "w": "TRIP" }
+		]
+	},
+	{
+		"id": "RH-030",
+		"title": "Final Curtain",
+		"level": 3,
+		"links": [
+			{
+				"title": "Stage & Theater",
+				"words": [
+					"ACT",
+					"SCENE",
+					"PROPS",
+					"WING"
+				]
+			},
+			{
+				"title": "Bird Anatomy",
+				"words": [
+					"BEAK",
+					"TALON",
+					"PLUMAGE",
+					"GIZZARD"
+				]
+			},
+			{
+				"title": "Law & Legislation",
+				"words": [
+					"BILL",
+					"STATUTE",
+					"CLAUSE",
+					"DECREE"
+				]
+			},
+			{
+				"title": "Restaurant Check",
+				"words": [
+					"TAB",
+					"TIP",
+					"RECEIPT",
+					"SPLIT"
+				]
+			}
+		],
+		"baits": [{
+			"title": "Bird Parts",
+			"words": [
+				"WING",
+				"BEAK",
+				"TALON",
+				"PLUMAGE"
+			],
+			"why": "WING is Stage Wing (Act, Scene, Props, Wing). GIZZARD completes Bird Anatomy, and BILL is Legislation!"
+		}],
+		"tiles": [
+			{ "w": "ACT" },
+			{ "w": "SCENE" },
+			{ "w": "PROPS" },
+			{
+				"w": "WING",
+				"g": ["feather", "mask"],
+				"s": ["Bird", "Theater"],
+				"e": [
+					"ACT",
+					"SCENE",
+					"PROPS",
+					"BEAK"
+				]
+			},
+			{ "w": "BEAK" },
+			{ "w": "TALON" },
+			{ "w": "PLUMAGE" },
+			{ "w": "GIZZARD" },
+			{
+				"w": "BILL",
+				"g": ["receipt", "gavel"],
+				"s": ["Check", "Law"],
+				"e": [
+					"STATUTE",
+					"CLAUSE",
+					"DECREE",
+					"TAB"
+				]
+			},
+			{ "w": "STATUTE" },
+			{ "w": "CLAUSE" },
+			{ "w": "DECREE" },
+			{ "w": "TAB" },
+			{ "w": "TIP" },
+			{ "w": "RECEIPT" },
+			{ "w": "SPLIT" }
+		]
+	}
+];
+// src/games/redherring/family.ts
+/**
+* Red Herring, Family mode: 2–4 players race on the same board.
+*
+* - Pick four and commit. The first to lock a true Link scores it; harder Links
+*   score more (100, 200, 300, 400, easiest first). The words leave the board.
+* - Each player has their own four Assumptions. A wrong four, or a Red Herring
+*   Bait, costs only you. Out of Assumptions, you sit out the rest.
+* - The game ends when every Link is found, or everyone still playing is out
+*   (the rest are shown). Highest score wins.
+*
+* In a room everyone plays at once; on one screen players take turns.
+*/
+var LINK_POINTS = [
+	100,
+	200,
+	300,
+	400
+];
+var puzzleOf$2 = (s) => RH_PUZZLES[s.p];
+var atOf$3 = (s) => `${s.found.length}`;
+var keyOf = (w) => [...w].sort().join("|");
+var seatsOf = (s) => Array.from({ length: s.players }, (_, i) => i);
+var stillIn = (s) => seatsOf(s).filter((i) => s.left[i] > 0);
+function createFamily(players, options, rng) {
+	if (players < 1 || players > 4) throw new Error("Red Herring needs 1–4 players");
+	const chosen = RH_PUZZLES.findIndex((x) => x.id === options.puzzle);
+	const p = chosen >= 0 ? chosen : Math.floor(rng() * RH_PUZZLES.length);
+	const seats = Array.from({ length: players }, () => 0);
+	return {
+		players,
+		p,
+		order: shuffle$2(RH_PUZZLES[p].tiles.map((t) => t.w), rng),
+		found: [],
+		left: seats.map(() => 4),
+		scores: seats.map(() => 0),
+		tried: seats.map(() => []),
+		turn: 0,
+		result: { kind: "playing" }
+	};
+}
+function nextTurn(s, from) {
+	const live = stillIn(s);
+	if (!live.length) return s.turn;
+	return [...seatsOf(s).filter((i) => i > from), ...seatsOf(s).filter((i) => i <= from)].find((i) => live.includes(i)) ?? live[0];
+}
+function finish$5(s, events) {
+	const puzzle = puzzleOf$2(s);
+	if (!(s.found.length === puzzle.links.length) && stillIn(s).length) return s;
+	const shown = new Set(s.found.map((f) => f.link));
+	const rest = puzzle.links.map((_, i) => i).filter((i) => !shown.has(i)).map((link) => ({
+		link,
+		by: null
+	}));
+	const best = Math.max(...s.scores);
+	const winners = seatsOf(s).filter((i) => s.scores[i] === best);
+	events.push({
+		kind: "win",
+		winners
+	});
+	return {
+		...s,
+		found: [...s.found, ...rest],
+		order: [],
+		result: {
+			kind: "won",
+			winners
+		}
+	};
+}
+function canMove$7(s, seat) {
+	return s.result.kind === "playing" && s.left[seat] > 0;
+}
+function applyFamily(state, seat, move) {
+	if (state.result.kind !== "playing") throw new Error("The puzzle is over.");
+	if (!canMove$7(state, seat)) throw new Error("You are out of Assumptions.");
+	if (move?.at !== void 0 && move.at !== atOf$3(state)) throw new Error("Too late: that Link was just taken.");
+	const words = Array.isArray(move?.words) ? move.words : [];
+	const pick = new Set(words);
+	if (pick.size !== 4 || words.some((w) => !state.order.includes(w))) throw new Error("Pick four words on the board.");
+	const puzzle = puzzleOf$2(state);
+	const events = [];
+	const link = puzzle.links.findIndex((l) => l.words.every((w) => pick.has(w)));
+	if (link >= 0) {
+		events.push({
+			kind: "link",
+			seat,
+			link
+		});
+		const scores = state.scores.map((x, i) => i === seat ? x + LINK_POINTS[link] : x);
+		let s = {
+			...state,
+			found: [...state.found, {
+				link,
+				by: seat
+			}],
+			order: state.order.filter((w) => !pick.has(w)),
+			scores
+		};
+		s = finish$5(s, events);
+		return {
+			state: {
+				...s,
+				turn: nextTurn(s, seat)
+			},
+			events
+		};
+	}
+	const key = keyOf(words);
+	if (state.tried[seat].includes(key)) {
+		events.push({
+			kind: "repeat",
+			seat
+		});
+		return {
+			state,
+			events
+		};
+	}
+	const bait = puzzle.baits.findIndex((b) => b.words.every((w) => pick.has(w)));
+	const close = puzzle.links.some((l, i) => !state.found.some((f) => f.link === i) && l.words.filter((w) => pick.has(w)).length === 3);
+	events.push(bait >= 0 ? {
+		kind: "bait",
+		seat,
+		bait
+	} : close ? {
+		kind: "close",
+		seat
+	} : {
+		kind: "miss",
+		seat
+	});
+	let s = {
+		...state,
+		left: state.left.map((x, i) => i === seat ? x - 1 : x),
+		tried: state.tried.map((t, i) => i === seat ? [...t, key] : t)
+	};
+	if (s.left[seat] === 0) events.push({
+		kind: "out",
+		seat
+	});
+	s = finish$5(s, events);
+	return {
+		state: {
+			...s,
+			turn: nextTurn(s, seat)
+		},
+		events
+	};
+}
+/** The computer finds the easiest Link left some of the time, falls for the bait sometimes, or guesses. */
+function chooseFamily(s, _seat, level, rng) {
+	const puzzle = puzzleOf$2(s);
+	const at = atOf$3(s);
+	const open = puzzle.links.map((l, i) => ({
+		l,
+		i
+	})).filter(({ i }) => !s.found.some((f) => f.link === i));
+	const roll = rng();
+	if (open.length && roll < ACCURACY[level] * .55) return {
+		kind: "commit",
+		words: open[0].l.words,
+		at
+	};
+	const bait = puzzle.baits.find((b) => b.words.every((w) => s.order.includes(w)));
+	if (bait && roll < ACCURACY[level] * .55 + .2) return {
+		kind: "commit",
+		words: bait.words,
+		at
+	};
+	return {
+		kind: "commit",
+		words: shuffle$2(s.order, rng).slice(0, 4),
+		at
+	};
+}
+var redHerringFamilyRules = {
+	id: "redherring",
+	minPlayers: 1,
+	maxPlayers: 4,
+	setup: (players, options, rng) => createFamily(players, options ?? {}, rng),
+	currentSeat: (s) => s.result.kind !== "playing" ? null : canMove$7(s, s.turn) ? s.turn : stillIn(s)[0] ?? null,
+	canMove: canMove$7,
+	turnKey: (s) => atOf$3(s),
+	legalMoves: (s, seat) => {
+		if (!canMove$7(s, seat)) return [];
+		const at = atOf$3(s);
+		return puzzleOf$2(s).links.filter((_, i) => !s.found.some((f) => f.link === i)).map((l) => ({
+			kind: "commit",
+			words: l.words,
+			at
+		}));
+	},
+	applyMove: (s, seat, move) => applyFamily(s, seat, move),
+	onTimeout: (s) => {
+		if (s.result.kind !== "playing") return {
+			state: s,
+			events: []
+		};
+		const seat = canMove$7(s, s.turn) ? s.turn : stillIn(s)[0];
+		if (seat === void 0) return {
+			state: s,
+			events: []
+		};
+		const events = [{
+			kind: "miss",
+			seat,
+			timeout: true
+		}];
+		let next = {
+			...s,
+			left: s.left.map((x, i) => i === seat ? x - 1 : x)
+		};
+		if (next.left[seat] === 0) events.push({
+			kind: "out",
+			seat
+		});
+		next = finish$5(next, events);
+		return {
+			state: {
+				...next,
+				turn: nextTurn(next, seat)
+			},
+			events
+		};
+	},
+	status: (s) => s.result,
+	chooseMove: chooseFamily
 };
 // src/games/riddles/riddles.ts
 var RIDDLES = [
@@ -50784,6 +53929,13 @@ var ONLINE_GAMES = {
 		concurrent: true,
 		pauseAfter: (events) => events.some((e) => e.kind === "done") ? 5e3 : 0
 	},
+	redherring: {
+		rules: redHerringFamilyRules,
+		turnSeconds: 90,
+		options: () => ({}),
+		redact: same,
+		concurrent: true
+	},
 	crosswords: {
 		rules: crossWordsRules,
 		turnSeconds: 120,
@@ -51337,10 +54489,11 @@ var ALL_GAMES = [
 		id: "redherring",
 		category: "brain",
 		name: "Red Herring",
-		tagline: "Sixteen words, four Links, one trap. Watch what flips.",
+		tagline: "Sixteen words, four Links, one trap. Solo, or race the family.",
 		minPlayers: 1,
-		maxPlayers: 1,
+		maxPlayers: 4,
 		theme: "theme-redherring",
+		turnSeconds: 90,
 		ready: true,
 		featured: "second"
 	},

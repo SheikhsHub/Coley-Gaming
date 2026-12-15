@@ -175,3 +175,25 @@
 @keyframes rh-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes rh-rise { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .rh-page *, .rh-page *::before { animation: none !important; transition: none !important; } }
+
+/* Family mode */
+.rh-mode { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rh-crimson-hi); border: 1px solid var(--rh-crimson); border-radius: 999px; padding: 5px 10px; }
+.rh-players { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; }
+.rh-player { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; padding: 8px 10px; border-radius: 12px; background: var(--rh-surface); border: 1px solid var(--rh-line); border-left: 4px solid var(--seat, var(--rh-muted)); }
+.rh-player.on { border-color: var(--rh-cream); border-left-color: var(--seat, var(--rh-cream)); }
+.rh-player.out { opacity: 0.5; }
+.rh-pname { font-weight: 800; font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rh-pscore { font-family: var(--rh-mono); font-weight: 700; font-size: 0.85rem; }
+.rh-pips.small { grid-column: 1 / -1; gap: 4px; }
+.rh-pips.small i { width: 7px; height: 7px; }
+.rh-line { margin: 0; text-align: center; font-weight: 700; }
+.rh-link small { font-size: 0.72rem; font-weight: 700; opacity: 0.75; }
+.rh-tile:disabled { cursor: default; }
+.rh-family .turn-timer, .rh-family .timer { margin: 0; }
+.rh-result:empty { display: none; }
+.rh-result .result-panel, .rh-result section { color: var(--h-ink, #25242a); }
+
+/* The app's shared "?" and sound buttons float at the top right: leave them room, and dress them for the dark board. */
+.rh-top { padding-right: 104px; }
+html body:has(.rh-page) .mute { background: transparent; color: #f4f0e6; border-color: #2a2f3b; box-shadow: none; }
+html body:has(.rh-page) .mute.rules-btn { color: #e54b4d; border-color: #d9383a; }

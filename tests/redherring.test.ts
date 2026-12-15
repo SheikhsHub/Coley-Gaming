@@ -52,10 +52,10 @@ describe('Red Herring puzzles', () => {
     for (const bad of ['beer', 'pint', '"keg"', 'brewery', 'redis', 'yaml', 'memcached']) expect(text.includes(bad), bad).toBe(false);
   });
 
-  it('is featured beside Sketch It and opens solo', () => {
+  it('is featured beside Sketch It, solo for one and Family for two to four', () => {
     const g = GAMES.find((x) => x.id === 'redherring')!;
     expect(g.featured).toBe('second');
-    expect([g.minPlayers, g.maxPlayers]).toEqual([1, 1]);
+    expect([g.minPlayers, g.maxPlayers]).toEqual([1, 4]);
   });
 });
 

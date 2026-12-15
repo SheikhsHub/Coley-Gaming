@@ -11,7 +11,7 @@ import { localFixtureMode, onlineAvailable, roomCall } from '../online/client';
 import type { SeatView } from '../online/protocol';
 import { defaultProfile } from './players';
 import { Lobby } from './Lobby';
-import { StashScreen, FiveDiceScreen, SolitaireScreen, GameLoader, UtttScreen, UtttTutorial, CheckersScreen, CheckersTutorial, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, LowBatteryScreen, LowBatteryRoomScreen, GrammarRoomScreen, MemoryVaultScreen, HiddenLinkScreen, CrossWordsScreen, RedHerringScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, MorrisTutorial, GoScreen, GoTutorial, SketchScreen, SketchTutorial, CorneredScreen, CorneredTutorial, SpadesScreen, ImposterScreen, MysteryScreen, SpadesTutorial } from './screens';
+import { StashScreen, FiveDiceScreen, SolitaireScreen, GameLoader, UtttScreen, UtttTutorial, CheckersScreen, CheckersTutorial, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, LowBatteryScreen, LowBatteryRoomScreen, GrammarRoomScreen, MemoryVaultScreen, HiddenLinkScreen, CrossWordsScreen, RedHerringScreen, RedHerringFamilyScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, MorrisTutorial, GoScreen, GoTutorial, SketchScreen, SketchTutorial, CorneredScreen, CorneredTutorial, SpadesScreen, ImposterScreen, MysteryScreen, SpadesTutorial } from './screens';
 import { Setup, type SetupResult } from './Setup';
 
 const DailyLink = lazy(() => import('../games/hiddenlink/DailyLink').then((m) => ({ default: m.DailyLink })));
@@ -30,7 +30,6 @@ type Screen =
   | { name: 'settable'; date?: string; dash?: boolean }
   | { name: 'war-playtest'; fromWar?: boolean }
   | { name: 'chess' | 'holdem' }
-  | { name: 'redherring' }
   | { name: 'dailylink'; date?: string }
   | { name: 'lobby'; intro?: boolean }
   | { name: 'setup'; game: GameInfo }
@@ -117,7 +116,6 @@ export function App() {
     } else if (game.id === 'settable') setScreen({ name: 'settable' });
     else if (game.id === 'war' || game.id === 'hold-release') setScreen({ name: 'war-playtest', fromWar: game.id === 'war' });
     else if (game.id === 'chess' || game.id === 'holdem') setScreen({ name: game.id });
-    else if (game.id === 'redherring') setScreen({ name: 'redherring' });
     else setScreen({ name: 'setup', game });
   };
   const leaveTable = () => {
@@ -153,7 +151,6 @@ export function App() {
       )}
       {screen.name === 'war-playtest' && <GameLoader onExit={toLobby}><WarPlaytest onExit={toLobby} fromWar={screen.fromWar} /></GameLoader>}
       {screen.name === 'chess' && <GameLoader onExit={toLobby}><ChessScreen onExit={toLobby} /></GameLoader>}
-      {screen.name === 'redherring' && <GameLoader onExit={toLobby}><RedHerringScreen onExit={toLobby} /></GameLoader>}
       {screen.name === 'dailylink' && (
         <GameLoader onExit={toLobby}>
           <DailyLink date={screen.date} onExit={toLobby} onPlayFull={() => { const g = gameById('hiddenlink'); if (g) { leaveLink(); setScreen({ name: 'setup', game: g }); } }} />
@@ -280,6 +277,9 @@ function playFor(game: GameInfo, setup: SetupResult, onExit: () => void, sketchP
       return <HiddenLinkScreen {...common} puzzles={linkPuzzles(setup.settings?.puzzles)} />;
     case 'crosswords':
       return <CrossWordsScreen {...common} puzzle={crossPuzzle(setup.settings?.puzzle)} />;
+    case 'redherring':
+      // One player: the solo puzzle with its archive. Two or more: Family mode on one screen.
+      return setup.seats.length > 1 ? <RedHerringFamilyScreen {...common} /> : <RedHerringScreen onExit={onExit} />;
     case 'tug':
       return <TugScreen {...common} limit={tugLimit(setup.settings?.limit)} level={tugLevel(setup.settings?.level)} kinds={tugKinds(setup.settings?.kinds)} />;
     case 'clockclash':

@@ -134,7 +134,7 @@ export const ALL_GAMES: readonly GameInfo[] = [
         { id: 'hip-hop-rnb', label: 'Hip Hop & R&B' },
       ] },
     ] },
-  { id: 'redherring', category: 'brain', name: 'Red Herring', tagline: 'Sixteen words, four Links, one trap. Watch what flips.', minPlayers: 1, maxPlayers: 1, theme: 'theme-redherring', ready: true, featured: 'second' },
+  { id: 'redherring', category: 'brain', name: 'Red Herring', tagline: 'Sixteen words, four Links, one trap. Solo, or race the family.', minPlayers: 1, maxPlayers: 4, theme: 'theme-redherring', turnSeconds: 90, ready: true, featured: 'second' },
   { id: 'clockclash', category: 'trivia', name: 'Clock Clash', tagline: 'A chess clock for trivia. Answer right to pass the clock.', minPlayers: 2, maxPlayers: 4, theme: 'theme-clockclash', turnSeconds: 30, ready: true,
     alwaysTimed: true, timerLabel: 'Each player gets a time bank per round. It only runs on your turn.',
     settings: [

@@ -147,6 +147,21 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: ['Don’t park a piece just in front of someone else’s. Six squares ahead of them is the danger zone.'],
     },
   ],
+  redherring: [
+    {
+      title: 'Rules',
+      items: [
+        'Sort all sixteen words into four hidden Links of four. Pick four, then Commit Link.',
+        'Words with an icon have two meanings. Pick one and it flips to its other meaning; every word it pulls on flips too.',
+        'One tempting four is a Red Herring that crosses two Links. Fall for it and you see why it fooled you.',
+        'You have four Assumptions. Each wrong four costs one; the same wrong four twice only costs once.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: ['When a word fits two Links, find which Link can’t be finished without it.'],
+    },
+  ],
   crosswords: [
     {
       title: 'Rules',

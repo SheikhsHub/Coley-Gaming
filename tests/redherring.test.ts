@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { seededRng } from '../src/engine/rng';
 import { GLYPHS } from '../src/games/redherring/glyphs';
 import { RH_PUZZLES } from '../src/games/redherring/puzzles';
-import { MAX_ASSUMPTIONS, commit, entangled, nextPuzzle, start } from '../src/games/redherring/game';
+import { MAX_ASSUMPTIONS, commit, entangled, nextPuzzle, start, type Progress } from '../src/games/redherring/game';
 import { GAMES } from '../src/games/catalog';
 
 const r = () => seededRng(3);
@@ -115,7 +115,7 @@ describe('Red Herring play', () => {
   it('opens the next unplayed puzzle, then the next unsolved one', () => {
     expect(nextPuzzle({})).toBe(0);
     expect(nextPuzzle({ 'RH-001': { result: 'won', left: 3 } })).toBe(1);
-    const all = Object.fromEntries(RH_PUZZLES.map((p) => [p.id, { result: 'won' as const, left: 4 }]));
+    const all: Progress = Object.fromEntries(RH_PUZZLES.map((p) => [p.id, { result: 'won' as const, left: 4 }]));
     all['RH-005'] = { result: 'lost', left: 0 };
     expect(nextPuzzle(all)).toBe(at('RH-005'));
   });

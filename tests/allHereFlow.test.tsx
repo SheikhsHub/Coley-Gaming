@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 describe('All Here (Variant B) UI & local fixtures', () => {
-  it('brands the visible shell All Here with the hero room controls, final table mark, Sketch It featured, and Checkers visible', () => {
+  it('brands the visible shell All Here with the hero room controls, final table mark, Sketch It featured, and Red Herring beside it', () => {
     render(<Lobby onPick={() => {}} onCreateRoom={() => {}} onJoin={() => {}} onStats={() => {}} />);
     expect(screen.getByRole('heading', { name: 'All Here' })).toBeTruthy();
     expect(screen.queryByText(/Porchlight/i)).toBeNull();
@@ -34,7 +34,7 @@ describe('All Here (Variant B) UI & local fixtures', () => {
     const featured = document.querySelector('.tile.featured');
     expect(featured?.textContent).toContain('Sketch It');
     const second = document.querySelector('.tile.featured-second');
-    expect(second?.textContent).toContain('Checkers');
+    expect(second?.textContent).toContain('Red Herring');
   });
 
   it('orders Join an active room above Create when opened from an invite code', () => {

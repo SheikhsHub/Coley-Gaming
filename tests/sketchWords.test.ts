@@ -85,7 +85,7 @@ describe('sketch prompt bank', () => {
     const clashes: string[] = [];
     for (const a of mix) for (const b of mix) if (a !== b && checkGuess(a, b) === 'yes') clashes.push(`${a} ~ ${b}`);
     expect(clashes).toEqual([]);
-  });
+  }, 60_000); // checks every pair in the whole bank, so it needs more than the default 5 seconds
   it('aliases point at real prompts and never accept another prompt', () => {
     const clashes: string[] = [];
     for (const [word, aliases] of Object.entries(ALIASES)) {

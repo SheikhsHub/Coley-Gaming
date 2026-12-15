@@ -182,6 +182,7 @@ export const ALL_GAMES: readonly GameInfo[] = [
     { id: 'holidays', label: 'Holidays', hint: 'Christmas tree, mistletoe, jack-o’-lantern, Easter egg, fireworks…' },
     { id: 'landmarks', label: 'American landmarks', hint: 'Mount Rushmore, Statue of Liberty, Golden Gate Bridge…' },
     { id: 'logos', label: 'Logos and icons', hint: 'Instagram logo, Twitter bird, Nike swoosh, Wi-Fi symbol…' },
+    { id: 'genz', label: 'Gen Z', hint: 'AirPods, Crocs, boba, Roblox, doomscrolling, rizz…' },
     { id: 'mix', label: 'Mix of all', hint: 'Words from every pack.' },
     { id: '90s', label: '90s nostalgia', hint: 'Game Boy, Tamagotchi, pager, Walkman…' },
     { id: 'cookout', label: 'Cookout and family', hint: 'Grandma, uncle at the grill, folding chairs…' },

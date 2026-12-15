@@ -6144,6 +6144,93 @@ var HOME_EASY = [
 	"box",
 	"bag"
 ];
+/** Owner's deck, Dec 2026: Simple words are easy (tier 1), Easy words medium, Medium words hard. */
+var DECK_SIMPLE = [
+	"apple",
+	"banana",
+	"pizza",
+	"cupcake",
+	"taco",
+	"pretzel",
+	"ice cream",
+	"carrot",
+	"chair",
+	"spoon",
+	"key",
+	"clock",
+	"lamp",
+	"scissors",
+	"ladder",
+	"broom",
+	"shoe",
+	"hat",
+	"glasses",
+	"umbrella",
+	"backpack",
+	"mitten",
+	"crown",
+	"ring",
+	"sun",
+	"cloud",
+	"rainbow",
+	"tree",
+	"flower",
+	"leaf",
+	"star",
+	"moon",
+	"cat",
+	"dog",
+	"fish",
+	"bird",
+	"snake",
+	"spider",
+	"boat",
+	"train"
+];
+var DECK_EASY = [
+	"lighthouse",
+	"tornado",
+	"cactus",
+	"submarine",
+	"skateboard",
+	"pineapple",
+	"volcano",
+	"campfire",
+	"scarecrow",
+	"hammock",
+	"flamingo",
+	"snowman",
+	"hourglass",
+	"helicopter",
+	"treehouse",
+	"anchor",
+	"igloo",
+	"telescope",
+	"giraffe",
+	"toaster"
+];
+var DECK_MEDIUM = [
+	"sleepwalking",
+	"quicksand",
+	"brainstorm",
+	"time machine",
+	"sunburn",
+	"tightrope walker",
+	"drive-thru",
+	"photobomb",
+	"seasick",
+	"pickpocket",
+	"traffic jam",
+	"treasure map",
+	"parallel parking",
+	"pillow fight",
+	"ghostwriter",
+	"avalanche",
+	"catnap",
+	"sword swallower",
+	"lawnmower",
+	"roller coaster"
+];
 var SKETCH_PACKS = [
 	EVERYDAY,
 	SCENES,
@@ -6278,11 +6365,47 @@ var SKETCH_PACKS = [
 			"Pac-Man"
 		]
 	},
+	{
+		id: "genz",
+		label: "Gen Z",
+		words: [
+			"AirPods",
+			"Crocs",
+			"boba",
+			"TikTok",
+			"Labubu",
+			"matcha",
+			"Roblox",
+			"BeReal",
+			"doomscrolling",
+			"ghosting",
+			"rizz",
+			"NPC",
+			"mewing",
+			"Skibidi",
+			"selfie",
+			"livestream",
+			"podcast",
+			"influencer",
+			"catfishing",
+			"Minecraft",
+			"Fortnite",
+			"Discord",
+			"Spotify",
+			"Snapchat",
+			"vape"
+		]
+	},
 	...PACKS$1.filter((pack) => sketchPackId(pack.id) === pack.id),
 	SHARED_MOMENTS
 ];
-var EASY = new Set([...EVERYDAY.words, ...HOME_EASY].map((w) => promptKey(w)));
+var EASY = new Set([
+	...EVERYDAY.words,
+	...HOME_EASY,
+	...DECK_SIMPLE
+].map((w) => promptKey(w)));
 var HARD = new Set([
+	...DECK_MEDIUM,
 	"Mount Rushmore",
 	"Hoover Dam",
 	"Grand Canyon",
@@ -6416,7 +6539,10 @@ function wordsFor(packId, custom = []) {
 	if (packId === "custom") return custom;
 	if (packId === "everyday") return uniquePrompts([
 		...HOME_EASY,
+		...DECK_SIMPLE,
 		...EVERYDAY.words,
+		...DECK_EASY,
+		...DECK_MEDIUM,
 		...EXTRA_SKETCH_WORDS["everyday"] ?? []
 	]);
 	const fromPack = (pack) => [...pack.words.filter((word) => !HARD_TO_DRAW.has(word)), ...EXTRA_SKETCH_WORDS[pack.id] ?? []];
@@ -50217,6 +50343,11 @@ var ALL_GAMES = [
 				id: "logos",
 				label: "Logos and icons",
 				hint: "Instagram logo, Twitter bird, Nike swoosh, Wi-Fi symbol…"
+			},
+			{
+				id: "genz",
+				label: "Gen Z",
+				hint: "AirPods, Crocs, boba, Roblox, doomscrolling, rizz…"
 			},
 			{
 				id: "mix",

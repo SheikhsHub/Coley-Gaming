@@ -167,6 +167,34 @@ const HOME_EASY = [
   'carrot', 'cheese', 'bread', 'donut', 'hot dog', 'hamburger', 'french fries', 'mug', 'bottle', 'jar', 'box', 'bag',
 ];
 
+/** Owner's deck, Dec 2026: Simple words are easy (tier 1), Easy words medium, Medium words hard. */
+const DECK_SIMPLE = [
+  'apple', 'banana', 'pizza', 'cupcake', 'taco', 'pretzel', 'ice cream', 'carrot', 'chair', 'spoon', 'key', 'clock',
+  'lamp', 'scissors', 'ladder', 'broom', 'shoe', 'hat', 'glasses', 'umbrella', 'backpack', 'mitten', 'crown', 'ring',
+  'sun', 'cloud', 'rainbow', 'tree', 'flower', 'leaf', 'star', 'moon', 'cat', 'dog', 'fish', 'bird', 'snake', 'spider',
+  'boat', 'train',
+];
+const DECK_EASY = [
+  'lighthouse', 'tornado', 'cactus', 'submarine', 'skateboard', 'pineapple', 'volcano', 'campfire', 'scarecrow',
+  'hammock', 'flamingo', 'snowman', 'hourglass', 'helicopter', 'treehouse', 'anchor', 'igloo', 'telescope', 'giraffe',
+  'toaster',
+];
+const DECK_MEDIUM = [
+  'sleepwalking', 'quicksand', 'brainstorm', 'time machine', 'sunburn', 'tightrope walker', 'drive-thru', 'photobomb',
+  'seasick', 'pickpocket', 'traffic jam', 'treasure map', 'parallel parking', 'pillow fight', 'ghostwriter', 'avalanche',
+  'catnap', 'sword swallower', 'lawnmower', 'roller coaster',
+];
+
+const GEN_Z: WordPack = {
+  id: 'genz',
+  label: 'Gen Z',
+  words: [
+    'AirPods', 'Crocs', 'boba', 'TikTok', 'Labubu', 'matcha', 'Roblox', 'BeReal', 'doomscrolling', 'ghosting', 'rizz',
+    'NPC', 'mewing', 'Skibidi', 'selfie', 'livestream', 'podcast', 'influencer', 'catfishing', 'Minecraft', 'Fortnite',
+    'Discord', 'Spotify', 'Snapchat', 'vape',
+  ],
+};
+
 const HOLIDAYS: WordPack = {
   id: 'holidays',
   label: 'Holidays',
@@ -205,7 +233,7 @@ const LOGOS: WordPack = {
 };
 
 export const SKETCH_PACKS: WordPack[] = [
-  EVERYDAY, SCENES, HOLIDAYS, LANDMARKS, LOGOS, ...PACKS.filter((pack) => sketchPackId(pack.id) === pack.id), SHARED_MOMENTS,
+  EVERYDAY, SCENES, HOLIDAYS, LANDMARKS, LOGOS, GEN_Z, ...PACKS.filter((pack) => sketchPackId(pack.id) === pack.id), SHARED_MOMENTS,
 ];
 
 /**
@@ -213,8 +241,9 @@ export const SKETCH_PACKS: WordPack[] = [
  * (long scenes and things with many parts). A game climbs from 1 to 3 and eases off when nobody gets it.
  */
 export type Tier = 1 | 2 | 3;
-const EASY = new Set([...EVERYDAY.words, ...HOME_EASY].map((w) => promptKey(w)));
+const EASY = new Set([...EVERYDAY.words, ...HOME_EASY, ...DECK_SIMPLE].map((w) => promptKey(w)));
 const HARD = new Set([
+  ...DECK_MEDIUM,
   'Mount Rushmore', 'Hoover Dam', 'Grand Canyon', 'Pentagon', 'Alamo', 'Times Square', 'Capitol building', 'Alcatraz',
   'Old Faithful', 'Great Wall', 'Kennedy Space Center rocket', 'cornucopia', 'New Year’s ball drop', 'Michelin Man',
   'Mercedes logo', 'Shell logo', 'sewing machine', 'typewriter', 'vending machine', 'cash register', 'roller coaster',
@@ -316,7 +345,9 @@ export function uniquePrompts(words: readonly string[]): string[] {
 export function wordsFor(packId: string, custom: string[] = []): string[] {
   if (packId === CUSTOM_ID) return custom;
   // Everyday things starts with the easy household words too.
-  if (packId === EVERYDAY_ID) return uniquePrompts([...HOME_EASY, ...EVERYDAY.words, ...(EXTRA_SKETCH_WORDS[EVERYDAY_ID] ?? [])]);
+  if (packId === EVERYDAY_ID) {
+    return uniquePrompts([...HOME_EASY, ...DECK_SIMPLE, ...EVERYDAY.words, ...DECK_EASY, ...DECK_MEDIUM, ...(EXTRA_SKETCH_WORDS[EVERYDAY_ID] ?? [])]);
+  }
   const fromPack = (pack: WordPack) => [
     ...pack.words.filter((word) => !HARD_TO_DRAW.has(word)),
     ...(EXTRA_SKETCH_WORDS[pack.id] ?? []),

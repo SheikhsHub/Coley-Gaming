@@ -34,7 +34,7 @@ export const isLetter = (ch: string) => ch >= 'A' && ch <= 'Z';
 export const normPhrase = (p: string) => p.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 export type LbPhase = 'ready' | 'play' | 'paused' | 'solve' | 'solved' | 'dead' | 'done';
-export type LbSound = 'startup' | 'letter' | 'drain' | 'lowbatt' | 'phonedead' | 'charge' | 'buzz' | 'wrong' | 'lockout' | 'stamp' | 'whoosh' | 'drumroll';
+export type LbSound = 'startup' | 'letter' | 'drain' | 'lowbatt' | 'phonedead' | 'charge' | 'buzz' | 'wrong' | 'lockout' | 'stamp' | 'whoosh' | 'drumroll' | 'chime';
 
 export interface LbTimer {
   total: number;
@@ -302,7 +302,7 @@ export function act(state: LbState, a: LbAction, ctx: LbCtx): LbResult {
       award(who, v, `solved ${s.cat}`);
       track(who, true);
       s = { ...s, timer: tStop(s.timer, now), res: { who, v }, called: ABC.split(''), phase: 'solved' };
-      sounds.push('charge');
+      sounds.push('chime');
       return done();
     }
     case 'wrong': {

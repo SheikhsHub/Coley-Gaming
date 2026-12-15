@@ -320,3 +320,7 @@ html body .mv-splash {
   border-radius: var(--h-radius);
   box-shadow: none;
 }
+
+/* Dominoes: padding in % is measured against a tile's width, and a sideways tile is twice as wide,
+   so its pips came out smaller. Halve the padding on sideways tiles so every pip is the same size. */
+html body .dm-tile.lying .dm-half { padding: 5.5%; }

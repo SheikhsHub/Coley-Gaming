@@ -130,8 +130,8 @@ export function play(name: SoundName, gameId?: string): void {
       tone(a, WIN_NOTES[theme][0]! / 2, t + 0.345, 0.56, 'sine', 0.12, 0.035);
       break;
     case 'good':
-      tone(a, 330, t, 0.19, 'triangle', 0.085, 0.018);
-      tone(a, 495, t + 0.075, 0.25, 'sine', 0.11, 0.02);
+      // Every right answer in the suite sounds the same: the bright chime.
+      chimeAt(a, t);
       break;
     case 'close':
       tone(a, 392, t, 0.14, 'sine', 0.10, 0.018);
@@ -177,7 +177,10 @@ export function playChime(): void {
   if (mutedNow || (typeof document !== 'undefined' && document.hidden)) return;
   const a = audio();
   if (!a) return;
-  const t = a.currentTime;
+  chimeAt(a, a.currentTime);
+}
+
+function chimeAt(a: AudioContext, t: number): void {
   [784, 988, 1175, 1568].forEach((f, i) => tone(a, f, t + i * 0.07, i === 3 ? 0.6 : 0.22, 'triangle', 0.09, 0.006));
   [2349, 3136].forEach((f, i) => tone(a, f, t + 0.26 + i * 0.06, 0.35, 'sine', 0.03, 0.004));
   tone(a, 392, t + 0.2, 0.5, 'sine', 0.08, 0.02);

@@ -10,7 +10,7 @@ import { RIDDLES } from './riddles';
 import { LINE_MULT, atOf, baseOf, canMove, isSphinx, isSudden, riddleOf, riddleRules, type RiddleLevel, type RiddleResult } from './rules';
 
 export function soundFor(e: GameEvent): SoundName | null {
-  return e.kind === 'miss' ? 'timeout' : e.kind === 'line' ? 'move' : e.kind === 'solved' ? 'capture' : e.kind === 'win' ? 'win' : null;
+  return e.kind === 'miss' ? 'timeout' : e.kind === 'line' ? 'move' : e.kind === 'solved' ? 'good' : e.kind === 'win' ? 'win' : null;
 }
 
 export function RiddleScreen({

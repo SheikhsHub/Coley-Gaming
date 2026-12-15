@@ -12,7 +12,7 @@ import { LBR_SOLVE_MS, lowBatteryRoomRules, redactLowBattery, turnMs } from './r
 import { loadSeen, remember } from './history';
 
 const SHAPES = ['◆', '●', '▲'];
-const SOUNDS = new Set<string>(['startup', 'letter', 'drain', 'lowbatt', 'phonedead', 'charge', 'buzz', 'wrong', 'lockout', 'stamp', 'whoosh', 'drumroll']);
+const SOUNDS = new Set<string>(['chime', 'startup', 'letter', 'drain', 'lowbatt', 'phonedead', 'charge', 'buzz', 'wrong', 'lockout', 'stamp', 'whoosh', 'drumroll']);
 
 /** Low Battery in a room: the computer is the Game Master; this is one player's phone. */
 export function LowBatteryRoomScreen({

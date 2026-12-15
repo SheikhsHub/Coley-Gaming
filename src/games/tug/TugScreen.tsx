@@ -9,7 +9,7 @@ import { useGame, type OnlineHandle } from '../../online/useGame';
 import { LINE, PUZZLES, atOf, canMove, puzzleOf, tugRules, typeTitle, type TugKinds, type TugLevel, type TugResult } from './rules';
 
 export function soundFor(e: GameEvent): SoundName | null {
-  return e.kind === 'miss' ? 'timeout' : e.kind === 'pull' ? 'capture' : e.kind === 'win' ? 'win' : null;
+  return e.kind === 'miss' ? 'timeout' : e.kind === 'pull' ? 'good' : e.kind === 'win' ? 'win' : null;
 }
 
 const ASK: Record<string, string> = {

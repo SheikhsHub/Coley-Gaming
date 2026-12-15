@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { isMuted, setMuted } from '../../ui/sound';
+import { isMuted, playChime, setMuted } from '../../ui/sound';
 import { GLYPHS } from './glyphs';
 import { LEVELS, RH_PUZZLES } from './puzzles';
 import { MAX_ASSUMPTIONS, commit, entangled, nextPuzzle, puzzleOf, reshuffle, start, type Progress, type RhState, type Verdict } from './game';
@@ -155,7 +155,8 @@ export function RedHerringScreen({ onExit }: { onExit: () => void }) {
     setS(state);
     setBanner(say(verdict));
     if (verdict.kind === 'link') {
-      tone('solve');
+      // Same chime as every right answer in the suite.
+      playChime();
       setPicked([]);
     } else {
       tone(verdict.kind === 'bait' ? 'bait' : 'thud');

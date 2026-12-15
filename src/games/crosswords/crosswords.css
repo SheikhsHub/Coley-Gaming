@@ -97,3 +97,22 @@
 .cw-clue small { display: block; margin-top: 2px; font-weight: 800; color: var(--h-ink, #25242a); letter-spacing: 0.04em; }
 html body .cw-entry .primary { flex: 0 0 auto; width: auto; min-width: 96px; padding: 0 20px; }
 html body .cw-entry input { flex: 1 1 auto; width: auto; }
+
+/* The stadium wave: each letter of a fresh word rises in turn, flashes butter yellow then soft pink, and settles. */
+.cw-cell.wave { animation: cw-wave 0.9s cubic-bezier(0.3, 0.7, 0.4, 1) both; animation-delay: calc(var(--i, 0) * 70ms); z-index: 1; }
+.cw-cell.wave.revealed { animation-name: cw-wave-quiet; }
+@keyframes cw-wave {
+  0% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-38%) scale(1.12); background: #f9e3a1; box-shadow: 0 6px 10px rgba(37, 36, 42, 0.18); }
+  60% { transform: translateY(4%) scale(0.98); background: #f8d3e1; }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes cw-wave-quiet {
+  0% { transform: translateY(0); }
+  40% { transform: translateY(-20%); }
+  100% { transform: translateY(0); }
+}
+.cw-finish { margin: 6px 0 0; font-weight: 700; }
+.cw-finish b { font-variant-numeric: tabular-nums; }
+.cw-meta { font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .cw-cell.wave { animation: none; } }

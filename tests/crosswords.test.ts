@@ -37,13 +37,13 @@ describe('Crosswise puzzles', () => {
     expect(crossPuzzle('nope')).toBe('random');
   });
 
-  it('keeps every board phone-sized with 18 to 20 clues and no stray words', () => {
+  it('keeps every board 11 by 11 or smaller with 12 to 16 clues and no stray words', () => {
     expect(CROSS_PUZZLES.length).toBeGreaterThanOrEqual(15);
     for (const p of CROSS_PUZZLES) {
-      expect(p.entries.length, p.id).toBeGreaterThanOrEqual(18);
-      expect(p.entries.length, p.id).toBeLessThanOrEqual(20);
-      expect(p.grid[0]!.length, p.id).toBeLessThanOrEqual(16);
-      expect(p.grid.length, p.id).toBeLessThanOrEqual(16);
+      expect(p.entries.length, p.id).toBeGreaterThanOrEqual(12);
+      expect(p.entries.length, p.id).toBeLessThanOrEqual(16);
+      expect(p.grid[0]!.length, p.id).toBeLessThanOrEqual(11);
+      expect(p.grid.length, p.id).toBeLessThanOrEqual(11);
       const starts = new Map(entriesOf(p).map((e) => [`${e.x},${e.y},${e.dir}`, e.answer]));
       const W = p.grid[0]!.length;
       const H = p.grid.length;

@@ -12,7 +12,7 @@ import type { GsQuestion } from './questions';
 import { GS_LV, GS_TYPES, eligible, half, type GsLevelMode, type GsSound } from './rules';
 import { answerMs, canMove, grammarRoomRules, redactGrammar, turnMs } from './room';
 
-const GS_SOUND: Record<GsSound, LbSound> = { reveal: 'whoosh', buzz: 'buzz', correct: 'stamp', wrong: 'wrong', cash: 'charge', fanfare: 'startup', lockout: 'lockout', drumroll: 'drumroll', level: 'letter' };
+const GS_SOUND: Record<GsSound, LbSound> = { reveal: 'whoosh', buzz: 'buzz', correct: 'chime', wrong: 'wrong', cash: 'charge', fanfare: 'startup', lockout: 'lockout', drumroll: 'drumroll', level: 'letter' };
 const SHAPES = ['◆', '●', '▲'];
 const typeOf = (id: string) => GS_TYPES.find((t) => t.id === id)!;
 

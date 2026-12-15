@@ -4,16 +4,29 @@ import type { SeatController } from '../../engine/session';
 import { ResultPanel, TurnTimer, seatStyle, useNewMatch } from '../../ui/GameChrome';
 import { Icon } from '../../ui/Icon';
 import { colourHex, type PlayerProfile } from '../../ui/players';
-import type { SoundName } from '../../ui/sound';
+import { playChime, type SoundName } from '../../ui/sound';
 import { useGame, type OnlineHandle } from '../../online/useGame';
 import { REVEALED, atOf, canMove, cellsOf, clean, crossWordsRules, entriesOf, openCount, puzzleOf, shownLetters, type Entry } from './rules';
 import './crosswords.css';
 
 export function soundFor(e: GameEvent): SoundName | null {
-  return e.kind === 'found' ? 'capture' : e.kind === 'miss' ? 'timeout' : e.kind === 'win' ? 'win' : null;
+  // A found word plays the suite's chime with its wave (see the screen), so no extra sound here.
+  return e.kind === 'miss' ? 'timeout' : e.kind === 'win' ? 'win' : null;
 }
 
 const key = (x: number, y: number) => y * 1000 + x;
+const BEST_KEY = 'allhere.crosswise.best';
+const clock = (ms: number) => {
+  const t = Math.max(0, Math.round(ms / 1000));
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+};
+function readBest(): Record<string, number> {
+  try {
+    return JSON.parse(localStorage.getItem(BEST_KEY) ?? '{}') as Record<string, number>;
+  } catch {
+    return {};
+  }
+}
 
 export function CrossWordsScreen({
   profiles,
@@ -45,10 +58,62 @@ export function CrossWordsScreen({
   const [sel, setSel] = useState<number | null>(null);
   const [drafts, setDrafts] = useState<Record<number, string>>({});
   const input = useRef<HTMLInputElement>(null);
+  // The finish clock: starts with the board, stops when the last word falls.
+  const [startedAt, setStartedAt] = useState(() => Date.now());
+  const [now, setNow] = useState(() => Date.now());
+  const [finish, setFinish] = useState<{ ms: number; best: number; record: boolean } | null>(null);
   useNewMatch(over, () => {
     setSel(null);
     setDrafts({});
+    setStartedAt(Date.now());
+    setFinish(null);
   });
+  useEffect(() => {
+    if (over) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [over]);
+  useEffect(() => {
+    if (!over || finish) return;
+    const ms = Date.now() - startedAt;
+    const bests = readBest();
+    const prev = bests[p.id];
+    const record = prev === undefined || ms < prev;
+    if (record) {
+      try {
+        localStorage.setItem(BEST_KEY, JSON.stringify({ ...bests, [p.id]: ms }));
+      } catch {
+        /* storage blocked */
+      }
+    }
+    setFinish({ ms, best: record ? ms : prev!, record: record && prev !== undefined });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [over]);
+  const best = readBest()[p.id];
+
+  // The stadium wave: when a word falls, its letters rise one after another and settle.
+  const prevSolved = useRef(s.solved);
+  const [waves, setWaves] = useState<Map<number, 'found' | 'revealed'>>(new Map());
+  useEffect(() => {
+    const before = prevSolved.current;
+    prevSolved.current = s.solved;
+    if (before.length !== s.solved.length) return;
+    const fresh = new Map<number, 'found' | 'revealed'>();
+    s.solved.forEach((by, i) => {
+      if (by !== null && before[i] === null) fresh.set(i, by === REVEALED ? 'revealed' : 'found');
+    });
+    if (!fresh.size) return;
+    if ([...fresh.values()].includes('found')) playChime();
+    setWaves((w) => new Map([...w, ...fresh]));
+    const t = setTimeout(() => setWaves((w) => {
+      const next = new Map(w);
+      fresh.forEach((_, i) => next.delete(i));
+      return next;
+    }), 1500);
+    return () => clearTimeout(t);
+  }, [s.solved]);
+  const waveAt = new Map<number, { i: number; kind: 'found' | 'revealed' }>();
+  waves.forEach((kind, e) => cellsOf(entries[e]!).forEach(([x, y], i) => waveAt.set(key(x, y), { i, kind })));
 
   const humans = seats.flatMap((c, i) => (c.kind === 'human' ? [i] : []));
   const actor: Seat | null = online ? (canMove(s, online.mySeat) ? online.mySeat : null) : game.isHumanTurn && game.seat !== null ? game.seat : null;
@@ -167,10 +232,17 @@ export function CrossWordsScreen({
       </p>
       <ResultPanel status={game.session.status} profiles={profiles} onAgain={game.restart ? () => game.restart?.() : undefined} onExit={onExit}>
         <p className="result-sub">{profiles.map((pr, i) => `${pr.name} ${s.scores[i]}`).join(' · ')}</p>
+        {finish && (
+          <p className="cw-finish">
+            {finish.record ? 'New best! ' : ''}Finished in <b>{clock(finish.ms)}</b>
+            {!finish.record && ` · Best ${clock(finish.best)}`}
+          </p>
+        )}
       </ResultPanel>
 
       <p className="cw-meta">
-        {p.title} · {done} of {entries.length} words
+        {p.title} · {done} of {entries.length} words · {clock((over && finish ? finish.ms : now - startedAt))}
+        {best !== undefined && ` · best ${clock(best)}`}
       </p>
       <div className="cw-grid" style={{ '--cols': width } as CSSProperties} role="grid" aria-label={`${p.title} crossword`}>
         {p.grid.flatMap((row, y) =>
@@ -179,8 +251,9 @@ export function CrossWordsScreen({
             if (ch === '#') return <span key={k} className="cw-block" aria-hidden />;
             const letter = shown.get(k) ?? typedAt.get(k) ?? '';
             const by = solverOf.get(k);
-            const style = by !== undefined ? ({ '--fill': colourHex(profiles[by]!.colour) } as CSSProperties) : undefined;
-            const cls = ['cw-cell', shown.has(k) ? (by !== undefined ? 'solved' : 'revealed') : typedAt.has(k) ? 'typed' : '', selCells.has(k) ? 'sel' : ''].join(' ');
+            const wave = waveAt.get(k);
+            const style = { ...(by !== undefined ? { '--fill': colourHex(profiles[by]!.colour) } : {}), ...(wave ? { '--i': wave.i } : {}) } as CSSProperties;
+            const cls = ['cw-cell', shown.has(k) ? (by !== undefined ? 'solved' : 'revealed') : typedAt.has(k) ? 'typed' : '', selCells.has(k) ? 'sel' : '', wave ? `wave ${wave.kind}` : ''].join(' ');
             return (
               <button key={k} className={cls} style={style} onClick={() => tapCell(x, y)} aria-label={`Row ${y + 1}, column ${x + 1}${letter ? `, ${letter}` : ''}`}>
                 {numbers.has(k) && <i>{numbers.get(k)}</i>}

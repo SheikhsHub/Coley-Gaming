@@ -3,7 +3,7 @@
  * (code/arcade/audio.js) and Party Pack sounds (code/party-pack/pp-audio.js). No audio files.
  * Honors Porchlight's mute switch.
  */
-import { isMuted } from '../../ui/sound';
+import { isMuted, playChime } from '../../ui/sound';
 import type { LbSound } from './rules';
 
 let ctx: AudioContext | null = null;
@@ -75,6 +75,8 @@ const S: Record<LbSound, (t: number) => void> = {
   drumroll: (t) => { for (let i = 0; i < 18; i++) noise(t + i * 0.055, 0.05, 900, 500, 1, 0.08 + i * 0.006); tone('sine', 90, 40, t + 1.0, 0.4, 0.6); },
   startup: (t) => { [262, 330, 392, 523, 659].forEach((f, i) => tone('triangle', f, 0, t + i * 0.08, 0.5, 0.12)); tone('sine', 1046, 0, t + 0.45, 0.8, 0.06); },
   // Party Pack
+  // A right answer: the suite's shared chime.
+  chime: () => playChime(),
   stamp: (t) => { ppNoise(t, 0.09, 700, 0.7, 0.55, 'lowpass'); tone('sine', 110, 55, t, 0.18, 0.45); },
   letter: (t) => { tone('sine', 1319, 0, t, 0.25, 0.16); tone('sine', 1976, 0, t + 0.05, 0.3, 0.06); },
   drain: (t) => { tone('sine', 880, 220, t, 0.55, 0.18); tone('square', 440, 110, t + 0.05, 0.5, 0.05); ppNoise(t + 0.4, 0.2, 200, 0.5, 0.2, 'lowpass'); },

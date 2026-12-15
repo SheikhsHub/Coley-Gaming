@@ -11,8 +11,9 @@ import { HIDDEN, MAX_MISSES, hangmanRules, pattern } from './rules';
 export function soundFor(e: GameEvent): SoundName | null {
   switch (e.kind) {
     case 'hit':
-    case 'solved':
       return 'capture';
+    case 'solved':
+      return 'good';
     case 'miss':
     case 'wrong':
       return 'timeout';

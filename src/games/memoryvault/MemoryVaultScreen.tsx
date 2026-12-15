@@ -12,7 +12,7 @@ import { MV_TIER, MV_TYPES, act, answerOf, catTitle, createState, picSrc, recove
 const SHAPES = ['◆', '●', '▲'];
 const BUZZ_KEYS = ['a', 'l', 'j'];
 /** The original arcade sounds, played with the Party Pack synth. */
-export const MV_SOUND: Record<MvSound, LbSound> = { whoosh: 'whoosh', rewind: 'drain', buzz: 'buzz', correct: 'stamp', wrong: 'wrong', drumroll: 'drumroll', fanfare: 'startup' };
+export const MV_SOUND: Record<MvSound, LbSound> = { whoosh: 'whoosh', rewind: 'drain', buzz: 'buzz', correct: 'chime', wrong: 'wrong', drumroll: 'drumroll', fanfare: 'startup' };
 const play = (names: MvSound[]) => playLb(names.map((n) => MV_SOUND[n]));
 
 export function MemoryVaultScreen({

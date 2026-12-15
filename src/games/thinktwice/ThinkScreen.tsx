@@ -9,7 +9,7 @@ import { useGame, type OnlineHandle } from '../../online/useGame';
 import { PUZZLES, canMove, choicesOf, isLast, isSudden, puzzleOf, thinkRules, valueOf, type ThinkResult } from './rules';
 
 export function soundFor(e: GameEvent): SoundName | null {
-  return e.kind === 'miss' ? 'timeout' : e.kind === 'solved' ? 'capture' : e.kind === 'win' ? 'win' : null;
+  return e.kind === 'miss' ? 'timeout' : e.kind === 'solved' ? 'good' : e.kind === 'win' ? 'win' : null;
 }
 
 /** The puzzle art is a generated SVG string; show it as an image so nothing in it can run. */

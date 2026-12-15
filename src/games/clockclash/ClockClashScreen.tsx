@@ -10,7 +10,7 @@ import { PACKS } from './packs';
 import { WRONG_MS, atOf, cardOf, clockRules, packOf, type PackChoice, type RoundResult } from './rules';
 
 export function soundFor(e: GameEvent): SoundName | null {
-  return e.kind === 'right' ? 'move' : e.kind === 'wrong' ? 'timeout' : e.kind === 'out' ? 'explosion' : e.kind === 'round' ? 'capture' : e.kind === 'win' ? 'win' : null;
+  return e.kind === 'right' ? 'good' : e.kind === 'wrong' ? 'timeout' : e.kind === 'out' ? 'explosion' : e.kind === 'round' ? 'capture' : e.kind === 'win' ? 'win' : null;
 }
 
 const secs = (ms: number) => (ms >= 10_000 ? String(Math.ceil(ms / 1000)) : (Math.max(0, ms) / 1000).toFixed(1));

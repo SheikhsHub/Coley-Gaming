@@ -10,7 +10,7 @@ import { PUZZLES } from './puzzles';
 import { atOf, boardOf, canMove, hiddenLinkRules, isSudden, lastGroup, puzzleOf, tileText, type PuzzleResult } from './rules';
 
 export function soundFor(e: GameEvent): SoundName | null {
-  return e.kind === 'found' || e.kind === 'linked' ? 'capture' : e.kind === 'miss' ? 'timeout' : e.kind === 'win' ? 'win' : null;
+  return e.kind === 'found' || e.kind === 'linked' ? 'good' : e.kind === 'miss' ? 'timeout' : e.kind === 'win' ? 'win' : null;
 }
 
 export function HiddenLinkScreen({

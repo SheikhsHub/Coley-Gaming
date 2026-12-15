@@ -761,7 +761,7 @@ var MINES_PER_REGION = {
 	nine: 1,
 	grid: 2
 };
-function createState$21(players, mineMap) {
+function createState$22(players, mineMap) {
 	const mode = players === 2 ? "nine" : "grid";
 	return {
 		mode,
@@ -816,7 +816,7 @@ function gridFourAt(cells, cell) {
 	}
 	return null;
 }
-function legalMoves$17(s) {
+function legalMoves$18(s) {
 	if (s.result.kind !== "playing") return [];
 	const out = [];
 	if (s.mode === "grid") {
@@ -846,7 +846,7 @@ function advanceTurn(s, events) {
 	}
 	s.turn = seat;
 }
-function settle$3(s) {
+function settle$4(s) {
 	if (s.mode === "grid") {
 		if (s.cells.every((c) => c !== null)) s.result = { kind: "draw" };
 		return;
@@ -887,10 +887,10 @@ function clone$1(s) {
 		mines: s.mines.slice()
 	};
 }
-function applyMove$23(state, seat, cell, rng) {
+function applyMove$24(state, seat, cell, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	if (!legalMoves$17(state).includes(cell)) throw new Error(`illegal move ${cell}`);
+	if (!legalMoves$18(state).includes(cell)) throw new Error(`illegal move ${cell}`);
 	const s = clone$1(state);
 	const events = [{
 		kind: "place",
@@ -924,21 +924,21 @@ function applyMove$23(state, seat, cell, rng) {
 				board: b
 			});
 		}
-		settle$3(s);
+		settle$4(s);
 	} else {
 		const w = gridFourAt(s.cells, cell);
 		if (w !== null) s.result = {
 			kind: "won",
 			winners: [w]
 		};
-		else settle$3(s);
+		else settle$4(s);
 	}
 	if (s.result.kind === "playing") {
 		setForced(s, cell);
 		advanceTurn(s, events);
-		if (legalMoves$17(s).length === 0) {
+		if (legalMoves$18(s).length === 0) {
 			s.forced = null;
-			if (legalMoves$17(s).length === 0) s.result = { kind: "draw" };
+			if (legalMoves$18(s).length === 0) s.result = { kind: "draw" };
 		}
 	}
 	if (s.result.kind === "won") events.push({
@@ -950,7 +950,7 @@ function applyMove$23(state, seat, cell, rng) {
 		events
 	};
 }
-function onTimeout$20(state, seat) {
+function onTimeout$21(state, seat) {
 	if (seat !== state.turn) return {
 		state,
 		events: []
@@ -1032,8 +1032,8 @@ function scoreMove(s, cell, seat) {
 	score += local === 4 ? 15 : local % 2 === 0 ? 8 : 0;
 	return score;
 }
-function chooseMove$18(s, seat, level, rng) {
-	const moves = legalMoves$17(s);
+function chooseMove$19(s, seat, level, rng) {
+	const moves = legalMoves$18(s);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") return moves.find((m) => wouldWinGame(s, m, seat)) ?? moves[randomInt(rng, moves.length)];
 	const ranked = moves.map((move) => ({
@@ -1046,11 +1046,11 @@ function chooseMove$18(s, seat, level, rng) {
 		return tied[randomInt(rng, tied.length)].move;
 	}
 	return ranked.slice(0, 10).map(({ move, score }) => {
-		const after = applyMove$23({
+		const after = applyMove$24({
 			...s,
 			mines: []
 		}, seat, move, rng).state;
-		const replies = after.result.kind === "playing" ? legalMoves$17(after) : [];
+		const replies = after.result.kind === "playing" ? legalMoves$18(after) : [];
 		return {
 			move,
 			score: score - Math.max(0, ...replies.map((reply) => scoreMove(after, reply, after.turn))) * .55
@@ -1063,14 +1063,14 @@ var utttRules = {
 	maxPlayers: 4,
 	setup: (players, _options, rng) => {
 		const mode = players === 2 ? "nine" : "grid";
-		return createState$21(players, placeBalancedMines(mineRegions(mode), MINES_PER_REGION[mode], rng).cells);
+		return createState$22(players, placeBalancedMines(mineRegions(mode), MINES_PER_REGION[mode], rng).cells);
 	},
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => seat === s.turn ? legalMoves$17(s) : [],
-	applyMove: applyMove$23,
-	onTimeout: onTimeout$20,
+	legalMoves: (s, seat) => seat === s.turn ? legalMoves$18(s) : [],
+	applyMove: applyMove$24,
+	onTimeout: onTimeout$21,
 	status: (s) => s.result,
-	chooseMove: chooseMove$18
+	chooseMove: chooseMove$19
 };
 // src/games/checkers/rules.ts
 function checkersVariant(value) {
@@ -1104,7 +1104,7 @@ function randomPlant(seat, rng) {
 }
 /** Seats still to plant. */
 var toPlant = (s) => s.phase === "plant" ? [0, 1].filter((seat) => s.planted[seat].length < 2) : [];
-function createState$20(variant) {
+function createState$21(variant) {
 	const board = Array(64).fill(null);
 	for (let sq = 0; sq < 64; sq++) {
 		if (!isDark(sq)) continue;
@@ -1232,7 +1232,7 @@ function stepsFrom(board, from, flying = false) {
 	}
 	return out;
 }
-function legalMoves$16(s, seat = s.turn) {
+function legalMoves$17(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || s.phase !== "play" || seat !== s.turn) return [];
 	const mine = [];
 	for (let sq = 0; sq < 64; sq++) if (s.board[sq]?.seat === seat) mine.push(sq);
@@ -1279,7 +1279,7 @@ function finishTurn(s, mover, events) {
 		winners: [mover]
 	};
 	else if (s.pliesSinceCapture >= 80) s.result = { kind: "draw" };
-	else if (legalMoves$16(s).length === 0 && availableHuffs(s, next).length === 0) s.result = {
+	else if (legalMoves$17(s).length === 0 && availableHuffs(s, next).length === 0) s.result = {
 		kind: "won",
 		winners: [mover]
 	};
@@ -1365,7 +1365,7 @@ function huff(state, seat, square) {
 		kind: "won",
 		winners: [seat]
 	};
-	else if (legalMoves$16(s).length === 0) s.result = {
+	else if (legalMoves$17(s).length === 0) s.result = {
 		kind: "won",
 		winners: [1 - seat]
 	};
@@ -1378,7 +1378,7 @@ function huff(state, seat, square) {
 		events
 	};
 }
-function applyMove$22(state, seat, move, _rng) {
+function applyMove$23(state, seat, move, _rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (!move || typeof move !== "object") throw new Error("illegal move");
 	if (isPlant(move)) return plant(state, seat, move);
@@ -1388,7 +1388,7 @@ function applyMove$22(state, seat, move, _rng) {
 		if (move.kind !== "huff") throw new Error("illegal move");
 		return huff(state, seat, move.square);
 	}
-	const legal = legalMoves$16(state).find((m) => sameMove$1(m, move));
+	const legal = legalMoves$17(state).find((m) => sameMove$1(m, move));
 	if (!legal) throw new Error("illegal move");
 	const { s, events } = moveCore(state, seat, legal);
 	const to = legal.path[legal.path.length - 1];
@@ -1427,7 +1427,7 @@ function applyMove$22(state, seat, move, _rng) {
 		events
 	};
 }
-function onTimeout$19(state, seat) {
+function onTimeout$20(state, seat) {
 	if (state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1470,7 +1470,7 @@ function search$2(s, depth, alpha, beta, me) {
 		if (after.result.kind === "won") return after.result.winners.includes(me) ? 1e5 + depth : -1e5 - depth;
 		return search$2(after, depth, alpha, beta, me);
 	}
-	const moves = legalMoves$16(s);
+	const moves = legalMoves$17(s);
 	if (moves.length === 0) return s.turn === me ? -1e5 - depth : 1e5 + depth;
 	if (depth === 0) return evaluate$2(s.board, me);
 	const maximizing = s.turn === me;
@@ -1497,17 +1497,17 @@ function exposed(s, seat, m) {
 	next.turn = (seat + 1) % 2;
 	next.shielded = [null, null];
 	const to = m.path[m.path.length - 1];
-	return legalMoves$16(next).some((r) => r.captures.includes(to));
+	return legalMoves$17(next).some((r) => r.captures.includes(to));
 }
 function chooseHuff(s, seat) {
 	const moves = availableHuffs(s, seat);
 	return moves.find((move) => s.board[move.square]?.king) ?? moves[0];
 }
-function chooseMove$17(s, seat, level, rng) {
+function chooseMove$18(s, seat, level, rng) {
 	if (s.phase === "plant") return randomPlant(seat, rng);
 	const penalty = chooseHuff(s, seat);
 	if (penalty) return penalty;
-	const moves = legalMoves$16(s, seat);
+	const moves = legalMoves$17(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	let pick;
 	if (level === "simple") {
@@ -1539,18 +1539,18 @@ var checkersRules = {
 	id: "checkers",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: (_players, options) => createState$20(options.variant),
+	setup: (_players, options) => createState$21(options.variant),
 	currentSeat: (s) => s.result.kind !== "playing" ? null : s.phase === "plant" ? toPlant(s)[0] ?? null : s.turn,
 	canMove: (s, seat) => s.result.kind === "playing" && (s.phase === "plant" ? toPlant(s).includes(seat) : s.turn === seat),
 	legalMoves: (s, seat) => s.phase === "plant" ? toPlant(s).includes(seat) ? [{
 		kind: "plant",
 		squares: plantSquares(seat).slice(0, 2)
-	}] : [] : [...availableHuffs(s, seat), ...legalMoves$16(s, seat)],
+	}] : [] : [...availableHuffs(s, seat), ...legalMoves$17(s, seat)],
 	turnKey: (s) => s.variant === "kitchen" ? String(s.turn) : void 0,
-	applyMove: applyMove$22,
-	onTimeout: onTimeout$19,
+	applyMove: applyMove$23,
+	onTimeout: onTimeout$20,
 	status: (s) => s.result,
-	chooseMove: chooseMove$17
+	chooseMove: chooseMove$18
 };
 var MILLS = (() => {
 	const m = [];
@@ -1592,7 +1592,7 @@ var ADJ = (() => {
 	}
 	return adj;
 })();
-function createState$19() {
+function createState$20() {
 	return {
 		points: Array(24).fill(null),
 		inHand: [9, 9],
@@ -1639,7 +1639,7 @@ function makesMill(points, seat, from, to) {
 	next[to] = seat;
 	return inMill(next, to);
 }
-function legalMoves$15(s, seat = s.turn) {
+function legalMoves$16(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	const out = [];
 	for (const [from, to] of baseMoves(s, seat)) {
@@ -1686,22 +1686,22 @@ function rawApply(state, seat, move) {
 	s.turn = 1 - seat;
 	return s;
 }
-function settle$2(s, mover) {
+function settle$3(s, mover) {
 	const opp = 1 - mover;
 	if (onBoard(s, opp) + s.inHand[opp] < 3) s.result = {
 		kind: "won",
 		winners: [mover]
 	};
-	else if (legalMoves$15(s, opp).length === 0) s.result = {
+	else if (legalMoves$16(s, opp).length === 0) s.result = {
 		kind: "won",
 		winners: [mover]
 	};
 	else if (s.pliesSinceRemoval >= 100) s.result = { kind: "draw" };
 }
-function applyMove$21(state, seat, move) {
+function applyMove$22(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	if (!legalMoves$15(state).some((m) => sameMove(m, move))) throw new Error("illegal move");
+	if (!legalMoves$16(state).some((m) => sameMove(m, move))) throw new Error("illegal move");
 	const s = rawApply(state, seat, move);
 	const events = [{
 		kind: move.from === null ? "place" : "move",
@@ -1718,7 +1718,7 @@ function applyMove$21(state, seat, move) {
 		seat,
 		point: move.remove
 	});
-	settle$2(s, seat);
+	settle$3(s, seat);
 	if (s.result.kind === "won") events.push({
 		kind: "win",
 		winners: s.result.winners
@@ -1728,7 +1728,7 @@ function applyMove$21(state, seat, move) {
 		events
 	};
 }
-function onTimeout$18(state, seat) {
+function onTimeout$19(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1738,7 +1738,7 @@ function onTimeout$18(state, seat) {
 		turn: 1 - seat,
 		pliesSinceRemoval: state.pliesSinceRemoval + 1
 	};
-	if (legalMoves$15(s).length === 0) s.result = {
+	if (legalMoves$16(s).length === 0) s.result = {
 		kind: "won",
 		winners: [seat]
 	};
@@ -1749,7 +1749,7 @@ function onTimeout$18(state, seat) {
 }
 /** Moves that make a mill right now. */
 function millMoves(s, seat) {
-	return legalMoves$15(s, seat).filter((m) => makesMill(s.points, seat, m.from, m.to));
+	return legalMoves$16(s, seat).filter((m) => makesMill(s.points, seat, m.from, m.to));
 }
 function evaluate$1(s, me) {
 	if (s.result.kind === "won") return s.result.winners[0] === me ? 1e5 : -1e5;
@@ -1769,12 +1769,12 @@ function evaluate$1(s, me) {
 }
 function search$1(s, depth, alpha, beta, me) {
 	if (depth === 0 || s.result.kind !== "playing") return evaluate$1(s, me);
-	const moves = legalMoves$15(s);
+	const moves = legalMoves$16(s);
 	const maximizing = s.turn === me;
 	let best = maximizing ? -1e400 : 1e400;
 	for (const m of moves) {
 		const next = rawApply(s, s.turn, m);
-		settle$2(next, s.turn);
+		settle$3(next, s.turn);
 		const v = search$1(next, depth - 1, alpha, beta, me);
 		if (maximizing) {
 			best = Math.max(best, v);
@@ -1787,8 +1787,8 @@ function search$1(s, depth, alpha, beta, me) {
 	}
 	return best;
 }
-function chooseMove$16(s, seat, level, rng) {
-	const moves = legalMoves$15(s, seat);
+function chooseMove$17(s, seat, level, rng) {
+	const moves = legalMoves$16(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") {
 		const mills = millMoves(s, seat);
@@ -1800,7 +1800,7 @@ function chooseMove$16(s, seat, level, rng) {
 	const depth = phaseOf(s, seat) === "flying" || phaseOf(s, 1 - seat) === "flying" ? 2 : level === "expert" ? 4 : 3;
 	for (const m of moves) {
 		const next = rawApply(s, seat, m);
-		settle$2(next, seat);
+		settle$3(next, seat);
 		const v = search$1(next, depth - 1, -1e400, 1e400, seat) + (m.remove !== null ? 5 : 0);
 		if (v > best) {
 			best = v;
@@ -1813,15 +1813,15 @@ var morrisRules = {
 	id: "morris",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: () => createState$19(),
+	setup: () => createState$20(),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$15(s, seat),
-	applyMove: (s, seat, m) => applyMove$21(s, seat, m),
-	onTimeout: onTimeout$18,
+	legalMoves: (s, seat) => legalMoves$16(s, seat),
+	applyMove: (s, seat, m) => applyMove$22(s, seat, m),
+	onTimeout: onTimeout$19,
 	status: (s) => s.result,
-	chooseMove: chooseMove$16
+	chooseMove: chooseMove$17
 };
-function createState$18() {
+function createState$19() {
 	return {
 		cells: Array(42).fill(null),
 		turn: 0,
@@ -1835,7 +1835,7 @@ function dropCell(cells, col) {
 	for (let r = 5; r >= 0; r--) if (cells[r * 7 + col] === null) return r * 7 + col;
 	return -1;
 }
-function legalMoves$14(s, seat = s.turn) {
+function legalMoves$15(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	return Array.from({ length: 7 }, (_, c) => c).filter((c) => s.cells[c] === null);
 }
@@ -1866,7 +1866,7 @@ function lineThrough(cells, cell) {
 	}
 	return [];
 }
-function applyMove$20(state, seat, col) {
+function applyMove$21(state, seat, col) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!Number.isInteger(col) || col < 0 || col >= 7) throw new Error("bad column");
@@ -1906,7 +1906,7 @@ function applyMove$20(state, seat, col) {
 	};
 }
 /** Time ran out: the player loses that turn (brief default). */
-function onTimeout$17(state, seat) {
+function onTimeout$18(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1973,8 +1973,8 @@ function search(cells, turn, me, depth, alpha, beta) {
 	}
 	return best;
 }
-function chooseMove$15(s, seat, level, rng) {
-	const moves = legalMoves$14(s, seat);
+function chooseMove$16(s, seat, level, rng) {
+	const moves = legalMoves$15(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	const cells = s.cells.slice();
 	const wins = (col, who) => {
@@ -2007,16 +2007,16 @@ var fourRules = {
 	id: "four",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: () => createState$18(),
+	setup: () => createState$19(),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$14(s, seat),
-	applyMove: (s, seat, move) => applyMove$20(s, seat, move),
-	onTimeout: onTimeout$17,
+	legalMoves: (s, seat) => legalMoves$15(s, seat),
+	applyMove: (s, seat, move) => applyMove$21(s, seat, move),
+	onTimeout: onTimeout$18,
 	status: (s) => s.result,
-	chooseMove: chooseMove$15
+	chooseMove: chooseMove$16
 };
 // src/games/ttt/rules.ts
-function createState$17(players, variant = "classic") {
+function createState$18(players, variant = "classic") {
 	const v = players > 2 ? "modern" : variant;
 	const size = v === "classic" ? 3 : 6;
 	return {
@@ -2057,11 +2057,11 @@ function winLine(s, cells, cell) {
 	if (who === null || who === void 0) return [];
 	return lines(s.size, s.need).find((l) => l.includes(cell) && l.every((i) => cells[i] === who)) ?? [];
 }
-function legalMoves$13(s, seat = s.turn) {
+function legalMoves$14(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	return s.cells.flatMap((c, i) => c === null ? [i] : []);
 }
-function applyMove$19(state, seat, cell) {
+function applyMove$20(state, seat, cell) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	if (!Number.isInteger(cell) || cell < 0 || cell >= state.cells.length || state.cells[cell] !== null) throw new Error("That square is taken.");
@@ -2100,7 +2100,7 @@ function applyMove$19(state, seat, cell) {
 	};
 }
 /** Time ran out: the player loses that turn. */
-function onTimeout$16(state, seat) {
+function onTimeout$17(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -2151,8 +2151,8 @@ function cellValue(s, cell, me) {
 	}
 	return v;
 }
-function chooseMove$14(s, seat, level, rng) {
-	const moves = legalMoves$13(s, seat);
+function chooseMove$15(s, seat, level, rng) {
+	const moves = legalMoves$14(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	const pick = (xs) => xs[randomInt(rng, xs.length)];
 	const win = moves.filter((c) => wins(s, c, seat));
@@ -2207,13 +2207,13 @@ var tttRules = {
 	id: "ttt",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players, o) => createState$17(players, o?.variant ?? "classic"),
+	setup: (players, o) => createState$18(players, o?.variant ?? "classic"),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => legalMoves$13(s, seat),
-	applyMove: (s, seat, move) => applyMove$19(s, seat, move),
-	onTimeout: onTimeout$16,
+	legalMoves: (s, seat) => legalMoves$14(s, seat),
+	applyMove: (s, seat, move) => applyMove$20(s, seat, move),
+	onTimeout: onTimeout$17,
 	status: (s) => s.result,
-	chooseMove: chooseMove$14
+	chooseMove: chooseMove$15
 };
 /** Absolute squares where pieces cannot be captured: starts and stars. */
 var SAFE = /* @__PURE__ */ new Set([
@@ -2230,7 +2230,7 @@ var SAFE = /* @__PURE__ */ new Set([
 function armsFor(players) {
 	return players === 2 ? [0, 2] : Array.from({ length: players }, (_, i) => i);
 }
-function createState$16(players) {
+function createState$17(players) {
 	if (players < 2 || players > 4) throw new Error("Ludi needs 2–4 players");
 	return {
 		players,
@@ -2263,7 +2263,7 @@ function movable(s, seat) {
 	if (s.phase !== "move" || s.die === null || seat !== s.turn) return [];
 	return s.pieces[seat].flatMap((p, i) => target(p, s.die) !== null ? [i] : []);
 }
-function legalMoves$12(s, seat) {
+function legalMoves$13(s, seat) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
 	if (s.phase === "roll") return [{ kind: "roll" }];
 	return movable(s, seat).map((piece) => ({
@@ -2272,7 +2272,7 @@ function legalMoves$12(s, seat) {
 	}));
 }
 var next$3 = (s, seat) => (seat + 1) % s.players;
-function applyMove$18(state, seat, move, rng) {
+function applyMove$19(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
 	const events = [];
@@ -2400,7 +2400,7 @@ function applyMove$18(state, seat, move, rng) {
 	};
 }
 /** Time ran out: the player loses the turn. */
-function onTimeout$15(state, seat) {
+function onTimeout$16(state, seat) {
 	if (seat !== state.turn || state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -2431,8 +2431,8 @@ function threatened(s, seat, sq, pieces) {
 		});
 	});
 }
-function chooseMove$13(s, seat, level, rng) {
-	const moves = legalMoves$12(s, seat);
+function chooseMove$14(s, seat, level, rng) {
+	const moves = legalMoves$13(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (moves[0].kind === "roll" || level === "simple") return moves[randomInt(rng, moves.length)];
 	const arm = s.arms[seat];
@@ -2467,13 +2467,13 @@ var ludiRules = {
 	id: "ludi",
 	minPlayers: 2,
 	maxPlayers: 4,
-	setup: (players) => createState$16(players),
+	setup: (players) => createState$17(players),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: legalMoves$12,
-	applyMove: applyMove$18,
-	onTimeout: onTimeout$15,
+	legalMoves: legalMoves$13,
+	applyMove: applyMove$19,
+	onTimeout: onTimeout$16,
 	status: (s) => s.result,
-	chooseMove: chooseMove$13
+	chooseMove: chooseMove$14
 };
 function ludiMovement(events) {
 	return events.find((event) => (event.kind === "enter" || event.kind === "move" || event.kind === "home") && typeof event.seat === "number" && typeof event.piece === "number" && typeof event.from === "number" && typeof event.to === "number");
@@ -2496,40 +2496,40 @@ var ACCURACY = {
 };
 // src/games/hiddenlink/bank2.ts
 var RAW = `
-200 ~ Christmas dinner meats: Goose; Ham; Turkey ~ Reindeer: Comet; Cupid; Dasher ~ Snowman parts: Carrot; Coal; Scarf ~ Gift-wrapping supplies: Bow; Ribbon; Tape ~ Compendium. Comet looks like space; Bow looks like archery.
-400 ~ Hanukkah symbols: Dreidel; Gelt; Menorah ~ Hot holiday drinks: Eggnog; Hot Cocoa; Apple Cider ~ Nutcracker characters: Clara; Drosselmeyer; Mouse King ~ ___ Bell: Jingle; Liberty; Taco ~ Compendium. Taco Bell.
-400 ~ Things you hang at Christmas: Garland; Mistletoe; Stocking ~ Holiday movie heroes: Buddy; Clark; Kevin ~ Home Alone traps: Blowtorch; Iron; Paint Can ~ Another word for "present": Current; Gift; Here ~ Compendium. Kevin is the Home Alone hero, not a trap.
-200 ~ Winter sports: Curling; Luge; Hockey ~ Things that melt: Butter; Icicle; Snowman ~ Things with bells: Bicycle; Cow; Sleigh ~ Christmas ___: Carol; Eve; Morning ~ Compendium.
-400 ~ Holiday baking spices: Cinnamon; Clove; Nutmeg ~ In a nativity scene: Manger; Shepherd; Wise Man ~ Things that sparkle: Glitter; Sequin; Tinsel ~ Words before "Night": Holy; Silent; Starry ~ Compendium. Tinsel and Silent are anagrams.
-600 ~ Santa ___: Barbara; Claus; Monica ~ Winter ___: Break; Coat; Wonderland ~ Merry ___: Go-Round; Widow; Christmas ~ Anagrams of LISTEN: Enlist; Inlets; Tinsel ~ Compendium. Merry Christmas looks like the holiday group.
-400 ~ ___ Lights: Fairy; Flood; Northern ~ ___ Star: Death; Lone; North ~ Snow ___: Ball; Cone; Plow ~ Egg ___: Beater; Roll; Nog ~ Compendium. Northern and North.
-400 ~ Winter weather: Sleet; Hail; Flurry ~ Candy ___: Apple; Corn; Crush ~ Words before "Tree": Cherry; Family; Palm ~ Cold ___: Shoulder; Snap; War ~ Compendium. Candy Crush.
-600 ~ Palindromes: Civic; Kayak; Radar ~ Anagrams of REACT: Crate; Cater; Trace ~ Anagrams of STEAL: Least; Slate; Stale ~ Anagrams of REINS: Resin; Rinse; Siren ~ Compendium.
-600 ~ Palindromic names: Anna; Hannah; Otto ~ Anagrams of POST: Stop; Spot; Tops ~ Anagrams of VEIL: Evil; Live; Vile ~ Animals spelled backward: Flow; God; Tab ~ Compendium. Wolf, dog, bat backward.
-400 ~ Bank account types: Checking; Savings; Money Market ~ Ways to send money: Wire; Money Order; Zelle ~ On a paper check: Memo; Payee; Routing Number ~ Mortgage terms: Escrow; Collateral; Principal ~ Compendium. Principal sounds like school.
-200 ~ '90s collectible crazes: Beanie Babies; Pogs; Troll Dolls ~ '90s action toys: Bop It; Koosh Ball; Super Soaker ~ '90s make-it toys: Easy-Bake Oven; Magna Doodle; Creepy Crawlers ~ '90s talking toys: Tickle Me Elmo; Talkboy; Furby ~ Compendium.
-200 ~ Toy cars: Hot Wheels; Micro Machines; Tonka ~ '90s board games: Crossfire; Dream Phone; Guesstures ~ Handheld game systems: Game Gear; Lynx; Game Boy ~ '90s home consoles: Dreamcast; Nintendo 64; Sega Saturn ~ Compendium.
-400 ~ '90s music players: Boombox; MiniDisc; Discman ~ Early internet gear: Dial-Up Modem; Floppy Disk; Zip Drive ~ '90s phones and pagers: Beeper; Answering Machine; Payphone ~ '90s office tech: Fax Machine; Overhead Projector; Dot Matrix Printer ~ Compendium.
-400 ~ TLC hits: Creep; No Scrubs; Waterfalls ~ Boyz II Men hits: End of the Road; Motownphilly; On Bended Knee ~ Mariah Carey hits: Fantasy; Honey; Always Be My Baby ~ Aaliyah hits: Are You That Somebody; Back & Forth; One in a Million ~ Compendium.
-600 ~ Usher hits: My Way; Nice & Slow; You Make Me Wanna ~ Toni Braxton hits: Un-Break My Heart; Breathe Again; Another Sad Love Song ~ Mary J. Blige hits: Real Love; Be Happy; Not Gon' Cry ~ Janet Jackson hits: Again; If; That's the Way Love Goes ~ Compendium. Real Love and Be Happy sound like any love song.
-400 ~ '90s party anthems: No Diggity; Poison; This Is How We Do It ~ Words before "Jam": Pearl; Space; Traffic ~ Super ___: Bowl; Glue; Soaker ~ Singers who are everyday words: Usher; Faith; Brandy ~ Compendium. Space Jam is a movie.
-200 ~ One-word '90s movies: Clueless; Friday; Titanic ~ One-word sitcoms: Blossom; Friends; Seinfeld ~ '90s fashion: Bucket Hat; Cargo Pants; Choker ~ Brandy or Monica hits: The Boy Is Mine; Angel of Mine; Have You Ever ~ Compendium. Friday and Friends.
-200 ~ Parts of a book: Chapter; Index; Spine ~ Book genres: Biography; Mystery; Fantasy ~ Types of poem: Haiku; Limerick; Sonnet ~ Shakespeare plays: Hamlet; Macbeth; Othello ~ Compendium.
-400 ~ ___ Verse: Blank; Free; Uni ~ Words before "Tale": Fairy; Folk; Tall ~ ___ Fiction: Fan; Pulp; Science ~ Words before "Book": Comic; Face; Note ~ Compendium.
-400 ~ Famous detectives: Holmes; Poirot; Marple ~ Figures of speech: Metaphor; Simile; Hyperbole ~ Newspaper sections: Classifieds; Obituary; Sports ~ Things with a spine: Book; Cactus; Hedgehog ~ Compendium.
-600 ~ Reference books: Almanac; Dictionary; Thesaurus ~ Pen names: Mark Twain; George Eliot; Dr. Seuss ~ Persuasive appeals: Ethos; Logos; Pathos ~ Starting with a Greek letter: Alphabet; Betamax; Pistachio ~ Compendium. Logos look like brand logos.
-200 ~ Parts of a sentence: Subject; Predicate; Clause ~ Ghost ___: Writer; Town; Story ~ Spelled like a letter: Bee; Jay; Queue ~ Sound like a number: Ate; Won; Too ~ Compendium. Clause sounds like Claus.
-600 ~ Starts with an animal: Catalog; Dogma; Pigment ~ Starts with a body part: Armor; Earnest; Legend ~ Starts with a color: Redundant; Tangent; Blueprint ~ Starts with a fruit: Figment; Limelight; Plummet ~ Compendium. Pigment and Figment rhyme.
-600 ~ Starts with a vehicle: Business; Carnival; Vanilla ~ Starts with a metal: Golden; Ironic; Tinsel ~ Starts with weather: Mistake; Window; Sunday ~ Starts with clothing: Hatred; Captain; Coattail ~ Compendium.
-600 ~ Ends with an animal: Acrobat; Democrat; Scapegoat ~ Ends with a body part: Alarm; Unhand; Urchin ~ Ends with a number: Alone; Often; Canine ~ Ends with a drink: Export; Margin; Swine ~ Compendium. Port, gin, wine.
-600 ~ Silent first letter: Gnome; Knight; Knuckle ~ "-ough" words: Cough; Dough; Through ~ Ends with an insect: Adamant; Frisbee; Humbug ~ Ends with an instrument: Eardrum; Foghorn; Absolute ~ Compendium.
-400 ~ Often misspelled: Calendar; Separate; Necessary ~ Double-letter traps: Accommodate; Embarrass; Millennium ~ Silent last letter: Ballet; Coup; Plumb ~ Said nothing like it's spelled: Colonel; Worcestershire; Lieutenant ~ Compendium.
-200 ~ Government agencies: CIA; FBI; IRS ~ Texting shorthand: BRB; FOMO; YOLO ~ File types: GIF; JPEG; PDF ~ Acronyms said as words: Laser; Scuba; Taser ~ Compendium.
-200 ~ Sports leagues: MLB; NBA; NFL ~ TV channels: MTV; BET; HBO ~ Hospital letters: CPR; ICU; MRI ~ Office letters: ASAP; CEO; PTO ~ Compendium.
-400 ~ Prime numbers: Two; Eleven; Seventeen ~ Roman numerals: C; D; M ~ Computer memory: Bit; Byte; Nibble ~ ___ Point: Boiling; Decimal; Focal ~ Compendium. Nibble sounds like food.
-400 ~ Animal sounds: Moo; Hiss; Buzz ~ Crash sounds: Bang; Clang; Thud ~ Sold by the dozen: Eggs; Donuts; Roses ~ Sound like two letters: Easy; Envy; Essay ~ Compendium. EZ, NV, SA.
+200 ~ Grandparent nicknames: Nana; Granny; Pops ~ Family palindromes: Dad; Mum; Sis ~ Baby-shower gifts: Bib; Bottle; Booties ~ ___ Shower: Bridal; April; Meteor ~ Pops could pass for a dad; Sis reads the same both ways.
+200 ~ ___ Chicken: Stew; Curry; Fried ~ ___ Out: Call; Chill; Strike ~ ___ Ring: Engagement; Promise; Mood ~ ___ Day: Labor; Memorial; Wedding ~ Wedding ring works too, but the ring group is already full.
+200 ~ Gardening tools: Wheelbarrow; Rake; Hose ~ ___ Bag: Doggy; Shopping; Sand ~ Rodeo words: Cowgirl; Rope; Boots ~ Social media actions: Follows; Likes; Shares ~ Rope could tie up a garden; here it belongs to the rodeo.
+200 ~ Pixar films: Toy Story; Finding Nemo; Up ~ Tom Hanks films: Forrest Gump; Cast Away; Big ~ Steven Spielberg films: Jaws; E.T.; Jurassic Park ~ Will Smith films: Hancock; Men in Black; I Am Legend ~ Tom Hanks voices Woody, but Toy Story is Pixar's.
+200 ~ Natural hairstyles: Afro; Cornrows; Locs ~ HBCUs: Howard; Spelman; Morehouse ~ Hair-care brands: Cantu; ORS; Blue Magic ~ Hair coverings: Bonnet; Wrap; Cap ~ Cap sounds like graduation day at Howard.
+200 ~ Reggae legends: Bob Marley; Peter Tosh; Jimmy Cliff ~ Jamaican plates: Curry Goat; Rice and Peas; Escovitch Fish ~ Wedding planning: Invitations; Seating Chart; Registry ~ Anagrams of LISTEN: Silent; Enlist; Inlets ~ Silent uses the same six letters as Listen.
+200 ~ Baseball words: Pitch; Diamond; Plate ~ Music words: Note; Scale; Rest ~ Jewelry words: Band; Clasp; Stud ~ Table settings: Fork; Spoon; Saucer ~ Band could be music and Diamond could be jewelry.
+200 ~ Uber rides: UberX; UberXL; Comfort ~ Ways to get a car: Lease; Finance; Auction ~ Agreements: Terms; Vow; Pact ~ Ways to quit: Withdraw; Leave; Forfeit ~ Leave sounds like Lease, one letter off.
+200 ~ Superhero gear: Shield; Hammer; Lasso ~ Avengers' last names: Stark; Rogers; Banner ~ DC cities: Gotham; Metropolis; Central City ~ Marvel films: Iron Man; Thor; Black Panther ~ The Hammer is Thor's, but Thor is the film.
+400 ~ Palindromes: Race Car; Rotator; Level ~ Hidden RAT: Strategy; Grate; Separation ~ Starts with a pronoun: Iron; Hear; User ~ Hidden EAR: Beard; Gear; Pear ~ Hear hides EAR too, but it starts with HE.
+400 ~ Starts with a number: Oneself; Twofold; Fourth ~ Ends with a body part: Earlobe; Backbone; Sweetheart ~ Hidden animals: Foxtrot; Dandelion; Coward ~ Hidden directions: Support; Sundown; Leftover ~ Foxtrot is also a dance.
+400 ~ Birds that are verbs: Crane; Duck; Swallow ~ ___ Parent: Co; God; Step ~ Animal minus its last letter: Badge; Came; Rabbi ~ State abbreviations that are words: Me; Ok; Pa ~ Pa is a parent, but here it is Pennsylvania.
+400 ~ ___ Moon: Honey; Blue; Harvest ~ ___ Board: Mother; Skate; Chess ~ A new word backwards: Diaper; Drawer; Stressed ~ Hidden number: Stone; Freight; Attend ~ Stressed backwards is desserts.
+400 ~ ___ Case: Book; Suit; Lower ~ ___ Work: Frame; Paper; Clock ~ Silent first letter: Knight; Wrist; Gnome ~ Add S to the front: Car; Tar; Pin ~ Paperwork and Bookcase; Scar, Star and Spin.
+400 ~ Sound like letters: Are; Why; Tea ~ Anagrams of STONE: Notes; Onset; Tones ~ Palindromes: Deified; Reviver; Repaper ~ Sound like pronouns: Eye; Ewe; Wee ~ Eye sounds like the letter I as well.
+400 ~ Ballroom dances: Waltz; Tango; Quickstep ~ Latin dances: Samba; Rumba; Cha-Cha ~ Animal dances: Bunny Hop; Chicken Dance; Turkey Trot ~ ___ Step: Box; Two; Lock ~ Two-step is a dance on its own.
+400 ~ Boxing moves: Bob; Weave; Roll ~ Ways to lose your footing: Slip; Trip; Tumble ~ Fasteners: Clip; Snap; Hook ~ Tall tales: Yarn; Tale; Fib ~ A hook is a punch, and a slip is a boxing move.
+400 ~ Mariah Carey songs: Honey; Butterfly; Heartbreaker ~ Beyoncé songs: Halo; Formation; Irreplaceable ~ Bad Boy Records acts: Biggie; Mase; 112 ~ JAY-Z album endings: Doubt; Blueprint; Grail ~ Butterfly is also a dance.
+400 ~ Ways to follow: Chase; Pursue; Trail ~ Football plays: Spike; Blitz; Screen ~ Stock moves: Sell; Spread; Split ~ ___day: May; Sun; Hump ~ Chase is a bank too.
+400 ~ Things with keys: Lock; Keyboard; Piano ~ Things with shells: Turtle; Taco; Egg ~ Things with scales: Fish; Snake; Dragon ~ Things that bark: Tree; Dog; Seal ~ A piano has scales, but it also has keys.
+400 ~ Card games: Spades; Hearts; Go Fish ~ Board games: Chess; Checkers; Sorry ~ Dice games: Yahtzee; Farkle; Bunco ~ Kitchen tools: Whisk; Ladle; Spatula ~ Spades is also a garden tool.
+400 ~ Breakfast foods: Waffle; Pancake; Grits ~ Ways to cook an egg: Scrambled; Poached; Sunny-Side Up ~ Coffee orders: Latte; Mocha; Cappuccino ~ Pancake toppings: Syrup; Butter; Berries ~ Grits and waffles want butter too.
+400 ~ Planets: Venus; Jupiter; Neptune ~ Candy bars: Mars; Snickers; Milky Way ~ Car brands: Saturn; Mercury; Tesla ~ In the night sky: Star; Comet; Moon ~ Mars, Saturn and Mercury are planets too.
+400 ~ In a pencil case: Eraser; Ruler; Glue Stick ~ In a first-aid kit: Bandage; Gauze; Tweezers ~ In a toolbox: Wrench; Pliers; Tape Measure ~ In a lunchbox: Sandwich; Juice Box; Apple ~ A ruler and a tape measure both measure; only one fits a pencil case.
+600 ~ Equals −4: −2²; 8 − 3 × 4; −12 ÷ 3 ~ Equals 0: 5² − 25; √49 − 7; 3/4 − 6/8 ~ Equals 3: √81 ÷ 3; 2³ − 5; 9 × 1/3 ~ Equals 9: (−3)²; 6 + 12 ÷ 4; √(36 + 45) ~ −2² is −4, not 4: the square comes first.
+600 ~ Contronyms: Cleave; Sanction; Dust ~ Silent B: Lamb; Thumb; Debt ~ Silent L: Salmon; Calm; Walk ~ Silent W: Sword; Answer; Wreck ~ A contronym means its own opposite: dust a cake, dust a shelf.
+600 ~ Hidden countries: Woman; Perusal; Piranha ~ Hidden colors: Credit; Untangle; Marigold ~ Hidden body parts: Charming; Shipping; Clipper ~ Hidden relatives: Sonnet; Unclear; Bromide ~ Oman, Peru, Iran; red, tan, gold; arm, hip, lip; son, uncle, bro.
+600 ~ Before FLY: Butter; Dragon; Fire ~ Before FISH: Gold; Star; Cat ~ Before BIRD: Humming; Blue; Mocking ~ Before BUG: Lady; Bed; Litter ~ Fire could be a bug, and Cat could be a bird.
+600 ~ You can break it: Record; News; Ice ~ You can catch it: Cold; Breath; Bus ~ You can throw it: Shade; Party; Fit ~ You can spill it: Beans; Tea; Milk ~ You can catch a break, but Record is broken.
+600 ~ ___ Light: Moon; Flash; Spot ~ ___ Ball: Basket; Foot; Snow ~ ___ Man: Post; Mail; Super ~ ___ Cake: Cheese; Carrot; Pan ~ Snowman works, but the man group is already full.
+600 ~ Things with tails: Comet; Kite; Tuxedo ~ Things with heads: Lettuce; Hammer; Nail ~ Things with eyes: Needle; Potato; Hurricane ~ Things with teeth: Comb; Saw; Zipper ~ A comet's tail, a hurricane's eye.
+600 ~ Animals spelled backward: Tab; Tar; Flow ~ Body part plus a letter: Earn; Shine; Handy ~ Fruit plus a letter: Pearl; Plump; Limey ~ Tool plus a letter: Shoe; Brake; Snail ~ A snail is an animal, but it hides a nail.
 200 ~ Cookout sides: Potato Salad; Mac and Cheese; Baked Beans ~ Cookout drinks: Kool-Aid; Sweet Tea; Lemonade ~ At the grill: Tongs; Spatula; Charcoal ~ Cookout card games: Spades; Bid Whist; Tonk ~ Ask who made the potato salad.
-400 ~ Line dances: Electric Slide; Wobble; Cupid Shuffle ~ '80s and '90s dances: Running Man; Roger Rabbit; Cabbage Patch ~ 2000s dance crazes: Soulja Boy; Stanky Leg; Dougie ~ Jamaican dances: Dutty Wine; Bogle; Butterfly ~ Cupid Shuffle sounds like the reindeer.
+400 ~ Line dances: Electric Slide; Wobble; Cupid Shuffle ~ '80s and '90s dances: Running Man; Roger Rabbit; Cabbage Patch ~ 2000s dance crazes: Soulja Boy; Stanky Leg; Dougie ~ Jamaican dances: Willie Bounce; Bogle; Butterfly ~ Cupid Shuffle sounds like the reindeer.
 400 ~ Soul food: Collard Greens; Candied Yams; Cornbread ~ Jamaican dishes: Ackee and Saltfish; Jerk Chicken; Festival ~ Hot sauces: Texas Pete; Crystal; Tabasco ~ Seasonings: Lawry's; Old Bay; Adobo ~ Festival is the fried dumpling. Crystal is a hot sauce.
 200 ~ Protective styles: Box Braids; Cornrows; Locs ~ Barbershop cuts: Fade; Caesar; Edge Up ~ On the vanity: Hot Comb; Pick; Bonnet ~ Classic hair products: Blue Magic; Pink Lotion; Murray's ~ Pick can be a guitar pick.
 400 ~ Black sitcoms: Martin; Moesha; Living Single ~ Sitcom dads: Uncle Phil; Carl Winslow; Cliff Huxtable ~ Sitcom moms: Clair; Aunt Viv; Harriette ~ Sitcom kids: Rudy; Ashley; Eddie ~ Martin is a show here, not a person.
@@ -2557,7 +2557,7 @@ var RAW = `
 600 ~ Fresh ___: Prince; Start; Air ~ Purple ___: Rain; Heart; Haze ~ Golden ___: Girls; Retriever; Gate ~ Silver ___: Spoon; Lining; Screen ~ Golden Gate and Silver Screen.
 200 ~ Motown groups: Temptations; Supremes; Four Tops ~ Soul singers: Aretha; Otis; Marvin ~ Funk bands: Parliament; Earth Wind & Fire; Kool & the Gang ~ Divas: Whitney; Mariah; Celine ~ Marvin Gaye was Motown, but he was not a group.
 400 ~ Black movie classics: Friday; Boyz n the Hood; Coming to America ~ Spike Lee films: Do the Right Thing; Malcolm X; She's Gotta Have It ~ Tyler Perry characters: Madea; Mr. Brown; Joe ~ Martin Lawrence movies: Bad Boys; Big Momma's House; Life ~ Malcolm X starred Denzel.
-400 ~ The Proud Family: Penny; Suga Mama; Oscar ~ The Boondocks: Huey; Riley; Granddad ~ Fat Albert's gang: Mushmouth; Dumb Donald; Rudy ~ The Simpsons kids: Bart; Lisa; Maggie ~ Suga Mama and Granddad are both grandparents.
+400 ~ The Proud Family: Penny; Suga Mama; Oscar ~ Arthur: Arthur; D.W.; Grandma Thora ~ Bluey: Bluey; Bingo; Bandit ~ The Simpsons kids: Bart; Lisa; Maggie ~ Suga Mama and Grandma Thora are both grandparents.
 200 ~ Supermarkets: ShopRite; Stop & Shop; Kroger ~ Big-box stores: Target; Walmart; Costco ~ Drugstores: CVS; Walgreens; Rite Aid ~ Dollar stores: Dollar Tree; Family Dollar; Dollar General
 400 ~ ___ Sauce: Hot; Soy; Mumbo ~ ___ Salad: Potato; Fruit; Tuna ~ ___ Wings: Buffalo; Lemon Pepper; Honey Garlic ~ ___ Fries: French; Curly; Waffle ~ Mumbo sauce is a D.C. thing.
 200 ~ In a car: Glove Box; Sunroof; Cup Holder ~ Road signs: Yield; Merge; Detour ~ Parts of a tire: Tread; Rim; Valve ~ Car brands: Buick; Lexus; Kia
@@ -3075,9 +3075,9 @@ var PUZZLES$2 = [...[
 			{
 				"link": "'90s hip-hop groups",
 				"items": [
-					"Wu-Tang Clan",
-					"Naughty by Nature",
-					"Bone Thugs-n-Harmony"
+					"Kris Kross",
+					"De La Soul",
+					"Arrested Development"
 				]
 			}
 		],
@@ -4286,11 +4286,11 @@ var STORY_CASES = [
 		id: "gallery",
 		title: "Death at the Art Gallery",
 		tagline: "The art was priceless. The collector, less so.",
-		intro: "Opening night at the Ashford Gallery: champagne, a string quartet, and a new painting worth more than the building. During the toast the lights flickered. When they came back on, the collector Victor Lane was dead behind the velvet rope — and the painting was still on the wall. So why did he die?",
+		intro: "Opening night at the Ashford Gallery: sparkling cider, a string quartet, and a new painting worth more than the building. During the toast the lights flickered. When they came back on, the collector Victor Lane was dead behind the velvet rope — and the painting was still on the wall. So why did he die?",
 		victim: "Victor Lane",
 		victimNote: "Famous collector. Made artists rich, then ruined them. Carried a ledger of fakes he planned to expose tonight.",
 		timeOfDeath: "around 8:15 pm, during the toast",
-		found: "Victor Lane lay behind the velvet rope, champagne flute shattered beside him, eyes on the painting.",
+		found: "Victor Lane lay behind the velvet rope, crystal glass shattered beside him, eyes on the painting.",
 		places: [
 			{
 				name: "Main Hall",
@@ -4340,7 +4340,7 @@ var STORY_CASES = [
 		}),
 		weapons: [
 			"marble bust",
-			"poisoned champagne",
+			"poisoned punch",
 			"palette knife",
 			"picture wire",
 			"bronze award",
@@ -4361,7 +4361,7 @@ var STORY_CASES = [
 		victim: "Sugar Banks",
 		victimNote: "Owned the club for twenty years. Sold it secretly last week. Told no one — or so he thought.",
 		timeOfDeath: "around 11:30 pm, during the blackout",
-		found: "Sugar Banks was slumped at his corner table, a lit cigar still burning in the ashtray.",
+		found: "Sugar Banks was slumped at his corner table, a cup of coffee still warm beside him.",
 		places: [
 			{
 				name: "Stage",
@@ -4371,7 +4371,7 @@ var STORY_CASES = [
 			{
 				name: "Bar",
 				look: "Rows of bottles, a register drawer hanging open.",
-				herrings: ["A cocktail napkin with a phone number and a heart.", "A tip jar that is suddenly very full."]
+				herrings: ["A paper napkin with a phone number and a heart.", "A tip jar that is suddenly very full."]
 			},
 			{
 				name: "Dressing Room",
@@ -4391,7 +4391,7 @@ var STORY_CASES = [
 			{
 				name: "Alley Door",
 				look: "Rain, a flickering bulb, and a fire exit propped open with a brick.",
-				herrings: ["Cigarette butts — dozens, from many nights.", "A cat that refuses to explain itself."]
+				herrings: ["Gum wrappers — dozens, from many nights.", "A cat that refuses to explain itself."]
 			}
 		],
 		personas: fam({
@@ -4399,7 +4399,7 @@ var STORY_CASES = [
 			Imani: "Headline singer. The contract ends Sunday.",
 			Amara: "Works coat check. Hears every whisper in the room.",
 			Riley: "Regular at the corner table. Retired cop, still carries a notebook.",
-			Malik: "Bartender. The register is short, and Malik knows it.",
+			Malik: "Head waiter. The register is short, and Malik knows it.",
 			Jules: "Sound tech. Was standing by the fuse box when the lights died.",
 			"Grandma Hazel": "Danced here the night it opened. Says Sugar never deserved the place.",
 			Avery: "The quiet buyer who signed the papers last week.",
@@ -4412,7 +4412,7 @@ var STORY_CASES = [
 		weapons: [
 			"candlestick lamp",
 			"microphone cord",
-			"champagne bottle",
+			"sparkling cider bottle",
 			"letter opener",
 			"pool cue",
 			"brass ashtray"
@@ -4534,7 +4534,7 @@ var CASES = [...[
 			},
 			{
 				name: "Kitchen",
-				look: "Caterers rushing, plates stacked high, a sink full of champagne glasses.",
+				look: "Caterers rushing, plates stacked high, a sink full of punch glasses.",
 				herrings: ["A tray of shrimp that has definitely been out too long.", "A chef’s hat with a name stitched inside — the chef is on break."]
 			}
 		],
@@ -4555,7 +4555,7 @@ var CASES = [...[
 		}),
 		weapons: [
 			"cake knife",
-			"champagne bottle",
+			"sparkling cider bottle",
 			"flower vase",
 			"microphone stand",
 			"garter belt",
@@ -4660,9 +4660,9 @@ var CASES = [...[
 				herrings: ["A plate piled with eleven crab legs, abandoned.", "The ice dolphin is missing its nose — it melted, the chef says."]
 			},
 			{
-				name: "Casino",
-				look: "Slot machines ringing, a blackjack table, and a chip on the carpet.",
-				herrings: ["A poker chip worth more than the whole trip.", "A lucky rabbit’s foot keychain, not so lucky now."]
+				name: "Arcade",
+				look: "Arcade machines ringing, a prize counter, and a token on the carpet.",
+				herrings: ["A golden arcade token worth more than the whole trip.", "A lucky rabbit’s foot keychain, not so lucky now."]
 			},
 			{
 				name: "Cabin Hallway",
@@ -4685,7 +4685,7 @@ var CASES = [...[
 			Imani: "Spa day every day. Says she never left the spa. The spa closes at nine.",
 			Amara: "Booked the trip for everyone. Found an extra charge on the bill.",
 			Riley: "Challenged Captain Fun to trivia. Lost to a question that was wrong.",
-			Malik: "Has been to the casino every night. Up big, he says.",
+			Malik: "Has been to the arcade every night. Top score, he says.",
 			Jules: "Made friends with the whole crew in two days. Knows the ship’s secrets.",
 			"Grandma Hazel": "Brought her own seasoning to the buffet. The chef took it personally.",
 			Avery: "Planned every shore excursion. Captain Fun cancelled his favourite.",
@@ -4701,11 +4701,11 @@ var CASES = [...[
 			"conga drum",
 			"anchor paperweight",
 			"frozen lobster",
-			"champagne flute"
+			"crystal glass"
 		],
 		motives: [
 			"Captain Fun rigged trivia night and cost them the grand prize.",
-			"Captain Fun saw them doing something at the casino they would rather keep quiet.",
+			"Captain Fun saw them doing something at the arcade they would rather keep quiet.",
 			"Captain Fun was about to have them kicked off the ship at the next port.",
 			"Captain Fun found out they had sneaked a stowaway on board."
 		]
@@ -4778,7 +4778,7 @@ var CASES = [...[
 			"Chip was rigging the final round so another family would win.",
 			"Chip was about to disqualify them for seeing the answers.",
 			"Chip had their worst blooper and planned to play it on air.",
-			"Chip owed them money from a bet he swore he never made."
+			"Chip owed them money from a loan he swore he never took."
 		]
 	},
 	{
@@ -4804,7 +4804,7 @@ var CASES = [...[
 			{
 				name: "Walk-in Freezer",
 				look: "Frosted shelves, boxes of meat, and a latch that sticks if you slam it.",
-				herrings: ["A tub of rum raisin ice cream with a spoon still in it.", "A frozen work glove that belongs to the kitchen staff."]
+				herrings: ["A tub of butter pecan ice cream with a spoon still in it.", "A frozen work glove that belongs to the kitchen staff."]
 			},
 			{
 				name: "Bar",
@@ -4841,7 +4841,7 @@ var CASES = [...[
 			"cast-iron stockpot",
 			"meat cleaver",
 			"rolling pin",
-			"bottle of rum",
+			"bottle of syrup",
 			"frozen leg of lamb",
 			"box of dominoes"
 		],
@@ -4849,7 +4849,7 @@ var CASES = [...[
 			"Crane was going to fire the whole staff and close Dit’s for a remodel.",
 			"Crane found out they had been taking food home without paying.",
 			"Crane was going to sell the family short rib recipe to a restaurant chain.",
-			"Crane had proof they still owed him money from an old bet."
+			"Crane had proof they still owed him money from an old loan."
 		]
 	},
 	{
@@ -4865,7 +4865,7 @@ var CASES = [...[
 			{
 				name: "Grand Hall",
 				look: "Marble floors, a chandelier, and rows of chairs facing an empty podium.",
-				herrings: ["A speech with the last page missing.", "A champagne glass with a tiny flag pin dropped inside."]
+				herrings: ["A speech with the last page missing.", "A crystal glass with a tiny flag pin dropped inside."]
 			},
 			{
 				name: "Vault",
@@ -4890,7 +4890,7 @@ var CASES = [...[
 			{
 				name: "Rooftop Terrace",
 				look: "City lights, a cool breeze, and the harbour far below.",
-				herrings: ["Cigar ash on the railing, hours old.", "A dropped earring shaped like a hummingbird."]
+				herrings: ["Sunflower seed shells on the railing, hours old.", "A dropped earring shaped like a hummingbird."]
 			}
 		],
 		personas: fam({
@@ -5218,7 +5218,6 @@ var EXTRA_SKETCH_WORDS = {
 		"wheelbarrow",
 		"whisk",
 		"window blinds",
-		"wine glass",
 		"wood stove",
 		"workbench",
 		"wrench",
@@ -5956,7 +5955,6 @@ var HARD_TO_DRAW = /* @__PURE__ */ new Set([
 	"baked beans",
 	"potato salad",
 	"sweet tea",
-	"rum cake",
 	"Juneteenth",
 	"Easter speech",
 	"Electric Slide",
@@ -6253,13 +6251,11 @@ var GEN_Z = {
 		"livestream",
 		"podcast",
 		"influencer",
-		"catfishing",
 		"Minecraft",
 		"Fortnite",
 		"Discord",
 		"Spotify",
-		"Snapchat",
-		"vape"
+		"Snapchat"
 	]
 };
 var SKETCH_PACKS = [
@@ -6309,7 +6305,7 @@ var SKETCH_PACKS = [
 			"party hat",
 			"confetti",
 			"New Year’s ball drop",
-			"champagne glasses",
+			"countdown clock",
 			"birthday cake",
 			"party horn",
 			"graduation cap"
@@ -6668,7 +6664,8 @@ var ONLINE_GAME_IDS = [
 	"tug",
 	"lowbattery",
 	"memoryvault",
-	"grammar"
+	"grammar",
+	"crosswords"
 ];
 function isOnlineGame(id) {
 	return ONLINE_GAME_IDS.includes(id);
@@ -6677,6 +6674,15 @@ var pick$2 = (list, raw, fallback) => list.includes(Number(raw)) ? Number(raw) :
 var pickText = (list, raw, fallback) => list.includes(raw) ? raw : fallback;
 /** Puzzles in a Hidden Link game; unknown values become 6. */
 var linkPuzzles = (raw) => pick$2(LINK_PUZZLE_COUNTS, raw, 6);
+/** Cross Words puzzle ids, easiest first (kept here so the lobby never loads the grids). */
+var CROSS_PUZZLE_IDS = [
+	"old-time-sayings",
+	"nappy-roots",
+	"laugh-lines",
+	"hip-hop-rnb",
+	"hip-hop-rnb-part2"
+];
+var crossPuzzle = (raw) => pickText(["random", ...CROSS_PUZZLE_IDS], raw, "random");
 /** Riddles in a Riddle Me This game; unknown values become 8. */
 var riddleCount = (raw) => pick$2(RIDDLE_COUNTS, raw, 8);
 /** Riddle difficulty; unknown values become The Climb. */
@@ -6742,9 +6748,9 @@ function imposterOptions(variant, settings = {}) {
 }
 var ALL = Array.from({ length: 4 }, (_, g) => g);
 var boardOf = (s) => s.boards[s.idx];
-var puzzleOf$2 = (s) => PUZZLES$2[boardOf(s).p];
+var puzzleOf$3 = (s) => PUZZLES$2[boardOf(s).p];
 var isSudden$2 = (s) => s.idx >= s.total;
-var atOf$3 = (s) => `${s.idx}:${s.phase}:${s.solved.length}`;
+var atOf$4 = (s) => `${s.idx}:${s.phase}:${s.solved.length}`;
 /** The group not yet found. */
 var lastGroup = (s) => ALL.find((g) => !s.solved.some((f) => f.g === g));
 function makeBoard(p, rng) {
@@ -6755,7 +6761,7 @@ function makeBoard(p, rng) {
 		decoys: others.slice(0, 2)
 	};
 }
-function createState$15(players, options, rng) {
+function createState$16(players, options, rng) {
 	if (players < 2 || players > 4) throw new Error("Hidden Link needs 2–4 players");
 	const total = LINK_PUZZLE_COUNTS.includes(options.puzzles) ? options.puzzles : 6;
 	const ids = shuffle$2(PUZZLES$2.map((_, i) => i), rng);
@@ -6777,10 +6783,10 @@ function createState$15(players, options, rng) {
 		result: { kind: "playing" }
 	};
 }
-var eligible$1 = (s) => s.inPlay.filter((i) => !s.locked.includes(i));
+var eligible$2 = (s) => s.inPlay.filter((i) => !s.locked.includes(i));
 /** The next player after `from` who may still play. */
-function nextTurn(s, from) {
-	const el = eligible$1(s);
+function nextTurn$1(s, from) {
+	const el = eligible$2(s);
 	if (!el.length) return s.turn;
 	return [...s.inPlay.filter((i) => i > from), ...s.inPlay.filter((i) => i <= from)].find((i) => el.includes(i)) ?? el[0];
 }
@@ -6842,12 +6848,12 @@ function finish$5(s, linker, events) {
 		turn: idx % s.players
 	};
 }
-function canMove$7(s, seat) {
-	return s.result.kind === "playing" && eligible$1(s).includes(seat);
+function canMove$8(s, seat) {
+	return s.result.kind === "playing" && eligible$2(s).includes(seat);
 }
-function legalMoves$11(s, seat) {
-	if (!canMove$7(s, seat)) return [];
-	const at = atOf$3(s);
+function legalMoves$12(s, seat) {
+	if (!canMove$8(s, seat)) return [];
+	const at = atOf$4(s);
 	if (s.phase === "link") return s.options.map((pick) => ({
 		kind: "link",
 		pick,
@@ -6867,7 +6873,7 @@ function legalMoves$11(s, seat) {
 		at
 	}))];
 }
-function applyMove$17(state, seat, move, rng) {
+function applyMove$18(state, seat, move, rng) {
 	const t = play(state, seat, move, rng);
 	return move?.kind === "pass" ? t : {
 		...t,
@@ -6879,10 +6885,10 @@ function applyMove$17(state, seat, move, rng) {
 }
 function play(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
-	if (!canMove$7(state, seat)) throw new Error("You sit this one out.");
-	if (move?.at !== void 0 && move.at !== atOf$3(state)) throw new Error("Too late: the board has changed.");
+	if (!canMove$8(state, seat)) throw new Error("You sit this one out.");
+	if (move?.at !== void 0 && move.at !== atOf$4(state)) throw new Error("Too late: the board has changed.");
 	const events = [];
-	const v = puzzleOf$2(state).v;
+	const v = puzzleOf$3(state).v;
 	const score = (n) => state.scores.map((x, i) => i === seat ? x + n : x);
 	if (move?.kind === "pass") {
 		events.push({
@@ -6894,21 +6900,21 @@ function play(state, seat, move, rng) {
 			...state,
 			passed
 		};
-		if (eligible$1(s).every((i) => passed.includes(i))) return {
+		if (eligible$2(s).every((i) => passed.includes(i))) return {
 			state: finish$5(s, null, events),
 			events
 		};
 		return {
 			state: {
 				...s,
-				turn: nextTurn(s, seat)
+				turn: nextTurn$1(s, seat)
 			},
 			events
 		};
 	}
 	if (state.phase === "link") {
 		if (move?.kind !== "link" || !state.options.includes(move.pick)) throw new Error("Pick a link.");
-		if (move.pick === puzzleOf$2(state).groups[lastGroup(state)].link) {
+		if (move.pick === puzzleOf$3(state).groups[lastGroup(state)].link) {
 			const s = {
 				...state,
 				scores: score(v / 2),
@@ -6935,9 +6941,9 @@ function play(state, seat, move, rng) {
 			seat
 		});
 		return {
-			state: eligible$1(s).length ? {
+			state: eligible$2(s).length ? {
 				...s,
-				turn: nextTurn(s, seat)
+				turn: nextTurn$1(s, seat)
 			} : finish$5(s, null, events),
 			events
 		};
@@ -6962,7 +6968,7 @@ function play(state, seat, move, rng) {
 			locked: []
 		};
 		if (solved.length === 3) {
-			const real = puzzleOf$2(s).groups[lastGroup(s)].link;
+			const real = puzzleOf$3(s).groups[lastGroup(s)].link;
 			s = {
 				...s,
 				phase: "link",
@@ -6973,7 +6979,7 @@ function play(state, seat, move, rng) {
 		return {
 			state: {
 				...s,
-				turn: nextTurn(s, seat)
+				turn: nextTurn$1(s, seat)
 			},
 			events
 		};
@@ -6987,20 +6993,20 @@ function play(state, seat, move, rng) {
 		kind: "miss",
 		seat
 	});
-	if (!eligible$1(s).length) s = {
+	if (!eligible$2(s).length) s = {
 		...s,
 		locked: []
 	};
 	return {
 		state: {
 			...s,
-			turn: nextTurn(s, seat)
+			turn: nextTurn$1(s, seat)
 		},
 		events
 	};
 }
 /** Time is up: groups still standing score nothing. */
-function onTimeout$14(state) {
+function onTimeout$15(state) {
 	if (state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -7012,11 +7018,11 @@ function onTimeout$14(state) {
 	};
 }
 /** The computer spots a group some of the time. */
-function chooseMove$12(s, _seat, level, rng) {
+function chooseMove$13(s, _seat, level, rng) {
 	const sharp = ACCURACY[level];
-	const at = atOf$3(s);
+	const at = atOf$4(s);
 	if (s.phase === "link") {
-		const real = puzzleOf$2(s).groups[lastGroup(s)].link;
+		const real = puzzleOf$3(s).groups[lastGroup(s)].link;
 		const wrong = s.options.filter((o) => o !== real);
 		return {
 			kind: "link",
@@ -7056,12 +7062,1069 @@ var hiddenLinkRules = {
 	id: "hiddenlink",
 	minPlayers: 2,
 	maxPlayers: 4,
+	setup: (players, options, rng) => createState$16(players, options ?? {}, rng),
+	currentSeat: (s) => s.result.kind !== "playing" ? null : eligible$2(s).includes(s.turn) ? s.turn : eligible$2(s)[0] ?? null,
+	canMove: canMove$8,
+	turnKey: (s) => `${s.idx}:${s.phase}`,
+	legalMoves: legalMoves$12,
+	applyMove: applyMove$18,
+	onTimeout: (s) => onTimeout$15(s),
+	status: (s) => s.result,
+	chooseMove: chooseMove$13
+};
+// src/games/crosswords/puzzles.ts
+var CROSS_PUZZLES = [
+	{
+		id: "old-time-sayings",
+		title: "Old-Time Sayings",
+		level: 1,
+		grid: [
+			"####FACE#######",
+			"####E#O#####M#T",
+			"####A#ROCKSTONE",
+			"##R#T#N#O###N#E",
+			"##A#H###C#E#K#T",
+			"#TIGER#TONGUE#H",
+			"##N#R##A##G#Y##",
+			"###S###I##S##P#",
+			"#C#T#BELLY###U#",
+			"#O#I#A##I####P#",
+			"#M#T#R##N####P#",
+			"#P#C#R#PICKNEY#",
+			"DASHWEH#N######",
+			"#N###L##G######",
+			"#Y#############"
+		],
+		entries: [
+			[
+				"FACE",
+				"‘Nuh watch nuh ___.’ Don’t worry about who is judging you. Which body part has your eyes, nose and mouth?",
+				4,
+				0,
+				"a"
+			],
+			[
+				"FEATHER",
+				"‘Birds of a ___ flock together.’ What light, soft covering grows on a bird?",
+				4,
+				0,
+				"d"
+			],
+			[
+				"CORN",
+				"‘Yuh cyaan sow ___ an expect fi reap peas.’ Which crop grows yellow kernels on a cob?",
+				6,
+				0,
+				"d"
+			],
+			[
+				"MONKEY",
+				"‘Softly, softly ketch ___.’ Move patiently to catch this playful, tree-climbing animal.",
+				12,
+				1,
+				"d"
+			],
+			[
+				"TEETH",
+				"‘No every skin ___ a laugh.’ These white things appear in a grin—even a fake one.",
+				14,
+				1,
+				"d"
+			],
+			[
+				"ROCKSTONE",
+				"‘Hard ears pickney nyam ___.’ What does the stubborn child eat? Join ROCK and STONE into one word.",
+				6,
+				2,
+				"a"
+			],
+			[
+				"COCO",
+				"‘One-one ___ full basket.’ Add one root vegetable at a time: small efforts build up. Starts CO; use four letters.",
+				8,
+				2,
+				"d"
+			],
+			[
+				"RAIN",
+				"‘Trouble nuh set like ___.’ Clouds can warn that this wet weather is coming; trouble may give no warning.",
+				2,
+				3,
+				"d"
+			],
+			[
+				"EGGS",
+				"‘Don’t put all your ___ in one basket.’ These fragile things come from hens.",
+				10,
+				4,
+				"d"
+			],
+			[
+				"TIGER",
+				"‘Put yuh hand inna ___ mouth’ and take it out carefully. Which big cat has stripes?",
+				1,
+				5,
+				"a"
+			],
+			[
+				"TONGUE",
+				"‘Teeth an ___ haffi meet.’ This soft body part shares your mouth with your teeth.",
+				7,
+				5,
+				"a"
+			],
+			[
+				"TAIL",
+				"‘Cow neber know di use a him ___ till him lose it.’ What does the cow swish to chase flies?",
+				7,
+				5,
+				"d"
+			],
+			[
+				"STITCH",
+				"‘A ___ in time saves nine.’ One small sewing repair now prevents more work later.",
+				3,
+				7,
+				"d"
+			],
+			[
+				"PUPPY",
+				"‘Play wid ___, ___ lick yuh mouth.’ A baby dog fills both gaps. Enter the word once.",
+				13,
+				7,
+				"d"
+			],
+			[
+				"COMPANY",
+				"‘Show mi yuh ___ an mi will tell yuh who yuh be.’ The people you spend time with reveal your character.",
+				1,
+				8,
+				"d"
+			],
+			[
+				"BELLY",
+				"‘Wah sweet nanny goat a go run him ___.’ A sweet treat now can upset this part of the goat’s body later.",
+				5,
+				8,
+				"a"
+			],
+			[
+				"BARREL",
+				"An empty one makes the most noise in the proverb. What large round container can hold water or oil?",
+				5,
+				8,
+				"d"
+			],
+			[
+				"LINING",
+				"‘Every cloud has a silver ___.’ Finish the familiar saying about finding good in a bad situation.",
+				8,
+				8,
+				"d"
+			],
+			[
+				"PICKNEY",
+				"‘Parson christen him ___ first.’ Jamaican word for child; seven letters, starting PICK.",
+				7,
+				11,
+				"a"
+			],
+			[
+				"DASHWEH",
+				"‘Wha nuh dead nuh ___ ___.’ Don’t give up too soon. Jamaican words for ‘throw away’: DASH ___.",
+				0,
+				12,
+				"a"
+			]
+		]
+	},
+	{
+		id: "nappy-roots",
+		title: "Nappy Roots",
+		level: 2,
+		grid: [
+			"###SILKPRESS#",
+			"#######I#####",
+			"#BANTUKNOTS##",
+			"S######K#####",
+			"H#P#B##L####A",
+			"E#I#O##O#L##F",
+			"A#CONDITIONER",
+			"B#K#N##I#C##O",
+			"U###E#MOUSSE#",
+			"TWISTS#N###D#",
+			"T#####D####G#",
+			"E#####U####E#",
+			"R###CORNROWS#",
+			"######A######",
+			"BLUEMAGIC####"
+		],
+		entries: [
+			[
+				"SILKPRESS",
+				"Smooth, straight finish created with a blow-dryer and flat iron, without a chemical relaxer. (Two words)",
+				3,
+				0,
+				"a"
+			],
+			[
+				"PINKLOTION",
+				"Color-plus-product nickname for Luster’s classic Oil Moisturizer Hair Lotion. (Two words)",
+				7,
+				0,
+				"d"
+			],
+			[
+				"BANTUKNOTS",
+				"Sectioned hair coiled into small, raised buns: these are called ___ ___. (Two words)",
+				1,
+				2,
+				"a"
+			],
+			[
+				"SHEABUTTER",
+				"Rich plant butter found in many curl creams; its first word sounds like ‘shay.’ (Two words)",
+				0,
+				3,
+				"d"
+			],
+			[
+				"PICK",
+				"Long-toothed comb used to lift and shape an Afro; some handles feature a raised fist.",
+				2,
+				4,
+				"d"
+			],
+			[
+				"BONNET",
+				"Silk or satin bedtime hair covering; the style’s overnight bodyguard.",
+				4,
+				4,
+				"d"
+			],
+			[
+				"AFRO",
+				"Rounded natural hairstyle that became a powerful symbol of Black pride in the 1960s.",
+				12,
+				4,
+				"d"
+			],
+			[
+				"LOCS",
+				"Rope-like strands formed as hair mats and intertwines over time; often maintained with a retwist.",
+				9,
+				5,
+				"d"
+			],
+			[
+				"CONDITIONER",
+				"Shampoo’s wash-day partner that softens strands and helps with detangling.",
+				2,
+				6,
+				"a"
+			],
+			[
+				"MOUSSE",
+				"Airy styling foam used for curl definition and setting styles; sounds like a dessert.",
+				6,
+				8,
+				"a"
+			],
+			[
+				"EDGES",
+				"Short hairs around the hairline, often laid into swoops with a little brush and styling product.",
+				11,
+				8,
+				"d"
+			],
+			[
+				"TWISTS",
+				"Two-strand styles made by wrapping sections around each other rather than three-strand braiding.",
+				0,
+				9,
+				"a"
+			],
+			[
+				"DURAG",
+				"Tied head covering associated with maintaining waves; the wave check begins when it comes off. Use the DU spelling.",
+				6,
+				10,
+				"d"
+			],
+			[
+				"CORNROWS",
+				"Braids worked close to the scalp in rows or patterned paths; these crops need no soil.",
+				4,
+				12,
+				"a"
+			],
+			[
+				"BLUEMAGIC",
+				"Two-word hair-care brand behind the familiar blue Conditioner/Hair Dress jar. No wand required.",
+				0,
+				14,
+				"a"
+			]
+		]
+	},
+	{
+		id: "laugh-lines",
+		title: "Laugh Lines & Leading Men",
+		level: 2,
+		grid: [
+			"####P#H#########",
+			"####I#E#########",
+			"####N#I#########",
+			"####E#M#CHECKING",
+			"####A#D####H####",
+			"##T#P#A#MADEA###",
+			"##E#P#L##L#S##W#",
+			"##M#L#LEARNTODAY",
+			"K#P#E####I####D#",
+			"I#T#SAVINGS#U#E#",
+			"L#A##C###H##N###",
+			"LUTHER#OSTRICH##",
+			"M#I##I####I#L###",
+			"O#O##M####CREED#",
+			"N#N##O####K#####",
+			"G####NOBODYSFOOL",
+			"E####Y#####H####",
+			"R#####GOODDEEDS#"
+		],
+		entries: [
+			[
+				"PINEAPPLES",
+				"Fruit Hart keeps shouting in a panicked stand-up bit.",
+				4,
+				0,
+				"d"
+			],
+			[
+				"HEIMDALL",
+				"Idris Elba’s all-seeing guardian of the Bifrost in the Thor films.",
+				6,
+				0,
+				"d"
+			],
+			[
+				"CHECKING",
+				"In that bank-account bit, the account that needs the transfer before he can spend.",
+				8,
+				3,
+				"a"
+			],
+			[
+				"CHEST",
+				"Body part Hart’s uncle wants him to put into his delivery.",
+				11,
+				3,
+				"d"
+			],
+			[
+				"TEMPTATION",
+				"Perry film whose subtitle is Confessions of a Marriage Counselor.",
+				2,
+				5,
+				"d"
+			],
+			[
+				"MADEA",
+				"___’s Family Reunion: finish the title of Tyler Perry’s 2006 film.",
+				8,
+				5,
+				"a"
+			],
+			[
+				"ALRIGHT",
+				"Reassuring word repeated three times in Hart’s impression of his father.",
+				9,
+				5,
+				"d"
+			],
+			[
+				"WADE",
+				"Basketball star Dwyane’s surname in Hart’s unaffordable-boat story.",
+				14,
+				6,
+				"d"
+			],
+			[
+				"LEARNTODAY",
+				"Finish Hart’s dad-inspired warning: You gon’ ___ ___. (Two words)",
+				6,
+				7,
+				"a"
+			],
+			[
+				"KILLMONGER",
+				"Michael B. Jordan’s Erik, who challenges T’Challa in Black Panther.",
+				0,
+				8,
+				"d"
+			],
+			[
+				"SAVINGS",
+				"In Hart’s bank-account excuse, the account holding the money he needs to move.",
+				4,
+				9,
+				"a"
+			],
+			[
+				"ACRIMONY",
+				"Perry’s 2018 thriller starring Taraji P. Henson as a wife consumed by betrayal.",
+				5,
+				9,
+				"d"
+			],
+			[
+				"UNCLE",
+				"Relative whose prison-hardened manner inspires Hart’s chest-speaking routine.",
+				12,
+				9,
+				"d"
+			],
+			[
+				"LUTHER",
+				"Surname of Idris Elba’s intense London detective, John.",
+				0,
+				11,
+				"a"
+			],
+			[
+				"OSTRICH",
+				"Tall, flightless bird that terrifies Hart in an animal-encounter routine.",
+				7,
+				11,
+				"a"
+			],
+			[
+				"RICKY",
+				"Morris Chestnut’s football-playing character in Boyz n the Hood. (First name)",
+				10,
+				11,
+				"d"
+			],
+			[
+				"CREED",
+				"Adonis’s boxing-family surname, played by Michael B. Jordan.",
+				10,
+				13,
+				"a"
+			],
+			[
+				"NOBODYSFOOL",
+				"Perry’s 2018 comedy in which Tiffany Haddish’s Tanya disrupts her sister Danica’s life. (Two words)",
+				5,
+				15,
+				"a"
+			],
+			[
+				"SHE",
+				"Pronoun that starts Hart’s much-memed complaint ending in wasn’t ready.",
+				11,
+				15,
+				"d"
+			],
+			[
+				"GOODDEEDS",
+				"Perry plays businessman Wesley in this 2012 romance. (Two words)",
+				6,
+				17,
+				"a"
+			]
+		]
+	},
+	{
+		id: "hip-hop-rnb",
+		title: "Hip Hop & R&B",
+		level: 3,
+		grid: [
+			"DESTINYSCHILD#####",
+			"##Z####W#O##R#####",
+			"CIARA##V#N#JAYZ###",
+			"######M##E##K####M",
+			"#ALICIAKEYS#E##H#I",
+			"######S########Y#S",
+			"##LUTHER#####B#P#S",
+			"###S#########E#N#Y",
+			"###H##A#D####Y#O#E",
+			"##KEHLANI####O#T#L",
+			"#C#R##L#LAURYNHILL",
+			"#U####I#E####C#Z#I",
+			"#P####Y#M####E#E#O",
+			"RIHANNA#M########T",
+			"#D####H#A########T"
+		],
+		entries: [
+			[
+				"DESTINYSCHILD",
+				"Group behind Say My Name, which won two R&B Grammys at the 2001 ceremony. (Group name)",
+				0,
+				0,
+				"a"
+			],
+			[
+				"SZA",
+				"Three-letter stage name of Solána Rowe, whose 2022 SOS includes Kill Bill.",
+				2,
+				0,
+				"d"
+			],
+			[
+				"SWV",
+				"Three-letter trio behind 1996’s You’re the One and Use Your Heart.",
+				7,
+				0,
+				"d"
+			],
+			[
+				"HONEY",
+				"Mariah Carey’s 1997 single whose Bad Boy remix features Mase and the LOX.",
+				9,
+				0,
+				"d"
+			],
+			[
+				"DRAKE",
+				"Lead artist on 2016’s One Dance, featuring Wizkid and Kyla.",
+				12,
+				0,
+				"d"
+			],
+			[
+				"CIARA",
+				"Singer who launched her 2004 debut era with Goodies, featuring Petey Pablo.",
+				0,
+				2,
+				"a"
+			],
+			[
+				"JAYZ",
+				"Rapper whose 2003 The Black Album pairs 99 Problems with Public Service Announcement. (Stage name)",
+				11,
+				2,
+				"a"
+			],
+			[
+				"MASE",
+				"Harlem World rapper whose 1997 debut includes Feel So Good and What You Want. (Stage name)",
+				6,
+				3,
+				"d"
+			],
+			[
+				"MISSYELLIOTT",
+				"Rapper behind 1997’s The Rain (Supa Dupa Fly) and its album Supa Dupa Fly. (First and last stage name)",
+				17,
+				3,
+				"d"
+			],
+			[
+				"ALICIAKEYS",
+				"Singer-pianist whose 2001 Songs in A Minor includes Fallin’ and A Woman’s Worth. (Full stage name)",
+				1,
+				4,
+				"a"
+			],
+			[
+				"HYPNOTIZE",
+				"Biggie’s 1997 Life After Death lead single built around a sample of Herb Alpert’s Rise.",
+				15,
+				4,
+				"d"
+			],
+			[
+				"LUTHER",
+				"Kendrick Lamar and SZA duet that won Record of the Year at the 2026 Grammys; its title honours Vandross.",
+				2,
+				6,
+				"a"
+			],
+			[
+				"USHER",
+				"Artist whose 2004 Confessions includes Burn and the Jadakiss collaboration Throwback.",
+				3,
+				6,
+				"d"
+			],
+			[
+				"BEYONCE",
+				"Singer whose 2003 solo debut pairs Me, Myself and I with the Sean Paul collaboration Baby Boy.",
+				13,
+				6,
+				"d"
+			],
+			[
+				"AALIYAH",
+				"Singer whose 1996 sophomore album includes 4 Page Letter, Hot Like Fire and A Girl Like You.",
+				6,
+				8,
+				"d"
+			],
+			[
+				"DILEMMA",
+				"Nelly and Kelly Rowland’s 2002 duet that won the 2003 Best Rap/Sung Collaboration Grammy.",
+				8,
+				8,
+				"d"
+			],
+			[
+				"KEHLANI",
+				"Singer whose Folded won Best R&B Performance and Best R&B Song at the 2026 Grammys.",
+				2,
+				9,
+				"a"
+			],
+			[
+				"CUPID",
+				"Five-letter title of 112’s 1997 ballad, also found on their 1996 debut album.",
+				1,
+				10,
+				"d"
+			],
+			[
+				"LAURYNHILL",
+				"Artist whose 1998 solo debut includes Ex-Factor and Doo Wop (That Thing). (First and last name)",
+				8,
+				10,
+				"a"
+			],
+			[
+				"RIHANNA",
+				"Artist whose 2007 Good Girl Gone Bad includes Breakin’ Dishes and Shut Up and Drive.",
+				0,
+				13,
+				"a"
+			]
+		]
+	},
+	{
+		id: "hip-hop-rnb-part2",
+		title: "Hip Hop & R&B — Part 2",
+		level: 4,
+		grid: [
+			"A######JUICYFRUIT######",
+			"GOODLIFE###############",
+			"A######R###############",
+			"R######MEMPHISBLEEK####",
+			"D####Y#A########P######",
+			"E####O#I#BARRYWHITE####",
+			"N####U#N########P######",
+			"O####N#EXFACTOR#H######",
+			"F##H#G#D########A#B####",
+			"P##A#B#U##IMCOMINGOUT#S",
+			"E##R#U#P########Y#W#A#T",
+			"A#BLACKROB########W#K#L",
+			"C##E#K#I##BUSTINLOOSE#U",
+			"E##M##############W#C#N",
+			"###W###THEDYNASTY###A#A",
+			"###O###O############R#T",
+			"###R###THROUGHTHEFIRE#I",
+			"###L###A##############C",
+			"###D###LASTTRAINTOPARIS"
+		],
+		entries: [
+			[
+				"AGARDENOFPEACE",
+				"Ski Beatz planted Lonnie Liston Smith’s piano under Jay-Z’s Dead Presidents II. Name the source instrumental, not the Nas vocal sample.",
+				0,
+				0,
+				"d"
+			],
+			[
+				"JUICYFRUIT",
+				"Before Biggie made his come-up juicy, Mtume supplied this two-word original. Name the sampled song.",
+				7,
+				0,
+				"a"
+			],
+			[
+				"JERMAINEDUPRI",
+				"His label was So So Def; his own debut was Life in 1472. Give the producer’s first and last names, not his initials.",
+				7,
+				0,
+				"d"
+			],
+			[
+				"GOODLIFE",
+				"On Graduation, Kanye enlisted T-Pain for this two-word celebration; it later won the 2008 Best Rap Song Grammy.",
+				0,
+				1,
+				"a"
+			],
+			[
+				"MEMPHISBLEEK",
+				"His first two Roc-A-Fella albums went from Coming of Age to The Understanding. Name the rapper; the apparent Tennessee connection is a trap.",
+				7,
+				3,
+				"a"
+			],
+			[
+				"EPIPHANY",
+				"T-Pain followed Rappa Ternt Sanga with this 2007 album.",
+				16,
+				3,
+				"d"
+			],
+			[
+				"YOUNGBUCK",
+				"50 Cent’s G-Unit camp headed Straight Outta Cashville with this rapper’s 2004 album. Give his stage name.",
+				5,
+				4,
+				"d"
+			],
+			[
+				"BARRYWHITE",
+				"21 Questions borrowed its guitar figure from It’s Only Love Doing Its Thing. Name the deep-voiced soul singer behind that source recording.",
+				9,
+				5,
+				"a"
+			],
+			[
+				"EXFACTOR",
+				"Murda Beatz chopped Lauryn Hill for Drake’s Nice for What. Name her source song, not his hit.",
+				7,
+				7,
+				"a"
+			],
+			[
+				"HARLEMWORLD",
+				"Mase’s Bad Boy debut offered 24 Hrs. to Live and a Jealous Guy. Name the album, not the later rap group bearing its name.",
+				3,
+				8,
+				"d"
+			],
+			[
+				"BOWWOW",
+				"Beware of Dog introduced this So So Def star in 2000. Give the two-word name he used after dropping Lil’.",
+				18,
+				8,
+				"d"
+			],
+			[
+				"IMCOMINGOUT",
+				"Biggie, Puff and Mase brought the problems; Diana Ross supplied this disco declaration. Name the song sampled on their 1997 hit.",
+				10,
+				9,
+				"a"
+			],
+			[
+				"TAKECARE",
+				"A farewell became both Drake’s second studio album title and its Rihanna duet. Give those two words.",
+				20,
+				9,
+				"d"
+			],
+			[
+				"STLUNATICS",
+				"Nelly was part of this Free City crew. Give the group name with its official two-letter opening abbreviation, not the city spelled out.",
+				22,
+				9,
+				"d"
+			],
+			[
+				"BLACKROB",
+				"Bad Boy’s Life Story arrived with an exclamation: Whoa! Give the rapper’s two-word stage name.",
+				2,
+				11,
+				"a"
+			],
+			[
+				"BUSTINLOOSE",
+				"Before Nelly heated up the room, Chuck Brown and the Soul Searchers supplied this go-go foundation. Name the song borrowed for Hot in Herre.",
+				10,
+				12,
+				"a"
+			],
+			[
+				"THEDYNASTY",
+				"Jay-Z’s 2000 album carries the subtitle Roc La Familia. Give only the two-word main title.",
+				7,
+				14,
+				"a"
+			],
+			[
+				"TOTAL",
+				"Biggie guests on their debut single Can’t You See; Mase later wants What You Want with them. Name this Bad Boy trio.",
+				7,
+				14,
+				"d"
+			],
+			[
+				"THROUGHTHEFIRE",
+				"Kanye’s jaw was wired, but Chaka Khan’s voice wasn’t: name the original song sped up for his breakthrough single.",
+				7,
+				16,
+				"a"
+			],
+			[
+				"LASTTRAINTOPARIS",
+				"Dawn Richard and Kalenna joined Diddy as Dirty Money. Name their 2010 album: a romantic journey with a European destination.",
+				7,
+				18,
+				"a"
+			]
+		]
+	}
+];
+/** A puzzle's entries with their printed numbers, numbered by start square, row by row. */
+function entriesOf(p) {
+	const starts = [...new Set(p.entries.map(([, , x, y]) => y * 1e3 + x))].sort((a, b) => a - b);
+	return p.entries.map(([answer, clue, x, y, dir]) => ({
+		answer,
+		clue,
+		x,
+		y,
+		dir,
+		n: starts.indexOf(y * 1e3 + x) + 1
+	}));
+}
+/** The squares an entry covers, as [x, y]. */
+function cellsOf$2(e) {
+	return Array.from(e.answer, (_, i) => e.dir === "a" ? [e.x + i, e.y] : [e.x, e.y + i]);
+}
+var puzzleOf$2 = (s) => CROSS_PUZZLES[s.p];
+var openCount = (s) => s.solved.filter((x) => x === null).length;
+/** Changes whenever a word falls, so a stale check is refused. */
+var atOf$3 = (s) => `${s.solved.length - openCount(s)}`;
+/** Only letters and digits go in the grid. */
+var clean$1 = (text) => text.toUpperCase().replace(/[^A-Z0-9]/g, "");
+/** Letters showing on the grid: every square of a solved or revealed word. Key is y * 1000 + x. */
+function shownLetters(s) {
+	const shown = /* @__PURE__ */ new Map();
+	entriesOf(puzzleOf$2(s)).forEach((e, i) => {
+		if (s.solved[i] === null) return;
+		cellsOf$2(e).forEach(([x, y], k) => shown.set(y * 1e3 + x, e.answer[k]));
+	});
+	return shown;
+}
+/** How many of an entry's squares are already showing. */
+function showing(s, i) {
+	const shown = shownLetters(s);
+	return cellsOf$2(entriesOf(puzzleOf$2(s))[i]).filter(([x, y]) => shown.has(y * 1e3 + x)).length;
+}
+function createState$15(players, options, rng) {
+	if (players < 1 || players > 4) throw new Error("Cross Words needs 1–4 players");
+	const chosen = CROSS_PUZZLES.findIndex((p) => p.id === options.puzzle);
+	const p = chosen >= 0 ? chosen : Math.floor(rng() * CROSS_PUZZLES.length);
+	const seats = Array.from({ length: players }, (_, i) => i);
+	return {
+		players,
+		p,
+		solved: CROSS_PUZZLES[p].entries.map(() => null),
+		locked: [],
+		passed: [],
+		turn: 0,
+		scores: seats.map(() => 0),
+		result: { kind: "playing" }
+	};
+}
+var seatsOf = (s) => Array.from({ length: s.players }, (_, i) => i);
+var eligible$1 = (s) => seatsOf(s).filter((i) => !s.locked.includes(i));
+function nextTurn(s, from) {
+	const el = eligible$1(s);
+	if (!el.length) return s.turn;
+	return [...seatsOf(s).filter((i) => i > from), ...seatsOf(s).filter((i) => i <= from)].find((i) => el.includes(i)) ?? el[0];
+}
+/** Ends the game once every word is in. */
+function settle$2(s, events) {
+	if (openCount(s) > 0) return s;
+	const best = Math.max(...s.scores);
+	const winners = seatsOf(s).filter((i) => s.scores[i] === best);
+	events.push({
+		kind: "win",
+		winners
+	});
+	return {
+		...s,
+		result: {
+			kind: "won",
+			winners
+		}
+	};
+}
+/** Reveals, for nobody, the open word with the most letters showing (shortest first on a tie). */
+function reveal(s, events) {
+	const entries = entriesOf(puzzleOf$2(s));
+	const open = s.solved.flatMap((x, i) => x === null ? [i] : []);
+	if (!open.length) return s;
+	const pick = [...open].sort((a, b) => showing(s, b) - showing(s, a) || entries[a].answer.length - entries[b].answer.length || a - b)[0];
+	events.push({
+		kind: "reveal",
+		e: pick
+	});
+	const solved = s.solved.map((x, i) => i === pick ? -1 : x);
+	return settle$2({
+		...s,
+		solved,
+		locked: [],
+		passed: []
+	}, events);
+}
+function canMove$7(s, seat) {
+	return s.result.kind === "playing" && eligible$1(s).includes(seat);
+}
+function legalMoves$11(s, seat) {
+	if (!canMove$7(s, seat)) return [];
+	const at = atOf$3(s);
+	const entries = entriesOf(puzzleOf$2(s));
+	return [{
+		kind: "pass",
+		at
+	}, ...s.solved.flatMap((x, e) => x === null ? [{
+		kind: "word",
+		e,
+		text: entries[e].answer,
+		at
+	}] : [])];
+}
+function applyMove$17(state, seat, move) {
+	if (state.result.kind !== "playing") throw new Error("game over");
+	if (!canMove$7(state, seat)) throw new Error("You sit this one out.");
+	if (move?.at !== void 0 && move.at !== atOf$3(state)) throw new Error("Too late: the board has changed.");
+	const events = [];
+	if (move?.kind === "pass") {
+		events.push({
+			kind: "pass",
+			seat
+		});
+		const passed = [.../* @__PURE__ */ new Set([...state.passed, seat])];
+		const s = {
+			...state,
+			passed
+		};
+		if (eligible$1(s).every((i) => passed.includes(i))) {
+			const r = reveal(s, events);
+			return {
+				state: {
+					...r,
+					turn: nextTurn(r, seat)
+				},
+				events
+			};
+		}
+		return {
+			state: {
+				...s,
+				turn: nextTurn(s, seat)
+			},
+			events
+		};
+	}
+	if (move?.kind !== "word") throw new Error("Pick a clue.");
+	const entries = entriesOf(puzzleOf$2(state));
+	const e = move.e;
+	if (!Number.isInteger(e) || e < 0 || e >= entries.length || state.solved[e] !== null) throw new Error("Pick a clue that is still open.");
+	const answer = entries[e].answer;
+	const text = clean$1(String(move.text ?? ""));
+	if (text.length !== answer.length) throw new Error(`Fill all ${answer.length} squares first.`);
+	const worth = answer.length * 10;
+	if (text === answer) {
+		events.push({
+			kind: "found",
+			seat,
+			e
+		});
+		const scores = state.scores.map((x, i) => i === seat ? x + worth : x);
+		const s = settle$2({
+			...state,
+			solved: state.solved.map((x, i) => i === e ? seat : x),
+			scores,
+			locked: [],
+			passed: []
+		}, events);
+		return {
+			state: {
+				...s,
+				turn: nextTurn(s, seat)
+			},
+			events
+		};
+	}
+	events.push({
+		kind: "miss",
+		seat,
+		e
+	});
+	let s = {
+		...state,
+		scores: state.scores.map((x, i) => i === seat ? x - worth / 2 : x),
+		locked: [...state.locked, seat],
+		passed: []
+	};
+	if (!eligible$1(s).length) s = {
+		...s,
+		locked: []
+	};
+	return {
+		state: {
+			...s,
+			turn: nextTurn(s, seat)
+		},
+		events
+	};
+}
+/** Time is up: a word is revealed for nobody and the next player goes. */
+function onTimeout$14(state) {
+	if (state.result.kind !== "playing") return {
+		state,
+		events: []
+	};
+	const events = [];
+	const r = reveal(state, events);
+	return {
+		state: {
+			...r,
+			turn: nextTurn(r, state.turn)
+		},
+		events
+	};
+}
+/** The computer solves the word with the most letters showing some of the time. */
+function chooseMove$12(s, _seat, level, rng) {
+	const at = atOf$3(s);
+	const entries = entriesOf(puzzleOf$2(s));
+	const open = s.solved.flatMap((x, i) => x === null ? [i] : []);
+	if (!open.length) return {
+		kind: "pass",
+		at
+	};
+	const roll = rng();
+	const sharp = ACCURACY[level] * .7;
+	if (roll < sharp) {
+		const best = [...open].sort((a, b) => showing(s, b) - showing(s, a))[0];
+		return {
+			kind: "word",
+			e: best,
+			text: entries[best].answer,
+			at
+		};
+	}
+	if (roll < sharp + .15) {
+		const e = open[Math.floor(rng() * open.length)];
+		const answer = entries[e].answer;
+		return {
+			kind: "word",
+			e,
+			text: Array.from(answer, (c, i) => i === answer.length - 1 ? c === "E" ? "A" : "E" : c).join(""),
+			at
+		};
+	}
+	return {
+		kind: "pass",
+		at
+	};
+}
+var crossWordsRules = {
+	id: "crosswords",
+	minPlayers: 1,
+	maxPlayers: 4,
 	setup: (players, options, rng) => createState$15(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind !== "playing" ? null : eligible$1(s).includes(s.turn) ? s.turn : eligible$1(s)[0] ?? null,
 	canMove: canMove$7,
-	turnKey: (s) => `${s.idx}:${s.phase}`,
+	turnKey: (s) => atOf$3(s),
 	legalMoves: legalMoves$11,
-	applyMove: applyMove$17,
+	applyMove: (s, seat, move) => applyMove$17(s, seat, move),
 	onTimeout: (s) => onTimeout$14(s),
 	status: (s) => s.result,
 	chooseMove: chooseMove$12
@@ -7466,17 +8529,6 @@ var RIDDLES = [
 		],
 		"a": "Fortnite",
 		"alt": []
-	},
-	{
-		"v": 200,
-		"cat": "Who Am I",
-		"lines": [
-			"I'm 8 years old, I swear a lot,",
-			"I live in a quiet mountain town,",
-			"and I'm big-boned, not fat."
-		],
-		"a": "Eric Cartman",
-		"alt": ["cartman"]
 	},
 	{
 		"v": 200,
@@ -8197,17 +9249,6 @@ var RIDDLES = [
 		"v": 600,
 		"cat": "Brain Twister",
 		"lines": [
-			"A man walks into a bar and asks for a glass of water.",
-			"The bartender pulls out a gun and points it at him.",
-			"The man says \"thank you\" and leaves."
-		],
-		"a": "He had hiccups; the scare cured them",
-		"alt": ["hiccups", "hiccup"]
-	},
-	{
-		"v": 600,
-		"cat": "Brain Twister",
-		"lines": [
 			"Romeo and Juliet lie dead on the floor",
 			"surrounded by water and broken glass.",
 			"The cat sits nearby looking guilty."
@@ -8454,7 +9495,7 @@ var RIDDLES = [
 		"cat": "Who Am I",
 		"lines": [
 			"I'm a YouTuber who gives away millions,",
-			"I put people in a real Squid Game,",
+			"I turn giant challenges into real game shows,",
 			"and I sell Feastables chocolate."
 		],
 		"a": "MrBeast",
@@ -11018,15 +12059,6 @@ var TUG_PUZZLES = [
 	[
 		"rebus",
 		2,
-		"Playboi Carti",
-		["Playboy Carti"],
-		"",
-		"p-puzzles/22",
-		""
-	],
-	[
-		"rebus",
-		2,
 		"Kendrick Lamar",
 		["Kendrick"],
 		"",
@@ -12011,15 +13043,6 @@ var TUG_PUZZLES = [
 		"Wreck-It Ralph",
 		[],
 		"🔨👊🎮",
-		"",
-		""
-	],
-	[
-		"emoji",
-		2,
-		"Squid Game",
-		[],
-		"🦑🎮💰",
 		"",
 		""
 	],
@@ -14491,15 +15514,6 @@ var TUG_PUZZLES = [
 		[],
 		"",
 		"p-food/107",
-		"Candy & snacks"
-	],
-	[
-		"photo",
-		2,
-		"Candy cigarettes",
-		[],
-		"",
-		"p-food/112",
 		"Candy & snacks"
 	],
 	[
@@ -18631,15 +19645,6 @@ var TUG_PUZZLES = [
 	[
 		"photo",
 		2,
-		"Rum cake",
-		[],
-		"",
-		"p-food/68",
-		"Desserts"
-	],
-	[
-		"photo",
-		2,
 		"S'more",
 		[],
 		"",
@@ -19088,15 +20093,6 @@ var TUG_PUZZLES = [
 		"Cartoons"
 	],
 	[
-		"vowels",
-		1,
-		"Eric Cartman",
-		[],
-		"RC CRTMN",
-		"",
-		"South Park"
-	],
-	[
 		"scramble",
 		1,
 		"Beast",
@@ -19327,15 +20323,6 @@ var TUG_PUZZLES = [
 		"Storm",
 		[],
 		"SOMTR",
-		"",
-		"Marvel"
-	],
-	[
-		"scramble",
-		2,
-		"Deadpool",
-		[],
-		"EPODLAOD",
 		"",
 		"Marvel"
 	],
@@ -21258,42 +22245,6 @@ var TUG_PUZZLES = [
 	],
 	[
 		"scramble",
-		3,
-		"Hamburgers",
-		[],
-		"RGMBASEUHR",
-		"",
-		"South Park"
-	],
-	[
-		"vowels",
-		2,
-		"I learned something today",
-		[],
-		"LRND SMTHNG TDY",
-		"",
-		"South Park"
-	],
-	[
-		"vowels",
-		3,
-		"Very much",
-		[],
-		"VRYM CH",
-		"",
-		"South Park"
-	],
-	[
-		"vowels",
-		3,
-		"With Wendy Testaburger",
-		[],
-		"WTHW NDYTST BRGR",
-		"",
-		"South Park"
-	],
-	[
-		"scramble",
 		2,
 		"MrBeast",
 		[],
@@ -22456,15 +23407,6 @@ var TUG_PUZZLES = [
 	[
 		"vowels",
 		2,
-		"Candy cigarettes",
-		[],
-		"CNDY CGRTTS",
-		"",
-		"Candy & snacks"
-	],
-	[
-		"vowels",
-		2,
 		"Cookies 'n' Creme",
 		[],
 		"CKS N CRM",
@@ -22806,15 +23748,6 @@ var TUG_PUZZLES = [
 	],
 	[
 		"vowels",
-		1,
-		"Mortal Kombat",
-		[],
-		"MRTL KMBT",
-		"",
-		"Video games"
-	],
-	[
-		"vowels",
 		2,
 		"Street Fighter II",
 		[],
@@ -22864,15 +23797,6 @@ var TUG_PUZZLES = [
 		"Tony Hawk's Pro Skater",
 		[],
 		"TNYHWKS PRS K TR",
-		"",
-		"Video games"
-	],
-	[
-		"vowels",
-		1,
-		"Grand Theft Auto",
-		[],
-		"GRND THFT T",
 		"",
 		"Video games"
 	],
@@ -23017,15 +23941,6 @@ var TUG_PUZZLES = [
 		"Uncharted",
 		[],
 		"RDTANECHU",
-		"",
-		"Video games"
-	],
-	[
-		"vowels",
-		2,
-		"Red Dead Redemption",
-		[],
-		"RD DD RDMPTN",
 		"",
 		"Video games"
 	],
@@ -28404,312 +29319,6 @@ var TUG_PUZZLES = [
 	],
 	[
 		"scramble",
-		1,
-		"Kenny",
-		[],
-		"NENKY",
-		"",
-		"South Park"
-	],
-	[
-		"scramble",
-		2,
-		"Butters",
-		[],
-		"TRTUEBS",
-		"",
-		"South Park"
-	],
-	[
-		"vowels",
-		1,
-		"Mr. Mackey",
-		[],
-		"MR MCKY",
-		"",
-		"South Park"
-	],
-	[
-		"scramble",
-		2,
-		"Colorado",
-		[],
-		"OADOLROC",
-		"",
-		"South Park"
-	],
-	[
-		"scramble",
-		1,
-		"Timmy",
-		[],
-		"MIMYT",
-		"",
-		"South Park"
-	],
-	[
-		"scramble",
-		2,
-		"Towelie",
-		[],
-		"LOETEWI",
-		"",
-		"South Park"
-	],
-	[
-		"vowels",
-		1,
-		"Comedy Central",
-		[],
-		"CMDY CNTRL",
-		"",
-		"South Park"
-	],
-	[
-		"scramble",
-		1,
-		"Shelly",
-		[],
-		"HYLSLE",
-		"",
-		"South Park"
-	],
-	[
-		"vowels",
-		2,
-		"Professor Chaos",
-		[],
-		"PRFSSR CHS",
-		"",
-		"South Park"
-	],
-	[
-		"scramble",
-		3,
-		"Mysterion",
-		[],
-		"EORISMYNT",
-		"",
-		"South Park"
-	],
-	[
-		"vowels",
-		2,
-		"Tegridy Farms",
-		[],
-		"TGRDY FRMS",
-		"",
-		"South Park"
-	],
-	[
-		"vowels",
-		2,
-		"Terrance and Phillip",
-		[],
-		"TRRNC ND PHLLP",
-		"",
-		"South Park"
-	],
-	[
-		"scramble",
-		1,
-		"Sheila",
-		[],
-		"IASHEL",
-		"",
-		"South Park"
-	],
-	[
-		"vowels",
-		2,
-		"Mr. Garrison",
-		[],
-		"MR GRRSN",
-		"",
-		"South Park"
-	],
-	[
-		"scramble",
-		1,
-		"Wendy",
-		[],
-		"DNEWY",
-		"",
-		"South Park"
-	],
-	[
-		"scramble",
-		1,
-		"Tweek",
-		[],
-		"EKWET",
-		"",
-		"South Park"
-	],
-	[
-		"scramble",
-		1,
-		"Craig",
-		[],
-		"ACIRG",
-		"",
-		"South Park"
-	],
-	[
-		"vowels",
-		2,
-		"PC Principal",
-		[],
-		"PC PRNCPL",
-		"",
-		"South Park"
-	],
-	[
-		"scramble",
-		1,
-		"Sparky",
-		[],
-		"PKRASY",
-		"",
-		"South Park"
-	],
-	[
-		"scramble",
-		2,
-		"Stone",
-		[],
-		"TESON",
-		"",
-		"South Park"
-	],
-	[
-		"vowels",
-		3,
-		"Mr. Hankey",
-		[],
-		"MR HNKY",
-		"",
-		"South Park"
-	],
-	[
-		"vowels",
-		3,
-		"South Park Elementary",
-		[],
-		"STH PR KLMNTRY",
-		"",
-		"South Park"
-	],
-	[
-		"scramble",
-		2,
-		"Truth",
-		[],
-		"TUTHR",
-		"",
-		"South Park"
-	],
-	[
-		"scramble",
-		2,
-		"Stephen",
-		[],
-		"NEHESPT",
-		"",
-		"South Park"
-	],
-	[
-		"scramble",
-		2,
-		"Liane",
-		[],
-		"INEAL",
-		"",
-		"South Park"
-	],
-	[
-		"scramble",
-		2,
-		"Cartman",
-		[],
-		"RTAMCAN",
-		"",
-		"South Park"
-	],
-	[
-		"scramble",
-		3,
-		"Authoritah",
-		[],
-		"ITROAHUHTA",
-		"",
-		"South Park"
-	],
-	[
-		"vowels",
-		1,
-		"Grandpa Marvin",
-		[],
-		"GRNDP MRVN",
-		"",
-		"South Park"
-	],
-	[
-		"vowels",
-		2,
-		"Ms. Crabtree",
-		[],
-		"MS CRBTR",
-		"",
-		"South Park"
-	],
-	[
-		"scramble",
-		1,
-		"Jimmy",
-		[],
-		"MYMIJ",
-		"",
-		"South Park"
-	],
-	[
-		"vowels",
-		2,
-		"Mayor McDaniels",
-		[],
-		"MYR MCDNLS",
-		"",
-		"South Park"
-	],
-	[
-		"vowels",
-		2,
-		"Officer Barbrady",
-		[],
-		"FFCR BRBRDY",
-		"",
-		"South Park"
-	],
-	[
-		"scramble",
-		2,
-		"Leopold",
-		[],
-		"LLOEPDO",
-		"",
-		"South Park"
-	],
-	[
-		"scramble",
-		3,
-		"McCormick",
-		[],
-		"ICKROMCMC",
-		"",
-		"South Park"
-	],
-	[
-		"scramble",
 		2,
 		"Wakanda",
 		[],
@@ -28831,15 +29440,6 @@ var TUG_PUZZLES = [
 		"Bucky",
 		[],
 		"KYCBU",
-		"",
-		"Marvel"
-	],
-	[
-		"vowels",
-		2,
-		"Deadpool & Wolverine",
-		[],
-		"DDPL WLVRN",
 		"",
 		"Marvel"
 	],
@@ -31810,15 +32410,6 @@ var TUG_PUZZLES = [
 		"Everybody",
 		[],
 		"EVOYDBRYE",
-		"",
-		"Songs"
-	],
-	[
-		"vowels",
-		2,
-		"Gangsta's Paradise",
-		[],
-		"GNGSTS PRDS",
 		"",
 		"Songs"
 	],
@@ -35613,6 +36204,15 @@ function romanNumerals() {
 	});
 	return cards;
 }
+/**
+* Picture cards kept out of play as not suitable for every age. A card's picture is found by its
+* place in the list, so these stay in the generated list and are skipped here.
+*/
+var PICTURE_SKIP = /* @__PURE__ */ new Set([
+	"Rum cake",
+	"Candy cigarettes",
+	"Playboi Carti"
+]);
 function pictures(id) {
 	const [label, ask, list] = PICTURE_PACKS[id];
 	return {
@@ -35625,7 +36225,7 @@ function pictures(id) {
 			alt: [],
 			hint,
 			img: `/pics/${id}/${n}.webp`
-		}))
+		})).filter((c) => !PICTURE_SKIP.has(c.a))
 	};
 }
 var PACKS = {
@@ -36082,12 +36682,6 @@ var LB_PHRASES = [
 		"p": "STRANGER THINGS"
 	},
 	{
-		"id": "lb-squid-game",
-		"lv": "medium",
-		"cat": "TV Now",
-		"p": "SQUID GAME"
-	},
-	{
 		"id": "lb-wednesday",
 		"lv": "challenging",
 		"cat": "TV Now",
@@ -36206,12 +36800,6 @@ var LB_PHRASES = [
 		"lv": "medium",
 		"cat": "Cartoons",
 		"p": "BOB'S BURGERS"
-	},
-	{
-		"id": "lb-south-park",
-		"lv": "medium",
-		"cat": "Cartoons",
-		"p": "SOUTH PARK"
 	},
 	{
 		"id": "lb-king-of-the-hill",
@@ -36520,30 +37108,6 @@ var LB_PHRASES = [
 		"p": "WAZZUP!"
 	},
 	{
-		"id": "lb-oh-my-god-they-killed-kenny",
-		"lv": "challenging",
-		"cat": "South Park",
-		"p": "OH MY GOD, THEY KILLED KENNY!"
-	},
-	{
-		"id": "lb-screw-you-guys-i-m-going-home",
-		"lv": "challenging",
-		"cat": "South Park",
-		"p": "SCREW YOU GUYS, I'M GOING HOME!"
-	},
-	{
-		"id": "lb-respect-my-authoritah",
-		"lv": "hard",
-		"cat": "South Park",
-		"p": "RESPECT MY AUTHORITAH!"
-	},
-	{
-		"id": "lb-i-m-not-your-buddy-guy",
-		"lv": "hard",
-		"cat": "South Park",
-		"p": "I'M NOT YOUR BUDDY, GUY!"
-	},
-	{
 		"id": "lb-no-cap",
 		"lv": "hard",
 		"cat": "Gen Z Slang",
@@ -36656,24 +37220,6 @@ var LB_PHRASES = [
 		"lv": "medium",
 		"cat": "Video Games",
 		"p": "THE LEGEND OF ZELDA"
-	},
-	{
-		"id": "lb-grand-theft-auto",
-		"lv": "medium",
-		"cat": "Video Games",
-		"p": "GRAND THEFT AUTO"
-	},
-	{
-		"id": "lb-call-of-duty",
-		"lv": "medium",
-		"cat": "Video Games",
-		"p": "CALL OF DUTY"
-	},
-	{
-		"id": "lb-mortal-kombat",
-		"lv": "challenging",
-		"cat": "Video Games",
-		"p": "MORTAL KOMBAT"
 	},
 	{
 		"id": "lb-street-fighter",
@@ -49320,6 +49866,13 @@ var ONLINE_GAMES = {
 		concurrent: true,
 		pauseAfter: (events) => events.some((e) => e.kind === "done") ? 5e3 : 0
 	},
+	crosswords: {
+		rules: crossWordsRules,
+		turnSeconds: 120,
+		options: (c) => ({ puzzle: crossPuzzle(c.settings?.puzzle) }),
+		redact: same,
+		concurrent: true
+	},
 	tug: {
 		rules: tugRules,
 		turnSeconds: 20,
@@ -49775,6 +50328,48 @@ var ALL_GAMES = [
 				id: "4",
 				label: "4 puzzles"
 			}]
+		}]
+	},
+	{
+		id: "crosswords",
+		category: "brain",
+		name: "Cross Words",
+		tagline: "One crossword, everyone racing to fill it.",
+		minPlayers: 1,
+		maxPlayers: 4,
+		theme: "theme-crosswords",
+		turnSeconds: 120,
+		ready: true,
+		settings: [{
+			id: "puzzle",
+			label: "Crossword",
+			hint: "Each right word scores 10 a letter. A wrong check costs half and sits you out until a word falls.",
+			options: [
+				{
+					id: "random",
+					label: "Surprise me"
+				},
+				{
+					id: "old-time-sayings",
+					label: "Old-Time Sayings · easy"
+				},
+				{
+					id: "nappy-roots",
+					label: "Nappy Roots · medium"
+				},
+				{
+					id: "laugh-lines",
+					label: "Laugh Lines · medium"
+				},
+				{
+					id: "hip-hop-rnb",
+					label: "Hip Hop & R&B · hard"
+				},
+				{
+					id: "hip-hop-rnb-part2",
+					label: "Hip Hop & R&B 2 · hardest"
+				}
+			]
 		}]
 	},
 	{

@@ -6231,6 +6231,37 @@ var DECK_MEDIUM = [
 	"lawnmower",
 	"roller coaster"
 ];
+var GEN_Z = {
+	id: "genz",
+	label: "Gen Z",
+	words: [
+		"AirPods",
+		"Crocs",
+		"boba",
+		"TikTok",
+		"Labubu",
+		"matcha",
+		"Roblox",
+		"BeReal",
+		"doomscrolling",
+		"ghosting",
+		"rizz",
+		"NPC",
+		"mewing",
+		"Skibidi",
+		"selfie",
+		"livestream",
+		"podcast",
+		"influencer",
+		"catfishing",
+		"Minecraft",
+		"Fortnite",
+		"Discord",
+		"Spotify",
+		"Snapchat",
+		"vape"
+	]
+};
 var SKETCH_PACKS = [
 	EVERYDAY,
 	SCENES,
@@ -6365,37 +6396,7 @@ var SKETCH_PACKS = [
 			"Pac-Man"
 		]
 	},
-	{
-		id: "genz",
-		label: "Gen Z",
-		words: [
-			"AirPods",
-			"Crocs",
-			"boba",
-			"TikTok",
-			"Labubu",
-			"matcha",
-			"Roblox",
-			"BeReal",
-			"doomscrolling",
-			"ghosting",
-			"rizz",
-			"NPC",
-			"mewing",
-			"Skibidi",
-			"selfie",
-			"livestream",
-			"podcast",
-			"influencer",
-			"catfishing",
-			"Minecraft",
-			"Fortnite",
-			"Discord",
-			"Spotify",
-			"Snapchat",
-			"vape"
-		]
-	},
+	GEN_Z,
 	...PACKS$1.filter((pack) => sketchPackId(pack.id) === pack.id),
 	SHARED_MOMENTS
 ];
@@ -6545,7 +6546,7 @@ function wordsFor(packId, custom = []) {
 		...DECK_MEDIUM,
 		...EXTRA_SKETCH_WORDS["everyday"] ?? []
 	]);
-	const fromPack = (pack) => [...pack.words.filter((word) => !HARD_TO_DRAW.has(word)), ...EXTRA_SKETCH_WORDS[pack.id] ?? []];
+	const fromPack = (pack) => [...pack.id === GEN_Z.id ? pack.words : pack.words.filter((word) => !HARD_TO_DRAW.has(word)), ...EXTRA_SKETCH_WORDS[pack.id] ?? []];
 	if (packId === "mix") return uniquePrompts(SKETCH_PACKS.flatMap(fromPack));
 	const pack = SKETCH_PACKS.find((entry) => entry.id === sketchPackId(packId));
 	return pack ? fromPack(pack) : [];

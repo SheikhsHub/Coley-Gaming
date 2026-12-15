@@ -349,7 +349,8 @@ export function wordsFor(packId: string, custom: string[] = []): string[] {
     return uniquePrompts([...HOME_EASY, ...DECK_SIMPLE, ...EVERYDAY.words, ...DECK_EASY, ...DECK_MEDIUM, ...(EXTRA_SKETCH_WORDS[EVERYDAY_ID] ?? [])]);
   }
   const fromPack = (pack: WordPack) => [
-    ...pack.words.filter((word) => !HARD_TO_DRAW.has(word)),
+    // The owner chose every Gen Z word, so none is filtered out as hard to draw.
+    ...(pack.id === GEN_Z.id ? pack.words : pack.words.filter((word) => !HARD_TO_DRAW.has(word))),
     ...(EXTRA_SKETCH_WORDS[pack.id] ?? []),
   ];
   if (packId === MIX_ID) return uniquePrompts(SKETCH_PACKS.flatMap(fromPack));

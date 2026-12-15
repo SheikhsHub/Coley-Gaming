@@ -146,13 +146,13 @@ export const ALL_GAMES: readonly GameInfo[] = [
     timerLabel: '20 seconds per puzzle',
     settings: [
       { id: 'kinds', label: 'Puzzles', hint: 'Pictures are photos and picture rebuses. Words are spelling, emoji, scrambles, missing vowels and patterns.', options: [{ id: 'all', label: 'All' }, { id: 'words', label: 'Words' }, { id: 'pictures', label: 'Pictures' }] },
-      { id: 'level', label: 'Level', hint: 'Mixed takes from every level.', options: [{ id: 'mixed', label: 'Mixed' }, { id: '1', label: 'Medium' }, { id: '2', label: 'Challenging' }, { id: '3', label: 'Hard' }] },
+      { id: 'level', label: 'Level', hint: 'Mixed takes from every level.', options: [{ id: 'mixed', label: 'Mixed' }, { id: '1', label: 'Apprentice' }, { id: '2', label: 'Tactician' }, { id: '3', label: 'Grandmaster' }] },
       { id: 'limit', label: 'Length', hint: 'After the last puzzle, whoever has the knot on their side wins.', options: [{ id: '15', label: '15 puzzles' }, { id: '25', label: '25 puzzles' }] },
     ] },
   { id: 'riddles', category: 'trivia', name: 'Riddles', tagline: 'One line at a time. Answer early for double.', minPlayers: 2, maxPlayers: 4, theme: 'theme-riddles', turnSeconds: 15, ready: true, retired: true, modeOf: 'thinktwice',
     settings: [
       { id: 'riddles', label: 'Riddles', hint: 'The last riddle, the Sphinx, is worth double. Ties go to sudden death.', options: [{ id: '8', label: '8 riddles' }, { id: '12', label: '12 riddles' }] },
-      { id: 'level', label: 'Difficulty', hint: 'The Climb starts medium and ends hard.', options: [{ id: 'climb', label: 'The Climb' }, { id: '200', label: 'Medium' }, { id: '400', label: 'Challenging' }, { id: '600', label: 'Hard' }] },
+      { id: 'level', label: 'Difficulty', hint: 'The Climb starts at Apprentice and ends at Grandmaster.', options: [{ id: 'climb', label: 'The Climb' }, { id: '200', label: 'Apprentice' }, { id: '400', label: 'Tactician' }, { id: '600', label: 'Grandmaster' }] },
     ] },
   { id: 'thinktwice', category: 'trivia', name: 'Think Twice', tagline: 'Trick questions, riddles or a head-to-head tug. Think before you answer.', minPlayers: 2, maxPlayers: 4, theme: 'theme-thinktwice', turnSeconds: 25, ready: true,
     modes: [{ id: 'thinktwice', label: 'Trick questions' }, { id: 'riddles', label: 'Riddles' }, { id: 'tug', label: 'Tug of War · 2 players' }],

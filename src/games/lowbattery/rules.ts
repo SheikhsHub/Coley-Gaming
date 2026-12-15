@@ -9,7 +9,7 @@
  * - Anyone may buzz to solve at any time, even on a rival's turn. Right: 200 / 400 / 600 plus 100 for
  *   every bar left. Wrong: lose half the level value, a bar drains, and that player is locked out of
  *   buzzing until the next letter lights up.
- * - Battery: Medium 7 bars, Challenging 6, Hard 5. At 0% the phone dies and nobody scores.
+ * - Battery: Apprentice 7 bars, Tactician 6, Grandmaster 5. At 0% the phone dies and nobody scores.
  * - Running out of time on a call drains a bar and passes the turn.
  * - The Game Master may type their own phrase, add a bar of charge, reveal a letter, or skip.
  * Highest score after the last puzzle wins; a tie plays sudden-death puzzles.
@@ -21,9 +21,9 @@ import { LB_PHRASES, type LbLevel, type LbPhrase } from './phrases';
 export type { LbLevel };
 export type LbMode = LbLevel | 'adaptive';
 export const LB_CFG: Record<LbLevel, { bars: number; per: number; v: number; label: string }> = {
-  medium: { bars: 7, per: 25, v: 200, label: 'Medium' },
-  challenging: { bars: 6, per: 50, v: 400, label: 'Challenging' },
-  hard: { bars: 5, per: 75, v: 600, label: 'Hard' },
+  medium: { bars: 7, per: 25, v: 200, label: 'Apprentice' },
+  challenging: { bars: 6, per: 50, v: 400, label: 'Tactician' },
+  hard: { bars: 5, per: 75, v: 600, label: 'Grandmaster' },
 };
 /** Which banks a level draws from, in order of preference. */
 const LEVELS: readonly LbLevel[] = ['medium', 'challenging', 'hard'];

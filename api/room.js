@@ -41807,19 +41807,19 @@ var LB_CFG = {
 		bars: 7,
 		per: 25,
 		v: 200,
-		label: "Medium"
+		label: "Apprentice"
 	},
 	challenging: {
 		bars: 6,
 		per: 50,
 		v: 400,
-		label: "Challenging"
+		label: "Tactician"
 	},
 	hard: {
 		bars: 5,
 		per: 75,
 		v: 600,
-		label: "Hard"
+		label: "Grandmaster"
 	}
 };
 /** Which banks a level draws from, in order of preference. */
@@ -54603,15 +54603,15 @@ var ALL_GAMES = [
 					},
 					{
 						id: "1",
-						label: "Medium"
+						label: "Apprentice"
 					},
 					{
 						id: "2",
-						label: "Challenging"
+						label: "Tactician"
 					},
 					{
 						id: "3",
-						label: "Hard"
+						label: "Grandmaster"
 					}
 				]
 			},
@@ -54655,7 +54655,7 @@ var ALL_GAMES = [
 		}, {
 			id: "level",
 			label: "Difficulty",
-			hint: "The Climb starts medium and ends hard.",
+			hint: "The Climb starts at Apprentice and ends at Grandmaster.",
 			options: [
 				{
 					id: "climb",
@@ -54663,15 +54663,15 @@ var ALL_GAMES = [
 				},
 				{
 					id: "200",
-					label: "Medium"
+					label: "Apprentice"
 				},
 				{
 					id: "400",
-					label: "Challenging"
+					label: "Tactician"
 				},
 				{
 					id: "600",
-					label: "Hard"
+					label: "Grandmaster"
 				}
 			]
 		}]

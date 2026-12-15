@@ -1,6 +1,6 @@
 import { AI_LEVELS, type AiLevel } from '../engine/types';
 
-const LABELS: Record<AiLevel, string> = { simple: 'Fair', challenging: 'Challenging', expert: 'Expert' };
+const LABELS: Record<AiLevel, string> = { simple: 'Apprentice', challenging: 'Tactician', expert: 'Grandmaster' };
 
 export function computerLabel(level: AiLevel, chanceOnly = false): string {
   return chanceOnly ? 'Computer' : `Computer · ${LABELS[level]}`;

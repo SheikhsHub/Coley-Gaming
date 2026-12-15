@@ -3,7 +3,7 @@
  * Tug-of-War engine in its points mode), ported rule for rule. A Game Master runs it on one device;
  * 2 or 3 players buzz and answer out loud.
  *
- * - A sentence, paragraph or word appears. Buzz and fix it. Medium 200, Challenging 400, Hard 600.
+ * - A sentence, paragraph or word appears. Buzz and fix it. Apprentice 200, Tactician 400, Grandmaster 600.
  * - Wrong: lose half and you are locked out. The others get a steal for half; a wrong steal loses half.
  * - Fix the paragraph: a partial answer scores per mistake found (the question ends there).
  * - Matched levels (the original's age-matched mode, without ages): questions rotate between players at
@@ -24,7 +24,7 @@ export const GS_TYPES: { id: GsType; title: string; icon: string }[] = [
   { id: 'spot', title: 'Spot the Mistake', icon: '🔎' },
   { id: 'spell', title: 'Fix the Spelling', icon: '✏️' },
 ];
-export const GS_LV: Record<number, string> = { 1: 'Medium', 2: 'Challenging', 3: 'Hard' };
+export const GS_LV: Record<number, string> = { 1: 'Apprentice', 2: 'Tactician', 3: 'Grandmaster' };
 export type GsLevelMode = 'matched' | '1' | '2' | '3' | 'climb' | 'adaptive';
 export type GsPhase = 'ready' | 'live' | 'paused' | 'answer' | 'steal' | 'result' | 'done';
 export type GsSound = 'reveal' | 'buzz' | 'correct' | 'wrong' | 'cash' | 'fanfare' | 'lockout' | 'drumroll' | 'level';

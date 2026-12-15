@@ -49,7 +49,7 @@ export const EXTRA_SKETCH_WORDS: Record<string, readonly string[]> = {
     'telescope', 'thermometer', 'toaster', 'toilet', 'toolbox', 'toothpaste',
     'tongs', 'towel', 'traffic cone', 'trumpet', 'tuba',
     'typewriter', 'vacuum cleaner', 'vending machine', 'vest', 'violin', 'wallet',
-    'washing machine', 'watering can', 'wheelbarrow', 'whisk', 'window blinds', 'wine glass',
+    'washing machine', 'watering can', 'wheelbarrow', 'whisk', 'window blinds',
     'wood stove', 'workbench', 'wrench', 'zipper',
     // Play, travel and outdoors
     'archery target', 'bagpipes', 'baseball glove', 'baseball diamond',

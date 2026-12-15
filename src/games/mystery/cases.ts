@@ -150,13 +150,13 @@ const STORY_CASES: CaseFile[] = [
     title: "Death at the Art Gallery",
     tagline: "The art was priceless. The collector, less so.",
     intro:
-      "Opening night at the Ashford Gallery: champagne, a string quartet, and a new painting worth more than the building. During the toast the lights flickered. When they came back on, the collector Victor Lane was dead behind the velvet rope — and the painting was still on the wall. So why did he die?",
+      "Opening night at the Ashford Gallery: sparkling cider, a string quartet, and a new painting worth more than the building. During the toast the lights flickered. When they came back on, the collector Victor Lane was dead behind the velvet rope — and the painting was still on the wall. So why did he die?",
     victim: "Victor Lane",
     victimNote:
       "Famous collector. Made artists rich, then ruined them. Carried a ledger of fakes he planned to expose tonight.",
     timeOfDeath: "around 8:15 pm, during the toast",
     found:
-      "Victor Lane lay behind the velvet rope, champagne flute shattered beside him, eyes on the painting.",
+      "Victor Lane lay behind the velvet rope, crystal glass shattered beside him, eyes on the painting.",
     places: [
       {
         name: "Main Hall",
@@ -230,7 +230,7 @@ const STORY_CASES: CaseFile[] = [
     }),
     weapons: [
       "marble bust",
-      "poisoned champagne",
+      "poisoned punch",
       "palette knife",
       "picture wire",
       "bronze award",
@@ -254,7 +254,7 @@ const STORY_CASES: CaseFile[] = [
       "Owned the club for twenty years. Sold it secretly last week. Told no one — or so he thought.",
     timeOfDeath: "around 11:30 pm, during the blackout",
     found:
-      "Sugar Banks was slumped at his corner table, a lit cigar still burning in the ashtray.",
+      "Sugar Banks was slumped at his corner table, a cup of coffee still warm beside him.",
     places: [
       {
         name: "Stage",
@@ -268,7 +268,7 @@ const STORY_CASES: CaseFile[] = [
         name: "Bar",
         look: "Rows of bottles, a register drawer hanging open.",
         herrings: [
-          "A cocktail napkin with a phone number and a heart.",
+          "A paper napkin with a phone number and a heart.",
           "A tip jar that is suddenly very full.",
         ],
       },
@@ -300,7 +300,7 @@ const STORY_CASES: CaseFile[] = [
         name: "Alley Door",
         look: "Rain, a flickering bulb, and a fire exit propped open with a brick.",
         herrings: [
-          "Cigarette butts — dozens, from many nights.",
+          "Gum wrappers — dozens, from many nights.",
           "A cat that refuses to explain itself.",
         ],
       },
@@ -312,7 +312,7 @@ const STORY_CASES: CaseFile[] = [
       Amara: "Works coat check. Hears every whisper in the room.",
       Riley:
         "Regular at the corner table. Retired cop, still carries a notebook.",
-      Malik: "Bartender. The register is short, and Malik knows it.",
+      Malik: "Head waiter. The register is short, and Malik knows it.",
       Jules: "Sound tech. Was standing by the fuse box when the lights died.",
       "Grandma Hazel":
         "Danced here the night it opened. Says Sugar never deserved the place.",
@@ -327,7 +327,7 @@ const STORY_CASES: CaseFile[] = [
     weapons: [
       "candlestick lamp",
       "microphone cord",
-      "champagne bottle",
+      "sparkling cider bottle",
       "letter opener",
       "pool cue",
       "brass ashtray",
@@ -493,7 +493,7 @@ const FAMILY_CASES: CaseFile[] = [
       },
       {
         name: "Kitchen",
-        look: "Caterers rushing, plates stacked high, a sink full of champagne glasses.",
+        look: "Caterers rushing, plates stacked high, a sink full of punch glasses.",
         herrings: [
           "A tray of shrimp that has definitely been out too long.",
           "A chef’s hat with a name stitched inside — the chef is on break.",
@@ -519,7 +519,7 @@ const FAMILY_CASES: CaseFile[] = [
     }),
     weapons: [
       "cake knife",
-      "champagne bottle",
+      "sparkling cider bottle",
       "flower vase",
       "microphone stand",
       "garter belt",
@@ -657,10 +657,10 @@ const FAMILY_CASES: CaseFile[] = [
         ],
       },
       {
-        name: "Casino",
-        look: "Slot machines ringing, a blackjack table, and a chip on the carpet.",
+        name: "Arcade",
+        look: "Arcade machines ringing, a prize counter, and a token on the carpet.",
         herrings: [
-          "A poker chip worth more than the whole trip.",
+          "A golden arcade token worth more than the whole trip.",
           "A lucky rabbit’s foot keychain, not so lucky now.",
         ],
       },
@@ -697,7 +697,7 @@ const FAMILY_CASES: CaseFile[] = [
         "Booked the trip for everyone. Found an extra charge on the bill.",
       Riley:
         "Challenged Captain Fun to trivia. Lost to a question that was wrong.",
-      Malik: "Has been to the casino every night. Up big, he says.",
+      Malik: "Has been to the arcade every night. Top score, he says.",
       Jules: "Made friends with the whole crew in two days. Knows the ship’s secrets.",
       "Grandma Hazel":
         "Brought her own seasoning to the buffet. The chef took it personally.",
@@ -715,11 +715,11 @@ const FAMILY_CASES: CaseFile[] = [
       "conga drum",
       "anchor paperweight",
       "frozen lobster",
-      "champagne flute",
+      "crystal glass",
     ],
     motives: [
       "Captain Fun rigged trivia night and cost them the grand prize.",
-      "Captain Fun saw them doing something at the casino they would rather keep quiet.",
+      "Captain Fun saw them doing something at the arcade they would rather keep quiet.",
       "Captain Fun was about to have them kicked off the ship at the next port.",
       "Captain Fun found out they had sneaked a stowaway on board.",
     ],
@@ -816,7 +816,7 @@ const FAMILY_CASES: CaseFile[] = [
       "Chip was rigging the final round so another family would win.",
       "Chip was about to disqualify them for seeing the answers.",
       "Chip had their worst blooper and planned to play it on air.",
-      "Chip owed them money from a bet he swore he never made.",
+      "Chip owed them money from a loan he swore he never took.",
     ],
   },
   {
@@ -852,7 +852,7 @@ const FAMILY_CASES: CaseFile[] = [
         name: "Walk-in Freezer",
         look: "Frosted shelves, boxes of meat, and a latch that sticks if you slam it.",
         herrings: [
-          "A tub of rum raisin ice cream with a spoon still in it.",
+          "A tub of butter pecan ice cream with a spoon still in it.",
           "A frozen work glove that belongs to the kitchen staff.",
         ],
       },
@@ -905,7 +905,7 @@ const FAMILY_CASES: CaseFile[] = [
       "cast-iron stockpot",
       "meat cleaver",
       "rolling pin",
-      "bottle of rum",
+      "bottle of syrup",
       "frozen leg of lamb",
       "box of dominoes",
     ],
@@ -913,7 +913,7 @@ const FAMILY_CASES: CaseFile[] = [
       "Crane was going to fire the whole staff and close Dit’s for a remodel.",
       "Crane found out they had been taking food home without paying.",
       "Crane was going to sell the family short rib recipe to a restaurant chain.",
-      "Crane had proof they still owed him money from an old bet.",
+      "Crane had proof they still owed him money from an old loan.",
     ],
   },
   {
@@ -934,7 +934,7 @@ const FAMILY_CASES: CaseFile[] = [
         look: "Marble floors, a chandelier, and rows of chairs facing an empty podium.",
         herrings: [
           "A speech with the last page missing.",
-          "A champagne glass with a tiny flag pin dropped inside.",
+          "A crystal glass with a tiny flag pin dropped inside.",
         ],
       },
       {
@@ -973,7 +973,7 @@ const FAMILY_CASES: CaseFile[] = [
         name: "Rooftop Terrace",
         look: "City lights, a cool breeze, and the harbour far below.",
         herrings: [
-          "Cigar ash on the railing, hours old.",
+          "Sunflower seed shells on the railing, hours old.",
           "A dropped earring shaped like a hummingbird.",
         ],
       },

@@ -22,7 +22,7 @@ describe('Riddle Me This', () => {
     expect(isRight(find('A map'), 'map')).toBe(true);
     expect(isRight(find('A map'), 'The Map!')).toBe(true);
     expect(isRight(find('A candle'), 'a candel')).toBe(true);
-    expect(isRight(find('He had hiccups; the scare cured them'), 'he had the hiccups')).toBe(true);
+    expect(isRight(find('Electric trains have no smoke'), 'no smoke')).toBe(true);
     expect(isRight(find('SpongeBob SquarePants'), 'sponge bob')).toBe(true);
     expect(isRight(find('A map'), 'globe')).toBe(false);
     expect(isRight(find('Ton'), 'tin')).toBe(false);

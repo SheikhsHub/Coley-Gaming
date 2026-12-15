@@ -122,7 +122,6 @@ export const HARD_TO_DRAW = new Set([
   'red velvet cake', 'Sunday dinner', 'potluck', 'sweet potato pie', 'peach cobbler', 'collard greens', 'cornbread',
   'bowl of grits', 'deviled eggs', 'mac and cheese', 'baked beans', 'potato salad', 'sweet tea',
  
-  'rum cake',
   'Juneteenth', 'Easter speech', 'Electric Slide', 'Cupid Shuffle', 'praise dance', 'password', 'group chat', 'Wi-Fi',
   'influencer', 'binge-watching', 'working from home', 'all-nighter', 'roommate', 'spring break', 'hair appointment',
   'Ozempic', 'podcast', 'voice note', 'food delivery', 'edge control', 'crossover', 'Gak',
@@ -190,8 +189,8 @@ const GEN_Z: WordPack = {
   label: 'Gen Z',
   words: [
     'AirPods', 'Crocs', 'boba', 'TikTok', 'Labubu', 'matcha', 'Roblox', 'BeReal', 'doomscrolling', 'ghosting', 'rizz',
-    'NPC', 'mewing', 'Skibidi', 'selfie', 'livestream', 'podcast', 'influencer', 'catfishing', 'Minecraft', 'Fortnite',
-    'Discord', 'Spotify', 'Snapchat', 'vape',
+    'NPC', 'mewing', 'Skibidi', 'selfie', 'livestream', 'podcast', 'influencer', 'Minecraft', 'Fortnite',
+    'Discord', 'Spotify', 'Snapchat',
   ],
 };
 
@@ -204,7 +203,7 @@ const HOLIDAYS: WordPack = {
     'bat', 'candy corn', 'trick-or-treat bag', 'Easter egg', 'Easter bunny', 'Easter basket', 'turkey',
     'pumpkin pie', 'Pilgrim hat', 'cornucopia', 'fireworks', 'American flag', 'Uncle Sam hat', 'heart balloon',
     'box of chocolates', 'Cupid’s arrow', 'love letter', 'four-leaf clover', 'pot of gold', 'party hat', 'confetti',
-    'New Year’s ball drop', 'champagne glasses', 'birthday cake', 'party horn', 'graduation cap',
+    'New Year’s ball drop', 'countdown clock', 'birthday cake', 'party horn', 'graduation cap',
   ],
 };
 

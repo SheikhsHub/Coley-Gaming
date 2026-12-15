@@ -4,7 +4,7 @@ import { playComputerTurn, playMove, startSession, tick } from '../src/engine/se
 import { createTimer } from '../src/engine/timer';
 import { norm } from '../src/games/answers';
 /// <reference types="vite/client" />
-import { PACKS, PACK_IDS, PICTURE_IDS, WORD_IDS, toRoman } from '../src/games/clockclash/packs';
+import { PACKS, PACK_IDS, PICTURE_IDS, PICTURE_SKIP, WORD_IDS, toRoman } from '../src/games/clockclash/packs';
 import { WRONG_MS, applyMove, cardOf, choicesFor, clockRules, createState, type ClockState } from '../src/games/clockclash/rules';
 
 const rng = seededRng(7);
@@ -22,7 +22,10 @@ describe('Clock Clash packs', () => {
   it('has an image file for every picture card', () => {
     const files = new Set(Object.keys(import.meta.glob('../public/pics/**/*.webp')).map((f) => f.replace('../public', '')));
     for (const id of PICTURE_IDS) for (const c of PACKS[id].cards) expect(files.has(c.img!), c.img).toBe(true);
-    expect(files.size).toBe(PICTURE_IDS.reduce((n, id) => n + PACKS[id].cards.length, 0));
+    // Skipped cards keep their picture files so every other card's picture stays in place.
+    expect(files.size).toBe(PICTURE_IDS.reduce((n, id) => n + PACKS[id].cards.length, 0) + PICTURE_SKIP.size);
+    const shown = PICTURE_IDS.flatMap((id) => PACKS[id].cards.map((c) => c.a));
+    for (const name of PICTURE_SKIP) expect(shown, name).not.toContain(name);
   });
 
   it('keeps the dropped cards out', () => {

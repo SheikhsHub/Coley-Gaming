@@ -322,9 +322,16 @@ function romanNumerals(): Card[] {
   return cards;
 }
 
+/**
+ * Picture cards kept out of play as not suitable for every age. A card's picture is found by its
+ * place in the list, so these stay in the generated list and are skipped here.
+ */
+export const PICTURE_SKIP = new Set(['Rum cake', 'Candy cigarettes', 'Playboi Carti']);
+
 function pictures(id: keyof typeof PICTURE_PACKS): Pack {
   const [label, ask, list] = PICTURE_PACKS[id];
-  return { id, label, ask, cards: list.map(([a, hint], n) => ({ q: '', a, alt: [], hint, img: `/pics/${id}/${n}.webp` })) };
+  const cards = list.map(([a, hint], n) => ({ q: '', a, alt: [], hint, img: `/pics/${id}/${n}.webp` }));
+  return { id, label, ask, cards: cards.filter((c) => !PICTURE_SKIP.has(c.a)) };
 }
 
 export const PACKS: Record<PackId, Pack> = {

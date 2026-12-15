@@ -32,7 +32,7 @@ const RAW = `
 200 ~ Parts of a sentence: Subject; Predicate; Clause ~ Ghost ___: Writer; Town; Story ~ Spelled like a letter: Bee; Jay; Queue ~ Sound like a number: Ate; Won; Too ~ Compendium. Clause sounds like Claus.
 600 ~ Starts with an animal: Catalog; Dogma; Pigment ~ Starts with a body part: Armor; Earnest; Legend ~ Starts with a color: Redundant; Tangent; Blueprint ~ Starts with a fruit: Figment; Limelight; Plummet ~ Compendium. Pigment and Figment rhyme.
 600 ~ Starts with a vehicle: Business; Carnival; Vanilla ~ Starts with a metal: Golden; Ironic; Tinsel ~ Starts with weather: Mistake; Window; Sunday ~ Starts with clothing: Hatred; Captain; Coattail ~ Compendium.
-600 ~ Ends with an animal: Acrobat; Democrat; Scapegoat ~ Ends with a body part: Alarm; Unhand; Urchin ~ Ends with a number: Alone; Often; Canine ~ Ends with a drink: Export; Margin; Swine ~ Compendium. Port, gin, wine.
+600 ~ Ends with an animal: Acrobat; Democrat; Scapegoat ~ Ends with a body part: Alarm; Unhand; Urchin ~ Ends with a number: Alone; Often; Canine ~ Ends with a vehicle: Oscar; Syllabus; Friendship ~ Compendium. Car, bus, ship.
 600 ~ Silent first letter: Gnome; Knight; Knuckle ~ "-ough" words: Cough; Dough; Through ~ Ends with an insect: Adamant; Frisbee; Humbug ~ Ends with an instrument: Eardrum; Foghorn; Absolute ~ Compendium.
 400 ~ Often misspelled: Calendar; Separate; Necessary ~ Double-letter traps: Accommodate; Embarrass; Millennium ~ Silent last letter: Ballet; Coup; Plumb ~ Said nothing like it's spelled: Colonel; Worcestershire; Lieutenant ~ Compendium.
 200 ~ Government agencies: CIA; FBI; IRS ~ Texting shorthand: BRB; FOMO; YOLO ~ File types: GIF; JPEG; PDF ~ Acronyms said as words: Laser; Scuba; Taser ~ Compendium.
@@ -40,7 +40,7 @@ const RAW = `
 400 ~ Prime numbers: Two; Eleven; Seventeen ~ Roman numerals: C; D; M ~ Computer memory: Bit; Byte; Nibble ~ ___ Point: Boiling; Decimal; Focal ~ Compendium. Nibble sounds like food.
 400 ~ Animal sounds: Moo; Hiss; Buzz ~ Crash sounds: Bang; Clang; Thud ~ Sold by the dozen: Eggs; Donuts; Roses ~ Sound like two letters: Easy; Envy; Essay ~ Compendium. EZ, NV, SA.
 200 ~ Cookout sides: Potato Salad; Mac and Cheese; Baked Beans ~ Cookout drinks: Kool-Aid; Sweet Tea; Lemonade ~ At the grill: Tongs; Spatula; Charcoal ~ Cookout card games: Spades; Bid Whist; Tonk ~ Ask who made the potato salad.
-400 ~ Line dances: Electric Slide; Wobble; Cupid Shuffle ~ '80s and '90s dances: Running Man; Roger Rabbit; Cabbage Patch ~ 2000s dance crazes: Soulja Boy; Stanky Leg; Dougie ~ Jamaican dances: Dutty Wine; Bogle; Butterfly ~ Cupid Shuffle sounds like the reindeer.
+400 ~ Line dances: Electric Slide; Wobble; Cupid Shuffle ~ '80s and '90s dances: Running Man; Roger Rabbit; Cabbage Patch ~ 2000s dance crazes: Soulja Boy; Stanky Leg; Dougie ~ Jamaican dances: Willie Bounce; Bogle; Butterfly ~ Cupid Shuffle sounds like the reindeer.
 400 ~ Soul food: Collard Greens; Candied Yams; Cornbread ~ Jamaican dishes: Ackee and Saltfish; Jerk Chicken; Festival ~ Hot sauces: Texas Pete; Crystal; Tabasco ~ Seasonings: Lawry's; Old Bay; Adobo ~ Festival is the fried dumpling. Crystal is a hot sauce.
 200 ~ Protective styles: Box Braids; Cornrows; Locs ~ Barbershop cuts: Fade; Caesar; Edge Up ~ On the vanity: Hot Comb; Pick; Bonnet ~ Classic hair products: Blue Magic; Pink Lotion; Murray's ~ Pick can be a guitar pick.
 400 ~ Black sitcoms: Martin; Moesha; Living Single ~ Sitcom dads: Uncle Phil; Carl Winslow; Cliff Huxtable ~ Sitcom moms: Clair; Aunt Viv; Harriette ~ Sitcom kids: Rudy; Ashley; Eddie ~ Martin is a show here, not a person.
@@ -68,7 +68,7 @@ const RAW = `
 600 ~ Fresh ___: Prince; Start; Air ~ Purple ___: Rain; Heart; Haze ~ Golden ___: Girls; Retriever; Gate ~ Silver ___: Spoon; Lining; Screen ~ Golden Gate and Silver Screen.
 200 ~ Motown groups: Temptations; Supremes; Four Tops ~ Soul singers: Aretha; Otis; Marvin ~ Funk bands: Parliament; Earth Wind & Fire; Kool & the Gang ~ Divas: Whitney; Mariah; Celine ~ Marvin Gaye was Motown, but he was not a group.
 400 ~ Black movie classics: Friday; Boyz n the Hood; Coming to America ~ Spike Lee films: Do the Right Thing; Malcolm X; She's Gotta Have It ~ Tyler Perry characters: Madea; Mr. Brown; Joe ~ Martin Lawrence movies: Bad Boys; Big Momma's House; Life ~ Malcolm X starred Denzel.
-400 ~ The Proud Family: Penny; Suga Mama; Oscar ~ The Boondocks: Huey; Riley; Granddad ~ Fat Albert's gang: Mushmouth; Dumb Donald; Rudy ~ The Simpsons kids: Bart; Lisa; Maggie ~ Suga Mama and Granddad are both grandparents.
+400 ~ The Proud Family: Penny; Suga Mama; Oscar ~ Arthur: Arthur; D.W.; Grandma Thora ~ Bluey: Bluey; Bingo; Bandit ~ The Simpsons kids: Bart; Lisa; Maggie ~ Suga Mama and Grandma Thora are both grandparents.
 200 ~ Supermarkets: ShopRite; Stop & Shop; Kroger ~ Big-box stores: Target; Walmart; Costco ~ Drugstores: CVS; Walgreens; Rite Aid ~ Dollar stores: Dollar Tree; Family Dollar; Dollar General
 400 ~ ___ Sauce: Hot; Soy; Mumbo ~ ___ Salad: Potato; Fruit; Tuna ~ ___ Wings: Buffalo; Lemon Pepper; Honey Garlic ~ ___ Fries: French; Curly; Waffle ~ Mumbo sauce is a D.C. thing.
 200 ~ In a car: Glove Box; Sunroof; Cup Holder ~ Road signs: Yield; Merge; Detour ~ Parts of a tire: Tread; Rim; Valve ~ Car brands: Buick; Lexus; Kia

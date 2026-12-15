@@ -1299,31 +1299,32 @@ body:has(.dm-page) .mute {
   padding: 10px 12px;
   margin-bottom: 8px;
 }
+/* Solved groups in All Here colours, easiest to hardest: yellow, pink, grey, black. */
 .hl-solved.hl-banner.hl-g0 {
-  background: #e7f6ec;
-  border-color: #9fdcb7;
-  color: #14532d;
+  background: #fcf1cc;
+  border-color: #f2c94c;
+  color: #25242a;
 }
 .hl-solved.hl-banner.hl-g1 {
-  background: #e8f3fe;
-  border-color: #9ec5f8;
-  color: #1e3a8a;
+  background: #f8e3eb;
+  border-color: #e8478b;
+  color: #25242a;
 }
 .hl-solved.hl-banner.hl-g2 {
-  background: #fef5df;
-  border-color: #f4d078;
-  color: #7c4a03;
+  background: #efedf1;
+  border-color: #b9b5c0;
+  color: #25242a;
 }
 .hl-solved.hl-banner.hl-g3 {
-  background: #f5ecfe;
-  border-color: #d6b4fc;
-  color: #581c87;
+  background: #25242a;
+  border-color: #25242a;
+  color: #fbfafb;
 }
 @media not all {
-  .hl-solved.hl-banner.hl-g0 { background: #12291c; border-color: #215937; color: #bbf7d0; }
-  .hl-solved.hl-banner.hl-g1 { background: #12233b; border-color: #244a7c; color: #bfdbfe; }
-  .hl-solved.hl-banner.hl-g2 { background: #2c220f; border-color: #6b4e16; color: #fde68a; }
-  .hl-solved.hl-banner.hl-g3 { background: #271538; border-color: #5b2e85; color: #e9d5ff; }
+  .hl-solved.hl-banner.hl-g0 { background: #3a3218; border-color: #f2c94c; color: #fcf1cc; }
+  .hl-solved.hl-banner.hl-g1 { background: #3a1f2b; border-color: #e8478b; color: #f8e3eb; }
+  .hl-solved.hl-banner.hl-g2 { background: #2e2c33; border-color: #6f6a78; color: #efedf1; }
+  .hl-solved.hl-banner.hl-g3 { background: #0f0f12; border-color: #fbfafb; color: #fbfafb; }
 }
 .hl-page .hl-tile {
   min-height: 66px;
@@ -2157,10 +2158,10 @@ h1, h2,
 .hl-daily-group strong { font-size: .95rem; text-transform: uppercase; letter-spacing: .04em; }
 .hl-daily-group span { font-size: .9rem; }
 .hl-daily-group.missed { opacity: .75; }
-.hl-c0 { background: #f9d873; color: #25242a; }
-.hl-c1 { background: #a9d8a2; color: #1d2b1b; }
-.hl-c2 { background: #a9c6ef; color: #18243a; }
-.hl-c3 { background: #c9a8e8; color: #2a1a3a; }
+.hl-c0 { background: #fcf1cc; color: #25242a; }
+.hl-c1 { background: #f8e3eb; color: #25242a; }
+.hl-c2 { background: #efedf1; color: #25242a; }
+.hl-c3 { background: #25242a; color: #fbfafb; }
 .hl-shake { animation: hl-shake .36s ease-in-out; }
 @keyframes hl-shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
 .hl-daily-done { display: grid; justify-items: center; gap: 8px; margin-top: 10px; }

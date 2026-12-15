@@ -1,44 +1,44 @@
 /**
  * More Hidden Link puzzles, written compactly: one puzzle per line,
  * `value ~ link: item; item; item ~ (four groups) ~ authoring note`.
- * Groups go from easiest to hardest. Categories marked (Compendium) come from
- * the owner's Connections compendium, checked and cut to the three best items.
+ * Groups go from easiest to hardest. Many groups come from the owner's own
+ * puzzle vault, cut to the three best items; the rest are written for All Here.
  */
 import type { LinkPuzzle } from './puzzles';
 
 const RAW = `
-200 ~ Christmas dinner meats: Goose; Ham; Turkey ~ Reindeer: Comet; Cupid; Dasher ~ Snowman parts: Carrot; Coal; Scarf ~ Gift-wrapping supplies: Bow; Ribbon; Tape ~ Compendium. Comet looks like space; Bow looks like archery.
-400 ~ Hanukkah symbols: Dreidel; Gelt; Menorah ~ Hot holiday drinks: Eggnog; Hot Cocoa; Apple Cider ~ Nutcracker characters: Clara; Drosselmeyer; Mouse King ~ ___ Bell: Jingle; Liberty; Taco ~ Compendium. Taco Bell.
-400 ~ Things you hang at Christmas: Garland; Mistletoe; Stocking ~ Holiday movie heroes: Buddy; Clark; Kevin ~ Home Alone traps: Blowtorch; Iron; Paint Can ~ Another word for "present": Current; Gift; Here ~ Compendium. Kevin is the Home Alone hero, not a trap.
-200 ~ Winter sports: Curling; Luge; Hockey ~ Things that melt: Butter; Icicle; Snowman ~ Things with bells: Bicycle; Cow; Sleigh ~ Christmas ___: Carol; Eve; Morning ~ Compendium.
-400 ~ Holiday baking spices: Cinnamon; Clove; Nutmeg ~ In a nativity scene: Manger; Shepherd; Wise Man ~ Things that sparkle: Glitter; Sequin; Tinsel ~ Words before "Night": Holy; Silent; Starry ~ Compendium. Tinsel and Silent are anagrams.
-600 ~ Santa ___: Barbara; Claus; Monica ~ Winter ___: Break; Coat; Wonderland ~ Merry ___: Go-Round; Widow; Christmas ~ Anagrams of LISTEN: Enlist; Inlets; Tinsel ~ Compendium. Merry Christmas looks like the holiday group.
-400 ~ ___ Lights: Fairy; Flood; Northern ~ ___ Star: Death; Lone; North ~ Snow ___: Ball; Cone; Plow ~ Egg ___: Beater; Roll; Nog ~ Compendium. Northern and North.
-400 ~ Winter weather: Sleet; Hail; Flurry ~ Candy ___: Apple; Corn; Crush ~ Words before "Tree": Cherry; Family; Palm ~ Cold ___: Shoulder; Snap; War ~ Compendium. Candy Crush.
-600 ~ Palindromes: Civic; Kayak; Radar ~ Anagrams of REACT: Crate; Cater; Trace ~ Anagrams of STEAL: Least; Slate; Stale ~ Anagrams of REINS: Resin; Rinse; Siren ~ Compendium.
-600 ~ Palindromic names: Anna; Hannah; Otto ~ Anagrams of POST: Stop; Spot; Tops ~ Anagrams of VEIL: Evil; Live; Vile ~ Animals spelled backward: Flow; God; Tab ~ Compendium. Wolf, dog, bat backward.
-400 ~ Bank account types: Checking; Savings; Money Market ~ Ways to send money: Wire; Money Order; Zelle ~ On a paper check: Memo; Payee; Routing Number ~ Mortgage terms: Escrow; Collateral; Principal ~ Compendium. Principal sounds like school.
-200 ~ '90s collectible crazes: Beanie Babies; Pogs; Troll Dolls ~ '90s action toys: Bop It; Koosh Ball; Super Soaker ~ '90s make-it toys: Easy-Bake Oven; Magna Doodle; Creepy Crawlers ~ '90s talking toys: Tickle Me Elmo; Talkboy; Furby ~ Compendium.
-200 ~ Toy cars: Hot Wheels; Micro Machines; Tonka ~ '90s board games: Crossfire; Dream Phone; Guesstures ~ Handheld game systems: Game Gear; Lynx; Game Boy ~ '90s home consoles: Dreamcast; Nintendo 64; Sega Saturn ~ Compendium.
-400 ~ '90s music players: Boombox; MiniDisc; Discman ~ Early internet gear: Dial-Up Modem; Floppy Disk; Zip Drive ~ '90s phones and pagers: Beeper; Answering Machine; Payphone ~ '90s office tech: Fax Machine; Overhead Projector; Dot Matrix Printer ~ Compendium.
-400 ~ TLC hits: Creep; No Scrubs; Waterfalls ~ Boyz II Men hits: End of the Road; Motownphilly; On Bended Knee ~ Mariah Carey hits: Fantasy; Honey; Always Be My Baby ~ Aaliyah hits: Are You That Somebody; Back & Forth; One in a Million ~ Compendium.
-600 ~ Usher hits: My Way; Nice & Slow; You Make Me Wanna ~ Toni Braxton hits: Un-Break My Heart; Breathe Again; Another Sad Love Song ~ Mary J. Blige hits: Real Love; Be Happy; Not Gon' Cry ~ Janet Jackson hits: Again; If; That's the Way Love Goes ~ Compendium. Real Love and Be Happy sound like any love song.
-400 ~ '90s party anthems: No Diggity; Poison; This Is How We Do It ~ Words before "Jam": Pearl; Space; Traffic ~ Super ___: Bowl; Glue; Soaker ~ Singers who are everyday words: Usher; Faith; Brandy ~ Compendium. Space Jam is a movie.
-200 ~ One-word '90s movies: Clueless; Friday; Titanic ~ One-word sitcoms: Blossom; Friends; Seinfeld ~ '90s fashion: Bucket Hat; Cargo Pants; Choker ~ Brandy or Monica hits: The Boy Is Mine; Angel of Mine; Have You Ever ~ Compendium. Friday and Friends.
-200 ~ Parts of a book: Chapter; Index; Spine ~ Book genres: Biography; Mystery; Fantasy ~ Types of poem: Haiku; Limerick; Sonnet ~ Shakespeare plays: Hamlet; Macbeth; Othello ~ Compendium.
-400 ~ ___ Verse: Blank; Free; Uni ~ Words before "Tale": Fairy; Folk; Tall ~ ___ Fiction: Fan; Pulp; Science ~ Words before "Book": Comic; Face; Note ~ Compendium.
-400 ~ Famous detectives: Holmes; Poirot; Marple ~ Figures of speech: Metaphor; Simile; Hyperbole ~ Newspaper sections: Classifieds; Obituary; Sports ~ Things with a spine: Book; Cactus; Hedgehog ~ Compendium.
-600 ~ Reference books: Almanac; Dictionary; Thesaurus ~ Pen names: Mark Twain; George Eliot; Dr. Seuss ~ Persuasive appeals: Ethos; Logos; Pathos ~ Starting with a Greek letter: Alphabet; Betamax; Pistachio ~ Compendium. Logos look like brand logos.
-200 ~ Parts of a sentence: Subject; Predicate; Clause ~ Ghost ___: Writer; Town; Story ~ Spelled like a letter: Bee; Jay; Queue ~ Sound like a number: Ate; Won; Too ~ Compendium. Clause sounds like Claus.
-600 ~ Starts with an animal: Catalog; Dogma; Pigment ~ Starts with a body part: Armor; Earnest; Legend ~ Starts with a color: Redundant; Tangent; Blueprint ~ Starts with a fruit: Figment; Limelight; Plummet ~ Compendium. Pigment and Figment rhyme.
-600 ~ Starts with a vehicle: Business; Carnival; Vanilla ~ Starts with a metal: Golden; Ironic; Tinsel ~ Starts with weather: Mistake; Window; Sunday ~ Starts with clothing: Hatred; Captain; Coattail ~ Compendium.
-600 ~ Ends with an animal: Acrobat; Democrat; Scapegoat ~ Ends with a body part: Alarm; Unhand; Urchin ~ Ends with a number: Alone; Often; Canine ~ Ends with a vehicle: Oscar; Syllabus; Friendship ~ Compendium. Car, bus, ship.
-600 ~ Silent first letter: Gnome; Knight; Knuckle ~ "-ough" words: Cough; Dough; Through ~ Ends with an insect: Adamant; Frisbee; Humbug ~ Ends with an instrument: Eardrum; Foghorn; Absolute ~ Compendium.
-400 ~ Often misspelled: Calendar; Separate; Necessary ~ Double-letter traps: Accommodate; Embarrass; Millennium ~ Silent last letter: Ballet; Coup; Plumb ~ Said nothing like it's spelled: Colonel; Worcestershire; Lieutenant ~ Compendium.
-200 ~ Government agencies: CIA; FBI; IRS ~ Texting shorthand: BRB; FOMO; YOLO ~ File types: GIF; JPEG; PDF ~ Acronyms said as words: Laser; Scuba; Taser ~ Compendium.
-200 ~ Sports leagues: MLB; NBA; NFL ~ TV channels: MTV; BET; HBO ~ Hospital letters: CPR; ICU; MRI ~ Office letters: ASAP; CEO; PTO ~ Compendium.
-400 ~ Prime numbers: Two; Eleven; Seventeen ~ Roman numerals: C; D; M ~ Computer memory: Bit; Byte; Nibble ~ ___ Point: Boiling; Decimal; Focal ~ Compendium. Nibble sounds like food.
-400 ~ Animal sounds: Moo; Hiss; Buzz ~ Crash sounds: Bang; Clang; Thud ~ Sold by the dozen: Eggs; Donuts; Roses ~ Sound like two letters: Easy; Envy; Essay ~ Compendium. EZ, NV, SA.
+200 ~ Grandparent nicknames: Nana; Granny; Pops ~ Family palindromes: Dad; Mum; Sis ~ Baby-shower gifts: Bib; Bottle; Booties ~ ___ Shower: Bridal; April; Meteor ~ Pops could pass for a dad; Sis reads the same both ways.
+200 ~ ___ Chicken: Stew; Curry; Fried ~ ___ Out: Call; Chill; Strike ~ ___ Ring: Engagement; Promise; Mood ~ ___ Day: Labor; Memorial; Wedding ~ Wedding ring works too, but the ring group is already full.
+200 ~ Gardening tools: Wheelbarrow; Rake; Hose ~ ___ Bag: Doggy; Shopping; Sand ~ Rodeo words: Cowgirl; Rope; Boots ~ Social media actions: Follows; Likes; Shares ~ Rope could tie up a garden; here it belongs to the rodeo.
+200 ~ Pixar films: Toy Story; Finding Nemo; Up ~ Tom Hanks films: Forrest Gump; Cast Away; Big ~ Steven Spielberg films: Jaws; E.T.; Jurassic Park ~ Will Smith films: Hancock; Men in Black; I Am Legend ~ Tom Hanks voices Woody, but Toy Story is Pixar's.
+200 ~ Natural hairstyles: Afro; Cornrows; Locs ~ HBCUs: Howard; Spelman; Morehouse ~ Hair-care brands: Cantu; ORS; Blue Magic ~ Hair coverings: Bonnet; Wrap; Cap ~ Cap sounds like graduation day at Howard.
+200 ~ Reggae legends: Bob Marley; Peter Tosh; Jimmy Cliff ~ Jamaican plates: Curry Goat; Rice and Peas; Escovitch Fish ~ Wedding planning: Invitations; Seating Chart; Registry ~ Anagrams of LISTEN: Silent; Enlist; Inlets ~ Silent uses the same six letters as Listen.
+200 ~ Baseball words: Pitch; Diamond; Plate ~ Music words: Note; Scale; Rest ~ Jewelry words: Band; Clasp; Stud ~ Table settings: Fork; Spoon; Saucer ~ Band could be music and Diamond could be jewelry.
+200 ~ Uber rides: UberX; UberXL; Comfort ~ Ways to get a car: Lease; Finance; Auction ~ Agreements: Terms; Vow; Pact ~ Ways to quit: Withdraw; Leave; Forfeit ~ Leave sounds like Lease, one letter off.
+200 ~ Superhero gear: Shield; Hammer; Lasso ~ Avengers' last names: Stark; Rogers; Banner ~ DC cities: Gotham; Metropolis; Central City ~ Marvel films: Iron Man; Thor; Black Panther ~ The Hammer is Thor's, but Thor is the film.
+400 ~ Palindromes: Race Car; Rotator; Level ~ Hidden RAT: Strategy; Grate; Separation ~ Starts with a pronoun: Iron; Hear; User ~ Hidden EAR: Beard; Gear; Pear ~ Hear hides EAR too, but it starts with HE.
+400 ~ Starts with a number: Oneself; Twofold; Fourth ~ Ends with a body part: Earlobe; Backbone; Sweetheart ~ Hidden animals: Foxtrot; Dandelion; Coward ~ Hidden directions: Support; Sundown; Leftover ~ Foxtrot is also a dance.
+400 ~ Birds that are verbs: Crane; Duck; Swallow ~ ___ Parent: Co; God; Step ~ Animal minus its last letter: Badge; Came; Rabbi ~ State abbreviations that are words: Me; Ok; Pa ~ Pa is a parent, but here it is Pennsylvania.
+400 ~ ___ Moon: Honey; Blue; Harvest ~ ___ Board: Mother; Skate; Chess ~ A new word backwards: Diaper; Drawer; Stressed ~ Hidden number: Stone; Freight; Attend ~ Stressed backwards is desserts.
+400 ~ ___ Case: Book; Suit; Lower ~ ___ Work: Frame; Paper; Clock ~ Silent first letter: Knight; Wrist; Gnome ~ Add S to the front: Car; Tar; Pin ~ Paperwork and Bookcase; Scar, Star and Spin.
+400 ~ Sound like letters: Are; Why; Tea ~ Anagrams of STONE: Notes; Onset; Tones ~ Palindromes: Deified; Reviver; Repaper ~ Sound like pronouns: Eye; Ewe; Wee ~ Eye sounds like the letter I as well.
+400 ~ Ballroom dances: Waltz; Tango; Quickstep ~ Latin dances: Samba; Rumba; Cha-Cha ~ Animal dances: Bunny Hop; Chicken Dance; Turkey Trot ~ ___ Step: Box; Two; Lock ~ Two-step is a dance on its own.
+400 ~ Boxing moves: Bob; Weave; Roll ~ Ways to lose your footing: Slip; Trip; Tumble ~ Fasteners: Clip; Snap; Hook ~ Tall tales: Yarn; Tale; Fib ~ A hook is a punch, and a slip is a boxing move.
+400 ~ Mariah Carey songs: Honey; Butterfly; Heartbreaker ~ Beyoncé songs: Halo; Formation; Irreplaceable ~ Bad Boy Records acts: Biggie; Mase; 112 ~ JAY-Z album endings: Doubt; Blueprint; Grail ~ Butterfly is also a dance.
+400 ~ Ways to follow: Chase; Pursue; Trail ~ Football plays: Spike; Blitz; Screen ~ Stock moves: Sell; Spread; Split ~ ___day: May; Sun; Hump ~ Chase is a bank too.
+400 ~ Things with keys: Lock; Keyboard; Piano ~ Things with shells: Turtle; Taco; Egg ~ Things with scales: Fish; Snake; Dragon ~ Things that bark: Tree; Dog; Seal ~ A piano has scales, but it also has keys.
+400 ~ Card games: Spades; Hearts; Go Fish ~ Board games: Chess; Checkers; Sorry ~ Dice games: Yahtzee; Farkle; Bunco ~ Kitchen tools: Whisk; Ladle; Spatula ~ Spades is also a garden tool.
+400 ~ Breakfast foods: Waffle; Pancake; Grits ~ Ways to cook an egg: Scrambled; Poached; Sunny-Side Up ~ Coffee orders: Latte; Mocha; Cappuccino ~ Pancake toppings: Syrup; Butter; Berries ~ Grits and waffles want butter too.
+400 ~ Planets: Venus; Jupiter; Neptune ~ Candy bars: Mars; Snickers; Milky Way ~ Car brands: Saturn; Mercury; Tesla ~ In the night sky: Star; Comet; Moon ~ Mars, Saturn and Mercury are planets too.
+400 ~ In a pencil case: Eraser; Ruler; Glue Stick ~ In a first-aid kit: Bandage; Gauze; Tweezers ~ In a toolbox: Wrench; Pliers; Tape Measure ~ In a lunchbox: Sandwich; Juice Box; Apple ~ A ruler and a tape measure both measure; only one fits a pencil case.
+600 ~ Equals −4: −2²; 8 − 3 × 4; −12 ÷ 3 ~ Equals 0: 5² − 25; √49 − 7; 3/4 − 6/8 ~ Equals 3: √81 ÷ 3; 2³ − 5; 9 × 1/3 ~ Equals 9: (−3)²; 6 + 12 ÷ 4; √(36 + 45) ~ −2² is −4, not 4: the square comes first.
+600 ~ Contronyms: Cleave; Sanction; Dust ~ Silent B: Lamb; Thumb; Debt ~ Silent L: Salmon; Calm; Walk ~ Silent W: Sword; Answer; Wreck ~ A contronym means its own opposite: dust a cake, dust a shelf.
+600 ~ Hidden countries: Woman; Perusal; Piranha ~ Hidden colors: Credit; Untangle; Marigold ~ Hidden body parts: Charming; Shipping; Clipper ~ Hidden relatives: Sonnet; Unclear; Bromide ~ Oman, Peru, Iran; red, tan, gold; arm, hip, lip; son, uncle, bro.
+600 ~ Before FLY: Butter; Dragon; Fire ~ Before FISH: Gold; Star; Cat ~ Before BIRD: Humming; Blue; Mocking ~ Before BUG: Lady; Bed; Litter ~ Fire could be a bug, and Cat could be a bird.
+600 ~ You can break it: Record; News; Ice ~ You can catch it: Cold; Breath; Bus ~ You can throw it: Shade; Party; Fit ~ You can spill it: Beans; Tea; Milk ~ You can catch a break, but Record is broken.
+600 ~ ___ Light: Moon; Flash; Spot ~ ___ Ball: Basket; Foot; Snow ~ ___ Man: Post; Mail; Super ~ ___ Cake: Cheese; Carrot; Pan ~ Snowman works, but the man group is already full.
+600 ~ Things with tails: Comet; Kite; Tuxedo ~ Things with heads: Lettuce; Hammer; Nail ~ Things with eyes: Needle; Potato; Hurricane ~ Things with teeth: Comb; Saw; Zipper ~ A comet's tail, a hurricane's eye.
+600 ~ Animals spelled backward: Tab; Tar; Flow ~ Body part plus a letter: Earn; Shine; Handy ~ Fruit plus a letter: Pearl; Plump; Limey ~ Tool plus a letter: Shoe; Brake; Snail ~ A snail is an animal, but it hides a nail.
 200 ~ Cookout sides: Potato Salad; Mac and Cheese; Baked Beans ~ Cookout drinks: Kool-Aid; Sweet Tea; Lemonade ~ At the grill: Tongs; Spatula; Charcoal ~ Cookout card games: Spades; Bid Whist; Tonk ~ Ask who made the potato salad.
 400 ~ Line dances: Electric Slide; Wobble; Cupid Shuffle ~ '80s and '90s dances: Running Man; Roger Rabbit; Cabbage Patch ~ 2000s dance crazes: Soulja Boy; Stanky Leg; Dougie ~ Jamaican dances: Willie Bounce; Bogle; Butterfly ~ Cupid Shuffle sounds like the reindeer.
 400 ~ Soul food: Collard Greens; Candied Yams; Cornbread ~ Jamaican dishes: Ackee and Saltfish; Jerk Chicken; Festival ~ Hot sauces: Texas Pete; Crystal; Tabasco ~ Seasonings: Lawry's; Old Bay; Adobo ~ Festival is the fried dumpling. Crystal is a hot sauce.

@@ -62,7 +62,8 @@ export function guessDaily(s: DailyState, tiles: number[]): { state: DailyState;
   return { state: { ...base, mistakes, done: mistakes >= DAILY_MISTAKES }, result: oneAway ? 'one-away' : 'wrong' };
 }
 
-const SQUARES = ['🟨', '🟩', '🟦', '🟪'];
+/** All Here colours, easiest to hardest: yellow, pink, grey, black. */
+const SQUARES = ['💛', '🩷', '🩶', '🖤'];
 
 export function shareText(date: string, s: DailyState, url: string): string {
   const day = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(date + 'T00:00:00Z'));

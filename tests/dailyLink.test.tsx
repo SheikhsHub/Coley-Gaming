@@ -40,7 +40,7 @@ describe('Daily Hidden Link', () => {
     let s = startDaily();
     for (const k of [0, 1, 2, 3]) s = guessDaily(s, g(k)).state;
     expect(s.won).toBe(true);
-    expect(shareText('2026-12-14', s, 'u')).toBe('Hidden Link · Dec 14 · perfect\n🟨🟨🟨\n🟩🟩🟩\n🟦🟦🟦\n🟪🟪🟪\nu');
+    expect(shareText('2026-12-14', s, 'u')).toBe('Hidden Link · Dec 14 · perfect\n💛💛💛\n🩷🩷🩷\n🩶🩶🩶\n🖤🖤🖤\nu');
     saveDailyRecord('2026-12-13', s);
     saveDailyRecord('2026-12-14', s);
     expect(dailyLinkStreak('2026-12-14')).toBe(2);

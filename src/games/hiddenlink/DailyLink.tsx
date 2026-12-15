@@ -52,7 +52,7 @@ export function DailyLink({ date, onExit, onPlayFull }: { date?: string; onExit:
       play('wrong', 'hiddenlink');
       setShake((n) => n + 1);
       const left = DAILY_MISTAKES - state.mistakes;
-      setLine(state.done ? 'Out of tries. Here are the groups.' : `${result === 'one-away' ? 'One away. ' : 'Not a group. '}${left} ${left === 1 ? 'try' : 'tries'} left.`);
+      setLine(state.done ? 'Out of tries. Here are the groups.' : `${result === 'one-away' ? 'So close: two of three. ' : 'Not a group. '}${left} ${left === 1 ? 'try' : 'tries'} left.`);
     }
     if (state.done) {
       saveDailyRecord(day, state);

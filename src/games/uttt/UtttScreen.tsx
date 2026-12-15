@@ -106,7 +106,6 @@ export function UtttScreen({
             ? `${profiles[game.seat!]!.name}, your move${s.mode === 'nine' ? (s.forced === null ? ' — play in any open board' : ' — play in the glowing board') : ''}`
             : `${profiles[game.seat!]!.name} is thinking…`}
       </p>
-      {s.mode === 'nine' && !over && <MineTip />}
       <ResultPanel status={game.session.status} profiles={profiles} onAgain={game.restart} onExit={onExit}>
         {s.mode === 'nine' && (
           <p className="result-sub">{winningLine(s) ? 'Three boards in a row.' : 'Big board full — most boards won decides it.'}</p>
@@ -135,23 +134,3 @@ export function UtttScreen({
   );
 }
 
-const TIP_KEY = 'allhere.uttt.minetip.v1';
-
-/** Shown until someone taps Got it: what the hidden mines do. */
-function MineTip() {
-  const [show, setShow] = useState(() => {
-    try { return localStorage.getItem(TIP_KEY) !== 'seen'; } catch { return false; }
-  });
-  if (!show) return null;
-  const close = () => {
-    try { localStorage.setItem(TIP_KEY, 'seen'); } catch { /* storage blocked */ }
-    setShow(false);
-  };
-  return (
-    <aside className="uttt-tip" role="note">
-      <strong>Hidden mines</strong>
-      <span>Some squares hide a mine. Land on one and your mark flips to the other player, you lose your next turn, or your mark is wiped out. Where you play sends the next player to that board.</span>
-      <button className="secondary" onClick={close}>Got it</button>
-    </aside>
-  );
-}

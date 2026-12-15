@@ -264,3 +264,47 @@ html body .dm-page .turn-secs { color: rgba(255, 255, 255, 0.8); }
   html body .turn-fill { transition: none; }
 }
 html body .dm-page .turn-line { color: #faf8f4; }
+
+/* ---------- Game-specific player boxes, brought into the same flat pill ----------
+   Think Twice, Teacher's Pet, Low Battery, Memory Vault, Bingo, Clock Clash,
+   Hidden Link (.dm-seat); Spades table seats and team scores; Imposter wall. */
+html body .dm-seats { gap: 6px; margin: 0 0 10px; }
+html body .dm-seat,
+html body .sp-seat,
+html body .sp-team,
+html body .im-frame {
+  border: 1px solid var(--h-grey-2);
+  border-radius: var(--h-radius);
+  background: var(--h-white);
+  box-shadow: none;
+  transform: none;
+}
+html body .dm-seat { padding: 6px 10px; }
+html body .dm-seat.active,
+html body .sp-seat.active,
+html body .im-frame.active {
+  border: 1.5px solid var(--h-ink);
+  background: var(--h-yellow);
+  box-shadow: none;
+  transform: none;
+}
+html body .dm-seat-text .chip-name { font-weight: 800; }
+html body .dm-seat-text .chip-sub { color: var(--h-grey-text); font-weight: 600; }
+/* Bingo: the card being viewed gets a quiet pink edge, not a thick outline. */
+html body .bg-seat.viewing { outline: 1.5px solid var(--h-pink-deep); outline-offset: 1px; }
+/* The fill already says whose turn it is everywhere; tags stay for screen readers. */
+html body .dm-seat .chip-turn,
+html body .sp-seat .chip-turn {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+html body .sp-team-score { font-weight: 800; }
+/* Imposter: the reveal keeps a pink edge, without the heavy shadow. */
+html body .im-frame.unmasked { border: 1.5px solid var(--h-pink-deep); box-shadow: 0 0 0 3px var(--h-pink); }
+html body .im-char { border: 1px solid var(--h-grey-2); border-radius: var(--h-radius); box-shadow: none; background: var(--h-white); }
+/* Spades sits on a golden table, so its turn seat uses the soft pink to stand out. */
+html body .sp-seat.active { background: var(--h-pink); border: 2px solid var(--h-ink); }

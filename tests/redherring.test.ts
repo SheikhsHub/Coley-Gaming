@@ -1,0 +1,122 @@
+import { describe, expect, it } from 'vitest';
+import { seededRng } from '../src/engine/rng';
+import { GLYPHS } from '../src/games/redherring/glyphs';
+import { RH_PUZZLES } from '../src/games/redherring/puzzles';
+import { MAX_ASSUMPTIONS, commit, entangled, nextPuzzle, start } from '../src/games/redherring/game';
+import { GAMES } from '../src/games/catalog';
+
+const r = () => seededRng(3);
+const at = (id: string) => RH_PUZZLES.findIndex((p) => p.id === id);
+
+describe('Red Herring puzzles', () => {
+  it('has thirty boards, ten per tier', () => {
+    expect(RH_PUZZLES).toHaveLength(30);
+    for (const lv of [1, 2, 3]) expect(RH_PUZZLES.filter((p) => p.level === lv)).toHaveLength(10);
+    expect(new Set(RH_PUZZLES.map((p) => p.id)).size).toBe(30);
+  });
+
+  it('splits sixteen words into four Links of four, with baits that cross two Links', () => {
+    for (const p of RH_PUZZLES) {
+      const words = p.tiles.map((t) => t.w);
+      expect(new Set(words).size, p.id).toBe(16);
+      const linked = p.links.flatMap((l) => l.words);
+      expect(p.links.every((l) => l.words.length === 4), p.id).toBe(true);
+      expect([...linked].sort(), p.id).toEqual([...words].sort());
+      expect(p.baits.length, p.id).toBeGreaterThan(0);
+      for (const b of p.baits) {
+        expect(b.words.every((w) => words.includes(w)), `${p.id} ${b.title}`).toBe(true);
+        const crosses = new Set(b.words.map((w) => p.links.findIndex((l) => l.words.includes(w)))).size;
+        expect(crosses, `${p.id} ${b.title}`).toBeGreaterThanOrEqual(2);
+        expect(b.why.length).toBeGreaterThan(20);
+      }
+    }
+  });
+
+  it('gives every anchor two glyphs, two senses and real targets, and never names its own Link at rest', () => {
+    for (const p of RH_PUZZLES) {
+      const words = p.tiles.map((t) => t.w);
+      for (const t of p.tiles.filter((x) => x.e)) {
+        expect(t.g!.every((g) => GLYPHS[g]), `${p.id} ${t.w}`).toBe(true);
+        expect(t.s!.every(Boolean), `${p.id} ${t.w}`).toBe(true);
+        expect(t.e!.every((w) => words.includes(w) && w !== t.w), `${p.id} ${t.w}`).toBe(true);
+        const own = p.links.find((l) => l.words.includes(t.w))!.title.toLowerCase();
+        expect(own.includes(t.s![0].toLowerCase()), `${p.id} ${t.w} gives away ${own}`).toBe(false);
+      }
+      // Plain words carry no sense tag that could give the answer away.
+      expect(p.tiles.filter((x) => !x.e).every((x) => !x.s && !x.g), p.id).toBe(true);
+    }
+  });
+
+  it('stays family-safe', () => {
+    const text = JSON.stringify(RH_PUZZLES).toLowerCase();
+    for (const bad of ['beer', 'pint', '"keg"', 'brewery', 'redis', 'yaml', 'memcached']) expect(text.includes(bad), bad).toBe(false);
+  });
+
+  it('is featured beside Sketch It and opens solo', () => {
+    const g = GAMES.find((x) => x.id === 'redherring')!;
+    expect(g.featured).toBe('second');
+    expect([g.minPlayers, g.maxPlayers]).toEqual([1, 1]);
+  });
+});
+
+describe('Red Herring play', () => {
+  it('locks a Link, then wins when all four are found', () => {
+    let s = start(0, r());
+    const p = RH_PUZZLES[0]!;
+    for (const [i, l] of p.links.entries()) {
+      const t = commit(s, l.words);
+      expect(t.verdict).toEqual({ kind: 'link', link: i });
+      s = t.state;
+    }
+    expect(s.status).toBe('won');
+    expect(s.left).toBe(MAX_ASSUMPTIONS);
+  });
+
+  it('springs the Red Herring, costs an Assumption, and a repeat is free', () => {
+    const s = start(0, r());
+    const bait = RH_PUZZLES[0]!.baits[0]!.words;
+    const t = commit(s, bait);
+    expect(t.verdict.kind).toBe('bait');
+    expect(t.state.left).toBe(MAX_ASSUMPTIONS - 1);
+    const again = commit(t.state, [...bait].reverse());
+    expect(again.verdict.kind).toBe('repeat');
+    expect(again.state.left).toBe(MAX_ASSUMPTIONS - 1);
+  });
+
+  it('says when three of four share a Link', () => {
+    const p = RH_PUZZLES[0]!;
+    const s = start(0, r());
+    const guess = [...p.links[1]!.words.slice(0, 3), p.links[3]!.words[0]!];
+    const isBait = p.baits.some((b) => b.words.every((w) => guess.includes(w)));
+    expect(commit(s, guess).verdict.kind).toBe(isBait ? 'bait' : 'close');
+  });
+
+  it('ends after four wrong fours and shows every Link', () => {
+    const p = RH_PUZZLES[at('RH-010')]!;
+    let s = start(at('RH-010'), r());
+    const words = p.tiles.map((t) => t.w);
+    const wrong = [0, 1, 2, 3].map((k) => [words[k]!, words[k + 4]!, words[k + 8]!, words[k + 12]!]);
+    for (const w of wrong) s = commit(s, w).state;
+    expect(s.status).toBe('lost');
+    expect([...s.solved].sort()).toEqual([0, 1, 2, 3]);
+    expect(s.found).toBe(0);
+    expect(() => commit(s, wrong[0]!)).toThrow();
+  });
+
+  it('flips the words an anchor pulls on, but not the picked ones', () => {
+    const p = RH_PUZZLES[0]!;
+    const words = p.tiles.map((t) => t.w);
+    const m = entangled(p, ['CRANE', 'DOZER'], words);
+    expect(m.get('HERON')).toBe('CRANE');
+    expect(m.has('DOZER')).toBe(false);
+    expect(entangled(p, ['IBIS'], words).size).toBe(0);
+  });
+
+  it('opens the next unplayed puzzle, then the next unsolved one', () => {
+    expect(nextPuzzle({})).toBe(0);
+    expect(nextPuzzle({ 'RH-001': { result: 'won', left: 3 } })).toBe(1);
+    const all = Object.fromEntries(RH_PUZZLES.map((p) => [p.id, { result: 'won' as const, left: 4 }]));
+    all['RH-005'] = { result: 'lost', left: 0 };
+    expect(nextPuzzle(all)).toBe(at('RH-005'));
+  });
+});

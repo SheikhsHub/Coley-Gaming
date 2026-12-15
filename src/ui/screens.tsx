@@ -26,6 +26,7 @@ export const GrammarRoomScreen = lazy(() => import('../games/grammar/GrammarRoom
 export const MemoryVaultRoomScreen = lazy(() => import('../games/memoryvault/MemoryVaultRoomScreen').then((m) => ({ default: m.MemoryVaultRoomScreen })));
 export const LowBatteryScreen = lazy(() => import('../games/lowbattery/LowBatteryScreen').then((m) => ({ default: m.LowBatteryScreen })));
 export const HangmanScreen = lazy(() => import('../games/hangman/HangmanScreen').then((m) => ({ default: m.HangmanScreen })));
+export const RedHerringScreen = lazy(() => import('../games/redherring/RedHerringScreen').then((m) => ({ default: m.RedHerringScreen })));
 export const CrossWordsScreen = lazy(() => import('../games/crosswords/CrossWordsScreen').then((m) => ({ default: m.CrossWordsScreen })));
 export const HiddenLinkScreen = lazy(() => import('../games/hiddenlink/HiddenLinkScreen').then((m) => ({ default: m.HiddenLinkScreen })));
 export const ImposterScreen = lazy(() => import('../games/imposter/ImposterScreen').then((m) => ({ default: m.ImposterScreen })));

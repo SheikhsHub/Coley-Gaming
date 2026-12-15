@@ -90,7 +90,7 @@ export const ALL_GAMES: readonly GameInfo[] = [
   { id: 'hold-release', category: 'cards', name: 'Hold or Play', tagline: 'Play one secret card. Bank the pile or play it on the next reveal.', minPlayers: 3, maxPlayers: 4, theme: 'theme-war', ready: true },
   { id: 'chess', category: 'board', name: 'Chess', tagline: 'Play Classic, race the clock, or earn time in Chess Press.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', ready: true },
   { id: 'ultimate-ttt', category: 'board', name: 'Ultimate Tic Tac Toe', tagline: 'Nine boards, hidden mines.', minPlayers: 2, maxPlayers: 4, theme: 'theme-uttt', ready: true },
-  { id: 'checkers', category: 'board', name: 'Checkers', tagline: 'Play Official rules or settle it at the Kitchen Table.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', featured: 'second', ready: true, variants: [
+  { id: 'checkers', category: 'board', name: 'Checkers', tagline: 'Play Official rules or settle it at the Kitchen Table.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', ready: true, variants: [
     { id: 'classic', label: 'Official', hint: 'Captures are required. Kings move one diagonal square at a time.' },
     { id: 'kitchen', label: 'Kitchen Table', hint: 'Skip a jump and your opponent may huff a piece. Start jumps forward, then continue in either direction. Kings fly, and move hints are off.' },
   ] },
@@ -123,6 +123,7 @@ export const ALL_GAMES: readonly GameInfo[] = [
         { id: 'hip-hop-rnb-part2', label: 'Hip Hop & R&B 2 · hardest' },
       ] },
     ] },
+  { id: 'redherring', category: 'brain', name: 'Red Herring', tagline: 'Sixteen words, four Links, one trap. Watch what flips.', minPlayers: 1, maxPlayers: 1, theme: 'theme-redherring', ready: true, featured: 'second' },
   { id: 'clockclash', category: 'trivia', name: 'Clock Clash', tagline: 'A chess clock for trivia. Answer right to pass the clock.', minPlayers: 2, maxPlayers: 4, theme: 'theme-clockclash', turnSeconds: 30, ready: true,
     alwaysTimed: true, timerLabel: 'Each player gets a time bank per round. It only runs on your turn.',
     settings: [

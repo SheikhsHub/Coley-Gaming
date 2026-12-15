@@ -50194,7 +50194,6 @@ var ALL_GAMES = [
 		minPlayers: 2,
 		maxPlayers: 2,
 		theme: "theme-checkers",
-		featured: "second",
 		ready: true,
 		variants: [{
 			id: "classic",
@@ -50371,6 +50370,17 @@ var ALL_GAMES = [
 				}
 			]
 		}]
+	},
+	{
+		id: "redherring",
+		category: "brain",
+		name: "Red Herring",
+		tagline: "Sixteen words, four Links, one trap. Watch what flips.",
+		minPlayers: 1,
+		maxPlayers: 1,
+		theme: "theme-redherring",
+		ready: true,
+		featured: "second"
 	},
 	{
 		id: "clockclash",

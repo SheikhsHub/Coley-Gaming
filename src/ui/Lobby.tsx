@@ -156,7 +156,7 @@ export function Lobby({ onPick, onCreateRoom, onJoin, onStats, intro, onDailyLin
                 <Art game={second} />
               </span>
               <span className="featured-text">
-                <span className="tile-kicker">Classic board</span>
+                <span className="tile-kicker">{second.id === 'redherring' ? 'New puzzle' : 'Classic board'}</span>
                 <span className="tile-name">{second.name}</span>
                 <span className="tile-tag">{second.tagline}</span>
                 <Players game={second} />

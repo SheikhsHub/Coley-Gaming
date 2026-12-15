@@ -25,8 +25,8 @@ describe('player identity', () => {
 });
 
 describe('game catalogue', () => {
-  it('lists 23 games with Sketch It featured and Checkers visible', () => {
-    expect(GAMES).toHaveLength(23);
+  it('lists 24 games with Sketch It featured and Checkers visible', () => {
+    expect(GAMES).toHaveLength(24);
     for (const cut of ['ttt', 'war', 'solitaire', 'holdem', 'go', 'morris', 'riddles', 'tug']) expect(GAMES.some((g) => g.id === cut), cut).toBe(false);
     expect(GAMES.filter((g) => g.featured === 'lead').map((g) => g.id)).toEqual(['sketch']);
     expect(GAMES.filter((g) => g.featured === 'second').map((g) => g.id)).toEqual(['checkers']);

@@ -1,0 +1,262 @@
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import type { GameEvent, Seat } from '../../engine/types';
+import type { SeatController } from '../../engine/session';
+import { ResultPanel, TurnTimer, seatStyle, useNewMatch } from '../../ui/GameChrome';
+import { Icon } from '../../ui/Icon';
+import { colourHex, type PlayerProfile } from '../../ui/players';
+import type { SoundName } from '../../ui/sound';
+import { useGame, type OnlineHandle } from '../../online/useGame';
+import { REVEALED, atOf, canMove, cellsOf, clean, crossWordsRules, entriesOf, openCount, puzzleOf, shownLetters, type Entry } from './rules';
+import './crosswords.css';
+
+export function soundFor(e: GameEvent): SoundName | null {
+  return e.kind === 'found' ? 'capture' : e.kind === 'miss' ? 'timeout' : e.kind === 'win' ? 'win' : null;
+}
+
+const key = (x: number, y: number) => y * 1000 + x;
+
+export function CrossWordsScreen({
+  profiles,
+  seats,
+  timerOn,
+  turnSeconds,
+  onExit,
+  online,
+  puzzle,
+}: {
+  profiles: PlayerProfile[];
+  seats: SeatController[];
+  timerOn: boolean;
+  turnSeconds: number;
+  onExit: () => void;
+  online?: OnlineHandle;
+  puzzle: string;
+}) {
+  const names = profiles.map((p) => p.name);
+  const config = useMemo(() => ({ seats, options: { puzzle }, timerOn, turnSeconds, soundFor }), [seats, puzzle, timerOn, turnSeconds]);
+  const game = useGame(crossWordsRules, config, false, online);
+  const s = game.session.game;
+  const over = game.session.status.kind !== 'playing';
+  const p = puzzleOf(s);
+  const entries = useMemo(() => entriesOf(p), [p]);
+  const width = p.grid[0]!.length;
+  const shown = useMemo(() => shownLetters(s), [s]);
+
+  const [sel, setSel] = useState<number | null>(null);
+  const [drafts, setDrafts] = useState<Record<number, string>>({});
+  const input = useRef<HTMLInputElement>(null);
+  useNewMatch(over, () => {
+    setSel(null);
+    setDrafts({});
+  });
+
+  const humans = seats.flatMap((c, i) => (c.kind === 'human' ? [i] : []));
+  const actor: Seat | null = online ? (canMove(s, online.mySeat) ? online.mySeat : null) : game.isHumanTurn && game.seat !== null ? game.seat : null;
+  const shared = !online && humans.length > 1;
+  const me = online?.mySeat;
+  const at = atOf(s);
+
+  // A word that has fallen can't stay selected: move on to the next open one.
+  useEffect(() => {
+    if (sel !== null && s.solved[sel] !== null) setSel(nextOpen(sel));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [at]);
+
+  const nextOpen = (from: number, step = 1): number | null => {
+    for (let k = 1; k <= entries.length; k++) {
+      const i = (((from + k * step) % entries.length) + entries.length) % entries.length;
+      if (s.solved[i] === null) return i;
+    }
+    return null;
+  };
+
+  const entriesAt = (x: number, y: number) => entries.flatMap((e, i) => (cellsOf(e).some(([cx, cy]) => cx === x && cy === y) ? [i] : []));
+  const tapCell = (x: number, y: number) => {
+    const here = entriesAt(x, y);
+    if (!here.length) return;
+    const open = here.filter((i) => s.solved[i] === null);
+    const pool = open.length ? open : here;
+    // Tapping inside the selected word again flips to the crossing word, if there is one.
+    const pick = sel !== null && pool.includes(sel) ? (pool.find((i) => i !== sel) ?? sel) : pool[0]!;
+    setSel(pick);
+    input.current?.focus({ preventScroll: true });
+  };
+
+  const selEntry: Entry | null = sel !== null ? entries[sel]! : null;
+  const selCells = new Set(selEntry ? cellsOf(selEntry).map(([x, y]) => key(x, y)) : []);
+  const draft = sel !== null ? (drafts[sel] ?? '') : '';
+  const typedAt = new Map<number, string>();
+  if (selEntry) cellsOf(selEntry).forEach(([x, y], k) => draft[k] && typedAt.set(key(x, y), draft[k]!));
+  const numbers = new Map(entries.map((e) => [key(e.x, e.y), e.n]));
+  const solverOf = new Map<number, Seat>();
+  entries.forEach((e, i) => {
+    const by = s.solved[i];
+    if (by !== null && by !== undefined && by !== REVEALED) cellsOf(e).forEach(([x, y]) => solverOf.set(key(x, y), by));
+  });
+
+  const done = entries.length - openCount(s);
+  const line = over
+    ? 'Game over'
+    : actor !== null
+      ? `${shared ? `${names[actor]}: ` : ''}pick a clue and type the answer`
+      : me !== undefined && s.locked.includes(me)
+        ? 'Not that one. You sit out until a word falls.'
+        : `${names[s.turn]} is solving…`;
+
+  const type = (raw: string) => {
+    if (sel === null || !selEntry) return;
+    setDrafts((d) => ({ ...d, [sel]: clean(raw).slice(0, selEntry.answer.length) }));
+  };
+  const check = () => {
+    if (actor === null || sel === null || !selEntry || draft.length !== selEntry.answer.length) return;
+    game.humanMove(actor, { kind: 'word', e: sel, text: draft, at });
+    setDrafts((d) => ({ ...d, [sel]: '' }));
+  };
+
+  const clueList = (dir: 'a' | 'd') =>
+    entries
+      .map((e, i) => ({ e, i }))
+      .filter(({ e }) => e.dir === dir)
+      .sort((a, b) => a.e.n - b.e.n)
+      .map(({ e, i }) => {
+        const by = s.solved[i] ?? null;
+        return (
+          <li key={i}>
+            <button className={`cw-clue ${sel === i ? 'on' : ''} ${by !== null ? 'done' : ''}`} onClick={() => setSel(i)}>
+              <b>{e.n}</b>
+              <span>
+                {e.clue} <em>({e.answer.length})</em>
+                {by !== null && (
+                  <small>
+                    {e.answer} · {by === REVEALED ? 'revealed' : names[by]}
+                  </small>
+                )}
+              </span>
+            </button>
+          </li>
+        );
+      });
+
+  return (
+    <main className="play theme-crosswords cw-page">
+      <div className="play-bar">
+        <button className="re-back" onClick={onExit}>
+          ‹ {online ? 'Room' : 'Games'}
+        </button>
+        <h1>Cross Words</h1>
+      </div>
+      <ul className="dm-seats">
+        {profiles.map((pr, i) => (
+          <li key={i} className={`dm-seat ${!over && (online ? canMove(s, i) && i === me : game.seat === i) ? 'active' : ''}`} style={seatStyle(pr)}>
+            <span className="seat-badge small">
+              <Icon id={pr.icon} size={18} />
+            </span>
+            <span className="dm-seat-text">
+              <span className="chip-name">{pr.name}</span>
+              <span className="chip-sub">
+                {s.scores[i]}
+                {!over && s.locked.includes(i) ? ' · sitting out' : ''}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <TurnTimer remaining={game.remaining} total={turnSeconds * 1000} />
+      <p className="turn-line" aria-live="polite">
+        {line}
+      </p>
+      <ResultPanel status={game.session.status} profiles={profiles} onAgain={game.restart ? () => game.restart?.() : undefined} onExit={onExit}>
+        <p className="result-sub">{profiles.map((pr, i) => `${pr.name} ${s.scores[i]}`).join(' · ')}</p>
+      </ResultPanel>
+
+      <p className="cw-meta">
+        {p.title} · {done} of {entries.length} words
+      </p>
+      <div className="cw-grid" style={{ '--cols': width } as CSSProperties} role="grid" aria-label={`${p.title} crossword`}>
+        {p.grid.flatMap((row, y) =>
+          Array.from(row, (ch, x) => {
+            const k = key(x, y);
+            if (ch === '#') return <span key={k} className="cw-block" aria-hidden />;
+            const letter = shown.get(k) ?? typedAt.get(k) ?? '';
+            const by = solverOf.get(k);
+            const style = by !== undefined ? ({ '--fill': colourHex(profiles[by]!.colour) } as CSSProperties) : undefined;
+            const cls = ['cw-cell', shown.has(k) ? (by !== undefined ? 'solved' : 'revealed') : typedAt.has(k) ? 'typed' : '', selCells.has(k) ? 'sel' : ''].join(' ');
+            return (
+              <button key={k} className={cls} style={style} onClick={() => tapCell(x, y)} aria-label={`Row ${y + 1}, column ${x + 1}${letter ? `, ${letter}` : ''}`}>
+                {numbers.has(k) && <i>{numbers.get(k)}</i>}
+                {letter}
+              </button>
+            );
+          }),
+        )}
+      </div>
+
+      {!over && (
+        <section className="cw-bar" aria-live="polite">
+          {selEntry && sel !== null ? (
+            <>
+              <div className="cw-barhead">
+                <button className="cw-step" aria-label="Previous clue" onClick={() => setSel(nextOpen(sel, -1))}>
+                  ‹
+                </button>
+                <span>
+                  {selEntry.n} {selEntry.dir === 'a' ? 'Across' : 'Down'} · {selEntry.answer.length} letters
+                </span>
+                <button className="cw-step" aria-label="Next clue" onClick={() => setSel(nextOpen(sel))}>
+                  ›
+                </button>
+              </div>
+              <p className="cw-cluetext">{selEntry.clue}</p>
+              <div className="cw-boxes" aria-hidden onClick={() => input.current?.focus()}>
+                {cellsOf(selEntry).map(([x, y], k) => {
+                  const hint = shown.get(key(x, y));
+                  return (
+                    <span key={k} className={draft[k] ? 'filled' : hint ? 'hint' : ''}>
+                      {draft[k] ?? hint ?? ''}
+                    </span>
+                  );
+                })}
+              </div>
+              <div className="cw-entry">
+                <input
+                  ref={input}
+                  value={draft}
+                  onChange={(ev) => type(ev.target.value)}
+                  onKeyDown={(ev) => ev.key === 'Enter' && check()}
+                  placeholder="Type the answer"
+                  aria-label={`Answer for ${selEntry.n} ${selEntry.dir === 'a' ? 'Across' : 'Down'}`}
+                  autoCapitalize="characters"
+                  autoComplete="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  disabled={actor === null}
+                />
+                <button className="primary" disabled={actor === null || draft.length !== selEntry.answer.length} onClick={check}>
+                  Check
+                </button>
+              </div>
+            </>
+          ) : (
+            <p className="cw-cluetext">Tap a square or a clue to start.</p>
+          )}
+          {actor !== null && (
+            <button className="secondary cw-pass" onClick={() => game.humanMove(actor, { kind: 'pass', at })}>
+              Pass
+            </button>
+          )}
+        </section>
+      )}
+
+      <div className="cw-lists">
+        <section>
+          <h2>Across</h2>
+          <ol>{clueList('a')}</ol>
+        </section>
+        <section>
+          <h2>Down</h2>
+          <ol>{clueList('d')}</ol>
+        </section>
+      </div>
+    </main>
+  );
+}

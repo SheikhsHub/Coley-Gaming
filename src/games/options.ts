@@ -48,7 +48,7 @@ export const DOMINO_TARGETS = [1, 3, 6] as const;
 export const ONLINE_GAME_IDS = [
   'settable', 'stash', 'five-dice',
   'spades', 'ultimate-ttt', 'checkers', 'morris', 'go', 'cornered', 'imposter', 'mystery', 'sketch', 'gofish', 'four',
-  'ttt', 'war', 'ludi', 'dominoes', 'hangman', 'bingo', 'riddles', 'thinktwice', 'hiddenlink', 'clockclash', 'tug', 'lowbattery', 'memoryvault', 'grammar',
+  'ttt', 'war', 'ludi', 'dominoes', 'hangman', 'bingo', 'riddles', 'thinktwice', 'hiddenlink', 'clockclash', 'tug', 'lowbattery', 'memoryvault', 'grammar', 'crosswords',
 ] as const satisfies readonly OnlineGameId[];
 
 export function isOnlineGame(id: string): id is OnlineGameId {
@@ -60,6 +60,9 @@ const pickText = <T,>(list: readonly T[], raw: unknown, fallback: T): T => (list
 
 /** Puzzles in a Hidden Link game; unknown values become 6. */
 export const linkPuzzles = (raw: unknown): number => pick(LINK_PUZZLE_COUNTS, raw, 6);
+/** Cross Words puzzle ids, easiest first (kept here so the lobby never loads the grids). */
+export const CROSS_PUZZLE_IDS = ['old-time-sayings', 'nappy-roots', 'laugh-lines', 'hip-hop-rnb', 'hip-hop-rnb-part2'] as const;
+export const crossPuzzle = (raw: unknown): string => pickText<string>(['random', ...CROSS_PUZZLE_IDS], raw, 'random');
 /** Riddles in a Riddle Me This game; unknown values become 8. */
 export const riddleCount = (raw: unknown): number => pick(RIDDLE_COUNTS, raw, 8);
 /** Riddle difficulty; unknown values become The Climb. */

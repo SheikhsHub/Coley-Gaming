@@ -112,6 +112,17 @@ export const ALL_GAMES: readonly GameInfo[] = [
     settings: [
       { id: 'puzzles', label: 'Puzzles', hint: 'They climb from medium to hard. Ties go to sudden death.', options: [{ id: '6', label: '6 puzzles' }, { id: '4', label: '4 puzzles' }] },
     ] },
+  { id: 'crosswords', category: 'brain', name: 'Cross Words', tagline: 'One crossword, everyone racing to fill it.', minPlayers: 1, maxPlayers: 4, theme: 'theme-crosswords', turnSeconds: 120, ready: true,
+    settings: [
+      { id: 'puzzle', label: 'Crossword', hint: 'Each right word scores 10 a letter. A wrong check costs half and sits you out until a word falls.', options: [
+        { id: 'random', label: 'Surprise me' },
+        { id: 'old-time-sayings', label: 'Old-Time Sayings · easy' },
+        { id: 'nappy-roots', label: 'Nappy Roots · medium' },
+        { id: 'laugh-lines', label: 'Laugh Lines · medium' },
+        { id: 'hip-hop-rnb', label: 'Hip Hop & R&B · hard' },
+        { id: 'hip-hop-rnb-part2', label: 'Hip Hop & R&B 2 · hardest' },
+      ] },
+    ] },
   { id: 'clockclash', category: 'trivia', name: 'Clock Clash', tagline: 'A chess clock for trivia. Answer right to pass the clock.', minPlayers: 2, maxPlayers: 4, theme: 'theme-clockclash', turnSeconds: 30, ready: true,
     alwaysTimed: true, timerLabel: 'Each player gets a time bank per round. It only runs on your turn.',
     settings: [

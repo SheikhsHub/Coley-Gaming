@@ -147,6 +147,21 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: ['Don’t park a piece just in front of someone else’s. Six squares ahead of them is the danger zone.'],
     },
   ],
+  crosswords: [
+    {
+      title: 'Rules',
+      items: [
+        'One crossword, everyone racing to fill it. Tap a square or a clue, type the answer, then Check.',
+        'Right: the word locks in under your colour and scores 10 a letter. Wrong: lose half that and sit out until someone solves a word.',
+        'Stuck? Pass. When everyone has passed, or the clock runs out, one word is revealed for nobody.',
+        'When every word is in, the highest score wins. In a room everyone plays at once; on one screen you take turns.',
+      ],
+    },
+    {
+      title: 'Tips',
+      items: ['Start with the words that already have letters showing from crossings.'],
+    },
+  ],
   hiddenlink: [
     {
       title: 'Rules',

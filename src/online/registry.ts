@@ -15,6 +15,7 @@ import { fourRules } from '../games/four/rules';
 import { tttRules } from '../games/ttt/rules';
 import { ludiPause, ludiRules } from '../games/ludi/rules';
 import { hiddenLinkRules } from '../games/hiddenlink/rules';
+import { crossWordsRules } from '../games/crosswords/rules';
 import { riddleRules } from '../games/riddles/rules';
 import { thinkRules } from '../games/thinktwice/rules';
 import { tugRules } from '../games/tug/rules';
@@ -126,6 +127,14 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
     // Everyone hunts at once.
     concurrent: true,
     pauseAfter: (events) => (events.some((e) => e.kind === 'done') ? 5000 : 0),
+  },
+  crosswords: {
+    rules: crossWordsRules,
+    turnSeconds: 120,
+    options: (c) => ({ puzzle: crossPuzzle(c.settings?.puzzle) }),
+    redact: same,
+    // Everyone races on the same grid.
+    concurrent: true,
   },
   tug: {
     rules: tugRules,
@@ -278,6 +287,6 @@ export {
   hangmanRounds, bingoDaub, bingoPattern, dominoTarget, isOnlineGame, spadesSettings, mysteryOptions, imposterOptions,
 } from '../games/options';
 import {
-  linkPuzzles, riddleCount, riddleLevel, thinkCount, tugLimit, tugLevel, tugKinds, clockRounds, clockBank, clockPack,
+  crossPuzzle, linkPuzzles, riddleCount, riddleLevel, thinkCount, tugLimit, tugLevel, tugKinds, clockRounds, clockBank, clockPack,
   hangmanRounds, bingoDaub, bingoPattern, dominoTarget, spadesSettings, mysteryOptions, imposterOptions, lbLevel, lbRounds, mvCards, mvStudy, gsCards, gsMode,
 } from '../games/options';

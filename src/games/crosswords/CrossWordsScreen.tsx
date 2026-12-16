@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { recordDailyCompletion } from '../../ui/dailyProgress';
 import type { GameEvent, Seat } from '../../engine/types';
 import type { SeatController } from '../../engine/session';
 import { ResultPanel, TurnTimer, seatStyle, useNewMatch } from '../../ui/GameChrome';
@@ -75,6 +76,7 @@ export function CrossWordsScreen({
   }, [over]);
   useEffect(() => {
     if (!over || finish) return;
+    recordDailyCompletion('crosswords');
     const ms = Date.now() - startedAt;
     const bests = readBest();
     const prev = bests[p.id];

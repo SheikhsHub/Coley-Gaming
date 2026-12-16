@@ -12,6 +12,7 @@ import {
 import { savedName } from './RoomScreen';
 import { shareResult } from './share';
 import { haptic } from './feedback';
+import { PlusSheet } from './PlusSheet';
 
 const RING_R = 22;
 const RING_C = 2 * Math.PI * RING_R;
@@ -27,6 +28,7 @@ export function DailyTableCard({
   const [groups, setGroups] = useState<FriendGroup[]>(() => loadGroups());
   const [creating, setCreating] = useState(false);
   const [joining, setJoining] = useState(false);
+  const [plusOpen, setPlusOpen] = useState(false);
   const [groupName, setGroupName] = useState('');
   const [joinCode, setJoinCode] = useState('');
   const [shareNote, setShareNote] = useState<string | null>(null);
@@ -83,6 +85,7 @@ export function DailyTableCard({
 
   return (
     <section className="dt-card" aria-label="Today's Table">
+      {plusOpen && <PlusSheet onClose={() => setPlusOpen(false)} />}
       <div className="dt-top">
         <div className="dt-ring-wrap" aria-hidden="true">
           <svg className="dt-ring" width="56" height="56" viewBox="0 0 56 56">
@@ -107,9 +110,21 @@ export function DailyTableCard({
         <div className="dt-meta">
           <div className="dt-kicker-row">
             <span className="dt-kicker">Today’s Table</span>
-            <span className={`dt-freeze ${summary.freezeAvailable ? 'ready' : 'used'}`}>
-              {summary.freezeAvailable ? '❄ Freeze ready' : '❄ Freeze used'}
-            </span>
+            <div className="dt-badges">
+              <span className={`dt-freeze ${summary.freezeAvailable ? 'ready' : 'used'}`}>
+                {summary.freezeAvailable ? '❄ Freeze ready' : '❄ Freeze used'}
+              </span>
+              <button
+                type="button"
+                className="dt-plus-pill"
+                onClick={() => {
+                  haptic('tap');
+                  setPlusOpen(true);
+                }}
+              >
+                All Here+
+              </button>
+            </div>
           </div>
           <strong className="dt-streak">
             {summary.streak > 0

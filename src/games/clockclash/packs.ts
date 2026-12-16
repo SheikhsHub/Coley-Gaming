@@ -30,6 +30,7 @@ export interface Pack {
 import { PICTURE_PACKS } from './picturePacks';
 import { WORD_IDS, PICTURE_IDS, PACK_IDS, type PackId } from './packIndex';
 import { RIDDLES } from '../riddles/riddles';
+import { bank as THINK_TWICE_BANK } from '../thinktwice/bank';
 export { WORD_IDS, PICTURE_IDS, PACK_IDS, type PackId };
 
 const rows = (list: Row[], hint?: string): Card[] => list.map(([q, a, alt = [], h]) => ({ q, a, alt, hint: h || hint }));
@@ -344,6 +345,15 @@ function riddleCards(): Card[] {
   }));
 }
 
+function teaserCards(): Card[] {
+  return THINK_TWICE_BANK.filter((p) => !p.visual && p.instructions && p.answer).map((p) => ({
+    q: p.instructions,
+    a: String(p.answer),
+    alt: p.aliases ?? [],
+    hint: p.category,
+  }));
+}
+
 export const PACKS: Record<PackId, Pack> = {
   ...(Object.fromEntries(PICTURE_IDS.map((id) => [id, pictures(id)])) as Record<keyof typeof PICTURE_PACKS, Pack>),
   phrase: { id: 'phrase', label: 'Finish the Phrase', ask: 'Finish the saying', cards: rows(PHRASE) },
@@ -354,4 +364,5 @@ export const PACKS: Record<PackId, Pack> = {
   games: { id: 'games', label: 'Playground & Board Games', ask: 'Name the game', cards: rows(GAMES) },
   names: { id: 'names', label: 'Famous Names', ask: 'Who is it?', cards: rows(NAMES) },
   riddles: { id: 'riddles', label: 'Riddles', ask: 'Solve the riddle', cards: riddleCards() },
+  teasers: { id: 'teasers', label: 'Brain Teasers', ask: 'Think twice', cards: teaserCards() },
 };

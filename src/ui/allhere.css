@@ -2505,6 +2505,110 @@ h1, h2,
   font-weight: 700;
   color: #e8478b;
 }
+.dt-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dt-plus-pill {
+  min-height: 24px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 0;
+  background: #25242a;
+  color: #f9d873;
+  font-size: 0.72rem;
+  font-weight: 850;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* ---------- Sprint 3: All Here+ Paywall Sheet ---------- */
+.plus-sheet {
+  display: grid;
+  gap: 12px;
+}
+.plus-badge {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #25242a;
+  color: #f9d873;
+  font-size: 0.72rem;
+  font-weight: 850;
+  letter-spacing: 0.04em;
+}
+.plus-perks {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 7px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.plus-plans {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.plus-plan {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  text-align: left;
+  padding: 14px 12px;
+  border-radius: 16px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink);
+}
+.plus-plan.on {
+  border-color: #25242a;
+  background: color-mix(in srgb, #f9d873 26%, var(--white));
+  box-shadow: 0 4px 14px rgba(37, 36, 42, 0.08);
+}
+.plus-save {
+  position: absolute;
+  top: -9px;
+  right: 10px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #e8478b;
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 850;
+}
+.plus-price {
+  font-size: 1.05rem;
+  font-weight: 850;
+}
+.plus-sub {
+  font-size: 0.74rem;
+  font-weight: 650;
+  color: var(--grey);
+}
+.plus-cta {
+  width: 100%;
+  min-height: 52px;
+  border-radius: 999px;
+  background: #25242a;
+  color: #f9d873;
+  font-weight: 850;
+}
+.plus-beta-note {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, #f9d873 30%, var(--white));
+  border: 1px solid #25242a33;
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+.plus-beta-note p {
+  margin: 4px 0 0;
+  color: var(--ink);
+}
 
 /* Daily Hidden Link: a second daily row and the solo puzzle screen. */
 .daily-row-link { margin-top: 10px; background: #eceaf1; }

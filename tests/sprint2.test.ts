@@ -9,12 +9,16 @@ beforeEach(() => {
 });
 
 describe('Sprint 2: Vault harvest, Today’s Table streak freeze, and Persistent Groups', () => {
-  it('harvests the vaulted Riddles bank into Clock Clash with >100 cards', () => {
+  it('harvests the vaulted Riddles and Think Twice banks into Clock Clash', () => {
     expect(PACKS.riddles).toBeDefined();
     expect(PACKS.riddles.label).toBe('Riddles');
     expect(PACKS.riddles.cards.length).toBeGreaterThan(100);
     expect(PACKS.riddles.cards[0]!.q.length).toBeGreaterThan(10);
     expect(PACKS.riddles.cards[0]!.a.length).toBeGreaterThan(0);
+
+    expect(PACKS.teasers).toBeDefined();
+    expect(PACKS.teasers.label).toBe('Brain Teasers');
+    expect(PACKS.teasers.cards.length).toBeGreaterThan(20);
   });
 
   it('tracks Today’s Table completions, streak, and automatic weekly Streak Freeze', () => {

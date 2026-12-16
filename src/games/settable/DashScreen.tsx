@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { useOnlineGame, type OnlineHandle } from '../../online/useOnlineGame';
 import type { PlayerProfile } from '../../ui/players';
 import { play, playDashTick } from '../../ui/sound';
+import { recordDailyCompletion } from '../../ui/dailyProgress';
 import { TableBoard, type TableFrame } from './TableBoard';
 import { changesDashBoard, createDash, DASH_DURATION_MS, dashStatus, dashView, expireDash, playDash, type DashPlayer, type DashPlay, type DashRace, type DashView } from './dashRules';
 import { lineIndices, takeTurn, type Counts, type Slide } from './rules';
@@ -88,6 +89,7 @@ export function SoloDash({ challenge, onCreateRoom }: { challenge?: string; onCr
       setRace(next);
       const player = next.players[0]!;
       setBest(saveBest(player));
+      recordDailyCompletion('settable');
       const played = modeRef.current;
       if (played.kind === 'daily' && played.scored) {
         setDaily(saveDailyDash(played.date, player.tables));

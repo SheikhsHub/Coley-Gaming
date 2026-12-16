@@ -1,5 +1,6 @@
 import type { AiLevel } from '../../engine/types';
 import { OpponentPicker } from '../../ui/ComputerOptions';
+import { ConfirmSheet } from '../../ui/ConfirmSheet';
 import { useState } from 'react';
 import { defaultProfile } from '../../ui/players';
 import { WarScreen } from '../../ui/screens';
@@ -17,20 +18,33 @@ export function WarPlaytest({ onExit, fromWar = false }: { onExit: () => void; f
   const [length, setLength] = useState<WarLength>('15');
   const [level, setLevel] = useState<AiLevel | null>(null);
   const [playing, setPlaying] = useState(false);
+  const [confirmLeave, setConfirmLeave] = useState(false);
   const classic = players === 2;
   const gameName = classic ? 'I Declare War' : 'Hold or Play';
 
   if (playing) {
-    return classic
-      ? <WarScreen profiles={WAR_PROFILES} seats={level ? [{ kind: 'human' }, { kind: 'computer', level: 'simple' }] : [...WAR_SEATS]} timerOn={false} turnSeconds={10} length={length}
-          onExit={() => { if (window.confirm('Leave this match?')) setPlaying(false); }} />
-      : <HoldOrPlay players={players} rounds={rounds} level={level} onExit={() => setPlaying(false)} />;
+    return classic ? (
+      <>
+        <WarScreen profiles={WAR_PROFILES} seats={level ? [{ kind: 'human' }, { kind: 'computer', level: 'simple' }] : [...WAR_SEATS]} timerOn={false} turnSeconds={10} length={length}
+          onExit={() => setConfirmLeave(true)} />
+        {confirmLeave && (
+          <ConfirmSheet
+            title="Leave this match?"
+            message="Your current game will end."
+            confirmLabel="Leave match"
+            cancelLabel="Stay"
+            onConfirm={() => { setConfirmLeave(false); setPlaying(false); }}
+            onCancel={() => setConfirmLeave(false)}
+          />
+        )}
+      </>
+    ) : <HoldOrPlay players={players} rounds={rounds} level={level} onExit={() => setPlaying(false)} />;
   }
 
   return (
     <main className="setup hp-page">
       <div className="setup-bar hp-topbar">
-        <button className="re-back" onClick={onExit}>‹ Games</button>
+        <button className="re-back" aria-label="Back to games" onClick={onExit}>‹ Games</button>
         <span className="hp-mode-pill">{level ? 'Versus computer' : 'Pass & play · One device'}</span>
       </div>
       <section className="hp-panel hp-hero-panel">

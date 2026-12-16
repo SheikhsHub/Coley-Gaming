@@ -122,16 +122,19 @@
 .rh-tile.shake0 { animation: rh-shake 0.38s ease; }
 .rh-tile.shake1 { animation: rh-shake2 0.38s ease; }
 
-.rh-controls { display: flex; gap: 8px; }
+.rh-controls { display: flex; gap: 8px; max-width: 100%; }
 .rh-btn {
   all: unset;
   box-sizing: border-box;
   cursor: pointer;
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
   min-height: 46px;
   padding: 0 10px;
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   border-radius: 999px;
   border: 1px solid var(--rh-line);
   background: var(--rh-surface);
@@ -139,12 +142,19 @@
   font-weight: 700;
   font-size: 0.9rem;
   text-align: center;
+  white-space: nowrap;
 }
-.rh-btn:disabled { opacity: 0.4; cursor: default; }
-.rh-btn { white-space: nowrap; }
-.rh-count { font-family: var(--rh-mono); font-size: 0.78rem; opacity: 0.8; margin-left: 6px; }
-.rh-primary { flex: 1.8; grid-auto-flow: column;  background: var(--rh-crimson); border-color: var(--rh-crimson); }
+.rh-btn:disabled { opacity: 0.48; cursor: default; }
+.rh-count { font-family: var(--rh-mono); font-size: 0.78rem; opacity: 0.85; }
+.rh-primary { flex: 1.6 1 0; background: var(--rh-crimson); border-color: var(--rh-crimson); color: var(--rh-cream); }
+.rh-primary:disabled { opacity: 0.62; color: var(--rh-cream); }
 .rh-primary:not(:disabled):hover { background: var(--rh-crimson-hi); }
+@media (max-width: 440px) {
+  .rh-controls { gap: 5px; }
+  .rh-btn { padding: 0 6px; font-size: 0.76rem; gap: 3px; }
+  .rh-count { font-size: 0.68rem; }
+  .rh-primary { flex: 1.65 1 0; }
+}
 .rh-wide { width: 100%; }
 .rh-foot { margin: 2px 0 0; text-align: center; font-size: 0.75rem; color: var(--rh-muted); }
 
@@ -194,9 +204,14 @@
 .rh-result .result-panel, .rh-result section { color: var(--h-ink, #25242a); }
 
 /* The app's shared "?" and sound buttons float at the top right: leave them room, and dress them for the dark board. */
-.rh-top { padding-right: 104px; }
+.rh-top { padding-right: 128px; }
 html body:has(.rh-page) .mute { background: transparent; color: #f4f0e6; border-color: #2a2f3b; box-shadow: none; }
 html body:has(.rh-page) .mute.rules-btn { color: #e54b4d; border-color: #d9383a; }
+html body:has(.rh-page) .sheet { background: #171a21; color: #f4f0e6; border: 1px solid #2a2f3b; }
+html body:has(.rh-page) .sheet-head { background: #171a21; border-bottom-color: #2a2f3b; }
+html body:has(.rh-page) .sheet-head .ghost { color: #f4f0e6; border-color: #2a2f3b; background: #1d212b; }
+html body:has(.rh-page) .sheet-section h3 { color: #e54b4d; }
+html body:has(.rh-page) .sheet-section li { color: #d7d3ca; }
 
 /* Table mode: a Links-solved bar per player, and the end-of-round reveal. */
 .rh-table .rh-player { grid-template-columns: 1fr auto; }

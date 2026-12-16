@@ -1,4 +1,5 @@
 import { BoardStamp } from '../../ui/BoardStamp';
+import { ConfirmSheet } from '../../ui/ConfirmSheet';
 import { useEffect, useState } from 'react';
 import { Chess, type PieceSymbol, type Square } from 'chess.js';
 import { cryptoRng } from '../../engine/rng';
@@ -52,6 +53,7 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
   const [promotion, setPromotion] = useState<Square | null>(null);
   const [award, setAward] = useState('');
   const [notation, setNotation] = useState('');
+  const [confirmLeave, setConfirmLeave] = useState(false);
   const [look, setLookState] = useState<ChessLook>(loadLook);
   const setLook = (next: ChessLook) => { setLookState(next); saveLook(next); };
   NAMES = { w: pieceOf(look.w).name, b: pieceOf(look.b).name };
@@ -76,6 +78,10 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
     const timer = window.setInterval(update, 150);
     return () => window.clearInterval(timer);
   }, [clock, result]);
+
+  useEffect(() => {
+    if (typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+  }, [started]);
 
   function start() {
     const now = Date.now();
@@ -163,7 +169,7 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
   if (!started) {
     return (
       <main className="setup strategy-page">
-        <div className="play-bar"><button className="re-back" onClick={onExit}>‹ Games</button><h1>Chess</h1></div>
+        <div className="play-bar"><button className="re-back" aria-label="Back to games" onClick={onExit}>‹ Games</button><h1>Chess</h1></div>
         <section className="strategy-panel strategy-intro">
           <h2>Choose how to play</h2>
           <p>Checkmate to win.</p>
@@ -214,9 +220,19 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
   return (
     <main className="play strategy-page chess-page">
       <div className="play-bar">
-        <button className="re-back" onClick={() => { if (result || window.confirm('Leave this match?')) setStarted(false); }}>‹ Setup</button>
+        <button className="re-back" aria-label="Back to Chess setup" onClick={() => { if (result) setStarted(false); else setConfirmLeave(true); }}>‹ Setup</button>
         <h1>{mode === 'classic' ? 'Classic Chess' : modeTitle}</h1>
       </div>
+      {confirmLeave && (
+        <ConfirmSheet
+          title="Leave this match?"
+          message="Your current Chess game will end."
+          confirmLabel="Leave match"
+          cancelLabel="Stay"
+          onConfirm={() => { setConfirmLeave(false); setStarted(false); }}
+          onCancel={() => setConfirmLeave(false)}
+        />
+      )}
       {clock && <div className="strategy-clocks">
         {SIDES.map((side) => {
           const active = !result && clock.side === side;

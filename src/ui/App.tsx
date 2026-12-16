@@ -19,6 +19,7 @@ import { RulesSheet } from './RulesSheet';
 import { setShareGame } from './share';
 import { dailyNumber } from '../games/redherring/dailyCore';
 import { StatsSheet } from './Stats';
+import { ConfirmSheet } from './ConfirmSheet';
 import { JoinRoom, RoomEntry, RoomScreen, normaliseCode, roomConfig, savedRoom } from './RoomScreen';
 import { isMuted, play, primeSound, setMuted } from './sound';
 
@@ -42,28 +43,67 @@ type Screen =
   | { name: 'create'; prefillName?: string; intro?: boolean; dash?: boolean }
   | { name: 'room'; view: SeatView };
 
-/** A shared link (`/?room=CODE`) opens the join screen with the code filled in. */
-function firstScreen(): Screen {
-  const params = new URLSearchParams(window.location.search);
+function screenFromSearch(search: string, allowSavedRoom: boolean): Screen {
+  const params = new URLSearchParams(search);
   const table = params.get('table');
   if (table === 'dash') return { name: 'settable', dash: true };
   if (table !== null) return { name: 'settable', date: table };
   const link = params.get('link');
   if (link === 'daily') return { name: 'dailylink' };
   if (link !== null && /^\d{4}-\d{2}-\d{2}$/.test(link)) return { name: 'dailylink', date: link };
+  if (params.get('daily') === 'redherring') return { name: 'rhdaily' };
   if (params.get('playtest') === 'war') return { name: 'war-playtest' };
   if (localFixtureMode && params.get('fixture')) return { name: 'lobby' };
   if (params.get('new') === '1') {
     window.history.replaceState(null, '', window.location.pathname);
     return { name: 'create', intro: true };
   }
+  const view = params.get('view');
+  if (view === 'create' && onlineAvailable) return { name: 'create' };
+  if (view === 'join' && onlineAvailable) return { name: 'join' };
+  const gameId = params.get('game');
+  if (gameId) {
+    const g = gameById(gameId);
+    if (g) {
+      if (g.id === 'settable') return { name: 'settable' };
+      if (g.id === 'war' || g.id === 'hold-release') return { name: 'war-playtest', fromWar: g.id === 'war' };
+      if (g.id === 'chess' || g.id === 'holdem') return { name: g.id };
+      if (g.id === 'solitaire') {
+        return { name: 'play', game: g, round: Date.now(), setup: { profiles: [defaultProfile(0)], seats: [{ kind: 'human' }], timerOn: false } };
+      }
+      return { name: 'setup', game: g };
+    }
+  }
   const code = params.get('room');
   if (!code) {
-    const saved = onlineAvailable ? savedRoom() : null;
-    return saved ? { name: 'join', code: saved, resume: true } : { name: 'lobby', intro: true };
+    const saved = allowSavedRoom && onlineAvailable ? savedRoom() : null;
+    return saved ? { name: 'join', code: saved, resume: true } : { name: 'lobby', intro: allowSavedRoom };
   }
   window.history.replaceState(null, '', window.location.pathname);
   return { name: 'join', code: normaliseCode(code), intro: true };
+}
+
+/** A shared link (`/?room=CODE`) opens the join screen with the code filled in. */
+function firstScreen(): Screen {
+  return screenFromSearch(window.location.search, true);
+}
+
+function urlForScreen(s: Screen): string | null {
+  if (localFixtureMode && new URLSearchParams(window.location.search).has('fixture')) return null;
+  const base = window.location.pathname;
+  switch (s.name) {
+    case 'lobby': return base;
+    case 'create': return `${base}?view=create`;
+    case 'join': return s.code ? `${base}?view=join` : `${base}?view=join`;
+    case 'chess': return `${base}?game=chess`;
+    case 'holdem': return `${base}?game=holdem`;
+    case 'war-playtest': return `${base}?game=${s.fromWar ? 'war' : 'hold-release'}`;
+    case 'settable': return s.dash ? `${base}?table=dash` : s.date ? `${base}?table=${encodeURIComponent(s.date)}` : `${base}?game=settable`;
+    case 'dailylink': return s.date ? `${base}?link=${encodeURIComponent(s.date)}` : `${base}?link=daily`;
+    case 'rhdaily': return `${base}?daily=redherring`;
+    case 'setup': return `${base}?game=${encodeURIComponent(s.game.id)}`;
+    default: return null;
+  }
 }
 
 export function App() {
@@ -72,11 +112,52 @@ export function App() {
     return () => document.removeEventListener('click', primeSound);
   }, []);
   const [screen, setScreen] = useState<Screen>(firstScreen);
+  const [pendingLeave, setPendingLeave] = useState<{ title: string; message: string; then: () => void } | null>(null);
+  const fromPop = useRef(false);
+  const mounted = useRef(false);
   // Starts from the words this phone saw lately, so a new game reaches for other words first.
   const sketchPrompts = useRef<string[]>(recentSketchWords());
   const [muted, setMutedState] = useState(isMuted);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
+
+  const screenKey =
+    screen.name === 'setup' || screen.name === 'play' || screen.name === 'tutorial' || screen.name === 'practice'
+      ? `${screen.name}:${screen.game.id}`
+      : screen.name;
+
+  // Reset scroll to top on view transitions so opening a game never lands mid-page.
+  useEffect(() => {
+    if (typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+  }, [screenKey]);
+
+  // Keep browser history in sync so Back / iOS swipe-back navigates within the app.
+  useEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true;
+      return;
+    }
+    if (fromPop.current) {
+      fromPop.current = false;
+      return;
+    }
+    const target = urlForScreen(screen);
+    if (target && target !== `${window.location.pathname}${window.location.search}`) {
+      window.history.pushState({ allHere: true }, '', target);
+    }
+  }, [screen]);
+
+  useEffect(() => {
+    const onPop = () => {
+      fromPop.current = true;
+      setPendingLeave(null);
+      setRulesOpen(false);
+      setStatsOpen(false);
+      setScreen(screenFromSearch(window.location.search, false));
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
 
   // Local A/B fixture loader (?fixture=<name>), active only in offline fixture mode.
   useEffect(() => {
@@ -136,11 +217,29 @@ export function App() {
   };
   // Leaving mid-game loses it, so ask first; no question once the result is showing.
   const confirmLeave = (message: string, then: () => void) => () => {
-    if (document.querySelector('.result') || window.confirm(message)) then();
+    if (document.querySelector('.result')) {
+      then();
+      return;
+    }
+    setPendingLeave({ title: 'Leave this game?', message, then });
   };
 
   return (
     <>
+      {pendingLeave && (
+        <ConfirmSheet
+          title={pendingLeave.title}
+          message={pendingLeave.message}
+          confirmLabel="Leave game"
+          cancelLabel="Stay"
+          onConfirm={() => {
+            const action = pendingLeave.then;
+            setPendingLeave(null);
+            action();
+          }}
+          onCancel={() => setPendingLeave(null)}
+        />
+      )}
       {screen.name === 'settable' && (
         <GameLoader onExit={toLobby}>
           <TableScreen date={screen.date} dash={screen.dash} onExit={toLobby}

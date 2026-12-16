@@ -110,7 +110,7 @@ export function Setup({
   return (
     <main className={`setup ${game.theme}`} data-checkers-guide={noCheckersGuide ? 'off' : undefined}>
       <div className="setup-bar">
-        <button className="ghost" onClick={onBack}>
+        <button className="ghost" aria-label="Back to games" onClick={onBack}>
           ← Games
         </button>
         <h1>{host.name}</h1>

@@ -147,7 +147,8 @@
 .strategy-square:focus-visible, .strategy-square[aria-pressed="true"] { outline: 3px solid #f9d873; outline-offset: -3px; }
 .strategy-square.legal::after { background: #f9d873cc; box-shadow: 0 0 0 2px #25242a66; }
 .strategy-square.legal:has(.strategy-chess-piece)::after { border-color: #f9d873; background: transparent; box-shadow: none; }
-.strategy-chess-board .board-stamp { opacity: .14; filter: grayscale(1) contrast(1.4); mix-blend-mode: normal; }
+.strategy-chess-board .board-stamp { opacity: .11; filter: grayscale(1) contrast(1.4); mix-blend-mode: normal; }
+@media (max-width: 520px) { .strategy-chess-board .board-stamp { opacity: .07; } }
 .chess-look { display: grid; gap: 10px; }
 .chess-swatches { display: flex; flex-wrap: wrap; gap: 8px; }
 .chess-board-swatch { width: 52px; height: 52px; padding: 0; border-radius: 10px; border: 2px solid var(--line); background-size: 50% 50% !important; }

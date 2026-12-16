@@ -38,6 +38,15 @@ export function Lobby({ onPick, onCreateRoom, onJoin, onStats, intro, onDailyRh 
     requestAnimationFrame(() => launcher.current?.focus({ preventScroll: true }));
   };
 
+  useEffect(() => {
+    if (!stack) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [stack]);
+
   return (
     <main className="lobby">
       <header className="lobby-head">
@@ -120,7 +129,7 @@ export function Lobby({ onPick, onCreateRoom, onJoin, onStats, intro, onDailyRh 
           <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
           <path d="M20 20l-4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
         </svg>
-        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="What are you in the mood for?" aria-label="Search games" autoComplete="off" />
+        <input type="search" value={query} disabled={stack !== null} onChange={(e) => setQuery(e.target.value)} placeholder="What are you in the mood for?" aria-label="Search games" autoComplete="off" />
         {searching && (
           <button className="search-clear" aria-label="Clear search" onClick={() => setQuery('')}>
             ✕

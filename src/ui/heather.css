@@ -40,7 +40,7 @@ html body .play-bar {
   min-height: 56px;
   margin: 0 -12px 14px;
   padding: 6px 112px 6px 8px;
-  gap: 4px;
+  gap: 8px;
   border-bottom: 1px solid var(--h-grey-2);
   background: var(--h-paper);
 }
@@ -104,6 +104,13 @@ html body .setup .seat select {
   background: var(--h-paper);
   font-weight: 700;
 }
+html body .setup > .actions {
+  margin: 8px -16px 0;
+  padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+  background: var(--h-paper);
+  border-top: 1px solid var(--h-grey-2);
+  box-shadow: 0 -6px 18px rgba(37, 36, 42, 0.05);
+}
 html body .setup .primary,
 html body .setup .secondary {
   min-height: 52px;
@@ -112,10 +119,13 @@ html body .setup .secondary {
   box-shadow: none;
 }
 html body .setup .primary { background: var(--h-ink); color: var(--h-white); }
-html body .setup .secondary { border: 1.5px solid var(--h-ink); background: transparent; color: var(--h-ink); }
+html body .setup .secondary { border: 1.5px solid var(--h-ink); background: var(--h-white); color: var(--h-ink); }
 html body .setup .chip { border-color: var(--h-grey-2); font-weight: 800; }
 html body .setup .chip.on { background: var(--h-ink); border-color: var(--h-ink); color: var(--h-white); }
 html body .setup .note { color: var(--h-grey-text); font-weight: 600; }
+html body .stats-error { display: grid; gap: 10px; justify-items: start; margin-top: 6px; }
+html body .stats-error .warn { margin: 0; }
+html body .stats-retry { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--h-ink); background: var(--h-white); color: var(--h-ink); font-weight: 800; }
 
 /* Rules and sound: plain line icons, top right, no boxes. */
 html body .mute {

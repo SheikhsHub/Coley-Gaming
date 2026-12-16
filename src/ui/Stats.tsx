@@ -13,6 +13,16 @@ export function LockInSheet({ name, theme, onLock, onClose }: { name: string; th
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const ready = /^\d{4}$/.test(pin) && !busy;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
   return (
     <Portal theme={theme}>
     <div className="sheet-backdrop" onClick={onClose}>
@@ -68,8 +78,21 @@ const line = (w: number, l: number, d: number) => `${w}W · ${l}L${d ? ` · ${d}
 export function StatsSheet({ theme, onClose }: { theme?: string; onClose: () => void }) {
   const [players, setPlayers] = useState<PlayerStats[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
   useEffect(() => {
     let live = true;
+    setError(null);
+    setPlayers(null);
     void statsCall().then((r) => {
       if (!live) return;
       if (r.ok) setPlayers(r.players);
@@ -78,7 +101,7 @@ export function StatsSheet({ theme, onClose }: { theme?: string; onClose: () => 
     return () => {
       live = false;
     };
-  }, []);
+  }, [attempt]);
   return (
     <Portal theme={theme}>
     <div className="sheet-backdrop" onClick={onClose}>
@@ -90,7 +113,14 @@ export function StatsSheet({ theme, onClose }: { theme?: string; onClose: () => 
           </button>
         </div>
         <p className="note">Online room games by players who locked in their name. Most wins first.</p>
-        {error && <p className="warn">{error}</p>}
+        {error && (
+          <div className="stats-error">
+            <p className="warn">{error}</p>
+            <button type="button" className="secondary stats-retry" onClick={() => setAttempt((n) => n + 1)}>
+              Try again
+            </button>
+          </div>
+        )}
         {!players && !error && <p className="note">Loading…</p>}
         {players && players.length === 0 && <p className="note">No saved games yet. Tap Save my stats in a room, then finish a game.</p>}
         {players && players.length > 0 && (

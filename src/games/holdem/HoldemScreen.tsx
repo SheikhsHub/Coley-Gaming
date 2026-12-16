@@ -1,5 +1,6 @@
 import type { AiLevel } from '../../engine/types';
 import { OpponentPicker } from '../../ui/ComputerOptions';
+import { ConfirmSheet } from '../../ui/ConfirmSheet';
 import { useEffect, useState } from 'react';
 import { cryptoRng } from '../../engine/rng';
 import { Icon } from '../../ui/Icon';
@@ -14,6 +15,7 @@ export function HoldemScreen({ onExit }: { onExit: () => void }) {
   const [hand, setHand] = useState<HoldemState | null>(null);
   const [level, setLevel] = useState<AiLevel | null>(null);
   const [lastAction, setLastAction] = useState('');
+  const [confirmLeave, setConfirmLeave] = useState(false);
   const seatName = (seat: number) => level && seat > 0 ? `Computer ${seat}` : `Player ${seat + 1}`;
   const [revealed, setRevealed] = useState(false);
   const start = () => {
@@ -42,7 +44,7 @@ export function HoldemScreen({ onExit }: { onExit: () => void }) {
   if (!hand) {
     return (
       <main className="setup strategy-page">
-        <div className="play-bar"><button className="re-back" onClick={onExit}>‹ Games</button><h1>Hold’em</h1></div>
+        <div className="play-bar"><button className="re-back" aria-label="Back to games" onClick={onExit}>‹ Games</button><h1>Hold’em</h1></div>
         <section className="strategy-panel strategy-intro">
           <h2>Texas Hold’em</h2>
           <p>Make the best five-card hand from your two private cards and the five shared cards. You also win the pot if everyone else folds.</p>
@@ -78,9 +80,19 @@ export function HoldemScreen({ onExit }: { onExit: () => void }) {
 
   return (
     <main className="play strategy-page">
-      <div className="play-bar"><button className="re-back" onClick={() => {
-        if (gameOver || window.confirm('Leave this table?')) setHand(null);
+      <div className="play-bar"><button className="re-back" aria-label="Back to Hold’em setup" onClick={() => {
+        if (gameOver) setHand(null); else setConfirmLeave(true);
       }}>‹ Setup</button><h1>Hold’em</h1></div>
+      {confirmLeave && (
+        <ConfirmSheet
+          title="Leave this table?"
+          message="Your current Hold’em game will end."
+          confirmLabel="Leave table"
+          cancelLabel="Stay"
+          onConfirm={() => { setConfirmLeave(false); setHand(null); }}
+          onCancel={() => setConfirmLeave(false)}
+        />
+      )}
       <section className="strategy-panel poker-table" aria-label="Hold’em table">
         <div className="poker-table-top">
           <strong>{result ? 'Hand complete' : street}</strong>

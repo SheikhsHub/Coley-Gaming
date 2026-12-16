@@ -215,7 +215,7 @@ export function RoomEntry({ code: given, prefillName, focusJoin = false, intro =
   return (
     <main className="setup room re-page">
       <div className="setup-bar re-bar">
-        <button className="re-back" onClick={onBack}>
+        <button className="re-back" aria-label="Back to home" onClick={onBack}>
           ‹ Home
         </button>
         <span className="re-title">{joinFirst ? 'Join a room' : 'Create or join'}</span>
@@ -295,7 +295,7 @@ export function JoinRoom({
   return (
     <main className="setup room">
       <div className="setup-bar">
-        <button className="ghost" onClick={onBack}>
+        <button className="ghost" aria-label="Back to games" onClick={onBack}>
           ← Games
         </button>
         <h1>Join a room</h1>

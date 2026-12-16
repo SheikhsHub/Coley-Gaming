@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import type { AiLevel } from '../../engine/types';
 import { cryptoRng } from '../../engine/rng';
 import { Icon } from '../../ui/Icon';
+import { ConfirmSheet } from '../../ui/ConfirmSheet';
 import { colourHex, defaultProfile, type PlayerProfile } from '../../ui/players';
 import { CardBack, CardFace } from '../spades/Cards';
 import { cardName, type Card } from '../spades/rules';
@@ -107,6 +108,7 @@ export function HoldOrPlay({ players, rounds, level = null, onExit }: { players:
   const [orders, setOrders] = useState<Order[]>(() => Array.from({ length: players }, () => 'dealt'));
   const [selected, setSelected] = useState<Card | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const [confirmLeave, setConfirmLeave] = useState(false);
 
   useEffect(() => {
     if (phase.kind !== 'deal') return;
@@ -488,9 +490,19 @@ export function HoldOrPlay({ players, rounds, level = null, onExit }: { players:
   return (
     <main className="play hp-page">
       <div className="play-bar hp-topbar">
-        <button className="re-back" onClick={() => window.confirm('Leave this match?') && onExit()}>‹ Setup</button>
+        <button className="re-back" aria-label="Back to setup" onClick={() => { if (phase.kind === 'finish') onExit(); else setConfirmLeave(true); }}>‹ Setup</button>
         <h1>Hold or Play</h1>
       </div>
+      {confirmLeave && (
+        <ConfirmSheet
+          title="Leave this match?"
+          message="Your current Hold or Play game will end."
+          confirmLabel="Leave match"
+          cancelLabel="Stay"
+          onConfirm={() => { setConfirmLeave(false); onExit(); }}
+          onCancel={() => setConfirmLeave(false)}
+        />
+      )}
       {phase.kind !== 'finish' && (
         <div className="hp-roundbar">
           <span className="hp-round">Round {match.round} of {rounds}</span>

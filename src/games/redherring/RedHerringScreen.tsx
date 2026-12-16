@@ -112,6 +112,18 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
   const solvedCount = Object.values(progress).filter((x) => x.result === 'won').length;
 
   useEffect(() => {
+    if (!modal) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setModal(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [modal]);
+
+  useEffect(() => {
     if (!over) return;
     if (isDaily && s.status === 'won') setStreak(streakOf(recordDaily(dateKey(), s.left), dateKey()));
     else if (isDaily) setStreak(streakOf(loadDaily(), dateKey()));
@@ -206,13 +218,6 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
             Red <b>Herring</b>
           </span>
         </div>
-        <div className="rh-actions">
-          <button className="rh-icon rh-pill" onClick={() => setModal('archive')} aria-label={`Puzzle archive, ${RH_PUZZLES.length} puzzles`}>
-            <Glyph id="grid" size={14} />
-            <span>{RH_PUZZLES.length}</span>
-          </button>
-
-        </div>
       </header>
 
       <div className="rh-main">
@@ -221,6 +226,10 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
           {/* The title is the payoff: only the finished screen shows it. */}
           <span className="rh-title">{over ? puzzle.title : isDaily && daily ? `Daily #${daily.n}` : ''}</span>
           <span className={`rh-level l${puzzle.level}`}>{LEVELS[puzzle.level]}</span>
+          <button className="rh-icon rh-pill" onClick={() => setModal('archive')} aria-label={`Puzzle archive, ${RH_PUZZLES.length} puzzles`}>
+            <Glyph id="grid" size={14} />
+            <span>{RH_PUZZLES.length} puzzles</span>
+          </button>
         </div>
 
         <div className="rh-bar">
@@ -340,11 +349,14 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
                       .filter(({ p }) => p.level === lv)
                       .map(({ p, i }) => {
                         const r = progress[p.id];
+                        const activeInProgress = i === s.p && !r && s.solved.length > 0;
                         return (
                           <button key={p.id} className={`rh-item ${i === s.p ? 'on' : ''}`} onClick={() => open(i)}>
                             <span className="rh-id">{p.id}</span>
-                            <b>{r ? p.title : 'Not played yet'}</b>
-                            <span className={`rh-res ${r?.result ?? ''}`}>{r ? (r.result === 'won' ? `Solved · ${r.left} left` : 'Missed') : 'New'}</span>
+                            <b>{r ? p.title : activeInProgress ? 'In progress' : 'Not played yet'}</b>
+                            <span className={`rh-res ${r?.result ?? ''}`}>
+                              {r ? (r.result === 'won' ? `Solved · ${r.left} left` : 'Missed') : activeInProgress ? `${s.solved.length}/4 found` : 'New'}
+                            </span>
                           </button>
                         );
                       })}

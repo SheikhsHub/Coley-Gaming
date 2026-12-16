@@ -220,3 +220,10 @@ html:has(.rh-page), body:has(.rh-page) { color-scheme: dark; background: #0f1115
 .rh-main > .rh-grid { flex: 1 1 auto; grid-auto-rows: minmax(64px, 1fr); }
 .rh-main > .rh-controls { margin-top: auto; padding: 4px 0 calc(12px + env(safe-area-inset-bottom)); }
 .rh-main > .rh-result:empty { display: none; }
+
+/* Earned reveals: a flipped word is a white tile with a red outline, on that tile only. */
+.rh-tile.revealed { background: var(--rh-cream); border-color: var(--rh-crimson); box-shadow: 0 0 0 2px var(--rh-crimson); color: #171a21; animation: rh-flip 0.45s ease; }
+.rh-tile.revealed .rh-glyph, .rh-tile.revealed .rh-sense { color: var(--rh-crimson); }
+.rh-tile.revealed.sel { box-shadow: 0 0 0 2px var(--rh-crimson), inset 0 0 0 3px #171a21; }
+.rh-grid .rh-tile.aimed { border-style: dashed; border-color: var(--rh-crimson-hi); }
+.rh-btn.armed { background: var(--rh-crimson); border-color: var(--rh-crimson); color: var(--rh-cream); }

@@ -6,7 +6,7 @@ import { colourHex, type PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
 import { useGame, type OnlineHandle } from '../../online/useGame';
 import { shuffle } from '../../engine/rng';
-import { MAX_ASSUMPTIONS, entangled } from './game';
+import { MAX_ASSUMPTIONS, earnedReveals, secondMeaning } from './game';
 import { LINKS_TO_WIN, canMove, puzzleOf, redHerringTableRules, type TableLevel } from './table';
 import { LEVELS } from './puzzles';
 import { Fish, Glyph } from './RedHerringScreen';
@@ -55,7 +55,10 @@ export function RedHerringTableScreen({
   }, [mine.order]);
   const [picked, setPicked] = useState<string[]>([]);
   useEffect(() => setPicked((cur) => cur.filter((w) => mine.order.includes(w))), [mine.order]);
-  const pulls = useMemo(() => entangled(puzzle, picked, order), [puzzle, picked, order]);
+  // Reveals are private to your phone: each Link you solve earns one, and spending it only ever changes the tile you tap.
+  const [used, setUsed] = useState<string[]>([]);
+  const [revealing, setRevealing] = useState(false);
+  const reveals = earnedReveals(mine.solved.length, used.length);
   const tiles = useMemo(() => new Map(puzzle.tiles.map((t) => [t.w, t])), [puzzle]);
 
   // Only your own commits speak: the note comes from your own board.
@@ -73,6 +76,14 @@ export function RedHerringTableScreen({
 
   const tap = (w: string) => {
     if (over || actor === null) return;
+    if (revealing) {
+      setRevealing(false);
+      if (used.includes(w) || reveals < 1) return void setNote({ tone: 'info', title: 'Already checked', text: 'That word has been revealed. No reveal was spent.' });
+      setUsed((u) => [...u, w]);
+      const two = !!secondMeaning(tiles.get(w)!);
+      setNote(two ? { tone: 'info', title: 'Two meanings', text: 'The tile shows its second one.' } : { tone: 'info', title: 'One meaning', text: 'This word has no second meaning. The reveal is used up.' });
+      return;
+    }
     setPicked((cur) => (cur.includes(w) ? cur.filter((x) => x !== w) : cur.length < 4 ? [...cur, w] : cur));
   };
   const commit = () => {
@@ -143,6 +154,18 @@ export function RedHerringTableScreen({
           {line}
         </p>
 
+        <div className="rh-bar">
+          <span className="rh-label">
+            Mistakes left
+            <span className="rh-pips" aria-label={`${mine.left} of ${MAX_ASSUMPTIONS} mistakes left`}>
+              {Array.from({ length: MAX_ASSUMPTIONS }, (_, i) => (
+                <i key={i} className={i < mine.left ? '' : 'spent'} />
+              ))}
+            </span>
+          </span>
+          <span className={`rh-status ${reveals > 0 ? 'on' : ''}`}>Reveals left: {reveals}</span>
+        </div>
+
         <div className={`rh-banner ${note && !over ? `show ${note.tone}` : ''}`} role="status" aria-live="polite">
           {note && !over && (
             <>
@@ -176,17 +199,13 @@ export function RedHerringTableScreen({
             {order.map((w) => {
               const t = tiles.get(w)!;
               const sel = picked.includes(w);
-              const by = pulls.get(w);
-              const flipped = !!t.g && sel;
-              // Meaning hints (Instrument, Keys, an icon) point at a Link, so they show only once the round is over.
-              const glyph = over && t.g ? t.g[flipped ? 1 : 0] : null;
-              const sense = over && t.s ? t.s[flipped ? 1 : 0] : '';
-              const cls = ['rh-tile', sel ? 'sel' : '', by ? 'tangled' : '', flipped ? 'flip' : '', t.g ? 'anchor' : ''].join(' ');
+              const second = used.includes(w) ? secondMeaning(t) : null;
+              const cls = ['rh-tile', sel ? 'sel' : '', second ? 'revealed' : '', revealing ? 'aimed' : ''].join(' ');
               return (
-                <button key={w} className={cls} onClick={() => tap(w)} aria-pressed={sel} disabled={actor === null} aria-label={`${w}${sense ? `, ${sense}` : ''}${by ? `, entangled with ${by}` : ''}`}>
-                  <span className="rh-glyph">{by ? <Glyph id="spark" size={16} /> : glyph ? <Glyph id={glyph} /> : null}</span>
+                <button key={w} className={cls} onClick={() => tap(w)} aria-pressed={sel} disabled={actor === null} aria-label={`${w}${second ? `, also: ${second.text}` : ''}`}>
+                  <span className="rh-glyph">{second?.glyph ? <Glyph id={second.glyph} /> : null}</span>
                   <span className="rh-tw">{w}</span>
-                  <span className="rh-sense">{by ? `↔ ${by}` : sense}</span>
+                  <span className="rh-sense">{second ? second.text : ''}</span>
                 </button>
               );
             })}
@@ -197,6 +216,9 @@ export function RedHerringTableScreen({
           <div className="rh-controls">
             <button className="rh-btn" onClick={() => setOrder((o) => shuffle(o, Math.random))}>
               Shuffle
+            </button>
+            <button className={`rh-btn ${revealing ? 'armed' : ''}`} aria-pressed={revealing} disabled={actor === null || (reveals < 1 && !revealing)} onClick={() => setRevealing((r) => !r)}>
+              Reveal <span className="rh-count">{reveals}</span>
             </button>
             <button className="rh-btn" disabled={!picked.length} onClick={() => setPicked([])}>
               Deselect

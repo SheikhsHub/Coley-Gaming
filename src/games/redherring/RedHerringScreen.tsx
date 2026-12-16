@@ -4,7 +4,7 @@ import { shareResult } from '../../ui/share';
 import { dailyIndex, dailyShareText, dateKey, loadDaily, recordDaily, streakOf } from './daily';
 import { GLYPHS } from './glyphs';
 import { LEVELS, RH_PUZZLES } from './puzzles';
-import { MAX_ASSUMPTIONS, commit, entangled, nextPuzzle, puzzleOf, reshuffle, start, type Progress, type RhState, type Verdict } from './game';
+import { MAX_ASSUMPTIONS, commit, nextPuzzle, puzzleOf, reshuffle, reveal, revealsLeft, secondMeaning, start, type Progress, type RhState, type Verdict } from './game';
 import './redherring.css';
 
 const PROGRESS_KEY = 'rh_progress_v1';
@@ -105,7 +105,8 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
   // How to play and sound live in the app's shared "?" and speaker buttons, like every other game.
   const [modal, setModal] = useState<'archive' | 'end' | null>(null);
   const puzzle = puzzleOf(s);
-  const pulls = useMemo(() => entangled(puzzle, picked, s.order), [puzzle, picked, s.order]);
+  const [revealing, setRevealing] = useState(false);
+  const reveals = revealsLeft(s);
   const tiles = useMemo(() => new Map(puzzle.tiles.map((t) => [t.w, t])), [puzzle]);
   const over = s.status !== 'playing';
   const solvedCount = Object.values(progress).filter((x) => x.result === 'won').length;
@@ -131,11 +132,20 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
     setPicked([]);
     setBanner(null);
     setModal(null);
+    setRevealing(false);
   };
 
   const tap = (w: string) => {
     if (over) return;
     tone('click');
+    if (revealing) {
+      setRevealing(false);
+      const r = reveal(s, w);
+      if (!r) return void setBanner({ tone: 'info', title: 'Already checked', text: 'That word has been revealed. No reveal was spent.' });
+      setS(r.state);
+      setBanner(r.flipped ? { tone: 'info', title: 'Two meanings', text: 'The tile shows its second one.' } : { tone: 'info', title: 'One meaning', text: 'This word has no second meaning. The reveal is used up.' });
+      return;
+    }
     setPicked((cur) => (cur.includes(w) ? cur.filter((x) => x !== w) : cur.length < 4 ? [...cur, w] : cur));
   };
 
@@ -165,6 +175,7 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
       // Same chime as every right answer in the suite.
       playChime();
       setPicked([]);
+      setRevealing(false);
     } else {
       tone(verdict.kind === 'bait' ? 'bait' : 'thud');
       setShake((n) => n + 1);
@@ -175,12 +186,11 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
   const shareText = () =>
     isDaily && daily
       ? dailyShareText(daily.n, s.status === 'won', s.left, MAX_ASSUMPTIONS, streak)
-      : `Red Herring ${puzzle.id}\n${s.status === 'won' ? `Solved with ${s.left} of ${MAX_ASSUMPTIONS} Assumptions left` : 'Out of Assumptions'}`;
+      : `Red Herring ${puzzle.id}\n${s.status === 'won' ? `Solved with ${s.left} of ${MAX_ASSUMPTIONS} mistakes left` : 'Out of mistakes'}`;
   const share = async () => {
     const r = await shareResult(shareText());
     setShareNote(r === 'copied' ? 'Copied. Paste it anywhere.' : r === 'failed' ? 'Could not share from here.' : '');
   };
-  const status = pulls.size ? `${pulls.size} entangled` : 'Board stable';
 
   return (
     <main className="rh-page">
@@ -215,14 +225,14 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
 
         <div className="rh-bar">
           <span className="rh-label">
-            Assumptions
-            <span className="rh-pips" aria-label={`${s.left} of ${MAX_ASSUMPTIONS} Assumptions left`}>
+            Mistakes left
+            <span className="rh-pips" aria-label={`${s.left} of ${MAX_ASSUMPTIONS} mistakes left`}>
               {Array.from({ length: MAX_ASSUMPTIONS }, (_, i) => (
                 <i key={i} className={i < s.left ? '' : 'spent'} />
               ))}
             </span>
           </span>
-          <span className={`rh-status ${pulls.size ? 'on' : ''}`}>{status}</span>
+          <span className={`rh-status ${reveals > 0 ? 'on' : ''}`}>Reveals left: {reveals}</span>
         </div>
 
         <div className={`rh-banner ${banner ? `show ${banner.tone}` : ''}`} role="status" aria-live="polite">
@@ -250,24 +260,20 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
             {s.order.map((w) => {
               const t = tiles.get(w)!;
               const sel = picked.includes(w);
-              const by = pulls.get(w);
-              // An anchor shows its decoy meaning at rest and flips to its other meaning when picked.
-              const flipped = !!t.g && sel;
-              // Meaning hints (Instrument, Keys, an icon) point at a Link, so they show only once the round is over.
-              const glyph = over && t.g ? t.g[flipped ? 1 : 0] : null;
-              const sense = over && t.s ? t.s[flipped ? 1 : 0] : '';
-              const cls = ['rh-tile', sel ? 'sel' : '', by ? 'tangled' : '', flipped ? 'flip' : '', t.g ? 'anchor' : '', sel && shake ? `shake${shake % 2}` : ''].join(' ');
+              // Only a word you spent a reveal on, and that has two meanings, shows its second one.
+              const second = s.used.includes(w) ? secondMeaning(t) : null;
+              const cls = ['rh-tile', sel ? 'sel' : '', second ? 'revealed' : '', revealing ? 'aimed' : '', sel && shake ? `shake${shake % 2}` : ''].join(' ');
               return (
                 <button
                   key={w}
                   className={cls}
                   onClick={() => tap(w)}
                   aria-pressed={sel}
-                  aria-label={`${w}${sense ? `, ${sense}` : ''}${by ? `, entangled with ${by}` : ''}`}
+                  aria-label={`${w}${second ? `, also: ${second.text}` : ''}`}
                 >
-                  <span className="rh-glyph">{by ? <Glyph id="spark" size={16} /> : glyph ? <Glyph id={glyph} /> : null}</span>
+                  <span className="rh-glyph">{second?.glyph ? <Glyph id={second.glyph} /> : null}</span>
                   <span className="rh-tw">{w}</span>
-                  <span className="rh-sense">{by ? `↔ ${by}` : sense}</span>
+                  <span className="rh-sense">{second ? second.text : ''}</span>
                 </button>
               );
             })}
@@ -278,6 +284,9 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
           <div className="rh-controls">
             <button className="rh-btn" onClick={() => { tone('click'); setS(reshuffle(s, Math.random)); }}>
               Shuffle
+            </button>
+            <button className={`rh-btn ${revealing ? 'armed' : ''}`} aria-pressed={revealing} disabled={reveals < 1 && !revealing} onClick={() => { setRevealing((r) => !r); setBanner(revealing ? null : { tone: 'info', title: 'Reveal', text: 'Tap a word to check for a second meaning.' }); }}>
+              Reveal <span className="rh-count">{reveals}</span>
             </button>
             <button className="rh-btn" disabled={!picked.length} onClick={() => setPicked([])}>
               Deselect
@@ -346,14 +355,14 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
             {modal === 'end' && (
               <>
                 <div className="rh-modalhead">
-                  <h2 id="rh-modal-title">{s.status === 'won' ? 'Puzzle untangled' : 'Out of Assumptions'}</h2>
+                  <h2 id="rh-modal-title">{s.status === 'won' ? 'Puzzle untangled' : 'Out of mistakes'}</h2>
                   <button className="rh-close" onClick={() => setModal(null)} aria-label="Close">
                     ×
                   </button>
                 </div>
                 <p className="rh-sub">
                   {s.status === 'won'
-                    ? `You solved “${puzzle.title}” with ${s.left} of ${MAX_ASSUMPTIONS} Assumptions left.`
+                    ? `You solved “${puzzle.title}” with ${s.left} of ${MAX_ASSUMPTIONS} mistakes left.`
                     : `Here is how “${puzzle.title}” was tangled.`}
                   {isDaily && s.status === 'won' && streak > 0 ? ` ${streak}-day streak.` : ''}
                 </p>

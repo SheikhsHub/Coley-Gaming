@@ -5,13 +5,14 @@
  *   Assumptions; the same wrong four twice costs nothing the second time.
  * - A Red Herring Bait (a tempting four that crosses two Links) still costs an
  *   Assumption, and says why it fooled you.
- * - Anchor words have two meanings. Picking one flips the words it pulls on.
+ * - Each Link you solve earns one reveal. Spend it on a word: if the word has two
+ *   meanings its tile flips to show the second; if not, the reveal is simply used up.
  *
  * Pure: no React, no DOM. Progress storage lives in the screen.
  */
 import type { Rng } from '../../engine/types';
 import { shuffle } from '../../engine/rng';
-import { RH_PUZZLES, type RhPuzzle } from './puzzles';
+import { RH_PUZZLES, type RhPuzzle, type RhTile } from './puzzles';
 
 export const MAX_ASSUMPTIONS = 4;
 
@@ -24,6 +25,8 @@ export interface RhState {
   /** How many of the shown Links the player found; the rest were revealed at the end. */
   found: number;
   left: number;
+  /** Words a reveal was spent on (flipped or not). */
+  used: string[];
   /** Wrong fours already tried, as sorted keys. */
   tried: string[];
   status: 'playing' | 'won' | 'lost';
@@ -41,7 +44,7 @@ const keyOf = (words: string[]) => [...words].sort().join('|');
 
 export function start(p: number, rng: Rng): RhState {
   const puzzle = RH_PUZZLES[p]!;
-  return { p, order: shuffle(puzzle.tiles.map((t) => t.w), rng), solved: [], found: 0, left: MAX_ASSUMPTIONS, tried: [], status: 'playing' };
+  return { p, order: shuffle(puzzle.tiles.map((t) => t.w), rng), solved: [], found: 0, left: MAX_ASSUMPTIONS, used: [], tried: [], status: 'playing' };
 }
 
 export function reshuffle(s: RhState, rng: Rng): RhState {
@@ -75,17 +78,21 @@ export function commit(s: RhState, words: string[]): { state: RhState; verdict: 
   return { state: next, verdict };
 }
 
+/** A word has two meanings when its tile carries a second one. */
+export const secondMeaning = (t: RhTile): { text: string; glyph: string | null } | null => (t.s?.[1] ? { text: t.s[1], glyph: t.g?.[1] ?? null } : null);
+
+/** Every solved group earns one reveal; each tap that spends one uses it up, flip or not. */
+export const earnedReveals = (solvedLinks: number, spent: number): number => Math.max(0, solvedLinks - spent);
+export const revealsLeft = (s: Pick<RhState, 'found' | 'used'>): number => earnedReveals(s.found, s.used.length);
+
 /**
- * Words flipped by the picked anchors, each with the anchor pulling on it.
- * Picked words themselves are not listed.
+ * Spends one reveal on one word. Only that word's own tile ever changes: a word with two
+ * meanings flips, any other stays as it is. Nothing else on the board is marked.
  */
-export function entangled(puzzle: RhPuzzle, picked: string[], onBoard: string[]): Map<string, string> {
-  const out = new Map<string, string>();
-  for (const w of picked) {
-    const t = puzzle.tiles.find((x) => x.w === w);
-    for (const target of t?.e ?? []) if (!picked.includes(target) && onBoard.includes(target) && !out.has(target)) out.set(target, w);
-  }
-  return out;
+export function reveal(s: RhState, word: string): { state: RhState; flipped: boolean } | null {
+  if (s.status !== 'playing' || revealsLeft(s) < 1 || !s.order.includes(word) || s.used.includes(word)) return null;
+  const tile = puzzleOf(s).tiles.find((t) => t.w === word);
+  return { state: { ...s, used: [...s.used, word] }, flipped: !!tile && !!secondMeaning(tile) };
 }
 
 /** Saved results: puzzle id to how it ended and Assumptions left. */

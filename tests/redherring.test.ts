@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { seededRng } from '../src/engine/rng';
 import { GLYPHS } from '../src/games/redherring/glyphs';
 import { RH_PUZZLES } from '../src/games/redherring/puzzles';
-import { MAX_ASSUMPTIONS, commit, entangled, nextPuzzle, start, type Progress } from '../src/games/redherring/game';
+import { MAX_ASSUMPTIONS, commit, nextPuzzle, reveal, revealsLeft, start, type Progress } from '../src/games/redherring/game';
 import { GAMES } from '../src/games/catalog';
 
 const r = () => seededRng(3);
@@ -103,13 +103,26 @@ describe('Red Herring play', () => {
     expect(() => commit(s, wrong[0]!)).toThrow();
   });
 
-  it('flips the words an anchor pulls on, but not the picked ones', () => {
+  it('earns one reveal per solved group; a flip marks only the tapped word', () => {
+    let s = start(0, () => 0.5);
     const p = RH_PUZZLES[0]!;
-    const words = p.tiles.map((t) => t.w);
-    const m = entangled(p, ['CRANE', 'DOZER'], words);
-    expect(m.get('HERON')).toBe('CRANE');
-    expect(m.has('DOZER')).toBe(false);
-    expect(entangled(p, ['IBIS'], words).size).toBe(0);
+    expect(revealsLeft(s)).toBe(0);
+    expect(reveal(s, 'CRANE')).toBeNull();
+    s = commit(s, p.links[0]!.words).state;
+    expect(revealsLeft(s)).toBe(1);
+    // A plain word: nothing flips and the reveal is used up.
+    const plain = reveal(s, 'IBIS')!;
+    expect(plain.flipped).toBe(false);
+    expect(revealsLeft(plain.state)).toBe(0);
+    expect(plain.state.used).toEqual(['IBIS']);
+    expect(plain.state.order).toEqual(s.order);
+    // A two-meaning word flips, and the same word cannot be spent on twice.
+    s = commit(s, p.links[1]!.words).state;
+    const two = reveal(s, 'SPADE')!;
+    expect(two.flipped).toBe(true);
+    expect(two.state.used).toEqual(['SPADE']);
+    expect(reveal(two.state, 'SPADE')).toBeNull();
+    expect(MAX_ASSUMPTIONS).toBe(4);
   });
 
   it('opens the next unplayed puzzle, then the next unsolved one', () => {

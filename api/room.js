@@ -6686,13 +6686,28 @@ var CROSS_PUZZLE_IDS = [
 	"kitchen",
 	"old-time-sayings",
 	"school-days",
+	"90s-nostalgia",
+	"ai",
+	"cartoon-characters",
+	"coffee-and-chat",
+	"family-photos",
 	"jamaican-kitchen",
+	"late-night",
 	"laugh-lines",
 	"nappy-roots",
 	"new-dad",
+	"new-york",
+	"online-banking",
 	"riddles",
 	"sports-talk",
-	"hip-hop-rnb"
+	"cartoon-legends",
+	"cartoon-villains",
+	"cooking-pro",
+	"hip-hop-rnb",
+	"lovers-lane",
+	"seasons-sights-sounds",
+	"social-media",
+	"work-from-home"
 ];
 var crossPuzzle = (raw) => pickText(["random", ...CROSS_PUZZLE_IDS], raw, "random");
 /** Riddles in a Riddle Me This game; unknown values become 8. */
@@ -8044,6 +8059,547 @@ var CROSS_PUZZLES = [
 		]
 	},
 	{
+		id: "90s-nostalgia",
+		title: "90s Nostalgia",
+		level: 2,
+		grid: [
+			"MALL#VHS###",
+			"#O#####U#S#",
+			"FLOPPY#P#L#",
+			"U######E#I#",
+			"R#B####R#M#",
+			"BLOCKBUSTER",
+			"Y#P####O###",
+			"#MIXEDTAPES",
+			"##T##I#K##N",
+			"#####S#E##E",
+			"#####C#R##S"
+		],
+		entries: [
+			[
+				"MALL",
+				"Indoor teen kingdom with a food court and an arcade",
+				0,
+				0,
+				"a"
+			],
+			[
+				"AOL",
+				"Three letters that announced “You’ve got mail!”",
+				1,
+				0,
+				"d"
+			],
+			[
+				"VHS",
+				"Chunky black cassette with tracking lines (abbr.)",
+				5,
+				0,
+				"a"
+			],
+			[
+				"SUPERSOAKER",
+				"Neon pump-action water blaster that turned every driveway into a splash zone (two words)",
+				7,
+				0,
+				"d"
+			],
+			[
+				"SLIME",
+				"Green goo dumped on Nickelodeon guests",
+				9,
+				1,
+				"d"
+			],
+			[
+				"FLOPPY",
+				"Stiff square disk that looks like the save icon come to life",
+				0,
+				2,
+				"a"
+			],
+			[
+				"FURBY",
+				"Wide-eyed, owl-like chatterbox that spoke gibberish at 3 a.m.",
+				0,
+				2,
+				"d"
+			],
+			[
+				"BOPIT",
+				"Loud plastic toy shouting commands to twist, pull and smack (two words)",
+				2,
+				4,
+				"d"
+			],
+			[
+				"BLOCKBUSTER",
+				"Friday-night blue-and-yellow temple where rewinding was a civic duty",
+				0,
+				5,
+				"a"
+			],
+			[
+				"MIXEDTAPES",
+				"Cassettes spun with a pencil and gifted as proof of affection (two words)",
+				1,
+				7,
+				"a"
+			],
+			[
+				"DISC",
+				"Shiny rainbow platter wiped on a T-shirt when it skipped",
+				5,
+				7,
+				"d"
+			],
+			[
+				"SNES",
+				"Gray 16-bit console with cartridges you blew the dust out of (abbr.)",
+				10,
+				7,
+				"d"
+			]
+		]
+	},
+	{
+		id: "ai",
+		title: "Artificial Intelligence",
+		level: 2,
+		grid: [
+			"##H##B#DATA",
+			"CHATBOT###G",
+			"##L##T##D#E",
+			"##L#T#TRAIN",
+			"GPU#U###T#T",
+			"##C#R###A##",
+			"#VISION#S#L",
+			"##N#N###E#L",
+			"##ALGORITHM",
+			"##T########",
+			"#GENERATIVE"
+		],
+		entries: [
+			[
+				"HALLUCINATE",
+				"Confidently invent false facts, as a chatbot might",
+				2,
+				0,
+				"d"
+			],
+			[
+				"BOT",
+				"Automated web program",
+				5,
+				0,
+				"d"
+			],
+			[
+				"DATA",
+				"Fuel for machine learning",
+				7,
+				0,
+				"a"
+			],
+			[
+				"AGENT",
+				"Software that pursues a goal on its own",
+				10,
+				0,
+				"d"
+			],
+			[
+				"CHATBOT",
+				"Conversational software agent",
+				0,
+				1,
+				"a"
+			],
+			[
+				"DATASET",
+				"Massive collection of training examples",
+				8,
+				2,
+				"d"
+			],
+			[
+				"TURING",
+				"Namesake of a famous machine-intelligence test",
+				4,
+				3,
+				"d"
+			],
+			[
+				"TRAIN",
+				"Feed data to a model so it learns",
+				6,
+				3,
+				"a"
+			],
+			[
+				"GPU",
+				"Chip prized for parallel AI math",
+				0,
+				4,
+				"a"
+			],
+			[
+				"VISION",
+				"Field of AI that interprets images",
+				1,
+				6,
+				"a"
+			],
+			[
+				"LLM",
+				"GPT or Claude, for example (abbr.)",
+				10,
+				6,
+				"d"
+			],
+			[
+				"ALGORITHM",
+				"Step-by-step problem-solving formula",
+				2,
+				8,
+				"a"
+			],
+			[
+				"GENERATIVE",
+				"Like AI that creates new text or art",
+				1,
+				10,
+				"a"
+			]
+		]
+	},
+	{
+		id: "cartoon-characters",
+		title: "Cartoon Characters",
+		level: 2,
+		grid: [
+			"#JAKE##S##V",
+			"##A##POPEYE",
+			"##N####O##L",
+			"BUGSBUNNY#M",
+			"A######G##A",
+			"R#GARFIELD#",
+			"T##R###B###",
+			"###N##TOMMY",
+			"##DORA#B##O",
+			"###L######G",
+			"###DEXTER#I"
+		],
+		entries: [
+			[
+				"JAKE",
+				"Stretchy, shape-shifting dog of the Land of Ooo",
+				1,
+				0,
+				"a"
+			],
+			[
+				"AANG",
+				"Tattooed airbender who wakes after a century in an iceberg",
+				2,
+				0,
+				"d"
+			],
+			[
+				"SPONGEBOB",
+				"Square-panted fry cook who lives in a pineapple under the sea",
+				7,
+				0,
+				"d"
+			],
+			[
+				"VELMA",
+				"Turtlenecked sleuth who solves the case once she finds her glasses",
+				10,
+				0,
+				"d"
+			],
+			[
+				"POPEYE",
+				"Sailor whose forearms balloon after a can of spinach",
+				5,
+				1,
+				"a"
+			],
+			[
+				"BUGSBUNNY",
+				"Rabbit who asks “What’s up, Doc?” while outwitting hunters (two words)",
+				0,
+				3,
+				"a"
+			],
+			[
+				"BART",
+				"Spiky-haired prankster writing lines on the chalkboard",
+				0,
+				3,
+				"d"
+			],
+			[
+				"GARFIELD",
+				"Orange tabby who loves lasagna and hates Mondays",
+				2,
+				5,
+				"a"
+			],
+			[
+				"ARNOLD",
+				"Football-headed fourth grader on a boarding-house stoop",
+				3,
+				5,
+				"d"
+			],
+			[
+				"TOMMY",
+				"Diaper-wearing leader with a toy screwdriver in his waistband",
+				6,
+				7,
+				"a"
+			],
+			[
+				"YOGI",
+				"Bear who thinks he’s smarter than the average bear",
+				10,
+				7,
+				"d"
+			],
+			[
+				"DORA",
+				"Bilingual explorer who asks you for directions",
+				2,
+				8,
+				"a"
+			],
+			[
+				"DEXTER",
+				"Boy genius whose secret lab keeps getting wrecked by his sister",
+				3,
+				10,
+				"a"
+			]
+		]
+	},
+	{
+		id: "coffee-and-chat",
+		title: "Coffee & Chat",
+		level: 2,
+		grid: [
+			"#####AROMA#",
+			"##C#####U##",
+			"#CATCHINGUP",
+			"##P#R#####O",
+			"ESPRESSO##U",
+			"##U#M#I#V#R",
+			"MOCHA#P#E#O",
+			"##C#####N#V",
+			"GRIND#LATTE",
+			"##N#####I#R",
+			"#GOSSIP####"
+		],
+		entries: [
+			[
+				"AROMA",
+				"Freshly brewed scent",
+				5,
+				0,
+				"a"
+			],
+			[
+				"MUG",
+				"Ceramic cup with a handle",
+				8,
+				0,
+				"d"
+			],
+			[
+				"CAPPUCCINO",
+				"Equal parts espresso, steamed milk and foam",
+				2,
+				1,
+				"d"
+			],
+			[
+				"CATCHINGUP",
+				"Sharing life updates with an old friend (two words)",
+				1,
+				2,
+				"a"
+			],
+			[
+				"CREMA",
+				"Golden froth atop a fresh pull",
+				4,
+				2,
+				"d"
+			],
+			[
+				"POUROVER",
+				"Slow, hand-dripped brew method",
+				10,
+				2,
+				"d"
+			],
+			[
+				"ESPRESSO",
+				"Concentrated shot under crema",
+				0,
+				4,
+				"a"
+			],
+			[
+				"SIP",
+				"Taste carefully while hot",
+				6,
+				4,
+				"d"
+			],
+			[
+				"VENTI",
+				"20-ounce coffeehouse size",
+				8,
+				5,
+				"d"
+			],
+			[
+				"MOCHA",
+				"Chocolate-infused café order",
+				0,
+				6,
+				"a"
+			],
+			[
+				"GRIND",
+				"Coarse for French press, fine for espresso",
+				0,
+				8,
+				"a"
+			],
+			[
+				"LATTE",
+				"Milky espresso drink",
+				6,
+				8,
+				"a"
+			],
+			[
+				"GOSSIP",
+				"Juicy table chatter",
+				1,
+				10,
+				"a"
+			]
+		]
+	},
+	{
+		id: "family-photos",
+		title: "Family Photos",
+		level: 2,
+		grid: [
+			"SHUTTER#H##",
+			"###I###LENS",
+			"###N#S##I##",
+			"#MATTE##R#D",
+			"#####P##L#A",
+			"C####I##O#R",
+			"R#SCRAPBOOK",
+			"O####T##M#R",
+			"POLAROID##O",
+			"#####N####O",
+			"##POSE#FILM"
+		],
+		entries: [
+			[
+				"SHUTTER",
+				"Blink-and-you-miss-it camera curtain",
+				0,
+				0,
+				"a"
+			],
+			[
+				"TINT",
+				"Subtle color cast",
+				3,
+				0,
+				"d"
+			],
+			[
+				"HEIRLOOM",
+				"Passed-down keepsake",
+				8,
+				0,
+				"d"
+			],
+			[
+				"LENS",
+				"Glass eye of the camera",
+				7,
+				1,
+				"a"
+			],
+			[
+				"SEPIATONE",
+				"Warm brownish tint of heirloom prints (two words)",
+				5,
+				2,
+				"d"
+			],
+			[
+				"MATTE",
+				"Glare-free print texture",
+				1,
+				3,
+				"a"
+			],
+			[
+				"DARKROOM",
+				"Red-lit developing space",
+				10,
+				3,
+				"d"
+			],
+			[
+				"CROP",
+				"Trim an ex out of the frame, say",
+				0,
+				5,
+				"d"
+			],
+			[
+				"SCRAPBOOK",
+				"Glue-heavy home archive",
+				2,
+				6,
+				"a"
+			],
+			[
+				"POLAROID",
+				"Instant print with a square white border",
+				0,
+				8,
+				"a"
+			],
+			[
+				"POSE",
+				"Hold still for the count of three",
+				2,
+				10,
+				"a"
+			],
+			[
+				"FILM",
+				"35mm roll loaded into an old camera",
+				7,
+				10,
+				"a"
+			]
+		]
+	},
+	{
 		id: "jamaican-kitchen",
 		title: "Jamaican Kitchen",
 		level: 2,
@@ -8142,6 +8698,110 @@ var CROSS_PUZZLES = [
 				"BAMMY",
 				"Flatbread made from cassava.",
 				6,
+				10,
+				"a"
+			]
+		]
+	},
+	{
+		id: "late-night",
+		title: "Late Night & Sleep",
+		level: 2,
+		grid: [
+			"##INSOMNIAC",
+			"#N##L#I####",
+			"#O##E#DUSK#",
+			"#DOZE#N#N##",
+			"####P#I#O#Y",
+			"##R#W#G#R#A",
+			"##E#A#H#I#W",
+			"##MELATONIN",
+			"B###K###G#I",
+			"E###E#####N",
+			"DAYDREAMING"
+		],
+		entries: [
+			[
+				"INSOMNIAC",
+				"Wide awake at 3 a.m., counting sheep that won’t jump",
+				2,
+				0,
+				"a"
+			],
+			[
+				"SLEEPWALKER",
+				"A midnight traveler touring the hallway with a snoozing brain",
+				4,
+				0,
+				"d"
+			],
+			[
+				"MIDNIGHT",
+				"When yesterday shakes hands with today",
+				6,
+				0,
+				"d"
+			],
+			[
+				"NOD",
+				"Let your chin drop during a late movie",
+				1,
+				1,
+				"d"
+			],
+			[
+				"DUSK",
+				"Twilight’s curtain call before the stars come out",
+				6,
+				2,
+				"a"
+			],
+			[
+				"SNORING",
+				"“Sawing logs” heard by everyone except the sleeper",
+				8,
+				2,
+				"d"
+			],
+			[
+				"DOZE",
+				"Drift off lightly on the couch",
+				1,
+				3,
+				"a"
+			],
+			[
+				"YAWNING",
+				"A jaw stretch so contagious it jumps across a room",
+				10,
+				4,
+				"d"
+			],
+			[
+				"REM",
+				"Rapid eye movement sleep (abbr.)",
+				2,
+				5,
+				"d"
+			],
+			[
+				"MELATONIN",
+				"Darkness-triggered hormone that dims your brain’s lights",
+				2,
+				7,
+				"a"
+			],
+			[
+				"BED",
+				"Four-legged frame waiting at the end of a long day",
+				0,
+				8,
+				"d"
+			],
+			[
+				"DAYDREAMING",
+				"A mental vacation with both eyes open",
+				0,
 				10,
 				"a"
 			]
@@ -8460,6 +9120,214 @@ var CROSS_PUZZLES = [
 		]
 	},
 	{
+		id: "new-york",
+		title: "New York",
+		level: 2,
+		grid: [
+			"S##GOTHAM##",
+			"U#S#####A##",
+			"BROWNSTONE#",
+			"W#H#####H#T",
+			"A#O#UPSTATE",
+			"Y#######T#N",
+			"##S#####T#E",
+			"C#TRIBECA#M",
+			"A#O#####N#E",
+			"BROADWAY##N",
+			"##P#####MET"
+		],
+		entries: [
+			[
+				"SUBWAY",
+				"24/7 underground lifeline",
+				0,
+				0,
+				"d"
+			],
+			[
+				"GOTHAM",
+				"Washington Irving’s nickname for the city",
+				3,
+				0,
+				"a"
+			],
+			[
+				"MANHATTAN",
+				"Island bought, per legend, for $24",
+				8,
+				0,
+				"d"
+			],
+			[
+				"SOHO",
+				"Cast-iron loft district",
+				2,
+				1,
+				"d"
+			],
+			[
+				"BROWNSTONE",
+				"Stoop-fronted townhouse material",
+				0,
+				2,
+				"a"
+			],
+			[
+				"TENEMENT",
+				"Historic Lower East Side walk-up",
+				10,
+				3,
+				"d"
+			],
+			[
+				"UPSTATE",
+				"Anywhere north of the Bronx, to locals",
+				4,
+				4,
+				"a"
+			],
+			[
+				"STOOP",
+				"Front steps used as a neighborhood porch",
+				2,
+				6,
+				"d"
+			],
+			[
+				"CAB",
+				"Yellow hail",
+				0,
+				7,
+				"d"
+			],
+			[
+				"TRIBECA",
+				"Triangle Below Canal",
+				2,
+				7,
+				"a"
+			],
+			[
+				"BROADWAY",
+				"Avenue that cuts across the numbered grid",
+				0,
+				9,
+				"a"
+			],
+			[
+				"MET",
+				"Fifth Avenue museum, or a Flushing ballplayer",
+				8,
+				10,
+				"a"
+			]
+		]
+	},
+	{
+		id: "online-banking",
+		title: "Online Banking",
+		level: 2,
+		grid: [
+			"PENDING##B#",
+			"#N######PIN",
+			"ACCT#####O#",
+			"#R####B##M#",
+			"#Y###PAYEE#",
+			"APY###L##T#",
+			"#T##Z#ALERT",
+			"#I##E#N##I#",
+			"MOBILECHECK",
+			"#N##L#E##S#",
+			"##FEE######"
+		],
+		entries: [
+			[
+				"PENDING",
+				"Status of an uncleared charge",
+				0,
+				0,
+				"a"
+			],
+			[
+				"ENCRYPTION",
+				"Data-scrambling security measure",
+				1,
+				0,
+				"d"
+			],
+			[
+				"BIOMETRICS",
+				"Fingerprint or face scan login",
+				9,
+				0,
+				"d"
+			],
+			[
+				"PIN",
+				"Four-digit ATM secret",
+				8,
+				1,
+				"a"
+			],
+			[
+				"ACCT",
+				"Statement abbreviation before a number",
+				0,
+				2,
+				"a"
+			],
+			[
+				"BALANCE",
+				"Available funds figure",
+				6,
+				3,
+				"d"
+			],
+			[
+				"PAYEE",
+				"Recipient on an e-bill",
+				5,
+				4,
+				"a"
+			],
+			[
+				"APY",
+				"Yield figure on a high-interest account (abbr.)",
+				0,
+				5,
+				"a"
+			],
+			[
+				"ZELLE",
+				"Instant person-to-person payment network",
+				4,
+				6,
+				"d"
+			],
+			[
+				"ALERT",
+				"Low-funds text notification",
+				6,
+				6,
+				"a"
+			],
+			[
+				"MOBILECHECK",
+				"Deposit snapped with a phone camera (two words)",
+				0,
+				8,
+				"a"
+			],
+			[
+				"FEE",
+				"Out-of-network ATM charge",
+				2,
+				10,
+				"a"
+			]
+		]
+	},
+	{
 		id: "riddles",
 		title: "Riddle Me This",
 		level: 2,
@@ -8682,6 +9550,325 @@ var CROSS_PUZZLES = [
 		]
 	},
 	{
+		id: "cartoon-legends",
+		title: "Cartoon Legends",
+		level: 3,
+		grid: [
+			"##P#F######",
+			"ANIME#####W",
+			"C#X#L###J#A",
+			"M#A#INKWELL",
+			"E#R#X###T#T",
+			"#M###G##S#D",
+			"#I###O##O#I",
+			"#CHUCKJONES",
+			"#K###U##S#N",
+			"CEL#######E",
+			"#Y#TEXAVERY"
+		],
+		entries: [
+			[
+				"PIXAR",
+				"Studio whose hopping desk lamp opened feature-length computer animation",
+				2,
+				0,
+				"d"
+			],
+			[
+				"FELIX",
+				"Silent-era black cat, one of animation’s first stars",
+				4,
+				0,
+				"d"
+			],
+			[
+				"ANIME",
+				"Animation exported worldwide from Tokyo studios",
+				0,
+				1,
+				"a"
+			],
+			[
+				"ACME",
+				"Company supplying every rocket skate in the desert",
+				0,
+				1,
+				"d"
+			],
+			[
+				"WALTDISNEY",
+				"Missouri-born pioneer who built an empire on a whistling mouse (two words)",
+				10,
+				1,
+				"d"
+			],
+			[
+				"JETSONS",
+				"Orbit City’s answer to Bedrock’s cavemen",
+				8,
+				2,
+				"d"
+			],
+			[
+				"INKWELL",
+				"Out of the ___, Max Fleischer’s series starring Koko the Clown",
+				4,
+				3,
+				"a"
+			],
+			[
+				"MICKEY",
+				"The mouse who steered a steamboat into history in 1928",
+				1,
+				5,
+				"d"
+			],
+			[
+				"GOKU",
+				"Spiky-haired Saiyan warrior of Dragon Ball",
+				5,
+				5,
+				"d"
+			],
+			[
+				"CHUCKJONES",
+				"Director behind Wile E. Coyote’s gravity-defying falls (two words)",
+				1,
+				7,
+				"a"
+			],
+			[
+				"CEL",
+				"Clear sheet painted by hand and shot over a background",
+				0,
+				9,
+				"a"
+			],
+			[
+				"TEXAVERY",
+				"Animator of jaw-dropping, eye-popping slapstick (two words)",
+				3,
+				10,
+				"a"
+			]
+		]
+	},
+	{
+		id: "cartoon-villains",
+		title: "Cartoon Villains",
+		level: 3,
+		grid: [
+			"A#J##ELMER#",
+			"KRANG##A###",
+			"U#F####L##M",
+			"#GARGAMEL#E",
+			"##R####F##G",
+			"###U##ZIM#A",
+			"#H#R#L#C##T",
+			"#A#SKELETOR",
+			"#D#U#X#N##O",
+			"#E#L###T##N",
+			"#SCAR######"
+		],
+		entries: [
+			[
+				"AKU",
+				"Shape-shifting master of darkness who flung a samurai into the future",
+				0,
+				0,
+				"d"
+			],
+			[
+				"JAFAR",
+				"Staff-carrying royal advisor who covets a magic lamp",
+				2,
+				0,
+				"d"
+			],
+			[
+				"ELMER",
+				"Lisping hunter outsmarted by a carrot-munching rabbit",
+				5,
+				0,
+				"a"
+			],
+			[
+				"MALEFICENT",
+				"Horned fairy who cursed a kingdom over a missing invitation",
+				7,
+				0,
+				"d"
+			],
+			[
+				"KRANG",
+				"Pink alien brain riding in a robot body’s belly",
+				0,
+				1,
+				"a"
+			],
+			[
+				"MEGATRON",
+				"Silver warlord who transforms and leads the Decepticons",
+				10,
+				2,
+				"d"
+			],
+			[
+				"GARGAMEL",
+				"Cat-owning wizard forever chasing tiny blue forest dwellers",
+				1,
+				3,
+				"a"
+			],
+			[
+				"URSULA",
+				"Tentacled sea witch who trades a voice for legs",
+				3,
+				5,
+				"d"
+			],
+			[
+				"ZIM",
+				"Loud, bumbling alien invader disguised with a wig and contact lenses",
+				6,
+				5,
+				"a"
+			],
+			[
+				"HADES",
+				"Fast-talking underworld lord whose blue hair flares when he’s angry",
+				1,
+				6,
+				"d"
+			],
+			[
+				"LEX",
+				"Bald billionaire who rivals a Kryptonian",
+				5,
+				6,
+				"d"
+			],
+			[
+				"SKELETOR",
+				"Blue-skinned, skull-faced sorcerer who covets Castle Grayskull",
+				3,
+				7,
+				"a"
+			],
+			[
+				"SCAR",
+				"Dark-maned brother who stages a stampede to take Pride Rock",
+				1,
+				10,
+				"a"
+			]
+		]
+	},
+	{
+		id: "cooking-pro",
+		title: "Cooking Like a Pro",
+		level: 3,
+		grid: [
+			"#B##DICE###",
+			"SAUTE#A####",
+			"#S##G#SEAR#",
+			"#T##L#T###Z",
+			"#E#MARINADE",
+			"U#W#Z#R###S",
+			"M#H#E#O###T",
+			"A#I###N####",
+			"MISEENPLACE",
+			"I#K###A####",
+			"###GARNISH#"
+		],
+		entries: [
+			[
+				"BASTE",
+				"Spoon pan juices over a roasting bird",
+				1,
+				0,
+				"d"
+			],
+			[
+				"DICE",
+				"Chop into tiny, even cubes",
+				4,
+				0,
+				"a"
+			],
+			[
+				"DEGLAZE",
+				"Splash stock into a hot skillet to lift the browned bits",
+				4,
+				0,
+				"d"
+			],
+			[
+				"CASTIRONPAN",
+				"Heavy black heirloom skillet that hates dish soap (three words)",
+				6,
+				0,
+				"d"
+			],
+			[
+				"SAUTE",
+				"Make diced garlic jump across a slick, hot pan",
+				0,
+				1,
+				"a"
+			],
+			[
+				"SEAR",
+				"High-heat kiss that puts a brown crust on a steak",
+				6,
+				2,
+				"a"
+			],
+			[
+				"ZEST",
+				"Citrus-peel confetti packed with bright oil",
+				10,
+				3,
+				"d"
+			],
+			[
+				"MARINADE",
+				"Spiced soak that tenderizes meat while it waits in the fridge",
+				3,
+				4,
+				"a"
+			],
+			[
+				"UMAMI",
+				"The fifth taste, hiding in mushrooms, soy sauce and aged cheese",
+				0,
+				5,
+				"d"
+			],
+			[
+				"WHISK",
+				"Balloon of wire loops that beats cream into stiff peaks",
+				2,
+				5,
+				"d"
+			],
+			[
+				"MISEENPLACE",
+				"French prep where every diced onion stands at attention before the flame (three words)",
+				0,
+				8,
+				"a"
+			],
+			[
+				"GARNISH",
+				"A final sprig of green that makes dinner look restaurant-ready",
+				3,
+				10,
+				"a"
+			]
+		]
+	},
+	{
 		id: "hip-hop-rnb",
 		title: "Hip Hop & R&B",
 		level: 3,
@@ -8780,6 +9967,422 @@ var CROSS_PUZZLES = [
 				"MASE",
 				"Harlem World rapper whose 1997 debut includes Feel So Good and What You Want. (Stage name)",
 				7,
+				10,
+				"a"
+			]
+		]
+	},
+	{
+		id: "lovers-lane",
+		title: "Lovers Lane",
+		level: 3,
+		grid: [
+			"##I#####K#C",
+			"##N#VOW#I#A",
+			"##F###O#S#N",
+			"STARCROSSED",
+			"##T#######L",
+			"SOULMATES#E",
+			"W#A##M####L",
+			"O#T##O##B#I",
+			"O#I##ROSE#G",
+			"N#O#####A#H",
+			"##N#BOUQUET"
+		],
+		entries: [
+			[
+				"INFATUATION",
+				"A sudden fever of the heart that burns hot before love takes root",
+				2,
+				0,
+				"d"
+			],
+			[
+				"KISS",
+				"A seal pressed by two pairs of lips",
+				8,
+				0,
+				"d"
+			],
+			[
+				"CANDLELIGHT",
+				"A flickering, wax-fed glow that flatters every face at the table",
+				10,
+				0,
+				"d"
+			],
+			[
+				"VOW",
+				"Promise that binds a lifetime",
+				4,
+				1,
+				"a"
+			],
+			[
+				"WOO",
+				"Fish for a heart with charm as bait",
+				6,
+				1,
+				"d"
+			],
+			[
+				"STARCROSSED",
+				"Written in the heavens, yet doomed by the skies",
+				0,
+				3,
+				"a"
+			],
+			[
+				"SOULMATES",
+				"Two halves of a compass that always point toward each other",
+				0,
+				5,
+				"a"
+			],
+			[
+				"SWOON",
+				"Lose your balance from sheer delight",
+				0,
+				5,
+				"d"
+			],
+			[
+				"AMOR",
+				"Love, in Spanish",
+				5,
+				5,
+				"d"
+			],
+			[
+				"BEAU",
+				"Old-fashioned suitor at the parlor door",
+				8,
+				7,
+				"d"
+			],
+			[
+				"ROSE",
+				"Beauty guarded by thorns",
+				5,
+				8,
+				"a"
+			],
+			[
+				"BOUQUET",
+				"A silent speech delivered in petals and stems",
+				4,
+				10,
+				"a"
+			]
+		]
+	},
+	{
+		id: "seasons-sights-sounds",
+		title: "Seasons, Sights & Sounds",
+		level: 3,
+		grid: [
+			"V#G###THAW#",
+			"I#A####U###",
+			"SOLSTICE###",
+			"T#E###R###A",
+			"A##HIBERNAL",
+			"#E####S###M",
+			"#CADENCE##A",
+			"#H####E###N",
+			"HORIZON###A",
+			"#E####D###C",
+			"#SYMPHONY##"
+		],
+		entries: [
+			[
+				"VISTA",
+				"Sweeping scenic outlook",
+				0,
+				0,
+				"d"
+			],
+			[
+				"GALE",
+				"Strong wind around 40 knots",
+				2,
+				0,
+				"d"
+			],
+			[
+				"THAW",
+				"Early-spring melt",
+				6,
+				0,
+				"a"
+			],
+			[
+				"HUE",
+				"Shade on the color wheel",
+				7,
+				0,
+				"d"
+			],
+			[
+				"SOLSTICE",
+				"Astronomical peak of summer or winter",
+				0,
+				2,
+				"a"
+			],
+			[
+				"CRESCENDO",
+				"Gradual swell in volume",
+				6,
+				2,
+				"d"
+			],
+			[
+				"ALMANAC",
+				"Annual weather-and-tide compendium",
+				10,
+				3,
+				"d"
+			],
+			[
+				"HIBERNAL",
+				"Wintry, to a poet",
+				3,
+				4,
+				"a"
+			],
+			[
+				"ECHOES",
+				"Canyon rebounds",
+				1,
+				5,
+				"d"
+			],
+			[
+				"CADENCE",
+				"Rhythmic rise and fall",
+				1,
+				6,
+				"a"
+			],
+			[
+				"HORIZON",
+				"Line where earth meets sky",
+				0,
+				8,
+				"a"
+			],
+			[
+				"SYMPHONY",
+				"Four-movement orchestral work",
+				1,
+				10,
+				"a"
+			]
+		]
+	},
+	{
+		id: "social-media",
+		title: "Social Media",
+		level: 3,
+		grid: [
+			"C#TROLL####",
+			"L##A###V#D#",
+			"I##T#S#I#O#",
+			"C#FILTER#O#",
+			"K##O#O#A#M#",
+			"BIO##R#L#S#",
+			"A####I###C#",
+			"INFLUENCER#",
+			"T#E##S###O#",
+			"#MEME####L#",
+			"##D##HANDLE"
+		],
+		entries: [
+			[
+				"CLICKBAIT",
+				"I’m a shiny hook with nothing on the end, made to make you bite before you think",
+				0,
+				0,
+				"d"
+			],
+			[
+				"TROLL",
+				"I live under digital bridges and feed on anger instead of goats",
+				2,
+				0,
+				"a"
+			],
+			[
+				"RATIO",
+				"When the replies outnumber the applause",
+				3,
+				0,
+				"d"
+			],
+			[
+				"VIRAL",
+				"Contagious without a cough, spreading across screens overnight",
+				7,
+				1,
+				"d"
+			],
+			[
+				"DOOMSCROLL",
+				"A thumb-powered downward spiral through bad news with no bottom",
+				9,
+				1,
+				"d"
+			],
+			[
+				"STORIES",
+				"Tales in disappearing ink that vanish after a day",
+				5,
+				2,
+				"d"
+			],
+			[
+				"FILTER",
+				"Digital makeup that erases pores and adds puppy ears",
+				2,
+				3,
+				"a"
+			],
+			[
+				"BIO",
+				"Your whole life squeezed into 150 characters",
+				0,
+				5,
+				"a"
+			],
+			[
+				"INFLUENCER",
+				"A walking, talking billboard that swears it’s just friendly advice",
+				0,
+				7,
+				"a"
+			],
+			[
+				"FEED",
+				"A bottomless trough of updates you never finish",
+				2,
+				7,
+				"d"
+			],
+			[
+				"MEME",
+				"An inside joke copied and remixed by millions",
+				1,
+				9,
+				"a"
+			],
+			[
+				"HANDLE",
+				"The name you hold onto after the @ sign",
+				5,
+				10,
+				"a"
+			]
+		]
+	},
+	{
+		id: "work-from-home",
+		title: "Work From Home",
+		level: 3,
+		grid: [
+			"###WEBCAM#S",
+			"##L##U####C",
+			"#NAP#ROUTER",
+			"##P##N####E",
+			"H#T#ZOOM##E",
+			"E#O##U##D#N",
+			"A#PANTSLESS",
+			"D#######S#H",
+			"SLACK###K#A",
+			"E#########R",
+			"TELECOMMUTE"
+		],
+		entries: [
+			[
+				"WEBCAM",
+				"A tiny glass Cyclops perched above your monitor",
+				3,
+				0,
+				"a"
+			],
+			[
+				"BURNOUT",
+				"What happens when the bedroom is also the boardroom",
+				5,
+				0,
+				"d"
+			],
+			[
+				"SCREENSHARE",
+				"Open a window onto your desktop and hope the messy tabs stay hidden",
+				10,
+				0,
+				"d"
+			],
+			[
+				"LAPTOP",
+				"A folding office light enough for the kitchen table",
+				2,
+				1,
+				"d"
+			],
+			[
+				"NAP",
+				"A 20-minute “lunch break” under a blanket",
+				1,
+				2,
+				"a"
+			],
+			[
+				"ROUTER",
+				"The blinking box that decides whether you work today",
+				5,
+				2,
+				"a"
+			],
+			[
+				"HEADSET",
+				"Plastic earmuffs that pipe in voices from across town",
+				0,
+				4,
+				"d"
+			],
+			[
+				"ZOOM",
+				"A grid of floating heads nodding in small boxes",
+				4,
+				4,
+				"a"
+			],
+			[
+				"DESK",
+				"Any flat surface once a keyboard lands on it",
+				8,
+				5,
+				"d"
+			],
+			[
+				"PANTSLESS",
+				"Dressed like a news anchor on top, ready for bed below",
+				2,
+				6,
+				"a"
+			],
+			[
+				"SLACK",
+				"Workplace messenger whose name sounds like doing nothing",
+				0,
+				8,
+				"a"
+			],
+			[
+				"TELECOMMUTE",
+				"Travel to the office without touching the front doorknob",
+				0,
 				10,
 				"a"
 			]
@@ -54455,8 +56058,32 @@ var ALL_GAMES = [
 					label: "School Days"
 				},
 				{
+					id: "90s-nostalgia",
+					label: "90s Nostalgia"
+				},
+				{
+					id: "ai",
+					label: "Artificial Intelligence"
+				},
+				{
+					id: "cartoon-characters",
+					label: "Cartoon Characters"
+				},
+				{
+					id: "coffee-and-chat",
+					label: "Coffee & Chat"
+				},
+				{
+					id: "family-photos",
+					label: "Family Photos"
+				},
+				{
 					id: "jamaican-kitchen",
 					label: "Jamaican Kitchen"
+				},
+				{
+					id: "late-night",
+					label: "Late Night & Sleep"
 				},
 				{
 					id: "laugh-lines",
@@ -54471,6 +56098,14 @@ var ALL_GAMES = [
 					label: "New Dad"
 				},
 				{
+					id: "new-york",
+					label: "New York"
+				},
+				{
+					id: "online-banking",
+					label: "Online Banking"
+				},
+				{
 					id: "riddles",
 					label: "Riddle Me This"
 				},
@@ -54479,8 +56114,36 @@ var ALL_GAMES = [
 					label: "Sports Talk"
 				},
 				{
+					id: "cartoon-legends",
+					label: "Cartoon Legends"
+				},
+				{
+					id: "cartoon-villains",
+					label: "Cartoon Villains"
+				},
+				{
+					id: "cooking-pro",
+					label: "Cooking Like a Pro"
+				},
+				{
 					id: "hip-hop-rnb",
 					label: "Hip Hop & R&B"
+				},
+				{
+					id: "lovers-lane",
+					label: "Lovers Lane"
+				},
+				{
+					id: "seasons-sights-sounds",
+					label: "Seasons, Sights & Sounds"
+				},
+				{
+					id: "social-media",
+					label: "Social Media"
+				},
+				{
+					id: "work-from-home",
+					label: "Work From Home"
 				}
 			]
 		}]

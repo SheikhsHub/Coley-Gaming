@@ -177,13 +177,13 @@ export const ALL_GAMES: readonly GameInfo[] = [
   { id: 'lowbattery', category: 'trivia', name: 'Low Battery', tagline: 'Light up the phrase before the phone dies.', minPlayers: 2, maxPlayers: 6, theme: 'theme-lowbattery', turnSeconds: 15, ready: true,
     sharedDifficulty: true, timerLabel: '15 seconds per letter call',
     settings: [
-      { id: 'level', label: 'Difficulty', hint: 'Experienced starts with 7 bars. Vet gives you 5. Adaptive raises the difficulty after three hits and eases up after three misses.', options: [{ id: 'medium', label: 'Experienced' }, { id: 'hard', label: 'Vet' }, { id: 'adaptive', label: 'Adaptive' }] },
+      { id: 'level', label: 'Difficulty', hint: 'Apprentice starts with 7 bars. Grandmaster gives you 5. Adaptive raises the difficulty after three hits and eases up after three misses.', options: [{ id: 'medium', label: 'Apprentice' }, { id: 'hard', label: 'Grandmaster' }, { id: 'adaptive', label: 'Adaptive' }] },
       { id: 'rounds', label: 'Puzzles', hint: 'Most points after the last puzzle wins; a tie plays sudden death.', options: [{ id: '8', label: '8 puzzles' }, { id: '5', label: '5 puzzles' }, { id: '12', label: '12 puzzles' }] },
     ] },
   { id: 'grammar', category: 'trivia', name: 'Teacher’s Pet', tagline: 'Spot the spelling and grammar slip on the sign, the cake, the group chat. Fix it first.', minPlayers: 2, maxPlayers: 6, theme: 'theme-grammar', turnSeconds: 25, ready: true,
     sharedDifficulty: true, timerLabel: '25 seconds to buzz · answer time varies by question',
     settings: [
-      { id: 'level', label: 'Difficulty', hint: 'The computer hosts and judges every answer. Adaptive adjusts after three correct or three wrong answers.', options: [{ id: '2', label: 'Experienced' }, { id: '3', label: 'Vet' }, { id: 'adaptive', label: 'Adaptive' }] },
+      { id: 'level', label: 'Difficulty', hint: 'The computer hosts and judges every answer. Adaptive adjusts after three correct or three wrong answers.', options: [{ id: '2', label: 'Tactician' }, { id: '3', label: 'Grandmaster' }, { id: 'adaptive', label: 'Adaptive' }] },
       { id: 'cards', label: 'Questions', hint: 'The last question is the Red Pen Finale, worth double. Ties go to sudden death.', options: [{ id: '16', label: '16 questions' }, { id: '10', label: '10 questions' }, { id: '24', label: '24 questions' }] },
     ] },
   { id: 'memoryvault', category: 'brain', name: 'Memory Vault', tagline: 'Study nine pictures. Then something changes.', minPlayers: 2, maxPlayers: 6, theme: 'theme-memoryvault', turnSeconds: 20, ready: true,

@@ -328,3 +328,48 @@ html body .dm-tile.lying .dm-half { padding: 5.5%; }
 /* Level headings inside a long option list (Crosswise picker). */
 .opt-group { flex-basis: 100%; width: 100%; margin: 10px 0 2px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #6b6a72; }
 .opt-group:first-of-type { margin-top: 4px; }
+
+/* Option pickers: an even grid instead of ragged pill rows (setup screen and room sheet). */
+html body .setup fieldset.variants:not(.sketch-categories),
+html body .sheet-section .chips {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: stretch;
+}
+html body .setup fieldset.variants:not(.sketch-categories):has(> button:nth-of-type(3)):not(:has(> button:nth-of-type(4))),
+html body .sheet-section .chips:has(> button:nth-of-type(3)):not(:has(> button:nth-of-type(4))) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+html body .setup fieldset.variants:not(.sketch-categories) > legend {
+  float: none; display: block; width: 100%; padding: 0; margin: 0 0 8px; font-weight: 800;
+}
+html body .setup fieldset.variants:not(.sketch-categories) > .chip,
+html body .sheet-section .chips > .chip {
+  width: 100%; min-width: 0; min-height: 48px; padding: 8px 10px; border-radius: 14px;
+  line-height: 1.2; text-align: center; white-space: normal; overflow-wrap: anywhere;
+}
+html body .setup fieldset.variants:not(.sketch-categories) > .variant-hint,
+html body .setup fieldset.variants:not(.sketch-categories) > .words-input,
+html body .setup fieldset.variants:not(.sketch-categories) > .opt-group,
+html body .sheet-section .chips > .opt-group { grid-column: 1 / -1; }
+html body .setup fieldset.variants .opt-group { margin: 8px 0 0; }
+/* Three across: smaller type so single words never split. */
+html body .setup fieldset.variants:not(.sketch-categories):has(> button:nth-of-type(3)):not(:has(> button:nth-of-type(4))) > .chip,
+html body .sheet-section .chips:has(> button:nth-of-type(3)):not(:has(> button:nth-of-type(4))) > .chip { padding: 8px 4px; font-size: 0.92rem; }
+html body .setup fieldset.variants > .chip, html body .sheet-section .chips > .chip { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+/* A lone lead option such as "Surprise me" spans the row above a grouped list. */
+html body .setup fieldset.variants > .chip:first-of-type:has(+ .opt-group),
+html body .sheet-section .chips > .chip:first-of-type:has(+ .opt-group) { grid-column: 1 / -1; }
+
+/* Player count: label above, one even row of round chips that never wraps. */
+html body .setup fieldset.player-count { display: flex; flex-wrap: nowrap; gap: 6px; align-items: center; }
+html body .setup fieldset.player-count > legend { float: none; display: block; width: 100%; padding: 0; margin: 0 0 8px; font-weight: 800; }
+html body .setup fieldset.player-count > .chip { flex: 0 1 48px; min-width: 0; min-height: 0; height: auto; aspect-ratio: 1; padding: 0; }
+
+/* Opponent picker: label above a full-width select, matching the seat selects. */
+html body .strategy-opponent { display: grid; gap: 8px; font-weight: 800; margin: 4px 0 16px; }
+html body .strategy-opponent select {
+  width: 100%; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--h-grey-2, var(--line-strong));
+  background: var(--white, #fff); font-weight: 650;
+}
+/* Hold or Play setup: same even grid as every other picker. */
+html body .hp-page .hp-segment { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
+html body .hp-page .hp-segment > .chip { width: 100%; min-height: 48px; padding: 8px 10px; border-radius: 14px; font-size: 0.95rem; }

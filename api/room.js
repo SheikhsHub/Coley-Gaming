@@ -56422,15 +56422,15 @@ var ALL_GAMES = [
 		settings: [{
 			id: "level",
 			label: "Difficulty",
-			hint: "Experienced starts with 7 bars. Vet gives you 5. Adaptive raises the difficulty after three hits and eases up after three misses.",
+			hint: "Apprentice starts with 7 bars. Grandmaster gives you 5. Adaptive raises the difficulty after three hits and eases up after three misses.",
 			options: [
 				{
 					id: "medium",
-					label: "Experienced"
+					label: "Apprentice"
 				},
 				{
 					id: "hard",
-					label: "Vet"
+					label: "Grandmaster"
 				},
 				{
 					id: "adaptive",
@@ -56476,11 +56476,11 @@ var ALL_GAMES = [
 			options: [
 				{
 					id: "2",
-					label: "Experienced"
+					label: "Tactician"
 				},
 				{
 					id: "3",
-					label: "Vet"
+					label: "Grandmaster"
 				},
 				{
 					id: "adaptive",

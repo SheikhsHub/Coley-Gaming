@@ -29,6 +29,7 @@ export interface Pack {
 
 import { PICTURE_PACKS } from './picturePacks';
 import { WORD_IDS, PICTURE_IDS, PACK_IDS, type PackId } from './packIndex';
+import { RIDDLES } from '../riddles/riddles';
 export { WORD_IDS, PICTURE_IDS, PACK_IDS, type PackId };
 
 const rows = (list: Row[], hint?: string): Card[] => list.map(([q, a, alt = [], h]) => ({ q, a, alt, hint: h || hint }));
@@ -334,6 +335,15 @@ function pictures(id: keyof typeof PICTURE_PACKS): Pack {
   return { id, label, ask, cards: cards.filter((c) => !PICTURE_SKIP.has(c.a)) };
 }
 
+function riddleCards(): Card[] {
+  return RIDDLES.map((r) => ({
+    q: r.lines.join(' '),
+    a: r.a,
+    alt: r.alt,
+    hint: r.cat,
+  }));
+}
+
 export const PACKS: Record<PackId, Pack> = {
   ...(Object.fromEntries(PICTURE_IDS.map((id) => [id, pictures(id)])) as Record<keyof typeof PICTURE_PACKS, Pack>),
   phrase: { id: 'phrase', label: 'Finish the Phrase', ask: 'Finish the saying', cards: rows(PHRASE) },
@@ -343,4 +353,5 @@ export const PACKS: Record<PackId, Pack> = {
   roman: { id: 'roman', label: 'Roman Numerals', ask: 'Convert it', cards: romanNumerals() },
   games: { id: 'games', label: 'Playground & Board Games', ask: 'Name the game', cards: rows(GAMES) },
   names: { id: 'names', label: 'Famous Names', ask: 'Who is it?', cards: rows(NAMES) },
+  riddles: { id: 'riddles', label: 'Riddles', ask: 'Solve the riddle', cards: riddleCards() },
 };

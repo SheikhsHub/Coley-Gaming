@@ -3,6 +3,7 @@ import { isMuted, playChime } from '../../ui/sound';
 import { shareResult } from '../../ui/share';
 import { Confetti } from '../../ui/Confetti';
 import { haptic } from '../../ui/feedback';
+import { recordDailyCompletion } from '../../ui/dailyProgress';
 import { dailyIndex, dailyShareText, dateKey, loadDaily, recordDaily, streakOf } from './daily';
 import { GLYPHS } from './glyphs';
 import { LEVELS, RH_PUZZLES } from './puzzles';
@@ -127,6 +128,7 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
 
   useEffect(() => {
     if (!over) return;
+    if (s.status === 'won') recordDailyCompletion('redherring', dateKey());
     if (isDaily && s.status === 'won') setStreak(streakOf(recordDaily(dateKey(), s.left), dateKey()));
     else if (isDaily) setStreak(streakOf(loadDaily(), dateKey()));
     const next = { ...progress, [puzzle.id]: { result: s.status as 'won' | 'lost', left: s.left } };

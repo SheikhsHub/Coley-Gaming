@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { CATEGORIES, VAULT_GAMES, isVaultEnabled, lobbyGames, lobbyGamesForShelf, type GameShelf, type GameInfo } from '../games/catalog';
+import { CATEGORIES, VAULT_GAMES, gameById, isVaultEnabled, lobbyGames, lobbyGamesForShelf, type GameShelf, type GameInfo } from '../games/catalog';
 import { TableArt } from '../games/settable/Dish';
 import { BrandLockup } from './Logo';
+import { DailyTableCard } from './DailyTableCard';
 import { dailyNumber, dateKey, loadDaily, solvedToday, streakOf } from '../games/redherring/dailyCore';
 
 type Shelf = 'all' | GameShelf;
@@ -82,6 +83,17 @@ export function Lobby({ onPick, onCreateRoom, onJoin, onStats, intro, onDailyRh 
                 {daily.solved ? 'Solved' : 'Play'}
               </span>
             </button>
+            <DailyTableCard
+              onCreateRoom={onCreateRoom}
+              onLaunchDaily={(id) => {
+                if (id === 'redherring') {
+                  (onDailyRh ?? (() => onPick(redHerring)))();
+                  return;
+                }
+                const g = gameById(id);
+                if (g) onPick(g);
+              }}
+            />
           </section>
         )}
         {(onCreateRoom || onJoin || onStats) && (

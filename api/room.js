@@ -4161,7 +4161,8 @@ var WORD_IDS = [
 	"times",
 	"roman",
 	"games",
-	"names"
+	"names",
+	"riddles"
 ];
 var PICTURE_IDS = [
 	"p-animals",
@@ -4181,6 +4182,7 @@ var PACK_LABELS = {
 	roman: "Roman Numerals",
 	games: "Playground & Board Games",
 	names: "Famous Names",
+	riddles: "Riddles",
 	"p-animals": "Animals",
 	"p-flags": "Flags & Symbols",
 	"p-landmarks": "American Landmarks",
@@ -42216,6 +42218,14 @@ function pictures(id) {
 		})).filter((c) => !PICTURE_SKIP.has(c.a))
 	};
 }
+function riddleCards() {
+	return RIDDLES.map((r) => ({
+		q: r.lines.join(" "),
+		a: r.a,
+		alt: r.alt,
+		hint: r.cat
+	}));
+}
 var PACKS = {
 	...Object.fromEntries(PICTURE_IDS.map((id) => [id, pictures(id)])),
 	phrase: {
@@ -42259,6 +42269,12 @@ var PACKS = {
 		label: "Famous Names",
 		ask: "Who is it?",
 		cards: rows(NAMES)
+	},
+	riddles: {
+		id: "riddles",
+		label: "Riddles",
+		ask: "Solve the riddle",
+		cards: riddleCards()
 	}
 };
 // src/games/clockclash/rules.ts

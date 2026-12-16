@@ -3,7 +3,7 @@
  * can list packs without downloading them. tests/options.test.ts keeps this
  * in step with packs.ts and picturePacks.ts.
  */
-export const WORD_IDS = ['phrase', 'acronyms', 'symbols', 'times', 'roman', 'games', 'names'] as const;
+export const WORD_IDS = ['phrase', 'acronyms', 'symbols', 'times', 'roman', 'games', 'names', 'riddles'] as const;
 export const PICTURE_IDS = ['p-animals', 'p-flags', 'p-landmarks', 'p-food', 'p-style', 'p-stuff', 'p-puzzles'] as const;
 export type PackId = (typeof WORD_IDS)[number] | (typeof PICTURE_IDS)[number];
 export const PACK_IDS: PackId[] = [...WORD_IDS, ...PICTURE_IDS];
@@ -15,6 +15,7 @@ export const PACK_LABELS: Record<PackId, string> = {
   roman: 'Roman Numerals',
   games: 'Playground & Board Games',
   names: 'Famous Names',
+  riddles: 'Riddles',
   'p-animals': 'Animals',
   'p-flags': 'Flags & Symbols',
   'p-landmarks': 'American Landmarks',

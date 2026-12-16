@@ -2273,6 +2273,239 @@ h1, h2,
   }
 }
 
+/* ---------- Sprint 2: Today's Table Progress Ring & Persistent Groups ---------- */
+.dt-card {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.dt-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.dt-ring-wrap {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.dt-ring {
+  transform: rotate(-90deg);
+}
+.dt-ring-bg {
+  stroke: var(--line);
+}
+.dt-ring-fill {
+  stroke: #e8478b;
+  transition: stroke-dashoffset 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dt-ring-val {
+  position: absolute;
+  font-size: 0.8rem;
+  font-weight: 850;
+  color: var(--ink);
+}
+.dt-meta {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.dt-kicker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dt-kicker {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--grey);
+}
+.dt-freeze {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--butter) 42%, var(--white));
+  color: #25242a;
+  white-space: nowrap;
+}
+.dt-freeze.used {
+  background: var(--card-2, #efedf1);
+  color: var(--grey);
+}
+.dt-streak {
+  font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+  font-size: 1.05rem;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.dt-anchors {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.dt-anchor {
+  min-height: 40px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 750;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dt-anchor.done {
+  background: #25242a;
+  border-color: #25242a;
+  color: #faf8f4;
+}
+.dt-anchor.done .dt-check {
+  color: #f9d873;
+}
+.dt-check {
+  font-weight: 900;
+  color: var(--grey);
+}
+.dt-groups {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.dt-group-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.dt-group-prompt {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--grey);
+}
+.dt-group-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dt-mini {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.dt-mini.primary {
+  background: #f9d873;
+  border-color: #f9d873;
+  color: #25242a;
+}
+.dt-mini.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--grey);
+  padding: 0 8px;
+}
+.dt-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.dt-form input {
+  flex: 1 1 160px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.86rem;
+}
+.dt-group-active {
+  display: grid;
+  gap: 8px;
+}
+.dt-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.dt-group-eyebrow {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--grey);
+}
+.dt-group-name {
+  font-size: 0.96rem;
+  color: var(--ink);
+}
+.dt-board {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.dt-board li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--paper);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.dt-m-name {
+  flex: 1;
+  color: var(--ink);
+}
+.dt-m-score {
+  color: var(--grey);
+}
+.dt-m-streak {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #e8478b 14%, var(--white));
+  color: #e8478b;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+.dt-share-note {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #e8478b;
+}
+
 /* Daily Hidden Link: a second daily row and the solo puzzle screen. */
 .daily-row-link { margin-top: 10px; background: #eceaf1; }
 .daily-link-art { flex: none; display: grid; grid-template-columns: repeat(3, 18px); gap: 4px; width: 74px; justify-content: center; transform: rotate(-6deg); }

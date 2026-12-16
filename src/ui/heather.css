@@ -324,3 +324,7 @@ html body .mv-splash {
 /* Dominoes: padding in % is measured against a tile's width, and a sideways tile is twice as wide,
    so its pips came out smaller. Halve the padding on sideways tiles so every pip is the same size. */
 html body .dm-tile.lying .dm-half { padding: 5.5%; }
+
+/* Level headings inside a long option list (Crosswise picker). */
+.opt-group { flex-basis: 100%; width: 100%; margin: 10px 0 2px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #6b6a72; }
+.opt-group:first-of-type { margin-top: 4px; }

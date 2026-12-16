@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { Fragment, useState, type CSSProperties } from 'react';
 import { gameById, modeHost, turnSeconds, variantsFor, type GameInfo } from '../games/catalog';
 import type { AiLevel } from '../engine/types';
 import { ComputerOptions, OpponentPicker } from './ComputerOptions';
@@ -164,7 +164,9 @@ export function Setup({
       {game.settings?.map((st) => (
         <fieldset key={st.id} className="row variants">
           <legend>{st.label}</legend>
-          {st.options.map((o) => (
+          {st.options.map((o, i) => (
+            <Fragment key={o.id}>
+            {o.group && o.group !== st.options[i - 1]?.group && <span className="opt-group">{o.group}</span>}
             <button
               key={o.id}
               className={`chip wide ${settings[st.id] === o.id ? 'on' : ''}`}
@@ -173,6 +175,7 @@ export function Setup({
             >
               {o.label}
             </button>
+            </Fragment>
           ))}
           {st.hint && <p className="variant-hint">{st.hint}</p>}
         </fieldset>

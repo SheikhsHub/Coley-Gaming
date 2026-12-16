@@ -3,7 +3,7 @@
  * the room until the host starts, then play with this device as one seat.
  */
 import { recentSketchWords } from '../games/sketch/recent';
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Portal } from './Portal';
 import { CATEGORIES, GAMES, gameById, modeHost, turnSeconds, variantsFor, type GameInfo } from '../games/catalog';
 import type { SeatController } from '../engine/session';
@@ -845,10 +845,13 @@ function GamePicker({
                 <div className="sheet-section" key={st.id}>
                   <h3>{st.label}</h3>
                   <div className="chips">
-                    {st.options.map((o) => (
-                      <button key={o.id} className={`chip wide ${o.id === value ? 'on' : ''}`} aria-pressed={o.id === value} onClick={() => setSettings({ ...settings, [st.id]: o.id })}>
+                    {st.options.map((o, i) => (
+                      <Fragment key={o.id}>
+                      {o.group && o.group !== st.options[i - 1]?.group && <span className="opt-group">{o.group}</span>}
+                      <button className={`chip wide ${o.id === value ? 'on' : ''}`} aria-pressed={o.id === value} onClick={() => setSettings({ ...settings, [st.id]: o.id })}>
                         {o.label}
                       </button>
+                      </Fragment>
                     ))}
                   </div>
                 </div>

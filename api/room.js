@@ -56015,7 +56015,7 @@ var ALL_GAMES = [
 		settings: [{
 			id: "puzzle",
 			label: "Crossword",
-			hint: "Listed easiest first. Each right word scores 10 a letter. A wrong check costs half and sits you out until a word falls.",
+			hint: "Grouped from Apprentice to Grandmaster. Each right word scores 10 a letter. A wrong check costs half and sits you out until a word falls.",
 			options: [
 				{
 					id: "random",
@@ -56023,127 +56023,158 @@ var ALL_GAMES = [
 				},
 				{
 					id: "animal-kingdom",
-					label: "Animal Kingdom"
+					label: "Animal Kingdom",
+					group: "Apprentice"
 				},
 				{
 					id: "around-the-house",
-					label: "Around the House"
+					label: "Around the House",
+					group: "Apprentice"
 				},
 				{
 					id: "baby-shower",
-					label: "Baby Shower"
+					label: "Baby Shower",
+					group: "Apprentice"
 				},
 				{
 					id: "computer-terms",
-					label: "Computer Terms"
+					label: "Computer Terms",
+					group: "Apprentice"
 				},
 				{
 					id: "cookout",
-					label: "Family Cookout"
+					label: "Family Cookout",
+					group: "Apprentice"
 				},
 				{
 					id: "holidays",
-					label: "Holiday Season"
+					label: "Holiday Season",
+					group: "Apprentice"
 				},
 				{
 					id: "kitchen",
-					label: "In the Kitchen"
+					label: "In the Kitchen",
+					group: "Apprentice"
 				},
 				{
 					id: "old-time-sayings",
-					label: "Old-Time Sayings"
+					label: "Old-Time Sayings",
+					group: "Apprentice"
 				},
 				{
 					id: "school-days",
-					label: "School Days"
+					label: "School Days",
+					group: "Apprentice"
 				},
 				{
 					id: "90s-nostalgia",
-					label: "90s Nostalgia"
+					label: "90s Nostalgia",
+					group: "Tactician"
 				},
 				{
 					id: "ai",
-					label: "Artificial Intelligence"
+					label: "Artificial Intelligence",
+					group: "Tactician"
 				},
 				{
 					id: "cartoon-characters",
-					label: "Cartoon Characters"
+					label: "Cartoon Characters",
+					group: "Tactician"
 				},
 				{
 					id: "coffee-and-chat",
-					label: "Coffee & Chat"
+					label: "Coffee & Chat",
+					group: "Tactician"
 				},
 				{
 					id: "family-photos",
-					label: "Family Photos"
+					label: "Family Photos",
+					group: "Tactician"
 				},
 				{
 					id: "jamaican-kitchen",
-					label: "Jamaican Kitchen"
+					label: "Jamaican Kitchen",
+					group: "Tactician"
 				},
 				{
 					id: "late-night",
-					label: "Late Night & Sleep"
+					label: "Late Night & Sleep",
+					group: "Tactician"
 				},
 				{
 					id: "laugh-lines",
-					label: "Laugh Lines & Leading Men"
+					label: "Laugh Lines & Leading Men",
+					group: "Tactician"
 				},
 				{
 					id: "nappy-roots",
-					label: "Nappy Roots"
+					label: "Nappy Roots",
+					group: "Tactician"
 				},
 				{
 					id: "new-dad",
-					label: "New Dad"
+					label: "New Dad",
+					group: "Tactician"
 				},
 				{
 					id: "new-york",
-					label: "New York"
+					label: "New York",
+					group: "Tactician"
 				},
 				{
 					id: "online-banking",
-					label: "Online Banking"
+					label: "Online Banking",
+					group: "Tactician"
 				},
 				{
 					id: "riddles",
-					label: "Riddle Me This"
+					label: "Riddle Me This",
+					group: "Tactician"
 				},
 				{
 					id: "sports-talk",
-					label: "Sports Talk"
+					label: "Sports Talk",
+					group: "Tactician"
 				},
 				{
 					id: "cartoon-legends",
-					label: "Cartoon Legends"
+					label: "Cartoon Legends",
+					group: "Grandmaster"
 				},
 				{
 					id: "cartoon-villains",
-					label: "Cartoon Villains"
+					label: "Cartoon Villains",
+					group: "Grandmaster"
 				},
 				{
 					id: "cooking-pro",
-					label: "Cooking Like a Pro"
+					label: "Cooking Like a Pro",
+					group: "Grandmaster"
 				},
 				{
 					id: "hip-hop-rnb",
-					label: "Hip Hop & R&B"
+					label: "Hip Hop & R&B",
+					group: "Grandmaster"
 				},
 				{
 					id: "lovers-lane",
-					label: "Lovers Lane"
+					label: "Lovers Lane",
+					group: "Grandmaster"
 				},
 				{
 					id: "seasons-sights-sounds",
-					label: "Seasons, Sights & Sounds"
+					label: "Seasons, Sights & Sounds",
+					group: "Grandmaster"
 				},
 				{
 					id: "social-media",
-					label: "Social Media"
+					label: "Social Media",
+					group: "Grandmaster"
 				},
 				{
 					id: "work-from-home",
-					label: "Work From Home"
+					label: "Work From Home",
+					group: "Grandmaster"
 				}
 			]
 		}]

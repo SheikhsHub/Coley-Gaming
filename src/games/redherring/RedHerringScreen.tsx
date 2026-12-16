@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { isMuted, playChime } from '../../ui/sound';
 import { shareResult } from '../../ui/share';
+import { Confetti } from '../../ui/Confetti';
+import { haptic } from '../../ui/feedback';
 import { dailyIndex, dailyShareText, dateKey, loadDaily, recordDaily, streakOf } from './daily';
 import { GLYPHS } from './glyphs';
 import { LEVELS, RH_PUZZLES } from './puzzles';
@@ -186,10 +188,12 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
     if (verdict.kind === 'link') {
       // Same chime as every right answer in the suite.
       playChime();
+      haptic(state.status === 'won' ? 'win' : 'success');
       setPicked([]);
       setRevealing(false);
     } else {
       tone(verdict.kind === 'bait' ? 'bait' : 'thud');
+      haptic('error');
       setShake((n) => n + 1);
       if (state.status === 'lost') setPicked([]);
     }
@@ -206,6 +210,7 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
 
   return (
     <main className="rh-page">
+      <Confetti active={s.status === 'won'} />
       <header className="rh-top">
         <button className="rh-icon rh-back" onClick={onExit} aria-label="Back to games">
           <span aria-hidden>‹</span>

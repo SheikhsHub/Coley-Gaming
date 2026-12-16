@@ -5,7 +5,7 @@
 import { recentSketchWords } from '../games/sketch/recent';
 import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Portal } from './Portal';
-import { CATEGORIES, GAMES, gameById, modeHost, turnSeconds, variantsFor, type GameInfo } from '../games/catalog';
+import { CATEGORIES, gameById, isVaultEnabled, lobbyGames, modeHost, turnSeconds, variantsFor, type GameInfo } from '../games/catalog';
 import type { SeatController } from '../engine/session';
 import { checkersVariant } from '../games/checkers/rules';
 import { sketchPackId } from '../games/sketch/words';
@@ -706,10 +706,12 @@ function variantLabel(game: GameInfo | undefined, variant: string | undefined): 
   return game?.variants?.find((v) => v.id === id)?.label ?? null;
 }
 
-/** Every game that can be played in a room. */
-// Modes of one lobby game (Think Twice's riddles and tug of war) are picked here as their own games.
-const ROOM_GAMES = GAMES.flatMap((g) => [g, ...(g.modes ?? []).filter((m) => m.id !== g.id).map((m) => gameById(m.id)!)])
-  .filter((g) => g.ready && isOnlineGame(g.id));
+/** Every game that can be played in a room (Top 10 by default, or full roster in Vault mode). */
+function roomGames(): GameInfo[] {
+  return lobbyGames(isVaultEnabled())
+    .flatMap((g) => [g, ...(g.modes ?? []).filter((m) => m.id !== g.id).map((m) => gameById(m.id)!)])
+    .filter((g) => g.ready && isOnlineGame(g.id));
+}
 const roomGameName = (g: GameInfo) => {
   const host = modeHost(g);
   const mode = host.modes?.find((m) => m.id === g.id);
@@ -734,6 +736,7 @@ function GamePicker({
   onPick: (config: { game: OnlineGameId; variant?: string; settings?: Record<string, string>; computerLevel?: AiLevel }) => Promise<string | null>;
   onClose: () => void;
 }) {
+  const ROOM_GAMES = roomGames();
   const fits = (g: GameInfo) => whyNotFit(g, people) === null;
   const [id, setId] = useState<string>(ROOM_GAMES.some((g) => g.id === current.game && fits(g)) ? current.game : (ROOM_GAMES.find(fits)?.id ?? ''));
   const picked = ROOM_GAMES.find((g) => g.id === id);

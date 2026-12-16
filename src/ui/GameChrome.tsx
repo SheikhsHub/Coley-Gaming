@@ -1,5 +1,7 @@
 import { playBoardCountdown } from './sound';
 import { computerLabel } from './ComputerOptions';
+import { Confetti } from './Confetti';
+import { haptic } from './feedback';
 /** Pieces every game screen shares: player bar, turn timer, lock code, result panel. */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { GameStatus, Seat } from '../engine/types';
@@ -171,6 +173,9 @@ export function ResultPanel({
   children?: ReactNode;
 }) {
   const [shared, setShared] = useState<'shared' | 'copied' | 'failed' | null>(null);
+  useEffect(() => {
+    if (status.kind === 'won') haptic('win');
+  }, [status.kind]);
   if (status.kind === 'playing') return null;
   const title =
     status.kind === 'draw'
@@ -182,6 +187,7 @@ export function ResultPanel({
   const winner = winnerSeat === undefined ? undefined : profiles[winnerSeat];
   return (
     <div className="result" role="status">
+      <Confetti active={status.kind === 'won'} />
       <div className="result-card" style={winner && winnerSeat !== undefined ? seatStyle(winner, seatColours?.[winnerSeat]) : undefined}>
         {winner && (
           <span className="seat-badge result-token">

@@ -57213,7 +57213,22 @@ var ALL_GAMES = [
 		ready: true
 	}
 ];
-ALL_GAMES.filter((g) => !g.retired);
+/** The games on offer: every game except retired ones. */
+var GAMES = ALL_GAMES.filter((g) => !g.retired);
+var TOP_10_SET = /* @__PURE__ */ new Set([
+	"redherring",
+	"crosswords",
+	"settable",
+	"clockclash",
+	"sketch",
+	"spades",
+	"dominoes",
+	"imposter",
+	"mystery",
+	"ludi"
+]);
+GAMES.filter((g) => TOP_10_SET.has(g.id));
+GAMES.filter((g) => !TOP_10_SET.has(g.id));
 function gameById(id) {
 	return ALL_GAMES.find((g) => g.id === id);
 }

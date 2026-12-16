@@ -2090,14 +2090,21 @@ body:has(.dm-page) .mute {
 
 @media (prefers-reduced-motion: no-preference) {
   .lobby-brand .brand-intro {
-    --seat-timing: 1.15;
+    /* Slowed 25% from 1.15 -> 1.44 so each arriving seat reads cleanly before the final pop. */
+    --seat-timing: 1.44;
     overflow: visible;
   }
   .lobby-brand .brand-intro .brand-emblem {
     transform-box: fill-box;
     transform-origin: center;
-    animation: table-settle 340ms ease-in-out both;
+    animation: table-settle 460ms cubic-bezier(0.22, 1.28, 0.36, 1) both;
     animation-delay: calc((var(--last-seat-delay) + var(--last-seat-duration)) * var(--seat-timing));
+  }
+  .lobby-brand .brand-intro .brand-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: dot-pop 460ms cubic-bezier(0.22, 1.32, 0.36, 1) both;
+    animation-delay: calc((var(--last-seat-delay) + var(--last-seat-duration)) * var(--seat-timing) + 40ms);
   }
   .wr-rollcall .brand-head.in,
   .brand-intro .brand-head {
@@ -2109,8 +2116,16 @@ body:has(.dm-page) .mute {
   from { opacity: 0; transform: translate(var(--seat-x, 0px), var(--seat-y, 0px)); }
 }
 @keyframes table-settle {
-  0%, 100% { transform: scale(1); }
-  42% { transform: scale(1.065); }
+  0% { transform: scale(1); }
+  40% { transform: scale(1.1); }
+  72% { transform: scale(0.975); }
+  100% { transform: scale(1); }
+}
+@keyframes dot-pop {
+  0% { transform: scale(0.85); }
+  42% { transform: scale(1.38); }
+  74% { transform: scale(0.94); }
+  100% { transform: scale(1); }
 }
 .tile.featured { position: relative; overflow: hidden; isolation: isolate; background: #25242a; }
 .tile.featured .featured-photo,
@@ -2160,6 +2175,102 @@ h1, h2,
   font-variation-settings: 'SOFT' 100, 'WONK' 1;
   font-optical-sizing: auto;
   letter-spacing: -0.01em;
+}
+
+/* ---------- Sprint 1: Confetti, Transitions & Vault Banner ---------- */
+.ah-confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  overflow: hidden;
+}
+.ah-confetti-piece {
+  position: absolute;
+  top: -18px;
+  border-radius: 3px;
+  font-size: 14px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  animation-name: ah-confetti-fall;
+  animation-timing-function: cubic-bezier(0.18, 0.72, 0.34, 1);
+  animation-fill-mode: forwards;
+  will-change: transform, opacity;
+}
+.ah-confetti-piece.is-star {
+  font-weight: 900;
+  text-shadow: 0 1px 4px rgba(37, 36, 42, 0.22);
+}
+@keyframes ah-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.7);
+  }
+  12% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift, 24px), 86vh, 0) rotate(calc(var(--rot, 180deg) + 320deg)) scale(1.05);
+  }
+}
+
+.vault-banner {
+  margin-top: 22px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--butter) 24%, var(--white));
+  border: 1px dashed var(--line-strong);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.vault-banner .ghost {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 0.82rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .setup,
+  .play,
+  .rh-page {
+    animation: ah-screen-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .rf-create,
+  .rf-join,
+  .rf-stats,
+  .tile,
+  .daily-row,
+  .shelf-tab {
+    transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease, border-color 140ms ease;
+  }
+  .rf-create:active,
+  .rf-join:active,
+  .rf-stats:active,
+  .tile:active,
+  .daily-row:active,
+  .shelf-tab:active {
+    transform: scale(0.98);
+  }
+}
+@keyframes ah-screen-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Daily Hidden Link: a second daily row and the solo puzzle screen. */

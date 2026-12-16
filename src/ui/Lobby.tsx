@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { CATEGORIES, GAMES, gamesForShelf, type GameShelf, type GameInfo } from '../games/catalog';
+import { CATEGORIES, VAULT_GAMES, isVaultEnabled, lobbyGames, lobbyGamesForShelf, type GameShelf, type GameInfo } from '../games/catalog';
 import { TableArt } from '../games/settable/Dish';
 import { BrandLockup } from './Logo';
 import { dailyNumber, dateKey, loadDaily, solvedToday, streakOf } from '../games/redherring/dailyCore';
@@ -10,26 +10,29 @@ const labelOf = (c: GameShelf) => CATEGORIES.find((x) => x.id === c)!.label;
 const norm = (t: string) => t.toLowerCase().replace(/[’']/g, '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ');
 
 /** Matches every word of the search against a game's name, tagline and category. */
-export function searchGames(query: string): readonly GameInfo[] {
+export function searchGames(query: string, includeVault = false): readonly GameInfo[] {
   const words = norm(query).split(/\s+/).filter(Boolean);
-  if (!words.length) return GAMES;
-  return GAMES.filter((g) => {
+  const pool = lobbyGames(includeVault);
+  if (!words.length) return pool;
+  return pool.filter((g) => {
     const hay = norm(`${g.name} ${g.tagline} ${labelOf(g.category)}`);
     return words.every((w) => hay.includes(w));
   });
 }
 
 export function Lobby({ onPick, onCreateRoom, onJoin, onStats, intro, onDailyRh }: { intro?: boolean; onPick: (game: GameInfo) => void; onDailyRh?: () => void; onCreateRoom?: () => void; onJoin?: () => void; onStats?: () => void }) {
+  const [vaultOpen, setVaultOpen] = useState<boolean>(isVaultEnabled);
+  const visibleGames = useMemo(() => lobbyGames(vaultOpen), [vaultOpen]);
   const [shelf, setShelf] = useState<Shelf>('all');
   const [query, setQuery] = useState('');
-  const results = useMemo(() => searchGames(query), [query]);
+  const results = useMemo(() => searchGames(query, vaultOpen), [query, vaultOpen]);
   const searching = query.trim().length > 0;
   const [daily] = useState(() => {
     const rec = loadDaily();
     return { solved: solvedToday(rec), streak: streakOf(rec, dateKey()), n: dailyNumber() };
   });
-  const featured = GAMES.find((g) => g.featured === 'lead')!;
-  const redHerring = GAMES.find((g) => g.id === 'redherring')!;
+  const featured = visibleGames.find((g) => g.featured === 'lead')!;
+  const redHerring = visibleGames.find((g) => g.id === 'redherring')!;
   const [stack, setStack] = useState<GameShelf | null>(null);
   // The folder button that opened the stack gets focus back when it closes.
   const launcher = useRef<HTMLElement | null>(null);
@@ -142,7 +145,7 @@ export function Lobby({ onPick, onCreateRoom, onJoin, onStats, intro, onDailyRh 
           {[{ id: 'all' as Shelf, label: 'See all' }, ...CATEGORIES].map((c) => (
             <button key={c.id} className={`shelf-tab ${shelf === c.id ? 'on' : ''}`} aria-pressed={shelf === c.id} onClick={() => setShelf(c.id)}>
               {c.label}
-              <span className="shelf-count">{c.id === 'all' ? GAMES.length : gamesForShelf(c.id).length}</span>
+              <span className="shelf-count">{c.id === 'all' ? visibleGames.length : lobbyGamesForShelf(c.id, vaultOpen).length}</span>
             </button>
           ))}
         </nav>
@@ -160,7 +163,7 @@ export function Lobby({ onPick, onCreateRoom, onJoin, onStats, intro, onDailyRh 
         <div className="shelves">
           <div className="fans">
             {CATEGORIES.map((c, i) => {
-              const games = gamesForShelf(c.id);
+              const games = lobbyGamesForShelf(c.id, vaultOpen);
               const top = games.slice(0, 4);
               return (
                 <button key={c.id} className={`fan shelf-${c.id}`} style={{ '--i': i } as CSSProperties} onClick={(e) => {
@@ -177,7 +180,7 @@ export function Lobby({ onPick, onCreateRoom, onJoin, onStats, intro, onDailyRh 
                         <Art game={g} />
                       </span>
                     ))}
-                    <Folder cat={c.id} className={`fan-folder ${themeOf(c.id)}`} />
+                    <Folder cat={c.id} className={`fan-folder ${themeOf(c.id, vaultOpen)}`} />
                   </span>
                   <span className="fan-label">
                     <span className="fan-title">
@@ -202,17 +205,32 @@ export function Lobby({ onPick, onCreateRoom, onJoin, onStats, intro, onDailyRh 
             <h2 id="shelf-head">{labelOf(shelf)}</h2>
             <p>{CATEGORIES.find((c) => c.id === shelf)!.blurb}</p>
           </div>
-          <Covers games={gamesForShelf(shelf)} shelf={shelf} onPick={onPick} />
+          <Covers games={lobbyGamesForShelf(shelf, vaultOpen)} shelf={shelf} onPick={onPick} />
         </section>
       )}
-      {stack && <FolderStack cat={stack} onPick={onPick} onClose={closeStack} />}
+      {vaultOpen && (
+        <aside className="vault-banner" aria-label="Vault mode active">
+          <span>Vault unlocked · showing all {visibleGames.length} games ({VAULT_GAMES.length} archived)</span>
+          <button
+            type="button"
+            className="ghost"
+            onClick={() => {
+              try { localStorage.removeItem('allhere.vault'); } catch { /* ignore */ }
+              setVaultOpen(false);
+            }}
+          >
+            Hide vault
+          </button>
+        </aside>
+      )}
+      {stack && <FolderStack cat={stack} vaultOpen={vaultOpen} onPick={onPick} onClose={closeStack} />}
     </main>
   );
 }
 
 /** Folder colours, alternating through the house palette so neighbours never match. */
 const FOLDER: Partial<Record<GameShelf, string>> = { board: 'folder-grey', cards: 'folder-red', dice: 'folder-yellow', trivia: 'folder-grey', brain: 'folder-yellow' };
-const themeOf = (c: GameShelf) => FOLDER[c] ?? gamesForShelf(c)[0]?.theme ?? '';
+const themeOf = (c: GameShelf, vaultOpen = false) => FOLDER[c] ?? lobbyGamesForShelf(c, vaultOpen)[0]?.theme ?? '';
 
 function Folder({ cat, className }: { cat: GameShelf; className: string }) {
   const c = CATEGORIES.find((x) => x.id === cat)!;
@@ -232,9 +250,9 @@ function Folder({ cat, className }: { cat: GameShelf; className: string }) {
  * A Dock-style stack: the games spring out of the folder. Up to five short
  * names fan out in an arc; otherwise they rise in a curving, labelled column.
  */
-function FolderStack({ cat, onPick, onClose }: { cat: GameShelf; onPick: (g: GameInfo) => void; onClose: () => void }) {
+function FolderStack({ cat, vaultOpen, onPick, onClose }: { cat: GameShelf; vaultOpen: boolean; onPick: (g: GameInfo) => void; onClose: () => void }) {
   const c = CATEGORIES.find((x) => x.id === cat)!;
-  const games = gamesForShelf(cat);
+  const games = lobbyGamesForShelf(cat, vaultOpen);
   // The arc suits a few short names; long names read better in the labelled column.
   const arc = games.length <= 5 && games.every((g) => g.name.length <= 10);
   const first = useRef<HTMLButtonElement>(null);

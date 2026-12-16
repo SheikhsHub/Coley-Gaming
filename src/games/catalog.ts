@@ -251,8 +251,54 @@ export const ALL_GAMES: readonly GameInfo[] = [
 /** The games on offer: every game except retired ones. */
 export const GAMES: readonly GameInfo[] = ALL_GAMES.filter((g) => !g.retired);
 
+/** v1.0 flagship roster: 4 daily/habit engines + 6 viral community/team-play engines. */
+export const TOP_10_IDS = [
+  'redherring',
+  'crosswords',
+  'settable',
+  'clockclash',
+  'sketch',
+  'spades',
+  'dominoes',
+  'imposter',
+  'mystery',
+  'ludi',
+] as const;
+
+const TOP_10_SET = new Set<string>(TOP_10_IDS);
+
+export const FLAGSHIP_GAMES: readonly GameInfo[] = GAMES.filter((g) => TOP_10_SET.has(g.id));
+export const VAULT_GAMES: readonly GameInfo[] = GAMES.filter((g) => !TOP_10_SET.has(g.id));
+
+/** Vault mode (?vault=1) unlocks the 15 archived games for owner access without exposing them to default players. */
+export function isVaultEnabled(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('vault') === '1') {
+      localStorage.setItem('allhere.vault', '1');
+      return true;
+    }
+    if (params.get('vault') === '0') {
+      localStorage.removeItem('allhere.vault');
+      return false;
+    }
+    return localStorage.getItem('allhere.vault') === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function lobbyGames(includeVault = false): readonly GameInfo[] {
+  return includeVault ? GAMES : FLAGSHIP_GAMES;
+}
+
 export function gamesForShelf(shelf: GameShelf): readonly GameInfo[] {
   return GAMES.filter((game) => game.category === shelf);
+}
+
+export function lobbyGamesForShelf(shelf: GameShelf, includeVault = false): readonly GameInfo[] {
+  return lobbyGames(includeVault).filter((game) => game.category === shelf);
 }
 
 export function gameById(id: string): GameInfo | undefined {

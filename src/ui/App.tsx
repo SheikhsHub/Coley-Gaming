@@ -20,6 +20,7 @@ import { setShareGame } from './share';
 import { dailyNumber } from '../games/redherring/dailyCore';
 import { StatsSheet } from './Stats';
 import { ConfirmSheet } from './ConfirmSheet';
+import { track } from './analytics';
 import { JoinRoom, RoomEntry, RoomScreen, normaliseCode, roomConfig, savedRoom } from './RoomScreen';
 import { isMuted, play, primeSound, setMuted } from './sound';
 
@@ -126,9 +127,10 @@ export function App() {
       ? `${screen.name}:${screen.game.id}`
       : screen.name;
 
-  // Reset scroll to top on view transitions so opening a game never lands mid-page.
+  // Reset scroll to top and log screen view on view transitions.
   useEffect(() => {
     if (typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+    track('screen_view', { screen: screenKey });
   }, [screenKey]);
 
   // Keep browser history in sync so Back / iOS swipe-back navigates within the app.

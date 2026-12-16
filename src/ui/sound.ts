@@ -16,6 +16,15 @@ const themeOf = (id?: string): SoundTheme | undefined => {
   return SOUND_OF[game.category] ?? (game.category as SoundTheme);
 };
 
+const WIN_NOTES: Record<SoundTheme, readonly number[]> = {
+  board: [262, 330, 392, 523],
+  experienced: [220, 330, 440, 554],
+  cards: [294, 370, 494, 587],
+  dice: [196, 294, 392, 494],
+  brain: [523, 659, 784, 1047],
+  expression: [330, 440, 554, 660],
+};
+
 const MUTE_KEY = 'gamenight.muted';
 let ctx: AudioContext | null = null;
 
@@ -38,24 +47,6 @@ export function setMuted(muted: boolean): void {
 
 let mutedNow = typeof localStorage === 'undefined' ? false : isMuted();
 
-/** One master bus: a compressor and make-up gain, so the sounds can be loud without clipping. */
-let bus: { ctx: AudioContext; node: AudioNode } | null = null;
-function out(a: AudioContext): AudioNode {
-  if (bus?.ctx !== a) {
-    const comp = a.createDynamicsCompressor();
-    comp.threshold.value = -14;
-    comp.knee.value = 12;
-    comp.ratio.value = 6;
-    comp.attack.value = 0.003;
-    comp.release.value = 0.18;
-    const gain = a.createGain();
-    gain.gain.value = 1.6;
-    comp.connect(gain).connect(a.destination);
-    bus = { ctx: a, node: comp };
-  }
-  return bus.node;
-}
-
 function audio(): AudioContext | null {
   if (typeof AudioContext === 'undefined') return null;
   ctx ??= new AudioContext();
@@ -71,7 +62,7 @@ function tone(a: AudioContext, freq: number, start: number, dur: number, type: O
   gain.gain.setValueAtTime(0.0001, start);
   gain.gain.exponentialRampToValueAtTime(peak, start + attack);
   gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-  osc.connect(gain).connect(out(a));
+  osc.connect(gain).connect(a.destination);
   osc.start(start);
   osc.stop(start + dur + 0.02);
 }
@@ -88,7 +79,7 @@ function noise(a: AudioContext, start: number, dur: number): void {
   filter.frequency.exponentialRampToValueAtTime(120, start + dur);
   gain.gain.setValueAtTime(0.6, start);
   src.buffer = buffer;
-  src.connect(filter).connect(gain).connect(out(a));
+  src.connect(filter).connect(gain).connect(a.destination);
   src.start(start);
 }
 
@@ -126,12 +117,21 @@ export function play(name: SoundName, gameId?: string): void {
       tone(a, 70, t, 0.5, 'sine', 0.4);
       break;
     case 'win':
-      // The signature "All Here" win, the same in every game.
-      signatureAt(a, t, true);
+      if (gameId === 'settable') {
+        [294, 370, 440, 587].forEach((f, i) => tone(a, f, t + i * 0.11, i === 3 ? 0.48 : 0.24, 'triangle', 0.09, 0.018));
+        tone(a, 147, t + 0.33, 0.55, 'sine', 0.12, 0.032);
+        break;
+      }
+      if (!theme || theme === 'brain') {
+        WIN_NOTES.brain.forEach((f, i) => tone(a, f, t + i * 0.12, 0.25, 'triangle'));
+        break;
+      }
+      WIN_NOTES[theme].forEach((f, i) => tone(a, f, t + i * 0.115, i === 3 ? 0.54 : 0.29, 'triangle', 0.09, 0.018));
+      tone(a, WIN_NOTES[theme][0]! / 2, t + 0.345, 0.56, 'sine', 0.12, 0.035);
       break;
     case 'good':
-      // Every right answer in the suite sounds the same: the signature.
-      signatureAt(a, t, false);
+      // Every right answer in the suite sounds the same: the bright chime.
+      chimeAt(a, t);
       break;
     case 'close':
       tone(a, 392, t, 0.14, 'sine', 0.10, 0.018);
@@ -177,31 +177,13 @@ export function playChime(): void {
   if (mutedNow || (typeof document !== 'undefined' && document.hidden)) return;
   const a = audio();
   if (!a) return;
-  signatureAt(a, a.currentTime, false);
+  chimeAt(a, a.currentTime);
 }
 
-/**
- * The All Here signature, built in code (no audio files): a bold rising three-note
- * motif, "all - here - now", in a bell-like stack of sine, triangle and square, with a
- * bright shimmer on top. `full` adds a held major chord underneath for wins.
- */
-function signatureAt(a: AudioContext, t: number, full: boolean): void {
-  const notes = [523.25, 659.25, 783.99]; // C5 E5 G5
-  notes.forEach((f, i) => {
-    const at = t + i * 0.12;
-    const len = i === 2 && !full ? 0.5 : 0.2;
-    tone(a, f, at, len, 'triangle', 0.34, 0.004);
-    tone(a, f * 2, at, len * 0.8, 'sine', 0.2, 0.004);
-    tone(a, f, at, len * 0.6, 'square', 0.06, 0.004);
-  });
-  // The top note rings out with a shimmer.
-  tone(a, 1046.5, t + 0.36, full ? 0.9 : 0.55, 'sine', 0.3, 0.006);
-  [2093, 3135.96].forEach((f, i) => tone(a, f, t + 0.38 + i * 0.05, 0.4, 'sine', 0.08, 0.004));
-  if (full) {
-    // A held C major chord and a low root underneath.
-    [523.25, 659.25, 783.99].forEach((f) => tone(a, f, t + 0.36, 1.1, 'triangle', 0.16, 0.02));
-    tone(a, 130.81, t + 0.36, 1.1, 'sine', 0.3, 0.03);
-  }
+function chimeAt(a: AudioContext, t: number): void {
+  [784, 988, 1175, 1568].forEach((f, i) => tone(a, f, t + i * 0.07, i === 3 ? 0.6 : 0.22, 'triangle', 0.09, 0.006));
+  [2349, 3136].forEach((f, i) => tone(a, f, t + 0.26 + i * 0.06, 0.35, 'sine', 0.03, 0.004));
+  tone(a, 392, t + 0.2, 0.5, 'sine', 0.08, 0.02);
 }
 
 /** A light tick each second in the last ten seconds of a Dine-In Dash; brighter in the last three. */

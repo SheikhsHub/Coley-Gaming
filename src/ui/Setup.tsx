@@ -63,8 +63,7 @@ export function Setup({
   const [controllers, setControllers] = useState<ControllerChoice[]>(() =>
     Array.from({ length: game.maxPlayers }, (_, i) => (i === 0 ? 'human' : 'simple')),
   );
-  // Off by default so a beginner is never rushed; switch it on for a clock.
-  const [timerOn, setTimerOn] = useState(false);
+  const [timerOn, setTimerOn] = useState(true);
   const [variant, setVariant] = useState(game.variants?.[0]?.id);
   const [wordText, setWordText] = useState('');
   const [settings, setSettings] = useState<Record<string, string>>(() =>

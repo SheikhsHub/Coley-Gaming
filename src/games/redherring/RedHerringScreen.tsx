@@ -206,13 +206,6 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
             Red <b>Herring</b>
           </span>
         </div>
-        <div className="rh-actions">
-          <button className="rh-icon rh-pill" onClick={() => setModal('archive')} aria-label={`All puzzles, ${RH_PUZZLES.length} puzzles`}>
-            <Glyph id="grid" size={14} />
-            <span>{RH_PUZZLES.length}</span>
-          </button>
-
-        </div>
       </header>
 
       <div className="rh-main">
@@ -221,6 +214,11 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
           {/* The title is the payoff: only the finished screen shows it. */}
           <span className="rh-title">{over ? puzzle.title : isDaily && daily ? `Daily #${daily.n}` : ''}</span>
           <span className={`rh-level l${puzzle.level}`}>{LEVELS[puzzle.level]}</span>
+          {/* Out of the top bar, where the floating How to play button sat over it; labelled so the number explains itself. */}
+          <button className="rh-icon rh-pill rh-list" onClick={() => setModal('archive')} aria-label={`All puzzles: ${RH_PUZZLES.length}`}>
+            <Glyph id="grid" size={14} />
+            <span>{RH_PUZZLES.length} puzzles</span>
+          </button>
         </div>
 
         <div className="rh-bar">

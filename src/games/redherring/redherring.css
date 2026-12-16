@@ -194,7 +194,10 @@
 .rh-result .result-panel, .rh-result section { color: var(--h-ink, #25242a); }
 
 /* The app's shared "?" and sound buttons float at the top right: leave them room, and dress them for the dark board. */
-.rh-top { padding-right: 104px; }
+/* Room for the floating How to play pill (about 110px) and the sound button. */
+.rh-top { padding-right: 172px; }
+.rh-top .rh-brand { overflow: hidden; }
+.rh-meta .rh-list { margin-left: auto; flex: none; height: 28px; font-size: 0.75rem; }
 html body:has(.rh-page) .mute { background: transparent; color: #f4f0e6; border-color: #2a2f3b; box-shadow: none; }
 html body:has(.rh-page) .mute.rules-btn { color: #e54b4d; border-color: #d9383a; }
 

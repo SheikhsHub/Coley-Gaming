@@ -11140,7 +11140,7 @@ var RH_PUZZLES = [...[
 				"words": [
 					"BOLT",
 					"LATCH",
-					"HASP",
+					"CHAIN",
 					"PADLOCK"
 				]
 			}
@@ -11205,12 +11205,12 @@ var RH_PUZZLES = [...[
 				"s": ["Flash", "Hardware"],
 				"e": [
 					"LATCH",
-					"HASP",
+					"CHAIN",
 					"PADLOCK"
 				]
 			},
 			{ "w": "LATCH" },
-			{ "w": "HASP" },
+			{ "w": "CHAIN" },
 			{ "w": "PADLOCK" }
 		]
 	},
@@ -11353,7 +11353,7 @@ var RH_PUZZLES = [...[
 					"CREEK",
 					"BAY",
 					"LAGOON",
-					"FJORD"
+					"POND"
 				]
 			}
 		],
@@ -11414,7 +11414,7 @@ var RH_PUZZLES = [...[
 			{ "w": "CREEK" },
 			{ "w": "BAY" },
 			{ "w": "LAGOON" },
-			{ "w": "FJORD" }
+			{ "w": "POND" }
 		]
 	},
 	{
@@ -11437,14 +11437,14 @@ var RH_PUZZLES = [...[
 					"DRIVER",
 					"WEDGE",
 					"PUTTER",
-					"HYBRID"
+					"WOOD"
 				]
 			},
 			{
 				"title": "Journalism Terms",
 				"words": [
 					"SCOOP",
-					"BYLINE",
+					"HEADLINE",
 					"SOURCE",
 					"PRESS"
 				]
@@ -11467,7 +11467,7 @@ var RH_PUZZLES = [...[
 				"WEDGE",
 				"PUTTER"
 			],
-			"why": "IRON is needed in Periodic Elements alongside Lead, Neon, and Gold. HYBRID completes the Golf Clubs link!"
+			"why": "IRON is needed in Periodic Elements alongside Lead, Neon, and Gold. WOOD completes the Golf Clubs link!"
 		}],
 		"tiles": [
 			{
@@ -11497,9 +11497,9 @@ var RH_PUZZLES = [...[
 			{ "w": "DRIVER" },
 			{ "w": "WEDGE" },
 			{ "w": "PUTTER" },
-			{ "w": "HYBRID" },
+			{ "w": "WOOD" },
 			{ "w": "SCOOP" },
-			{ "w": "BYLINE" },
+			{ "w": "HEADLINE" },
 			{ "w": "SOURCE" },
 			{
 				"w": "PRESS",
@@ -11507,7 +11507,7 @@ var RH_PUZZLES = [...[
 				"s": ["Flatten", "Media"],
 				"e": [
 					"SCOOP",
-					"BYLINE",
+					"HEADLINE",
 					"SOURCE"
 				]
 			},
@@ -11532,12 +11532,12 @@ var RH_PUZZLES = [...[
 				]
 			},
 			{
-				"title": "Sales & Startup",
+				"title": "Music Words",
 				"words": [
-					"DECK",
-					"SEED",
-					"ANGEL",
-					"EXIT"
+					"NOTE",
+					"TUNE",
+					"BEAT",
+					"CHORD"
 				]
 			},
 			{
@@ -11560,44 +11560,35 @@ var RH_PUZZLES = [...[
 			}
 		],
 		"baits": [{
-			"title": "Startup Fundraising",
+			"title": "Sound of Music",
 			"words": [
 				"PITCH",
-				"DECK",
-				"SEED",
-				"ANGEL"
+				"NOTE",
+				"TUNE",
+				"BEAT"
 			],
-			"why": "PITCH belongs to Baseball (Pitch, Bunt, Steal, Slide), while EXIT completes the Startup Fundraising link!"
+			"why": "PITCH belongs to Baseball (Pitch, Bunt, Steal, Slide), while CHORD completes the Music Words link!"
 		}],
 		"tiles": [
 			{
 				"w": "PITCH",
-				"g": ["chart", "target"],
-				"s": ["Startup", "Baseball"],
+				"g": ["music", "target"],
+				"s": ["Music", "Baseball"],
 				"e": [
 					"BUNT",
 					"STEAL",
 					"SLIDE",
-					"DECK",
-					"SEED"
+					"NOTE",
+					"TUNE"
 				]
 			},
 			{ "w": "BUNT" },
 			{ "w": "STEAL" },
 			{ "w": "SLIDE" },
-			{
-				"w": "DECK",
-				"g": ["cards", "chart"],
-				"s": ["Cards", "Slides"],
-				"e": [
-					"SEED",
-					"ANGEL",
-					"EXIT"
-				]
-			},
-			{ "w": "SEED" },
-			{ "w": "ANGEL" },
-			{ "w": "EXIT" },
+			{ "w": "NOTE" },
+			{ "w": "TUNE" },
+			{ "w": "BEAT" },
+			{ "w": "CHORD" },
 			{ "w": "TENT" },
 			{ "w": "LANTERN" },
 			{ "w": "TARP" },
@@ -11632,12 +11623,12 @@ var RH_PUZZLES = [...[
 				]
 			},
 			{
-				"title": "Planets & Moons",
+				"title": "Planets",
 				"words": [
 					"MARS",
 					"VENUS",
-					"TITAN",
-					"EUROPA"
+					"EARTH",
+					"MERCURY"
 				]
 			},
 			{
@@ -11665,9 +11656,9 @@ var RH_PUZZLES = [...[
 				"SATURN",
 				"MARS",
 				"VENUS",
-				"TITAN"
+				"EARTH"
 			],
-			"why": "SATURN is the anchor for 'Things with Rings' (Saturn, Boxing, Tree, Onion). EUROPA joins Mars, Venus, and Titan."
+			"why": "SATURN is the anchor for 'Things with Rings' (Saturn, Boxing, Tree, Onion). MERCURY joins Mars, Venus, and Earth."
 		}],
 		"tiles": [
 			{
@@ -11696,8 +11687,8 @@ var RH_PUZZLES = [...[
 			},
 			{ "w": "MARS" },
 			{ "w": "VENUS" },
-			{ "w": "TITAN" },
-			{ "w": "EUROPA" },
+			{ "w": "EARTH" },
+			{ "w": "MERCURY" },
 			{
 				"w": "DICE",
 				"g": ["dice", "knife"],
@@ -11742,12 +11733,12 @@ var RH_PUZZLES = [...[
 				]
 			},
 			{
-				"title": "Royal Retinue",
+				"title": "Castle Staff",
 				"words": [
 					"JESTER",
 					"PAGE",
-					"HERALD",
-					"SQUIRE"
+					"KNIGHT",
+					"GUARD"
 				]
 			},
 			{
@@ -11806,13 +11797,13 @@ var RH_PUZZLES = [...[
 				"s": ["Paper", "Attendant"],
 				"e": [
 					"JESTER",
-					"HERALD",
-					"SQUIRE",
+					"KNIGHT",
+					"GUARD",
 					"SPINE"
 				]
 			},
-			{ "w": "HERALD" },
-			{ "w": "SQUIRE" },
+			{ "w": "KNIGHT" },
+			{ "w": "GUARD" },
 			{ "w": "SPINE" },
 			{ "w": "INDEX" },
 			{ "w": "COVER" },
@@ -11825,12 +11816,12 @@ var RH_PUZZLES = [...[
 		"level": 1,
 		"links": [
 			{
-				"title": "Electrical Units & Terms",
+				"title": "Electricity",
 				"words": [
 					"VOLT",
 					"AMP",
 					"WATT",
-					"OHM"
+					"PLUG"
 				]
 			},
 			{
@@ -11862,20 +11853,20 @@ var RH_PUZZLES = [...[
 			}
 		],
 		"baits": [{
-			"title": "Electricity",
+			"title": "Power Words",
 			"words": [
 				"CURRENT",
 				"VOLT",
 				"AMP",
 				"WATT"
 			],
-			"why": "CURRENT is Ocean Current (with Tide, Swell, Drift). OHM completes the Electrical Units."
+			"why": "CURRENT is Ocean Current (with Tide, Swell, Drift). PLUG completes Electricity."
 		}],
 		"tiles": [
 			{ "w": "VOLT" },
 			{ "w": "AMP" },
 			{ "w": "WATT" },
-			{ "w": "OHM" },
+			{ "w": "PLUG" },
 			{
 				"w": "CURRENT",
 				"g": ["bolt", "wave"],
@@ -11921,8 +11912,8 @@ var RH_PUZZLES = [...[
 				"words": [
 					"MINT",
 					"STAMP",
-					"ALLOY",
-					"DIE"
+					"METAL",
+					"MOLD"
 				]
 			},
 			{
@@ -11935,12 +11926,12 @@ var RH_PUZZLES = [...[
 				]
 			},
 			{
-				"title": "Wise & Prudent",
+				"title": "Clever",
 				"words": [
-					"ASTUTE",
+					"WISE",
 					"SHREWD",
 					"KEEN",
-					"CANNY"
+					"SMART"
 				]
 			},
 			{
@@ -11961,7 +11952,7 @@ var RH_PUZZLES = [...[
 				"THYME",
 				"SAGE"
 			],
-			"why": "MINT is Coin Mint (Mint, Stamp, Alloy, Die), and DILL completes the Herbs link!"
+			"why": "MINT is Coin Mint (Mint, Stamp, Metal, Mold), and DILL completes the Herbs link!"
 		}],
 		"tiles": [
 			{
@@ -11970,8 +11961,8 @@ var RH_PUZZLES = [...[
 				"s": ["Herb", "Coinage"],
 				"e": [
 					"STAMP",
-					"ALLOY",
-					"DIE",
+					"METAL",
+					"MOLD",
 					"BASIL",
 					"THYME"
 				]
@@ -11982,13 +11973,13 @@ var RH_PUZZLES = [...[
 				"s": ["Postage", "Press"],
 				"e": [
 					"MINT",
-					"ALLOY",
-					"DIE",
+					"METAL",
+					"MOLD",
 					"PARCEL"
 				]
 			},
-			{ "w": "ALLOY" },
-			{ "w": "DIE" },
+			{ "w": "METAL" },
+			{ "w": "MOLD" },
 			{ "w": "BASIL" },
 			{ "w": "THYME" },
 			{
@@ -11999,14 +11990,14 @@ var RH_PUZZLES = [...[
 					"BASIL",
 					"THYME",
 					"DILL",
-					"ASTUTE"
+					"WISE"
 				]
 			},
 			{ "w": "DILL" },
-			{ "w": "ASTUTE" },
+			{ "w": "WISE" },
 			{ "w": "SHREWD" },
 			{ "w": "KEEN" },
-			{ "w": "CANNY" },
+			{ "w": "SMART" },
 			{ "w": "PARCEL" },
 			{ "w": "SEAL" },
 			{ "w": "ENVELOPE" },

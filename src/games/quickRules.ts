@@ -151,23 +151,18 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
     {
       title: 'Rules',
       items: [
-        'Sort all sixteen words into four hidden Links of four. Pick four, then Commit Link.',
-        'Words with an icon have two meanings. Pick one and it flips to its other meaning; every word it pulls on flips too.',
-        'One tempting four is a Red Herring that crosses two Links. Fall for it and you see why it fooled you.',
-        'You have four Assumptions. Each wrong four costs one; the same wrong four twice only costs once.',
+        'Find four groups of four words. Pick four and tap Submit.',
+        'A wrong guess is a mistake. Four mistakes and the game is over.',
+        'Each group you find earns a Reveal. Use it on a word to see if it has a second meaning.',
       ],
     },
     {
-      title: 'Table mode',
-      items: [
-        'Everyone gets the same board on their own phone. Your picks and Links stay private; the others see only how many Links you have solved and how many Assumptions you have left.',
-        'First to solve all four Links wins. If no one does, the most Links wins, then the most Assumptions left.',
-        'When the round ends, everyone sees who fell for the Red Herring. The host picks one level for the room: Apprentice, Tactician or Grandmaster. There is no clock.',
-      ],
+      title: 'Playing together',
+      items: ['Everyone gets the same board. First to find all four groups wins.'],
     },
     {
       title: 'Tips',
-      items: ['When a word fits two Links, find which Link can’t be finished without it.'],
+      items: ['Watch for a word that fits two groups. Only one is right.'],
     },
   ],
   crosswords: [

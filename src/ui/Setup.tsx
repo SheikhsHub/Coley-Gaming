@@ -118,7 +118,7 @@ export function Setup({
 
       {onEasy && (
         <button className="howto" onClick={onEasy}>
-          <span aria-hidden>🧩</span> Easy mode: Hidden Link <span className="howto-sub">The gentler way into Red Herring</span>
+          <span aria-hidden>🧩</span> Easy mode: Hidden Link <span className="howto-sub">An easier word puzzle to start with</span>
         </button>
       )}
 

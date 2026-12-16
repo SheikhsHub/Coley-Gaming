@@ -11008,12 +11008,12 @@ var RH_PUZZLES = [...[
 				]
 			},
 			{
-				"title": "Marsh & Wading Birds",
+				"title": "Birds",
 				"words": [
 					"HERON",
 					"STORK",
-					"IBIS",
-					"EGRET"
+					"ROBIN",
+					"EAGLE"
 				]
 			},
 			{
@@ -11036,14 +11036,14 @@ var RH_PUZZLES = [...[
 			}
 		],
 		"baits": [{
-			"title": "Long-Legged Birds",
+			"title": "Birds",
 			"words": [
 				"CRANE",
 				"HERON",
 				"STORK",
-				"IBIS"
+				"ROBIN"
 			],
-			"why": "CRANE looks like a bird alongside Heron, Stork, and Ibis—but locking CRANE as a bird leaves Heavy Construction (Dozer, Hoist, Rig) unsolvable without it."
+			"why": "CRANE looks like a bird alongside Heron, Stork, and Robin—but locking CRANE as a bird leaves Heavy Construction (Dozer, Hoist, Rig) unsolvable without it."
 		}],
 		"tiles": [
 			{
@@ -11063,8 +11063,8 @@ var RH_PUZZLES = [...[
 			{ "w": "RIG" },
 			{ "w": "HERON" },
 			{ "w": "STORK" },
-			{ "w": "IBIS" },
-			{ "w": "EGRET" },
+			{ "w": "ROBIN" },
+			{ "w": "EAGLE" },
 			{
 				"w": "SPADE",
 				"g": ["shovel", "spade"],
@@ -56505,7 +56505,7 @@ var ALL_GAMES = [
 		id: "redherring",
 		category: "brain",
 		name: "Red Herring",
-		tagline: "Sixteen words, four Links, one trap. Solo, or race the table.",
+		tagline: "Sixteen words, four groups, one trap. Play alone or together.",
 		minPlayers: 1,
 		maxPlayers: 4,
 		theme: "theme-redherring",
@@ -56516,8 +56516,8 @@ var ALL_GAMES = [
 		privateHands: true,
 		settings: [{
 			id: "level",
-			label: "Table level",
-			hint: "Everyone at the table plays the same board. First to solve all four Links wins; then most Links, then most Assumptions left.",
+			label: "Level",
+			hint: "Everyone plays the same board. First to find all four groups wins.",
 			options: [
 				{
 					id: "apprentice",

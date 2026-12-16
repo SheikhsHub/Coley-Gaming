@@ -66,11 +66,11 @@ export function RedHerringTableScreen({
   useEffect(() => {
     const n = mine.note;
     if (!n) return;
-    if (n.kind === 'link') setNote({ tone: 'good', title: 'Link locked', text: puzzle.links[n.link]!.title });
-    else if (n.kind === 'bait') setNote({ tone: 'trap', title: `Red Herring, ${puzzle.baits[n.bait]!.title}`, text: puzzle.baits[n.bait]!.why });
-    else if (n.kind === 'close') setNote({ tone: 'info', title: 'Three of these share a Link', text: 'One word belongs somewhere else.' });
-    else if (n.kind === 'repeat') setNote({ tone: 'info', title: 'Already tried', text: 'That four didn’t cost you again.' });
-    else setNote({ tone: 'info', title: 'False assumption', text: 'Those four don’t form a Link.' });
+    if (n.kind === 'link') setNote({ tone: 'good', title: 'Group found', text: puzzle.links[n.link]!.title });
+    else if (n.kind === 'bait') setNote({ tone: 'trap', title: `Trap: ${puzzle.baits[n.bait]!.title}`, text: puzzle.baits[n.bait]!.why });
+    else if (n.kind === 'close') setNote({ tone: 'info', title: 'So close', text: 'Three of these words go together. One does not.' });
+    else if (n.kind === 'repeat') setNote({ tone: 'info', title: 'Already tried', text: 'You tried these four before. No mistake counted.' });
+    else setNote({ tone: 'info', title: 'Not a group', text: 'These four do not go together. That is one mistake.' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mine.moves]);
 
@@ -78,10 +78,10 @@ export function RedHerringTableScreen({
     if (over || actor === null) return;
     if (revealing) {
       setRevealing(false);
-      if (used.includes(w) || reveals < 1) return void setNote({ tone: 'info', title: 'Already checked', text: 'That word has been revealed. No reveal was spent.' });
+      if (used.includes(w) || reveals < 1) return void setNote({ tone: 'info', title: 'Already used', text: 'You already used a Reveal on that word.' });
       setUsed((u) => [...u, w]);
       const two = !!secondMeaning(tiles.get(w)!);
-      setNote(two ? { tone: 'info', title: 'Two meanings', text: 'The tile shows its second one.' } : { tone: 'info', title: 'One meaning', text: 'This word has no second meaning. The reveal is used up.' });
+      setNote(two ? { tone: 'info', title: 'Two meanings', text: 'The tile now shows its second meaning.' } : { tone: 'info', title: 'One meaning', text: 'This word has only one meaning. That Reveal is used up.' });
       return;
     }
     setPicked((cur) => (cur.includes(w) ? cur.filter((x) => x !== w) : cur.length < 4 ? [...cur, w] : cur));
@@ -93,15 +93,15 @@ export function RedHerringTableScreen({
 
   // No Links, words or baits: only who won and how far everyone got.
   const winners = game.session.status.kind === 'won' ? game.session.status.winners : [];
-  const shareText = `Red Herring at the table: ${winners.map((w) => names[w]).join(' & ') || 'nobody'} won.\n${profiles.map((pr, i) => `${pr.name} ${s.boards[i]!.solved.length}/${LINKS_TO_WIN} Links`).join(' · ')}`;
+  const shareText = `Red Herring at the table: ${winners.map((w) => names[w]).join(' & ') || 'nobody'} won.\n${profiles.map((pr, i) => `${pr.name} ${s.boards[i]!.solved.length}/${LINKS_TO_WIN} groups`).join(' · ')}`;
 
   const line = over
     ? 'Round over'
     : actor !== null
-      ? 'Find a Link'
+      ? 'Find a group'
       : mine.solved.length >= LINKS_TO_WIN
-        ? 'All four Links! Waiting for the others.'
-        : 'Out of Assumptions. Watch the rest.';
+        ? 'You found all four groups! Waiting for the others.'
+        : 'Out of mistakes. Watch the others finish.';
 
   return (
     <main className="rh-page rh-family rh-table">
@@ -117,7 +117,7 @@ export function RedHerringTableScreen({
             Red <b>Herring</b>
           </span>
         </div>
-        <span className="rh-mode">Table</span>
+        <span className="rh-mode">Together</span>
       </header>
 
       <div className="rh-main">
@@ -136,12 +136,12 @@ export function RedHerringTableScreen({
                 <span className="rh-pscore">
                   {b.solved.length}/{LINKS_TO_WIN}
                 </span>
-                <span className="rh-prog" role="img" aria-label={`${b.solved.length} of ${LINKS_TO_WIN} Links solved`}>
+                <span className="rh-prog" role="img" aria-label={`${b.solved.length} of ${LINKS_TO_WIN} groups found`}>
                   {Array.from({ length: LINKS_TO_WIN }, (_, k) => (
                     <i key={k} className={k < b.solved.length ? 'on' : ''} />
                   ))}
                 </span>
-                <span className="rh-pips small" aria-label={`${b.left} of ${MAX_ASSUMPTIONS} Assumptions left`}>
+                <span className="rh-pips small" aria-label={`${b.left} of ${MAX_ASSUMPTIONS} mistakes left`}>
                   {Array.from({ length: MAX_ASSUMPTIONS }, (_, k) => (
                     <i key={k} className={k < b.left ? '' : 'spent'} />
                   ))}
@@ -180,7 +180,7 @@ export function RedHerringTableScreen({
                 <div key={i} className={`rh-link t${i + 1} ${mine.solved.includes(i) ? '' : 'missed'}`}>
                   <b>{l.title}</b>
                   <span>{l.words.join(' · ')}</span>
-                  <small>{mine.solved.includes(i) ? 'You solved it' : 'Shown at the end'}</small>
+                  <small>{mine.solved.includes(i) ? 'You found it' : 'Not found'}</small>
                 </div>
               ))
             : mine.solved.map((link) => {
@@ -221,30 +221,30 @@ export function RedHerringTableScreen({
               Reveal <span className="rh-count">{reveals}</span>
             </button>
             <button className="rh-btn" disabled={!picked.length} onClick={() => setPicked([])}>
-              Deselect
+              Clear
             </button>
             <button className="rh-btn rh-primary" disabled={actor === null || picked.length !== 4} onClick={commit}>
-              Commit Link <span className="rh-count">{picked.length}/4</span>
+              Submit <span className="rh-count">{picked.length}/4</span>
             </button>
           </div>
         )}
 
         <div className="rh-result">
           <ResultPanel shareText={shareText} status={game.session.status} profiles={profiles} onAgain={game.restart ? () => game.restart?.() : undefined} onExit={onExit}>
-            <p className="result-sub">{profiles.map((pr, i) => `${pr.name} ${s.boards[i]!.solved.length}/${LINKS_TO_WIN} Links · ${s.boards[i]!.left} left`).join(' · ')}</p>
+            <p className="result-sub">{profiles.map((pr, i) => `${pr.name} ${s.boards[i]!.solved.length}/${LINKS_TO_WIN} groups · ${s.boards[i]!.left} mistakes left`).join(' · ')}</p>
           </ResultPanel>
         </div>
 
         {over && (
-          <section className="rh-reveal" aria-label="Who fell for the Red Herring">
-            <h3>Who fell for the Red Herring</h3>
+          <section className="rh-reveal" aria-label="Who fell for the trap">
+            <h3>Who fell for the trap</h3>
             <ul>
               {profiles.map((pr, i) => {
                 const fell = s.boards[i]!.fell;
                 return (
                   <li key={i} className={fell.length ? 'fell' : 'clear'} style={{ '--seat': colourHex(pr.colour) } as CSSProperties}>
                     <b>{names[i]}</b>
-                    <span>{fell.length ? `fell for ${fell.map((k) => puzzle.baits[k]!.title).join(' and ')}` : 'saw through it'}</span>
+                    <span>{fell.length ? `fell for ${fell.map((k) => puzzle.baits[k]!.title).join(' and ')}` : 'did not fall for it'}</span>
                   </li>
                 );
               })}

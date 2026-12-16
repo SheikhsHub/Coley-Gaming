@@ -111,10 +111,10 @@ describe('Red Herring play', () => {
     s = commit(s, p.links[0]!.words).state;
     expect(revealsLeft(s)).toBe(1);
     // A plain word: nothing flips and the reveal is used up.
-    const plain = reveal(s, 'IBIS')!;
+    const plain = reveal(s, 'ROBIN')!;
     expect(plain.flipped).toBe(false);
     expect(revealsLeft(plain.state)).toBe(0);
-    expect(plain.state.used).toEqual(['IBIS']);
+    expect(plain.state.used).toEqual(['ROBIN']);
     expect(plain.state.order).toEqual(s.order);
     // A two-meaning word flips, and the same word cannot be spent on twice.
     s = commit(s, p.links[1]!.words).state;

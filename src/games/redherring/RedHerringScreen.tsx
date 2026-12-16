@@ -141,9 +141,9 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
     if (revealing) {
       setRevealing(false);
       const r = reveal(s, w);
-      if (!r) return void setBanner({ tone: 'info', title: 'Already checked', text: 'That word has been revealed. No reveal was spent.' });
+      if (!r) return void setBanner({ tone: 'info', title: 'Already used', text: 'You already used a Reveal on that word.' });
       setS(r.state);
-      setBanner(r.flipped ? { tone: 'info', title: 'Two meanings', text: 'The tile shows its second one.' } : { tone: 'info', title: 'One meaning', text: 'This word has no second meaning. The reveal is used up.' });
+      setBanner(r.flipped ? { tone: 'info', title: 'Two meanings', text: 'The tile now shows its second meaning.' } : { tone: 'info', title: 'One meaning', text: 'This word has only one meaning. That Reveal is used up.' });
       return;
     }
     setPicked((cur) => (cur.includes(w) ? cur.filter((x) => x !== w) : cur.length < 4 ? [...cur, w] : cur));
@@ -152,17 +152,17 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
   const say = (v: Verdict): Banner => {
     switch (v.kind) {
       case 'link':
-        return { tone: 'good', title: 'Link locked', text: puzzle.links[v.link]!.title };
+        return { tone: 'good', title: 'Group found', text: puzzle.links[v.link]!.title };
       case 'bait': {
         const b = puzzle.baits[v.bait]!;
-        return { tone: 'trap', title: `Red Herring: ${b.title}`, text: b.why };
+        return { tone: 'trap', title: `Trap: ${b.title}`, text: b.why };
       }
       case 'close':
-        return { tone: 'info', title: 'Three of these share a Link', text: 'One word belongs somewhere else.' };
+        return { tone: 'info', title: 'So close', text: 'Three of these words go together. One does not.' };
       case 'repeat':
-        return { tone: 'info', title: 'Already tried', text: 'That four didn’t cost you again.' };
+        return { tone: 'info', title: 'Already tried', text: 'You tried these four before. No mistake counted.' };
       default:
-        return { tone: 'info', title: 'False assumption', text: 'Those four don’t form a Link.' };
+        return { tone: 'info', title: 'Not a group', text: 'These four do not go together. That is one mistake.' };
     }
   };
 
@@ -207,7 +207,7 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
           </span>
         </div>
         <div className="rh-actions">
-          <button className="rh-icon rh-pill" onClick={() => setModal('archive')} aria-label={`Puzzle archive, ${RH_PUZZLES.length} puzzles`}>
+          <button className="rh-icon rh-pill" onClick={() => setModal('archive')} aria-label={`All puzzles, ${RH_PUZZLES.length} puzzles`}>
             <Glyph id="grid" size={14} />
             <span>{RH_PUZZLES.length}</span>
           </button>
@@ -285,14 +285,14 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
             <button className="rh-btn" onClick={() => { tone('click'); setS(reshuffle(s, Math.random)); }}>
               Shuffle
             </button>
-            <button className={`rh-btn ${revealing ? 'armed' : ''}`} aria-pressed={revealing} disabled={reveals < 1 && !revealing} onClick={() => { setRevealing((r) => !r); setBanner(revealing ? null : { tone: 'info', title: 'Reveal', text: 'Tap a word to check for a second meaning.' }); }}>
+            <button className={`rh-btn ${revealing ? 'armed' : ''}`} aria-pressed={revealing} disabled={reveals < 1 && !revealing} onClick={() => { setRevealing((r) => !r); setBanner(revealing ? null : { tone: 'info', title: 'Reveal', text: 'Tap a word to see if it has a second meaning.' }); }}>
               Reveal <span className="rh-count">{reveals}</span>
             </button>
             <button className="rh-btn" disabled={!picked.length} onClick={() => setPicked([])}>
-              Deselect
+              Clear
             </button>
             <button className="rh-btn rh-primary" disabled={picked.length !== 4} onClick={onCommit}>
-              Commit Link <span className="rh-count">{picked.length}/4</span>
+              Submit <span className="rh-count">{picked.length}/4</span>
             </button>
           </div>
         ) : (
@@ -325,7 +325,7 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
             {modal === 'archive' && (
               <>
                 <div className="rh-modalhead">
-                  <h2 id="rh-modal-title">Puzzle archive</h2>
+                  <h2 id="rh-modal-title">All puzzles</h2>
                   <button className="rh-close" onClick={() => setModal(null)} aria-label="Close">
                     ×
                   </button>
@@ -344,7 +344,7 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
                           <button key={p.id} className={`rh-item ${i === s.p ? 'on' : ''}`} onClick={() => open(i)}>
                             <span className="rh-id">{p.id}</span>
                             <b>{r ? p.title : 'Not played yet'}</b>
-                            <span className={`rh-res ${r?.result ?? ''}`}>{r ? (r.result === 'won' ? `Solved · ${r.left} left` : 'Missed') : 'New'}</span>
+                            <span className={`rh-res ${r?.result ?? ''}`}>{r ? (r.result === 'won' ? `Solved · ${r.left} mistakes left` : 'Missed') : 'New'}</span>
                           </button>
                         );
                       })}
@@ -355,7 +355,7 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
             {modal === 'end' && (
               <>
                 <div className="rh-modalhead">
-                  <h2 id="rh-modal-title">{s.status === 'won' ? 'Puzzle untangled' : 'Out of mistakes'}</h2>
+                  <h2 id="rh-modal-title">{s.status === 'won' ? 'You solved it!' : 'Out of mistakes'}</h2>
                   <button className="rh-close" onClick={() => setModal(null)} aria-label="Close">
                     ×
                   </button>
@@ -363,7 +363,7 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
                 <p className="rh-sub">
                   {s.status === 'won'
                     ? `You solved “${puzzle.title}” with ${s.left} of ${MAX_ASSUMPTIONS} mistakes left.`
-                    : `Here is how “${puzzle.title}” was tangled.`}
+                    : `Here are the groups in “${puzzle.title}”.`}
                   {isDaily && s.status === 'won' && streak > 0 ? ` ${streak}-day streak.` : ''}
                 </p>
                 {puzzle.baits.map((b) => (

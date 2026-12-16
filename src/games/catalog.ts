@@ -149,9 +149,9 @@ export const ALL_GAMES: readonly GameInfo[] = [
         { id: 'work-from-home', label: 'Work From Home', group: 'Grandmaster' },
       ] },
     ] },
-  { id: 'redherring', category: 'brain', name: 'Red Herring', tagline: 'Sixteen words, four Links, one trap. Solo, or race the table.', minPlayers: 1, maxPlayers: 4, theme: 'theme-redherring', turnSeconds: 90, ready: true, featured: 'second', selfPaced: true, privateHands: true,
+  { id: 'redherring', category: 'brain', name: 'Red Herring', tagline: 'Sixteen words, four groups, one trap. Play alone or together.', minPlayers: 1, maxPlayers: 4, theme: 'theme-redherring', turnSeconds: 90, ready: true, featured: 'second', selfPaced: true, privateHands: true,
     settings: [
-      { id: 'level', label: 'Table level', hint: 'Everyone at the table plays the same board. First to solve all four Links wins; then most Links, then most Assumptions left.', options: [
+      { id: 'level', label: 'Level', hint: 'Everyone plays the same board. First to find all four groups wins.', options: [
         { id: 'apprentice', label: 'Apprentice' },
         { id: 'tactician', label: 'Tactician' },
         { id: 'grandmaster', label: 'Grandmaster' },

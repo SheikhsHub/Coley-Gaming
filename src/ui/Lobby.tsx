@@ -54,7 +54,13 @@ export function Lobby({ onPick, onCreateRoom, onJoin, onStats, intro, onDailyRh 
               <Players game={featured} />
             </button>
             <button className={`daily-row daily-row-rh ${daily.solved ? 'solved' : ''}`} onClick={() => (onDailyRh ?? (() => onPick(redHerring)))()}>
-              <span className="daily-link-art" aria-hidden="true">{[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => <i key={i} />)}</span>
+              <span className="rh-daily-mark" aria-hidden="true">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M2 12s4-6 10-6 8 6 10 6-4 6-10 6-10-6-10-6Z" />
+                  <circle cx="15" cy="11" r="1.4" fill="currentColor" />
+                  <path d="M22 8l-3 4 3 4" />
+                </svg>
+              </span>
               <span className="daily-row-text">
                 <span className="daily-row-label">Daily puzzle · #{daily.n}</span>
                 <strong className="daily-row-title">{redHerring.name}</strong>

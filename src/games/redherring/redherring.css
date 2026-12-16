@@ -209,3 +209,14 @@ html body:has(.rh-page) .mute.rules-btn { color: #e54b4d; border-color: #d9383a;
 .rh-reveal li { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; padding: 8px 10px; border-radius: 12px; background: var(--rh-surface); border: 1px solid var(--rh-line); border-left: 4px solid var(--seat, var(--rh-muted)); }
 .rh-reveal li.fell span { color: var(--rh-crimson-hi); font-weight: 700; }
 .rh-reveal li.clear span { color: var(--rh-muted); }
+
+/* Dark mode only, whatever the phone's theme. */
+html:has(.rh-page), body:has(.rh-page) { color-scheme: dark; background: #0f1115; }
+.rh-page { color-scheme: dark; }
+
+/* No dead space: the page fills the screen. Tiles grow to use the height; the controls sit above the bottom edge. */
+.rh-page { display: flex; flex-direction: column; min-height: 100dvh; padding-bottom: 0; }
+.rh-main { width: 100%; flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.rh-main > .rh-grid { flex: 1 1 auto; grid-auto-rows: minmax(64px, 1fr); }
+.rh-main > .rh-controls { margin-top: auto; padding: 4px 0 calc(12px + env(safe-area-inset-bottom)); }
+.rh-main > .rh-result:empty { display: none; }

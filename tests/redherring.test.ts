@@ -10,9 +10,9 @@ const at = (id: string) => RH_PUZZLES.findIndex((p) => p.id === id);
 
 describe('Red Herring puzzles', () => {
   it('has thirty boards, ten per tier', () => {
-    expect(RH_PUZZLES).toHaveLength(30);
-    for (const lv of [1, 2, 3]) expect(RH_PUZZLES.filter((p) => p.level === lv)).toHaveLength(10);
-    expect(new Set(RH_PUZZLES.map((p) => p.id)).size).toBe(30);
+    expect(RH_PUZZLES).toHaveLength(90);
+    for (const lv of [1, 2, 3]) expect(RH_PUZZLES.filter((p) => p.level === lv)).toHaveLength(30);
+    expect(new Set(RH_PUZZLES.map((p) => p.id)).size).toBe(90);
   });
 
   it('splits sixteen words into four Links of four, with baits that cross two Links', () => {

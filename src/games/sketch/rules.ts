@@ -16,7 +16,7 @@ export { normalize } from './words';
 
 export const ROUND_MS = 60_000;
 /** The 3-2-1 before the clock starts; nobody draws or guesses during it. */
-export const COUNTDOWN_MS = 3_000;
+export const COUNTDOWN_MS = 1_500;
 /** Points for the first (and only) correct guess. */
 export const GUESS_POINTS = 10;
 /** Points the drawer gets when someone guesses. */

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { CATEGORIES, GAMES, gamesForShelf, type GameShelf, type GameInfo } from '../games/catalog';
 import { TableArt } from '../games/settable/Dish';
 import { BrandLockup } from './Logo';
+import { dailyNumber, dateKey, loadDaily, solvedToday, streakOf } from '../games/redherring/dailyCore';
 
 type Shelf = 'all' | GameShelf;
 
@@ -18,14 +19,17 @@ export function searchGames(query: string): readonly GameInfo[] {
   });
 }
 
-export function Lobby({ onPick, onCreateRoom, onJoin, onStats, intro, onDailyLink }: { intro?: boolean; onPick: (game: GameInfo) => void; onDailyLink?: () => void; onCreateRoom?: () => void; onJoin?: () => void; onStats?: () => void }) {
+export function Lobby({ onPick, onCreateRoom, onJoin, onStats, intro, onDailyRh }: { intro?: boolean; onPick: (game: GameInfo) => void; onDailyRh?: () => void; onCreateRoom?: () => void; onJoin?: () => void; onStats?: () => void }) {
   const [shelf, setShelf] = useState<Shelf>('all');
   const [query, setQuery] = useState('');
   const results = useMemo(() => searchGames(query), [query]);
   const searching = query.trim().length > 0;
-  const dailyGame = GAMES.find((g) => g.id === 'settable');
+  const [daily] = useState(() => {
+    const rec = loadDaily();
+    return { solved: solvedToday(rec), streak: streakOf(rec, dateKey()), n: dailyNumber() };
+  });
   const featured = GAMES.find((g) => g.featured === 'lead')!;
-  const second = GAMES.find((g) => g.featured === 'second')!;
+  const redHerring = GAMES.find((g) => g.id === 'redherring')!;
   const [stack, setStack] = useState<GameShelf | null>(null);
   // The folder button that opened the stack gets focus back when it closes.
   const launcher = useRef<HTMLElement | null>(null);
@@ -40,6 +44,28 @@ export function Lobby({ onPick, onCreateRoom, onJoin, onStats, intro, onDailyLin
         <h1 className="lobby-brand" aria-label="All Here">
           <BrandLockup height={44} intro={intro} />
         </h1>
+        {!searching && shelf === 'all' && (
+          <section className="home-top" aria-label="Tonight">
+            <button className={`tile featured ${featured.theme}`} onClick={() => onPick(featured)}>
+              <img className="featured-photo" src="/covers/sketch.webp" alt="" fetchPriority="high" />
+              <span className="tile-kicker">Featured tonight</span>
+              <span className="tile-name">{featured.name}</span>
+              <span className="tile-tag">{featured.tagline}</span>
+              <Players game={featured} />
+            </button>
+            <button className={`daily-row daily-row-rh ${daily.solved ? 'solved' : ''}`} onClick={() => (onDailyRh ?? (() => onPick(redHerring)))()}>
+              <span className="daily-link-art" aria-hidden="true">{[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => <i key={i} />)}</span>
+              <span className="daily-row-text">
+                <span className="daily-row-label">Daily puzzle · #{daily.n}</span>
+                <strong className="daily-row-title">{redHerring.name}</strong>
+                {daily.solved && daily.streak > 0 && <span className="daily-streak">{daily.streak}-day streak</span>}
+              </span>
+              <span className="daily-row-play" aria-hidden="true">
+                {daily.solved ? 'Solved' : 'Play'}
+              </span>
+            </button>
+          </section>
+        )}
         {(onCreateRoom || onJoin || onStats) && (
           <section className="lobby-hero" aria-labelledby="lobby-hero-title">
             <h2 id="lobby-hero-title" className="lobby-hero-title">Pull up a chair.</h2>
@@ -83,31 +109,6 @@ export function Lobby({ onPick, onCreateRoom, onJoin, onStats, intro, onDailyLin
         )}
       </header>
 
-      {dailyGame && !searching && shelf === 'all' && (
-        <button className="daily-row" onClick={() => onPick(dailyGame)}>
-          <TableArt />
-          <span className="daily-row-text">
-            <span className="daily-row-label">Daily Dash</span>
-            <strong className="daily-row-title">{dailyGame.name}</strong>
-          </span>
-          <span className="daily-row-play" aria-hidden="true">
-            Play
-          </span>
-        </button>
-      )}
-      {onDailyLink && !searching && shelf === 'all' && (
-        <button className="daily-row daily-row-link" onClick={onDailyLink}>
-          <span className="daily-link-art" aria-hidden="true">{[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => <i key={i} />)}</span>
-          <span className="daily-row-text">
-            <span className="daily-row-label">Daily puzzle</span>
-            <strong className="daily-row-title">Hidden Link</strong>
-          </span>
-          <span className="daily-row-play" aria-hidden="true">
-            Play
-          </span>
-        </button>
-      )}
-
       <div className="lobby-search">
         <svg aria-hidden viewBox="0 0 24 24" width="18" height="18">
           <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
@@ -142,27 +143,6 @@ export function Lobby({ onPick, onCreateRoom, onJoin, onStats, intro, onDailyLin
         </section>
       ) : shelf === 'all' ? (
         <div className="shelves">
-          <div className="featured-row">
-            <button className={`tile featured ${featured.theme}`} onClick={() => onPick(featured)}>
-              <img className="featured-photo" src="/covers/sketch.webp" alt="" fetchPriority="high" />
-              <span className="tile-kicker">Featured tonight</span>
-              <span className="tile-name">{featured.name}</span>
-              <span className="tile-tag">{featured.tagline}</span>
-              <Players game={featured} />
-            </button>
-            <button className={`tile featured-second ${second.theme}`} onClick={() => onPick(second)}>
-              <span className="featured-art" aria-hidden>
-                <span className="tile-mark">{markOf(second)}</span>
-                <Art game={second} />
-              </span>
-              <span className="featured-text">
-                <span className="tile-kicker">{second.id === 'redherring' ? 'New puzzle' : 'Classic board'}</span>
-                <span className="tile-name">{second.name}</span>
-                <span className="tile-tag">{second.tagline}</span>
-                <Players game={second} />
-              </span>
-            </button>
-          </div>
           <div className="fans">
             {CATEGORIES.map((c, i) => {
               const games = gamesForShelf(c.id);

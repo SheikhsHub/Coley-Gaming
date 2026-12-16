@@ -15,8 +15,9 @@ import { StashScreen, FiveDiceScreen, SolitaireScreen, GameLoader, UtttScreen, U
 import { Setup, type SetupResult } from './Setup';
 
 const DailyLink = lazy(() => import('../games/hiddenlink/DailyLink').then((m) => ({ default: m.DailyLink })));
-import { RulesSheet, markRulesSeen, seenRules } from './RulesSheet';
-import { QUICK_RULES } from '../games/quickRules';
+import { RulesSheet } from './RulesSheet';
+import { setShareGame } from './share';
+import { dailyNumber } from '../games/redherring/dailyCore';
 import { StatsSheet } from './Stats';
 import { JoinRoom, RoomEntry, RoomScreen, normaliseCode, roomConfig, savedRoom } from './RoomScreen';
 import { isMuted, play, primeSound, setMuted } from './sound';
@@ -31,6 +32,7 @@ type Screen =
   | { name: 'war-playtest'; fromWar?: boolean }
   | { name: 'chess' | 'holdem' }
   | { name: 'dailylink'; date?: string }
+  | { name: 'rhdaily' }
   | { name: 'lobby'; intro?: boolean }
   | { name: 'setup'; game: GameInfo }
   | { name: 'tutorial'; game: GameInfo }
@@ -99,17 +101,14 @@ export function App() {
   // The game whose rules the "?" button shows, on screens where a game is in play.
   const rulesGame =
     screen.name === 'chess' || screen.name === 'holdem' || screen.name === 'settable' ? gameById(screen.name) :
+    screen.name === 'rhdaily' ? gameById('redherring') :
     screen.name === 'play' || screen.name === 'practice' || screen.name === 'setup'
       ? screen.game
       : screen.name === 'room'
         ? gameById(roomGame ?? screen.view.config.game)
         : undefined;
-  // The first time this phone opens a game, show How to play once, with a "Got it". After that it lives behind "?".
-  const [introFor, setIntroFor] = useState<string | null>(null);
-  useEffect(() => {
-    if (!rulesGame || import.meta.env.MODE === 'test' || !QUICK_RULES[rulesGame.id]) return;
-    if (!seenRules().includes(rulesGame.id)) setIntroFor(rulesGame.id);
-  }, [rulesGame?.id]);
+  // Rules never block the start: they sit behind the How to play button.
+  useEffect(() => setShareGame(rulesGame?.name), [rulesGame?.name]);
   const toSetup = (game: GameInfo) => {
     if (game.id === 'solitaire') {
       setScreen({ name: 'play', game, round: Date.now(), setup: { profiles: [defaultProfile(0)], seats: [{ kind: 'human' }], timerOn: false } });
@@ -156,6 +155,11 @@ export function App() {
           <DailyLink date={screen.date} onExit={toLobby} onPlayFull={() => { const g = gameById('hiddenlink'); if (g) { leaveLink(); setScreen({ name: 'setup', game: g }); } }} />
         </GameLoader>
       )}
+      {screen.name === 'rhdaily' && (
+        <GameLoader onExit={toLobby}>
+          <RedHerringScreen onExit={toLobby} daily={{ n: dailyNumber() }} />
+        </GameLoader>
+      )}
       {screen.name === 'holdem' && <GameLoader onExit={toLobby}><HoldemScreen onExit={toLobby} /></GameLoader>}
       <button
         className="mute"
@@ -181,15 +185,12 @@ export function App() {
         )}
       </button>
       {rulesGame && (
-        <button className="mute rules-btn" aria-label={`${rulesGame.name} rules and tips`} onClick={() => setRulesOpen(true)}>
-          ?
+        <button className="mute rules-btn how-btn" aria-label={`How to play ${rulesGame.name}`} onClick={() => setRulesOpen(true)}>
+          How to play
         </button>
       )}
       {rulesOpen && rulesGame && <RulesSheet gameId={rulesGame.id} title={rulesGame.name} onClose={() => setRulesOpen(false)} />}
-      {!rulesOpen && rulesGame && introFor === rulesGame.id && (
-        <RulesSheet gameId={rulesGame.id} title={rulesGame.name} intro onClose={() => { markRulesSeen(rulesGame.id); setIntroFor(null); }} />
-      )}
-      {screen.name === 'lobby' && <Lobby intro={screen.intro} onPick={toSetup} onDailyLink={() => setScreen({ name: 'dailylink' })} onCreateRoom={onlineAvailable ? () => setScreen({ name: 'create' }) : undefined} onJoin={onlineAvailable ? () => setScreen({ name: 'join' }) : undefined} onStats={onlineAvailable ? () => setStatsOpen(true) : undefined} />}
+      {screen.name === 'lobby' && <Lobby intro={screen.intro} onPick={toSetup} onDailyRh={() => setScreen({ name: 'rhdaily' })} onCreateRoom={onlineAvailable ? () => setScreen({ name: 'create' }) : undefined} onJoin={onlineAvailable ? () => setScreen({ name: 'join' }) : undefined} onStats={onlineAvailable ? () => setStatsOpen(true) : undefined} />}
       {statsOpen && <StatsSheet onClose={() => setStatsOpen(false)} />}
       {screen.name === 'create' && <RoomEntry intro={screen.intro} prefillName={screen.prefillName} dash={screen.dash}
         onBack={screen.dash ? () => setScreen({ name: 'settable', dash: true }) : toLobby} onCreated={(view) => setScreen({ name: 'room', view })} onJoined={(view) => setScreen({ name: 'room', view })} />}
@@ -200,7 +201,8 @@ export function App() {
           key={screen.game.id}
           game={screen.game}
           onMode={(game) => setScreen({ name: 'setup', game })}
-          onDaily={screen.game.id === 'hiddenlink' ? () => setScreen({ name: 'dailylink' }) : undefined}
+          onDaily={screen.game.id === 'hiddenlink' ? () => setScreen({ name: 'dailylink' }) : screen.game.id === 'redherring' ? () => setScreen({ name: 'rhdaily' }) : undefined}
+          onEasy={screen.game.id === 'redherring' ? () => { const g = gameById('hiddenlink'); if (g) setScreen({ name: 'setup', game: g }); } : undefined}
           onBack={toLobby}
           onStart={(setup) => setScreen({ name: 'play', game: screen.game, setup, round: Date.now() })}
           onTutorial={tutorialFor(screen.game) ? () => setScreen({ name: 'tutorial', game: screen.game }) : undefined}

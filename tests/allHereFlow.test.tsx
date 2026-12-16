@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 describe('All Here (Variant B) UI & local fixtures', () => {
-  it('brands the visible shell All Here with the hero room controls, final table mark, Sketch It featured, and Red Herring beside it', () => {
+  it('brands the visible shell All Here with the hero room controls, final table mark, Sketch It featured, and Red Herring as the Daily Puzzle under it', () => {
     render(<Lobby onPick={() => {}} onCreateRoom={() => {}} onJoin={() => {}} onStats={() => {}} />);
     expect(screen.getByRole('heading', { name: 'All Here' })).toBeTruthy();
     expect(screen.queryByText(/Porchlight/i)).toBeNull();
@@ -27,14 +27,17 @@ describe('All Here (Variant B) UI & local fixtures', () => {
     expect(screen.getByText('One screen or every phone. No login.')).toBeTruthy();
     expect(screen.queryByText(/Gather around one screen/)).toBeNull();
     expect(screen.queryByText(/Room-first play/i)).toBeNull();
-    expect(screen.getByRole('button', { name: /Daily Dash.*Set the Table/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Daily Dash.*Set the Table/ })).toBeNull();
     expect(screen.getByRole('button', { name: /Create a room/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Join a room/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Player stats/ })).toBeTruthy();
     const featured = document.querySelector('.tile.featured');
     expect(featured?.textContent).toContain('Sketch It');
-    const second = document.querySelector('.tile.featured-second');
-    expect(second?.textContent).toContain('Red Herring');
+    // Red Herring sits right under it as the Daily Puzzle, with Play until it is solved.
+    const daily = document.querySelector('.daily-row-rh');
+    expect(daily?.textContent).toContain('Red Herring');
+    expect(daily?.textContent).toContain('Play');
+    expect(featured!.compareDocumentPosition(daily!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('orders Join an active room above Create when opened from an invite code', () => {

@@ -146,7 +146,7 @@ describe('Red Herring Table mode: privacy', () => {
 describe('Red Herring Table mode: level', () => {
   it('has ten puzzles at each level and picks only from the host’s level', () => {
     for (const level of [1, 2, 3] as const) {
-      expect(puzzlesOfLevel(level)).toHaveLength(10);
+      expect(puzzlesOfLevel(level)).toHaveLength(30);
       const rng = seededRng(level);
       for (let k = 0; k < 20; k++) expect(RH_PUZZLES[createTable(2, { level }, rng).p]!.level).toBe(level);
     }

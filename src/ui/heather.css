@@ -373,3 +373,22 @@ html body .strategy-opponent select {
 /* Hold or Play setup: same even grid as every other picker. */
 html body .hp-page .hp-segment { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
 html body .hp-page .hp-segment > .chip { width: 100%; min-height: 48px; padding: 8px 10px; border-radius: 14px; font-size: 0.95rem; }
+
+/* Share: one bright yellow button on every score screen. */
+html body .share-btn {
+  display: block; width: 100%; margin: 10px 0 0; min-height: 50px; border: 0; border-radius: 14px;
+  background: #ffd60a; color: #25242a; font: inherit; font-weight: 800; font-size: 1.05rem; letter-spacing: 0.01em;
+  box-shadow: 0 2px 0 rgba(37, 36, 42, 0.18); cursor: pointer;
+}
+html body .share-btn:active { transform: translateY(1px); box-shadow: none; }
+html body .share-btn:focus-visible { outline: 3px solid #25242a; outline-offset: 2px; }
+html body .share-note { min-height: 1.1em; margin: 6px 0 0; font-size: 0.85rem; color: var(--h-grey-6, #6b6a72); text-align: center; }
+
+/* How to play: a labelled pill instead of a bare "?". */
+html body .rules-btn.how-btn { width: auto; min-width: 0; padding: 0 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
+
+/* Home top: Sketch It is the single hero, Red Herring's daily sits right under it. */
+html body .home-top { display: grid; gap: 10px; margin: 4px 0 12px; }
+html body .home-top .tile.featured { width: 100%; }
+html body .daily-row-rh .daily-streak { display: block; font-size: 0.8rem; font-weight: 700; color: var(--h-grey-6, #6b6a72); }
+html body .daily-row-rh.solved .daily-row-play { background: #25242a; color: #ffd60a; }

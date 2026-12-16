@@ -7,6 +7,7 @@ import type { SeatController } from '../engine/session';
 import { commit, generateSecret, verify, type Commitment } from '../engine/fairplay';
 import { Icon } from './Icon';
 import { colourHex, type PlayerProfile } from './players';
+import { defaultShareText, shareResult } from './share';
 
 export function seatStyle(p: PlayerProfile, colour = colourHex(p.colour)): CSSProperties {
   return { '--seat': colour } as CSSProperties;
@@ -157,7 +158,10 @@ export function ResultPanel({
   onAgain,
   onExit,
   children,
+  shareText,
 }: {
+  /** What Share sends (the score; the site link is added). Defaults to the result headline. */
+  shareText?: string;
   status: GameStatus;
   profiles: PlayerProfile[];
   seatColours?: readonly string[];
@@ -166,6 +170,7 @@ export function ResultPanel({
   onExit: () => void;
   children?: ReactNode;
 }) {
+  const [shared, setShared] = useState<'shared' | 'copied' | 'failed' | null>(null);
   if (status.kind === 'playing') return null;
   const title =
     status.kind === 'draw'
@@ -185,6 +190,15 @@ export function ResultPanel({
         )}
         <h2>{title}</h2>
         {children}
+        <button
+          className="share-btn"
+          onClick={async () => setShared(await shareResult(shareText ?? defaultShareText(title)))}
+        >
+          Share
+        </button>
+        <p className="share-note" aria-live="polite">
+          {shared === 'copied' ? 'Copied. Paste it anywhere.' : shared === 'failed' ? 'Could not share from here.' : ''}
+        </p>
         <div className="actions">
           {onAgain ? (
             <button className="primary" onClick={onAgain}>

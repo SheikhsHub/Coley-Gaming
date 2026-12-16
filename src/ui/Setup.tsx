@@ -41,9 +41,12 @@ export function Setup({
   onCreateRoom,
   onMode,
   onDaily,
+  onEasy,
 }: {
   /** A solo daily puzzle for this game (Hidden Link). */
   onDaily?: () => void;
+  /** Red Herring only: the gentler Hidden Link mode. */
+  onEasy?: () => void;
   game: GameInfo;
   /** Switch to another mode of the same lobby game (Think Twice: trick questions, riddles, tug of war). */
   onMode?: (game: GameInfo) => void;
@@ -60,7 +63,8 @@ export function Setup({
   const [controllers, setControllers] = useState<ControllerChoice[]>(() =>
     Array.from({ length: game.maxPlayers }, (_, i) => (i === 0 ? 'human' : 'simple')),
   );
-  const [timerOn, setTimerOn] = useState(true);
+  // Off by default so a beginner is never rushed; switch it on for a clock.
+  const [timerOn, setTimerOn] = useState(false);
   const [variant, setVariant] = useState(game.variants?.[0]?.id);
   const [wordText, setWordText] = useState('');
   const [settings, setSettings] = useState<Record<string, string>>(() =>
@@ -111,6 +115,12 @@ export function Setup({
         </button>
         <h1>{host.name}</h1>
       </div>
+
+      {onEasy && (
+        <button className="howto" onClick={onEasy}>
+          <span aria-hidden>🧩</span> Easy mode: Hidden Link <span className="howto-sub">The gentler way into Red Herring</span>
+        </button>
+      )}
 
       {onDaily && (
         <button className="howto" onClick={onDaily}>

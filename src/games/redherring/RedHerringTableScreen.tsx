@@ -80,6 +80,10 @@ export function RedHerringTableScreen({
     game.humanMove(actor, { kind: 'commit', words: picked });
   };
 
+  // No Links, words or baits: only who won and how far everyone got.
+  const winners = game.session.status.kind === 'won' ? game.session.status.winners : [];
+  const shareText = `Red Herring at the table: ${winners.map((w) => names[w]).join(' & ') || 'nobody'} won.\n${profiles.map((pr, i) => `${pr.name} ${s.boards[i]!.solved.length}/${LINKS_TO_WIN} Links`).join(' · ')}`;
+
   const line = over
     ? 'Round over'
     : actor !== null
@@ -108,7 +112,7 @@ export function RedHerringTableScreen({
       <div className="rh-main">
         <div className="rh-meta">
           <span className="rh-id">{puzzle.id}</span>
-          <span className="rh-title">{over ? puzzle.title : LEVELS[puzzle.level]}</span>
+          <span className="rh-title">{over ? puzzle.title : ''}</span>
           <span className={`rh-level l${puzzle.level}`}>{LEVELS[puzzle.level]}</span>
         </div>
 
@@ -174,8 +178,9 @@ export function RedHerringTableScreen({
               const sel = picked.includes(w);
               const by = pulls.get(w);
               const flipped = !!t.g && sel;
-              const glyph = t.g ? t.g[flipped ? 1 : 0] : null;
-              const sense = t.s ? t.s[flipped ? 1 : 0] : '';
+              // Meaning hints (Instrument, Keys, an icon) point at a Link, so they show only once the round is over.
+              const glyph = over && t.g ? t.g[flipped ? 1 : 0] : null;
+              const sense = over && t.s ? t.s[flipped ? 1 : 0] : '';
               const cls = ['rh-tile', sel ? 'sel' : '', by ? 'tangled' : '', flipped ? 'flip' : '', t.g ? 'anchor' : ''].join(' ');
               return (
                 <button key={w} className={cls} onClick={() => tap(w)} aria-pressed={sel} disabled={actor === null} aria-label={`${w}${sense ? `, ${sense}` : ''}${by ? `, entangled with ${by}` : ''}`}>
@@ -203,7 +208,7 @@ export function RedHerringTableScreen({
         )}
 
         <div className="rh-result">
-          <ResultPanel status={game.session.status} profiles={profiles} onAgain={game.restart ? () => game.restart?.() : undefined} onExit={onExit}>
+          <ResultPanel shareText={shareText} status={game.session.status} profiles={profiles} onAgain={game.restart ? () => game.restart?.() : undefined} onExit={onExit}>
             <p className="result-sub">{profiles.map((pr, i) => `${pr.name} ${s.boards[i]!.solved.length}/${LINKS_TO_WIN} Links · ${s.boards[i]!.left} left`).join(' · ')}</p>
           </ResultPanel>
         </div>

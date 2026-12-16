@@ -519,7 +519,7 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       title: 'Rules',
       items: [
         'Each round one player draws a secret word; everyone else guesses.',
-        'A 3-2-1 countdown, then 60 seconds to draw.',
+        'A short countdown, then 60 seconds to draw.',
         'The first right answer ends the round: 10 points to the guesser, 5 to the drawer.',
         'Guessed in the first 15 seconds? Both get 5 more.',
         'Everyone draws twice.',

@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { isMuted, playChime } from '../../ui/sound';
+import { shareResult } from '../../ui/share';
+import { dailyIndex, dailyShareText, dateKey, loadDaily, recordDaily, streakOf } from './daily';
 import { GLYPHS } from './glyphs';
 import { LEVELS, RH_PUZZLES } from './puzzles';
 import { MAX_ASSUMPTIONS, commit, entangled, nextPuzzle, puzzleOf, reshuffle, start, type Progress, type RhState, type Verdict } from './game';
@@ -91,9 +93,12 @@ export function Fish() {
 
 type Banner = { tone: 'good' | 'trap' | 'info'; title: string; text: string } | null;
 
-export function RedHerringScreen({ onExit }: { onExit: () => void }) {
+export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?: { n: number } }) {
   const [progress, setProgress] = useState<Progress>(() => load(PROGRESS_KEY, {}));
-  const [s, setS] = useState<RhState>(() => start(nextPuzzle(load(PROGRESS_KEY, {})), Math.random));
+  const [isDaily, setIsDaily] = useState(!!daily);
+  const [s, setS] = useState<RhState>(() => start(daily ? dailyIndex(daily.n) : nextPuzzle(load(PROGRESS_KEY, {})), Math.random));
+  const [shareNote, setShareNote] = useState('');
+  const [streak, setStreak] = useState(0);
   const [picked, setPicked] = useState<string[]>([]);
   const [banner, setBanner] = useState<Banner>(null);
   const [shake, setShake] = useState(0);
@@ -107,6 +112,8 @@ export function RedHerringScreen({ onExit }: { onExit: () => void }) {
 
   useEffect(() => {
     if (!over) return;
+    if (isDaily && s.status === 'won') setStreak(streakOf(recordDaily(dateKey(), s.left), dateKey()));
+    else if (isDaily) setStreak(streakOf(loadDaily(), dateKey()));
     const next = { ...progress, [puzzle.id]: { result: s.status as 'won' | 'lost', left: s.left } };
     // Keep the better result when a puzzle is replayed.
     const prev = progress[puzzle.id];
@@ -119,6 +126,7 @@ export function RedHerringScreen({ onExit }: { onExit: () => void }) {
   }, [over]);
 
   const open = (p: number) => {
+    setIsDaily(false);
     setS(start(p, Math.random));
     setPicked([]);
     setBanner(null);
@@ -164,6 +172,14 @@ export function RedHerringScreen({ onExit }: { onExit: () => void }) {
     }
   };
 
+  const shareText = () =>
+    isDaily && daily
+      ? dailyShareText(daily.n, s.status === 'won', s.left, MAX_ASSUMPTIONS, streak)
+      : `Red Herring ${puzzle.id}\n${s.status === 'won' ? `Solved with ${s.left} of ${MAX_ASSUMPTIONS} Assumptions left` : 'Out of Assumptions'}`;
+  const share = async () => {
+    const r = await shareResult(shareText());
+    setShareNote(r === 'copied' ? 'Copied. Paste it anywhere.' : r === 'failed' ? 'Could not share from here.' : '');
+  };
   const status = pulls.size ? `${pulls.size} entangled` : 'Board stable';
 
   return (
@@ -192,7 +208,8 @@ export function RedHerringScreen({ onExit }: { onExit: () => void }) {
       <div className="rh-main">
         <div className="rh-meta">
           <span className="rh-id">{puzzle.id}</span>
-          <span className="rh-title">{puzzle.title}</span>
+          {/* The title is the payoff: only the finished screen shows it. */}
+          <span className="rh-title">{over ? puzzle.title : isDaily && daily ? `Daily #${daily.n}` : ''}</span>
           <span className={`rh-level l${puzzle.level}`}>{LEVELS[puzzle.level]}</span>
         </div>
 
@@ -236,8 +253,9 @@ export function RedHerringScreen({ onExit }: { onExit: () => void }) {
               const by = pulls.get(w);
               // An anchor shows its decoy meaning at rest and flips to its other meaning when picked.
               const flipped = !!t.g && sel;
-              const glyph = t.g ? t.g[flipped ? 1 : 0] : null;
-              const sense = t.s ? t.s[flipped ? 1 : 0] : '';
+              // Meaning hints (Instrument, Keys, an icon) point at a Link, so they show only once the round is over.
+              const glyph = over && t.g ? t.g[flipped ? 1 : 0] : null;
+              const sense = over && t.s ? t.s[flipped ? 1 : 0] : '';
               const cls = ['rh-tile', sel ? 'sel' : '', by ? 'tangled' : '', flipped ? 'flip' : '', t.g ? 'anchor' : '', sel && shake ? `shake${shake % 2}` : ''].join(' ');
               return (
                 <button
@@ -269,18 +287,27 @@ export function RedHerringScreen({ onExit }: { onExit: () => void }) {
             </button>
           </div>
         ) : (
-          <div className="rh-controls">
-            <button className="rh-btn" onClick={() => open(s.p)}>
-              Play again
+          <div className="rh-controls rh-end">
+            <button className="share-btn" onClick={share}>
+              Share
             </button>
-            <button className="rh-btn rh-primary" onClick={() => open(nextPuzzle(progress, s.p))}>
-              Next puzzle
-            </button>
+            {isDaily ? (
+              <button className="rh-btn rh-primary" onClick={() => open(nextPuzzle(progress, s.p))}>
+                More puzzles
+              </button>
+            ) : (
+              <>
+                <button className="rh-btn" onClick={() => open(s.p)}>
+                  Play again
+                </button>
+                <button className="rh-btn rh-primary" onClick={() => open(nextPuzzle(progress, s.p))}>
+                  Next puzzle
+                </button>
+              </>
+            )}
           </div>
         )}
-        <p className="rh-foot">
-          {solvedCount} of {RH_PUZZLES.length} solved
-        </p>
+        {over && shareNote && <p className="share-note" aria-live="polite">{shareNote}</p>}
       </div>
 
       {modal && (
@@ -307,7 +334,7 @@ export function RedHerringScreen({ onExit }: { onExit: () => void }) {
                         return (
                           <button key={p.id} className={`rh-item ${i === s.p ? 'on' : ''}`} onClick={() => open(i)}>
                             <span className="rh-id">{p.id}</span>
-                            <b>{p.title}</b>
+                            <b>{r ? p.title : 'Not played yet'}</b>
                             <span className={`rh-res ${r?.result ?? ''}`}>{r ? (r.result === 'won' ? `Solved · ${r.left} left` : 'Missed') : 'New'}</span>
                           </button>
                         );
@@ -328,6 +355,7 @@ export function RedHerringScreen({ onExit }: { onExit: () => void }) {
                   {s.status === 'won'
                     ? `You solved “${puzzle.title}” with ${s.left} of ${MAX_ASSUMPTIONS} Assumptions left.`
                     : `Here is how “${puzzle.title}” was tangled.`}
+                  {isDaily && s.status === 'won' && streak > 0 ? ` ${streak}-day streak.` : ''}
                 </p>
                 {puzzle.baits.map((b) => (
                   <div key={b.title} className="rh-trap">
@@ -336,12 +364,17 @@ export function RedHerringScreen({ onExit }: { onExit: () => void }) {
                     <p>{b.why}</p>
                   </div>
                 ))}
+                <button className="share-btn" onClick={share}>
+                  Share
+                </button>
                 <div className="rh-controls">
-                  <button className="rh-btn" onClick={() => open(s.p)}>
-                    Play again
-                  </button>
+                  {!isDaily && (
+                    <button className="rh-btn" onClick={() => open(s.p)}>
+                      Play again
+                    </button>
+                  )}
                   <button className="rh-btn rh-primary" onClick={() => open(nextPuzzle(progress, s.p))}>
-                    Next puzzle
+                    {isDaily ? 'More puzzles' : 'Next puzzle'}
                   </button>
                 </div>
               </>

@@ -41,12 +41,9 @@ export function Setup({
   onCreateRoom,
   onMode,
   onDaily,
-  onEasy,
 }: {
   /** A solo daily puzzle for this game (Hidden Link). */
   onDaily?: () => void;
-  /** Red Herring only: the gentler Hidden Link mode. */
-  onEasy?: () => void;
   game: GameInfo;
   /** Switch to another mode of the same lobby game (Think Twice: trick questions, riddles, tug of war). */
   onMode?: (game: GameInfo) => void;
@@ -114,12 +111,6 @@ export function Setup({
         </button>
         <h1>{host.name}</h1>
       </div>
-
-      {onEasy && (
-        <button className="howto" onClick={onEasy}>
-          <span aria-hidden>🧩</span> Easy mode: Hidden Link <span className="howto-sub">An easier word puzzle to start with</span>
-        </button>
-      )}
 
       {onDaily && (
         <button className="howto" onClick={onDaily}>

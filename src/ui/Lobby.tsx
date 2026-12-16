@@ -19,7 +19,7 @@ export function searchGames(query: string): readonly GameInfo[] {
   });
 }
 
-export function Lobby({ onPick, onCreateRoom, onJoin, onStats, intro, onDailyRh }: { intro?: boolean; onPick: (game: GameInfo) => void; onDailyRh?: () => void; onCreateRoom?: () => void; onJoin?: () => void; onStats?: () => void }) {
+export function Lobby({ onPick, onCreateRoom, onJoin, onStats, intro, onDailyRh, onDailyLink }: { intro?: boolean; onPick: (game: GameInfo) => void; onDailyRh?: () => void; onDailyLink?: () => void; onCreateRoom?: () => void; onJoin?: () => void; onStats?: () => void }) {
   const [shelf, setShelf] = useState<Shelf>('all');
   const [query, setQuery] = useState('');
   const results = useMemo(() => searchGames(query), [query]);
@@ -66,6 +66,19 @@ export function Lobby({ onPick, onCreateRoom, onJoin, onStats, intro, onDailyRh 
                 {daily.solved ? 'Solved' : 'Play'}
               </span>
             </button>
+            {/* Hidden Link keeps its own daily: it is a separate game, not a Red Herring mode. */}
+            {onDailyLink && (
+              <button className="daily-row daily-row-link" onClick={onDailyLink}>
+                <span className="daily-link-art" aria-hidden="true">{[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => <i key={i} />)}</span>
+                <span className="daily-row-text">
+                  <span className="daily-row-label">Daily puzzle</span>
+                  <strong className="daily-row-title">Hidden Link</strong>
+                </span>
+                <span className="daily-row-play" aria-hidden="true">
+                  Play
+                </span>
+              </button>
+            )}
           </section>
         )}
         {(onCreateRoom || onJoin || onStats) && (

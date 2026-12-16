@@ -63,6 +63,9 @@ export const linkPuzzles = (raw: unknown): number => pick(LINK_PUZZLE_COUNTS, ra
 /** Crosswise puzzle ids, easiest first (kept here so the lobby never loads the grids). */
 export const CROSS_PUZZLE_IDS = ['animal-kingdom', 'around-the-house', 'baby-shower', 'computer-terms', 'cookout', 'holidays', 'kitchen', 'old-time-sayings', 'school-days', '90s-nostalgia', 'ai', 'cartoon-characters', 'coffee-and-chat', 'family-photos', 'jamaican-kitchen', 'late-night', 'laugh-lines', 'nappy-roots', 'new-dad', 'new-york', 'online-banking', 'riddles', 'sports-talk', 'cartoon-legends', 'cartoon-villains', 'cooking-pro', 'hip-hop-rnb', 'lovers-lane', 'seasons-sights-sounds', 'social-media', 'work-from-home'] as const;
 export const crossPuzzle = (raw: unknown): string => pickText<string>(['random', ...CROSS_PUZZLE_IDS], raw, 'random');
+/** Red Herring Table level, set by the host: 1 Apprentice, 2 Tactician, 3 Grandmaster. Unknown values become Apprentice. */
+export const RH_LEVEL_IDS = ['apprentice', 'tactician', 'grandmaster'] as const;
+export const redHerringLevel = (raw: unknown): 1 | 2 | 3 => (RH_LEVEL_IDS.indexOf(raw as (typeof RH_LEVEL_IDS)[number]) + 1 || 1) as 1 | 2 | 3;
 /** Riddles in a Riddle Me This game; unknown values become 8. */
 export const riddleCount = (raw: unknown): number => pick(RIDDLE_COUNTS, raw, 8);
 /** Riddle difficulty; unknown values become The Climb. */

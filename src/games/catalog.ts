@@ -149,7 +149,14 @@ export const ALL_GAMES: readonly GameInfo[] = [
         { id: 'work-from-home', label: 'Work From Home', group: 'Grandmaster' },
       ] },
     ] },
-  { id: 'redherring', category: 'brain', name: 'Red Herring', tagline: 'Sixteen words, four Links, one trap. Solo, or race the family.', minPlayers: 1, maxPlayers: 4, theme: 'theme-redherring', turnSeconds: 90, ready: true, featured: 'second' },
+  { id: 'redherring', category: 'brain', name: 'Red Herring', tagline: 'Sixteen words, four Links, one trap. Solo, or race the table.', minPlayers: 1, maxPlayers: 4, theme: 'theme-redherring', turnSeconds: 90, ready: true, featured: 'second', selfPaced: true, privateHands: true,
+    settings: [
+      { id: 'level', label: 'Table level', hint: 'Everyone at the table plays the same board. First to solve all four Links wins; then most Links, then most Assumptions left.', options: [
+        { id: 'apprentice', label: 'Apprentice' },
+        { id: 'tactician', label: 'Tactician' },
+        { id: 'grandmaster', label: 'Grandmaster' },
+      ] },
+    ] },
   { id: 'clockclash', category: 'trivia', name: 'Clock Clash', tagline: 'A chess clock for trivia. Answer right to pass the clock.', minPlayers: 2, maxPlayers: 4, theme: 'theme-clockclash', turnSeconds: 30, ready: true,
     alwaysTimed: true, timerLabel: 'Each player gets a time bank per round. It only runs on your turn.',
     settings: [

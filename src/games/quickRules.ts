@@ -158,6 +158,14 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       ],
     },
     {
+      title: 'Table mode',
+      items: [
+        'Everyone gets the same board on their own phone. Your picks and Links stay private; the others see only how many Links you have solved and how many Assumptions you have left.',
+        'First to solve all four Links wins. If no one does, the most Links wins, then the most Assumptions left.',
+        'When the round ends, everyone sees who fell for the Red Herring. The host picks one level for the room: Apprentice, Tactician or Grandmaster. There is no clock.',
+      ],
+    },
+    {
       title: 'Tips',
       items: ['When a word fits two Links, find which Link can’t be finished without it.'],
     },

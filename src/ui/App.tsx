@@ -2,7 +2,7 @@ import { recentSketchWords } from '../games/sketch/recent';
 import { lazy, useEffect, useRef, useState, type JSX, type RefObject } from 'react';
 import { gameById, turnSeconds, type GameInfo } from '../games/catalog';
 import { checkersVariant } from '../games/checkers/rules';
-import { bingoDaub, bingoPattern, linkPuzzles, crossPuzzle, riddleCount, riddleLevel, thinkCount, dominoTarget, hangmanRounds, lbRounds, lbLevel, gsCards, gsMode, mvCards, mvStudy, clockRounds, clockBank, clockPack, tugLimit, tugLevel, tugKinds, isOnlineGame, imposterOptions, mysteryOptions, spadesSettings } from '../games/options';
+import { bingoDaub, bingoPattern, linkPuzzles, crossPuzzle, redHerringLevel, riddleCount, riddleLevel, thinkCount, dominoTarget, hangmanRounds, lbRounds, lbLevel, gsCards, gsMode, mvCards, mvStudy, clockRounds, clockBank, clockPack, tugLimit, tugLevel, tugKinds, isOnlineGame, imposterOptions, mysteryOptions, spadesSettings } from '../games/options';
 import { warLength } from '../games/war/rules';
 import type { BoardSize } from '../games/go/rules';
 import { EVERYDAY_ID, wordsFor } from '../games/sketch/words';
@@ -11,7 +11,7 @@ import { localFixtureMode, onlineAvailable, roomCall } from '../online/client';
 import type { SeatView } from '../online/protocol';
 import { defaultProfile } from './players';
 import { Lobby } from './Lobby';
-import { StashScreen, FiveDiceScreen, SolitaireScreen, GameLoader, UtttScreen, UtttTutorial, CheckersScreen, CheckersTutorial, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, LowBatteryScreen, LowBatteryRoomScreen, GrammarRoomScreen, MemoryVaultScreen, HiddenLinkScreen, CrossWordsScreen, RedHerringScreen, RedHerringFamilyScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, MorrisTutorial, GoScreen, GoTutorial, SketchScreen, SketchTutorial, CorneredScreen, CorneredTutorial, SpadesScreen, ImposterScreen, MysteryScreen, SpadesTutorial } from './screens';
+import { StashScreen, FiveDiceScreen, SolitaireScreen, GameLoader, UtttScreen, UtttTutorial, CheckersScreen, CheckersTutorial, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, LowBatteryScreen, LowBatteryRoomScreen, GrammarRoomScreen, MemoryVaultScreen, HiddenLinkScreen, CrossWordsScreen, RedHerringScreen, RedHerringTableScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, MorrisTutorial, GoScreen, GoTutorial, SketchScreen, SketchTutorial, CorneredScreen, CorneredTutorial, SpadesScreen, ImposterScreen, MysteryScreen, SpadesTutorial } from './screens';
 import { Setup, type SetupResult } from './Setup';
 
 const DailyLink = lazy(() => import('../games/hiddenlink/DailyLink').then((m) => ({ default: m.DailyLink })));
@@ -278,8 +278,8 @@ function playFor(game: GameInfo, setup: SetupResult, onExit: () => void, sketchP
     case 'crosswords':
       return <CrossWordsScreen {...common} puzzle={crossPuzzle(setup.settings?.puzzle)} />;
     case 'redherring':
-      // One player: the solo puzzle with its archive. Two or more: Family mode on one screen.
-      return setup.seats.length > 1 ? <RedHerringFamilyScreen {...common} /> : <RedHerringScreen onExit={onExit} />;
+      // One player: the solo puzzle with its archive. With computers: Table mode on this device (people play Table in a room).
+      return setup.seats.length > 1 ? <RedHerringTableScreen {...common} level={redHerringLevel(setup.settings?.level)} /> : <RedHerringScreen onExit={onExit} />;
     case 'tug':
       return <TugScreen {...common} limit={tugLimit(setup.settings?.limit)} level={tugLevel(setup.settings?.level)} kinds={tugKinds(setup.settings?.kinds)} />;
     case 'clockclash':

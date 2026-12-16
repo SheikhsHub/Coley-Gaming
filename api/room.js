@@ -6710,6 +6710,13 @@ var CROSS_PUZZLE_IDS = [
 	"work-from-home"
 ];
 var crossPuzzle = (raw) => pickText(["random", ...CROSS_PUZZLE_IDS], raw, "random");
+/** Red Herring Table level, set by the host: 1 Apprentice, 2 Tactician, 3 Grandmaster. Unknown values become Apprentice. */
+var RH_LEVEL_IDS = [
+	"apprentice",
+	"tactician",
+	"grandmaster"
+];
+var redHerringLevel = (raw) => RH_LEVEL_IDS.indexOf(raw) + 1 || 1;
 /** Riddles in a Riddle Me This game; unknown values become 8. */
 var riddleCount = (raw) => pick$2(RIDDLE_COUNTS, raw, 8);
 /** Riddle difficulty; unknown values become The Climb. */
@@ -6777,7 +6784,7 @@ var ALL = Array.from({ length: 4 }, (_, g) => g);
 var boardOf = (s) => s.boards[s.idx];
 var puzzleOf$4 = (s) => PUZZLES$2[boardOf(s).p];
 var isSudden$2 = (s) => s.idx >= s.total;
-var atOf$5 = (s) => `${s.idx}:${s.phase}:${s.solved.length}`;
+var atOf$4 = (s) => `${s.idx}:${s.phase}:${s.solved.length}`;
 /** The group not yet found. */
 var lastGroup = (s) => ALL.find((g) => !s.solved.some((f) => f.g === g));
 function makeBoard(p, rng) {
@@ -6817,7 +6824,7 @@ function nextTurn$2(s, from) {
 	if (!el.length) return s.turn;
 	return [...s.inPlay.filter((i) => i > from), ...s.inPlay.filter((i) => i <= from)].find((i) => el.includes(i)) ?? el[0];
 }
-function leaders$2(scores, among) {
+function leaders$3(scores, among) {
 	const best = Math.max(...among.map((i) => scores[i]));
 	return among.filter((i) => scores[i] === best);
 }
@@ -6845,7 +6852,7 @@ function finish$6(s, linker, events) {
 	};
 	if (idx >= s.total) {
 		const pool = idx > s.total ? s.inPlay : s.inPlay.map((_, i) => i);
-		const top = leaders$2(s.scores, pool);
+		const top = leaders$3(s.scores, pool);
 		if (top.length === 1 || idx >= s.boards.length) {
 			events.push({
 				kind: "win",
@@ -6880,7 +6887,7 @@ function canMove$9(s, seat) {
 }
 function legalMoves$12(s, seat) {
 	if (!canMove$9(s, seat)) return [];
-	const at = atOf$5(s);
+	const at = atOf$4(s);
 	if (s.phase === "link") return s.options.map((pick) => ({
 		kind: "link",
 		pick,
@@ -6913,7 +6920,7 @@ function applyMove$18(state, seat, move, rng) {
 function play(state, seat, move, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (!canMove$9(state, seat)) throw new Error("You sit this one out.");
-	if (move?.at !== void 0 && move.at !== atOf$5(state)) throw new Error("Too late: the board has changed.");
+	if (move?.at !== void 0 && move.at !== atOf$4(state)) throw new Error("Too late: the board has changed.");
 	const events = [];
 	const v = puzzleOf$4(state).v;
 	const score = (n) => state.scores.map((x, i) => i === seat ? x + n : x);
@@ -7047,7 +7054,7 @@ function onTimeout$15(state) {
 /** The computer spots a group some of the time. */
 function chooseMove$13(s, _seat, level, rng) {
 	const sharp = ACCURACY[level];
-	const at = atOf$5(s);
+	const at = atOf$4(s);
 	if (s.phase === "link") {
 		const real = puzzleOf$4(s).groups[lastGroup(s)].link;
 		const wrong = s.options.filter((o) => o !== real);
@@ -10408,7 +10415,7 @@ function cellsOf$2(e) {
 var puzzleOf$3 = (s) => CROSS_PUZZLES[s.p];
 var openCount = (s) => s.solved.filter((x) => x === null).length;
 /** Changes whenever a word falls, so a stale check is refused. */
-var atOf$4 = (s) => `${s.solved.length - openCount(s)}`;
+var atOf$3 = (s) => `${s.solved.length - openCount(s)}`;
 /** Only letters and digits go in the grid. */
 var clean$1 = (text) => text.toUpperCase().replace(/[^A-Z0-9]/g, "");
 /** Letters showing on the grid: every square of a solved or revealed word. Key is y * 1000 + x. */
@@ -10488,7 +10495,7 @@ function canMove$8(s, seat) {
 }
 function legalMoves$11(s, seat) {
 	if (!canMove$8(s, seat)) return [];
-	const at = atOf$4(s);
+	const at = atOf$3(s);
 	const entries = entriesOf(puzzleOf$3(s));
 	return [{
 		kind: "pass",
@@ -10503,7 +10510,7 @@ function legalMoves$11(s, seat) {
 function applyMove$17(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (!canMove$8(state, seat)) throw new Error("You sit this one out.");
-	if (move?.at !== void 0 && move.at !== atOf$4(state)) throw new Error("Too late: the board has changed.");
+	if (move?.at !== void 0 && move.at !== atOf$3(state)) throw new Error("Too late: the board has changed.");
 	const events = [];
 	if (move?.kind === "pass") {
 		events.push({
@@ -10604,7 +10611,7 @@ function onTimeout$14(state) {
 }
 /** The computer solves the word with the most letters showing some of the time. */
 function chooseMove$12(s, _seat, level, rng) {
-	const at = atOf$4(s);
+	const at = atOf$3(s);
 	const entries = entriesOf(puzzleOf$3(s));
 	const open = s.solved.flatMap((x, i) => x === null ? [i] : []);
 	if (!open.length) return {
@@ -10644,7 +10651,7 @@ var crossWordsRules = {
 	setup: (players, options, rng) => createState$15(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind !== "playing" ? null : eligible$1(s).includes(s.turn) ? s.turn : eligible$1(s)[0] ?? null,
 	canMove: canMove$8,
-	turnKey: (s) => atOf$4(s),
+	turnKey: (s) => atOf$3(s),
 	legalMoves: legalMoves$11,
 	applyMove: (s, seat, move) => applyMove$17(s, seat, move),
 	onTimeout: (s) => onTimeout$14(s),
@@ -13566,105 +13573,99 @@ var RH_PUZZLES = [
 		]
 	}
 ];
-// src/games/redherring/family.ts
-/**
-* Red Herring, Family mode: 2–4 players race on the same board.
-*
-* - Pick four and commit. The first to lock a true Link scores it; harder Links
-*   score more (100, 200, 300, 400, easiest first). The words leave the board.
-* - Each player has their own four Assumptions. A wrong four, or a Red Herring
-*   Bait, costs only you. Out of Assumptions, you sit out the rest.
-* - The game ends when every Link is found, or everyone still playing is out
-*   (the rest are shown). Highest score wins.
-*
-* In a room everyone plays at once; on one screen players take turns.
-*/
-var LINK_POINTS = [
-	100,
-	200,
-	300,
-	400
-];
 var puzzleOf$2 = (s) => RH_PUZZLES[s.p];
-var atOf$3 = (s) => `${s.found.length}`;
 var keyOf = (w) => [...w].sort().join("|");
 var seatsOf = (s) => Array.from({ length: s.players }, (_, i) => i);
-var stillIn = (s) => seatsOf(s).filter((i) => s.left[i] > 0);
-function createFamily(players, options, rng) {
+function canMove$7(s, seat) {
+	const b = s.boards[seat];
+	return s.result.kind === "playing" && !!b && b.left > 0 && b.solved.length < 4;
+}
+/** Players who can still play. */
+var stillIn = (s) => seatsOf(s).filter((i) => canMove$7(s, i));
+/** The puzzle ids of a level, in order. */
+var puzzlesOfLevel = (level) => RH_PUZZLES.flatMap((p, i) => p.level === level ? [i] : []);
+function createTable(players, options, rng) {
 	if (players < 1 || players > 4) throw new Error("Red Herring needs 1–4 players");
 	const chosen = RH_PUZZLES.findIndex((x) => x.id === options.puzzle);
-	const p = chosen >= 0 ? chosen : Math.floor(rng() * RH_PUZZLES.length);
-	const seats = Array.from({ length: players }, () => 0);
+	const pool = options.level ? puzzlesOfLevel(options.level) : RH_PUZZLES.map((_, i) => i);
+	const p = chosen >= 0 ? chosen : pool[Math.floor(rng() * pool.length)];
+	const order = shuffle$2(RH_PUZZLES[p].tiles.map((t) => t.w), rng);
 	return {
 		players,
 		p,
-		order: shuffle$2(RH_PUZZLES[p].tiles.map((t) => t.w), rng),
-		found: [],
-		left: seats.map(() => 4),
-		scores: seats.map(() => 0),
-		tried: seats.map(() => []),
+		boards: Array.from({ length: players }, () => ({
+			order: [...order],
+			solved: [],
+			left: 4,
+			tried: [],
+			fell: [],
+			moves: 0,
+			note: null
+		})),
 		turn: 0,
 		result: { kind: "playing" }
 	};
 }
+/** Who leads: most Links solved, then most Assumptions left. */
+function leaders$2(s) {
+	const score = (i) => s.boards[i].solved.length * 10 + s.boards[i].left;
+	const best = Math.max(...seatsOf(s).map(score));
+	return seatsOf(s).filter((i) => score(i) === best);
+}
+/** Seats that fell for a Red Herring. */
+var fellFor = (s) => seatsOf(s).filter((i) => s.boards[i].fell.length > 0);
 function nextTurn(s, from) {
 	const live = stillIn(s);
 	if (!live.length) return s.turn;
 	return [...seatsOf(s).filter((i) => i > from), ...seatsOf(s).filter((i) => i <= from)].find((i) => live.includes(i)) ?? live[0];
 }
+/** Ends the round when someone has all four Links, or no one can play on. */
 function finish$5(s, events) {
-	const puzzle = puzzleOf$2(s);
-	if (!(s.found.length === puzzle.links.length) && stillIn(s).length) return s;
-	const shown = new Set(s.found.map((f) => f.link));
-	const rest = puzzle.links.map((_, i) => i).filter((i) => !shown.has(i)).map((link) => ({
-		link,
-		by: null
-	}));
-	const best = Math.max(...s.scores);
-	const winners = seatsOf(s).filter((i) => s.scores[i] === best);
+	const solver = seatsOf(s).find((i) => s.boards[i].solved.length >= 4);
+	if (solver === void 0 && stillIn(s).length) return s;
+	const winners = solver !== void 0 ? [solver] : leaders$2(s);
 	events.push({
-		kind: "win",
-		winners
+		kind: "reveal",
+		winners,
+		fell: fellFor(s)
 	});
 	return {
 		...s,
-		found: [...s.found, ...rest],
-		order: [],
 		result: {
 			kind: "won",
 			winners
 		}
 	};
 }
-function canMove$7(s, seat) {
-	return s.result.kind === "playing" && s.left[seat] > 0;
-}
-function applyFamily(state, seat, move) {
-	if (state.result.kind !== "playing") throw new Error("The puzzle is over.");
-	if (!canMove$7(state, seat)) throw new Error("You are out of Assumptions.");
-	if (move?.at !== void 0 && move.at !== atOf$3(state)) throw new Error("Too late: that Link was just taken.");
+function applyTable(state, seat, move) {
+	if (state.result.kind !== "playing") throw new Error("The round is over.");
+	if (!canMove$7(state, seat)) throw new Error("You are not playing right now.");
+	const board = state.boards[seat];
 	const words = Array.isArray(move?.words) ? move.words : [];
 	const pick = new Set(words);
-	if (pick.size !== 4 || words.some((w) => !state.order.includes(w))) throw new Error("Pick four words on the board.");
+	if (pick.size !== 4 || words.some((w) => !board.order.includes(w))) throw new Error("Pick four words on your board.");
 	const puzzle = puzzleOf$2(state);
 	const events = [];
+	const set = (b) => ({
+		...state,
+		boards: state.boards.map((x, i) => i === seat ? b : x)
+	});
 	const link = puzzle.links.findIndex((l) => l.words.every((w) => pick.has(w)));
 	if (link >= 0) {
 		events.push({
 			kind: "link",
-			seat,
-			link
+			seat
 		});
-		const scores = state.scores.map((x, i) => i === seat ? x + LINK_POINTS[link] : x);
-		let s = {
-			...state,
-			found: [...state.found, {
-				link,
-				by: seat
-			}],
-			order: state.order.filter((w) => !pick.has(w)),
-			scores
-		};
+		let s = set({
+			...board,
+			order: board.order.filter((w) => !pick.has(w)),
+			solved: [...board.solved, link],
+			moves: board.moves + 1,
+			note: {
+				kind: "link",
+				link
+			}
+		});
 		s = finish$5(s, events);
 		return {
 			state: {
@@ -13675,37 +13676,39 @@ function applyFamily(state, seat, move) {
 		};
 	}
 	const key = keyOf(words);
-	if (state.tried[seat].includes(key)) {
-		events.push({
+	if (board.tried.includes(key)) return {
+		state: set({
+			...board,
+			moves: board.moves + 1,
+			note: { kind: "repeat" }
+		}),
+		events: [{
 			kind: "repeat",
 			seat
-		});
-		return {
-			state,
-			events
-		};
-	}
+		}]
+	};
 	const bait = puzzle.baits.findIndex((b) => b.words.every((w) => pick.has(w)));
-	const close = puzzle.links.some((l, i) => !state.found.some((f) => f.link === i) && l.words.filter((w) => pick.has(w)).length === 3);
-	events.push(bait >= 0 ? {
+	const close = puzzle.links.some((l, i) => !board.solved.includes(i) && l.words.filter((w) => pick.has(w)).length === 3);
+	const note = bait >= 0 ? {
 		kind: "bait",
-		seat,
 		bait
-	} : close ? {
-		kind: "close",
-		seat
-	} : {
+	} : close ? { kind: "close" } : { kind: "miss" };
+	events.push({
 		kind: "miss",
 		seat
 	});
-	let s = {
-		...state,
-		left: state.left.map((x, i) => i === seat ? x - 1 : x),
-		tried: state.tried.map((t, i) => i === seat ? [...t, key] : t)
-	};
-	if (s.left[seat] === 0) events.push({
+	const left = board.left - 1;
+	if (left === 0) events.push({
 		kind: "out",
 		seat
+	});
+	let s = set({
+		...board,
+		left,
+		tried: [...board.tried, key],
+		fell: bait >= 0 && !board.fell.includes(bait) ? [...board.fell, bait] : board.fell,
+		moves: board.moves + 1,
+		note
 	});
 	s = finish$5(s, events);
 	return {
@@ -13716,84 +13719,70 @@ function applyFamily(state, seat, move) {
 		events
 	};
 }
-/** The computer finds the easiest Link left some of the time, falls for the bait sometimes, or guesses. */
-function chooseFamily(s, _seat, level, rng) {
+/**
+* What `seat` may see. Others' boards keep only the count of Links solved and the
+* Assumptions left. Everything opens when the round is over.
+*/
+function redactTable(state, seat, over) {
+	if (over || state.result.kind !== "playing") return state;
+	return {
+		...state,
+		boards: state.boards.map((b, i) => i === seat ? b : {
+			order: [],
+			solved: b.solved.map(() => -1),
+			left: b.left,
+			tried: [],
+			fell: [],
+			moves: 0,
+			note: null
+		})
+	};
+}
+/** The computer solves its next Link some of the time, falls for the bait sometimes, or guesses. */
+function chooseTable(s, seat, level, rng) {
 	const puzzle = puzzleOf$2(s);
-	const at = atOf$3(s);
+	const b = s.boards[seat];
 	const open = puzzle.links.map((l, i) => ({
 		l,
 		i
-	})).filter(({ i }) => !s.found.some((f) => f.link === i));
+	})).filter(({ i }) => !b.solved.includes(i));
 	const roll = rng();
 	if (open.length && roll < ACCURACY[level] * .55) return {
 		kind: "commit",
-		words: open[0].l.words,
-		at
+		words: open[0].l.words
 	};
-	const bait = puzzle.baits.find((b) => b.words.every((w) => s.order.includes(w)));
+	const bait = puzzle.baits.find((x) => x.words.every((w) => b.order.includes(w)));
 	if (bait && roll < ACCURACY[level] * .55 + .2) return {
 		kind: "commit",
-		words: bait.words,
-		at
+		words: bait.words
 	};
 	return {
 		kind: "commit",
-		words: shuffle$2(s.order, rng).slice(0, 4),
-		at
+		words: shuffle$2(b.order, rng).slice(0, 4)
 	};
 }
-var redHerringFamilyRules = {
+var redHerringTableRules = {
 	id: "redherring",
 	minPlayers: 1,
 	maxPlayers: 4,
-	setup: (players, options, rng) => createFamily(players, options ?? {}, rng),
+	setup: (players, options, rng) => createTable(players, options ?? {}, rng),
 	currentSeat: (s) => s.result.kind !== "playing" ? null : canMove$7(s, s.turn) ? s.turn : stillIn(s)[0] ?? null,
 	canMove: canMove$7,
-	turnKey: (s) => atOf$3(s),
 	legalMoves: (s, seat) => {
 		if (!canMove$7(s, seat)) return [];
-		const at = atOf$3(s);
-		return puzzleOf$2(s).links.filter((_, i) => !s.found.some((f) => f.link === i)).map((l) => ({
+		const b = s.boards[seat];
+		return puzzleOf$2(s).links.filter((_, i) => !b.solved.includes(i)).map((l) => ({
 			kind: "commit",
-			words: l.words,
-			at
+			words: l.words
 		}));
 	},
-	applyMove: (s, seat, move) => applyFamily(s, seat, move),
-	onTimeout: (s) => {
-		if (s.result.kind !== "playing") return {
-			state: s,
-			events: []
-		};
-		const seat = canMove$7(s, s.turn) ? s.turn : stillIn(s)[0];
-		if (seat === void 0) return {
-			state: s,
-			events: []
-		};
-		const events = [{
-			kind: "miss",
-			seat,
-			timeout: true
-		}];
-		let next = {
-			...s,
-			left: s.left.map((x, i) => i === seat ? x - 1 : x)
-		};
-		if (next.left[seat] === 0) events.push({
-			kind: "out",
-			seat
-		});
-		next = finish$5(next, events);
-		return {
-			state: {
-				...next,
-				turn: nextTurn(next, seat)
-			},
-			events
-		};
-	},
+	applyMove: (s, seat, move) => applyTable(s, seat, move),
+	onTimeout: (s) => ({
+		state: s,
+		events: []
+	}),
 	status: (s) => s.result,
-	chooseMove: chooseFamily
+	chooseMove: chooseTable
 };
 // src/games/riddles/riddles.ts
 var RIDDLES = [
@@ -55533,10 +55522,10 @@ var ONLINE_GAMES = {
 		pauseAfter: (events) => events.some((e) => e.kind === "done") ? 5e3 : 0
 	},
 	redherring: {
-		rules: redHerringFamilyRules,
+		rules: redHerringTableRules,
 		turnSeconds: 90,
-		options: () => ({}),
-		redact: same,
+		options: (c) => ({ level: redHerringLevel(c.settings?.level) }),
+		redact: (state, seat, over) => redactTable(state, seat, over),
 		concurrent: true
 	},
 	crosswords: {
@@ -56183,13 +56172,34 @@ var ALL_GAMES = [
 		id: "redherring",
 		category: "brain",
 		name: "Red Herring",
-		tagline: "Sixteen words, four Links, one trap. Solo, or race the family.",
+		tagline: "Sixteen words, four Links, one trap. Solo, or race the table.",
 		minPlayers: 1,
 		maxPlayers: 4,
 		theme: "theme-redherring",
 		turnSeconds: 90,
 		ready: true,
-		featured: "second"
+		featured: "second",
+		selfPaced: true,
+		privateHands: true,
+		settings: [{
+			id: "level",
+			label: "Table level",
+			hint: "Everyone at the table plays the same board. First to solve all four Links wins; then most Links, then most Assumptions left.",
+			options: [
+				{
+					id: "apprentice",
+					label: "Apprentice"
+				},
+				{
+					id: "tactician",
+					label: "Tactician"
+				},
+				{
+					id: "grandmaster",
+					label: "Grandmaster"
+				}
+			]
+		}]
 	},
 	{
 		id: "clockclash",

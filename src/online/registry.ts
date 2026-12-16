@@ -16,7 +16,7 @@ import { tttRules } from '../games/ttt/rules';
 import { ludiPause, ludiRules } from '../games/ludi/rules';
 import { hiddenLinkRules } from '../games/hiddenlink/rules';
 import { crossWordsRules } from '../games/crosswords/rules';
-import { redHerringFamilyRules } from '../games/redherring/family';
+import { redHerringTableRules, redactTable, type TableState } from '../games/redherring/table';
 import { riddleRules } from '../games/riddles/rules';
 import { thinkRules } from '../games/thinktwice/rules';
 import { tugRules } from '../games/tug/rules';
@@ -130,11 +130,12 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
     pauseAfter: (events) => (events.some((e) => e.kind === 'done') ? 5000 : 0),
   },
   redherring: {
-    rules: redHerringFamilyRules,
+    rules: redHerringTableRules,
     turnSeconds: 90,
-    options: () => ({}),
-    redact: same,
-    // Everyone races on the same board.
+    options: (c) => ({ level: redHerringLevel(c.settings?.level) }),
+    // Each phone sees its own board; others show only Links solved and Assumptions left.
+    redact: (state, seat, over) => redactTable(state as TableState, seat, over),
+    // Everyone plays their own board at once.
     concurrent: true,
   },
   crosswords: {
@@ -296,6 +297,6 @@ export {
   hangmanRounds, bingoDaub, bingoPattern, dominoTarget, isOnlineGame, spadesSettings, mysteryOptions, imposterOptions,
 } from '../games/options';
 import {
-  crossPuzzle, linkPuzzles, riddleCount, riddleLevel, thinkCount, tugLimit, tugLevel, tugKinds, clockRounds, clockBank, clockPack,
+  crossPuzzle, redHerringLevel, linkPuzzles, riddleCount, riddleLevel, thinkCount, tugLimit, tugLevel, tugKinds, clockRounds, clockBank, clockPack,
   hangmanRounds, bingoDaub, bingoPattern, dominoTarget, spadesSettings, mysteryOptions, imposterOptions, lbLevel, lbRounds, mvCards, mvStudy, gsCards, gsMode,
 } from '../games/options';

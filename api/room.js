@@ -57091,6 +57091,7 @@ var ALL_GAMES = [
 		turnSeconds: 30,
 		ready: true,
 		retired: true,
+		variantLabel: "Board size",
 		variants: [
 			{
 				id: "9",
@@ -57122,6 +57123,7 @@ var ALL_GAMES = [
 		humansOnly: true,
 		timerLabel: "60-second drawing timer",
 		wordsInputVariant: "custom",
+		variantLabel: "Categories",
 		variants: [
 			{
 				id: "everyday",
@@ -57187,12 +57189,8 @@ var ALL_GAMES = [
 		settings: [{
 			id: "rounds",
 			label: "Match",
-			hint: "Play 10 or 12 rounds, or race to 100 points. Words start easy and get harder.",
+			hint: "10 or 12 rounds, or Point Race (first to 100 points). Words start easy and get harder.",
 			options: [
-				{
-					id: "auto",
-					label: "Best fit (10 or 12)"
-				},
 				{
 					id: "10",
 					label: "10 rounds"
@@ -57203,7 +57201,7 @@ var ALL_GAMES = [
 				},
 				{
 					id: "race100",
-					label: "Point Race · First to 100"
+					label: "Point Race"
 				}
 			]
 		}]
@@ -57220,6 +57218,7 @@ var ALL_GAMES = [
 		humansOnly: true,
 		turnSeconds: 40,
 		timerLabel: "40-second turn timer",
+		variantLabel: "Categories",
 		variants: IMPOSTER_PACKS,
 		settings: [{
 			id: "rounds",
@@ -57246,6 +57245,7 @@ var ALL_GAMES = [
 		humansOnly: true,
 		turnSeconds: 60,
 		timerLabel: "60-second turn timer",
+		variantLabel: "Case",
 		variants: CASE_OPTIONS
 	},
 	{

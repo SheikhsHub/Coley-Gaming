@@ -4,7 +4,7 @@ import type { AiLevel } from '../engine/types';
 import { ComputerOptions, OpponentPicker } from './ComputerOptions';
 import type { SeatController } from '../engine/session';
 import { Icon } from './Icon';
-import { SketchCategoryList } from './SketchCategoryList';
+import { DROPDOWN_THRESHOLD, OptionDropdown } from './OptionDropdown';
 import { IdentityPicker } from './IdentityPicker';
 import { parseCustomWords } from '../games/sketch/words';
 import {
@@ -76,7 +76,8 @@ export function Setup({
   const shownVariants = variantsFor(game, count);
   const chosen = shownVariants.some((v) => v.id === variant) ? variant : shownVariants[0]?.id;
   const noCheckersGuide = game.id === 'checkers' && chosen === 'kitchen';
-  const sketch = game.id === 'sketch';
+  const variantTitle = game.variantLabel ?? 'Rules';
+  const useVariantDropdown = shownVariants.length > DROPDOWN_THRESHOLD;
   const needWords = !!game.wordsInputVariant && chosen === game.wordsInputVariant;
   const typed = parseCustomWords(wordText);
   const minWords = count * 2 + 1;
@@ -148,19 +149,19 @@ export function Setup({
       )}
 
       {game.variants && (
-        <fieldset className={`row variants${sketch ? ' sketch-categories' : ''}`}>
-          <legend>{sketch ? 'Categories' : 'Rules'}</legend>
-          {sketch ? (
-            <SketchCategoryList options={shownVariants} selected={chosen} onSelect={setVariant} />
+        <fieldset className={`row variants${useVariantDropdown ? ' is-dropdown' : ''}`}>
+          <legend>{variantTitle}</legend>
+          {useVariantDropdown ? (
+            <OptionDropdown label={variantTitle} options={shownVariants} selected={chosen} onSelect={setVariant} />
           ) : (
-            <>
-              {shownVariants.map((v) => (
-                <button key={v.id} className={`chip wide ${v.id === chosen ? 'on' : ''}`} aria-pressed={v.id === chosen} onClick={() => setVariant(v.id)}>
-                  {v.label}
-                </button>
-              ))}
-              <p className="variant-hint">{shownVariants.find((v) => v.id === chosen)?.hint}</p>
-            </>
+            shownVariants.map((v) => (
+              <button key={v.id} className={`chip wide ${v.id === chosen ? 'on' : ''}`} aria-pressed={v.id === chosen} onClick={() => setVariant(v.id)}>
+                {v.label}
+              </button>
+            ))
+          )}
+          {shownVariants.find((v) => v.id === chosen)?.hint && (
+            <p className="variant-hint">{shownVariants.find((v) => v.id === chosen)?.hint}</p>
           )}
           {needWords && (
             <label className="words-input">
@@ -171,25 +172,37 @@ export function Setup({
         </fieldset>
       )}
 
-      {game.settings?.map((st) => (
-        <fieldset key={st.id} className="row variants">
-          <legend>{st.label}</legend>
-          {st.options.map((o, i) => (
-            <Fragment key={o.id}>
-            {o.group && o.group !== st.options[i - 1]?.group && <span className="opt-group">{o.group}</span>}
-            <button
-              key={o.id}
-              className={`chip wide ${settings[st.id] === o.id ? 'on' : ''}`}
-              aria-pressed={settings[st.id] === o.id}
-              onClick={() => setSettings((cur) => ({ ...cur, [st.id]: o.id }))}
-            >
-              {o.label}
-            </button>
-            </Fragment>
-          ))}
-          {st.hint && <p className="variant-hint">{st.hint}</p>}
-        </fieldset>
-      ))}
+      {game.settings?.map((st) => {
+        const useDropdown = st.options.length > DROPDOWN_THRESHOLD;
+        return (
+          <fieldset key={st.id} className={`row variants${useDropdown ? ' is-dropdown' : ''}`}>
+            <legend>{st.label}</legend>
+            {useDropdown ? (
+              <OptionDropdown
+                label={st.label}
+                options={st.options}
+                selected={settings[st.id]}
+                onSelect={(nextId) => setSettings((cur) => ({ ...cur, [st.id]: nextId }))}
+              />
+            ) : (
+              st.options.map((o, i) => (
+                <Fragment key={o.id}>
+                {o.group && o.group !== st.options[i - 1]?.group && <span className="opt-group">{o.group}</span>}
+                <button
+                  key={o.id}
+                  className={`chip wide ${settings[st.id] === o.id ? 'on' : ''}`}
+                  aria-pressed={settings[st.id] === o.id}
+                  onClick={() => setSettings((cur) => ({ ...cur, [st.id]: o.id }))}
+                >
+                  {o.label}
+                </button>
+                </Fragment>
+              ))
+            )}
+            {st.hint && <p className="variant-hint">{st.hint}</p>}
+          </fieldset>
+        );
+      })}
 
       {counts.length > 1 && (
         <fieldset className="row player-count">

@@ -340,34 +340,171 @@ html body .dm-tile.lying .dm-half { padding: 5.5%; }
 .opt-group:first-of-type { margin-top: 4px; }
 
 /* Option pickers: an even grid instead of ragged pill rows (setup screen and room sheet). */
-html body .setup fieldset.variants:not(.sketch-categories),
+html body .setup fieldset.variants:not(.is-dropdown):not(.sketch-categories),
 html body .sheet-section .chips {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: stretch;
 }
-html body .setup fieldset.variants:not(.sketch-categories):has(> button:nth-of-type(3)):not(:has(> button:nth-of-type(4))),
+html body .setup fieldset.variants:not(.is-dropdown):not(.sketch-categories):has(> button:nth-of-type(3)):not(:has(> button:nth-of-type(4))),
 html body .sheet-section .chips:has(> button:nth-of-type(3)):not(:has(> button:nth-of-type(4))) {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-html body .setup fieldset.variants:not(.sketch-categories) > legend {
+html body .setup fieldset.variants > legend {
   float: none; display: block; width: 100%; padding: 0; margin: 0 0 8px; font-weight: 800;
 }
-html body .setup fieldset.variants:not(.sketch-categories) > .chip,
+html body .setup fieldset.variants.is-dropdown {
+  display: block;
+}
+html body .setup fieldset.variants:not(.is-dropdown):not(.sketch-categories) > .chip,
 html body .sheet-section .chips > .chip {
   width: 100%; min-width: 0; min-height: 48px; padding: 8px 10px; border-radius: 14px;
   line-height: 1.2; text-align: center; white-space: normal; overflow-wrap: anywhere;
 }
-html body .setup fieldset.variants:not(.sketch-categories) > .variant-hint,
-html body .setup fieldset.variants:not(.sketch-categories) > .words-input,
-html body .setup fieldset.variants:not(.sketch-categories) > .opt-group,
+html body .setup fieldset.variants:not(.is-dropdown):not(.sketch-categories) > .variant-hint,
+html body .setup fieldset.variants:not(.is-dropdown):not(.sketch-categories) > .words-input,
+html body .setup fieldset.variants:not(.is-dropdown):not(.sketch-categories) > .opt-group,
 html body .sheet-section .chips > .opt-group { grid-column: 1 / -1; }
 html body .setup fieldset.variants .opt-group { margin: 8px 0 0; }
 /* Three across: smaller type so single words never split. */
-html body .setup fieldset.variants:not(.sketch-categories):has(> button:nth-of-type(3)):not(:has(> button:nth-of-type(4))) > .chip,
-html body .sheet-section .chips:has(> button:nth-of-type(3)):not(:has(> button:nth-of-type(4))) > .chip { padding: 8px 4px; font-size: 0.92rem; }
+html body .setup fieldset.variants:not(.is-dropdown):not(.sketch-categories):has(> button:nth-of-type(3)):not(:has(> button:nth-of-type(4))) > .chip,
+html body .sheet-section .chips:has(> button:nth-of-type(3)):not(:has(> button:nth-of-type(4))) > .chip { padding: 8px 6px; font-size: 0.92rem; }
 html body .setup fieldset.variants > .chip, html body .sheet-section .chips > .chip { overflow-wrap: normal; word-break: normal; hyphens: manual; }
 /* A lone lead option such as "Surprise me" spans the row above a grouped list. */
 html body .setup fieldset.variants > .chip:first-of-type:has(+ .opt-group),
 html body .sheet-section .chips > .chip:first-of-type:has(+ .opt-group) { grid-column: 1 / -1; }
+
+/* Alphabetical fold-down picker for long lists (Categories, Crosswords, Card packs, Cases). */
+html body .opt-dropdown {
+  width: 100%;
+  display: block;
+}
+html body .opt-dropdown-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--h-grey-2, var(--line-strong));
+  border-radius: 14px;
+  background: var(--white, #ffffff);
+  color: var(--ink, #25242a);
+  font-size: 0.98rem;
+  font-weight: 750;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+}
+html body .opt-dropdown-trigger:hover {
+  border-color: #25242a;
+}
+html body .opt-dropdown.open .opt-dropdown-trigger {
+  border-color: #25242a;
+  box-shadow: 0 0 0 2px rgba(37, 36, 42, 0.08);
+}
+html body .opt-dropdown-current {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+html body .opt-dropdown-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html body .opt-dropdown-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  color: #6b6a72;
+}
+html body .opt-dropdown-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: #f2f0ea;
+  color: #53525b;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+html body .opt-dropdown-chevron {
+  transition: transform 180ms ease;
+}
+html body .opt-dropdown.open .opt-dropdown-chevron {
+  transform: rotate(180deg);
+}
+html body .opt-dropdown-menu {
+  margin-top: 6px;
+  width: 100%;
+  max-height: 252px;
+  overflow-y: auto;
+  border: 1.5px solid var(--h-grey-2, var(--line-strong));
+  border-radius: 14px;
+  background: var(--white, #ffffff);
+  box-shadow: 0 10px 24px rgba(37, 36, 42, 0.1);
+}
+html body .opt-dropdown-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink, #25242a);
+  font-size: 0.94rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+html body .opt-dropdown-item + .opt-dropdown-item {
+  border-top: 1px solid #efede7;
+}
+html body .opt-dropdown-item:hover {
+  background: #faf8f4;
+}
+html body .opt-dropdown-item.on {
+  background: #f6f3eb;
+  font-weight: 850;
+}
+html body .opt-dropdown-item-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html body .opt-dropdown-item-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+html body .opt-dropdown-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f2f0ea;
+  color: #5b5963;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  flex: none;
+}
+html body .opt-dropdown-check {
+  color: #25242a;
+  font-weight: 900;
+}
+
 
 /* Player count: label above, one even row of round chips that never wraps. */
 html body .setup fieldset.player-count { display: flex; flex-wrap: nowrap; gap: 6px; align-items: center; }

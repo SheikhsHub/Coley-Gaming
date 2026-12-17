@@ -9,7 +9,7 @@ import { CATEGORIES, gameById, isVaultEnabled, lobbyGames, modeHost, turnSeconds
 import type { SeatController } from '../engine/session';
 import { checkersVariant } from '../games/checkers/rules';
 import { sketchPackId } from '../games/sketch/words';
-import { SketchCategoryList } from './SketchCategoryList';
+import { DROPDOWN_THRESHOLD, OptionDropdown } from './OptionDropdown';
 import { bingoDaub, bingoPattern, linkPuzzles, crossPuzzle, redHerringLevel, riddleCount, riddleLevel, thinkCount, dominoTarget, hangmanRounds, clockRounds, clockBank, clockPack, tugLimit, tugLevel, tugKinds, isOnlineGame, imposterOptions, mysteryOptions, spadesSettings } from '../games/options';
 import { warLength } from '../games/war/rules';
 import type { BoardSize } from '../games/go/rules';
@@ -826,37 +826,44 @@ function GamePicker({
         {step === 'detail' && game && (
           <>
             <p className="note">{game.id === 'settable' ? 'Dine-In Dash · Race the same puzzles on your own clocks.' : game.tagline}</p>
-            {variants.length > 0 && (
-              <div className="sheet-section">
-                <h3>{game.id === 'sketch' ? 'Categories' : 'Version'}</h3>
-                {game.id === 'sketch' ? (
-                  <SketchCategoryList options={variants} selected={chosenVariant} onSelect={setVariant} />
-                ) : (
-                  <div className="chips">
-                    {variants.map((v) => (
-                      <button key={v.id} className={`chip wide ${v.id === chosenVariant ? 'on' : ''}`} aria-pressed={v.id === chosenVariant} onClick={() => setVariant(v.id)}>
-                        {v.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
+            {variants.length > 0 && (() => {
+              const variantTitle = game.variantLabel ?? 'Version';
+              return (
+                <div className="sheet-section">
+                  <h3>{variantTitle}</h3>
+                  {variants.length > DROPDOWN_THRESHOLD ? (
+                    <OptionDropdown label={variantTitle} options={variants} selected={chosenVariant} onSelect={setVariant} />
+                  ) : (
+                    <div className="chips">
+                      {variants.map((v) => (
+                        <button key={v.id} className={`chip wide ${v.id === chosenVariant ? 'on' : ''}`} aria-pressed={v.id === chosenVariant} onClick={() => setVariant(v.id)}>
+                          {v.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
             {(game.settings ?? []).map((st) => {
               const value = settings[st.id] ?? st.options[0]!.id;
               return (
                 <div className="sheet-section" key={st.id}>
                   <h3>{st.label}</h3>
-                  <div className="chips">
-                    {st.options.map((o, i) => (
-                      <Fragment key={o.id}>
-                      {o.group && o.group !== st.options[i - 1]?.group && <span className="opt-group">{o.group}</span>}
-                      <button className={`chip wide ${o.id === value ? 'on' : ''}`} aria-pressed={o.id === value} onClick={() => setSettings({ ...settings, [st.id]: o.id })}>
-                        {o.label}
-                      </button>
-                      </Fragment>
-                    ))}
-                  </div>
+                  {st.options.length > DROPDOWN_THRESHOLD ? (
+                    <OptionDropdown label={st.label} options={st.options} selected={value} onSelect={(nextId) => setSettings({ ...settings, [st.id]: nextId })} />
+                  ) : (
+                    <div className="chips">
+                      {st.options.map((o, i) => (
+                        <Fragment key={o.id}>
+                        {o.group && o.group !== st.options[i - 1]?.group && <span className="opt-group">{o.group}</span>}
+                        <button className={`chip wide ${o.id === value ? 'on' : ''}`} aria-pressed={o.id === value} onClick={() => setSettings({ ...settings, [st.id]: o.id })}>
+                          {o.label}
+                        </button>
+                        </Fragment>
+                      ))}
+                    </div>
+                  )}
                 </div>
               );
             })}

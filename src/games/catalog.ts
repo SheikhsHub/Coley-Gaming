@@ -42,6 +42,8 @@ export interface GameInfo {
   featured?: 'lead' | 'second';
   /** Rule variants offered at setup; the first is the default. */
   variants?: { id: string; label: string; hint: string; maxPlayers?: number }[];
+  /** Heading shown above variants (e.g. "Categories", "Case", "Rules"). */
+  variantLabel?: string;
   /** Seconds per turn when the timer is on. Default 15 (brief §3); Go uses 30 (owner decision 2026-12-10). */
   turnSeconds?: number;
   /** Text for the timer switch at setup; default "N-second turn timer". */
@@ -215,13 +217,13 @@ export const ALL_GAMES: readonly GameInfo[] = [
   { id: 'gofish', category: 'cards', name: 'Go Fish', tagline: 'Got any sevens? Collect the most books.', minPlayers: 2, maxPlayers: 4, theme: 'theme-gofish', turnSeconds: 20, ready: true },
   { id: 'four', category: 'board', name: 'Four in a Row', tagline: 'Drop discs. Line up four.', minPlayers: 2, maxPlayers: 2, theme: 'theme-four', ready: true },
   { id: 'morris', category: 'board', name: "Nine Men's Morris", tagline: 'Make a mill, take a piece.', minPlayers: 2, maxPlayers: 2, theme: 'theme-morris', ready: true, retired: true },
-  { id: 'go', category: 'board', name: 'Go', tagline: 'Surround to capture.', minPlayers: 2, maxPlayers: 2, theme: 'theme-go', turnSeconds: 30, ready: true, retired: true, variants: [
+  { id: 'go', category: 'board', name: 'Go', tagline: 'Surround to capture.', minPlayers: 2, maxPlayers: 2, theme: 'theme-go', turnSeconds: 30, ready: true, retired: true, variantLabel: 'Board size', variants: [
     { id: '9', label: '9×9', hint: 'Quick game, about 15 minutes. Best for learning.' },
     { id: '13', label: '13×13', hint: 'Medium game.' },
     { id: '19', label: '19×19', hint: 'Full-size board. Long game; best on a big screen.' },
   ] },
   { id: 'sketch', category: 'expression', name: 'Sketch It', tagline: 'Draw it. Guess it. Fast.', minPlayers: 2, maxPlayers: 4, theme: 'theme-sketch', featured: 'lead', ready: true,
-    humansOnly: true, timerLabel: '60-second drawing timer', wordsInputVariant: 'custom', variants: [
+    humansOnly: true, timerLabel: '60-second drawing timer', wordsInputVariant: 'custom', variantLabel: 'Categories', variants: [
     { id: 'everyday', label: 'Everyday things', hint: 'Toothbrush, kite, teddy bear, giraffe, pizza… gets harder each round.' },
     { id: 'scenes', label: 'Silly scenes', hint: 'Dog on a skateboard, cat in a box, penguin with a scarf…' },
     { id: 'holidays', label: 'Holidays', hint: 'Christmas tree, mistletoe, jack-o’-lantern, Easter egg, fireworks…' },
@@ -236,15 +238,15 @@ export const ALL_GAMES: readonly GameInfo[] = [
     { id: 'custom', label: 'Custom', hint: 'Type your own words below.' },
   ],
     settings: [
-      { id: 'rounds', label: 'Match', hint: 'Play 10 or 12 rounds, or race to 100 points. Words start easy and get harder.', options: [{ id: 'auto', label: 'Best fit (10 or 12)' }, { id: '10', label: '10 rounds' }, { id: '12', label: '12 rounds' }, { id: 'race100', label: 'Point Race · First to 100' }] },
+      { id: 'rounds', label: 'Match', hint: '10 or 12 rounds, or Point Race (first to 100 points). Words start easy and get harder.', options: [{ id: '10', label: '10 rounds' }, { id: '12', label: '12 rounds' }, { id: 'race100', label: 'Point Race' }] },
     ] },
   { id: 'imposter', category: 'expression', name: 'Imposter', tagline: 'One of you is faking it. Find them.', minPlayers: 3, maxPlayers: 8, theme: 'theme-imposter', ready: true,
-    humansOnly: true, turnSeconds: 40, timerLabel: '40-second turn timer', variants: IMPOSTER_PACKS,
+    humansOnly: true, turnSeconds: 40, timerLabel: '40-second turn timer', variantLabel: 'Categories', variants: IMPOSTER_PACKS,
     settings: [
       { id: 'rounds', label: 'Rounds', hint: 'Everyone gets a turn as the imposter, or play a quick three.', options: [{ id: 'each', label: 'One each' }, { id: '3', label: 'Quick 3' }] },
     ] },
   { id: 'mystery', category: 'expression', name: 'Murder Mystery', tagline: 'Someone here did it. Find out who.', minPlayers: 4, maxPlayers: 8, theme: 'theme-mystery', ready: true,
-    humansOnly: true, turnSeconds: 60, timerLabel: '60-second turn timer', variants: CASE_OPTIONS },
+    humansOnly: true, turnSeconds: 60, timerLabel: '60-second turn timer', variantLabel: 'Case', variants: CASE_OPTIONS },
   { id: 'cornered', category: 'board', name: 'Cornered', tagline: 'Corners only. Never sides.', minPlayers: 2, maxPlayers: 4, theme: 'theme-cornered', ready: true },
 ];
 

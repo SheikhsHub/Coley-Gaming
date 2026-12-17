@@ -98,19 +98,77 @@ export function splitSpeechClauses(raw: string): SpeechClause[] {
   return clauses;
 }
 
-/** Plays a sequence of natural clauses via SpeechSynthesis and returns a cancel function. */
+/** Starts a subtle, warm noir lounge pad via Web Audio API behind the narrator. */
+export function startNoirAmbience(): () => void {
+  if (typeof window === 'undefined') return () => {};
+  const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Ctx) return () => {};
+  try {
+    const ctx = new Ctx();
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, ctx.currentTime);
+    master.gain.exponentialRampToValueAtTime(0.035, ctx.currentTime + 1.2);
+    master.connect(ctx.destination);
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(420, ctx.currentTime);
+    filter.connect(master);
+
+    // Warm minor-9th lounge chord (D3, F3, A3, E4)
+    const freqs = [146.83, 174.61, 220.0, 329.63];
+    const oscs = freqs.map((f, idx) => {
+      const osc = ctx.createOscillator();
+      osc.type = idx === 0 ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(f, ctx.currentTime);
+      osc.detune.setValueAtTime((idx - 1.5) * 4, ctx.currentTime);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(idx === 0 ? 0.5 : 0.22, ctx.currentTime);
+      osc.connect(g);
+      g.connect(filter);
+      osc.start();
+      return osc;
+    });
+
+    return () => {
+      try {
+        master.gain.cancelScheduledValues(ctx.currentTime);
+        master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), ctx.currentTime);
+        master.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
+        window.setTimeout(() => {
+          oscs.forEach((o) => {
+            try { o.stop(); } catch { /* already stopped */ }
+          });
+          void ctx.close().catch(() => {});
+        }, 380);
+      } catch {
+        /* ignore cleanup errors */
+      }
+    };
+  } catch {
+    return () => {};
+  }
+}
+
+/**
+ * Plays a sequence of natural clauses via SpeechSynthesis (with optional speed multiplier
+ * and noir lounge ambience) and returns a cancel function.
+ */
 export function speakNaturally(
   text: string,
   voice: SpeechSynthesisVoice | null,
   onState?: (speaking: boolean) => void,
+  options: { speed?: number; ambience?: boolean } = {},
 ): () => void {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return () => {};
   const synth = window.speechSynthesis;
   const clauses = splitSpeechClauses(text);
   if (!clauses.length) return () => {};
 
+  const speed = options.speed ?? 1;
   let cancelled = false;
   let timer: number | null = null;
+  const stopAmbience = options.ambience ? startNoirAmbience() : () => {};
 
   const stop = () => {
     cancelled = true;
@@ -118,6 +176,7 @@ export function speakNaturally(
       window.clearTimeout(timer);
       timer = null;
     }
+    stopAmbience();
     synth.cancel();
     onState?.(false);
   };
@@ -127,7 +186,10 @@ export function speakNaturally(
 
   const run = (index: number) => {
     if (cancelled || index >= clauses.length) {
-      if (!cancelled) onState?.(false);
+      if (!cancelled) {
+        stopAmbience();
+        onState?.(false);
+      }
       return;
     }
     const clause = clauses[index]!;
@@ -138,20 +200,24 @@ export function speakNaturally(
     } else {
       utter.lang = 'en-US';
     }
-    utter.rate = clause.rate;
+    utter.rate = Math.max(0.6, Math.min(1.4, clause.rate * speed));
     utter.pitch = clause.pitch;
     utter.volume = 1;
 
     utter.onend = () => {
       if (cancelled) return;
       if (index + 1 >= clauses.length) {
+        stopAmbience();
         onState?.(false);
         return;
       }
-      timer = window.setTimeout(() => run(index + 1), clause.pauseAfterMs);
+      timer = window.setTimeout(() => run(index + 1), Math.round(clause.pauseAfterMs / speed));
     };
     utter.onerror = () => {
-      if (!cancelled) onState?.(false);
+      if (!cancelled) {
+        stopAmbience();
+        onState?.(false);
+      }
     };
     synth.speak(utter);
   };

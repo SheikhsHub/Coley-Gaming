@@ -628,6 +628,8 @@ export function casePages(intro: string, facts: [string, string][]): { head: str
 function ReadAloud({ title, pages, onClose }: { title: string; pages: { head: string; text: string }[]; onClose: () => void }) {
   const [i, setI] = useState(0);
   const [autoRead, setAutoRead] = useState(false);
+  const [ambience, setAmbience] = useState(true);
+  const [speed, setSpeed] = useState<number>(1);
   const [speaking, setSpeaking] = useState(false);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [voiceUri, setVoiceUri] = useState<string>('');
@@ -658,19 +660,26 @@ function ReadAloud({ title, pages, onClose }: { title: string; pages: { head: st
     setSpeaking(false);
   };
 
-  const playPage = (selectedVoice: SpeechSynthesisVoice | null = activeVoice) => {
+  const playPage = (
+    selectedVoice: SpeechSynthesisVoice | null = activeVoice,
+    selectedSpeed = speed,
+    withAmbience = ambience,
+  ) => {
     if (!canSpeak) return;
     stopSpeech();
-    stopRef.current = speakNaturally(page.text, selectedVoice, setSpeaking);
+    stopRef.current = speakNaturally(page.text, selectedVoice, setSpeaking, {
+      speed: selectedSpeed,
+      ambience: withAmbience,
+    });
   };
 
   useEffect(() => {
     stopSpeech();
     if (!autoRead || !canSpeak) return;
-    stopRef.current = speakNaturally(page.text, activeVoice, setSpeaking);
+    stopRef.current = speakNaturally(page.text, activeVoice, setSpeaking, { speed, ambience });
     return () => stopSpeech();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoRead, i, page.text, activeVoice, canSpeak]);
+  }, [autoRead, i, page.text, activeVoice, speed, ambience, canSpeak]);
 
   const close = () => {
     stopSpeech();
@@ -712,7 +721,7 @@ function ReadAloud({ title, pages, onClose }: { title: string; pages: { head: st
                 const nextUri = e.target.value;
                 setVoiceUri(nextUri);
                 const nextVoice = voices.find((v) => v.voiceURI === nextUri) ?? null;
-                if (speaking) playPage(nextVoice);
+                if (speaking) playPage(nextVoice, speed, ambience);
               }}
             >
               {voices.map((v) => (
@@ -722,9 +731,27 @@ function ReadAloud({ title, pages, onClose }: { title: string; pages: { head: st
               ))}
             </select>
           )}
+          <select
+            className="mx-ra-speed-select"
+            aria-label="Narration pace"
+            value={speed}
+            onChange={(e) => {
+              const nextSpeed = Number(e.target.value);
+              setSpeed(nextSpeed);
+              if (speaking) playPage(activeVoice, nextSpeed, ambience);
+            }}
+          >
+            <option value={0.88}>Slow</option>
+            <option value={1}>Natural</option>
+            <option value={1.12}>Brisk</option>
+          </select>
+          <label className="toggle mx-ra-voice">
+            <input type="checkbox" checked={ambience} onChange={(e) => setAmbience(e.target.checked)} />
+            Noir ambience
+          </label>
           <label className="toggle mx-ra-voice">
             <input type="checkbox" checked={autoRead} onChange={(e) => setAutoRead(e.target.checked)} />
-            Auto-read pages
+            Auto-read
           </label>
         </div>
       )}

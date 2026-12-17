@@ -1593,6 +1593,7 @@ button.bg-sq.on { color: #fff; }
 .mx-ra-listen { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1.5px solid rgba(249, 216, 115, 0.55); background: rgba(249, 216, 115, 0.14); color: #f9d873; font-weight: 750; font-size: 0.88rem; cursor: pointer; }
 .mx-ra-listen.is-speaking { background: #e8478b; border-color: #e8478b; color: #ffffff; }
 .mx-ra-voice-select { flex: 1; min-width: 140px; min-height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid rgba(246, 239, 226, 0.24); background: #261e2e; color: #f6efe2; font-size: 0.84rem; font-weight: 600; }
+.mx-ra-speed-select { min-height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid rgba(246, 239, 226, 0.24); background: #261e2e; color: #f6efe2; font-size: 0.84rem; font-weight: 600; }
 .mx-ra-voice { color: #f6efe2; justify-content: center; font-size: 0.86rem; }
 @media (prefers-reduced-motion: reduce) { .mx-ra-page { animation: none; } }
 .mx-readaloud .primary { background: #f9d873; color: #25242a; }

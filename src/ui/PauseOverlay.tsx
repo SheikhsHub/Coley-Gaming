@@ -64,6 +64,41 @@ export function PauseOverlay({
 }
 
 /**
+ * Compact live strip showing every human player's remaining 3-minute pause bank
+ * so everyone at the table can see who still has pause time left.
+ */
+export function PauseBankStrip({
+  entries,
+  activeSeat,
+}: {
+  entries: { seat: number; name: string; remainingMs: number }[];
+  activeSeat?: number | null;
+}) {
+  if (entries.length < 2) return null;
+  return (
+    <div className="ah-pause-strip" aria-label="Player pause banks">
+      <span className="ah-pause-strip-label">Pause bank</span>
+      <ul className="ah-pause-strip-list">
+        {entries.map((e) => {
+          const empty = e.remainingMs <= 0;
+          const low = !empty && e.remainingMs <= 60_000;
+          const isPaused = activeSeat === e.seat;
+          return (
+            <li
+              key={e.seat}
+              className={`ah-pause-pill${isPaused ? ' is-paused' : ''}${low ? ' is-low' : ''}${empty ? ' is-empty' : ''}`}
+            >
+              <span>{e.name}</span>
+              <b>{formatPauseClock(e.remainingMs)}</b>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/**
  * 3-minute per-player pause allotment for local pass-and-play human-to-human games.
  * Tracks each human player's remaining bank; if a player's 3 minutes expire, they forfeit.
  */
@@ -123,12 +158,21 @@ export function LocalPauseBar({
     ? humanSeats.filter((s) => s !== forfeitedSeat).map((s) => profiles[s]?.name ?? `Player ${s + 1}`)
     : [];
 
+  const bankEntries = humanSeats.map((seat) => ({
+    seat,
+    name: profiles[seat]?.name ?? `Player ${seat + 1}`,
+    remainingMs: banks[seat] ?? 0,
+  }));
+
   return (
     <>
       {!paused && forfeitedSeat === null && (
-        <button type="button" className="ah-pause-btn" onClick={() => setPicking(true)}>
-          ⏸ Pause
-        </button>
+        <>
+          <button type="button" className="ah-pause-btn" onClick={() => setPicking(true)}>
+            ⏸ Pause
+          </button>
+          <PauseBankStrip entries={bankEntries} />
+        </>
       )}
       {picking && (
         <Portal>

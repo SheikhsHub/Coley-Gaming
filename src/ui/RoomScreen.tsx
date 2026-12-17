@@ -25,7 +25,7 @@ import type { AiLevel } from '../engine/types';
 import { ComputerOptions, computerLabel } from './ComputerOptions';
 import { BrandLockup, BrandMark, rollCallHeads } from './Logo';
 import { IdentityPicker, type Identity } from './IdentityPicker';
-import { PauseOverlay, formatPauseClock } from './PauseOverlay';
+import { PauseBankStrip, PauseOverlay, formatPauseClock } from './PauseOverlay';
 import { RulesSheet } from './RulesSheet';
 
 const NAME_KEY = 'coley-gaming.name';
@@ -1029,6 +1029,18 @@ function RoomGame({ view, onLobby, onExit }: { view: SeatView; onLobby: (v: Seat
       ? liveView.config.profiles[liveView.forfeitedSeat]?.name ?? `Player ${liveView.forfeitedSeat + 1}`
       : null;
 
+  const pauseEntries = humanCount >= 2
+    ? liveView.config.seats.flatMap((kind, seat) =>
+        kind === 'remote'
+          ? [{
+              seat,
+              name: liveView.config.profiles[seat]?.name ?? `Player ${seat + 1}`,
+              remainingMs: liveView.pauseBanks?.[seat] ?? PAUSE_BANK_MS,
+            }]
+          : [],
+      )
+    : [];
+
   return (
     <>
       {canUsePause && !liveView.paused && (
@@ -1041,6 +1053,9 @@ function RoomGame({ view, onLobby, onExit }: { view: SeatView; onLobby: (v: Seat
         >
           ⏸ Pause · {formatPauseClock(myPauseMs)}
         </button>
+      )}
+      {liveView.phase === 'playing' && pauseEntries.length >= 2 && (
+        <PauseBankStrip entries={pauseEntries} activeSeat={liveView.paused?.seat ?? null} />
       )}
       {forfeitedName && (
         <p className="ah-forfeit-banner" role="status">

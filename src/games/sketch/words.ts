@@ -376,6 +376,14 @@ export function wordsFor(packId: string, custom: string[] = []): string[] {
   return pack ? fromPack(pack) : [];
 }
 
+/** Human-readable theme name shown to both drawer and guessers during play. */
+export function sketchThemeLabel(packId: string | undefined): string {
+  const id = sketchPackId(packId) ?? EVERYDAY_ID;
+  if (id === CUSTOM_ID) return 'Custom words';
+  if (id === MIX_ID) return 'Everything mixed';
+  return SKETCH_PACKS.find((entry) => entry.id === id)?.label ?? EVERYDAY.label;
+}
+
 /** Splits typed custom words: one per line or comma-separated. */
 export function parseCustomWords(text: string): string[] {
   return uniquePrompts(text.split(/[\n,]/).map((word) => word.trim()).filter((word) => word.length <= 40));

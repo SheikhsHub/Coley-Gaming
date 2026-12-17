@@ -38,7 +38,7 @@ async function hostCreatesRoom(): Promise<string> {
   await device('host');
   fireEvent.click(screen.getByRole('button', { name: 'Create a room' }));
   fireEvent.change(screen.getByLabelText('Your name'), { target: { value: 'Tester A' } });
-  await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Create room' })));
+  await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Host room' })));
   const code = screen.getByRole('region', { name: 'Room code' }).querySelector('strong')!.textContent!;
   expect(code).toMatch(/^[A-Z0-9]{5}$/);
   return code;
@@ -59,7 +59,7 @@ describe('room-first screens', () => {
     await device('guest', `/?room=${code}`);
     expect((screen.getByLabelText('Room code') as HTMLInputElement).value).toBe(code);
     fireEvent.change(screen.getByLabelText('Your name'), { target: { value: 'Tester B' } });
-    await act(async () => void fireEvent.click(screen.getByRole('button', { name: /^Join room / })));
+    await act(async () => void fireEvent.click(screen.getByRole('button', { name: /^Accept Invite/ })));
     expect(screen.getByText('No game yet. Tester A picks the game.')).toBeTruthy();
     expect(screen.getByRole('status').textContent).toBe('Waiting for Tester A to pick a game.');
     expect(screen.queryByRole('button', { name: /Pick/ })).toBeNull();

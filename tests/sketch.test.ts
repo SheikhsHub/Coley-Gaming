@@ -49,6 +49,14 @@ describe('sketch word packs', () => {
     expect(parseCustomWords('cat, dog\n\n  cat \nAunt Pat')).toEqual(['cat', 'dog', 'Aunt Pat']);
     expect(wordsFor(CUSTOM_ID, ['a'])).toEqual(['a']);
   });
+  it('resolves readable theme labels for drawer and guessers', async () => {
+    const { sketchThemeLabel } = await import('../src/games/sketch/words');
+    expect(sketchThemeLabel(undefined)).toBe('Everyday things');
+    expect(sketchThemeLabel(MIX_ID)).toBe('Everything mixed');
+    expect(sketchThemeLabel(CUSTOM_ID)).toBe('Custom words');
+    expect(sketchThemeLabel('crew')).toBe('Shared Moments');
+    expect(sketchThemeLabel('logos')).toBe('Logos and icons');
+  });
 });
 
 describe('sketch guessing', () => {

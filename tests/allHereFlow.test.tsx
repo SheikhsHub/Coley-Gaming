@@ -63,6 +63,8 @@ describe('All Here (Variant B) UI & local fixtures', () => {
         onExit={() => {}}
       />,
     );
+    expect(document.querySelector('.sk-theme-bar')?.textContent).toContain('Theme');
+    expect(document.querySelector('.sk-prompt-inline')?.textContent).toContain('Prompt');
     const toggle = screen.getByRole('button', { name: 'Hide' });
     const promptBefore = document.querySelector('.sk-promptword')!.textContent!;
     expect(promptBefore).not.toBe('••••••');

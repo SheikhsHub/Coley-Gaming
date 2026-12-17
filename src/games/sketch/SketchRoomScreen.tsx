@@ -11,6 +11,7 @@ import { COUNTDOWN_MS, ROUND_MS, drawerEarned, matchOver, type Stroke } from './
 import { PLAYER_COLOURS } from '../../ui/players';
 import { Countdown, LastTen, PassScreen, RoundBurst, buzz } from './RoundFx';
 import { MAX_GUESS, fromStroke, sketchRoomOptions, sketchRoomRules, toStroke, type RoomStroke, type SketchRoomMove, type SketchRoomState } from './room';
+import { sketchThemeLabel } from './words';
 
 const clock = (ms: number) => {
   const t = Math.max(0, Math.ceil(ms / 1000));
@@ -58,6 +59,7 @@ export function SketchRoomScreen({
     () => ({ seats, options: sketchRoomOptions(variant, undefined, rounds), timerOn, turnSeconds: (ROUND_MS + COUNTDOWN_MS) / 1000, soundFor: (e: GameEvent) => soundFor(e, online.mySeat) }),
     [seats, variant, rounds, timerOn, online.mySeat],
   );
+  const theme = sketchThemeLabel(variant);
   const game = useGame(sketchRoomRules, config, false, online);
   const s = game.session.game as SketchRoomState;
   const me = online.mySeat;
@@ -166,6 +168,7 @@ export function SketchRoomScreen({
       {s.phase === 'reveal' &&
         (drawing ? (
           <section className="sk-card">
+            <div className="sk-theme-pill">Theme · <b>{theme}</b></div>
             <p className="sk-label">Your word — only you can see it</p>
             <p className="sk-word">{s.word}</p>
             <p>Draw it — no letters or numbers. Everyone else types guesses on their own phone.</p>
@@ -182,6 +185,7 @@ export function SketchRoomScreen({
           </section>
         ) : (
           <section className="sk-card">
+            <div className="sk-theme-pill">Theme · <b>{theme}</b></div>
             <h2>{name(s.drawer)} is getting a word</h2>
             <p>Get ready to guess. The drawing appears here as they draw.</p>
           </section>
@@ -200,10 +204,14 @@ export function SketchRoomScreen({
             )}
             {drawLeft !== null && !counting && <LastTen msLeft={drawLeft} />}
           </div>
+          <div className="sk-theme-bar" aria-label={`Theme: ${theme}`}>
+            <span>Theme</span>
+            <strong>{theme}</strong>
+          </div>
           {drawing ? (
             <section className={`sk-prompt ${hidePrompt ? 'is-hidden' : ''}`} aria-label="Your word">
-              <div className="sk-prompt-copy">
-                <span className="sk-label">{hidePrompt ? 'Prompt hidden (private)' : 'Draw this prompt'}</span>
+              <div className="sk-prompt-inline">
+                <span className="sk-label">{hidePrompt ? 'Hidden' : 'Prompt'}</span>
                 <span className={`sk-promptword ${hidePrompt ? 'hidden' : ''}`}>{hidePrompt ? '••••••' : s.word}</span>
               </div>
               <button className="sk-hide" aria-pressed={hidePrompt} onClick={() => setHidePrompt(!hidePrompt)}>
@@ -218,13 +226,14 @@ export function SketchRoomScreen({
           <div ref={dock} className={`sk-dock ${typing && !drawing ? 'typing' : ''}`}>
           {typing && !drawing && (
             <div className="sk-dock-top">
+              <span className="sk-dock-theme">{theme}</span>
               <span className="sk-blanks">{s.shape}</span>
               {drawLeft !== null && <span className={`sk-clock ${drawLeft <= 10000 ? 'low' : ''}`}>◷ {clock(drawLeft)}</span>}
             </div>
           )}
           <div className={`sk-canvaswrap ${!drawing ? 'guesser' : ''}`}>
             <span className="sk-canvaspill">
-              {s.targetScore ? `Point Race · First to ${s.targetScore}` : `Round ${Math.min(s.round, s.totalRounds)} / ${s.totalRounds}`} · Sketch It
+              {s.targetScore ? `Point Race · First to ${s.targetScore}` : `Round ${Math.min(s.round, s.totalRounds)} / ${s.totalRounds}`}
             </span>
             <SketchCanvas strokes={shown} onStroke={drawing && !counting ? onStroke : undefined} ink={ink} brush={brush} disabled={!drawing || counting} />
             {counting && game.remaining !== null && <Countdown msToGo={game.remaining - ROUND_MS} />}
@@ -340,6 +349,7 @@ export function SketchRoomScreen({
       )}
       {s.phase === 'roundEnd' && (
         <section className="sk-card">
+          <div className="sk-theme-pill">Theme · <b>{theme}</b></div>
           <p className="sk-label">{s.ended === 'time' ? "Time's up! The word was" : 'The word was'}</p>
           <p className="sk-word">{s.word}</p>
           <SketchCanvas strokes={shown} disabled />

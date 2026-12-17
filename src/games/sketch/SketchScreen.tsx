@@ -23,6 +23,7 @@ export function SketchScreen({
   seats,
   timerOn,
   words,
+  theme = 'Everyday things',
   promptHistory,
   rounds,
   onExit,
@@ -31,6 +32,7 @@ export function SketchScreen({
   seats: SeatController[];
   timerOn: boolean;
   words: string[];
+  theme?: string;
   promptHistory: RefObject<string[]>;
   rounds?: string;
   onExit: () => void;
@@ -129,6 +131,7 @@ export function SketchScreen({
             <PassScreen profile={drawer} onReady={() => setRevealed(true)} />
           ) : (
             <>
+              <div className="sk-theme-pill">Theme · <b>{theme}</b></div>
               <p className="sk-label">Your word</p>
               <p className="sk-word">{s.word}</p>
               <p>Draw it — no letters or numbers. Everyone else shouts guesses. The moment someone gets it, tap their name.</p>
@@ -166,8 +169,12 @@ export function SketchScreen({
             )}
             {left !== null && !counting && <LastTen msLeft={left} />}
           </div>
+          <div className="sk-theme-bar" aria-label={`Theme: ${theme}`}>
+            <span>Theme</span>
+            <strong>{theme}</strong>
+          </div>
           <section className="sk-prompt" aria-label="Secret word">
-            <div>
+            <div className="sk-prompt-inline">
               <span className="sk-label">Prompt</span>
               <span className={`sk-promptword ${!peek ? 'hidden' : ''}`} aria-label={`${s.word.replace(/\s+/g, '').length} letters`}>
                 {peek ? s.word : blanks(s.word)}
@@ -187,7 +194,7 @@ export function SketchScreen({
           </section>
           <div className="sk-canvaswrap">
             <span className="sk-canvaspill">
-              {s.targetScore ? `Point Race · First to ${s.targetScore}` : `Round ${Math.min(s.round, s.totalRounds)} / ${s.totalRounds}`} · Sketch It
+              {s.targetScore ? `Point Race · First to ${s.targetScore}` : `Round ${Math.min(s.round, s.totalRounds)} / ${s.totalRounds}`}
             </span>
             <SketchCanvas strokes={strokes} onStroke={(st) => setStrokes((ss) => [...ss, st])} ink={ink} brush={brush} disabled={counting} />
             {counting && <Countdown msToGo={(s.startedAt ?? now) - now} />}

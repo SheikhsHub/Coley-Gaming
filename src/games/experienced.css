@@ -13,14 +13,18 @@
 }
 .strategy-options { border: 0; margin: 16px 0; padding: 0; }
 .strategy-options legend { font-weight: 700; margin-bottom: 8px; }
-.strategy-start { width: 100%; margin-top: 12px; }
+.strategy-start { width: 100%; margin-top: 12px; background: #e8478b; color: #ffffff; border-radius: 14px; font-weight: 800; box-shadow: 0 8px 18px rgba(232, 71, 139, 0.22); }
+.strategy-start:hover:not(:disabled) { background: #d63a7c; }
 .strategy-clocks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .strategy-clock {
   display: grid; justify-items: start; gap: 1px; min-height: 95px; border-radius: 15px;
   padding: 9px 11px; color: var(--ink); border: 1px solid var(--line); background: var(--card-2);
+  transition: transform 140ms ease, box-shadow 180ms ease;
 }
 .strategy-clock:disabled { opacity: 1; }
 .strategy-clock.active { color: #25242a; background: #f6de86; border-color: #f6de86; }
+.strategy-clock.handoff { background: #f9d873; border-color: #25242a; animation: chess-clock-pulse 1.4s ease-in-out infinite; }
+@keyframes chess-clock-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.018); } }
 .strategy-chess-board {
   display: grid; width: 100%; grid-template-columns: repeat(8, minmax(0, 1fr));
   border: 5px solid #49382f; border-radius: 13px; box-shadow: 0 7px 17px #15101840;

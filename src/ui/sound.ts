@@ -469,6 +469,52 @@ function playFlagship(a: AudioContext, t: number, name: SoundName, gameId?: stri
       return false;
     }
 
+    case 'chess': {
+      // Chess — Smooth, low-treble weighted Staunton wood & brass chronometer (elegant, zero harshness).
+      if (name === 'move') {
+        foley(a, t, 0.024, 720, 2.2, 0.14, 'lowpass');
+        tone(a, 178, t, 0.068, 'sine', 0.16, 0.003, 96);
+        tone(a, 294, t + 0.005, 0.044, 'sine', 0.055, 0.003);
+        return true;
+      }
+      if (name === 'capture') {
+        foley(a, t, 0.02, 880, 2.1, 0.13, 'bandpass', 580);
+        marimba(a, 220, t, 0.12, 0.105);
+        foley(a, t + 0.028, 0.028, 660, 2.0, 0.15, 'lowpass');
+        tone(a, 156, t + 0.028, 0.095, 'sine', 0.18, 0.003, 84);
+        return true;
+      }
+      if (name === 'close') {
+        // Mechanical brass-and-walnut chess clock plunger tap
+        foley(a, t, 0.016, 1020, 2.6, 0.13, 'bandpass', 720);
+        bell(a, 523.25, t + 0.008, 0.19, 0.088, { echo: false, cutoff: 1700, harmonic: 1.5 });
+        tone(a, 261.63, t + 0.018, 0.088, 'sine', 0.09, 0.004, 196);
+        return true;
+      }
+      if (name === 'good') {
+        // Check / promotion: calm regal Em9 parlor bloom
+        rhodes(a, 329.63, t, 0.34, 0.105);
+        bell(a, 493.88, t + 0.055, 0.38, 0.095, { echo: false, cutoff: 1800 });
+        bell(a, 659.25, t + 0.11, 0.46, 0.088, { cutoff: 2000 });
+        return true;
+      }
+      if (name === 'wrong') {
+        // Time running low: warm damped double timepiece pendulum (under 900 Hz, smooth & non-fatiguing)
+        foley(a, t, 0.015, 620, 2.4, 0.075, 'lowpass');
+        tone(a, 196.0, t, 0.085, 'sine', 0.11, 0.005, 146.83);
+        tone(a, 174.61, t + 0.13, 0.11, 'sine', 0.095, 0.005, 130.81);
+        return true;
+      }
+      if (name === 'timeout') {
+        // Clock flag fallen: smooth downward walnut parlor cadence
+        rhodes(a, 329.63, t, 0.42, 0.11);
+        rhodes(a, 246.94, t + 0.14, 0.54, 0.105);
+        bell(a, 196.0, t + 0.28, 0.72, 0.098, { echo: false, cutoff: 1450 });
+        return true;
+      }
+      return false;
+    }
+
     default:
       return false;
   }
@@ -709,6 +755,14 @@ export function playEntry(gameId?: string): void {
       silkNote(a, 440.0, t + 0.075, 1.02, 0.088, 2150); // A4
       silkNote(a, 659.25, t + 0.18, 0.98, 0.094, 2450); // E5
       silkNote(a, 698.46, t + 0.295, 1.08, 0.084, 2600); // F5
+      return;
+    }
+    case 'chess': {
+      // Chess — calm, prestigious walnut-and-ivory Em9 study room bloom (smooth, low treble).
+      marimba(a, 164.81, t, 0.45, 0.068);               // E3
+      silkNote(a, 246.94, t + 0.045, 1.08, 0.082, 1750); // B3
+      silkNote(a, 369.99, t + 0.135, 1.0, 0.09, 1950);   // F#4
+      silkNote(a, 493.88, t + 0.24, 1.08, 0.084, 2100);  // B4
       return;
     }
     default: {

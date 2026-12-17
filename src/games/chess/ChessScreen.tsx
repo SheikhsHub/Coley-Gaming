@@ -1,7 +1,8 @@
 import { BoardStamp } from '../../ui/BoardStamp';
 import { Confetti } from '../../ui/Confetti';
 import { ConfirmSheet } from '../../ui/ConfirmSheet';
-import { useEffect, useState } from 'react';
+import { haptic } from '../../ui/feedback';
+import { useEffect, useRef, useState } from 'react';
 import { Chess, type PieceSymbol, type Square } from 'chess.js';
 import { cryptoRng } from '../../engine/rng';
 import type { AiLevel } from '../../engine/types';
@@ -55,6 +56,7 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
   const [award, setAward] = useState('');
   const [notation, setNotation] = useState('');
   const [confirmLeave, setConfirmLeave] = useState(false);
+  const lowWarned = useRef<Record<string, boolean>>({});
   const [look, setLookState] = useState<ChessLook>(loadLook);
   const setLook = (next: ChessLook) => { setLookState(next); saveLook(next); };
   NAMES = { w: pieceOf(look.w).name, b: pieceOf(look.b).name };
@@ -72,8 +74,22 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
     const update = () => {
       const now = Date.now();
       setTime(now);
-      if (timeLeft(clock, clock.side, now) === 0) {
+      const rem = timeLeft(clock, clock.side, now);
+      if (rem === 0) {
+        play('timeout', 'chess');
+        haptic('error');
         setResult(`${NAMES[opponent(clock.side)]} wins on time.`);
+        return;
+      }
+      for (const mark of [30_000, 10_000]) {
+        const key = `${clock.side}:${mark}`;
+        if (rem <= mark && !lowWarned.current[key]) {
+          lowWarned.current[key] = true;
+          play('wrong', 'chess');
+          haptic('tap');
+        } else if (rem > mark && lowWarned.current[key]) {
+          lowWarned.current[key] = false;
+        }
       }
     };
     const timer = window.setInterval(update, 150);
@@ -86,6 +102,7 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
 
   function start() {
     const now = Date.now();
+    lowWarned.current = {};
     setGame(new Chess());
     setClock(timed ? startChessClock(mode === 'press' ? 5 : minutes, now) : null);
     setTime(now);
@@ -102,6 +119,8 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
   function flagAt(now: number) {
     if (!clock || timeLeft(clock, clock.side, now) > 0) return false;
     setTime(now);
+    play('timeout', 'chess');
+    haptic('error');
     setResult(`${NAMES[opponent(clock.side)]} wins on time.`);
     return true;
   }
@@ -134,7 +153,8 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
       setClock(level !== null && !end ? switchChessClock(rewarded, now) : rewarded);
       setAward(mode === 'press' ? (played.captured ? '+1:30 for capturing' : '+0:30 for moving') : '');
     }
-    play(end && game.isCheckmate() ? 'win' : played.captured ? 'capture' : 'move', 'chess');
+    play(end && game.isCheckmate() ? 'win' : game.isCheck() ? 'good' : played.captured ? 'capture' : 'move', 'chess');
+    haptic(end && game.isCheckmate() ? 'win' : played.captured ? 'success' : 'tap');
     if (end) setResult(end);
     else if (clock && level === null) setPendingSwitch(true);
   }
@@ -153,7 +173,8 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
     setClock(switchChessClock(clock, now));
     setPendingSwitch(false);
     setAward('');
-    play('move', 'chess');
+    play('close', 'chess');
+    haptic('tap');
   }
 
   useEffect(() => {

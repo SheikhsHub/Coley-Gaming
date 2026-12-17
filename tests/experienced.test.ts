@@ -2,14 +2,15 @@ import { Chess } from 'chess.js';
 import { chooseChessMove } from '../src/games/chess/computer';
 import { describe, expect, it } from 'vitest';
 import { seededRng } from '../src/engine/rng';
-import { GAMES } from '../src/games/catalog';
+import { FLAGSHIP_GAMES, GAMES } from '../src/games/catalog';
 import { rewardMove, startChessClock, switchChessClock, timeLeft } from '../src/games/chess/clock';
 import { actInHoldem, choosePokerAction, bestPokerHand, comparePokerHands, dealHoldem, optionsForPoker } from '../src/games/holdem/rules';
 
 describe('Experienced Players', () => {
-  it('files Spades and Hold or Play under cards and Chess under board games', () => {
+  it('files Spades and Hold or Play under cards and keeps Chess in the main suite under board games', () => {
     const cat = (name: string) => GAMES.find((g) => g.name === name)!.category;
     expect([cat('Spades'), cat('Hold or Play'), cat('Chess')]).toEqual(['cards', 'cards', 'board']);
+    expect(FLAGSHIP_GAMES.some((g) => g.id === 'chess')).toBe(true);
   });
 
   it('charges the player through manual handoff and awards Press time once', () => {

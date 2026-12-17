@@ -142,7 +142,7 @@ body {
   color: var(--cream);
 }
 .lobby-hero-sub {
-  margin: -6px 0 2px;
+  margin: 4px 0 2px;
   font-size: 1rem;
   font-weight: 700;
   color: #c3bec8;
@@ -2365,6 +2365,9 @@ h1, h2,
 }
 
 /* ---------- Sprint 2: Today's Table Progress Ring & Persistent Groups ---------- */
+.home-daily-section {
+  margin-top: 20px;
+}
 .dt-card {
   display: grid;
   gap: 12px;

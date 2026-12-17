@@ -95,36 +95,6 @@ export function Lobby({
         <h1 className="lobby-brand" aria-label="All Here">
           <BrandLockup height={44} intro={intro} />
         </h1>
-        {!searching && shelf === 'all' && (
-          <section className="home-top" aria-label="Tonight">
-            <div className="home-top-pair">
-              <button className={`tile featured ${featured.theme}`} onClick={() => onPick(featured)}>
-                <img className="featured-photo" src="/covers/sketch.webp" alt="" fetchPriority="high" />
-                <span className="tile-kicker">Featured tonight</span>
-                <span className="tile-name">{featured.name}</span>
-                <span className="tile-tag">{featured.tagline}</span>
-                <span className="hero-card-foot">
-                  <span className="daily-row-play" aria-hidden="true">Play</span>
-                  <Players game={featured} />
-                </span>
-              </button>
-              <button className={`daily-row daily-row-rh ${daily.solved ? 'solved' : ''}`} onClick={() => launchDaily('redherring')}>
-                <img className="rh-daily-photo" src="/covers/doubletake.webp" alt="" fetchPriority="high" />
-                <span className="daily-row-text">
-                  <span className="daily-row-label">Daily puzzle · #{daily.n}</span>
-                  <strong className="daily-row-title">{doubleTake.name}</strong>
-                  <span className="daily-row-sub">
-                    {daily.solved && daily.streak > 0 ? `${daily.streak}-day streak` : 'Flip it. Match it. Spot the decoy.'}
-                  </span>
-                </span>
-                <span className="daily-row-play" aria-hidden="true">
-                  {daily.solved ? 'Solved' : 'Play'}
-                </span>
-              </button>
-            </div>
-            <DailyTableCard onCreateRoom={onCreateRoom} onLaunchDaily={launchDaily} />
-          </section>
-        )}
         {(onCreateRoom || onJoin || onStats) && (
           <section className="lobby-hero" aria-labelledby="lobby-hero-title">
             <div className="lobby-hero-copy">
@@ -166,6 +136,35 @@ export function Lobby({
                 )}
               </div>
             )}
+          </section>
+        )}
+        {!searching && shelf === 'all' && (
+          <section className="home-top" aria-label="Tonight">
+            <div className="home-top-pair">
+              <button className={`tile featured ${featured.theme}`} onClick={() => onPick(featured)}>
+                <img className="featured-photo" src="/covers/sketch.webp" alt="" fetchPriority="high" />
+                <span className="tile-kicker">Featured tonight</span>
+                <span className="tile-name">{featured.name}</span>
+                <span className="tile-tag">{featured.tagline}</span>
+                <span className="hero-card-foot">
+                  <span className="daily-row-play" aria-hidden="true">Play</span>
+                  <Players game={featured} />
+                </span>
+              </button>
+              <button className={`daily-row daily-row-rh ${daily.solved ? 'solved' : ''}`} onClick={() => launchDaily('redherring')}>
+                <img className="rh-daily-photo" src="/covers/doubletake.webp" alt="" fetchPriority="high" />
+                <span className="daily-row-text">
+                  <span className="daily-row-label">Daily puzzle · #{daily.n}</span>
+                  <strong className="daily-row-title">{doubleTake.name}</strong>
+                  <span className="daily-row-sub">
+                    {daily.solved && daily.streak > 0 ? `${daily.streak}-day streak` : 'Flip it. Match it. Spot the decoy.'}
+                  </span>
+                </span>
+                <span className="daily-row-play" aria-hidden="true">
+                  {daily.solved ? 'Solved' : 'Play'}
+                </span>
+              </button>
+            </div>
           </section>
         )}
       </header>
@@ -257,6 +256,11 @@ export function Lobby({
           <Covers games={lobbyGamesForShelf(activeShelfDef.id, vaultOpen)} shelf={activeShelfDef.id} onPick={onPick} />
         </section>
       ) : null}
+      {!searching && shelf === 'all' && (
+        <div className="home-daily-section">
+          <DailyTableCard onCreateRoom={onCreateRoom} onLaunchDaily={launchDaily} />
+        </div>
+      )}
       {vaultOpen && (
         <aside className="vault-banner" aria-label="Vault mode active">
           <span>Vault unlocked · showing all {visibleGames.length} games ({VAULT_GAMES.length} archived)</span>

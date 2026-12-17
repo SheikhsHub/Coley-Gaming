@@ -627,15 +627,21 @@ html body .home-top-pair .daily-row-rh .daily-row-sub {
   color: #faf8f4;
   max-width: 18ch;
 }
-html body .home-top-pair .tile.featured .tile-players {
+html body .home-top-pair .tile.featured .hero-card-foot {
   margin-top: auto;
-  padding-top: 12px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #faf8f4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
+html body .home-top-pair .tile.featured .tile-players {
+  margin-top: 0;
+  padding-top: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: rgba(250, 248, 244, 0.72);
+}
+html body .home-top-pair .tile.featured .daily-row-play,
 html body .home-top-pair .daily-row-rh .daily-row-play {
-  margin-top: auto;
   align-self: flex-start;
   padding: 6px 16px;
   border-radius: 999px;
@@ -644,6 +650,9 @@ html body .home-top-pair .daily-row-rh .daily-row-play {
   font-size: 0.82rem;
   font-weight: 800;
   line-height: 1.25;
+}
+html body .home-top-pair .daily-row-rh .daily-row-play {
+  margin-top: auto;
 }
 html body .home-top-pair .daily-row-rh.solved .daily-row-play {
   background: #24232d;

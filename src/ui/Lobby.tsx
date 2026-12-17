@@ -103,7 +103,10 @@ export function Lobby({
                 <span className="tile-kicker">Featured tonight</span>
                 <span className="tile-name">{featured.name}</span>
                 <span className="tile-tag">{featured.tagline}</span>
-                <Players game={featured} />
+                <span className="hero-card-foot">
+                  <span className="daily-row-play" aria-hidden="true">Play</span>
+                  <Players game={featured} />
+                </span>
               </button>
               <button className={`daily-row daily-row-rh ${daily.solved ? 'solved' : ''}`} onClick={() => launchDaily('redherring')}>
                 <img className="rh-daily-photo" src="/covers/doubletake.webp" alt="" fetchPriority="high" />
@@ -197,7 +200,7 @@ export function Lobby({
             <h2>{results.length ? `${results.length} ${results.length === 1 ? 'game' : 'games'}` : 'Nothing yet'}</h2>
             <p>{results.length ? `for “${query.trim()}”` : 'Try a game name, or words like cards, trivia, drawing or mystery.'}</p>
           </div>
-          <Covers games={results} onPick={onPick} />
+          <Covers games={results} vaultOpen={vaultOpen} onPick={onPick} />
         </section>
       ) : shelf === 'all' ? (
         <div className="shelves">
@@ -388,21 +391,25 @@ function markOf(g: GameInfo): string {
   return (words.length > 1 ? words[0]![0]! + words[1]![0]! : words[0]![0]!).toUpperCase();
 }
 
-function Covers({ games, shelf, onPick }: { games: readonly GameInfo[]; shelf?: string; onPick: (g: GameInfo) => void }) {
+function Covers({ games, shelf, vaultOpen = false, onPick }: { games: readonly GameInfo[]; shelf?: string; vaultOpen?: boolean; onPick: (g: GameInfo) => void }) {
+  const shelves = activeShelves(vaultOpen);
   return (
     <div className="tile-grid">
-      {games.map((g, i) => (
-        <button key={g.id} className={`tile ${g.theme} shelf-${shelf ?? g.category}`} style={{ '--i': i, '--r': `${((i % 3) - 1) * 9}deg` } as CSSProperties} onClick={() => onPick(g)}>
-          <span className="tile-art" aria-hidden>
-            <span className="tile-mark">{markOf(g)}</span>
-            <Art game={g} />
-          </span>
-          <span className="tile-name">{g.name}</span>
-          <span className="tile-tag">{g.tagline}</span>
-          <Players game={g} />
-          {!g.ready && <span className="soon">Coming soon</span>}
-        </button>
-      ))}
+      {games.map((g, i) => {
+        const shelfId = shelf ?? shelves.find((s) => s.categories.includes(g.category))?.id ?? g.category;
+        return (
+          <button key={g.id} className={`tile ${g.theme} shelf-${shelfId}`} style={{ '--i': i, '--r': `${((i % 3) - 1) * 9}deg` } as CSSProperties} onClick={() => onPick(g)}>
+            <span className="tile-art" aria-hidden>
+              <span className="tile-mark">{markOf(g)}</span>
+              <Art game={g} />
+            </span>
+            <span className="tile-name">{g.name}</span>
+            <span className="tile-tag">{g.tagline}</span>
+            <Players game={g} />
+            {!g.ready && <span className="soon">Coming soon</span>}
+          </button>
+        );
+      })}
     </div>
   );
 }

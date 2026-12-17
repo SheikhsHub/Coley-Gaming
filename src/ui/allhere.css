@@ -510,6 +510,24 @@ body {
 .folder.folder-red .folder-mark { color: #7a1944; text-shadow: none; }
 .folder-yellow { --accent: #f9d873; }
 .folder.folder-yellow .folder-mark { color: #6e4f00; text-shadow: none; }
+/* Match every playing card's top plating to its folder color: Pink, Yellow, Grey. */
+.shelf-classics,
+.shelf-cards,
+.shelf-expression { --cover-accent: #e8478b; }
+.shelf-daily,
+.shelf-brain,
+.shelf-dice { --cover-accent: #f2b705; }
+.shelf-party,
+.shelf-board,
+.shelf-trivia { --cover-accent: #8e8e98; }
+.fan-cover::before,
+.stack-cover::before {
+  height: 6px;
+}
+.fan-cover,
+.stack-cover {
+  border-color: color-mix(in srgb, var(--cover-accent, var(--accent)) 42%, #d8d5ce);
+}
 .fan {
   border-radius: 20px;
   border: 1px solid var(--line);

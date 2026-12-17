@@ -16,7 +16,7 @@
 import { ACCURACY } from '../../engine/computer';
 import { shuffle } from '../../engine/rng';
 import type { AiLevel, GameEvent, GameRules, GameStatus, Rng, Seat, Transition } from '../../engine/types';
-import { MAX_ASSUMPTIONS } from './game';
+import { MAX_ASSUMPTIONS, maxLinkOverlap } from './game';
 import { RH_PUZZLES, type RhPuzzle } from './puzzles';
 
 export type TableLevel = 1 | 2 | 3;
@@ -29,7 +29,12 @@ export interface TableOptions {
 }
 
 /** What the last commit told this player. Private to their seat. */
-export type TableNote = { kind: 'link'; link: number } | { kind: 'bait'; bait: number } | { kind: 'close' } | { kind: 'miss' } | { kind: 'repeat' };
+export type TableNote =
+  | { kind: 'link'; link: number }
+  | { kind: 'bait'; bait: number }
+  | { kind: 'close'; match?: number }
+  | { kind: 'miss'; match?: number }
+  | { kind: 'repeat' };
 
 export interface Board {
   /** Words still on this player's board, in screen order. */
@@ -130,8 +135,8 @@ export function applyTable(state: TableState, seat: Seat, move: TableMove): Tran
   const key = keyOf(words);
   if (board.tried.includes(key)) return { state: set({ ...board, moves: board.moves + 1, note: { kind: 'repeat' } }), events: [{ kind: 'repeat', seat }] };
   const bait = puzzle.baits.findIndex((b) => b.words.every((w) => pick.has(w)));
-  const close = puzzle.links.some((l, i) => !board.solved.includes(i) && l.words.filter((w) => pick.has(w)).length === 3);
-  const note: TableNote = bait >= 0 ? { kind: 'bait', bait } : close ? { kind: 'close' } : { kind: 'miss' };
+  const match = maxLinkOverlap(puzzle, board.solved, words);
+  const note: TableNote = bait >= 0 ? { kind: 'bait', bait } : match === 3 ? { kind: 'close', match } : { kind: 'miss', match };
   // Events reach every phone, so a wrong four is only ever a "miss" here; the detail is in the private note.
   events.push({ kind: 'miss', seat });
   const left = board.left - 1;

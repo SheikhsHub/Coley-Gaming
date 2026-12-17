@@ -6,7 +6,7 @@ import { colourHex, type PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
 import { useGame, type OnlineHandle } from '../../online/useGame';
 import { shuffle } from '../../engine/rng';
-import { MAX_ASSUMPTIONS, displayPuzzleId, revealsLeftForLevel, secondMeaning } from './game';
+import { MAX_ASSUMPTIONS, displayPuzzleId, missFeedback, revealsLeftForLevel, secondMeaning } from './game';
 import { LINKS_TO_WIN, canMove, puzzleOf, redHerringTableRules, type TableLevel } from './table';
 import { LEVELS } from './puzzles';
 import { Fish, Glyph } from './RedHerringScreen';
@@ -75,9 +75,9 @@ export function RedHerringTableScreen({
       const unlocked = mine.solved.length === 1 ? ' · Reveal unlocked!' : '';
       setNote({ tone: 'good', title: 'Link locked', text: `${puzzle.links[n.link]!.title}${unlocked}` });
     } else if (n.kind === 'bait') setNote({ tone: 'trap', title: `Double Take, ${puzzle.baits[n.bait]!.title}`, text: puzzle.baits[n.bait]!.why });
-    else if (n.kind === 'close') setNote({ tone: 'info', title: 'Three of these share a Link', text: 'One word belongs somewhere else.' });
+    else if (n.kind === 'close') setNote({ tone: 'info', ...missFeedback(puzzle.level, n.match ?? 3) });
     else if (n.kind === 'repeat') setNote({ tone: 'info', title: 'Already tried', text: 'That four didn’t cost you again.' });
-    else setNote({ tone: 'info', title: 'False assumption', text: 'Those four don’t form a Link.' });
+    else setNote({ tone: 'info', ...missFeedback(puzzle.level, n.match ?? 1) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mine.moves]);
 

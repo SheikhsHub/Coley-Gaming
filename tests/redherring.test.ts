@@ -3,7 +3,7 @@ import { seededRng } from '../src/engine/rng';
 import { GLYPHS } from '../src/games/redherring/glyphs';
 import { glyphForTile } from '../src/games/redherring/wordGlyph';
 import { RH_PUZZLES } from '../src/games/redherring/puzzles';
-import { MAX_ASSUMPTIONS, commit, nextPuzzle, reveal, revealsLeft, start, type Progress } from '../src/games/redherring/game';
+import { MAX_ASSUMPTIONS, commit, maxLinkOverlap, missFeedback, nextPuzzle, reveal, revealsLeft, start, type Progress } from '../src/games/redherring/game';
 import { GAMES } from '../src/games/catalog';
 
 const r = () => seededRng(3);
@@ -170,5 +170,23 @@ describe('Red Herring play', () => {
         }
       }
     }
+  });
+
+  it('reports tier-specific wrong-guess feedback and commit match counts', () => {
+    expect(missFeedback(1, 3)).toEqual({ title: '3 Out Of 4', text: '' });
+    expect(missFeedback(1, 2)).toEqual({ title: 'Half Way There', text: '' });
+    expect(missFeedback(1, 1)).toEqual({ title: 'Not Even Close', text: '' });
+    expect(missFeedback(2, 3)).toEqual({ title: '3 out of 4', text: '' });
+    expect(missFeedback(2, 2)).toEqual({ title: 'False assumption', text: 'Those four don’t form a Link.' });
+    expect(missFeedback(3, 2)).toEqual({ title: 'Wrong, think it through', text: '' });
+    expect(missFeedback(3, 1)).toEqual({ title: 'False assumption', text: 'Those four don’t form a Link.' });
+
+    const p = RH_PUZZLES[0]!;
+    const s = start(0, r());
+    const [a, b, c] = p.links[0]!.words;
+    const [d] = p.links[1]!.words;
+    const res = commit(s, [a!, b!, c!, d!]);
+    expect(res.verdict).toEqual({ kind: 'close', match: 3 });
+    expect(maxLinkOverlap(p, [], [a!, p.links[1]!.words[0]!, p.links[2]!.words[0]!, p.links[3]!.words[0]!])).toBe(1);
   });
 });

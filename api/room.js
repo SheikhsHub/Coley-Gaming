@@ -14225,6 +14225,18 @@ var RH_PUZZLES = [...[
 		]
 	}
 ], ...RH_MORE];
+// src/games/redherring/game.ts
+/** Highest number of picked words belonging to any single unsolved Link (1, 2, or 3). */
+function maxLinkOverlap(puzzle, solved, words) {
+	const pick = new Set(words);
+	let best = 0;
+	for (let i = 0; i < puzzle.links.length; i++) {
+		if (solved.includes(i)) continue;
+		const count = puzzle.links[i].words.filter((w) => pick.has(w)).length;
+		if (count > best) best = count;
+	}
+	return best;
+}
 var puzzleOf$2 = (s) => RH_PUZZLES[s.p];
 var keyOf = (w) => [...w].sort().join("|");
 var seatsOf = (s) => Array.from({ length: s.players }, (_, i) => i);
@@ -14340,11 +14352,17 @@ function applyTable(state, seat, move) {
 		}]
 	};
 	const bait = puzzle.baits.findIndex((b) => b.words.every((w) => pick.has(w)));
-	const close = puzzle.links.some((l, i) => !board.solved.includes(i) && l.words.filter((w) => pick.has(w)).length === 3);
+	const match = maxLinkOverlap(puzzle, board.solved, words);
 	const note = bait >= 0 ? {
 		kind: "bait",
 		bait
-	} : close ? { kind: "close" } : { kind: "miss" };
+	} : match === 3 ? {
+		kind: "close",
+		match
+	} : {
+		kind: "miss",
+		match
+	};
 	events.push({
 		kind: "miss",
 		seat

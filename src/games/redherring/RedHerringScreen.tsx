@@ -9,7 +9,7 @@ import { DoubleTakeMark } from './DoubleTakeArt';
 import { GLYPHS } from './glyphs';
 import { glyphForTile } from './wordGlyph';
 import { LEVELS, RH_PUZZLES } from './puzzles';
-import { MAX_ASSUMPTIONS, commit, displayPuzzleId, nextPuzzle, puzzleOf, reshuffle, reveal, revealsLeft, secondMeaning, start, type Progress, type RhState, type Verdict } from './game';
+import { MAX_ASSUMPTIONS, commit, displayPuzzleId, missFeedback, nextPuzzle, puzzleOf, reshuffle, reveal, revealsLeft, secondMeaning, start, type Progress, type RhState, type Verdict } from './game';
 import './redherring.css';
 
 const PROGRESS_KEY = 'rh_progress_v1';
@@ -121,11 +121,11 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
         return { tone: 'trap', title: `Double Take: ${b.title}`, text: b.why };
       }
       case 'close':
-        return { tone: 'info', title: 'Three of these share a Link', text: 'One word belongs somewhere else.' };
+        return { tone: 'info', ...missFeedback(puzzle.level, v.match ?? 3) };
       case 'repeat':
         return { tone: 'info', title: 'Already tried', text: 'That four didn’t cost you again.' };
       default:
-        return { tone: 'info', title: 'False assumption', text: 'Those four don’t form a Link.' };
+        return { tone: 'info', ...missFeedback(puzzle.level, v.match ?? 1) };
     }
   };
 

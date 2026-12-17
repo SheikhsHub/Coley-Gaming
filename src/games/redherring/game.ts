@@ -36,14 +36,41 @@ export interface RhState {
 export type Verdict =
   | { kind: 'link'; link: number }
   | { kind: 'bait'; bait: number }
-  | { kind: 'close' }
-  | { kind: 'miss' }
+  | { kind: 'close'; match?: number }
+  | { kind: 'miss'; match?: number }
   | { kind: 'repeat' };
 
 export const puzzleOf = (s: Pick<RhState, 'p'>): RhPuzzle => RH_PUZZLES[s.p]!;
 /** Display code for Double Take (DT-001) while preserving internal RH-001 storage keys. */
 export const displayPuzzleId = (id: string): string => id.replace(/^RH-/, 'DT-');
 const keyOf = (words: string[]) => [...words].sort().join('|');
+
+/** Highest number of picked words belonging to any single unsolved Link (1, 2, or 3). */
+export function maxLinkOverlap(puzzle: RhPuzzle, solved: readonly number[], words: readonly string[]): number {
+  const pick = new Set(words);
+  let best = 0;
+  for (let i = 0; i < puzzle.links.length; i++) {
+    if (solved.includes(i)) continue;
+    const count = puzzle.links[i]!.words.filter((w) => pick.has(w)).length;
+    if (count > best) best = count;
+  }
+  return best;
+}
+
+/** Tier-specific wrong-guess feedback for Double Take (Apprentice, Tactician, Grandmaster). */
+export function missFeedback(level: RhPuzzle['level'], match: number): { title: string; text: string } {
+  if (level === 1) {
+    if (match >= 3) return { title: '3 Out Of 4', text: '' };
+    if (match === 2) return { title: 'Half Way There', text: '' };
+    return { title: 'Not Even Close', text: '' };
+  }
+  if (level === 2) {
+    if (match >= 3) return { title: '3 out of 4', text: '' };
+    return { title: 'False assumption', text: 'Those four don’t form a Link.' };
+  }
+  if (match >= 2) return { title: 'Wrong, think it through', text: '' };
+  return { title: 'False assumption', text: 'Those four don’t form a Link.' };
+}
 
 export function start(p: number, rng: Rng): RhState {
   const puzzle = RH_PUZZLES[p]!;
@@ -70,8 +97,8 @@ export function commit(s: RhState, words: string[]): { state: RhState; verdict: 
   if (s.tried.includes(key)) return { state: s, verdict: { kind: 'repeat' } };
   const left = s.left - 1;
   const bait = puzzle.baits.findIndex((b) => b.words.every((w) => pick.has(w)));
-  const close = puzzle.links.some((l, i) => !s.solved.includes(i) && l.words.filter((w) => pick.has(w)).length === 3);
-  const verdict: Verdict = bait >= 0 ? { kind: 'bait', bait } : close ? { kind: 'close' } : { kind: 'miss' };
+  const match = maxLinkOverlap(puzzle, s.solved, words);
+  const verdict: Verdict = bait >= 0 ? { kind: 'bait', bait } : match === 3 ? { kind: 'close', match } : { kind: 'miss', match };
   let next: RhState = { ...s, left, tried: [...s.tried, key] };
   if (left <= 0) {
     // Out of Assumptions: the rest of the Links are shown.

@@ -91,11 +91,11 @@ describe('Red Herring play', () => {
     expect(commit(s, guess).verdict.kind).toBe(isBait ? 'bait' : 'close');
   });
 
-  it('ends after four wrong fours and shows every Link', () => {
+  it('ends after three wrong fours and shows every Link', () => {
     const p = RH_PUZZLES[at('RH-010')]!;
     let s = start(at('RH-010'), r());
     const words = p.tiles.map((t) => t.w);
-    const wrong = [0, 1, 2, 3].map((k) => [words[k]!, words[k + 4]!, words[k + 8]!, words[k + 12]!]);
+    const wrong = [0, 1, 2].map((k) => [words[k]!, words[k + 4]!, words[k + 8]!, words[k + 12]!]);
     for (const w of wrong) s = commit(s, w).state;
     expect(s.status).toBe('lost');
     expect([...s.solved].sort()).toEqual([0, 1, 2, 3]);
@@ -103,32 +103,40 @@ describe('Red Herring play', () => {
     expect(() => commit(s, wrong[0]!)).toThrow();
   });
 
-  it('earns one reveal per solved group; a flip marks only the tapped word', () => {
-    let s = start(0, () => 0.5);
-    const p = RH_PUZZLES[0]!;
-    expect(revealsLeft(s)).toBe(0);
-    expect(reveal(s, 'CRANE')).toBeNull();
-    s = commit(s, p.links[0]!.words).state;
-    expect(revealsLeft(s)).toBe(1);
-    // A plain word: nothing flips and the reveal is used up.
-    const plain = reveal(s, 'IBIS')!;
+  it('grants 1 reveal in Apprentice, 2 in Tactician, and 3 in Grandmaster; a flip marks only the tapped word', () => {
+    const appIdx = RH_PUZZLES.findIndex((p) => p.level === 1);
+    const tacIdx = RH_PUZZLES.findIndex((p) => p.level === 2);
+    const gmIdx = RH_PUZZLES.findIndex((p) => p.level === 3);
+    expect(revealsLeft(start(appIdx, () => 0.5))).toBe(1);
+    expect(revealsLeft(start(tacIdx, () => 0.5))).toBe(2);
+    expect(revealsLeft(start(gmIdx, () => 0.5))).toBe(3);
+
+    // Apprentice (RH-001): 1 reveal; plain word uses it up without flipping.
+    const appState = start(0, () => 0.5);
+    expect(revealsLeft(appState)).toBe(1);
+    const plain = reveal(appState, 'IBIS')!;
     expect(plain.flipped).toBe(false);
     expect(revealsLeft(plain.state)).toBe(0);
     expect(plain.state.used).toEqual(['IBIS']);
-    expect(plain.state.order).toEqual(s.order);
-    // A two-meaning word flips, and the same word cannot be spent on twice.
-    s = commit(s, p.links[1]!.words).state;
-    const two = reveal(s, 'SPADE')!;
+    expect(plain.state.order).toEqual(appState.order);
+    expect(reveal(plain.state, 'CRANE')).toBeNull();
+
+    // Tactician (2 reveals): a two-meaning word flips, and the same word cannot be spent on twice.
+    const tacPuzzle = RH_PUZZLES[tacIdx]!;
+    const anchor = tacPuzzle.tiles.find((t) => t.s?.[1])!.w;
+    const tacState = start(tacIdx, () => 0.5);
+    const two = reveal(tacState, anchor)!;
     expect(two.flipped).toBe(true);
-    expect(two.state.used).toEqual(['SPADE']);
-    expect(reveal(two.state, 'SPADE')).toBeNull();
-    expect(MAX_ASSUMPTIONS).toBe(4);
+    expect(two.state.used).toEqual([anchor]);
+    expect(revealsLeft(two.state)).toBe(1);
+    expect(reveal(two.state, anchor)).toBeNull();
+    expect(MAX_ASSUMPTIONS).toBe(3);
   });
 
   it('opens the next unplayed puzzle, then the next unsolved one', () => {
     expect(nextPuzzle({})).toBe(0);
     expect(nextPuzzle({ 'RH-001': { result: 'won', left: 3 } })).toBe(1);
-    const all: Progress = Object.fromEntries(RH_PUZZLES.map((p) => [p.id, { result: 'won' as const, left: 4 }]));
+    const all: Progress = Object.fromEntries(RH_PUZZLES.map((p) => [p.id, { result: 'won' as const, left: 3 }]));
     all['RH-005'] = { result: 'lost', left: 0 };
     expect(nextPuzzle(all)).toBe(at('RH-005'));
   });

@@ -2,7 +2,7 @@
  * Red Herring, Table mode: 2–4 players each solve the same board on their own phone.
  *
  * - Everyone gets the same sixteen words at the same moment, and each player has
- *   their own board: your Links, your words and your four Assumptions.
+ *   their own board: your Links, your words and your three Assumptions.
  * - First to solve all four Links wins. If no one does, the most Links solved
  *   wins, then the most Assumptions left. A player at zero Assumptions sits out.
  * - A Red Herring Bait costs an Assumption and sets a "fell for it" mark. The

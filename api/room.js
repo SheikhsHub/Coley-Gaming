@@ -13933,7 +13933,7 @@ function createTable(players, options, rng) {
 		boards: Array.from({ length: players }, () => ({
 			order: [...order],
 			solved: [],
-			left: 4,
+			left: 3,
 			tried: [],
 			fell: [],
 			moves: 0,

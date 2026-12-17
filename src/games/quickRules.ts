@@ -152,9 +152,9 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       title: 'Rules',
       items: [
         'Sort all sixteen words into four hidden Links of four. Pick four, then Commit Link.',
-        'Words with an icon have two meanings. Pick one and it flips to its other meaning; every word it pulls on flips too.',
+        'Use Reveal to check if a word has a second meaning: 1 reveal in Apprentice, 2 in Tactician, and 3 in Grandmaster.',
         'One tempting four is a Red Herring that crosses two Links. Fall for it and you see why it fooled you.',
-        'You have four Assumptions. Each wrong four costs one; the same wrong four twice only costs once.',
+        'You start with three Assumptions. Each wrong four costs one; the same wrong four twice only costs once.',
       ],
     },
     {

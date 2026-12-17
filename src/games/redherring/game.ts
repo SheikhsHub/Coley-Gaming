@@ -1,12 +1,13 @@
 /**
  * Red Herring, solo: sort sixteen words into four Links of four.
  *
- * - Pick four and commit. A true Link locks in. Anything else spends one of four
+ * - Pick four and commit. A true Link locks in. Anything else spends one of three
  *   Assumptions; the same wrong four twice costs nothing the second time.
  * - A Red Herring Bait (a tempting four that crosses two Links) still costs an
  *   Assumption, and says why it fooled you.
- * - Each Link you solve earns one reveal. Spend it on a word: if the word has two
- *   meanings its tile flips to show the second; if not, the reveal is simply used up.
+ * - Each game grants reveals by level: 1 in Apprentice, 2 in Tactician, and 3 in
+ *   Grandmaster. Spend one on a word: if the word has two meanings its tile flips
+ *   to show the second; if not, the reveal is simply used up.
  *
  * Pure: no React, no DOM. Progress storage lives in the screen.
  */
@@ -14,7 +15,7 @@ import type { Rng } from '../../engine/types';
 import { shuffle } from '../../engine/rng';
 import { RH_PUZZLES, type RhPuzzle, type RhTile } from './puzzles';
 
-export const MAX_ASSUMPTIONS = 4;
+export const MAX_ASSUMPTIONS = 3;
 
 export interface RhState {
   p: number;
@@ -81,9 +82,10 @@ export function commit(s: RhState, words: string[]): { state: RhState; verdict: 
 /** A word has two meanings when its tile carries a second one. */
 export const secondMeaning = (t: RhTile): { text: string; glyph: string | null } | null => (t.s?.[1] ? { text: t.s[1], glyph: t.g?.[1] ?? null } : null);
 
-/** Every solved group earns one reveal; each tap that spends one uses it up, flip or not. */
-export const earnedReveals = (solvedLinks: number, spent: number): number => Math.max(0, solvedLinks - spent);
-export const revealsLeft = (s: Pick<RhState, 'found' | 'used'>): number => earnedReveals(s.found, s.used.length);
+/** Reveals allowed per game by tier: 1 Apprentice, 2 Tactician, 3 Grandmaster. */
+export const revealsForLevel = (level: RhPuzzle['level']): number => level;
+export const revealsLeftForLevel = (level: RhPuzzle['level'], spent: number): number => Math.max(0, revealsForLevel(level) - spent);
+export const revealsLeft = (s: Pick<RhState, 'p' | 'used'>): number => revealsLeftForLevel(puzzleOf(s).level, s.used.length);
 
 /**
  * Spends one reveal on one word. Only that word's own tile ever changes: a word with two

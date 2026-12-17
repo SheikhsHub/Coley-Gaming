@@ -204,7 +204,7 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
   const shareText = () =>
     isDaily && daily
       ? dailyShareText(daily.n, s.status === 'won', s.left, MAX_ASSUMPTIONS, streak)
-      : `Red Herring ${puzzle.id}\n${s.status === 'won' ? `Solved with ${s.left} of ${MAX_ASSUMPTIONS} mistakes left` : 'Out of mistakes'}`;
+      : `Red Herring ${puzzle.id}\n${s.status === 'won' ? `Solved with ${s.left} of ${MAX_ASSUMPTIONS} assumptions left` : 'Out of assumptions'}`;
   const share = async () => {
     const r = await shareResult(shareText());
     setShareNote(r === 'copied' ? 'Copied. Paste it anywhere.' : r === 'failed' ? 'Could not share from here.' : '');
@@ -241,8 +241,8 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
 
         <div className="rh-bar">
           <span className="rh-label">
-            Mistakes left
-            <span className="rh-pips" aria-label={`${s.left} of ${MAX_ASSUMPTIONS} mistakes left`}>
+            Assumptions left
+            <span className="rh-pips" aria-label={`${s.left} of ${MAX_ASSUMPTIONS} assumptions left`}>
               {Array.from({ length: MAX_ASSUMPTIONS }, (_, i) => (
                 <i key={i} className={i < s.left ? '' : 'spent'} />
               ))}
@@ -374,14 +374,14 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
             {modal === 'end' && (
               <>
                 <div className="rh-modalhead">
-                  <h2 id="rh-modal-title">{s.status === 'won' ? 'Puzzle untangled' : 'Out of mistakes'}</h2>
+                  <h2 id="rh-modal-title">{s.status === 'won' ? 'Puzzle untangled' : 'Out of assumptions'}</h2>
                   <button className="rh-close" onClick={() => setModal(null)} aria-label="Close">
                     ×
                   </button>
                 </div>
                 <p className="rh-sub">
                   {s.status === 'won'
-                    ? `You solved “${puzzle.title}” with ${s.left} of ${MAX_ASSUMPTIONS} mistakes left.`
+                    ? `You solved “${puzzle.title}” with ${s.left} of ${MAX_ASSUMPTIONS} assumptions left.`
                     : `Here is how “${puzzle.title}” was tangled.`}
                   {isDaily && s.status === 'won' && streak > 0 ? ` ${streak}-day streak.` : ''}
                 </p>

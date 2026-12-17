@@ -6,7 +6,7 @@ import { colourHex, type PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
 import { useGame, type OnlineHandle } from '../../online/useGame';
 import { shuffle } from '../../engine/rng';
-import { MAX_ASSUMPTIONS, earnedReveals, secondMeaning } from './game';
+import { MAX_ASSUMPTIONS, revealsLeftForLevel, secondMeaning } from './game';
 import { LINKS_TO_WIN, canMove, puzzleOf, redHerringTableRules, type TableLevel } from './table';
 import { LEVELS } from './puzzles';
 import { Fish, Glyph } from './RedHerringScreen';
@@ -55,10 +55,14 @@ export function RedHerringTableScreen({
   }, [mine.order]);
   const [picked, setPicked] = useState<string[]>([]);
   useEffect(() => setPicked((cur) => cur.filter((w) => mine.order.includes(w))), [mine.order]);
-  // Reveals are private to your phone: each Link you solve earns one, and spending it only ever changes the tile you tap.
+  // Reveals are private to your phone: 1 in Apprentice, 2 in Tactician, 3 in Grandmaster; spending one only ever changes the tile you tap.
   const [used, setUsed] = useState<string[]>([]);
   const [revealing, setRevealing] = useState(false);
-  const reveals = earnedReveals(mine.solved.length, used.length);
+  useEffect(() => {
+    setUsed([]);
+    setRevealing(false);
+  }, [puzzle.id]);
+  const reveals = revealsLeftForLevel(puzzle.level, used.length);
   const tiles = useMemo(() => new Map(puzzle.tiles.map((t) => [t.w, t])), [puzzle]);
 
   // Only your own commits speak: the note comes from your own board.
@@ -156,8 +160,8 @@ export function RedHerringTableScreen({
 
         <div className="rh-bar">
           <span className="rh-label">
-            Mistakes left
-            <span className="rh-pips" aria-label={`${mine.left} of ${MAX_ASSUMPTIONS} mistakes left`}>
+            Assumptions left
+            <span className="rh-pips" aria-label={`${mine.left} of ${MAX_ASSUMPTIONS} assumptions left`}>
               {Array.from({ length: MAX_ASSUMPTIONS }, (_, i) => (
                 <i key={i} className={i < mine.left ? '' : 'spent'} />
               ))}

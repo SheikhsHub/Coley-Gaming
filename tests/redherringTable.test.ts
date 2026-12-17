@@ -59,7 +59,7 @@ describe('Red Herring Table mode: rules', () => {
   it('marks who fell for the Red Herring', () => {
     const t = play(start(2), 0, P.baits[0]!.words);
     expect(t.state.boards[0]!.fell).toEqual([0]);
-    expect(t.state.boards[0]!.left).toBe(3);
+    expect(t.state.boards[0]!.left).toBe(2);
     expect(t.state.boards[1]!.fell).toEqual([]);
     expect(t.events.map((e) => e.kind)).toEqual(['miss']);
   });
@@ -78,8 +78,8 @@ describe('Red Herring Table mode: rules', () => {
   it('sits a player out at zero Assumptions; a repeat costs nothing', () => {
     let s = start(2);
     s = play(s, 0, wrong[0]!).state;
-    expect(play(s, 0, wrong[0]!).state.boards[0]!.left).toBe(3);
-    for (const w of wrong.slice(1)) s = play(s, 0, w).state;
+    expect(play(s, 0, wrong[0]!).state.boards[0]!.left).toBe(2);
+    for (const w of wrong.slice(1, 3)) s = play(s, 0, w).state;
     expect(canMove(s, 0)).toBe(false);
     expect(s.result.kind).toBe('playing');
     expect(() => play(s, 0, wrong[0]!)).toThrow();
@@ -105,7 +105,7 @@ describe('Red Herring Table mode: privacy', () => {
     s = play(s, 1, P.baits[0]!.words).state;
     const view = redactTable(s, 0, false);
     expect(view.boards[1]!.solved).toEqual([-1]);
-    expect(view.boards[1]!.left).toBe(3);
+    expect(view.boards[1]!.left).toBe(2);
     expect(view.boards[1]!.tried).toEqual([]);
     expect(view.boards[1]!.fell).toEqual([]);
     expect(view.boards[1]!.note).toBeNull();

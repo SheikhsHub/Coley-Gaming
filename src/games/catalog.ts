@@ -258,7 +258,7 @@ export const ALL_GAMES: readonly GameInfo[] = [
 /** The games on offer: every game except retired ones. */
 export const GAMES: readonly GameInfo[] = ALL_GAMES.filter((g) => !g.retired);
 
-/** Flagship suite roster: daily/brain, party, and classic table engines including Chess. */
+/** Flagship suite roster: daily/brain, party, and classic table engines including Ultimate Tic Tac Toe and Chess. */
 export const TOP_10_IDS = [
   'redherring',
   'crosswords',
@@ -269,6 +269,7 @@ export const TOP_10_IDS = [
   'dominoes',
   'ludi',
   'chess',
+  'ultimate-ttt',
   'checkers',
   'four',
   'imposter',

@@ -24,4 +24,9 @@ describe('Ultimate Tic Tac Toe notices (status line, never an overlay)', () => {
     expect(utttRules.legalMoves(s, 0)).toEqual([]);
     expect(() => applyMove(s, 0, utttRules.legalMoves(s, 1)[0]!, seededRng(2))).toThrow('not your turn');
   });
+
+  it('includes Ultimate Tic Tac Toe in the flagship lobby roster', async () => {
+    const { FLAGSHIP_GAMES } = await import('../src/games/catalog');
+    expect(FLAGSHIP_GAMES.some((g) => g.id === 'ultimate-ttt')).toBe(true);
+  });
 });

@@ -114,18 +114,29 @@ html body .setup > .actions {
 html body .setup .primary,
 html body .setup .secondary {
   min-height: 52px;
-  border-radius: 26px;
+  border-radius: 14px;
   font-weight: 800;
   box-shadow: none;
 }
-html body .setup .primary { background: var(--h-ink); color: var(--h-white); }
-html body .setup .secondary { border: 1.5px solid var(--h-ink); background: var(--h-white); color: var(--h-ink); }
+html body .setup .primary {
+  background: #e8478b;
+  border: 0;
+  color: #ffffff;
+}
+html body .setup .primary:hover:not(:disabled) { background: #d63a7c; }
+html body .setup .primary:disabled { background: #cbc8d1; color: #ffffff; opacity: 1; }
+html body .setup .secondary {
+  border: 1px solid #d9d6e0;
+  background: #e9e7ee;
+  color: #25242a;
+}
+html body .setup .secondary:hover:not(:disabled) { background: #dfdce6; }
 html body .setup .chip { border-color: var(--h-grey-2); font-weight: 800; }
 html body .setup .chip.on { background: var(--h-ink); border-color: var(--h-ink); color: var(--h-white); }
 html body .setup .note { color: var(--h-grey-text); font-weight: 600; }
 html body .stats-error { display: grid; gap: 10px; justify-items: start; margin-top: 6px; }
 html body .stats-error .warn { margin: 0; }
-html body .stats-retry { min-height: 44px; padding: 0 18px; border-radius: 14px; border: 1.5px solid var(--h-ink); background: var(--h-white); color: var(--h-ink); font-weight: 800; }
+html body .stats-retry { min-height: 44px; padding: 0 18px; border-radius: 14px; border: 1px solid #d9d6e0; background: #e9e7ee; color: #25242a; font-weight: 800; }
 
 /* Rules and sound: plain line icons, top right, no boxes. */
 html body .mute {
@@ -216,19 +227,49 @@ html body .turn-line {
   letter-spacing: -0.005em;
 }
 
-/* ---------- Buttons: rounded rectangles matching card geometry ---------- */
+/* ---------- Buttons: Pink moves you forward, Grey is the companion action ---------- */
+html body button.primary:not(.dt-mini),
 html body .play .primary,
 html body .setup .primary {
   min-height: 52px;
   border-radius: 14px;
-  background: var(--h-ink);
-  color: var(--h-white);
+  background: #e8478b;
+  border-color: #e8478b;
+  color: #ffffff;
   font-weight: 800;
   box-shadow: none;
 }
-html body .play .primary:disabled { background: var(--h-grey-3); color: var(--h-white); opacity: 1; }
+html body button.primary:hover:not(:disabled),
+html body .play .primary:hover:not(:disabled),
+html body .setup .primary:hover:not(:disabled) {
+  background: #d63a7c;
+  border-color: #d63a7c;
+}
+html body button.primary.wr-leave-yes {
+  background: #a13d65;
+  border-color: #a13d65;
+}
+html body button.primary:disabled,
+html body .play .primary:disabled {
+  background: #cbc8d1;
+  border-color: #cbc8d1;
+  color: #ffffff;
+  opacity: 1;
+}
+html body button.secondary,
 html body .play .secondary,
-html body .setup .secondary,
+html body .setup .secondary {
+  border-radius: 14px;
+  border: 1px solid #d9d6e0;
+  background: #e9e7ee;
+  color: #25242a;
+  font-weight: 800;
+}
+html body button.secondary:hover:not(:disabled),
+html body .play .secondary:hover:not(:disabled),
+html body .setup .secondary:hover:not(:disabled) {
+  background: #dfdce6;
+}
 html body .play button.ghost:not(.play-bar > button:first-child) {
   border-radius: 14px;
 }

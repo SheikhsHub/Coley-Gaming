@@ -4,7 +4,6 @@ export const PLAYER_ICONS = [
   { id: 'basketball', label: 'Basketball' },
   { id: 'graduation-cap', label: 'Graduation cap' },
   { id: 'crown', label: 'Crown' },
-  { id: 'keyboard', label: 'Keyboard' },
   { id: 'lightning', label: 'Lightning bolt' },
   { id: 'moon', label: 'Crescent moon' },
   { id: 'heart', label: 'Heart' },
@@ -12,9 +11,6 @@ export const PLAYER_ICONS = [
   { id: 'diamond', label: 'Diamond' },
   { id: 'controller', label: 'Game controller' },
   { id: 'phone', label: 'Phone' },
-  { id: 'lion-pink', label: 'Lion · Pink' },
-  { id: 'lion-yellow', label: 'Lion · Yellow' },
-  { id: 'lion-red', label: 'Lion · Red' },
 ] as const;
 
 export type TokenId = (typeof PLAYER_ICONS)[number]['id'];
@@ -31,27 +27,21 @@ export function isPlayerIcon(id: unknown): id is IconId {
 
 export const PLAYER_COLOURS = [
   { id: 'pink', label: 'Pink', hex: '#e8478b' },
-  { id: 'gold', label: 'Gold', hex: '#e0a800' },
-  { id: 'slate', label: 'Slate', hex: '#4b5563' },
+  { id: 'gold', label: 'Yellow', hex: '#e0a800' },
+  { id: 'slate', label: 'Grey', hex: '#5a5d68' },
+  { id: 'heather', label: 'Heather Blue', hex: '#5c82b8' },
+  { id: 'black', label: 'Charcoal', hex: '#25242a' },
+  { id: 'white', label: 'Cream', hex: '#f5f3ec' },
   { id: 'teal', label: 'Teal', hex: '#0f9d8a' },
-  { id: 'blue', label: 'Blue', hex: '#2f6fde' },
-  { id: 'purple', label: 'Purple', hex: '#8b4fd8' },
-  { id: 'orange', label: 'Orange', hex: '#ee6a1f' },
-  { id: 'green', label: 'Green', hex: '#3a9d23' },
-  { id: 'red', label: 'Red', hex: '#d7283d' },
-  { id: 'black', label: 'Black', hex: '#161616' },
-  { id: 'white', label: 'White', hex: '#f5f3ec' },
-  { id: 'lilac', label: 'Lilac', hex: '#c5a1ed' },
-  { id: 'navy', label: 'Navy', hex: '#132447' },
-  { id: 'sky', label: 'Sky blue', hex: '#81cefa' },
-  { id: 'brown', label: 'Brown', hex: '#855334' },
-  { id: 'lime', label: 'Lime', hex: '#a6db4e' },
+  { id: 'purple', label: 'Lilac', hex: '#8b5cf6' },
+  { id: 'red', label: 'Crimson', hex: '#d7283d' },
+  { id: 'orange', label: 'Coral', hex: '#ee6a1f' },
 ] as const;
 
 export type ColourId = (typeof PLAYER_COLOURS)[number]['id'];
 
 export function colourHex(id: ColourId): string {
-  return PLAYER_COLOURS.find((c) => c.id === id)!.hex;
+  return PLAYER_COLOURS.find((c) => c.id === id)?.hex ?? PLAYER_COLOURS[0].hex;
 }
 
 export interface PlayerProfile {

@@ -237,10 +237,6 @@ var PLAYER_ICONS = [
 		label: "Crown"
 	},
 	{
-		id: "keyboard",
-		label: "Keyboard"
-	},
-	{
 		id: "lightning",
 		label: "Lightning bolt"
 	},
@@ -267,18 +263,6 @@ var PLAYER_ICONS = [
 	{
 		id: "phone",
 		label: "Phone"
-	},
-	{
-		id: "lion-pink",
-		label: "Lion · Pink"
-	},
-	{
-		id: "lion-yellow",
-		label: "Lion · Yellow"
-	},
-	{
-		id: "lion-red",
-		label: "Lion · Red"
 	}
 ];
 function isToken(id) {
@@ -295,13 +279,28 @@ var PLAYER_COLOURS = [
 	},
 	{
 		id: "gold",
-		label: "Gold",
+		label: "Yellow",
 		hex: "#e0a800"
 	},
 	{
 		id: "slate",
-		label: "Slate",
-		hex: "#4b5563"
+		label: "Grey",
+		hex: "#5a5d68"
+	},
+	{
+		id: "heather",
+		label: "Heather Blue",
+		hex: "#5c82b8"
+	},
+	{
+		id: "black",
+		label: "Charcoal",
+		hex: "#25242a"
+	},
+	{
+		id: "white",
+		label: "Cream",
+		hex: "#f5f3ec"
 	},
 	{
 		id: "teal",
@@ -309,64 +308,19 @@ var PLAYER_COLOURS = [
 		hex: "#0f9d8a"
 	},
 	{
-		id: "blue",
-		label: "Blue",
-		hex: "#2f6fde"
-	},
-	{
 		id: "purple",
-		label: "Purple",
-		hex: "#8b4fd8"
-	},
-	{
-		id: "orange",
-		label: "Orange",
-		hex: "#ee6a1f"
-	},
-	{
-		id: "green",
-		label: "Green",
-		hex: "#3a9d23"
+		label: "Lilac",
+		hex: "#8b5cf6"
 	},
 	{
 		id: "red",
-		label: "Red",
+		label: "Crimson",
 		hex: "#d7283d"
 	},
 	{
-		id: "black",
-		label: "Black",
-		hex: "#161616"
-	},
-	{
-		id: "white",
-		label: "White",
-		hex: "#f5f3ec"
-	},
-	{
-		id: "lilac",
-		label: "Lilac",
-		hex: "#c5a1ed"
-	},
-	{
-		id: "navy",
-		label: "Navy",
-		hex: "#132447"
-	},
-	{
-		id: "sky",
-		label: "Sky blue",
-		hex: "#81cefa"
-	},
-	{
-		id: "brown",
-		label: "Brown",
-		hex: "#855334"
-	},
-	{
-		id: "lime",
-		label: "Lime",
-		hex: "#a6db4e"
+		id: "orange",
+		label: "Coral",
+		hex: "#ee6a1f"
 	}
 ];
 // src/games/fivedice/rules.ts
@@ -1074,7 +1028,7 @@ var utttRules = {
 };
 // src/games/checkers/rules.ts
 function checkersVariant(value) {
-	return value === "kitchen" || value === "modern" ? value : "classic";
+	return value === "classic" || value === "modern" ? value : "kitchen";
 }
 var isPlant = (m) => m?.kind === "plant";
 var rowOf = (sq) => Math.floor(sq / 8);
@@ -1821,11 +1775,27 @@ var morrisRules = {
 	status: (s) => s.result,
 	chooseMove: chooseMove$17
 };
-function createState$19() {
+function fourVariant(value) {
+	return value === "dropout" ? "dropout" : "classic";
+}
+function isPopMove(move) {
+	return move >= 10 && move < 17;
+}
+function moveCol(move) {
+	return isPopMove(move) ? move - 10 : move;
+}
+function popMove(col) {
+	return 10 + col;
+}
+function createState$19(variant = "classic") {
+	const drops = variant === "dropout" ? 2 : 0;
 	return {
+		variant,
 		cells: Array(42).fill(null),
 		turn: 0,
 		lastCell: null,
+		lastPopCol: null,
+		dropsLeft: [drops, drops],
 		line: [],
 		result: { kind: "playing" }
 	};
@@ -1837,7 +1807,10 @@ function dropCell(cells, col) {
 }
 function legalMoves$15(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || seat !== s.turn) return [];
-	return Array.from({ length: 7 }, (_, c) => c).filter((c) => s.cells[c] === null);
+	const drops = Array.from({ length: 7 }, (_, c) => c).filter((c) => s.cells[c] === null);
+	if (s.variant !== "dropout" || (s.dropsLeft[seat] ?? 0) <= 0) return drops;
+	const pops = Array.from({ length: 7 }, (_, c) => c).filter((c) => s.cells[35 + c] === seat).map(popMove);
+	return [...drops, ...pops];
 }
 var DIRS = [
 	[0, 1],
@@ -1866,9 +1839,76 @@ function lineThrough(cells, cell) {
 	}
 	return [];
 }
-function applyMove$21(state, seat, col) {
+/** After popping `col`, scan the shifted column for any 4-in-a-row. Acting player wins ties. */
+function winAfterPop(cells, col, actor) {
+	let oppWin = null;
+	for (let r = 5; r >= 0; r--) {
+		const cell = r * 7 + col;
+		const who = cells[cell];
+		if (who === null || who === void 0) break;
+		const line = lineThrough(cells, cell);
+		if (!line.length) continue;
+		if (who === actor) return {
+			winner: actor,
+			line
+		};
+		if (!oppWin) oppWin = {
+			winner: who,
+			line
+		};
+	}
+	return oppWin;
+}
+function applyPopToCells(cells, col) {
+	for (let r = 5; r > 0; r--) cells[r * 7 + col] = cells[(r - 1) * 7 + col] ?? null;
+	cells[col] = null;
+}
+function applyMove$21(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
+	if (isPopMove(move)) {
+		const col = moveCol(move);
+		if (state.variant !== "dropout") throw new Error("drop out not enabled");
+		if ((state.dropsLeft[seat] ?? 0) <= 0) throw new Error("no drops left");
+		if (state.cells[35 + col] !== seat) throw new Error("bottom disc is not yours");
+		const cells = state.cells.slice();
+		applyPopToCells(cells, col);
+		const dropsLeft = [state.dropsLeft[0], state.dropsLeft[1]];
+		dropsLeft[seat] = Math.max(0, (dropsLeft[seat] ?? 0) - 1);
+		const events = [{
+			kind: "pop",
+			seat,
+			col
+		}];
+		const hit = winAfterPop(cells, col, seat);
+		let result = { kind: "playing" };
+		let line = [];
+		if (hit) {
+			result = {
+				kind: "won",
+				winners: [hit.winner]
+			};
+			line = hit.line;
+			events.push({
+				kind: "win",
+				winners: [hit.winner]
+			});
+		}
+		return {
+			state: {
+				variant: state.variant,
+				cells,
+				turn: (seat + 1) % 2,
+				lastCell: null,
+				lastPopCol: col,
+				dropsLeft,
+				line,
+				result
+			},
+			events
+		};
+	}
+	const col = move;
 	if (!Number.isInteger(col) || col < 0 || col >= 7) throw new Error("bad column");
 	const cell = dropCell(state.cells, col);
 	if (cell < 0) throw new Error("column full");
@@ -1881,6 +1921,7 @@ function applyMove$21(state, seat, col) {
 		cell
 	}];
 	let result = { kind: "playing" };
+	const nextTurn = (seat + 1) % 2;
 	if (line.length) {
 		result = {
 			kind: "won",
@@ -1891,14 +1932,19 @@ function applyMove$21(state, seat, col) {
 			winners: [seat]
 		});
 	} else if (cells.every((c) => c !== null)) {
-		result = { kind: "draw" };
-		events.push({ kind: "draw" });
+		if (!(state.variant === "dropout" && (state.dropsLeft[nextTurn] ?? 0) > 0 && Array.from({ length: 7 }, (_, c) => c).some((c) => cells[35 + c] === nextTurn))) {
+			result = { kind: "draw" };
+			events.push({ kind: "draw" });
+		}
 	}
 	return {
 		state: {
+			variant: state.variant,
 			cells,
-			turn: (seat + 1) % 2,
+			turn: nextTurn,
 			lastCell: cell,
+			lastPopCol: null,
+			dropsLeft: [state.dropsLeft[0], state.dropsLeft[1]],
 			line,
 			result
 		},
@@ -1952,15 +1998,17 @@ function score$1(cells, me) {
 	}
 	return total;
 }
-function search(cells, turn, me, depth, alpha, beta) {
-	const cols = ORDER$1.filter((c) => cells[c] === null);
-	if (cols.length === 0) return 0;
+function search(cells, turn, me, depth, alpha, beta, dropsLeft, dropout) {
+	const dropCols = ORDER$1.filter((c) => cells[c] === null);
+	const popCols = dropout && (dropsLeft[turn] ?? 0) > 0 ? ORDER$1.filter((c) => cells[35 + c] === turn) : [];
+	if (dropCols.length === 0 && popCols.length === 0) return 0;
 	if (depth === 0) return score$1(cells, me);
 	let best = turn === me ? -1e400 : 1e400;
-	for (const col of cols) {
+	const nextTurn = (turn + 1) % 2;
+	for (const col of dropCols) {
 		const cell = dropCell(cells, col);
 		cells[cell] = turn;
-		const v = lineThrough(cells, cell).length > 0 ? turn === me ? 1e4 + depth : -1e4 - depth : search(cells, (turn + 1) % 2, me, depth - 1, alpha, beta);
+		const v = lineThrough(cells, cell).length > 0 ? turn === me ? 1e4 + depth : -1e4 - depth : search(cells, nextTurn, me, depth - 1, alpha, beta, dropsLeft, dropout);
 		cells[cell] = null;
 		if (turn === me) {
 			best = Math.max(best, v);
@@ -1969,37 +2017,72 @@ function search(cells, turn, me, depth, alpha, beta) {
 			best = Math.min(best, v);
 			beta = Math.min(beta, v);
 		}
-		if (beta <= alpha) break;
+		if (beta <= alpha) return best;
+	}
+	for (const col of popCols) {
+		const saved = Array.from({ length: 6 }, (_, r) => cells[r * 7 + col] ?? null);
+		applyPopToCells(cells, col);
+		dropsLeft[turn] = (dropsLeft[turn] ?? 0) - 1;
+		const hit = winAfterPop(cells, col, turn);
+		const v = hit ? hit.winner === me ? 1e4 + depth : -1e4 - depth : search(cells, nextTurn, me, depth - 1, alpha, beta, dropsLeft, dropout);
+		dropsLeft[turn] = (dropsLeft[turn] ?? 0) + 1;
+		for (let r = 0; r < 6; r++) cells[r * 7 + col] = saved[r] ?? null;
+		if (turn === me) {
+			best = Math.max(best, v);
+			alpha = Math.max(alpha, v);
+		} else {
+			best = Math.min(best, v);
+			beta = Math.min(beta, v);
+		}
+		if (beta <= alpha) return best;
 	}
 	return best;
 }
 function chooseMove$16(s, seat, level, rng) {
 	const moves = legalMoves$15(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
-	const cells = s.cells.slice();
-	const wins = (col, who) => {
+	const opp = (seat + 1) % 2;
+	const dropout = s.variant === "dropout";
+	const winsDrop = (col, who) => {
+		const cells = s.cells.slice();
 		const cell = dropCell(cells, col);
+		if (cell < 0) return false;
 		cells[cell] = who;
-		const w = lineThrough(cells, cell).length > 0;
-		cells[cell] = null;
-		return w;
+		return lineThrough(cells, cell).length > 0;
 	};
-	const win = moves.find((c) => wins(c, seat));
-	if (win !== void 0) return win;
-	const block = moves.find((c) => wins(c, (seat + 1) % 2));
-	if (block !== void 0) return block;
+	const winsPop = (col, who) => {
+		const cells = s.cells.slice();
+		applyPopToCells(cells, col);
+		return winAfterPop(cells, col, who)?.winner === who;
+	};
+	const winNow = moves.find((m) => isPopMove(m) ? winsPop(moveCol(m), seat) : winsDrop(m, seat));
+	if (winNow !== void 0) return winNow;
+	const blockDrop = moves.find((m) => !isPopMove(m) && winsDrop(m, opp));
+	if (blockDrop !== void 0) return blockDrop;
 	if (level === "simple") return moves[randomInt(rng, moves.length)];
+	const orderedMoves = [...ORDER$1.filter((c) => moves.includes(c)), ...ORDER$1.map(popMove).filter((m) => moves.includes(m))];
+	const depth = dropout ? level === "expert" ? 4 : 3 : level === "expert" ? 6 : 5;
 	let best = -1e400;
 	let picks = [];
-	for (const col of ORDER$1.filter((c) => moves.includes(c))) {
-		const cell = dropCell(cells, col);
-		cells[cell] = seat;
-		const v = search(cells, (seat + 1) % 2, seat, level === "expert" ? 6 : 5, -1e400, 1e400);
-		cells[cell] = null;
+	for (const m of orderedMoves) {
+		const cells = s.cells.slice();
+		const dropsLeft = [s.dropsLeft[0], s.dropsLeft[1]];
+		let v;
+		if (isPopMove(m)) {
+			const col = moveCol(m);
+			applyPopToCells(cells, col);
+			dropsLeft[seat] = (dropsLeft[seat] ?? 0) - 1;
+			const hit = winAfterPop(cells, col, seat);
+			v = hit ? hit.winner === seat ? 1e4 + depth : -1e4 - depth : search(cells, opp, seat, depth, -1e400, 1e400, dropsLeft, dropout);
+		} else {
+			const cell = dropCell(cells, m);
+			cells[cell] = seat;
+			v = search(cells, opp, seat, depth, -1e400, 1e400, dropsLeft, dropout);
+		}
 		if (v > best) {
 			best = v;
-			picks = [col];
-		} else if (v === best) picks.push(col);
+			picks = [m];
+		} else if (v === best) picks.push(m);
 	}
 	return picks[randomInt(rng, picks.length)];
 }
@@ -2007,7 +2090,7 @@ var fourRules = {
 	id: "four",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: () => createState$19(),
+	setup: (_players, options) => createState$19(fourVariant(options?.variant)),
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
 	legalMoves: (s, seat) => legalMoves$15(s, seat),
 	applyMove: (s, seat, move) => applyMove$21(s, seat, move),
@@ -55882,7 +55965,7 @@ var ONLINE_GAMES = {
 	four: {
 		rules: fourRules,
 		turnSeconds: 15,
-		options: () => ({}),
+		options: (c) => ({ variant: fourVariant(c.variant) }),
 		redact: same
 	},
 	ludi: {
@@ -56231,20 +56314,11 @@ var ALL_GAMES = [
 		id: "checkers",
 		category: "board",
 		name: "Checkers",
-		tagline: "Play Official rules or settle it at the Kitchen Table.",
+		tagline: "Kitchen Table rules. Huff missed jumps, fly your kings.",
 		minPlayers: 2,
 		maxPlayers: 2,
 		theme: "theme-checkers",
-		ready: true,
-		variants: [{
-			id: "classic",
-			label: "Official",
-			hint: "Captures are required. Kings move one diagonal square at a time."
-		}, {
-			id: "kitchen",
-			label: "Kitchen Table",
-			hint: "Skip a jump and your opponent may huff a piece. Start jumps forward, then continue in either direction. Kings fly, and move hints are off."
-		}]
+		ready: true
 	},
 	{
 		id: "ttt",
@@ -57063,11 +57137,21 @@ var ALL_GAMES = [
 		id: "four",
 		category: "board",
 		name: "Four in a Row",
-		tagline: "Drop discs. Line up four.",
+		tagline: "Classic drop or Drop Out with 2 bottom pulls per game.",
 		minPlayers: 2,
 		maxPlayers: 2,
 		theme: "theme-four",
-		ready: true
+		ready: true,
+		variantLabel: "Mode",
+		variants: [{
+			id: "classic",
+			label: "Classic",
+			hint: "Drop discs into the grid. First to line up four wins."
+		}, {
+			id: "dropout",
+			label: "Drop Out",
+			hint: "Classic plus 2 drops per game: pull one of your own bottom discs out to shift the whole column."
+		}]
 	},
 	{
 		id: "morris",
@@ -57269,9 +57353,11 @@ var TOP_10_SET = /* @__PURE__ */ new Set([
 	"sketch",
 	"spades",
 	"dominoes",
+	"ludi",
+	"checkers",
+	"four",
 	"imposter",
-	"mystery",
-	"ludi"
+	"mystery"
 ]);
 GAMES.filter((g) => TOP_10_SET.has(g.id));
 GAMES.filter((g) => !TOP_10_SET.has(g.id));

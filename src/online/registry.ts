@@ -11,7 +11,7 @@ import type { GameEvent, GameRules, Seat } from '../engine/types';
 import { utttRules, type UtttState } from '../games/uttt/rules';
 import { checkersRules, checkersVariant, type CheckersState } from '../games/checkers/rules';
 import { morrisRules } from '../games/morris/rules';
-import { fourRules } from '../games/four/rules';
+import { fourRules, fourVariant } from '../games/four/rules';
 import { tttRules } from '../games/ttt/rules';
 import { ludiPause, ludiRules } from '../games/ludi/rules';
 import { hiddenLinkRules } from '../games/hiddenlink/rules';
@@ -118,7 +118,7 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
     concurrent: true,
   },
   morris: { rules: morrisRules, turnSeconds: 15, options: () => ({}), redact: same },
-  four: { rules: fourRules, turnSeconds: 15, options: () => ({}), redact: same },
+  four: { rules: fourRules, turnSeconds: 15, options: (c) => ({ variant: fourVariant(c.variant) }), redact: same },
   ludi: { rules: ludiRules, turnSeconds: 15, options: () => ({}), redact: same, pauseAfter: ludiPause },
   hiddenlink: {
     rules: hiddenLinkRules,

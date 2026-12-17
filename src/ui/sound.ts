@@ -601,7 +601,8 @@ function silkNote(
 
 /**
  * Relaxing, smooth "breath of fresh air" entry bloom played when stepping into a game.
- * Uses a whisper-soft rising air swell + unhurried open major-9 glass/velvet chord.
+ * Each flagship game has its own serene chord color, contour, and whisper-soft texture
+ * while sharing one cohesive airy All Here acoustic feel.
  */
 export function playEntry(gameId?: string): void {
   if (mutedNow || (typeof document !== 'undefined' && document.hidden)) return;
@@ -611,18 +612,113 @@ export function playEntry(gameId?: string): void {
 
   airSwell(a, t, 0.44, 0.024);
 
-  // Open major-9 voicings: sunlit Fmaj9 for Sketch It, cool velvet Ebmaj9 for Double Take, serene Dmaj9 across the suite.
-  const chord: readonly [number, number, number, number] =
-    gameId === 'sketch'
-      ? [349.23, 523.25, 783.99, 880.0] // F4, C5, G5, A5
-      : gameId === 'redherring'
-        ? [311.13, 466.16, 698.46, 783.99] // Eb4, Bb4, F5, G5
-        : [293.66, 440.0, 659.25, 739.99]; // D4, A4, E5, F#5
-
-  silkNote(a, chord[0], t, 1.08, 0.085, 2200);
-  silkNote(a, chord[1], t + 0.055, 0.98, 0.095, 2500);
-  silkNote(a, chord[2], t + 0.155, 0.94, 0.105, 2850);
-  silkNote(a, chord[3], t + 0.265, 1.02, 0.088, 3000);
+  switch (gameId) {
+    case 'sketch': {
+      // Sunlit morning Fmaj9 + whisper-soft pencil/paper breeze.
+      foley(a, t + 0.02, 0.09, 2100, 1.4, 0.028, 'bandpass', 1400);
+      silkNote(a, 349.23, t, 1.08, 0.085, 2200);       // F4
+      silkNote(a, 523.25, t + 0.055, 0.98, 0.095, 2500); // C5
+      silkNote(a, 783.99, t + 0.155, 0.94, 0.105, 2850); // G5
+      silkNote(a, 880.0, t + 0.265, 1.02, 0.088, 3000);  // A5
+      return;
+    }
+    case 'redherring': {
+      // Double Take — cool twilight glass Ebmaj9 velvet bloom.
+      silkNote(a, 311.13, t, 1.12, 0.085, 2000);        // Eb4
+      silkNote(a, 466.16, t + 0.065, 1.0, 0.092, 2350); // Bb4
+      silkNote(a, 698.46, t + 0.17, 0.96, 0.102, 2700); // F5
+      silkNote(a, 783.99, t + 0.28, 1.05, 0.086, 2850); // G5
+      return;
+    }
+    case 'crosswords': {
+      // Crosswise — crisp bright morning Gmaj9 fifth shimmer.
+      silkNote(a, 392.0, t, 1.02, 0.08, 2400);          // G4
+      silkNote(a, 587.33, t + 0.05, 0.94, 0.092, 2750); // D5
+      silkNote(a, 880.0, t + 0.14, 0.92, 0.098, 3100);  // A5
+      silkNote(a, 987.77, t + 0.24, 1.0, 0.082, 3200);  // B5
+      return;
+    }
+    case 'settable': {
+      // Set the Table — warm welcoming Cmaj9 ceramic-bell breeze.
+      silkNote(a, 261.63, t, 1.12, 0.09, 2100);         // C4
+      silkNote(a, 392.0, t + 0.06, 1.0, 0.092, 2450);   // G4
+      silkNote(a, 587.33, t + 0.15, 0.94, 0.1, 2800);   // D5
+      silkNote(a, 659.25, t + 0.25, 1.04, 0.088, 2950); // E5
+      return;
+    }
+    case 'clockclash': {
+      // Clock Clash — calm, crystal-clear Amaj9 pulse.
+      silkNote(a, 440.0, t, 0.96, 0.08, 2600);           // A4
+      silkNote(a, 659.25, t + 0.05, 0.9, 0.09, 2950);    // E5
+      silkNote(a, 987.77, t + 0.135, 0.88, 0.095, 3200); // B5
+      silkNote(a, 1108.73, t + 0.23, 0.96, 0.075, 3300); // C#6
+      return;
+    }
+    case 'spades': {
+      // Spades — smooth parlor Bbmaj9 Rhodes swell + silk card riffle whisper.
+      foley(a, t + 0.015, 0.075, 2400, 1.2, 0.032, 'bandpass', 1500);
+      rhodes(a, 233.08, t, 1.05, 0.09);                 // Bb3
+      silkNote(a, 349.23, t + 0.06, 0.98, 0.09, 2150);  // F4
+      silkNote(a, 523.25, t + 0.16, 0.94, 0.095, 2500); // C5
+      silkNote(a, 587.33, t + 0.27, 1.02, 0.082, 2650); // D5
+      return;
+    }
+    case 'dominoes': {
+      // Dominoes — warm sunset Dmaj9 wood-and-glass bloom.
+      marimba(a, 293.66, t, 0.42, 0.075);               // D4 soft woody root
+      silkNote(a, 440.0, t + 0.055, 0.98, 0.09, 2350);  // A4
+      silkNote(a, 659.25, t + 0.15, 0.94, 0.098, 2700); // E5
+      silkNote(a, 739.99, t + 0.255, 1.02, 0.085, 2850); // F#5
+      return;
+    }
+    case 'ludi': {
+      // Ludi — uplifting island Emaj9 marimba-silk breeze.
+      marimba(a, 329.63, t, 0.34, 0.07);                // E4
+      marimba(a, 493.88, t + 0.07, 0.34, 0.065);        // B4
+      silkNote(a, 739.99, t + 0.14, 0.94, 0.095, 2850); // F#5
+      silkNote(a, 830.61, t + 0.24, 1.02, 0.085, 3000); // G#5
+      return;
+    }
+    case 'checkers': {
+      // Checkers — calm kitchen-table oak Abmaj9 warm swell.
+      rhodes(a, 207.65, t, 1.08, 0.09);                 // Ab3
+      silkNote(a, 311.13, t + 0.065, 1.0, 0.09, 2100);  // Eb4
+      silkNote(a, 466.16, t + 0.165, 0.96, 0.095, 2450); // Bb4
+      silkNote(a, 523.25, t + 0.275, 1.04, 0.085, 2650); // C5
+      return;
+    }
+    case 'four': {
+      // Four in a Row — gentle cascading disc drop settling into a bright Dbmaj9 bloom.
+      silkNote(a, 698.46, t, 0.85, 0.082, 2800);        // F5
+      silkNote(a, 554.37, t + 0.07, 0.92, 0.09, 2600);  // Db5
+      silkNote(a, 415.3, t + 0.145, 1.04, 0.092, 2300); // Ab4
+      silkNote(a, 622.25, t + 0.245, 1.06, 0.092, 2900); // Eb5
+      return;
+    }
+    case 'imposter': {
+      // Imposter — intriguing misty F#m9 -> Amaj7 velvet breeze.
+      silkNote(a, 369.99, t, 1.08, 0.082, 2050);        // F#4
+      silkNote(a, 554.37, t + 0.07, 0.98, 0.088, 2400); // C#5
+      silkNote(a, 659.25, t + 0.17, 0.96, 0.094, 2650); // E5
+      silkNote(a, 880.0, t + 0.285, 1.04, 0.08, 2800);  // A5
+      return;
+    }
+    case 'mystery': {
+      // Murder Mystery — atmospheric candlelit Dm9 harp-Rhodes breeze.
+      rhodes(a, 293.66, t, 1.15, 0.09);                 // D4
+      silkNote(a, 440.0, t + 0.075, 1.02, 0.088, 2150); // A4
+      silkNote(a, 659.25, t + 0.18, 0.98, 0.094, 2450); // E5
+      silkNote(a, 698.46, t + 0.295, 1.08, 0.084, 2600); // F5
+      return;
+    }
+    default: {
+      // Serene Dmaj9 All Here welcome across any other game.
+      silkNote(a, 293.66, t, 1.08, 0.085, 2200);        // D4
+      silkNote(a, 440.0, t + 0.055, 0.98, 0.095, 2500); // A4
+      silkNote(a, 659.25, t + 0.155, 0.94, 0.105, 2850); // E5
+      silkNote(a, 739.99, t + 0.265, 1.02, 0.088, 3000); // F#5
+    }
+  }
 }
 
 /** Subtle, tactile UI micro-sounds for lobby folders, game entry, and room readiness. */

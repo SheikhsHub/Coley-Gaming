@@ -8,6 +8,7 @@ import { Portal } from './Portal';
 import { CATEGORIES, gameById, isVaultEnabled, lobbyGames, modeHost, turnSeconds, variantsFor, type GameInfo } from '../games/catalog';
 import type { SeatController } from '../engine/session';
 import { checkersVariant } from '../games/checkers/rules';
+import { fourVariant } from '../games/four/rules';
 import { sketchPackId } from '../games/sketch/words';
 import { DROPDOWN_THRESHOLD, OptionDropdown } from './OptionDropdown';
 import { bingoDaub, bingoPattern, linkPuzzles, crossPuzzle, redHerringLevel, riddleCount, riddleLevel, thinkCount, dominoTarget, hangmanRounds, clockRounds, clockBank, clockPack, tugLimit, tugLevel, tugKinds, isOnlineGame, imposterOptions, mysteryOptions, spadesSettings } from '../games/options';
@@ -977,7 +978,7 @@ function GameFor({ view, online, onExit }: { view: SeatView; online: OnlineHandl
     case 'morris':
       return <MorrisScreen {...common} />;
     case 'four':
-      return <FourScreen {...common} />;
+      return <FourScreen {...common} variant={fourVariant(config.variant)} />;
     case 'stash':
       return <StashScreen {...common} />;
     case 'five-dice':

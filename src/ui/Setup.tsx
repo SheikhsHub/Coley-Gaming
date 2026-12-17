@@ -75,7 +75,7 @@ export function Setup({
   const host = modeHost(game);
   const shownVariants = variantsFor(game, count);
   const chosen = shownVariants.some((v) => v.id === variant) ? variant : shownVariants[0]?.id;
-  const noCheckersGuide = game.id === 'checkers' && chosen === 'kitchen';
+  const noCheckersGuide = game.id === 'checkers';
   const variantTitle = game.variantLabel ?? 'Rules';
   const useVariantDropdown = shownVariants.length > DROPDOWN_THRESHOLD;
   const needWords = !!game.wordsInputVariant && chosen === game.wordsInputVariant;

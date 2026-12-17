@@ -33,7 +33,7 @@ import { cryptoRng, randomInt } from '../../engine/rng';
 export type Variant = 'classic' | 'kitchen' | 'modern';
 
 export function checkersVariant(value: string | undefined): Variant {
-  return value === 'kitchen' || value === 'modern' ? value : 'classic';
+  return value === 'classic' || value === 'modern' ? value : 'kitchen';
 }
 export const DRAW_PLIES = 80;
 /** Mines each player plants in Modern. */

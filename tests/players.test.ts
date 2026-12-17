@@ -3,12 +3,12 @@ import { PLAYER_COLOURS, PLAYER_ICONS, defaultProfile, hasColourClash, isPlayerI
 import { GAMES, gameById, turnSeconds } from '../src/games/catalog';
 
 describe('player identity', () => {
-  it('offers the supplied sixteen tokens and sixteen distinct game colours', () => {
+  it('offers twelve curated tokens and ten distinct game colours', () => {
     expect(PLAYER_ICONS.map((i) => i.id)).toEqual([
-      'lion', 'blow-dryer', 'basketball', 'graduation-cap', 'crown', 'keyboard', 'lightning', 'moon',
-      'heart', 'flame', 'diamond', 'controller', 'phone', 'lion-pink', 'lion-yellow', 'lion-red',
+      'lion', 'blow-dryer', 'basketball', 'graduation-cap', 'crown', 'lightning', 'moon',
+      'heart', 'flame', 'diamond', 'controller', 'phone',
     ]);
-    expect(new Set(PLAYER_COLOURS.map((colour) => colour.id)).size).toBe(16);
+    expect(new Set(PLAYER_COLOURS.map((colour) => colour.id)).size).toBe(10);
     expect(['book', 'x', 'o'].every(isPlayerIcon)).toBe(true);
     expect(isPlayerIcon('unknown')).toBe(false);
   });

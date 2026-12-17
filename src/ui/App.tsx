@@ -2,6 +2,7 @@ import { recentSketchWords } from '../games/sketch/recent';
 import { lazy, useEffect, useRef, useState, type JSX, type RefObject } from 'react';
 import { gameById, turnSeconds, type GameInfo } from '../games/catalog';
 import { checkersVariant } from '../games/checkers/rules';
+import { fourVariant } from '../games/four/rules';
 import { bingoDaub, bingoPattern, linkPuzzles, crossPuzzle, redHerringLevel, riddleCount, riddleLevel, thinkCount, dominoTarget, hangmanRounds, lbRounds, lbLevel, gsCards, gsMode, mvCards, mvStudy, clockRounds, clockBank, clockPack, tugLimit, tugLevel, tugKinds, isOnlineGame, imposterOptions, mysteryOptions, spadesSettings } from '../games/options';
 import { warLength } from '../games/war/rules';
 import type { BoardSize } from '../games/go/rules';
@@ -419,7 +420,7 @@ function playFor(game: GameInfo, setup: SetupResult, onExit: () => void, sketchP
     case 'morris':
       return <MorrisScreen {...common} />;
     case 'four':
-      return <FourScreen {...common} />;
+      return <FourScreen {...common} variant={fourVariant(setup.variant)} />;
     case 'stash':
       return <StashScreen {...common} />;
     case 'five-dice':

@@ -35,9 +35,9 @@ describe('online rooms', () => {
     const { svc } = setup();
     const { code } = ok(await svc.handle('host', { action: 'open', name: 'Maya' }));
     await svc.handle('guest', { action: 'join', code, name: 'Devon' });
-    const change = { action: 'identity', code, icon: 'lion-red', colour: 'sky' } as const;
+    const change = { action: 'identity', code, icon: 'crown', colour: 'heather' } as const;
     const guest = ok(await svc.handle('guest', change));
-    expect(guest.config.profiles[1]).toEqual({ name: 'Devon', icon: 'lion-red', colour: 'sky' });
+    expect(guest.config.profiles[1]).toEqual({ name: 'Devon', icon: 'crown', colour: 'heather' });
     const host = ok(await svc.handle('host', { action: 'view', code }));
     expect(host.config.profiles).toEqual(guest.config.profiles);
     expect(await svc.handle('stranger', change)).toMatchObject({ ok: false });

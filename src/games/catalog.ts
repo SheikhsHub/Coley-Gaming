@@ -92,10 +92,7 @@ export const ALL_GAMES: readonly GameInfo[] = [
   { id: 'hold-release', category: 'cards', name: 'Hold or Play', tagline: 'Play one secret card. Bank the pile or play it on the next reveal.', minPlayers: 3, maxPlayers: 4, theme: 'theme-war', ready: true },
   { id: 'chess', category: 'board', name: 'Chess', tagline: 'Play Classic, race the clock, or earn time in Chess Press.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', ready: true },
   { id: 'ultimate-ttt', category: 'board', name: 'Ultimate Tic Tac Toe', tagline: 'Nine boards, hidden mines.', minPlayers: 2, maxPlayers: 4, theme: 'theme-uttt', ready: true },
-  { id: 'checkers', category: 'board', name: 'Checkers', tagline: 'Play Official rules or settle it at the Kitchen Table.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', ready: true, variants: [
-    { id: 'classic', label: 'Official', hint: 'Captures are required. Kings move one diagonal square at a time.' },
-    { id: 'kitchen', label: 'Kitchen Table', hint: 'Skip a jump and your opponent may huff a piece. Start jumps forward, then continue in either direction. Kings fly, and move hints are off.' },
-  ] },
+  { id: 'checkers', category: 'board', name: 'Checkers', tagline: 'Kitchen Table rules. Huff missed jumps, fly your kings.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', ready: true },
   { id: 'ttt', category: 'board', name: 'Tic Tac Toe', tagline: 'Classic 3×3, or Modern 6×6 for up to four.', minPlayers: 2, maxPlayers: 4, theme: 'theme-ttt', ready: true, retired: true, variants: [
     { id: 'classic', label: 'Classic', hint: '3×3, three in a row. Two players.', maxPlayers: 2 },
     { id: 'modern', label: 'Modern', hint: '6×6, four in a row. Two to four players.' },
@@ -215,7 +212,10 @@ export const ALL_GAMES: readonly GameInfo[] = [
       { id: 'length', label: 'Game length', hint: 'Timed: when time is up, most cards wins. Unlimited: play until one player has every card — can run long into the night.', options: [{ id: '15', label: 'Timed · 15 min' }, { id: '30', label: 'Timed · 30 min' }, { id: '60', label: 'Timed · 1 hour' }, { id: 'full', label: 'Unlimited' }] },
     ] },
   { id: 'gofish', category: 'cards', name: 'Go Fish', tagline: 'Got any sevens? Collect the most books.', minPlayers: 2, maxPlayers: 4, theme: 'theme-gofish', turnSeconds: 20, ready: true },
-  { id: 'four', category: 'board', name: 'Four in a Row', tagline: 'Drop discs. Line up four.', minPlayers: 2, maxPlayers: 2, theme: 'theme-four', ready: true },
+  { id: 'four', category: 'board', name: 'Four in a Row', tagline: 'Classic drop or Drop Out with 2 bottom pulls per game.', minPlayers: 2, maxPlayers: 2, theme: 'theme-four', ready: true, variantLabel: 'Mode', variants: [
+    { id: 'classic', label: 'Classic', hint: 'Drop discs into the grid. First to line up four wins.' },
+    { id: 'dropout', label: 'Drop Out', hint: 'Classic plus 2 drops per game: pull one of your own bottom discs out to shift the whole column.' },
+  ] },
   { id: 'morris', category: 'board', name: "Nine Men's Morris", tagline: 'Make a mill, take a piece.', minPlayers: 2, maxPlayers: 2, theme: 'theme-morris', ready: true, retired: true },
   { id: 'go', category: 'board', name: 'Go', tagline: 'Surround to capture.', minPlayers: 2, maxPlayers: 2, theme: 'theme-go', turnSeconds: 30, ready: true, retired: true, variantLabel: 'Board size', variants: [
     { id: '9', label: '9×9', hint: 'Quick game, about 15 minutes. Best for learning.' },
@@ -253,7 +253,7 @@ export const ALL_GAMES: readonly GameInfo[] = [
 /** The games on offer: every game except retired ones. */
 export const GAMES: readonly GameInfo[] = ALL_GAMES.filter((g) => !g.retired);
 
-/** v1.0 flagship roster: 4 daily/habit engines + 6 viral community/team-play engines. */
+/** v1.0 flagship roster: 4 daily/habit engines + 8 classic & social table engines. */
 export const TOP_10_IDS = [
   'redherring',
   'crosswords',
@@ -262,9 +262,11 @@ export const TOP_10_IDS = [
   'sketch',
   'spades',
   'dominoes',
+  'ludi',
+  'checkers',
+  'four',
   'imposter',
   'mystery',
-  'ludi',
 ] as const;
 
 const TOP_10_SET = new Set<string>(TOP_10_IDS);

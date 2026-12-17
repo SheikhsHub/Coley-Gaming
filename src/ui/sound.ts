@@ -13,7 +13,7 @@
 import { ALL_GAMES } from '../games/catalog';
 
 export type SoundName = 'move' | 'capture' | 'explosion' | 'win' | 'timeout' | 'good' | 'close' | 'wrong' | 'surprise';
-export type UiSoundName = 'folder' | 'tap' | 'ready';
+export type UiSoundName = 'folder' | 'tap' | 'ready' | 'enter';
 
 type SoundTheme = 'board' | 'cards' | 'dice' | 'brain' | 'expression' | 'experienced';
 const SOUND_OF: Partial<Record<string, SoundTheme>> = { trivia: 'brain' };
@@ -540,9 +540,98 @@ export function play(name: SoundName, gameId?: string): void {
   }
 }
 
-/** Subtle, tactile UI micro-sounds for lobby folders and room readiness. */
+/** Soft cosine-windowed breeze swell — a literal breath of fresh air with zero click. */
+function airSwell(a: AudioContext, start: number, dur = 0.42, peak = 0.024): void {
+  const len = Math.max(1, Math.floor(a.sampleRate * dur));
+  const buffer = a.createBuffer(1, len, a.sampleRate);
+  const data = buffer.getChannelData(0);
+  // Smooth bell-shaped envelope (sin^1.6) so air fades in and out seamlessly.
+  for (let i = 0; i < len; i++) {
+    const env = Math.sin((Math.PI * i) / len) ** 1.6;
+    data[i] = (Math.random() * 2 - 1) * env;
+  }
+  const src = a.createBufferSource();
+  const filter = a.createBiquadFilter();
+  const gain = a.createGain();
+  filter.type = 'bandpass';
+  filter.Q.value = 0.75;
+  filter.frequency.setValueAtTime(520, start);
+  filter.frequency.exponentialRampToValueAtTime(1900, start + dur * 0.72);
+  filter.frequency.exponentialRampToValueAtTime(1100, start + dur);
+  gain.gain.setValueAtTime(peak, start);
+  src.buffer = buffer;
+  src.connect(filter).connect(gain).connect(out(a));
+  src.start(start);
+}
+
+/** Velvety slow-attack open-air harmonic note for relaxing game entry blooms. */
+function silkNote(
+  a: AudioContext,
+  freq: number,
+  start: number,
+  dur = 0.9,
+  peak = 0.11,
+  cutoff = 2700,
+): void {
+  const filter = a.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(cutoff, start);
+  filter.frequency.exponentialRampToValueAtTime(920, start + dur);
+  filter.connect(out(a));
+
+  const voice = (f: number, t: number, d: number, p: number, atk: number) => {
+    const osc = a.createOscillator();
+    const g = a.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, p), t + atk);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    osc.connect(g).connect(filter);
+    osc.start(t);
+    osc.stop(t + d + 0.04);
+  };
+
+  voice(freq, start, dur, peak, 0.028);
+  voice(freq * 1.0022, start + 0.004, dur * 0.96, peak * 0.34, 0.036);
+  voice(freq * 2, start + 0.006, dur * 0.48, peak * 0.13, 0.022);
+  // Soft open-room reflection.
+  voice(freq, start + 0.13, dur * 0.7, peak * 0.16, 0.034);
+}
+
+/**
+ * Relaxing, smooth "breath of fresh air" entry bloom played when stepping into a game.
+ * Uses a whisper-soft rising air swell + unhurried open major-9 glass/velvet chord.
+ */
+export function playEntry(gameId?: string): void {
+  if (mutedNow || (typeof document !== 'undefined' && document.hidden)) return;
+  const a = audio();
+  if (!a) return;
+  const t = a.currentTime;
+
+  airSwell(a, t, 0.44, 0.024);
+
+  // Open major-9 voicings: sunlit Fmaj9 for Sketch It, cool velvet Ebmaj9 for Double Take, serene Dmaj9 across the suite.
+  const chord: readonly [number, number, number, number] =
+    gameId === 'sketch'
+      ? [349.23, 523.25, 783.99, 880.0] // F4, C5, G5, A5
+      : gameId === 'redherring'
+        ? [311.13, 466.16, 698.46, 783.99] // Eb4, Bb4, F5, G5
+        : [293.66, 440.0, 659.25, 739.99]; // D4, A4, E5, F#5
+
+  silkNote(a, chord[0], t, 1.08, 0.085, 2200);
+  silkNote(a, chord[1], t + 0.055, 0.98, 0.095, 2500);
+  silkNote(a, chord[2], t + 0.155, 0.94, 0.105, 2850);
+  silkNote(a, chord[3], t + 0.265, 1.02, 0.088, 3000);
+}
+
+/** Subtle, tactile UI micro-sounds for lobby folders, game entry, and room readiness. */
 export function playUi(kind: UiSoundName): void {
   if (mutedNow) return;
+  if (kind === 'enter') {
+    playEntry();
+    return;
+  }
   const a = audio();
   if (!a) return;
   const t = a.currentTime;

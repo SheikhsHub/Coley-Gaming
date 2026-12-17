@@ -22,7 +22,7 @@ import { StatsSheet } from './Stats';
 import { ConfirmSheet } from './ConfirmSheet';
 import { track } from './analytics';
 import { JoinRoom, RoomEntry, RoomScreen, normaliseCode, roomConfig, savedRoom } from './RoomScreen';
-import { isMuted, play, primeSound, setMuted } from './sound';
+import { isMuted, play, playEntry, primeSound, setMuted } from './sound';
 
 const TableScreen = lazy(() => import('../games/settable/TableScreen').then((m) => ({ default: m.TableScreen })));
 const WarPlaytest = lazy(() => import('../games/hold/WarPlaytest').then((m) => ({ default: m.WarPlaytest })));
@@ -205,6 +205,7 @@ export function App() {
   // Rules never block the start: they sit behind the How to play button.
   useEffect(() => setShareGame(rulesGame?.name), [rulesGame?.name]);
   const toSetup = (game: GameInfo) => {
+    playEntry(game.id);
     if (game.id === 'solitaire') {
       setScreen({ name: 'play', game, round: Date.now(), setup: { profiles: [defaultProfile(0)], seats: [{ kind: 'human' }], timerOn: false } });
     } else if (game.id === 'settable') setScreen({ name: 'settable' });
@@ -307,8 +308,12 @@ export function App() {
         <Lobby
           intro={screen.intro}
           onPick={toSetup}
-          onDailyRh={() => setScreen({ name: 'rhdaily' })}
+          onDailyRh={() => {
+            playEntry('redherring');
+            setScreen({ name: 'rhdaily' });
+          }}
           onLaunchDaily={(id) => {
+            playEntry(id);
             if (id === 'redherring') {
               setScreen({ name: 'rhdaily' });
               return;

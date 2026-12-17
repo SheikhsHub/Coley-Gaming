@@ -58149,6 +58149,35 @@ async function handleGroupSync(db, userId, req) {
 		}
 	};
 }
+// server/supabaseEvents.ts
+var ALLOWED_EVENTS = /* @__PURE__ */ new Set([
+	"screen_view",
+	"game_open",
+	"game_start",
+	"game_win",
+	"daily_complete",
+	"room_create",
+	"room_join",
+	"group_create",
+	"group_join"
+]);
+async function handleEventTrack(db, userId, req) {
+	const event = String(req.event ?? "").trim();
+	if (!ALLOWED_EVENTS.has(event)) return { ok: true };
+	const cleanProps = {};
+	if (req.props && typeof req.props === "object") {
+		for (const [k, v] of Object.entries(req.props).slice(0, 8)) if (typeof v === "boolean" || typeof v === "number") cleanProps[k.slice(0, 24)] = v;
+		else if (typeof v === "string") cleanProps[k.slice(0, 24)] = v.slice(0, 64);
+	}
+	try {
+		await db.from("app_events").insert({
+			user_id: userId,
+			event,
+			props: cleanProps
+		});
+	} catch {}
+	return { ok: true };
+}
 // server/handler.ts
 /**
 * Room server (Vercel function): POST /api/room. Bundled into api/room.js by
@@ -58222,6 +58251,7 @@ async function POST(request) {
 			const res = await handleGroupSync(cached.db, data.user.id, body);
 			return json(res, res.ok ? 200 : 400);
 		}
+		if (body?.action === "event") return json(await handleEventTrack(cached.db, data.user.id, body));
 		const result = await cached.rooms.handle(data.user.id, body);
 		return json(result, result.ok ? 200 : 400);
 	} catch (e) {

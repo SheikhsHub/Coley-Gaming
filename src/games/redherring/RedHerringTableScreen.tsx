@@ -6,7 +6,7 @@ import { colourHex, type PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
 import { useGame, type OnlineHandle } from '../../online/useGame';
 import { shuffle } from '../../engine/rng';
-import { MAX_ASSUMPTIONS, revealsLeftForLevel, secondMeaning } from './game';
+import { MAX_ASSUMPTIONS, displayPuzzleId, revealsLeftForLevel, secondMeaning } from './game';
 import { LINKS_TO_WIN, canMove, puzzleOf, redHerringTableRules, type TableLevel } from './table';
 import { LEVELS } from './puzzles';
 import { Fish, Glyph } from './RedHerringScreen';
@@ -126,7 +126,7 @@ export function RedHerringTableScreen({
 
       <div className="rh-main">
         <div className="rh-meta">
-          <span className="rh-id">{puzzle.id}</span>
+          <span className="rh-id">{displayPuzzleId(puzzle.id)}</span>
           <span className="rh-title">{over ? puzzle.title : ''}</span>
           <span className={`rh-level l${puzzle.level}`}>{LEVELS[puzzle.level]}</span>
         </div>

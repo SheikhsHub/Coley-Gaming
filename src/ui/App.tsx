@@ -109,8 +109,20 @@ function urlForScreen(s: Screen): string | null {
 
 export function App() {
   useEffect(() => {
-    document.addEventListener('click', primeSound, { once: true });
-    return () => document.removeEventListener('click', primeSound);
+    const unlock = () => {
+      primeSound();
+      document.removeEventListener('touchstart', unlock);
+      document.removeEventListener('pointerdown', unlock);
+      document.removeEventListener('click', unlock);
+    };
+    document.addEventListener('touchstart', unlock, { passive: true });
+    document.addEventListener('pointerdown', unlock, { passive: true });
+    document.addEventListener('click', unlock);
+    return () => {
+      document.removeEventListener('touchstart', unlock);
+      document.removeEventListener('pointerdown', unlock);
+      document.removeEventListener('click', unlock);
+    };
   }, []);
   const [screen, setScreen] = useState<Screen>(firstScreen);
   const [pendingLeave, setPendingLeave] = useState<{ title: string; message: string; then: () => void } | null>(null);

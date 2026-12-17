@@ -108,7 +108,15 @@ export type RoomRequest =
   | { action: 'stats' }
   /** Sync a persistent Friend Group ("Table") leaderboard over Supabase. */
   | GroupSyncRequest
+  /** Fire-and-forget anonymous product telemetry event. */
+  | AnalyticsTrackRequest
   | { action: 'step'; code: string };
+
+export interface AnalyticsTrackRequest {
+  action: 'event';
+  event: string;
+  props?: Record<string, string | number | boolean>;
+}
 
 export interface GroupSyncRequest {
   action: 'group';

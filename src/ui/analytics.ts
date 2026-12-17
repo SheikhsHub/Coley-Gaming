@@ -1,15 +1,20 @@
 /**
- * Lightweight funnel analytics buffer for All Here.
- * Records core retention & virality events locally and exposes a clean sink
- * hook for PostHog / TelemetryDeck once keys are configured.
+ * Lightweight funnel analytics for All Here.
+ * Sends anonymous retention & game-popularity events to Supabase (`app_events`)
+ * via /api/room when online, and exposes a sink hook for custom/test sinks.
  */
+import { eventCall } from '../online/client';
+
 export type AnalyticsEvent =
   | 'screen_view'
   | 'game_open'
   | 'game_start'
   | 'game_win'
+  | 'daily_complete'
   | 'room_create'
-  | 'room_join';
+  | 'room_join'
+  | 'group_create'
+  | 'group_join';
 
 type Sink = (event: AnalyticsEvent, props?: Record<string, string | number | boolean>) => void;
 
@@ -22,6 +27,7 @@ export function setAnalyticsSink(next: Sink | null): void {
 export function track(event: AnalyticsEvent, props?: Record<string, string | number | boolean>): void {
   try {
     sink?.(event, props);
+    void eventCall({ action: 'event', event, props });
   } catch {
     /* analytics must never break gameplay */
   }

@@ -41,6 +41,8 @@ export type Verdict =
   | { kind: 'repeat' };
 
 export const puzzleOf = (s: Pick<RhState, 'p'>): RhPuzzle => RH_PUZZLES[s.p]!;
+/** Display code for Double Take (DT-001) while preserving internal RH-001 storage keys. */
+export const displayPuzzleId = (id: string): string => id.replace(/^RH-/, 'DT-');
 const keyOf = (words: string[]) => [...words].sort().join('|');
 
 export function start(p: number, rng: Rng): RhState {

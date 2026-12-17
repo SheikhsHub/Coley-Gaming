@@ -25,7 +25,7 @@ export function DailyTableCard({
   onLaunchDaily: (id: DailyAnchorId) => void;
   onCreateRoom?: () => void;
 }) {
-  const [summary] = useState(() => summarizeDailyProgress());
+  const [summary, setSummary] = useState(() => summarizeDailyProgress());
   const [groups, setGroups] = useState<FriendGroup[]>(() => loadGroups());
   const [creating, setCreating] = useState(false);
   const [joining, setJoining] = useState(false);
@@ -34,11 +34,36 @@ export function DailyTableCard({
   const [joinCode, setJoinCode] = useState('');
   const [shareNote, setShareNote] = useState<string | null>(null);
 
-  const syncRemote = (g: Pick<FriendGroup, 'code' | 'name'>) => {
-    void syncGroupRemote(g, savedName() || 'You', summary.completed, summary.streak, summary.today).then((synced) => {
+  const syncRemote = (g: Pick<FriendGroup, 'code' | 'name'>, snap = summary) => {
+    void syncGroupRemote(g, savedName() || 'You', snap.completed, snap.streak, snap.today).then((synced) => {
       if (synced) setGroups(loadGroups());
     });
   };
+
+  // Refresh Today's Table & active Friend Table immediately on focus or after completing a daily game.
+  useEffect(() => {
+    const refresh = () => {
+      const latest = summarizeDailyProgress();
+      setSummary(latest);
+      const local = loadGroups();
+      setGroups(local);
+      if (local[0]) syncRemote(local[0], latest);
+    };
+    const onVis = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
+    window.addEventListener('focus', refresh);
+    window.addEventListener('pageshow', refresh);
+    window.addEventListener('allhere:daily-updated', refresh);
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      window.removeEventListener('focus', refresh);
+      window.removeEventListener('pageshow', refresh);
+      window.removeEventListener('allhere:daily-updated', refresh);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Auto-join a shared Group link (?group=CODE&gname=NAME) cleanly on landing, or sync existing Table.
   useEffect(() => {

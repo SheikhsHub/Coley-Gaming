@@ -558,8 +558,23 @@ export function playUi(kind: UiSoundName): void {
   }
 }
 
+let audioUnlocked = false;
+
 export function primeSound(): void {
-  if (!mutedNow) audio();
+  if (mutedNow) return;
+  const a = audio();
+  if (!a || audioUnlocked) return;
+  audioUnlocked = true;
+  try {
+    // 1-sample silent buffer unlocks Web Audio on iOS Safari from the very first tap.
+    const buf = a.createBuffer(1, 1, 22050);
+    const src = a.createBufferSource();
+    src.buffer = buf;
+    src.connect(a.destination);
+    src.start(0);
+  } catch {
+    /* ignore */
+  }
 }
 
 /** A low, rounded pulse in the final seconds on board games. */

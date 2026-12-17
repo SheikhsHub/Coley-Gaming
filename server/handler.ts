@@ -12,6 +12,7 @@ import { createRoomService } from './rooms';
 import { supabaseStore } from './supabaseStore';
 import { supabaseStats } from './supabaseStats';
 import { handleGroupSync } from './supabaseGroups';
+import { handleEventTrack } from './supabaseEvents';
 import { createStatsService } from './stats';
 import type { RoomRequest } from '../src/online/protocol';
 
@@ -58,6 +59,9 @@ export async function POST(request: Request) {
     if (body?.action === 'group') {
       const res = await handleGroupSync(cached.db, data.user.id, body);
       return json(res, res.ok ? 200 : 400);
+    }
+    if (body?.action === 'event') {
+      return json(await handleEventTrack(cached.db, data.user.id, body));
     }
     const result = await cached.rooms.handle(data.user.id, body);
     return json(result, result.ok ? 200 : 400);

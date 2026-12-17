@@ -8,7 +8,7 @@ import { dailyIndex, dailyShareText, dateKey, loadDaily, recordDaily, streakOf }
 import { DoubleTakeMark } from './DoubleTakeArt';
 import { GLYPHS } from './glyphs';
 import { LEVELS, RH_PUZZLES } from './puzzles';
-import { MAX_ASSUMPTIONS, commit, nextPuzzle, puzzleOf, reshuffle, reveal, revealsLeft, secondMeaning, start, type Progress, type RhState, type Verdict } from './game';
+import { MAX_ASSUMPTIONS, commit, displayPuzzleId, nextPuzzle, puzzleOf, reshuffle, reveal, revealsLeft, secondMeaning, start, type Progress, type RhState, type Verdict } from './game';
 import './redherring.css';
 
 const PROGRESS_KEY = 'rh_progress_v1';
@@ -149,7 +149,7 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
   const shareText = () =>
     isDaily && daily
       ? dailyShareText(daily.n, s.status === 'won', s.left, MAX_ASSUMPTIONS, streak)
-      : `Double Take ${puzzle.id}\n${s.status === 'won' ? `Solved with ${s.left} of ${MAX_ASSUMPTIONS} assumptions left` : 'Out of assumptions'}`;
+      : `Double Take ${displayPuzzleId(puzzle.id)}\n${s.status === 'won' ? `Solved with ${s.left} of ${MAX_ASSUMPTIONS} assumptions left` : 'Out of assumptions'}`;
   const share = async () => {
     const r = await shareResult(shareText());
     setShareNote(r === 'copied' ? 'Copied. Paste it anywhere.' : r === 'failed' ? 'Could not share from here.' : '');
@@ -174,7 +174,7 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
 
       <div className="rh-main">
         <div className="rh-meta">
-          <span className="rh-id">{puzzle.id}</span>
+          <span className="rh-id">{displayPuzzleId(puzzle.id)}</span>
           {/* The title is the payoff: only the finished screen shows it. */}
           <span className="rh-title">{over ? puzzle.title : isDaily && daily ? `Daily #${daily.n}` : ''}</span>
           <span className={`rh-level l${puzzle.level}`}>{LEVELS[puzzle.level]}</span>
@@ -304,7 +304,7 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
                         const activeInProgress = i === s.p && !r && s.solved.length > 0;
                         return (
                           <button key={p.id} className={`rh-item ${i === s.p ? 'on' : ''}`} onClick={() => open(i)}>
-                            <span className="rh-id">{p.id}</span>
+                            <span className="rh-id">{displayPuzzleId(p.id)}</span>
                             <b>{r ? p.title : activeInProgress ? 'In progress' : 'Not played yet'}</b>
                             <span className={`rh-res ${r?.result ?? ''}`}>
                               {r ? (r.result === 'won' ? `Solved · ${r.left} left` : 'Missed') : activeInProgress ? `${s.solved.length}/4 found` : 'New'}

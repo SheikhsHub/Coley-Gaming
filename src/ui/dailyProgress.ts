@@ -6,6 +6,7 @@
  * Streak Freeze that automatically protects a single missed day.
  */
 import { dateKey, loadDaily, solvedToday } from '../games/redherring/dailyCore';
+import { track } from './analytics';
 
 export type DailyAnchorId = 'redherring' | 'crosswords' | 'settable';
 
@@ -70,6 +71,10 @@ export function recordDailyCompletion(gameId: DailyAnchorId, today = dateKey()):
     days: { ...store.days, [today]: [...list] },
   };
   saveDailyProgress(next);
+  track('daily_complete', { game: gameId });
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('allhere:daily-updated', { detail: { gameId, today } }));
+  }
   return next;
 }
 

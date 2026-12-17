@@ -7,7 +7,7 @@
  * fixtures (`./localRooms`).
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { GroupSyncRequest, GroupSyncResponse, RoomRequest, RoomResponse, SeatView, StatsResponse } from './protocol';
+import type { AnalyticsTrackRequest, GroupSyncRequest, GroupSyncResponse, RoomRequest, RoomResponse, SeatView, StatsResponse } from './protocol';
 
 const URL = import.meta.env.VITE_SUPABASE_SAME_ORIGIN === '1'
   ? globalThis.location?.origin
@@ -43,7 +43,7 @@ export async function ensureSignedIn(): Promise<string> {
   return signed.session.access_token;
 }
 
-export async function roomCall(req: Exclude<RoomRequest, { action: 'stats' } | { action: 'group' }>): Promise<RoomResponse> {
+export async function roomCall(req: Exclude<RoomRequest, { action: 'stats' } | { action: 'group' } | { action: 'event' }>): Promise<RoomResponse> {
   if (localFixtureMode) {
     const { localRoomCall } = await import('./localRooms');
     return localRoomCall(req);
@@ -55,6 +55,16 @@ export async function roomCall(req: Exclude<RoomRequest, { action: 'stats' } | {
 export async function groupCall(req: GroupSyncRequest): Promise<GroupSyncResponse> {
   if (localFixtureMode) return { ok: false, error: 'offline' };
   return post<GroupSyncResponse>(req);
+}
+
+/** Fire-and-forget anonymous telemetry event via /api/room when online. */
+export async function eventCall(req: AnalyticsTrackRequest): Promise<void> {
+  if (localFixtureMode) return;
+  try {
+    await post<{ ok: boolean }>(req);
+  } catch {
+    /* telemetry must never disrupt gameplay */
+  }
 }
 
 /** Everyone's saved wins and losses. */

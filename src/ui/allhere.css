@@ -105,7 +105,7 @@ body {
 }
 .play-bar,
 .setup-bar {
-  padding-right: 112px;
+  padding-right: 180px;
 }
 
 /* ---------- Home / Lobby (All Here + Room-First + Butter Sketch It + Checkers) ---------- */
@@ -2541,21 +2541,24 @@ body:has(.mx-readaloud) .ah-pause-btn {
   transform: scale(0.98);
 }
 
+.ah-pause-dock {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: var(--max, 720px);
+  margin: 0 auto;
+  padding: 14px 180px 0 16px;
+}
 .ah-pause-btn {
-  position: fixed;
-  top: 12px;
-  right: 176px;
-  z-index: 80;
-  min-height: 44px;
+  min-height: 36px;
   padding: 0 12px;
-  border-radius: 12px;
+  border-radius: 999px;
   border: 1px solid var(--line);
   background: color-mix(in srgb, var(--white) 95%, transparent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 2px 8px rgba(37, 36, 42, 0.08);
+  box-shadow: 0 2px 8px rgba(37, 36, 42, 0.06);
   color: var(--ink);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 750;
   white-space: nowrap;
   cursor: pointer;
@@ -2565,25 +2568,26 @@ body:has(.mx-readaloud) .ah-pause-btn {
   cursor: not-allowed;
 }
 .ah-pause-strip {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 6px 8px;
-  max-width: 540px;
-  margin: 6px auto 0;
-  padding: 5px 10px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--white) 88%, transparent);
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--white) 90%, transparent);
   border: 1px solid var(--line);
   font-size: 0.76rem;
 }
 .ah-pause-strip-label {
+  cursor: pointer;
+  list-style: none;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: #6b6878;
 }
+.ah-pause-strip-label::-webkit-details-marker { display: none; }
+.ah-pause-strip-label::after { content: ' ▾'; }
+.ah-pause-strip[open] .ah-pause-strip-label::after { content: ' ▴'; }
 .ah-pause-strip-list {
   display: flex;
   flex-wrap: wrap;

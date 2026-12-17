@@ -74,6 +74,13 @@
 .rh-pips i.spent { background: var(--rh-line); box-shadow: none; }
 .rh-status { font-family: var(--rh-mono); font-size: 0.72rem; color: var(--rh-muted); }
 .rh-status.on { color: var(--rh-yellow); }
+.rh-bar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.rh-fold { position: relative; }
+.rh-fold summary { cursor: pointer; list-style: none; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--rh-line); font-size: 0.72rem; font-weight: 700; color: var(--rh-muted); }
+.rh-fold summary::-webkit-details-marker { display: none; }
+.rh-fold summary::after { content: ' ▾'; }
+.rh-fold[open] summary::after { content: ' ▴'; }
+.rh-fold-body { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; justify-content: flex-end; }
 
 .rh-banner { min-height: 0; max-height: 0; overflow: hidden; opacity: 0; border-radius: 12px; font-size: 0.88rem; line-height: 1.4; transition: opacity 0.25s, max-height 0.25s; }
 .rh-banner.show { max-height: 200px; opacity: 1; padding: 10px 12px; border: 1px solid var(--rh-line); background: var(--rh-surface); }

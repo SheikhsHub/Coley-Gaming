@@ -124,16 +124,9 @@ export function RedHerringTableScreen({
             Double <b>Take</b>
           </span>
         </div>
-        <span className="rh-mode">Table</span>
       </header>
 
       <div className="rh-main">
-        <div className="rh-meta">
-          <span className="rh-id">{displayPuzzleId(puzzle.id)}</span>
-          <span className="rh-title">{over ? puzzle.title : ''}</span>
-          <span className={`rh-level l${puzzle.level}`}>{LEVELS[puzzle.level]}</span>
-        </div>
-
         <ul className="rh-players">
           {profiles.map((pr, i) => {
             const b = s.boards[i]!;
@@ -163,16 +156,23 @@ export function RedHerringTableScreen({
 
         <div className="rh-bar">
           <span className="rh-label">
-            Assumptions left
+            Assumptions
             <span className="rh-pips" aria-label={`${mine.left} of ${MAX_ASSUMPTIONS} assumptions left`}>
               {Array.from({ length: MAX_ASSUMPTIONS }, (_, i) => (
                 <i key={i} className={i < mine.left ? '' : 'spent'} />
               ))}
             </span>
           </span>
-          <span className={`rh-status ${reveals > 0 ? 'on' : ''}`}>
-            {mine.solved.length < 1 ? 'Solve 1st Link for Reveal' : `Reveals left: ${reveals}`}
-          </span>
+          <div className="rh-bar-right">
+            {reveals > 0 && <span className="rh-status on">Reveals: {reveals}</span>}
+            <details className="rh-fold">
+              <summary>{over ? puzzle.title : 'Details'}</summary>
+              <div className="rh-fold-body">
+                <span className="rh-id">{displayPuzzleId(puzzle.id)}</span>
+                <span className={`rh-level l${puzzle.level}`}>{LEVELS[puzzle.level]}</span>
+              </div>
+            </details>
+          </div>
         </div>
 
         <div className={`rh-banner ${note && !over ? `show ${note.tone}` : ''}`} role="status" aria-live="polite">

@@ -76,8 +76,8 @@ export function PauseBankStrip({
 }) {
   if (entries.length < 2) return null;
   return (
-    <div className="ah-pause-strip" aria-label="Player pause banks">
-      <span className="ah-pause-strip-label">Pause bank</span>
+    <details className="ah-pause-strip" aria-label="Player pause banks">
+      <summary className="ah-pause-strip-label">Pause bank</summary>
       <ul className="ah-pause-strip-list">
         {entries.map((e) => {
           const empty = e.remainingMs <= 0;
@@ -94,7 +94,7 @@ export function PauseBankStrip({
           );
         })}
       </ul>
-    </div>
+    </details>
   );
 }
 
@@ -167,12 +167,12 @@ export function LocalPauseBar({
   return (
     <>
       {!paused && forfeitedSeat === null && (
-        <>
+        <div className="ah-pause-dock">
           <button type="button" className="ah-pause-btn" onClick={() => setPicking(true)}>
             ⏸ Pause
           </button>
           <PauseBankStrip entries={bankEntries} />
-        </>
+        </div>
       )}
       {picking && (
         <Portal>

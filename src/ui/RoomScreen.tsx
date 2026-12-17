@@ -1074,19 +1074,23 @@ function RoomGame({ view, onLobby, onExit }: { view: SeatView; onLobby: (v: Seat
 
   return (
     <>
-      {canUsePause && !liveView.paused && (
-        <button
-          type="button"
-          className="ah-pause-btn"
-          disabled={pauseBusy || myPauseMs <= 0}
-          aria-label={`Pause game (${formatPauseClock(myPauseMs)} left)`}
-          onClick={() => void requestPause()}
-        >
-          ⏸ Pause · {formatPauseClock(myPauseMs)}
-        </button>
-      )}
-      {liveView.phase === 'playing' && pauseEntries.length >= 2 && (
-        <PauseBankStrip entries={pauseEntries} activeSeat={liveView.paused?.seat ?? null} />
+      {((canUsePause && !liveView.paused) || (liveView.phase === 'playing' && pauseEntries.length >= 2)) && (
+        <div className="ah-pause-dock">
+          {canUsePause && !liveView.paused && (
+            <button
+              type="button"
+              className="ah-pause-btn"
+              disabled={pauseBusy || myPauseMs <= 0}
+              aria-label={`Pause game (${formatPauseClock(myPauseMs)} left)`}
+              onClick={() => void requestPause()}
+            >
+              ⏸ Pause · {formatPauseClock(myPauseMs)}
+            </button>
+          )}
+          {liveView.phase === 'playing' && pauseEntries.length >= 2 && (
+            <PauseBankStrip entries={pauseEntries} activeSeat={liveView.paused?.seat ?? null} />
+          )}
+        </div>
       )}
       {forfeitedName && (
         <p className="ah-forfeit-banner" role="status">

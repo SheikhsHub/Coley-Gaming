@@ -176,29 +176,33 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
       </header>
 
       <div className="rh-main">
-        <div className="rh-meta">
-          <span className="rh-id">{displayPuzzleId(puzzle.id)}</span>
-          {/* The title is the payoff: only the finished screen shows it. */}
-          <span className="rh-title">{over ? puzzle.title : isDaily && daily ? `Daily #${daily.n}` : ''}</span>
-          <span className={`rh-level l${puzzle.level}`}>{LEVELS[puzzle.level]}</span>
-          <button className="rh-icon rh-pill" onClick={() => setModal('archive')} aria-label={`Puzzle archive, ${RH_PUZZLES.length} puzzles`}>
-            <Glyph id="grid" size={14} />
-            <span>{RH_PUZZLES.length} puzzles</span>
-          </button>
-        </div>
-
         <div className="rh-bar">
           <span className="rh-label">
-            Assumptions left
+            Assumptions
             <span className="rh-pips" aria-label={`${s.left} of ${MAX_ASSUMPTIONS} assumptions left`}>
               {Array.from({ length: MAX_ASSUMPTIONS }, (_, i) => (
                 <i key={i} className={i < s.left ? '' : 'spent'} />
               ))}
             </span>
           </span>
-          <span className={`rh-status ${reveals > 0 ? 'on' : ''}`}>
-            {s.found < 1 ? 'Solve 1st Link for Reveal' : `Reveals left: ${reveals}`}
-          </span>
+          <div className="rh-bar-right">
+            {reveals > 0 && (
+              <span className="rh-status on">
+                Reveals: {reveals}
+              </span>
+            )}
+            <details className="rh-fold">
+              <summary>{over ? puzzle.title : isDaily && daily ? `Daily #${daily.n}` : 'Details'}</summary>
+              <div className="rh-fold-body">
+                <span className="rh-id">{displayPuzzleId(puzzle.id)}</span>
+                <span className={`rh-level l${puzzle.level}`}>{LEVELS[puzzle.level]}</span>
+                <button className="rh-icon rh-pill" onClick={() => setModal('archive')} aria-label={`Puzzle archive, ${RH_PUZZLES.length} puzzles`}>
+                  <Glyph id="grid" size={14} />
+                  <span>{RH_PUZZLES.length} puzzles</span>
+                </button>
+              </div>
+            </details>
+          </div>
         </div>
 
         <div className={`rh-banner ${banner ? `show ${banner.tone}` : ''}`} role="status" aria-live="polite">

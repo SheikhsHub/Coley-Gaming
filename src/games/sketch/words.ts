@@ -121,10 +121,15 @@ const SCENES: WordPack = {
 export const HARD_TO_DRAW = new Set([
   'red velvet cake', 'Sunday dinner', 'potluck', 'sweet potato pie', 'peach cobbler', 'collard greens', 'cornbread',
   'bowl of grits', 'deviled eggs', 'mac and cheese', 'baked beans', 'potato salad', 'sweet tea',
- 
   'Juneteenth', 'Easter speech', 'Electric Slide', 'Cupid Shuffle', 'praise dance', 'password', 'group chat', 'Wi-Fi',
   'influencer', 'binge-watching', 'working from home', 'all-nighter', 'roommate', 'spring break', 'hair appointment',
   'Ozempic', 'podcast', 'voice note', 'food delivery', 'edge control', 'crossover', 'Gak',
+  // Multi-word / overly complex Sketch It prompts (Imposter still keeps them in PACKS).
+  'uncle at the grill', 'cooler full of drinks', 'corn on the cob', 'citronella candle', 'auntie with the camera',
+  'foil-wrapped plate', 'napkins blowing away', 'long line for food', 'bag of chips', 'baby in a stroller',
+  'Bluetooth speaker', 'package on the porch', 'muted on Zoom', 'self-checkout', 'dance trend', 'tangled cable',
+  'fitness tracker', 'dial-up modem', 'Etch A Sketch', 'Trapper Keeper', 'answering machine', 'Easy-Bake Oven',
+  'TV on a cart', 'Tickle Me Elmo', 'frosted tips', 'Pokémon cards',
 ]);
 
 export const SHARED_MOMENTS_ID = 'shared-moments';
@@ -140,20 +145,20 @@ const SHARED_MOMENTS: WordPack = {
   label: SHARED_MOMENTS_LABEL,
   words: [
     'blow dryer', 'salon chair', 'flat iron', 'hair rollers', 'box braids', 'wig stand', 'nail salon',
-    'false eyelashes', 'lipstick', 'curling iron', 'shampoo bowl', 'scissors', 'barber clippers',
-    'mirror selfie', 'bonnet dryer', 'press-on nails', 'hair salon cape', 'hair washing station', 'styling comb',
-    'makeup sponge', 'manicure table', 'nail polish rack', 'barber pole', 'facial roller', 'hair claw clip',
+    'false eyelashes', 'lipstick', 'curling iron', 'shampoo bowl', 'barber clippers',
+    'mirror selfie', 'bonnet dryer', 'press-on nails', 'salon cape', 'styling comb',
+    'makeup sponge', 'manicure table', 'barber pole', 'facial roller', 'claw clip',
     'barbershop', 'afro pick', 'high-top fade', 'satin pillowcase',
-    'college dorm', 'graduation cap', 'diploma', 'textbook', 'backpack', 'dining hall', 'bunk bed', 'mini fridge',
-    'ramen noodles', 'library', 'lecture hall', 'graduation gown', 'dorm room key', 'desk organizer',
+    'college dorm', 'graduation cap', 'diploma', 'textbook', 'dining hall', 'bunk bed', 'mini fridge',
+    'ramen noodles', 'library', 'lecture hall', 'graduation gown', 'dorm key', 'desk organizer',
     'slam dunk', 'basketball hoop', 'jump shot', 'sneakers', 'jersey', 'scoreboard', 'referee whistle', 'free throw',
-    'buzzer beater', 'practice jersey', 'mascot costume', 'cheer pom-poms', 'basketball bench', 'youth league trophy',
-    'locker room bench', 'roller derby helmet', 'backyard horseshoes', 'lawn domino table', 'Double Dutch',
-    'family reunion T-shirts', 'reunion name tag', 'block party', 'fire hydrant spray', 'ice cream truck',
-    'record player', 'vinyl record sleeve', 'drumline', 'marching baton', 'marching drum major', 'tambourine',
-    'graduation party', 'big family photo', 'candy dish', 'candy jar', 'picket fence', 'porch swing',
-    'bus stop bench', 'cookout banner', 'fish fry basket', 'porch railing', 'community garden', 'grandfather clock',
-    'front porch rocking chair', 'quilting frame',
+    'buzzer beater', 'practice jersey', 'mascot costume', 'pom-poms', 'team trophy',
+    'locker bench', 'derby helmet', 'sweatband', 'Double Dutch',
+    'reunion shirt', 'name tag', 'block party', 'fire hydrant', 'ice cream truck',
+    'record player', 'vinyl record', 'drumline', 'marching baton', 'drum major', 'tambourine',
+    'graduation party', 'family photo', 'candy dish', 'candy jar', 'picket fence', 'porch swing',
+    'cookout banner', 'fish basket', 'porch railing', 'community garden', 'grandfather clock',
+    'rocking chair', 'quilting frame',
   ],
 };
 
@@ -198,12 +203,12 @@ const HOLIDAYS: WordPack = {
   id: 'holidays',
   label: 'Holidays',
   words: [
-    'Christmas tree', 'Santa hat', 'mistletoe', 'candy cane', 'stocking', 'gift', 'reindeer', 'snowman', 'gingerbread man',
-    'ornament', 'wreath', 'sleigh', 'elf hat', 'jingle bells', 'fireplace', 'jack-o’-lantern', 'ghost', 'witch hat',
-    'bat', 'candy corn', 'trick-or-treat bag', 'Easter egg', 'Easter bunny', 'Easter basket', 'turkey',
-    'pumpkin pie', 'Pilgrim hat', 'cornucopia', 'fireworks', 'American flag', 'Uncle Sam hat', 'heart balloon',
-    'box of chocolates', 'Cupid’s arrow', 'love letter', 'four-leaf clover', 'pot of gold', 'party hat', 'confetti',
-    'New Year’s ball drop', 'countdown clock', 'birthday cake', 'party horn', 'graduation cap',
+    'Christmas tree', 'Santa hat', 'mistletoe', 'candy cane', 'stocking', 'gift', 'reindeer', 'snowman', 'gingerbread',
+    'ornament', 'wreath', 'sleigh', 'elf hat', 'jingle bells', 'fireplace', 'pumpkin', 'ghost', 'witch hat',
+    'bat', 'candy corn', 'treat bag', 'Easter egg', 'Easter bunny', 'Easter basket', 'turkey',
+    'pumpkin pie', 'Pilgrim hat', 'fireworks', 'American flag', 'top hat', 'heart balloon',
+    'chocolates', 'Cupid arrow', 'love letter', 'shamrock', 'gold pot', 'party hat', 'confetti',
+    'ball drop', 'countdown clock', 'birthday cake', 'party horn', 'graduation cap', 'menorah', 'dreidel',
   ],
 };
 
@@ -211,11 +216,11 @@ const LANDMARKS: WordPack = {
   id: 'landmarks',
   label: 'American landmarks',
   words: [
-    'Mount Rushmore', 'Statue of Liberty', 'Golden Gate Bridge', 'White House', 'Washington Monument', 'Lincoln Memorial',
-    'Liberty Bell', 'Gateway Arch', 'Space Needle', 'Hollywood sign', 'Empire State Building', 'Grand Canyon',
-    'Hoover Dam', 'Niagara Falls', 'Brooklyn Bridge', 'Las Vegas sign', 'Capitol building', 'Alcatraz', 'Old Faithful',
-    'Times Square', 'Route 66 sign', 'Wrigley Field', 'Disney castle', 'Kennedy Space Center rocket',
-    'Pentagon', 'Alamo', 'Mount Everest', 'Eiffel Tower', 'Pyramids', 'Big Ben', 'Leaning Tower of Pisa', 'Great Wall',
+    'Mount Rushmore', 'Statue of Liberty', 'Golden Gate', 'White House', 'Liberty Bell', 'Gateway Arch',
+    'Space Needle', 'Hollywood sign', 'Grand Canyon', 'Niagara Falls', 'Brooklyn Bridge', 'Las Vegas',
+    'Times Square', 'Disney castle', 'Pentagon', 'Mount Everest', 'Eiffel Tower', 'Pyramids', 'Big Ben',
+    'Great Wall', 'Taj Mahal', 'Colosseum', 'Stonehenge', 'Mount Fuji', 'Sphinx', 'Sydney Opera',
+    'London Eye', 'Route 66',
   ],
 };
 
@@ -224,10 +229,10 @@ const LOGOS: WordPack = {
   label: 'Logos and icons',
   words: [
     'Instagram logo', 'Twitter bird', 'Apple logo', 'Nike swoosh', 'McDonald’s arches', 'Target logo', 'Starbucks cup',
-    'YouTube play button', 'Snapchat ghost', 'Wi-Fi symbol', 'Bluetooth symbol', 'Netflix N', 'Google G', 'Olympic rings',
-    'peace sign', 'recycling symbol', 'battery icon', 'thumbs up', 'heart emoji', 'smiley face', 'play button', 'pause button',
-    'power button', 'magnifying glass', 'shopping cart icon', 'location pin', 'gear icon', 'trash can icon', 'envelope icon',
-    'camera icon', 'music note', 'lock icon', 'Pepsi logo', 'Mercedes logo', 'Shell logo', 'Michelin Man', 'Pac-Man',
+    'YouTube logo', 'Snapchat ghost', 'Wi-Fi symbol', 'Bluetooth symbol', 'Netflix N', 'Google G', 'Olympic rings',
+    'peace sign', 'recycling', 'battery icon', 'thumbs up', 'heart emoji', 'smiley face', 'play button', 'pause button',
+    'power button', 'magnifying glass', 'shopping cart', 'location pin', 'gear icon', 'trash can', 'mail icon',
+    'camera icon', 'music note', 'padlock', 'Pepsi logo', 'Mercedes logo', 'Shell logo', 'Pac-Man',
   ],
 };
 
@@ -236,22 +241,37 @@ export const SKETCH_PACKS: WordPack[] = [
 ];
 
 /**
- * How hard a prompt is to draw: 1 easy (around the house, simple shapes), 2 medium, 3 hard
- * (long scenes and things with many parts). A game climbs from 1 to 3 and eases off when nobody gets it.
+ * How hard a prompt is to draw: 1 easy (around the house, simple 1-word shapes), 2 medium, 3 hard
+ * (scenes and multi-part concepts). A game climbs from 1 to 3 and eases off when nobody gets it.
  */
 export type Tier = 1 | 2 | 3;
-const EASY = new Set([...EVERYDAY.words, ...HOME_EASY, ...DECK_SIMPLE].map((w) => promptKey(w)));
+const EASY = new Set([
+  ...EVERYDAY.words,
+  ...HOME_EASY,
+  ...DECK_SIMPLE,
+  // Crisp starter drawings across every themed pack so early rounds are always fun & approachable.
+  'hot dog', 'burger', 'ribs', 'watermelon', 'lemonade', 'spatula', 'red cup', 'picnic table', 'kiddie pool',
+  'fire pit', 'corn cob', 'paper cup', 'mustard', 'marshmallow', 'ice bucket', 'lawn chair', 'sparklers',
+  'bbq grill', 'picnic basket', 'cornhole', 'folding chairs',
+  'Game Boy', 'flip phone', 'boombox', 'yo-yo', 'bucket hat', 'lava lamp', 'rollerblades', 'fanny pack',
+  'joystick', 'arcade', 'troll doll', 'glow stick', 'beanbag', 'slime',
+  'AirPods', 'drone', 'tablet', 'latte', 'laptop', 'earbuds', 'headphones', 'webcam', 'tripod', 'scooter',
+  'smartwatch', 'selfie stick', 'air fryer', 'ring light', 'emoji', 'hashtag', 'VR headset', 'hoverboard',
+  'Pyramids', 'Big Ben', 'Eiffel Tower', 'White House', 'Liberty Bell', 'Gateway Arch', 'Space Needle', 'Sphinx',
+  'Christmas tree', 'Santa hat', 'snowman', 'wreath', 'sleigh', 'ghost', 'witch hat', 'turkey', 'fireworks',
+  'Apple logo', 'Nike swoosh', 'peace sign', 'thumbs up', 'smiley face', 'play button', 'music note', 'Pac-Man',
+  'sneakers', 'jersey', 'lipstick', 'barber pole', 'porch swing', 'rocking chair', 'fire hydrant', 'bonnet',
+].map((w) => promptKey(w)));
 const HARD = new Set([
   ...DECK_MEDIUM,
-  'Mount Rushmore', 'Hoover Dam', 'Grand Canyon', 'Pentagon', 'Alamo', 'Times Square', 'Capitol building', 'Alcatraz',
-  'Old Faithful', 'Great Wall', 'Kennedy Space Center rocket', 'cornucopia', 'New Year’s ball drop', 'Michelin Man',
+  'Mount Rushmore', 'Grand Canyon', 'Pentagon', 'Times Square', 'Great Wall', 'Colosseum', 'Sydney Opera',
   'Mercedes logo', 'Shell logo', 'sewing machine', 'typewriter', 'vending machine', 'cash register', 'roller coaster',
   'Ferris wheel', 'carousel', 'stethoscope', 'microscope', 'accordion', 'bagpipes', 'covered wagon', 'drawbridge',
 ].map((w) => promptKey(w)));
 export function tierOf(word: string): Tier {
   const key = promptKey(word);
-  if (EASY.has(key)) return 1;
   if (HARD.has(key) || word.trim().split(/\s+/).length >= 3) return 3;
+  if (EASY.has(key)) return 1;
   return 2;
 }
 
@@ -300,7 +320,6 @@ export const ALIASES: Record<string, string[]> = {
   'fish in a bowl': ['goldfish bowl', 'fishbowl'],
   'spider on a web': ['spider web', 'spiderweb'],
   'water balloons': ['water balloon'],
-  'uncle at the grill': ['uncle on the grill', 'uncle grilling'],
   pager: ['beeper'],
   'pirate ship': ['pirate boat', 'ship'],
   'traffic light': ['stoplight', 'traffic signal'],

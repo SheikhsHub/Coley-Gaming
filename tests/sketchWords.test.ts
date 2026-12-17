@@ -251,4 +251,19 @@ describe('Sketch It difficulty and rounds', () => {
     expect(s.misses).toBe(2);
     expect(tierOf(s.word)).toBe(2);
   });
+
+  it('keeps themed packs crisp (1-2 words) and starts early rounds on easy drawings', async () => {
+    const { createGame } = await import('../src/games/sketch/rules');
+    const { wordsFor, tierOf } = await import('../src/games/sketch/words');
+    for (const bad of ['picnic pavilion', 'grocery delivery tote', 'coffee pod machine', 'coffee pod', 'e-bike charger', 'Washington Monument', 'Lincoln Memorial']) {
+      expect(mix).not.toContain(bad);
+    }
+    for (const packId of ['cookout', 'modern', '90s', 'landmarks', 'holidays', 'logos', SHARED_MOMENTS_ID]) {
+      const words = wordsFor(packId);
+      const longPrompts = words.filter((w) => w.trim().split(/\s+/).length >= 3);
+      expect(longPrompts.length, packId).toBeLessThanOrEqual(1);
+      const game = createGame(2, words, seededRng(42), undefined, [], 10, 100);
+      expect(tierOf(game.word), `${packId} starter "${game.word}"`).toBe(1);
+    }
+  });
 });

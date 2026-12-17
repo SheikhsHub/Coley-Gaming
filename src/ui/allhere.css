@@ -434,19 +434,21 @@ body {
   margin-top: 4px;
 }
 
-/* Streamlined top hero pair: Sketch It + Double Take daily sit side by side on wider screens */
+/* Streamlined top hero pair: Sketch It + Double Take daily sit side by side as twin cards on wider screens */
 .home-top-pair {
   display: grid;
   gap: 10px;
 }
 @media (min-width: 680px) {
   .home-top-pair {
-    grid-template-columns: 1.15fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: stretch;
   }
+  .home-top-pair .tile.featured,
   .home-top-pair .daily-row-rh {
     height: 100%;
-    align-items: center;
+    margin: 0;
+    align-items: flex-start;
   }
 }
 

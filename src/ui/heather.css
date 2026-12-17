@@ -397,83 +397,134 @@ html body .share-note { min-height: 1.1em; margin: 6px 0 0; font-size: 0.85rem; 
 /* How to play: a labelled pill instead of a bare "?". */
 html body .rules-btn.how-btn { width: auto; min-width: 0; padding: 0 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
 
-/* Home top: Sketch It is the single hero, Red Herring's daily sits right under it. */
+/* Home top: Sketch It and Double Take share an identical twin hero-card layout. */
 html body .home-top { display: grid; gap: 10px; margin: 4px 0 12px; }
-html body .home-top .tile.featured { width: 100%; }
-/* Double Take's own look: full-bleed illustrated board on the right, dark charcoal card with House Yellow & Pink accents. */
-html body .daily-row-rh {
+html body .home-top-pair .tile.featured,
+html body .home-top-pair .daily-row-rh {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  min-height: 148px;
-  padding: 18px 18px 16px;
+  display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-  background: #17161b;
-  border-color: #343240;
-  color: #ffffff;
+  justify-content: flex-start;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  min-height: 196px;
+  margin: 0;
+  padding: 22px 22px 20px;
+  border-radius: 22px;
+  background: #25242a;
+  border: 1.5px solid #35333d;
+  color: #faf8f4;
+  box-shadow: var(--shadow);
+  text-align: left;
 }
-html body .daily-row-rh .rh-daily-photo {
+html body .home-top-pair .tile.featured:hover,
+html body .home-top-pair .daily-row-rh:hover {
+  opacity: 1;
+  border-color: #4f4b5c;
+  transform: translateY(-1px);
+}
+html body .home-top-pair .tile.featured .featured-photo,
+html body .home-top-pair .daily-row-rh .rh-daily-photo {
   position: absolute;
   inset: 0 0 0 auto;
-  width: 54%;
+  width: 55%;
   height: 100%;
   object-fit: cover;
   object-position: center;
   z-index: -2;
   pointer-events: none;
 }
-html body .daily-row-rh::before {
+html body .home-top-pair .tile.featured::before,
+html body .home-top-pair .daily-row-rh::before {
   content: '';
   position: absolute;
   inset: 0;
+  height: 100%;
   z-index: -1;
-  background: linear-gradient(90deg, #17161b 44%, #17161be6 54%, transparent 74%);
+  background: linear-gradient(90deg, #25242a 42%, #25242ad9 48%, transparent 65%);
   pointer-events: none;
 }
-html body .daily-row-rh .daily-row-text {
+html body .home-top-pair .daily-row-rh .daily-row-text {
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
-  max-width: 60%;
+  width: 100%;
+  max-width: none;
   text-align: left;
 }
-html body .daily-row-rh .daily-row-label {
+html body .home-top-pair .tile.featured .tile-kicker,
+html body .home-top-pair .daily-row-rh .daily-row-label {
   display: inline-block;
-  padding: 3px 10px;
+  padding: 2px 9px;
   border-radius: 999px;
   background: #f9d873;
   color: #25242a;
-  font-size: 0.7rem;
-  font-weight: 900;
-  letter-spacing: 0.06em;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
+  margin-bottom: 4px;
+  line-height: 1.4;
 }
-html body .daily-row-rh .daily-row-title {
-  color: #ffffff;
-  font-size: clamp(1.35rem, 4.8vw, 1.7rem);
-  line-height: 1.08;
+html body .home-top-pair .tile.featured .tile-name,
+html body .home-top-pair .daily-row-rh .daily-row-title {
+  font-size: clamp(1.7rem, 4.2vw, 2.25rem);
+  font-weight: 840;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: #faf8f4;
+  padding-right: 0;
+  max-width: 58%;
 }
-html body .daily-row-rh .daily-row-sub {
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: #d7d2dc;
+html body .home-top-pair .tile.featured .tile-tag,
+html body .home-top-pair .daily-row-rh .daily-row-sub {
+  font-size: 0.94rem;
+  font-weight: 560;
+  line-height: 1.35;
+  color: #faf8f4;
+  max-width: 18ch;
 }
-html body .daily-row-rh .daily-row-play {
+html body .home-top-pair .tile.featured .tile-players {
+  margin-top: auto;
+  padding-top: 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #faf8f4;
+}
+html body .home-top-pair .daily-row-rh .daily-row-play {
+  margin-top: auto;
   align-self: flex-start;
-  margin-top: 2px;
-  padding: 7px 16px;
+  padding: 6px 16px;
   border-radius: 999px;
   background: #e8478b;
   color: #ffffff;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 800;
+  line-height: 1.25;
 }
-html body .daily-row-rh.solved .daily-row-play {
+html body .home-top-pair .daily-row-rh.solved .daily-row-play {
   background: #24232d;
   color: #f9d873;
   box-shadow: inset 0 0 0 1px #f9d873;
+}
+@media (max-width: 520px) {
+  html body .home-top-pair .tile.featured .featured-photo,
+  html body .home-top-pair .daily-row-rh .rh-daily-photo {
+    width: 46%;
+    object-position: right center;
+  }
+  html body .home-top-pair .tile.featured::before,
+  html body .home-top-pair .daily-row-rh::before {
+    background: linear-gradient(90deg, #25242a 52%, #25242aeb 60%, transparent 78%);
+  }
+  html body .home-top-pair .tile.featured .tile-tag,
+  html body .home-top-pair .daily-row-rh .daily-row-sub {
+    max-width: 16ch;
+  }
 }

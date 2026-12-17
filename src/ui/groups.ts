@@ -7,6 +7,7 @@
  * schema ready to sync over Supabase Realtime in Sprint 3.
  */
 import { dateKey } from '../games/redherring/dailyCore';
+import { groupCall } from '../online/client';
 import type { DailyAnchorId } from './dailyProgress';
 
 export interface GroupMember {
@@ -128,4 +129,45 @@ export function groupShareText(group: FriendGroup, myCompleted: DailyAnchorId[],
   const done = myCompleted.length;
   const streakPart = myStreak > 0 ? ` · ${myStreak}-day streak` : '';
   return `All Here · ${group.name}\nToday's Table: ${done}/3 done${streakPart}\nJoin our table: ${groupLink(group.code, group.name)}`;
+}
+
+/**
+ * Syncs this group's daily progress with Supabase via /api/room when online,
+ * merging live friend scores back into localStorage. Fails quietly offline.
+ */
+export async function syncGroupRemote(
+  group: Pick<FriendGroup, 'code' | 'name'>,
+  myName: string,
+  myCompleted: DailyAnchorId[],
+  myStreak: number,
+  today = dateKey(),
+): Promise<FriendGroup | null> {
+  try {
+    const res = await groupCall({
+      action: 'group',
+      code: group.code,
+      name: group.name,
+      memberName: myName.trim().slice(0, 16) || 'You',
+      completedToday: myCompleted,
+      streak: myStreak,
+      today,
+    });
+    if (!res.ok) return null;
+    const synced: FriendGroup = {
+      code: res.group.code,
+      name: res.group.name,
+      createdAt: res.group.createdAt,
+      members: res.group.members.map((m) => ({
+        name: m.name,
+        completedToday: m.completedToday as DailyAnchorId[],
+        streak: m.streak,
+        updatedDay: m.updatedDay,
+      })),
+    };
+    const existing = loadGroups().filter((g) => g.code !== synced.code);
+    saveGroups([synced, ...existing]);
+    return synced;
+  } catch {
+    return null;
+  }
 }

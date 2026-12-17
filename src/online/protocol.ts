@@ -106,8 +106,28 @@ export type RoomRequest =
   | { action: 'lockin'; code: string; pin: string }
   /** Everyone's saved record. */
   | { action: 'stats' }
+  /** Sync a persistent Friend Group ("Table") leaderboard over Supabase. */
+  | GroupSyncRequest
   | { action: 'step'; code: string };
 
+export interface GroupSyncRequest {
+  action: 'group';
+  code: string;
+  name?: string;
+  memberName: string;
+  completedToday: string[];
+  streak: number;
+  today: string;
+}
+
+export interface SyncedGroupView {
+  code: string;
+  name: string;
+  createdAt: number;
+  members: { name: string; completedToday: string[]; streak: number; updatedDay: string }[];
+}
+
+export type GroupSyncResponse = { ok: true; group: SyncedGroupView } | { ok: false; error: string };
 export type RoomResponse = { ok: true; view: SeatView; notice?: string } | { ok: false; error: string };
 export type StatsResponse = { ok: true; players: PlayerStats[] } | { ok: false; error: string };
 

@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 describe('All Here (Variant B) UI & local fixtures', () => {
-  it('brands the visible shell All Here with the hero room controls, final table mark, Sketch It featured, and Red Herring as the Daily Puzzle under it', () => {
+  it('brands the visible shell All Here with the hero room controls, final table mark, Sketch It featured, and Double Take as the Daily Puzzle under it', () => {
     render(<Lobby onPick={() => {}} onCreateRoom={() => {}} onJoin={() => {}} onStats={() => {}} />);
     expect(screen.getByRole('heading', { name: 'All Here' })).toBeTruthy();
     expect(screen.queryByText(/Porchlight/i)).toBeNull();
@@ -33,9 +33,9 @@ describe('All Here (Variant B) UI & local fixtures', () => {
     expect(screen.getByRole('button', { name: /Player stats/ })).toBeTruthy();
     const featured = document.querySelector('.tile.featured');
     expect(featured?.textContent).toContain('Sketch It');
-    // Red Herring sits right under it as the Daily Puzzle, with Play until it is solved.
+    // Double Take sits right under it as the Daily Puzzle, with Play until it is solved.
     const daily = document.querySelector('.daily-row-rh');
-    expect(daily?.textContent).toContain('Red Herring');
+    expect(daily?.textContent).toContain('Double Take');
     expect(daily?.textContent).toContain('Play');
     expect(featured!.compareDocumentPosition(daily!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });

@@ -71,7 +71,7 @@ export function RedHerringTableScreen({
     const n = mine.note;
     if (!n) return;
     if (n.kind === 'link') setNote({ tone: 'good', title: 'Link locked', text: puzzle.links[n.link]!.title });
-    else if (n.kind === 'bait') setNote({ tone: 'trap', title: `Red Herring, ${puzzle.baits[n.bait]!.title}`, text: puzzle.baits[n.bait]!.why });
+    else if (n.kind === 'bait') setNote({ tone: 'trap', title: `Double Take, ${puzzle.baits[n.bait]!.title}`, text: puzzle.baits[n.bait]!.why });
     else if (n.kind === 'close') setNote({ tone: 'info', title: 'Three of these share a Link', text: 'One word belongs somewhere else.' });
     else if (n.kind === 'repeat') setNote({ tone: 'info', title: 'Already tried', text: 'That four didn’t cost you again.' });
     else setNote({ tone: 'info', title: 'False assumption', text: 'Those four don’t form a Link.' });
@@ -97,7 +97,7 @@ export function RedHerringTableScreen({
 
   // No Links, words or baits: only who won and how far everyone got.
   const winners = game.session.status.kind === 'won' ? game.session.status.winners : [];
-  const shareText = `Red Herring at the table: ${winners.map((w) => names[w]).join(' & ') || 'nobody'} won.\n${profiles.map((pr, i) => `${pr.name} ${s.boards[i]!.solved.length}/${LINKS_TO_WIN} Links`).join(' · ')}`;
+  const shareText = `Double Take at the table: ${winners.map((w) => names[w]).join(' & ') || 'nobody'} won.\n${profiles.map((pr, i) => `${pr.name} ${s.boards[i]!.solved.length}/${LINKS_TO_WIN} Links`).join(' · ')}`;
 
   const line = over
     ? 'Round over'
@@ -118,7 +118,7 @@ export function RedHerringTableScreen({
             <Fish />
           </span>
           <span className="rh-word">
-            Red <b>Herring</b>
+            Double <b>Take</b>
           </span>
         </div>
         <span className="rh-mode">Table</span>
@@ -240,8 +240,8 @@ export function RedHerringTableScreen({
         </div>
 
         {over && (
-          <section className="rh-reveal" aria-label="Who fell for the Red Herring">
-            <h3>Who fell for the Red Herring</h3>
+          <section className="rh-reveal" aria-label="Who fell for the decoy">
+            <h3>Who fell for the decoy</h3>
             <ul>
               {profiles.map((pr, i) => {
                 const fell = s.boards[i]!.fell;
@@ -255,7 +255,7 @@ export function RedHerringTableScreen({
             </ul>
             {puzzle.baits.map((b) => (
               <div key={b.title} className="rh-trap">
-                <b>Red Herring: {b.title}</b>
+                <b>Double Take: {b.title}</b>
                 <span>{b.words.join(' · ')}</span>
                 <p>{b.why}</p>
               </div>

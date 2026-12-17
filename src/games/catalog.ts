@@ -149,7 +149,7 @@ export const ALL_GAMES: readonly GameInfo[] = [
         { id: 'work-from-home', label: 'Work From Home', group: 'Grandmaster' },
       ] },
     ] },
-  { id: 'redherring', category: 'brain', name: 'Red Herring', tagline: 'Sixteen words, four Links, one trap. Solo, or race the table.', minPlayers: 1, maxPlayers: 4, theme: 'theme-redherring', turnSeconds: 90, ready: true, featured: 'second', selfPaced: true, privateHands: true,
+  { id: 'redherring', category: 'brain', name: 'Double Take', tagline: 'Sixteen words, four Links, one decoy. Solo, or race the table.', minPlayers: 1, maxPlayers: 4, theme: 'theme-redherring', turnSeconds: 90, ready: true, featured: 'second', selfPaced: true, privateHands: true,
     settings: [
       { id: 'level', label: 'Table level', hint: 'Everyone at the table plays the same board. First to solve all four Links wins; then most Links, then most Assumptions left.', options: [
         { id: 'apprentice', label: 'Apprentice' },
@@ -289,6 +289,64 @@ export function isVaultEnabled(): boolean {
   }
 }
 
+export interface LobbyShelfDef {
+  id: string;
+  label: string;
+  blurb: string;
+  mark: string;
+  folderTheme: string;
+  categories: readonly GameCategory[];
+}
+
+/**
+ * Three fuller, balanced folders for the Top 10 flagship lobby (3 / 4 / 3)
+ * dressed in the house palette: Pink, Yellow, and Grey.
+ */
+export const FLAGSHIP_SHELVES: readonly LobbyShelfDef[] = [
+  {
+    id: 'classics',
+    label: 'Table Classics',
+    blurb: 'Cards, bones and board for the whole table.',
+    mark: '♠',
+    folderTheme: 'folder-red',
+    categories: ['cards', 'dice', 'board'],
+  },
+  {
+    id: 'daily',
+    label: 'Daily & Brain',
+    blurb: 'Daily puzzles, crosswords and fast trivia.',
+    mark: '❖',
+    folderTheme: 'folder-yellow',
+    categories: ['brain', 'trivia'],
+  },
+  {
+    id: 'party',
+    label: 'Party & Social',
+    blurb: 'Draw, bluff and crack the case together.',
+    mark: '✦',
+    folderTheme: 'folder-grey',
+    categories: ['expression'],
+  },
+];
+
+const VAULT_SHELF_THEMES: Record<GameCategory, string> = {
+  board: 'folder-grey',
+  cards: 'folder-red',
+  dice: 'folder-yellow',
+  trivia: 'folder-grey',
+  brain: 'folder-yellow',
+  expression: 'folder-red',
+};
+
+export function activeShelves(includeVault = false): readonly LobbyShelfDef[] {
+  if (!includeVault) return FLAGSHIP_SHELVES;
+  return CATEGORIES.map((c) => ({
+    ...c,
+    folderTheme: VAULT_SHELF_THEMES[c.id],
+    categories: [c.id],
+  }));
+}
+
 export function lobbyGames(includeVault = false): readonly GameInfo[] {
   return includeVault ? GAMES : FLAGSHIP_GAMES;
 }
@@ -297,8 +355,11 @@ export function gamesForShelf(shelf: GameShelf): readonly GameInfo[] {
   return GAMES.filter((game) => game.category === shelf);
 }
 
-export function lobbyGamesForShelf(shelf: GameShelf, includeVault = false): readonly GameInfo[] {
-  return lobbyGames(includeVault).filter((game) => game.category === shelf);
+export function lobbyGamesForShelf(shelfId: string, includeVault = false): readonly GameInfo[] {
+  const def = activeShelves(includeVault).find((s) => s.id === shelfId);
+  const pool = lobbyGames(includeVault);
+  if (def) return pool.filter((game) => def.categories.includes(game.category));
+  return pool.filter((game) => game.category === shelfId);
 }
 
 export function gameById(id: string): GameInfo | undefined {

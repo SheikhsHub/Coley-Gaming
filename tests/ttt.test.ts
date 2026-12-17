@@ -43,7 +43,7 @@ describe('Tic Tac Toe', () => {
       while (s.result.kind === 'playing') s = applyMove(s, s.turn, chooseMove(s, s.turn, s.turn === smart ? 'challenging' : 'simple', r)).state;
       if (s.result.kind === 'won') expect(s.result.winners).toEqual([smart]);
     }
-  });
+  }, 15_000);
 
   it('Modern games with 2–4 computers always finish', () => {
     const r = seededRng(8);

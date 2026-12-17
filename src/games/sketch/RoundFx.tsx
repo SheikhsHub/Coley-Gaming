@@ -107,7 +107,7 @@ export function RoundBurst({ roundKey, guesser, colour, points, quick, drawer, d
     if (played.current === roundKey) return;
     played.current = roundKey;
     if (guesser) {
-      playChime();
+      playChime('sketch');
       buzz(40);
     } else play('timeout', 'sketch');
   }, [roundKey, guesser]);

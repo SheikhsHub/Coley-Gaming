@@ -434,11 +434,80 @@ body {
   margin-top: 4px;
 }
 
-/* Preserve responsive folder stacks with refined warm card surfaces */
+/* Streamlined top hero pair: Sketch It + Double Take daily sit side by side on wider screens */
+.home-top-pair {
+  display: grid;
+  gap: 10px;
+}
+@media (min-width: 680px) {
+  .home-top-pair {
+    grid-template-columns: 1.15fr 1fr;
+    align-items: stretch;
+  }
+  .home-top-pair .daily-row-rh {
+    height: 100%;
+    align-items: center;
+  }
+}
+
+/* Preserve responsive folder stacks with fuller 3-column flagship layout and warm card surfaces */
 .fans {
-  gap: 12px;
+  gap: 14px;
   margin-top: 14px;
 }
+.fans.fans-flagship {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 560px) {
+  .fans.fans-flagship {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .fans.fans-flagship .fan {
+    flex-direction: row;
+    align-items: center;
+    padding: 14px 16px;
+    gap: 16px;
+  }
+  .fans.fans-flagship .fan-deck {
+    width: 132px;
+    height: 112px;
+    flex: none;
+  }
+  .fans.fans-flagship .fan-cover {
+    width: 58px;
+    height: 80px;
+    margin-left: -29px;
+    bottom: 24px;
+  }
+  .fans.fans-flagship .fan-label {
+    text-align: left;
+    align-items: flex-start;
+  }
+}
+@media (min-width: 561px) {
+  .fans.fans-flagship .fan {
+    padding: 22px 18px 18px;
+  }
+  .fans.fans-flagship .fan-deck {
+    height: 168px;
+  }
+  .fans.fans-flagship .fan-cover {
+    width: 76px;
+    height: 104px;
+    margin-left: -38px;
+    bottom: 38px;
+  }
+  .fans.fans-flagship .fan-folder {
+    width: 128px;
+    height: 98px;
+  }
+}
+.folder-red { --accent: #f38bb4; }
+.folder.folder-red .folder-mark { color: #7a1944; text-shadow: none; }
+.folder-yellow { --accent: #f9d873; }
+.folder.folder-yellow .folder-mark { color: #6e4f00; text-shadow: none; }
 .fan {
   border-radius: 20px;
   border: 1px solid var(--line);

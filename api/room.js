@@ -56536,8 +56536,8 @@ var ALL_GAMES = [
 	{
 		id: "redherring",
 		category: "brain",
-		name: "Red Herring",
-		tagline: "Sixteen words, four Links, one trap. Solo, or race the table.",
+		name: "Double Take",
+		tagline: "Sixteen words, four Links, one decoy. Solo, or race the table.",
 		minPlayers: 1,
 		maxPlayers: 4,
 		theme: "theme-redherring",
@@ -57378,7 +57378,7 @@ var isOpenRoom = (c) => c.game === OPEN_ROOM;
 var isTableSeat = (seat) => seat >= 100;
 /** Unambiguous letters and digits (no 0/O, 1/I/L). */
 var CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-var CODE_RE = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{5}$/;
+var CODE_RE$1 = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{5}$/;
 var MAX_NAME = 24;
 var MAX_MOVE_BYTES = 2e3;
 var RoomError = class extends Error {};
@@ -57564,7 +57564,7 @@ function createRoomService(store, deps = {
 	}
 	const newCode = () => Array.from({ length: 5 }, () => CODE_ALPHABET[Math.floor(deps.rng() * CODE_ALPHABET.length)]).join("");
 	async function load(code) {
-		if (typeof code !== "string" || !CODE_RE.test(code.toUpperCase())) fail("Room codes are 5 letters or numbers.");
+		if (typeof code !== "string" || !CODE_RE$1.test(code.toUpperCase())) fail("Room codes are 5 letters or numbers.");
 		return await store.load(code.toUpperCase()) ?? fail("No room with that code. Check the code and try again.");
 	}
 	const memberOf = (room, userId) => room.members.find((m) => m.userId === userId);
@@ -58079,6 +58079,76 @@ function supabaseStats(db) {
 		}
 	};
 }
+// server/supabaseGroups.ts
+var CODE_RE = /^[A-Z0-9]{4,6}$/;
+var VALID_ANCHORS = /* @__PURE__ */ new Set([
+	"redherring",
+	"crosswords",
+	"settable"
+]);
+async function handleGroupSync(db, userId, req) {
+	const code = String(req.code ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+	if (!CODE_RE.test(code)) return {
+		ok: false,
+		error: "Invalid table code."
+	};
+	const cleanName = String(req.name ?? "").trim().slice(0, 28);
+	const displayName = String(req.memberName ?? "").trim().slice(0, 16) || "Player";
+	const completed = Array.isArray(req.completedToday) ? [...new Set(req.completedToday.filter((id) => VALID_ANCHORS.has(id)))] : [];
+	const streak = Math.max(0, Math.min(3650, Math.floor(Number(req.streak) || 0)));
+	const today = /^\d{4}-\d{2}-\d{2}$/.test(String(req.today ?? "")) ? String(req.today) : (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+	const { data: existing, error: findErr } = await db.from("friend_groups").select("code, name, created_at").eq("code", code).maybeSingle();
+	if (findErr) return {
+		ok: false,
+		error: "Groups sync unavailable right now."
+	};
+	let groupRow = existing;
+	if (!groupRow) {
+		const insertName = cleanName || `Table ${code}`;
+		const { data: created, error: createErr } = await db.from("friend_groups").upsert({
+			code,
+			name: insertName,
+			created_by: userId
+		}, { onConflict: "code" }).select("code, name, created_at").single();
+		if (createErr || !created) return {
+			ok: false,
+			error: "Could not save table."
+		};
+		groupRow = created;
+	}
+	const { error: memberErr } = await db.from("friend_group_members").upsert({
+		group_code: code,
+		member_id: userId,
+		display_name: displayName,
+		completed_today: completed,
+		streak,
+		updated_day: today,
+		updated_at: (/* @__PURE__ */ new Date()).toISOString()
+	}, { onConflict: "group_code,member_id" });
+	if (memberErr) return {
+		ok: false,
+		error: "Could not update table progress."
+	};
+	const { data: members, error: listErr } = await db.from("friend_group_members").select("display_name, completed_today, streak, updated_day").eq("group_code", code).order("updated_at", { ascending: false }).limit(24);
+	if (listErr) return {
+		ok: false,
+		error: "Could not load table members."
+	};
+	return {
+		ok: true,
+		group: {
+			code: groupRow.code,
+			name: groupRow.name,
+			createdAt: Date.parse(groupRow.created_at) || Date.now(),
+			members: (members ?? []).map((m) => ({
+				name: m.display_name,
+				completedToday: m.updated_day === today ? (m.completed_today ?? []).filter((id) => VALID_ANCHORS.has(id)) : [],
+				streak: m.streak ?? 0,
+				updatedDay: m.updated_day
+			}))
+		}
+	};
+}
 // server/handler.ts
 /**
 * Room server (Vercel function): POST /api/room. Bundled into api/room.js by
@@ -58148,6 +58218,10 @@ async function POST(request) {
 	}
 	try {
 		if (body?.action === "stats") return json(await cached.rooms.table());
+		if (body?.action === "group") {
+			const res = await handleGroupSync(cached.db, data.user.id, body);
+			return json(res, res.ok ? 200 : 400);
+		}
 		const result = await cached.rooms.handle(data.user.id, body);
 		return json(result, result.ok ? 200 : 400);
 	} catch (e) {

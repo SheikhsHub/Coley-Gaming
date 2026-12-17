@@ -64,6 +64,6 @@ export const solvedToday = (rec: DailyRecord, today: string = dateKey()): boolea
 
 /** What Share sends for a Daily: no words, no Links, nothing that gives an answer away. */
 export function dailyShareText(n: number, solved: boolean, left: number, max: number, streak: number): string {
-  const pips = '🟡'.repeat(left) + '⚫'.repeat(Math.max(0, max - left));
-  return `Red Herring Daily #${n}\n${solved ? `Solved ${pips}` : `Missed ${pips}`}${streak > 1 ? `\n${streak}-day streak` : ''}`;
+  const pips = '🩷'.repeat(left) + '⚫'.repeat(Math.max(0, max - left));
+  return `Double Take Daily #${n}\n${solved ? `Solved ${pips}` : `Missed ${pips}`}${streak > 1 ? `\n${streak}-day streak` : ''}`;
 }

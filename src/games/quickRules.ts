@@ -153,7 +153,7 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: [
         'Sort all sixteen words into four hidden Links of four. Pick four, then Commit Link.',
         'Use Reveal to check if a word has a second meaning: 1 reveal in Apprentice, 2 in Tactician, and 3 in Grandmaster.',
-        'One tempting four is a Red Herring that crosses two Links. Fall for it and you see why it fooled you.',
+        'One tempting four is a decoy that crosses two Links. Fall for it and you see why it fooled you.',
         'You start with three Assumptions. Each wrong four costs one; the same wrong four twice only costs once.',
       ],
     },
@@ -162,7 +162,7 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: [
         'Everyone gets the same board on their own phone. Your picks and Links stay private; the others see only how many Links you have solved and how many Assumptions you have left.',
         'First to solve all four Links wins. If no one does, the most Links wins, then the most Assumptions left.',
-        'When the round ends, everyone sees who fell for the Red Herring. The host picks one level for the room: Apprentice, Tactician or Grandmaster. There is no clock.',
+        'When the round ends, everyone sees who fell for the decoy. The host picks one level for the room: Apprentice, Tactician or Grandmaster. There is no clock.',
       ],
     },
     {

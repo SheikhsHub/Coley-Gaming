@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { isMuted, playChime } from '../../ui/sound';
+import { play } from '../../ui/sound';
 import { shareResult } from '../../ui/share';
 import { Confetti } from '../../ui/Confetti';
 import { haptic } from '../../ui/feedback';
 import { recordDailyCompletion } from '../../ui/dailyProgress';
 import { dailyIndex, dailyShareText, dateKey, loadDaily, recordDaily, streakOf } from './daily';
+import { DoubleTakeMark } from './DoubleTakeArt';
 import { GLYPHS } from './glyphs';
 import { LEVELS, RH_PUZZLES } from './puzzles';
 import { MAX_ASSUMPTIONS, commit, nextPuzzle, puzzleOf, reshuffle, reveal, revealsLeft, secondMeaning, start, type Progress, type RhState, type Verdict } from './game';
@@ -28,56 +29,6 @@ function save(key: string, value: unknown) {
   }
 }
 
-let ctx: AudioContext | null = null;
-/** Short synthesized feedback: a tap, a thud for a wrong four, a rising triad for a Link. Follows the app's sound switch. */
-function tone(kind: 'click' | 'thud' | 'solve' | 'bait') {
-  if (isMuted()) return;
-  try {
-    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    ctx ??= new AC();
-    if (ctx.state === 'suspended') void ctx.resume();
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain).connect(ctx.destination);
-    const f = osc.frequency;
-    if (kind === 'click') {
-      osc.type = 'triangle';
-      f.setValueAtTime(520, now);
-      f.exponentialRampToValueAtTime(180, now + 0.045);
-      gain.gain.setValueAtTime(0.1, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-      osc.start(now);
-      osc.stop(now + 0.05);
-    } else if (kind === 'solve') {
-      osc.type = 'sine';
-      f.setValueAtTime(440, now);
-      f.setValueAtTime(554.37, now + 0.08);
-      f.setValueAtTime(659.25, now + 0.16);
-      gain.gain.setValueAtTime(0.12, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
-      osc.start(now);
-      osc.stop(now + 0.35);
-    } else {
-      osc.type = 'sine';
-      f.setValueAtTime(kind === 'bait' ? 180 : 140, now);
-      f.exponentialRampToValueAtTime(52, now + 0.24);
-      gain.gain.setValueAtTime(0.22, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
-      osc.start(now);
-      osc.stop(now + 0.26);
-    }
-  } catch {
-    /* no audio */
-  }
-  // A bump on phones that support it: light for a tap, firm for a trap.
-  try {
-    if (kind !== 'click') navigator.vibrate?.(kind === 'bait' ? [40, 40, 60] : kind === 'thud' ? 35 : [15, 30, 15]);
-  } catch {
-    /* no vibration */
-  }
-}
-
 export function Glyph({ id, size = 20 }: { id: string; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden dangerouslySetInnerHTML={{ __html: GLYPHS[id] ?? '' }} />
@@ -85,13 +36,7 @@ export function Glyph({ id, size = 20 }: { id: string; size?: number }) {
 }
 
 export function Fish() {
-  return (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M2 12s4-6 10-6 8 6 10 6-4 6-10 6-10-6-10-6Z" />
-      <circle cx="15" cy="11" r="1.4" fill="currentColor" />
-      <path d="M22 8l-3 4 3 4" />
-    </svg>
-  );
+  return <DoubleTakeMark size={18} />;
 }
 
 type Banner = { tone: 'good' | 'trap' | 'info'; title: string; text: string } | null;
@@ -153,12 +98,13 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
 
   const tap = (w: string) => {
     if (over) return;
-    tone('click');
+    play('move', 'redherring');
     if (revealing) {
       setRevealing(false);
       const r = reveal(s, w);
       if (!r) return void setBanner({ tone: 'info', title: 'Already checked', text: 'That word has been revealed. No reveal was spent.' });
       setS(r.state);
+      play(r.flipped ? 'close' : 'move', 'redherring');
       setBanner(r.flipped ? { tone: 'info', title: 'Two meanings', text: 'The tile shows its second one.' } : { tone: 'info', title: 'One meaning', text: 'This word has no second meaning. The reveal is used up.' });
       return;
     }
@@ -171,7 +117,7 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
         return { tone: 'good', title: 'Link locked', text: puzzle.links[v.link]!.title };
       case 'bait': {
         const b = puzzle.baits[v.bait]!;
-        return { tone: 'trap', title: `Red Herring: ${b.title}`, text: b.why };
+        return { tone: 'trap', title: `Double Take: ${b.title}`, text: b.why };
       }
       case 'close':
         return { tone: 'info', title: 'Three of these share a Link', text: 'One word belongs somewhere else.' };
@@ -188,13 +134,12 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
     setS(state);
     setBanner(say(verdict));
     if (verdict.kind === 'link') {
-      // Same chime as every right answer in the suite.
-      playChime();
+      play(state.status === 'won' ? 'win' : 'good', 'redherring');
       haptic(state.status === 'won' ? 'win' : 'success');
       setPicked([]);
       setRevealing(false);
     } else {
-      tone(verdict.kind === 'bait' ? 'bait' : 'thud');
+      play(verdict.kind === 'bait' ? 'surprise' : verdict.kind === 'close' ? 'close' : 'wrong', 'redherring');
       haptic('error');
       setShake((n) => n + 1);
       if (state.status === 'lost') setPicked([]);
@@ -204,7 +149,7 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
   const shareText = () =>
     isDaily && daily
       ? dailyShareText(daily.n, s.status === 'won', s.left, MAX_ASSUMPTIONS, streak)
-      : `Red Herring ${puzzle.id}\n${s.status === 'won' ? `Solved with ${s.left} of ${MAX_ASSUMPTIONS} assumptions left` : 'Out of assumptions'}`;
+      : `Double Take ${puzzle.id}\n${s.status === 'won' ? `Solved with ${s.left} of ${MAX_ASSUMPTIONS} assumptions left` : 'Out of assumptions'}`;
   const share = async () => {
     const r = await shareResult(shareText());
     setShareNote(r === 'copied' ? 'Copied. Paste it anywhere.' : r === 'failed' ? 'Could not share from here.' : '');
@@ -222,7 +167,7 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
             <Fish />
           </span>
           <span className="rh-word">
-            Red <b>Herring</b>
+            Double <b>Take</b>
           </span>
         </div>
       </header>
@@ -298,7 +243,7 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
 
         {!over ? (
           <div className="rh-controls">
-            <button className="rh-btn" onClick={() => { tone('click'); setS(reshuffle(s, Math.random)); }}>
+            <button className="rh-btn" onClick={() => { play('move', 'redherring'); setS(reshuffle(s, Math.random)); }}>
               Shuffle
             </button>
             <button className={`rh-btn ${revealing ? 'armed' : ''}`} aria-pressed={revealing} disabled={reveals < 1 && !revealing} onClick={() => { setRevealing((r) => !r); setBanner(revealing ? null : { tone: 'info', title: 'Reveal', text: 'Tap a word to check for a second meaning.' }); }}>
@@ -387,7 +332,7 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
                 </p>
                 {puzzle.baits.map((b) => (
                   <div key={b.title} className="rh-trap">
-                    <b>Red Herring: {b.title}</b>
+                    <b>Double Take: {b.title}</b>
                     <span>{b.words.join(' · ')}</span>
                     <p>{b.why}</p>
                   </div>

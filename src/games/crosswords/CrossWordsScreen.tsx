@@ -105,7 +105,7 @@ export function CrossWordsScreen({
       if (by !== null && before[i] === null) fresh.set(i, by === REVEALED ? 'revealed' : 'found');
     });
     if (!fresh.size) return;
-    if ([...fresh.values()].includes('found')) playChime();
+    if ([...fresh.values()].includes('found')) playChime('crosswords');
     setWaves((w) => new Map([...w, ...fresh]));
     const t = setTimeout(() => setWaves((w) => {
       const next = new Map(w);

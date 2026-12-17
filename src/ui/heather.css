@@ -400,11 +400,12 @@ html body .rules-btn.how-btn { width: auto; min-width: 0; padding: 0 14px; borde
 /* Home top: Sketch It is the single hero, Red Herring's daily sits right under it. */
 html body .home-top { display: grid; gap: 10px; margin: 4px 0 12px; }
 html body .home-top .tile.featured { width: 100%; }
-/* Red Herring's own look: the game screen's dark card, red mark and crimson accents. */
-html body .daily-row-rh { background: #171a21; border-color: #2a2f3b; color: #f4f0e6; }
-html body .daily-row-rh .rh-daily-mark { flex: none; width: 56px; height: 56px; margin-left: 4px; border-radius: 16px; display: grid; place-items: center; background: #d9383a; color: #f4f0e6; }
-html body .daily-row-rh .daily-row-label { color: #e8a9a3; }
-html body .daily-row-rh .daily-row-title { color: #f4f0e6; }
-html body .daily-row-rh .daily-streak { display: block; font-size: 0.8rem; font-weight: 700; color: #e54b4d; }
-html body .daily-row-rh .daily-row-play { background: #d9383a; color: #f4f0e6; }
-html body .daily-row-rh.solved .daily-row-play { background: #1d212b; color: #e54b4d; box-shadow: inset 0 0 0 1px #d9383a; }
+/* Double Take's own look: dark charcoal card, House Pink + Yellow accents, and the tilted 4x4 grid cover. */
+html body .daily-row-rh { background: #17161b; border-color: #343240; color: #ffffff; }
+html body .daily-row-rh .rh-daily-mark { flex: none; width: 62px; height: 62px; margin-left: 2px; border-radius: 14px; overflow: hidden; display: grid; place-items: center; background: #131218; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); }
+html body .daily-row-rh .rh-daily-mark svg { width: 100%; height: 100%; display: block; }
+html body .daily-row-rh .daily-row-label { color: #f9d873; }
+html body .daily-row-rh .daily-row-title { color: #ffffff; }
+html body .daily-row-rh .daily-streak { display: block; font-size: 0.8rem; font-weight: 700; color: #f46da6; }
+html body .daily-row-rh .daily-row-play { background: #e8478b; color: #ffffff; }
+html body .daily-row-rh.solved .daily-row-play { background: #24232d; color: #f9d873; box-shadow: inset 0 0 0 1px #f9d873; }

@@ -56,7 +56,7 @@ export function PlusSheet({ onClose }: { onClose: () => void }) {
           </p>
 
           <ul className="plus-perks">
-            <li><strong>Full puzzle archives</strong> — all 90+ Red Herring boards &amp; 31 themed Crosswise grids.</li>
+            <li><strong>Full puzzle archives</strong> — all 90+ Double Take boards &amp; 31 themed Crosswise grids.</li>
             <li><strong>Unlimited Tables</strong> — persistent daily leaderboards for family, friends, and crew.</li>
             <li><strong>Unlimited Streak Freezes</strong> — never lose your daily streak on a busy week.</li>
             <li><strong>New Murder Mystery cases &amp; Sketch It packs</strong> — fresh monthly drops included.</li>

@@ -1,18 +1,21 @@
-/* Red Herring: Dark Slate, Cream & Crimson. Solved Links use the game's own four tones, easiest first:
-   Cream, Rose, Steel, Crimson. */
+/* Double Take: All Here house palette on a dark night-table canvas —
+   Charcoal Grey, Crisp White, House Pink (#E8478B), and House Yellow (#F9D873).
+   Solved Links step cleanly through White, Yellow, Pink, and Slate Grey. */
 .rh-page {
-  --rh-canvas: #0f1115;
-  --rh-surface: #171a21;
-  --rh-tile: #1d212b;
-  --rh-line: #2a2f3b;
-  --rh-cream: #f4f0e6;
-  --rh-muted: #8e97a8;
-  --rh-crimson: #d9383a;
-  --rh-crimson-hi: #e54b4d;
-  --rh-t1: #f4f0e6;
-  --rh-t2: #e8a9a3;
-  --rh-t3: #8e97a8;
-  --rh-t4: #d9383a;
+  --rh-canvas: #121116;
+  --rh-surface: #1b1a22;
+  --rh-tile: #24232d;
+  --rh-line: #343240;
+  --rh-cream: #ffffff;
+  --rh-muted: #b9b3bd;
+  --rh-crimson: #e8478b;
+  --rh-crimson-hi: #f46da6;
+  --rh-yellow: #f9d873;
+  --rh-yellow-hi: #fce395;
+  --rh-t1: #ffffff;
+  --rh-t2: #f9d873;
+  --rh-t3: #f39dc0;
+  --rh-t4: #363442;
   --rh-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   min-height: 100dvh;
   background: var(--rh-canvas);
@@ -35,7 +38,7 @@
 .rh-brand { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
 .rh-mark { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--rh-crimson); color: var(--rh-cream); flex: none; }
 .rh-word { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.01em; white-space: nowrap; }
-.rh-word b { color: var(--rh-crimson-hi); font-weight: 800; }
+.rh-word b { color: var(--rh-yellow); font-weight: 800; }
 .rh-actions { display: flex; gap: 6px; align-items: center; }
 .rh-icon {
   all: unset;
@@ -53,7 +56,7 @@
 .rh-sound { width: 32px; color: var(--rh-muted); }
 .rh-sound[aria-pressed='true'] { color: var(--rh-cream); }
 .rh-help { width: 32px; font-weight: 800; color: var(--rh-crimson-hi); border-color: var(--rh-crimson); }
-.rh-icon:focus-visible, .rh-btn:focus-visible, .rh-tile:focus-visible, .rh-item:focus-visible { outline: 2px solid var(--rh-crimson-hi); outline-offset: 2px; }
+.rh-icon:focus-visible, .rh-btn:focus-visible, .rh-tile:focus-visible, .rh-item:focus-visible { outline: 2px solid var(--rh-yellow); outline-offset: 2px; }
 @media (max-width: 360px) { .rh-word { font-size: 0.92rem; } }
 
 .rh-main { max-width: 560px; margin: 0 auto; padding: 14px 12px 0; display: grid; gap: 10px; }
@@ -61,32 +64,35 @@
 .rh-id { font-family: var(--rh-mono); font-size: 0.72rem; color: var(--rh-crimson-hi); }
 .rh-title { font-weight: 800; font-size: 1.05rem; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rh-level { font-size: 0.7rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--rh-line); color: var(--rh-muted); }
+.rh-level.l2 { color: var(--rh-yellow); border-color: rgba(249, 216, 115, 0.45); }
 .rh-level.l3 { color: var(--rh-crimson-hi); border-color: var(--rh-crimson); }
 
 .rh-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--rh-surface); border: 1px solid var(--rh-line); }
 .rh-label { display: flex; align-items: center; gap: 10px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--rh-muted); }
 .rh-pips { display: flex; gap: 6px; }
-.rh-pips i { width: 10px; height: 10px; border-radius: 50%; background: var(--rh-crimson-hi); box-shadow: 0 0 8px rgba(229, 75, 77, 0.5); transition: background 0.3s, box-shadow 0.3s; }
+.rh-pips i { width: 10px; height: 10px; border-radius: 50%; background: var(--rh-crimson); box-shadow: 0 0 8px rgba(232, 71, 139, 0.55); transition: background 0.3s, box-shadow 0.3s; }
 .rh-pips i.spent { background: var(--rh-line); box-shadow: none; }
 .rh-status { font-family: var(--rh-mono); font-size: 0.72rem; color: var(--rh-muted); }
-.rh-status.on { color: var(--rh-crimson-hi); }
+.rh-status.on { color: var(--rh-yellow); }
 
 .rh-banner { min-height: 0; max-height: 0; overflow: hidden; opacity: 0; border-radius: 12px; font-size: 0.88rem; line-height: 1.4; transition: opacity 0.25s, max-height 0.25s; }
 .rh-banner.show { max-height: 200px; opacity: 1; padding: 10px 12px; border: 1px solid var(--rh-line); background: var(--rh-surface); }
-.rh-banner.good { border-color: var(--rh-cream); }
-.rh-banner.trap { border-color: var(--rh-crimson); background: rgba(217, 56, 58, 0.14); }
+.rh-banner.good { border-color: var(--rh-yellow); background: rgba(249, 216, 115, 0.12); }
+.rh-banner.good b { color: var(--rh-yellow); }
+.rh-banner.trap { border-color: var(--rh-crimson); background: rgba(232, 71, 139, 0.16); }
 .rh-banner b { margin-right: 4px; }
 .rh-banner.trap b { color: var(--rh-crimson-hi); }
 
 .rh-solved { display: grid; gap: 8px; }
 .rh-solved:empty { display: none; }
-.rh-link { display: grid; gap: 2px; text-align: center; padding: 12px; border-radius: 12px; color: #171a21; animation: rh-pop 0.35s ease; }
+.rh-link { display: grid; gap: 2px; text-align: center; padding: 12px; border-radius: 12px; color: #25242a; animation: rh-pop 0.35s ease; }
 .rh-link b { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; }
 .rh-link span { font-size: 0.92rem; font-weight: 600; }
 .rh-link.t1 { background: var(--rh-t1); }
 .rh-link.t2 { background: var(--rh-t2); }
 .rh-link.t3 { background: var(--rh-t3); }
-.rh-link.t4 { background: var(--rh-t4); color: var(--rh-cream); }
+.rh-link.t4 { background: var(--rh-t4); color: var(--rh-cream); border: 1px solid var(--rh-muted); }
+.rh-link.t4 b { color: var(--rh-yellow); }
 .rh-link.missed { opacity: 0.6; }
 
 .rh-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; perspective: 900px; }
@@ -114,10 +120,10 @@
 .rh-tile.anchor .rh-glyph { color: var(--rh-cream); }
 .rh-tw { font-weight: 800; font-size: clamp(0.66rem, 3.3vw, 0.86rem); letter-spacing: 0.02em; overflow-wrap: anywhere; line-height: 1.1; }
 .rh-sense { font-family: var(--rh-mono); font-size: 0.6rem; color: var(--rh-muted); text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.rh-tile.sel { background: var(--rh-cream); border-color: var(--rh-cream); color: #171a21; }
-.rh-tile.sel .rh-glyph, .rh-tile.sel .rh-sense { color: #171a21; }
+.rh-tile.sel { background: var(--rh-cream); border-color: var(--rh-yellow); box-shadow: 0 0 0 2px var(--rh-yellow); color: #25242a; }
+.rh-tile.sel .rh-glyph, .rh-tile.sel .rh-sense { color: #25242a; }
 .rh-tile.flip { animation: rh-flip 0.45s ease; }
-.rh-tile.tangled { border-color: var(--rh-crimson); box-shadow: 0 0 0 1px var(--rh-crimson), 0 0 14px rgba(217, 56, 58, 0.35); animation: rh-flip 0.45s ease; }
+.rh-tile.tangled { border-color: var(--rh-crimson); box-shadow: 0 0 0 1px var(--rh-crimson), 0 0 14px rgba(232, 71, 139, 0.35); animation: rh-flip 0.45s ease; }
 .rh-tile.tangled .rh-glyph, .rh-tile.tangled .rh-sense { color: var(--rh-crimson-hi); }
 .rh-tile.shake0 { animation: rh-shake 0.38s ease; }
 .rh-tile.shake1 { animation: rh-shake2 0.38s ease; }
@@ -169,11 +175,11 @@
 .rh-rules b { color: var(--rh-crimson-hi); }
 .rh-tier h3 { margin: 6px 0; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--rh-muted); }
 .rh-item { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: 60px 1fr auto; align-items: center; gap: 8px; padding: 10px; border-radius: 10px; border: 1px solid transparent; font-size: 0.9rem; }
-.rh-item.on { border-color: var(--rh-crimson); background: rgba(217, 56, 58, 0.08); }
+.rh-item.on { border-color: var(--rh-crimson); background: rgba(232, 71, 139, 0.1); }
 .rh-res { font-size: 0.72rem; color: var(--rh-muted); }
-.rh-res.won { color: var(--rh-cream); }
+.rh-res.won { color: var(--rh-yellow); }
 .rh-res.lost { color: var(--rh-crimson-hi); }
-.rh-trap { display: grid; gap: 4px; padding: 12px; border-radius: 12px; background: rgba(217, 56, 58, 0.12); border: 1px solid rgba(217, 56, 58, 0.45); font-size: 0.88rem; }
+.rh-trap { display: grid; gap: 4px; padding: 12px; border-radius: 12px; background: rgba(232, 71, 139, 0.12); border: 1px solid rgba(232, 71, 139, 0.45); font-size: 0.88rem; }
 .rh-trap b { color: var(--rh-crimson-hi); }
 .rh-trap span { font-family: var(--rh-mono); font-size: 0.75rem; color: var(--rh-muted); }
 .rh-trap p { margin: 0; line-height: 1.45; }
@@ -205,13 +211,13 @@
 
 /* The app's shared "?" and sound buttons float at the top right: leave them room, and dress them for the dark board. */
 .rh-top { padding-right: 128px; }
-html body:has(.rh-page) .mute { background: transparent; color: #f4f0e6; border-color: #2a2f3b; box-shadow: none; }
-html body:has(.rh-page) .mute.rules-btn { color: #e54b4d; border-color: #d9383a; }
-html body:has(.rh-page) .sheet { background: #171a21; color: #f4f0e6; border: 1px solid #2a2f3b; }
-html body:has(.rh-page) .sheet-head { background: #171a21; border-bottom-color: #2a2f3b; }
-html body:has(.rh-page) .sheet-head .ghost { color: #f4f0e6; border-color: #2a2f3b; background: #1d212b; }
-html body:has(.rh-page) .sheet-section h3 { color: #e54b4d; }
-html body:has(.rh-page) .sheet-section li { color: #d7d3ca; }
+html body:has(.rh-page) .mute { background: transparent; color: #ffffff; border-color: #343240; box-shadow: none; }
+html body:has(.rh-page) .mute.rules-btn { color: #f46da6; border-color: #e8478b; }
+html body:has(.rh-page) .sheet { background: #1b1a22; color: #ffffff; border: 1px solid #343240; }
+html body:has(.rh-page) .sheet-head { background: #1b1a22; border-bottom-color: #343240; }
+html body:has(.rh-page) .sheet-head .ghost { color: #ffffff; border-color: #343240; background: #24232d; }
+html body:has(.rh-page) .sheet-section h3 { color: #f9d873; }
+html body:has(.rh-page) .sheet-section li { color: #e2dfe6; }
 
 /* Table mode: a Links-solved bar per player, and the end-of-round reveal. */
 .rh-table .rh-player { grid-template-columns: 1fr auto; }
@@ -226,7 +232,7 @@ html body:has(.rh-page) .sheet-section li { color: #d7d3ca; }
 .rh-reveal li.clear span { color: var(--rh-muted); }
 
 /* Dark mode only, whatever the phone's theme. */
-html:has(.rh-page), body:has(.rh-page) { color-scheme: dark; background: #0f1115; }
+html:has(.rh-page), body:has(.rh-page) { color-scheme: dark; background: #121116; }
 .rh-page { color-scheme: dark; }
 
 /* No dead space: the page fills the screen. Tiles grow to use the height; the controls sit above the bottom edge. */
@@ -236,9 +242,9 @@ html:has(.rh-page), body:has(.rh-page) { color-scheme: dark; background: #0f1115
 .rh-main > .rh-controls { margin-top: auto; padding: 4px 0 calc(12px + env(safe-area-inset-bottom)); }
 .rh-main > .rh-result:empty { display: none; }
 
-/* Earned reveals: a flipped word is a white tile with a red outline, on that tile only. */
-.rh-tile.revealed { background: var(--rh-cream); border-color: var(--rh-crimson); box-shadow: 0 0 0 2px var(--rh-crimson); color: #171a21; animation: rh-flip 0.45s ease; }
+/* Reveals: a flipped word becomes a crisp white tile with a House Pink outline and pink sense label. */
+.rh-tile.revealed { background: var(--rh-cream); border-color: var(--rh-crimson); box-shadow: 0 0 0 2px var(--rh-crimson); color: #25242a; animation: rh-flip 0.45s ease; }
 .rh-tile.revealed .rh-glyph, .rh-tile.revealed .rh-sense { color: var(--rh-crimson); }
-.rh-tile.revealed.sel { box-shadow: 0 0 0 2px var(--rh-crimson), inset 0 0 0 3px #171a21; }
-.rh-grid .rh-tile.aimed { border-style: dashed; border-color: var(--rh-crimson-hi); }
-.rh-btn.armed { background: var(--rh-crimson); border-color: var(--rh-crimson); color: var(--rh-cream); }
+.rh-tile.revealed.sel { box-shadow: 0 0 0 2px var(--rh-yellow), inset 0 0 0 3px var(--rh-crimson); }
+.rh-grid .rh-tile.aimed { border-style: dashed; border-color: var(--rh-yellow); }
+.rh-btn.armed { background: var(--rh-yellow); border-color: var(--rh-yellow); color: #25242a; }

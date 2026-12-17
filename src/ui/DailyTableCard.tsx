@@ -7,6 +7,7 @@ import {
   leaveGroup,
   loadGroups,
   normaliseGroupCode,
+  syncGroupRemote,
   type FriendGroup,
 } from './groups';
 import { savedName } from './RoomScreen';
@@ -33,34 +34,51 @@ export function DailyTableCard({
   const [joinCode, setJoinCode] = useState('');
   const [shareNote, setShareNote] = useState<string | null>(null);
 
-  // Auto-join a shared Group link (?group=CODE&gname=NAME) cleanly on landing.
+  const syncRemote = (g: Pick<FriendGroup, 'code' | 'name'>) => {
+    void syncGroupRemote(g, savedName() || 'You', summary.completed, summary.streak, summary.today).then((synced) => {
+      if (synced) setGroups(loadGroups());
+    });
+  };
+
+  // Auto-join a shared Group link (?group=CODE&gname=NAME) cleanly on landing, or sync existing Table.
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
       const code = params.get('group');
-      if (!code) return;
-      const gname = params.get('gname') ?? undefined;
-      const joined = joinOrUpdateGroup(code, gname, savedName() || 'You', summary.completed, summary.streak, summary.today);
-      if (joined) setGroups(loadGroups());
-      params.delete('group');
-      params.delete('gname');
-      const nextSearch = params.toString();
-      window.history.replaceState(null, '', `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}`);
+      if (code) {
+        const gname = params.get('gname') ?? undefined;
+        const joined = joinOrUpdateGroup(code, gname, savedName() || 'You', summary.completed, summary.streak, summary.today);
+        if (joined) {
+          setGroups(loadGroups());
+          syncRemote(joined);
+        }
+        params.delete('group');
+        params.delete('gname');
+        const nextSearch = params.toString();
+        window.history.replaceState(null, '', `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}`);
+        return;
+      }
+      const existing = loadGroups()[0];
+      if (existing) syncRemote(existing);
     } catch {
       /* ignore URL parsing errors */
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [summary.completed, summary.streak, summary.today]);
 
   const ratio = summary.total > 0 ? summary.completed.length / summary.total : 0;
   const dashOffset = RING_C * (1 - ratio);
   const activeGroup = groups[0] ?? null;
+  const showPlusPill =
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('plus') === '1';
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
     if (!groupName.trim()) return;
     haptic('success');
-    createGroup(groupName, savedName() || 'You', summary.completed, summary.streak, summary.today);
+    const created = createGroup(groupName, savedName() || 'You', summary.completed, summary.streak, summary.today);
     setGroups(loadGroups());
+    syncRemote(created);
     setGroupName('');
     setCreating(false);
   };
@@ -70,8 +88,9 @@ export function DailyTableCard({
     const clean = normaliseGroupCode(joinCode);
     if (clean.length < 4) return;
     haptic('success');
-    joinOrUpdateGroup(clean, undefined, savedName() || 'You', summary.completed, summary.streak, summary.today);
+    const joined = joinOrUpdateGroup(clean, undefined, savedName() || 'You', summary.completed, summary.streak, summary.today);
     setGroups(loadGroups());
+    if (joined) syncRemote(joined);
     setJoinCode('');
     setJoining(false);
   };
@@ -114,16 +133,18 @@ export function DailyTableCard({
               <span className={`dt-freeze ${summary.freezeAvailable ? 'ready' : 'used'}`}>
                 {summary.freezeAvailable ? '❄ Freeze ready' : '❄ Freeze used'}
               </span>
-              <button
-                type="button"
-                className="dt-plus-pill"
-                onClick={() => {
-                  haptic('tap');
-                  setPlusOpen(true);
-                }}
-              >
-                All Here+
-              </button>
+              {showPlusPill && (
+                <button
+                  type="button"
+                  className="dt-plus-pill"
+                  onClick={() => {
+                    haptic('tap');
+                    setPlusOpen(true);
+                  }}
+                >
+                  All Here+
+                </button>
+              )}
             </div>
           </div>
           <strong className="dt-streak">

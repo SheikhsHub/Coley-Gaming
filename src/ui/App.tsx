@@ -291,7 +291,42 @@ export function App() {
         </button>
       )}
       {rulesOpen && rulesGame && <RulesSheet gameId={rulesGame.id} title={rulesGame.name} onClose={() => setRulesOpen(false)} />}
-      {screen.name === 'lobby' && <Lobby intro={screen.intro} onPick={toSetup} onDailyRh={() => setScreen({ name: 'rhdaily' })} onCreateRoom={onlineAvailable ? () => setScreen({ name: 'create' }) : undefined} onJoin={onlineAvailable ? () => setScreen({ name: 'join' }) : undefined} onStats={onlineAvailable ? () => setStatsOpen(true) : undefined} />}
+      {screen.name === 'lobby' && (
+        <Lobby
+          intro={screen.intro}
+          onPick={toSetup}
+          onDailyRh={() => setScreen({ name: 'rhdaily' })}
+          onLaunchDaily={(id) => {
+            if (id === 'redherring') {
+              setScreen({ name: 'rhdaily' });
+              return;
+            }
+            if (id === 'settable') {
+              setScreen({ name: 'settable' });
+              return;
+            }
+            const cw = gameById('crosswords');
+            if (cw) {
+              const ids = (cw.settings?.[0]?.options ?? []).map((o) => o.id).filter((x) => x !== 'random');
+              const dailyId = ids.length ? ids[(dailyNumber() - 1) % ids.length]! : 'random';
+              setScreen({
+                name: 'play',
+                game: cw,
+                round: Date.now(),
+                setup: {
+                  profiles: [defaultProfile(0)],
+                  seats: [{ kind: 'human' }],
+                  timerOn: false,
+                  settings: { puzzle: dailyId },
+                },
+              });
+            }
+          }}
+          onCreateRoom={onlineAvailable ? () => setScreen({ name: 'create' }) : undefined}
+          onJoin={onlineAvailable ? () => setScreen({ name: 'join' }) : undefined}
+          onStats={onlineAvailable ? () => setStatsOpen(true) : undefined}
+        />
+      )}
       {statsOpen && <StatsSheet onClose={() => setStatsOpen(false)} />}
       {screen.name === 'create' && <RoomEntry intro={screen.intro} prefillName={screen.prefillName} dash={screen.dash}
         onBack={screen.dash ? () => setScreen({ name: 'settable', dash: true }) : toLobby} onCreated={(view) => setScreen({ name: 'room', view })} onJoined={(view) => setScreen({ name: 'room', view })} />}

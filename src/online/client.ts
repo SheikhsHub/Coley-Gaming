@@ -7,7 +7,7 @@
  * fixtures (`./localRooms`).
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { RoomRequest, RoomResponse, SeatView, StatsResponse } from './protocol';
+import type { GroupSyncRequest, GroupSyncResponse, RoomRequest, RoomResponse, SeatView, StatsResponse } from './protocol';
 
 const URL = import.meta.env.VITE_SUPABASE_SAME_ORIGIN === '1'
   ? globalThis.location?.origin
@@ -43,12 +43,18 @@ export async function ensureSignedIn(): Promise<string> {
   return signed.session.access_token;
 }
 
-export async function roomCall(req: Exclude<RoomRequest, { action: 'stats' }>): Promise<RoomResponse> {
+export async function roomCall(req: Exclude<RoomRequest, { action: 'stats' } | { action: 'group' }>): Promise<RoomResponse> {
   if (localFixtureMode) {
     const { localRoomCall } = await import('./localRooms');
     return localRoomCall(req);
   }
   return post<RoomResponse>(req);
+}
+
+/** Syncs a persistent Friend Group ("Table") leaderboard via /api/room when online. */
+export async function groupCall(req: GroupSyncRequest): Promise<GroupSyncResponse> {
+  if (localFixtureMode) return { ok: false, error: 'offline' };
+  return post<GroupSyncResponse>(req);
 }
 
 /** Everyone's saved wins and losses. */

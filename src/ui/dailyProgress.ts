@@ -10,7 +10,7 @@ import { dateKey, loadDaily, solvedToday } from '../games/redherring/dailyCore';
 export type DailyAnchorId = 'redherring' | 'crosswords' | 'settable';
 
 export const DAILY_ANCHORS: readonly { id: DailyAnchorId; label: string; short: string }[] = [
-  { id: 'redherring', label: 'Red Herring', short: 'Red Herring' },
+  { id: 'redherring', label: 'Double Take', short: 'Double Take' },
   { id: 'crosswords', label: 'Crosswise', short: 'Crosswise' },
   { id: 'settable', label: 'Set the Table', short: 'Set the Table' },
 ];

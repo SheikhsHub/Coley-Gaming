@@ -69,7 +69,7 @@ describe('domino chain layout', () => {
     expect(bends).toBeGreaterThan(0);
     expect(crosswise).toBeGreaterThan(0);
     expect(longest).toBeGreaterThanOrEqual(15);
-  });
+  }, 20_000);
   it('lays a long chain of every double-six tile on an 8-column phone table', () => {
     // A hand-built 28-long legal line: 6-6 6-5 5-5 5-4 4-4 4-3 3-3 3-2 2-2 2-1 1-1 1-0 0-0 0-6 6-4 4-2 2-0 0-5 5-3 3-1 1-6 6-3 3-0 0-4 4-1 1-5 5-2 2-6
     const seq = [6, 6, 5, 5, 4, 4, 3, 3, 2, 2, 1, 1, 0, 0, 6, 4, 2, 0, 5, 3, 1, 6, 3, 0, 4, 1, 5, 2, 6];

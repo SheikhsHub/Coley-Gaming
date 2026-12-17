@@ -3,14 +3,14 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Lobby } from '../src/ui/Lobby';
-import { CATEGORIES, lobbyGamesForShelf } from '../src/games/catalog';
+import { activeShelves, lobbyGamesForShelf } from '../src/games/catalog';
 
 afterEach(cleanup);
 
 const tab = (shift = false) => fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Tab', shiftKey: shift });
 
 describe('lobby folder stacks', () => {
-  for (const c of CATEGORIES) {
+  for (const c of activeShelves()) {
     it(`${c.label}: traps Tab both ways, Escape returns focus to the folder`, async () => {
       const picked: string[] = [];
       render(<Lobby onPick={(g) => picked.push(g.id)} />);

@@ -2159,21 +2159,21 @@ body:has(.dm-page) .mute {
 
 @media (prefers-reduced-motion: no-preference) {
   .lobby-brand .brand-intro {
-    /* Slowed 25% from 1.15 -> 1.44 so each arriving seat reads cleanly before the final pop. */
-    --seat-timing: 1.44;
+    /* Slowed an additional 5% (1.44 -> 1.51) so each arriving seat reads cleanly before the finale. */
+    --seat-timing: 1.51;
     overflow: visible;
   }
   .lobby-brand .brand-intro .brand-emblem {
     transform-box: fill-box;
     transform-origin: center;
-    animation: table-settle 460ms cubic-bezier(0.22, 1.28, 0.36, 1) both;
+    animation: table-settle 920ms cubic-bezier(0.32, 0.08, 0.24, 1) both;
     animation-delay: calc((var(--last-seat-delay) + var(--last-seat-duration)) * var(--seat-timing));
   }
   .lobby-brand .brand-intro .brand-dot {
     transform-box: fill-box;
     transform-origin: center;
-    animation: dot-pop 460ms cubic-bezier(0.22, 1.32, 0.36, 1) both;
-    animation-delay: calc((var(--last-seat-delay) + var(--last-seat-duration)) * var(--seat-timing) + 40ms);
+    animation: dot-pop 483ms cubic-bezier(0.22, 1.32, 0.36, 1) both;
+    animation-delay: calc((var(--last-seat-delay) + var(--last-seat-duration)) * var(--seat-timing) + 640ms);
   }
   .wr-rollcall .brand-head.in,
   .brand-intro .brand-head {
@@ -2185,10 +2185,12 @@ body:has(.dm-page) .mute {
   from { opacity: 0; transform: translate(var(--seat-x, 0px), var(--seat-y, 0px)); }
 }
 @keyframes table-settle {
-  0% { transform: scale(1); }
-  40% { transform: scale(1.1); }
-  72% { transform: scale(0.975); }
-  100% { transform: scale(1); }
+  0% { transform: scale(1) rotate(0deg); }
+  22% { transform: scale(1.14) rotate(0deg); }
+  54% { transform: scale(1.14) rotate(90deg); }
+  84% { transform: scale(1.06) rotate(0deg); }
+  94% { transform: scale(0.98) rotate(0deg); }
+  100% { transform: scale(1) rotate(0deg); }
 }
 @keyframes dot-pop {
   0% { transform: scale(0.85); }

@@ -8,6 +8,7 @@ export default defineConfig({
       input: {
         main: 'index.html',
         purple: 'purple/index.html',
+        pink: 'pink/index.html',
       },
     },
   },

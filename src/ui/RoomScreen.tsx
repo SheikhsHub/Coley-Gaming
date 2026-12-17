@@ -67,8 +67,11 @@ export function rememberRoom(code: string | null) {
 }
 
 /** The link family members open to join. */
-export function roomLink(code: string): string {
-  return `${window.location.origin}/?room=${code}`;
+export function roomLink(code: string, hostName?: string): string {
+  const host = hostName?.trim();
+  const q = new URLSearchParams({ room: code });
+  if (host) q.set('host', host);
+  return `${window.location.origin}/?${q.toString()}`;
 }
 
 /** Cleans a typed code: capitals, no spaces or dashes. */
@@ -81,7 +84,7 @@ export function normaliseCode(raw: string): string {
  * "Pass & play" is the existing one-screen mode: it returns to the game list, where
  * every game offers Play on this screen. Nothing here claims a room before it exists.
  */
-export function RoomEntry({ code: given, prefillName, focusJoin = false, intro = false, dash = false, onCreated, onJoined, onBack }: { code?: string; prefillName?: string; focusJoin?: boolean; intro?: boolean; dash?: boolean; onCreated: (v: SeatView) => void; onJoined: (v: SeatView) => void; onBack: () => void }) {
+export function RoomEntry({ code: given, hostName, prefillName, focusJoin = false, intro = false, dash = false, onCreated, onJoined, onBack }: { code?: string; hostName?: string; prefillName?: string; focusJoin?: boolean; intro?: boolean; dash?: boolean; onCreated: (v: SeatView) => void; onJoined: (v: SeatView) => void; onBack: () => void }) {
   const [name, setName] = useState(() => prefillName ?? savedName());
   const [mode, setMode] = useState<'phones' | 'pass'>('phones');
   const [code, setCode] = useState(given ?? '');
@@ -118,8 +121,8 @@ export function RoomEntry({ code: given, prefillName, focusJoin = false, intro =
 
   const createCard = (
     <form
-      className="re-card"
-      aria-label="Create a new room"
+      className={`re-card ${!joinFirst ? 're-host-card' : ''}`}
+      aria-label="Host a new room"
       onSubmit={(e) => {
         e.preventDefault();
         if (named && !busy) void create();
@@ -127,8 +130,8 @@ export function RoomEntry({ code: given, prefillName, focusJoin = false, intro =
     >
       <div className="re-cardhead">
         <div>
-          <span className="re-eyebrow gold">Start fresh</span>
-          <h2>{dash ? 'Dine-In Dash room' : 'Create a new room'}</h2>
+          <span className="re-host-pill">★ Host</span>
+          <h2>{dash ? 'Dine-In Dash room' : 'Host a room'}</h2>
         </div>
         <span className="re-chip">Up to {dash ? 4 : OPEN_ROOM_MAX}</span>
       </div>
@@ -159,10 +162,10 @@ export function RoomEntry({ code: given, prefillName, focusJoin = false, intro =
         {mode === 'pass' ? (
           'Choose a game →'
         ) : busy === 'create' ? (
-          'Creating…'
+          'Opening room…'
         ) : (
           <>
-            <span aria-hidden>+ </span>Create room
+            <span aria-hidden>+ </span>Host room
           </>
         )}
       </button>
@@ -171,20 +174,37 @@ export function RoomEntry({ code: given, prefillName, focusJoin = false, intro =
 
   const joinCard = (
     <form
-      className={`re-card ${joinFirst ? 're-focus' : ''}`}
-      aria-label="Join an active room"
+      className={`re-card ${joinFirst ? 're-focus re-party-invite' : ''}`}
+      aria-label="You’re Invited"
       onSubmit={(e) => {
         e.preventDefault();
         if (codeOk && named && !busy) void join();
       }}
     >
-      <div className="re-cardhead">
-        <div>
-          <span className="re-eyebrow">{given ? 'Invite ready' : 'Have an invite?'}</span>
-          <h2>Join an active room</h2>
+      {joinFirst ? (
+        <div className="re-party-head">
+          <div className="re-party-crest" aria-hidden>✦</div>
+          <span className="re-party-eyebrow">{given ? 'Formal Table Invitation' : 'All Here House Party'}</span>
+          <h2 className="re-party-title">You’re Invited</h2>
+          <div className="re-party-host">
+            <span className="re-party-host-k">Hosted by</span>
+            <strong className="re-party-host-v">{hostName ?? 'Your Host'}</strong>
+          </div>
+          <p className="re-party-copy">
+            {given && codeOk
+              ? `Your seat is saved for room ${clean}. Add your name above to step inside.`
+              : 'Pull up a chair — enter your 5-character invitation code below to RSVP.'}
+          </p>
         </div>
-        {given && <span className="re-chip re-chip-live">Code filled</span>}
-      </div>
+      ) : (
+        <div className="re-cardhead">
+          <div>
+            <span className="re-eyebrow">{given ? 'Invite ready' : 'Have an invite?'}</span>
+            <h2>You’re Invited</h2>
+          </div>
+          {given && <span className="re-chip re-chip-live">Code filled</span>}
+        </div>
+      )}
       <div className="re-code">
         <input
           aria-label="Room code"
@@ -204,10 +224,10 @@ export function RoomEntry({ code: given, prefillName, focusJoin = false, intro =
           ))}
         </div>
       </div>
-      {!named && codeOk && <p className="re-note">Add your display name above to join.</p>}
+      {!named && codeOk && <p className="re-note">Add your display name above to accept the invite.</p>}
       {error?.where === 'join' && <p className="warn">{error.text}</p>}
       <button className={joinFirst ? 're-primary' : 're-outline'} type="submit" disabled={!codeOk || !named || busy !== null}>
-        {busy === 'join' ? 'Joining…' : codeOk ? `Join room ${clean} →` : 'Join'}
+        {busy === 'join' ? 'Joining…' : codeOk ? `Accept Invite · ${clean} →` : 'Accept Invite'}
       </button>
       <button className="re-link" type="button" disabled={!codeOk || busy !== null} onClick={() => void join(true)}>
         Join as the table screen (Spades on a TV or tablet)
@@ -221,22 +241,25 @@ export function RoomEntry({ code: given, prefillName, focusJoin = false, intro =
         <button className="re-back" aria-label="Back to home" onClick={onBack}>
           ‹ Home
         </button>
-        <span className="re-title">{joinFirst ? 'Join a room' : 'Create or join'}</span>
+        <span className="re-title">{joinFirst ? 'You’re Invited' : 'Host or join'}</span>
       </div>
       {intro && <BrandLockup height={44} className="re-brand" intro />}
-      <h1 className="re-h1">{joinFirst ? 'Join the table.' : 'Open a room.'}</h1>
+      <h1 className="re-h1">{joinFirst ? 'You’re Invited.' : 'Host a room.'}</h1>
       <p className="re-sub">
         {joinFirst
-          ? 'Enter your display name and 5-character code to hop right in.'
-          : 'Host a private table or enter a 5-character code to join friends right away.'}
+          ? (hostName ? `${hostName} opened a table for you. Enter your name below to join.` : 'Enter your name and 5-character invitation code to take your seat.')
+          : 'Open a private table as the host, or enter a 5-character code to join friends.'}
       </p>
 
-      <div className="re-identity">
-        <label className="re-label" htmlFor="re-name">
-          Your display name
-        </label>
+      <div className={`re-identity ${!joinFirst ? 're-host-box' : ''}`}>
+        <div className="re-id-head">
+          <label className="re-label" htmlFor="re-name">
+            {joinFirst ? 'Guest name' : 'Host name'}
+          </label>
+          {!joinFirst && <span className="re-host-pill">★ Host</span>}
+        </div>
         <div className="re-name">
-          <span className="re-avatar" aria-hidden>
+          <span className={`re-avatar ${!joinFirst ? 'is-host' : ''}`} aria-hidden>
             {initial}
           </span>
           <input id="re-name" aria-label="Your name" value={name} maxLength={16} autoComplete="nickname" placeholder="Your name" onChange={(e) => setName(e.target.value)} />
@@ -246,7 +269,7 @@ export function RoomEntry({ code: given, prefillName, focusJoin = false, intro =
       {joinFirst ? joinCard : createCard}
 
       <div className="re-divider" aria-hidden>
-        <span>{joinFirst ? 'Or start your own' : 'Or join with code'}</span>
+        <span>{joinFirst ? 'Or host your own' : 'Or join an invite'}</span>
       </div>
 
       {joinFirst ? createCard : joinCard}
@@ -404,10 +427,11 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
   const readyCount = players.filter((m) => m.ready).length;
   const allReady = players.length > 0 && readyCount === players.length;
   const amReady = Boolean(me?.ready);
-  const link = roomLink(view.code);
   const open = isOpenRoom(view.config);
   const amHost = me?.userId === view.host;
-  const hostName = view.members.find((m) => m.userId === view.host)?.name ?? 'the host';
+  const rawHostName = view.members.find((m) => m.userId === view.host)?.name;
+  const hostName = rawHostName ?? 'the host';
+  const link = roomLink(view.code, rawHostName);
 
   const copy = async () => {
     try {
@@ -426,7 +450,11 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
   const share = async () => {
     if (navigator.share) {
       try {
-        await navigator.share({ title: game ? `All Here · Join ${game.name}` : 'All Here room invite', text: `Room code ${view.code}`, url: link });
+        await navigator.share({
+          title: game ? `You’re Invited · ${game.name}` : 'You’re Invited · All Here',
+          text: `${rawHostName ? `${rawHostName} invited you to the table. ` : ''}Room code ${view.code}`,
+          url: link,
+        });
         return;
       } catch (error) {
         if (error instanceof DOMException && error.name === 'AbortError') return;
@@ -505,7 +533,10 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
       )}
 
       <section className="wr-invite room-code" aria-label="Room code">
-        <span className="wr-eyebrow">Room invite code</span>
+        <div className="re-id-head" style={{ width: '100%' }}>
+          <span className="wr-eyebrow">{amHost ? 'Room invite code' : 'You’re Invited · Room code'}</span>
+          {rawHostName && <span className="re-host-pill">★ Host · {rawHostName}</span>}
+        </div>
         <strong>{view.code}</strong>
         <input className="wr-link" aria-label="Room invite link" ref={inviteField}
           value={link} readOnly inputMode="none" onFocus={(event) => event.currentTarget.select()} />

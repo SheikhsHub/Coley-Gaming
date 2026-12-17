@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normaliseCode, roomConfig } from '../src/ui/RoomScreen';
+import { normaliseCode, roomConfig, roomLink } from '../src/ui/RoomScreen';
 import { defaultProfile } from '../src/ui/players';
 import { CODE_RE } from '../src/online/protocol';
 
@@ -8,6 +8,17 @@ describe('room helpers', () => {
     expect(normaliseCode(' ab-cd e ')).toBe('ABCDE');
     expect(CODE_RE.test(normaliseCode('abcde'))).toBe(true);
     expect(CODE_RE.test(normaliseCode('abc0e'))).toBe(false);
+  });
+
+  it('builds room invite links with optional host name', () => {
+    const prev = globalThis.window;
+    Object.defineProperty(globalThis, 'window', { value: { location: { origin: 'https://allhere.app' } }, configurable: true });
+    try {
+      expect(roomLink('ABCDE')).toBe('https://allhere.app/?room=ABCDE');
+      expect(roomLink('ABCDE', 'Dad')).toBe('https://allhere.app/?room=ABCDE&host=Dad');
+    } finally {
+      Object.defineProperty(globalThis, 'window', { value: prev, configurable: true });
+    }
   });
 
   it('turns people into joinable seats and keeps computers', () => {

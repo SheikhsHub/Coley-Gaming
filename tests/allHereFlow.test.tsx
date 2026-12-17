@@ -40,10 +40,11 @@ describe('All Here (Variant B) UI & local fixtures', () => {
     expect(featured!.compareDocumentPosition(daily!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('orders Join an active room above Create when opened from an invite code', () => {
-    render(<RoomEntry code={DEMO_ROOM_CODE} focusJoin onCreated={() => {}} onJoined={() => {}} onBack={() => {}} />);
+  it('orders You’re Invited above Host when opened from an invite code', () => {
+    render(<RoomEntry code={DEMO_ROOM_CODE} hostName="Dad" focusJoin onCreated={() => {}} onJoined={() => {}} onBack={() => {}} />);
     const forms = [...document.querySelectorAll('form[aria-label]')];
-    expect(forms.map((f) => f.getAttribute('aria-label'))).toEqual(['Join an active room', 'Create a new room']);
+    expect(forms.map((f) => f.getAttribute('aria-label'))).toEqual(['You’re Invited', 'Host a new room']);
+    expect(screen.getByText('Dad')).toBeTruthy();
     expect((screen.getByLabelText('Room code') as HTMLInputElement).value).toBe(DEMO_ROOM_CODE);
   });
 

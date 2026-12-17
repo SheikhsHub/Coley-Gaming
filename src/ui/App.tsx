@@ -42,7 +42,7 @@ type Screen =
   | { name: 'tutorial'; game: GameInfo }
   | { name: 'practice'; game: GameInfo }
   | { name: 'play'; game: GameInfo; setup: SetupResult; round: number }
-  | { name: 'join'; code?: string; resume?: boolean; prefillName?: string; intro?: boolean }
+  | { name: 'join'; code?: string; hostName?: string; resume?: boolean; prefillName?: string; intro?: boolean }
   | { name: 'create'; prefillName?: string; intro?: boolean; dash?: boolean }
   | { name: 'room'; view: SeatView };
 
@@ -70,7 +70,7 @@ function screenFromSearch(search: string, allowSavedRoom: boolean): Screen {
     if (g) {
       if (g.id === 'settable') return { name: 'settable' };
       if (g.id === 'war' || g.id === 'hold-release') return { name: 'war-playtest', fromWar: g.id === 'war' };
-      if (g.id === 'chess' || g.id === 'holdem') return { name: g.id };
+      if (g.id === 'chess' || g.id === 'holdem') return { name: 'chess' === g.id ? 'chess' : 'holdem' };
       if (g.id === 'solitaire') {
         return { name: 'play', game: g, round: Date.now(), setup: { profiles: [defaultProfile(0)], seats: [{ kind: 'human' }], timerOn: false } };
       }
@@ -82,8 +82,9 @@ function screenFromSearch(search: string, allowSavedRoom: boolean): Screen {
     const saved = allowSavedRoom && onlineAvailable ? savedRoom() : null;
     return saved ? { name: 'join', code: saved, resume: true } : { name: 'lobby', intro: allowSavedRoom };
   }
+  const hostName = params.get('host')?.trim() || undefined;
   window.history.replaceState(null, '', window.location.pathname);
-  return { name: 'join', code: normaliseCode(code), intro: true };
+  return { name: 'join', code: normaliseCode(code), hostName, intro: true };
 }
 
 /** A shared link (`/?room=CODE`) opens the join screen with the code filled in. */
@@ -349,7 +350,7 @@ export function App() {
       {statsOpen && <StatsSheet onClose={() => setStatsOpen(false)} />}
       {screen.name === 'create' && <RoomEntry intro={screen.intro} prefillName={screen.prefillName} dash={screen.dash}
         onBack={screen.dash ? () => setScreen({ name: 'settable', dash: true }) : toLobby} onCreated={(view) => setScreen({ name: 'room', view })} onJoined={(view) => setScreen({ name: 'room', view })} />}
-      {screen.name === 'join' && (screen.resume ? <JoinRoom code={screen.code} resume onBack={toLobby} onJoined={(view) => setScreen({ name: 'room', view })} /> : <RoomEntry intro={screen.intro} code={screen.code} prefillName={screen.prefillName} focusJoin onBack={toLobby} onCreated={(view) => setScreen({ name: 'room', view })} onJoined={(view) => setScreen({ name: 'room', view })} />)}
+      {screen.name === 'join' && (screen.resume ? <JoinRoom code={screen.code} resume onBack={toLobby} onJoined={(view) => setScreen({ name: 'room', view })} /> : <RoomEntry intro={screen.intro} code={screen.code} hostName={screen.hostName} prefillName={screen.prefillName} focusJoin onBack={toLobby} onCreated={(view) => setScreen({ name: 'room', view })} onJoined={(view) => setScreen({ name: 'room', view })} />)}
       {screen.name === 'room' && <RoomScreen key={screen.view.code} initial={screen.view} onExit={toLobby} onGame={setRoomGame} />}
       {screen.name === 'setup' && (
         <Setup

@@ -226,14 +226,61 @@ body {
   font-weight: 800;
 }
 
-/* Search & sticky category tabs */
-.lobby-search {
+/* Search | Surprise Me row & sticky category tabs */
+.lobby-search-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
   margin: 0 0 12px;
+}
+.lobby-search {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
   min-height: 48px;
-  border-radius: 15px;
+  border-radius: 14px;
   background: var(--white);
   border: 1px solid var(--line);
   box-shadow: 0 1px 3px rgba(37, 36, 42, 0.03);
+}
+.lobby-surprise {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 14px;
+  background: #e8478b;
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(232, 71, 139, 0.22);
+  transition: transform 140ms ease, background 140ms ease;
+}
+.lobby-surprise:hover {
+  background: #d63a7c;
+  transform: translateY(-1px);
+}
+.lobby-surprise:active {
+  transform: scale(0.98);
+}
+.lobby-surprise.spinning .lobby-surprise-icon {
+  animation: surprise-spin 420ms linear infinite;
+}
+@keyframes surprise-spin {
+  to { transform: rotate(360deg); }
+}
+@media (max-width: 440px) {
+  .lobby-surprise {
+    padding: 0 14px;
+    font-size: 0.86rem;
+  }
 }
 .shelf-tabs {
   margin: 0 -16px 16px;
@@ -250,7 +297,8 @@ body {
 }
 .shelf-tab {
   min-height: 40px;
-  padding: 0 13px;
+  padding: 0 14px;
+  border-radius: 12px;
   font-size: 0.86rem;
   font-weight: 660;
   border: 1px solid var(--line);
@@ -2429,7 +2477,7 @@ h1, h2,
   font-size: 0.72rem;
   font-weight: 800;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: 8px;
   background: color-mix(in srgb, var(--butter) 42%, var(--white));
   color: #25242a;
   white-space: nowrap;
@@ -2502,7 +2550,7 @@ h1, h2,
 .dt-mini {
   min-height: 36px;
   padding: 0 12px;
-  border-radius: 999px;
+  border-radius: 12px;
   border: 1px solid var(--line-strong);
   background: var(--white);
   color: var(--ink);

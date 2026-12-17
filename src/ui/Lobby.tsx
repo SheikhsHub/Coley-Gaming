@@ -87,6 +87,39 @@ export function Lobby({
     if (g) onPick(g);
   };
 
+  const [spinningName, setSpinningName] = useState<string | null>(null);
+  const spinTimers = useRef<number[]>([]);
+
+  useEffect(() => {
+    return () => {
+      spinTimers.current.forEach((id) => window.clearTimeout(id));
+      spinTimers.current = [];
+    };
+  }, []);
+
+  const handleSurprise = () => {
+    if (spinningName) return;
+    const pool = (shelf === 'all' ? visibleGames : lobbyGamesForShelf(shelf, vaultOpen)).filter((g) => g.ready);
+    if (!pool.length) return;
+    const winner = pool[Math.floor(Math.random() * pool.length)]!;
+    const steps = 5;
+    spinTimers.current.forEach((id) => window.clearTimeout(id));
+    spinTimers.current = [];
+    for (let i = 0; i < steps; i++) {
+      const sample = i === steps - 1 ? winner : pool[Math.floor(Math.random() * pool.length)]!;
+      const tid = window.setTimeout(() => {
+        setSpinningName(sample.name);
+        playUi('tap');
+      }, i * 85);
+      spinTimers.current.push(tid);
+    }
+    const doneTid = window.setTimeout(() => {
+      setSpinningName(null);
+      onPick(winner);
+    }, steps * 85 + 95);
+    spinTimers.current.push(doneTid);
+  };
+
   const activeShelfDef = shelves.find((s) => s.id === shelf);
 
   return (
@@ -169,17 +202,31 @@ export function Lobby({
         )}
       </header>
 
-      <div className="lobby-search">
-        <svg aria-hidden viewBox="0 0 24 24" width="18" height="18">
-          <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
-          <path d="M20 20l-4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        </svg>
-        <input type="search" value={query} disabled={stack !== null} onChange={(e) => setQuery(e.target.value)} placeholder="What are you in the mood for?" aria-label="Search games" autoComplete="off" />
-        {searching && (
-          <button className="search-clear" aria-label="Clear search" onClick={() => setQuery('')}>
-            ✕
-          </button>
-        )}
+      <div className="lobby-search-row">
+        <div className="lobby-search">
+          <svg aria-hidden viewBox="0 0 24 24" width="18" height="18">
+            <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
+            <path d="M20 20l-4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          <input type="search" value={query} disabled={stack !== null} onChange={(e) => setQuery(e.target.value)} placeholder="Search games…" aria-label="Search games" autoComplete="off" />
+          {searching && (
+            <button className="search-clear" aria-label="Clear search" onClick={() => setQuery('')}>
+              ✕
+            </button>
+          )}
+        </div>
+        <button
+          type="button"
+          className={`lobby-surprise ${spinningName ? 'spinning' : ''}`}
+          disabled={stack !== null || !!spinningName}
+          onClick={handleSurprise}
+          aria-label="Surprise me with a random game"
+        >
+          <svg className="lobby-surprise-icon" aria-hidden viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+          </svg>
+          <span>{spinningName ?? 'Surprise Me'}</span>
+        </button>
       </div>
 
       {!searching && (

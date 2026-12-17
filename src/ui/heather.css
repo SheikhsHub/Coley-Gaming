@@ -125,7 +125,7 @@ html body .setup .chip.on { background: var(--h-ink); border-color: var(--h-ink)
 html body .setup .note { color: var(--h-grey-text); font-weight: 600; }
 html body .stats-error { display: grid; gap: 10px; justify-items: start; margin-top: 6px; }
 html body .stats-error .warn { margin: 0; }
-html body .stats-retry { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--h-ink); background: var(--h-white); color: var(--h-ink); font-weight: 800; }
+html body .stats-retry { min-height: 44px; padding: 0 18px; border-radius: 14px; border: 1.5px solid var(--h-ink); background: var(--h-white); color: var(--h-ink); font-weight: 800; }
 
 /* Rules and sound: plain line icons, top right, no boxes. */
 html body .mute {
@@ -216,11 +216,11 @@ html body .turn-line {
   letter-spacing: -0.005em;
 }
 
-/* ---------- Buttons: pills. Primary is ink; secondary is an outline ---------- */
-html body .play .primary {
+/* ---------- Buttons: rounded rectangles matching card geometry ---------- */
+html body .play .primary,
+html body .setup .primary {
   min-height: 52px;
-  /* A pill on ordinary buttons; tall panel-sized buttons stay softly rounded. */
-  border-radius: 26px;
+  border-radius: 14px;
   background: var(--h-ink);
   color: var(--h-white);
   font-weight: 800;
@@ -228,8 +228,9 @@ html body .play .primary {
 }
 html body .play .primary:disabled { background: var(--h-grey-3); color: var(--h-white); opacity: 1; }
 html body .play .secondary,
+html body .setup .secondary,
 html body .play button.ghost:not(.play-bar > button:first-child) {
-  border-radius: 999px;
+  border-radius: 14px;
 }
 html body .play .chip {
   border-color: var(--h-grey-2);
@@ -255,7 +256,7 @@ html body .play .note { color: var(--h-grey-text); font-weight: 600; }
 
 /* ---------- Rules sheet: the same calm look ---------- */
 html body .sheet { border-radius: 22px 22px 0 0; box-shadow: 0 -10px 40px rgba(37, 36, 42, 0.12); }
-html body .sheet-gotit { border-radius: 999px; }
+html body .sheet-gotit { border-radius: 14px; }
 
 /* ---------- Dark-felt pages (Dominoes): the same header, inverted ---------- */
 html body .dm-page .play-bar {
@@ -531,8 +532,8 @@ html body .share-btn:active { transform: translateY(1px); box-shadow: none; }
 html body .share-btn:focus-visible { outline: 3px solid #25242a; outline-offset: 2px; }
 html body .share-note { min-height: 1.1em; margin: 6px 0 0; font-size: 0.85rem; color: var(--h-grey-6, #6b6a72); text-align: center; }
 
-/* How to play: a labelled pill instead of a bare "?". */
-html body .rules-btn.how-btn { width: auto; min-width: 0; padding: 0 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
+/* How to play: a labelled rounded-rectangle button instead of a bare "?". */
+html body .rules-btn.how-btn { width: auto; min-width: 0; padding: 0 14px; border-radius: 12px; font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
 
 /* Home top: Sketch It and Double Take share an identical twin hero-card layout. */
 html body .home-top { display: grid; gap: 10px; margin: 4px 0 12px; }
@@ -599,7 +600,7 @@ html body .home-top-pair .tile.featured .tile-kicker,
 html body .home-top-pair .daily-row-rh .daily-row-label {
   display: inline-block;
   padding: 2px 9px;
-  border-radius: 999px;
+  border-radius: 8px;
   background: #f9d873;
   color: #25242a;
   font-size: 0.68rem;
@@ -644,7 +645,7 @@ html body .home-top-pair .tile.featured .daily-row-play,
 html body .home-top-pair .daily-row-rh .daily-row-play {
   align-self: flex-start;
   padding: 6px 16px;
-  border-radius: 999px;
+  border-radius: 10px;
   background: #e8478b;
   color: #ffffff;
   font-size: 0.82rem;

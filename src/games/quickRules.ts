@@ -145,7 +145,7 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       title: 'Rules',
       items: [
         'Sort all sixteen words into four hidden Links of four. Pick four, then tap Verify.',
-        'Solve your first Link to unlock Reveal: 1 reveal in Apprentice, 2 in Tactician, and 3 in Grandmaster. Use Reveal on a word to check if it has a second meaning.',
+        'Solve your first Link to unlock Reveal: 1 reveal in Rookie, 2 in Experienced, and 3 in Grandmaster. Use Reveal on a word to check if it has a second meaning.',
         'One tempting four is a decoy that crosses two Links. Fall for it and you see why it fooled you.',
         'You start with three Assumptions. Each wrong four costs one; the same wrong four twice only costs once.',
       ],
@@ -155,7 +155,7 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
       items: [
         'Everyone gets the same board on their own phone. Your picks and Links stay private; the others see only how many Links you have solved and how many Assumptions you have left.',
         'First to solve all four Links wins. If no one does, the most Links wins, then the most Assumptions left.',
-        'When the round ends, everyone sees who fell for the decoy. The host picks one level for the room: Apprentice, Tactician or Grandmaster. There is no clock.',
+        'When the round ends, everyone sees who fell for the decoy. The host picks one level for the room: Rookie, Experienced or Grandmaster. There is no clock.',
       ],
     },
     {
@@ -292,7 +292,7 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
         'Right or wrong? Find the mistake and type the corrected sentence. Tap “It’s right” if the sentence needs no fix.',
         'Fix the paragraph: catch every mistake. A partial answer scores for each mistake found and ends the question. Finish the phrase: pick the word that belongs. Spot the mistake: type the corrected fact or sentence.',
         'Wrong: lose half and you are locked out. The others get a steal for half; a wrong steal loses half.',
-        'Pick Tactician, Grandmaster or Adaptive. Adaptive steps up after three right answers and eases after three wrong answers in a row.',
+        'Pick Experienced, Grandmaster or Adaptive. Adaptive steps up after three right answers and eases after three wrong answers in a row.',
         'Double Down once per match, before a question shows: that question counts double, right or wrong. The last question is the Red Pen Finale, worth double. Ties go to sudden death.',
       ],
     },
@@ -335,7 +335,7 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
         'Letter in the phrase: +25, 50 or 75 for each one that lights up, and you go again. Not in it: one battery bar drains and your turn ends.',
         'Vowels are not free: calling one costs 50, 100 or 150, hit or miss. At −100 points or below you can’t buy a vowel: call consonants only.',
         'Buzz to solve at any time, even on a rival’s turn. Right: 200, 400 or 600 plus 100 for every bar still left. Wrong: lose half the level value, a bar drains, and you are locked out until the next letter lights up.',
-        'Battery: Apprentice starts with 7 bars, Grandmaster with 5. Adaptive uses 7, 6 or 5 based on your calls and solves. At 0% the phone dies and nobody scores. Running out of time on a call drains a bar too.',
+        'Battery: Rookie starts with 7 bars, Grandmaster with 5. Adaptive uses 7, 6 or 5 based on your calls and solves. At 0% the phone dies and nobody scores. Running out of time on a call drains a bar too.',
         'When everyone plays on one screen, a person can host and add a custom phrase, charge the battery, give a hint, skip or undo. Most points wins; a tie plays sudden death.',
       ],
     },

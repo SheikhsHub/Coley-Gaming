@@ -166,7 +166,7 @@ describe('Red Herring Table mode: level', () => {
   it('offers the three suite difficulty names in the catalog, untimed', () => {
     const g = gameById('redherring')!;
     expect(g.settings![0]!.id).toBe('level');
-    expect(g.settings![0]!.options.map((o) => o.label)).toEqual(['Apprentice', 'Tactician', 'Grandmaster']);
+    expect(g.settings![0]!.options.map((o) => o.label)).toEqual(['Rookie', 'Experienced', 'Grandmaster']);
     expect(g.selfPaced).toBe(true);
     expect(GAMES).toHaveLength(25);
   });

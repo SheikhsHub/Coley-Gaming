@@ -26,7 +26,7 @@ export interface RhPuzzle {
 
 import { RH_MORE } from './puzzlesMore';
 
-export const LEVELS = ['', 'Apprentice', 'Tactician', 'Grandmaster'] as const;
+export const LEVELS = ['', 'Rookie', 'Experienced', 'Grandmaster'] as const;
 
 const RH_BASE: RhPuzzle[] = [
   {"id": "RH-001", "title": "Double Agents", "level": 1, "links": [{"title": "Heavy Construction", "words": ["CRANE", "DOZER", "HOIST", "RIG"]}, {"title": "Marsh & Wading Birds", "words": ["HERON", "STORK", "IBIS", "EGRET"]}, {"title": "Card Suits & Actions", "words": ["SPADE", "CLUB", "DIAMOND", "FOLD"]}, {"title": "Garden Tools", "words": ["RAKE", "TROWEL", "HOE", "SHEARS"]}], "baits": [{"title": "Long-Legged Birds", "words": ["CRANE", "HERON", "STORK", "IBIS"], "why": "CRANE looks like a bird alongside Heron, Stork, and Ibis—but locking CRANE as a bird leaves Heavy Construction (Dozer, Hoist, Rig) unsolvable without it."}], "tiles": [{"w": "CRANE", "g": ["bird", "crane"], "s": ["Bird", "Hoist"], "e": ["DOZER", "HOIST", "RIG", "HERON", "STORK"]}, {"w": "DOZER"}, {"w": "HOIST"}, {"w": "RIG"}, {"w": "HERON"}, {"w": "STORK"}, {"w": "IBIS"}, {"w": "EGRET"}, {"w": "SPADE", "g": ["shovel", "spade"], "s": ["Dig", "Suit"], "e": ["CLUB", "DIAMOND", "RAKE", "TROWEL"]}, {"w": "CLUB", "g": ["bat", "club"], "s": ["Weapon", "Suit"], "e": ["SPADE", "DIAMOND", "FOLD"]}, {"w": "DIAMOND"}, {"w": "FOLD"}, {"w": "RAKE", "g": ["garden", "rake"], "s": ["Yard", "Angle"], "e": ["TROWEL", "HOE", "SHEARS"]}, {"w": "TROWEL"}, {"w": "HOE"}, {"w": "SHEARS"}]},

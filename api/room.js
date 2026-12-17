@@ -44097,13 +44097,13 @@ var LB_CFG = {
 		bars: 7,
 		per: 25,
 		v: 200,
-		label: "Apprentice"
+		label: "Rookie"
 	},
 	challenging: {
 		bars: 6,
 		per: 50,
 		v: 400,
-		label: "Tactician"
+		label: "Experienced"
 	},
 	hard: {
 		bars: 5,
@@ -56728,7 +56728,7 @@ var ALL_GAMES = [
 		}, {
 			id: "puzzle",
 			label: "Crossword",
-			hint: "Grouped from Apprentice to Grandmaster. Each right word scores 10 a letter. A wrong check costs half.",
+			hint: "Grouped from Rookie to Grandmaster. Each right word scores 10 a letter. A wrong check costs half.",
 			options: [
 				{
 					id: "random",
@@ -56737,117 +56737,117 @@ var ALL_GAMES = [
 				{
 					id: "animal-kingdom",
 					label: "Animal Kingdom",
-					group: "Apprentice"
+					group: "Rookie"
 				},
 				{
 					id: "around-the-house",
 					label: "Around the House",
-					group: "Apprentice"
+					group: "Rookie"
 				},
 				{
 					id: "baby-shower",
 					label: "Baby Shower",
-					group: "Apprentice"
+					group: "Rookie"
 				},
 				{
 					id: "computer-terms",
 					label: "Computer Terms",
-					group: "Apprentice"
+					group: "Rookie"
 				},
 				{
 					id: "cookout",
 					label: "Family Cookout",
-					group: "Apprentice"
+					group: "Rookie"
 				},
 				{
 					id: "holidays",
 					label: "Holiday Season",
-					group: "Apprentice"
+					group: "Rookie"
 				},
 				{
 					id: "kitchen",
 					label: "In the Kitchen",
-					group: "Apprentice"
+					group: "Rookie"
 				},
 				{
 					id: "old-time-sayings",
 					label: "Old-Time Sayings",
-					group: "Apprentice"
+					group: "Rookie"
 				},
 				{
 					id: "school-days",
 					label: "School Days",
-					group: "Apprentice"
+					group: "Rookie"
 				},
 				{
 					id: "90s-nostalgia",
 					label: "90s Nostalgia",
-					group: "Tactician"
+					group: "Experienced"
 				},
 				{
 					id: "ai",
 					label: "Artificial Intelligence",
-					group: "Tactician"
+					group: "Experienced"
 				},
 				{
 					id: "cartoon-characters",
 					label: "Cartoon Characters",
-					group: "Tactician"
+					group: "Experienced"
 				},
 				{
 					id: "coffee-and-chat",
 					label: "Coffee & Chat",
-					group: "Tactician"
+					group: "Experienced"
 				},
 				{
 					id: "family-photos",
 					label: "Family Photos",
-					group: "Tactician"
+					group: "Experienced"
 				},
 				{
 					id: "jamaican-kitchen",
 					label: "Jamaican Kitchen",
-					group: "Tactician"
+					group: "Experienced"
 				},
 				{
 					id: "late-night",
 					label: "Late Night & Sleep",
-					group: "Tactician"
+					group: "Experienced"
 				},
 				{
 					id: "laugh-lines",
 					label: "Laugh Lines & Leading Men",
-					group: "Tactician"
+					group: "Experienced"
 				},
 				{
 					id: "nappy-roots",
 					label: "Nappy Roots",
-					group: "Tactician"
+					group: "Experienced"
 				},
 				{
 					id: "new-dad",
 					label: "New Dad",
-					group: "Tactician"
+					group: "Experienced"
 				},
 				{
 					id: "new-york",
 					label: "New York",
-					group: "Tactician"
+					group: "Experienced"
 				},
 				{
 					id: "online-banking",
 					label: "Online Banking",
-					group: "Tactician"
+					group: "Experienced"
 				},
 				{
 					id: "riddles",
 					label: "Riddle Me This",
-					group: "Tactician"
+					group: "Experienced"
 				},
 				{
 					id: "sports-talk",
 					label: "Sports Talk",
-					group: "Tactician"
+					group: "Experienced"
 				},
 				{
 					id: "cartoon-legends",
@@ -56912,11 +56912,11 @@ var ALL_GAMES = [
 			options: [
 				{
 					id: "apprentice",
-					label: "Apprentice"
+					label: "Rookie"
 				},
 				{
 					id: "tactician",
-					label: "Tactician"
+					label: "Experienced"
 				},
 				{
 					id: "grandmaster",
@@ -57031,11 +57031,11 @@ var ALL_GAMES = [
 					},
 					{
 						id: "1",
-						label: "Apprentice"
+						label: "Rookie"
 					},
 					{
 						id: "2",
-						label: "Tactician"
+						label: "Experienced"
 					},
 					{
 						id: "3",
@@ -57083,7 +57083,7 @@ var ALL_GAMES = [
 		}, {
 			id: "level",
 			label: "Difficulty",
-			hint: "The Climb starts at Apprentice and ends at Grandmaster.",
+			hint: "The Climb starts at Rookie and ends at Grandmaster.",
 			options: [
 				{
 					id: "climb",
@@ -57091,11 +57091,11 @@ var ALL_GAMES = [
 				},
 				{
 					id: "200",
-					label: "Apprentice"
+					label: "Rookie"
 				},
 				{
 					id: "400",
-					label: "Tactician"
+					label: "Experienced"
 				},
 				{
 					id: "600",
@@ -57156,11 +57156,11 @@ var ALL_GAMES = [
 		settings: [{
 			id: "level",
 			label: "Difficulty",
-			hint: "Apprentice starts with 7 bars. Grandmaster gives you 5. Adaptive raises the difficulty after three hits and eases up after three misses.",
+			hint: "Rookie starts with 7 bars. Grandmaster gives you 5. Adaptive raises the difficulty after three hits and eases up after three misses.",
 			options: [
 				{
 					id: "medium",
-					label: "Apprentice"
+					label: "Rookie"
 				},
 				{
 					id: "hard",
@@ -57210,7 +57210,7 @@ var ALL_GAMES = [
 			options: [
 				{
 					id: "2",
-					label: "Tactician"
+					label: "Experienced"
 				},
 				{
 					id: "3",

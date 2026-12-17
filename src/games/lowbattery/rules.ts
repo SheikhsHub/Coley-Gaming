@@ -21,8 +21,8 @@ import { LB_PHRASES, type LbLevel, type LbPhrase } from './phrases';
 export type { LbLevel };
 export type LbMode = LbLevel | 'adaptive';
 export const LB_CFG: Record<LbLevel, { bars: number; per: number; v: number; label: string }> = {
-  medium: { bars: 7, per: 25, v: 200, label: 'Apprentice' },
-  challenging: { bars: 6, per: 50, v: 400, label: 'Tactician' },
+  medium: { bars: 7, per: 25, v: 200, label: 'Rookie' },
+  challenging: { bars: 6, per: 50, v: 400, label: 'Experienced' },
   hard: { bars: 5, per: 75, v: 600, label: 'Grandmaster' },
 };
 /** Which banks a level draws from, in order of preference. */

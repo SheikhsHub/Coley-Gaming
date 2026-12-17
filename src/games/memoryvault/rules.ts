@@ -22,7 +22,7 @@ export const MV_TYPES: Record<MvType, { v: number; title: string; ask: string }>
   square: { v: 400, title: 'What was in the glowing square?', ask: 'Name the picture that was in the glowing square.' },
   swap: { v: 600, title: 'Two pictures swapped!', ask: 'Two pictures traded places. Name both.' },
 };
-export const MV_TIER: Record<number, string> = { 200: 'Apprentice', 400: 'Tactician', 600: 'Grandmaster' };
+export const MV_TIER: Record<number, string> = { 200: 'Rookie', 400: 'Experienced', 600: 'Grandmaster' };
 export type MvPhase = 'ready' | 'study' | 'paused' | 'quiz' | 'buzz' | 'reveal' | 'done';
 export type MvSound = 'whoosh' | 'rewind' | 'buzz' | 'correct' | 'wrong' | 'drumroll' | 'fanfare';
 

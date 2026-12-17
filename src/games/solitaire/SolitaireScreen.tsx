@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { cryptoRng } from '../../engine/rng';
 import { canPlace, cardLabel, isRed, solitaireRules, SUITS, type SolitaireCard, type SolitaireState, type Source, type Target } from './rules';
+import { Confetti } from '../../ui/Confetti';
 import '../sprint-games.css';
 
 const deal = () => solitaireRules.setup(1, {}, cryptoRng());
@@ -41,6 +42,7 @@ export function SolitaireScreen({ onExit }: { onExit: () => void }) {
         <button className="secondary" disabled={history.length < 2} onClick={() => { setHistory(history.slice(0, -1)); setSelected(null); }}>Undo</button>
         <button className="secondary" onClick={() => { setHistory([deal()]); setSelected(null); }}>New deal</button>
       </div>
+      <Confetti active={won} />
       {won && <section className="result" role="status"><h2>You cleared the table</h2><p>All 52 cards reached the foundations.</p></section>}
       <p className="note">Tap a card or run, then tap its destination. Build each suit from ace to king.</p>
       <section className="solo-top" aria-label="Stock, waste and foundations">

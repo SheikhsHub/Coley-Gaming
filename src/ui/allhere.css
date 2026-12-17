@@ -2325,7 +2325,7 @@ h1, h2,
   letter-spacing: -0.01em;
 }
 
-/* ---------- Sprint 1: Confetti, Transitions & Vault Banner ---------- */
+/* ---------- Celebration Stage: Confetti, Balloons & Winter Snow Globe ---------- */
 .ah-confetti {
   position: fixed;
   inset: 0;
@@ -2333,37 +2333,172 @@ h1, h2,
   pointer-events: none;
   overflow: hidden;
 }
+.ah-snow-globe-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    rgba(255, 255, 255, 0) 48%,
+    rgba(218, 235, 255, 0.24) 84%,
+    rgba(255, 255, 255, 0.38) 100%
+  );
+  animation: ah-snow-globe-aura 7.8s ease-in-out forwards;
+}
 .ah-confetti-piece {
   position: absolute;
-  top: -18px;
+  top: -22px;
   border-radius: 3px;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1;
   display: grid;
   place-items: center;
   animation-name: ah-confetti-fall;
-  animation-timing-function: cubic-bezier(0.18, 0.72, 0.34, 1);
+  animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
   animation-fill-mode: forwards;
   will-change: transform, opacity;
+}
+.ah-confetti-piece.is-dot {
+  border-radius: 999px;
 }
 .ah-confetti-piece.is-star {
   font-weight: 900;
   text-shadow: 0 1px 4px rgba(37, 36, 42, 0.22);
 }
+.ah-snowflake {
+  position: absolute;
+  top: -28px;
+  color: #ffffff;
+  text-shadow:
+    0 0 8px rgba(154, 198, 245, 0.85),
+    0 1px 3px rgba(37, 36, 42, 0.26);
+  line-height: 1;
+  opacity: 0;
+  animation-name: ah-snow-drift;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: forwards;
+  will-change: transform, opacity;
+}
+.ah-snowflake.is-orb {
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 0 10px rgba(168, 206, 250, 0.92);
+}
+.ah-balloon {
+  position: absolute;
+  bottom: -92px;
+  transform: translate3d(-50%, 0, 0) scale(var(--b-scale, 1));
+  opacity: 0;
+  filter: drop-shadow(0 6px 10px rgba(37, 36, 42, 0.14));
+  animation-name: ah-balloon-rise;
+  animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  animation-fill-mode: forwards;
+  will-change: transform, opacity;
+}
+.ah-balloon.is-pop {
+  animation-name: ah-balloon-rise-pop;
+}
+@keyframes ah-snow-globe-aura {
+  0% { opacity: 0; }
+  14% { opacity: 1; }
+  78% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
 @keyframes ah-confetti-fall {
   0% {
     opacity: 0;
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.7);
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.45);
   }
-  12% {
+  8% {
     opacity: 1;
+    transform: translate3d(calc(var(--sway, 16px) * 0.4), 7vh, 0) rotate(calc(var(--rot, 180deg) * 0.3)) scale(1.12);
   }
-  82% {
+  35% {
     opacity: 1;
+    transform: translate3d(calc(var(--drift, 24px) * 0.45 - var(--sway, 16px)), 34vh, 0) rotate(calc(var(--rot, 180deg) + 120deg)) scale(1);
+  }
+  68% {
+    opacity: 0.96;
+    transform: translate3d(calc(var(--drift, 24px) * 0.8 + var(--sway, 16px)), 66vh, 0) rotate(calc(var(--rot, 180deg) + 240deg)) scale(0.98);
+  }
+  88% {
+    opacity: 0.8;
   }
   100% {
     opacity: 0;
-    transform: translate3d(var(--drift, 24px), 86vh, 0) rotate(calc(var(--rot, 180deg) + 320deg)) scale(1.05);
+    transform: translate3d(var(--drift, 24px), 96vh, 0) rotate(calc(var(--rot, 180deg) + 360deg)) scale(0.92);
+  }
+}
+@keyframes ah-snow-drift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.8);
+  }
+  12% {
+    opacity: var(--peak-opacity, 0.85);
+  }
+  38% {
+    transform: translate3d(var(--sway, 24px), 34vh, 0) rotate(65deg) scale(1);
+  }
+  68% {
+    opacity: var(--peak-opacity, 0.82);
+    transform: translate3d(calc(var(--sway, 24px) * -0.75), 68vh, 0) rotate(135deg) scale(0.96);
+  }
+  88% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--sway, 24px) * 0.5), 102vh, 0) rotate(200deg) scale(0.88);
+  }
+}
+@keyframes ah-balloon-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 0, 0) rotate(-3deg) scale(calc(var(--b-scale, 1) * 0.82));
+  }
+  10% {
+    opacity: 0.95;
+  }
+  36% {
+    transform: translate3d(calc(-50% + var(--sway, 18px)), -38vh, 0) rotate(4deg) scale(var(--b-scale, 1));
+  }
+  68% {
+    opacity: 0.92;
+    transform: translate3d(calc(-50% - var(--sway, 18px) * 0.75), -78vh, 0) rotate(-4deg) scale(var(--b-scale, 1));
+  }
+  88% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(-50% + var(--sway, 18px) * 0.4), -122vh, 0) rotate(2deg) scale(var(--b-scale, 1));
+  }
+}
+@keyframes ah-balloon-rise-pop {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 0, 0) rotate(-3deg) scale(calc(var(--b-scale, 1) * 0.82));
+  }
+  10% {
+    opacity: 0.95;
+  }
+  42% {
+    transform: translate3d(calc(-50% + var(--sway, 18px)), -44vh, 0) rotate(4deg) scale(var(--b-scale, 1));
+  }
+  74% {
+    opacity: 0.94;
+    transform: translate3d(calc(-50% - var(--sway, 18px) * 0.6), -78vh, 0) rotate(-3deg) scale(calc(var(--b-scale, 1) * 1.04));
+  }
+  82% {
+    opacity: 0.96;
+    transform: translate3d(calc(-50% - var(--sway, 18px) * 0.4), -84vh, 0) rotate(0deg) scale(calc(var(--b-scale, 1) * 1.32));
+  }
+  89% {
+    opacity: 0;
+    transform: translate3d(calc(-50% - var(--sway, 18px) * 0.4), -86vh, 0) rotate(6deg) scale(calc(var(--b-scale, 1) * 1.55));
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(-50% - var(--sway, 18px) * 0.4), -86vh, 0) scale(0);
   }
 }
 

@@ -1,4 +1,5 @@
 import { BoardStamp } from '../../ui/BoardStamp';
+import { Confetti } from '../../ui/Confetti';
 import { ConfirmSheet } from '../../ui/ConfirmSheet';
 import { useEffect, useState } from 'react';
 import { Chess, type PieceSymbol, type Square } from 'chess.js';
@@ -219,6 +220,7 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
   const turnSide = pendingSwitch && clock ? clock.side : game.turn();
   return (
     <main className="play strategy-page chess-page">
+      <Confetti active={result.includes('wins')} />
       <div className="play-bar">
         <button className="re-back" aria-label="Back to Chess setup" onClick={() => { if (result) setStarted(false); else setConfirmLeave(true); }}>‹ Setup</button>
         <h1>{mode === 'classic' ? 'Classic Chess' : modeTitle}</h1>

@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { useOnlineGame, type OnlineHandle } from '../../online/useOnlineGame';
 import type { PlayerProfile } from '../../ui/players';
 import { play, playDashTick } from '../../ui/sound';
+import { Confetti } from '../../ui/Confetti';
 import { recordDailyCompletion } from '../../ui/dailyProgress';
 import { TableBoard, type TableFrame } from './TableBoard';
 import { changesDashBoard, createDash, DASH_DURATION_MS, dashStatus, dashView, expireDash, playDash, type DashPlayer, type DashPlay, type DashRace, type DashView } from './dashRules';
@@ -444,6 +445,7 @@ function DashBoard({ view, status, now, mySeat, onMove, restart, profiles, busy,
       )}
       {done && (
         <div className="table-result won dash-result" role="status">
+          <Confetti active={Boolean(solo) ? player.tables > 0 : winners.length > 0} />
           {solo ? <span className="dash-label">{solo.label}</span> : <h3>{finishTitle}</h3>}
           <strong className="dash-final">{player.tables}</strong>
           <span className="dash-final-label">{player.tables === 1 ? 'table set' : 'tables set'}{player.bestStreak > 1 ? ` · best streak ${player.bestStreak}` : ''}</span>

@@ -9,6 +9,7 @@ import type { PlayerProfile } from '../../ui/players';
 import { fiveRules, SCORE_CARDS } from './rules';
 import '../sprint-games.css';
 import { PipFace } from '../../ui/PipDie';
+import { Confetti } from '../../ui/Confetti';
 import { play } from '../../ui/sound';
 
 const soundFor = (event: GameEvent): SoundName => event.kind === 'win' ? 'win' : 'move';
@@ -57,6 +58,7 @@ export function FiveDiceScreen({ profiles, seats, timerOn, turnSeconds, onExit, 
           </div>
         )}
         {fiveAlike && <p className="five-celebrate" role="status">Five Dice!</p>}
+        <Confetti active={fiveAlike} />
         <div className="sprint-controls"><button className="primary" disabled={!game.isHumanTurn || s.rolls === 3 || mask === 31}
           onClick={() => game.humanMove(s.turn, { kind: 'roll', keep: mask })}>{s.rolls ? 'Roll unheld dice' : 'Roll five dice'}</button></div>
         {canHold && <p className="note">Tap dice to hold them, then roll again or score now.</p>}

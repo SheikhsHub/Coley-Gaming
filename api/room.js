@@ -54815,14 +54815,16 @@ var BRUSHES = [
 	}
 ];
 // src/games/sketch/rules.ts
-/** The 3-2-1 before the clock starts; nobody draws or guesses during it. */
-var COUNTDOWN_MS = 1500;
-/** Round counts players can pick. */
+/** The 3-2-1 before the clock starts (1.2s per beat); nobody draws or guesses during it. */
+var COUNTDOWN_MS = 3600;
+/** Round counts players can pick (15 kept for legacy saved rooms). */
 var ROUND_CHOICES = [
 	10,
 	12,
 	15
 ];
+/** Point Race mode: first player to reach 100 points wins. */
+var POINT_RACE_ID = "race100";
 /** The default: 10 rounds for two players, 12 for more. */
 function defaultRounds(players) {
 	return players <= 2 ? 10 : 12;
@@ -54859,19 +54861,22 @@ function recordPrompt(history, word) {
 	const key = promptKey(word);
 	return [...history.filter((seen) => seen !== key), key];
 }
-function createGame(players, words, rng, turnsEach = 2, history = [], rounds) {
+function createGame(players, words, rng, turnsEach = 2, history = [], rounds, targetScore) {
 	const unique = uniquePrompts(words);
-	const totalRounds = rounds ?? players * turnsEach;
-	if (unique.length < totalRounds) throw new Error(`Need at least ${totalRounds} words`);
+	const isRace = typeof targetScore === "number" && targetScore > 0;
+	const totalRounds = isRace ? Math.min(unique.length, 40) : rounds ?? players * turnsEach;
+	const minNeeded = isRace ? Math.min(players * turnsEach, 4) : totalRounds;
+	if (unique.length < minNeeded) throw new Error(`Need at least ${minNeeded} words`);
 	const lastIssued = new Map(history.map((key, index) => [key, index]));
 	const order = (word) => lastIssued.get(promptKey(word)) ?? -1;
-	const deck = pickFor(shuffle$2(unique, rng).sort((a, b) => order(a) - order(b)), targetTier(1, totalRounds), history);
+	const deck = pickFor(shuffle$2(unique, rng).sort((a, b) => order(a) - order(b)), targetTier(1, isRace ? 12 : totalRounds), history);
 	return {
 		players,
 		deck: deck.slice(1),
 		promptHistory: recordPrompt(history, deck[0]),
 		round: 1,
 		totalRounds,
+		...isRace ? { targetScore } : {},
 		drawer: 0,
 		word: deck[0],
 		phase: "reveal",
@@ -54957,14 +54962,20 @@ function guess(s, seat, text, now) {
 function giveUp(s) {
 	return s.phase === "drawing" ? endRound(s, "gave-up") : s;
 }
+/** True when the match is finished (Point Race target reached or final round played). */
+function matchOver(s) {
+	if (typeof s.targetScore === "number" && Math.max(...s.scores) >= s.targetScore) return true;
+	return s.round >= s.totalRounds || s.deck.length === 0;
+}
 function nextRound(s) {
 	if (s.phase !== "roundEnd") return s;
-	if (s.round >= s.totalRounds) return {
+	if (matchOver(s)) return {
 		...s,
 		phase: "over"
 	};
 	const misses = s.correct.length > 0 ? 0 : (s.misses ?? 0) + 1;
-	const deck = pickFor(s.deck, targetTier(s.round + 1, s.totalRounds, misses), issuedPrompts(s));
+	const pacing = typeof s.targetScore === "number" ? 12 : s.totalRounds;
+	const deck = pickFor(s.deck, targetTier(s.round + 1, pacing, misses), issuedPrompts(s));
 	return {
 		...s,
 		misses,
@@ -54980,7 +54991,9 @@ function nextRound(s) {
 	};
 }
 function canSkipWord(s) {
-	return s.phase === "reveal" && s.deck.length > s.totalRounds - s.round;
+	if (s.phase !== "reveal") return false;
+	if (typeof s.targetScore === "number") return s.deck.length > 0;
+	return s.deck.length > s.totalRounds - s.round;
 }
 /** Issued prompts, including skips, stay out of the deck for the rest of the match. */
 function skipWord(s) {
@@ -55003,11 +55016,12 @@ var BRUSH_WIDTHS = BRUSHES.map((b) => b.width);
 function sketchRoomOptions(variant, promptHistory, rounds) {
 	const pack = sketchPackId(variant);
 	const validPack = pack !== void 0 && (pack === "mix" || SKETCH_PACKS.some((p) => p.id === pack));
+	const isRace = rounds === POINT_RACE_ID;
 	const n = Number(rounds);
 	return {
 		pack: validPack ? pack : EVERYDAY_ID,
 		...promptHistory ? { promptHistory } : {},
-		...ROUND_CHOICES.includes(n) ? { rounds: n } : {}
+		...isRace ? { targetScore: 100 } : ROUND_CHOICES.includes(n) ? { rounds: n } : {}
 	};
 }
 /** "Game Boy" → "_ _ _ _   _ _ _" so guessers know the shape of the answer. */
@@ -55032,7 +55046,7 @@ var sketchRoomRules = {
 	maxPlayers: 4,
 	setup(players, options, rng) {
 		return {
-			...createGame(players, wordsFor(sketchRoomOptions(options.pack).pack), rng, void 0, options.promptHistory, options.rounds ?? defaultRounds(players)),
+			...createGame(players, wordsFor(sketchRoomOptions(options.pack).pack), rng, void 0, options.promptHistory, options.rounds ?? defaultRounds(players), options.targetScore),
 			...newRound()
 		};
 	},
@@ -56053,7 +56067,7 @@ var ONLINE_GAMES = {
 	},
 	sketch: {
 		rules: sketchRoomRules,
-		turnSeconds: 63,
+		turnSeconds: 63.6,
 		options: (c) => sketchRoomOptions(c.variant, void 0, c.settings?.rounds),
 		redact: (state, seat) => redactSketch(state, seat),
 		humansOnly: true,
@@ -57172,8 +57186,8 @@ var ALL_GAMES = [
 		],
 		settings: [{
 			id: "rounds",
-			label: "Rounds",
-			hint: "Words start easy and get harder. Two misses in a row eases them off.",
+			label: "Match",
+			hint: "Play 10 or 12 rounds, or race to 100 points. Words start easy and get harder.",
 			options: [
 				{
 					id: "auto",
@@ -57181,15 +57195,15 @@ var ALL_GAMES = [
 				},
 				{
 					id: "10",
-					label: "10"
+					label: "10 rounds"
 				},
 				{
 					id: "12",
-					label: "12"
+					label: "12 rounds"
 				},
 				{
-					id: "15",
-					label: "15"
+					id: "race100",
+					label: "Point Race · First to 100"
 				}
 			]
 		}]

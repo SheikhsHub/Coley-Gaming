@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { seededRng } from '../src/engine/rng';
 import { GLYPHS } from '../src/games/redherring/glyphs';
+import { glyphForTile } from '../src/games/redherring/wordGlyph';
 import { RH_PUZZLES } from '../src/games/redherring/puzzles';
 import { MAX_ASSUMPTIONS, commit, nextPuzzle, reveal, revealsLeft, start, type Progress } from '../src/games/redherring/game';
 import { GAMES } from '../src/games/catalog';
@@ -139,5 +140,19 @@ describe('Red Herring play', () => {
     const all: Progress = Object.fromEntries(RH_PUZZLES.map((p) => [p.id, { result: 'won' as const, left: 3 }]));
     all['RH-005'] = { result: 'lost', left: 0 };
     expect(nextPuzzle(all)).toBe(at('RH-005'));
+  });
+
+  it('assigns a valid line-art glyph to every tile across all 90 puzzles', () => {
+    for (const p of RH_PUZZLES) {
+      for (const t of p.tiles) {
+        const resting = glyphForTile(t, false);
+        expect(GLYPHS[resting], `${p.id} ${t.w} resting`).toBeTruthy();
+        if (t.g?.[1]) {
+          const flipped = glyphForTile(t, true);
+          expect(flipped).toBe(t.g[1]);
+          expect(GLYPHS[flipped], `${p.id} ${t.w} flipped`).toBeTruthy();
+        }
+      }
+    }
   });
 });

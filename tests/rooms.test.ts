@@ -504,8 +504,8 @@ describe('online rooms', () => {
     expect((await svc.handle(guessers[0]!, { action: 'move', code: v.code, version: s.version, move: { type: 'start' } })).ok).toBe(false);
     s = ok(await svc.handle(drawer, { action: 'move', code: v.code, version: s.version, move: { type: 'start' } }));
     const deadline = s.deadline!;
-    // 60 seconds to draw after a 3-2-1.
-    expect(deadline).toBe(s.serverNow + 63_000);
+    // 60 seconds to draw after a 3-2-1 (3 × 1.2s = 3.6s).
+    expect(deadline).toBe(s.serverNow + 63_600);
     clock.advance(5000);
     // Moves on an old version are fine here: several people act at once.
     s = ok(await svc.handle(drawer, { action: 'move', code: v.code, version: 0, move: { type: 'stroke', s: { id: 0, part: 0, c: '#111827', w: 0.018, p: [100, 100, 500, 500] } } }));

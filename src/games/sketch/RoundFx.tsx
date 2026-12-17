@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { PlayerProfile } from '../../ui/players';
 import { PLAYER_COLOURS } from '../../ui/players';
 import { play, playChime, playDashTick } from '../../ui/sound';
+import { COUNTDOWN_STEP_MS } from './rules';
 
 /** Buzz the phone where the browser allows it (Android; iPhone browsers ignore it). */
 export function buzz(pattern: number | number[]): void {
@@ -26,7 +27,7 @@ const STREAKS: [number, number, string, number, number][] = [
  * even if a slow connection reports a little more time.
  */
 export function Countdown({ msToGo }: { msToGo: number }) {
-  const n = Math.min(3, Math.max(1, Math.ceil(msToGo / 1000)));
+  const n = Math.min(3, Math.max(1, Math.ceil(msToGo / COUNTDOWN_STEP_MS)));
   const last = useRef(0);
   useEffect(() => {
     if (last.current === n) return;

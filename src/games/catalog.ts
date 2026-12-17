@@ -236,7 +236,7 @@ export const ALL_GAMES: readonly GameInfo[] = [
     { id: 'custom', label: 'Custom', hint: 'Type your own words below.' },
   ],
     settings: [
-      { id: 'rounds', label: 'Rounds', hint: 'Words start easy and get harder. Two misses in a row eases them off.', options: [{ id: 'auto', label: 'Best fit (10 or 12)' }, { id: '10', label: '10' }, { id: '12', label: '12' }, { id: '15', label: '15' }] },
+      { id: 'rounds', label: 'Match', hint: 'Play 10 or 12 rounds, or race to 100 points. Words start easy and get harder.', options: [{ id: 'auto', label: 'Best fit (10 or 12)' }, { id: '10', label: '10 rounds' }, { id: '12', label: '12 rounds' }, { id: 'race100', label: 'Point Race · First to 100' }] },
     ] },
   { id: 'imposter', category: 'expression', name: 'Imposter', tagline: 'One of you is faking it. Find them.', minPlayers: 3, maxPlayers: 8, theme: 'theme-imposter', ready: true,
     humansOnly: true, turnSeconds: 40, timerLabel: '40-second turn timer', variants: IMPOSTER_PACKS,

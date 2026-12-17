@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { CATEGORIES, VAULT_GAMES, activeShelves, gameById, isVaultEnabled, lobbyGames, lobbyGamesForShelf, type GameInfo, type LobbyShelfDef } from '../games/catalog';
-import { DoubleTakeArt } from '../games/redherring/DoubleTakeArt';
 import { TableArt } from '../games/settable/Dish';
 import { BrandLockup } from './Logo';
 import { DailyTableCard } from './DailyTableCard';
@@ -107,13 +106,13 @@ export function Lobby({
                 <Players game={featured} />
               </button>
               <button className={`daily-row daily-row-rh ${daily.solved ? 'solved' : ''}`} onClick={() => launchDaily('redherring')}>
-                <span className="rh-daily-mark" aria-hidden="true">
-                  <DoubleTakeArt className="rh-daily-art" />
-                </span>
+                <img className="rh-daily-photo" src="/covers/doubletake.webp" alt="" fetchPriority="high" />
                 <span className="daily-row-text">
                   <span className="daily-row-label">Daily puzzle · #{daily.n}</span>
                   <strong className="daily-row-title">{doubleTake.name}</strong>
-                  {daily.solved && daily.streak > 0 && <span className="daily-streak">{daily.streak}-day streak</span>}
+                  <span className="daily-row-sub">
+                    {daily.solved && daily.streak > 0 ? `${daily.streak}-day streak` : 'Flip it. Match it. Spot the decoy.'}
+                  </span>
                 </span>
                 <span className="daily-row-play" aria-hidden="true">
                   {daily.solved ? 'Solved' : 'Play'}
@@ -374,7 +373,7 @@ function FolderStack({ shelf, vaultOpen, onPick, onClose }: { shelf: LobbyShelfD
  */
 function Art({ game }: { game: GameInfo }) {
   if (game.id === 'settable') return <TableArt />;
-  if (game.id === 'redherring') return <DoubleTakeArt />;
+  if (game.id === 'redherring') return <img className="cover-art" src="/covers/doubletake-cover.webp" alt="" loading="lazy" decoding="async" onError={(e) => e.currentTarget.remove()} />;
   return <img className="cover-art" src={`/covers/${game.id}.webp`} alt="" loading="lazy" decoding="async" onError={(e) => e.currentTarget.remove()} />;
 }
 

@@ -7,7 +7,7 @@ import type { PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
 import { useGame, type OnlineHandle } from '../../online/useGame';
 import { SketchCanvas, Tools } from './Canvas';
-import { COUNTDOWN_MS, ROUND_MS, drawerEarned, type Stroke } from './rules';
+import { COUNTDOWN_MS, ROUND_MS, drawerEarned, matchOver, type Stroke } from './rules';
 import { PLAYER_COLOURS } from '../../ui/players';
 import { Countdown, LastTen, PassScreen, RoundBurst, buzz } from './RoundFx';
 import { MAX_GUESS, fromStroke, sketchRoomOptions, sketchRoomRules, toStroke, type RoomStroke, type SketchRoomMove, type SketchRoomState } from './room';
@@ -139,7 +139,9 @@ export function SketchRoomScreen({
           ‹
         </button>
         <h1 className="sk-title">
-          Sketch It · Round {Math.min(s.round, s.totalRounds)} of {s.totalRounds}
+          {s.targetScore
+            ? `Sketch It · Point Race (First to ${s.targetScore})`
+            : `Sketch It · Round ${Math.min(s.round, s.totalRounds)} of ${s.totalRounds}`}
         </h1>
       </div>
       {s.phase === 'drawing' ? (
@@ -222,7 +224,7 @@ export function SketchRoomScreen({
           )}
           <div className={`sk-canvaswrap ${!drawing ? 'guesser' : ''}`}>
             <span className="sk-canvaspill">
-              Round {Math.min(s.round, s.totalRounds)} / {s.totalRounds} · Sketch It
+              {s.targetScore ? `Point Race · First to ${s.targetScore}` : `Round ${Math.min(s.round, s.totalRounds)} / ${s.totalRounds}`} · Sketch It
             </span>
             <SketchCanvas strokes={shown} onStroke={drawing && !counting ? onStroke : undefined} ink={ink} brush={brush} disabled={!drawing || counting} />
             {counting && game.remaining !== null && <Countdown msToGo={game.remaining - ROUND_MS} />}
@@ -374,7 +376,7 @@ export function SketchRoomScreen({
       )}
       {s.phase === 'roundEnd' && (() => {
         // Everyone is on their own phone: one big bar on every screen moves the game to the next turn.
-        const last = s.round >= s.totalRounds;
+        const last = matchOver(s);
         const nextSeat = (s.drawer + 1) % s.players;
         const colour = PLAYER_COLOURS.find((c) => c.id === profiles[nextSeat]?.colour)?.hex ?? '#25242a';
         return (

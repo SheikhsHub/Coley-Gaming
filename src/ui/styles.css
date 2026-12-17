@@ -1686,11 +1686,11 @@ details.sk-round-feed summary { cursor: pointer; }
 .sk-countdown.race { overflow: hidden; background: rgba(37, 36, 42, 0.62); backdrop-filter: blur(1.5px); }
 .sk-countdown.race small { display: none; }
 .sk-streaks { position: absolute; inset: 0; pointer-events: none; }
-.sk-streaks i { position: absolute; right: -50%; border-radius: 999px; opacity: 0; animation: sk-streak 820ms cubic-bezier(.25, .7, .3, 1) both; }
+.sk-streaks i { position: absolute; right: -50%; border-radius: 999px; opacity: 0; animation: sk-streak 1100ms cubic-bezier(.25, .7, .3, 1) both; }
 .sk-streaks .c-y { background: #f9d873; } .sk-streaks .c-p { background: #e8478b; }
 .sk-streaks .c-g { background: #a19da5; } .sk-streaks .c-w { background: #fff; }
 @keyframes sk-streak { 0% { transform: translateX(0); opacity: 0; } 15% { opacity: .95; } 80% { opacity: .8; } 100% { transform: translateX(-260%); opacity: 0; } }
-.race .sk-count { position: relative; display: grid; font-family: 'Nunito', 'Outfit', system-ui, sans-serif; font-weight: 900; font-size: clamp(8rem, 46vw, 13rem); line-height: 1; text-shadow: none; color: transparent; animation: sk-race-in 900ms cubic-bezier(.2, 1.1, .35, 1) both; }
+.race .sk-count { position: relative; display: grid; font-family: 'Nunito', 'Outfit', system-ui, sans-serif; font-weight: 900; font-size: clamp(8rem, 46vw, 13rem); line-height: 1; text-shadow: none; color: transparent; animation: sk-race-in 1180ms cubic-bezier(.2, 1.1, .35, 1) both; }
 .race .sk-count b { grid-area: 1 / 1; font-weight: 900; }
 .race .sk-count .l-pink { color: transparent; -webkit-text-stroke: 7px #e8478b; transform: translate(-7px, 5px); }
 .race .sk-count .l-yellow { color: transparent; -webkit-text-stroke: 7px #f9d873; transform: translate(7px, -4px); }

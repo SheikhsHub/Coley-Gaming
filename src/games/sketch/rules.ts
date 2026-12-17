@@ -15,8 +15,9 @@ import { ALIASES, normalize, promptKey, tierOf, uniquePrompts } from './words';
 export { normalize } from './words';
 
 export const ROUND_MS = 60_000;
-/** The 3-2-1 before the clock starts; nobody draws or guesses during it. */
-export const COUNTDOWN_MS = 1_500;
+/** The 3-2-1 before the clock starts (1.2s per beat); nobody draws or guesses during it. */
+export const COUNTDOWN_MS = 3_600;
+export const COUNTDOWN_STEP_MS = COUNTDOWN_MS / 3;
 /** Points for the first (and only) correct guess. */
 export const GUESS_POINTS = 10;
 /** Points the drawer gets when someone guesses. */
@@ -26,11 +27,22 @@ export const QUICK_MS = 15_000;
 export const QUICK_BONUS = 5;
 /** Each player draws this many times when no round count is chosen. */
 export const TURNS_EACH = 2;
-/** Round counts players can pick. */
+/** Round counts players can pick (15 kept for legacy saved rooms). */
 export const ROUND_CHOICES = [10, 12, 15] as const;
+/** Point Race mode: first player to reach 100 points wins. */
+export const POINT_RACE_ID = 'race100';
+export const POINT_RACE_TARGET = 100;
+export const POINT_RACE_MAX_ROUNDS = 40;
 /** The default: 10 rounds for two players, 12 for more. */
 export function defaultRounds(players: number): number {
   return players <= 2 ? 10 : 12;
+}
+/** Parses the lobby "Match length" setting into either a round count or Point Race target. */
+export function parseSketchMatch(setting: string | undefined, players: number): { rounds?: number; targetScore?: number } {
+  if (setting === POINT_RACE_ID) return { targetScore: POINT_RACE_TARGET };
+  const n = Number(setting);
+  if ((ROUND_CHOICES as readonly number[]).includes(n)) return { rounds: n };
+  return { rounds: defaultRounds(players) };
 }
 
 export type Phase = 'reveal' | 'drawing' | 'roundEnd' | 'over';
@@ -54,6 +66,8 @@ export interface SketchState {
   promptHistory?: string[];
   round: number;
   totalRounds: number;
+  /** When set (Point Race), the match ends as soon as any player reaches this score. */
+  targetScore?: number;
   drawer: Seat;
   word: string;
   phase: Phase;
@@ -98,20 +112,31 @@ function recordPrompt(history: readonly string[], word: string): string[] {
   return [...history.filter((seen) => seen !== key), key];
 }
 
-export function createGame(players: number, words: string[], rng: Rng, turnsEach = TURNS_EACH, history: readonly string[] = [], rounds?: number): SketchState {
+export function createGame(
+  players: number,
+  words: string[],
+  rng: Rng,
+  turnsEach = TURNS_EACH,
+  history: readonly string[] = [],
+  rounds?: number,
+  targetScore?: number,
+): SketchState {
   const unique = uniquePrompts(words);
-  const totalRounds = rounds ?? players * turnsEach;
-  if (unique.length < totalRounds) throw new Error(`Need at least ${totalRounds} words`);
+  const isRace = typeof targetScore === 'number' && targetScore > 0;
+  const totalRounds = isRace ? Math.min(unique.length, POINT_RACE_MAX_ROUNDS) : (rounds ?? players * turnsEach);
+  const minNeeded = isRace ? Math.min(players * turnsEach, 4) : totalRounds;
+  if (unique.length < minNeeded) throw new Error(`Need at least ${minNeeded} words`);
   const lastIssued = new Map(history.map((key, index) => [key, index]));
   // Unseen prompts stay shuffled. When the pack runs low, bring back the oldest prompts first.
   const order = (word: string) => lastIssued.get(promptKey(word)) ?? -1;
-  const deck = pickFor(shuffle(unique, rng).sort((a, b) => order(a) - order(b)), targetTier(1, totalRounds), history);
+  const deck = pickFor(shuffle(unique, rng).sort((a, b) => order(a) - order(b)), targetTier(1, isRace ? 12 : totalRounds), history);
   return {
     players,
     deck: deck.slice(1),
     promptHistory: recordPrompt(history, deck[0]!),
     round: 1,
     totalRounds,
+    ...(isRace ? { targetScore } : {}),
     drawer: 0,
     word: deck[0]!,
     phase: 'reveal',
@@ -206,11 +231,18 @@ export function giveUp(s: SketchState): SketchState {
   return s.phase === 'drawing' ? endRound(s, 'gave-up') : s;
 }
 
+/** True when the match is finished (Point Race target reached or final round played). */
+export function matchOver(s: SketchState): boolean {
+  if (typeof s.targetScore === 'number' && Math.max(...s.scores) >= s.targetScore) return true;
+  return s.round >= s.totalRounds || s.deck.length === 0;
+}
+
 export function nextRound(s: SketchState): SketchState {
   if (s.phase !== 'roundEnd') return s;
-  if (s.round >= s.totalRounds) return { ...s, phase: 'over' };
+  if (matchOver(s)) return { ...s, phase: 'over' };
   const misses = s.correct.length > 0 ? 0 : (s.misses ?? 0) + 1;
-  const deck = pickFor(s.deck, targetTier(s.round + 1, s.totalRounds, misses), issuedPrompts(s));
+  const pacing = typeof s.targetScore === 'number' ? 12 : s.totalRounds;
+  const deck = pickFor(s.deck, targetTier(s.round + 1, pacing, misses), issuedPrompts(s));
   return {
     ...s,
     misses,
@@ -227,7 +259,9 @@ export function nextRound(s: SketchState): SketchState {
 }
 
 export function canSkipWord(s: SketchState): boolean {
-  return s.phase === 'reveal' && s.deck.length > s.totalRounds - s.round;
+  if (s.phase !== 'reveal') return false;
+  if (typeof s.targetScore === 'number') return s.deck.length > 0;
+  return s.deck.length > s.totalRounds - s.round;
 }
 
 /** Issued prompts, including skips, stay out of the deck for the rest of the match. */

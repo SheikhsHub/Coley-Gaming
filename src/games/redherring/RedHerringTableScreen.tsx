@@ -10,6 +10,7 @@ import { MAX_ASSUMPTIONS, displayPuzzleId, revealsLeftForLevel, secondMeaning } 
 import { LINKS_TO_WIN, canMove, puzzleOf, redHerringTableRules, type TableLevel } from './table';
 import { LEVELS } from './puzzles';
 import { Fish, Glyph } from './RedHerringScreen';
+import { glyphForTile } from './wordGlyph';
 import './redherring.css';
 
 /** Your own solves and misses sound for you; the end-of-round reveal sounds on every screen. */
@@ -204,10 +205,11 @@ export function RedHerringTableScreen({
               const t = tiles.get(w)!;
               const sel = picked.includes(w);
               const second = used.includes(w) ? secondMeaning(t) : null;
+              const glyphId = glyphForTile(t, !!second);
               const cls = ['rh-tile', sel ? 'sel' : '', second ? 'revealed' : '', revealing ? 'aimed' : ''].join(' ');
               return (
                 <button key={w} className={cls} onClick={() => tap(w)} aria-pressed={sel} disabled={actor === null} aria-label={`${w}${second ? `, also: ${second.text}` : ''}`}>
-                  <span className="rh-glyph">{second?.glyph ? <Glyph id={second.glyph} /> : null}</span>
+                  <span className="rh-glyph"><Glyph id={glyphId} size={22} /></span>
                   <span className="rh-tw">{w}</span>
                   <span className="rh-sense">{second ? second.text : ''}</span>
                 </button>

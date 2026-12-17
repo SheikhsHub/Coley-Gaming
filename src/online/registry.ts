@@ -272,7 +272,7 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
   },
   sketch: {
     rules: sketchRoomRules,
-    turnSeconds: 63,
+    turnSeconds: 63.6,
     options: (c) => sketchRoomOptions(c.variant, undefined, c.settings?.rounds),
     redact: (state, seat) => redactSketch(state as SketchRoomState, seat),
     humansOnly: true,

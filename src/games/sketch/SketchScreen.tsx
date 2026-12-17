@@ -8,7 +8,7 @@ import { play } from '../../ui/sound';
 import { Countdown, LastTen, PassScreen, RoundBurst } from './RoundFx';
 import { PLAYER_COLOURS } from '../../ui/players';
 import { SketchCanvas, Tools } from './Canvas';
-import { ROUND_MS, ROUND_CHOICES, defaultRounds, canSkipWord, countingDown, drawerEarned, createGame, giveUp, issuedPrompts, markCorrect, nextRound, skipWord, startDrawing, tick, winners, type SketchState, type Stroke } from './rules';
+import { ROUND_MS, canSkipWord, countingDown, drawerEarned, createGame, giveUp, issuedPrompts, markCorrect, matchOver, nextRound, parseSketchMatch, skipWord, startDrawing, tick, winners, type SketchState, type Stroke } from './rules';
 
 /** "Game Boy" → "_ _ _ _   _ _ _" so guessers know the shape of the answer. */
 export function blanks(word: string): string {
@@ -35,7 +35,10 @@ export function SketchScreen({
   rounds?: string;
   onExit: () => void;
 }) {
-  const fresh = (history: string[]) => createGame(profiles.length, words, cryptoRng(), undefined, history, ROUND_CHOICES.includes(Number(rounds) as 10) ? Number(rounds) : defaultRounds(profiles.length));
+  const fresh = (history: string[]) => {
+    const match = parseSketchMatch(rounds, profiles.length);
+    return createGame(profiles.length, words, cryptoRng(), undefined, history, match.rounds, match.targetScore);
+  };
   const [s, setS] = useState<SketchState>(() => fresh(promptHistory.current));
   const [revealed, setRevealed] = useState(false);
   const [skipped, setSkipped] = useState(false);
@@ -61,7 +64,7 @@ export function SketchScreen({
         if (next !== cur) play('timeout', 'sketch');
         return next;
       });
-    }, 200);
+    }, 100);
     return () => clearInterval(id);
   }, [s.phase, s.endsAt]);
 
@@ -100,7 +103,9 @@ export function SketchScreen({
           ‹
         </button>
         <h1 className="sk-title">
-          Sketch It · Round {Math.min(s.round, s.totalRounds)} of {s.totalRounds}
+          {s.targetScore
+            ? `Sketch It · Point Race (First to ${s.targetScore})`
+            : `Sketch It · Round ${Math.min(s.round, s.totalRounds)} of ${s.totalRounds}`}
         </h1>
       </div>
       {s.phase === 'drawing' ? (
@@ -182,7 +187,7 @@ export function SketchScreen({
           </section>
           <div className="sk-canvaswrap">
             <span className="sk-canvaspill">
-              Round {Math.min(s.round, s.totalRounds)} / {s.totalRounds} · Sketch It
+              {s.targetScore ? `Point Race · First to ${s.targetScore}` : `Round ${Math.min(s.round, s.totalRounds)} / ${s.totalRounds}`} · Sketch It
             </span>
             <SketchCanvas strokes={strokes} onStroke={(st) => setStrokes((ss) => [...ss, st])} ink={ink} brush={brush} disabled={counting} />
             {counting && <Countdown msToGo={(s.startedAt ?? now) - now} />}
@@ -246,7 +251,7 @@ export function SketchScreen({
             )}
           </ul>
           <button className="primary sk-passbtn" onClick={next}>
-            {s.round >= s.totalRounds ? 'See final scores' : `Pass the phone to ${profiles[(s.drawer + 1) % profiles.length]!.name} →`}
+            {matchOver(s) ? 'See final scores' : `Pass the phone to ${profiles[(s.drawer + 1) % profiles.length]!.name} →`}
           </button>
         </section>
       )}

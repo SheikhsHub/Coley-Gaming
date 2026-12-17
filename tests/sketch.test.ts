@@ -15,10 +15,15 @@ import {
   tick,
   winners,
   COUNTDOWN_MS,
+  COUNTDOWN_STEP_MS,
+  POINT_RACE_ID,
+  POINT_RACE_TARGET,
   QUICK_BONUS,
   QUICK_MS,
   countingDown,
   drawerEarned,
+  matchOver,
+  parseSketchMatch,
 } from '../src/games/sketch/rules';
 import { CUSTOM_ID, MIX_ID, PACKS, parseCustomWords, wordsFor } from '../src/games/sketch/words';
 
@@ -143,5 +148,30 @@ describe('sketch rounds', () => {
   it('reports ties as shared wins', () => {
     const s = { ...game(), scores: [8, 8, 3] };
     expect(winners(s)).toEqual([0, 1]);
+  });
+  it('runs a full 3-2-1 countdown with 3 visible at the start', () => {
+    expect(COUNTDOWN_MS).toBe(3_600);
+    expect(COUNTDOWN_STEP_MS).toBe(1_200);
+    expect(Math.ceil(COUNTDOWN_MS / COUNTDOWN_STEP_MS)).toBe(3);
+    expect(Math.ceil((COUNTDOWN_STEP_MS * 2) / COUNTDOWN_STEP_MS)).toBe(2);
+    expect(Math.ceil(COUNTDOWN_STEP_MS / COUNTDOWN_STEP_MS)).toBe(1);
+  });
+  it('supports Point Race (First to 100) and ends once a player hits 100 points', () => {
+    expect(parseSketchMatch(POINT_RACE_ID, 2)).toEqual({ targetScore: POINT_RACE_TARGET });
+    let s = createGame(2, WORDS, seededRng(2), undefined, [], undefined, POINT_RACE_TARGET);
+    expect(s.targetScore).toBe(100);
+    // Repeated quick guesses (+15 guesser, +10 drawer) hit 100 in ~8 rounds.
+    let roundsPlayed = 0;
+    while (s.phase !== 'over' && roundsPlayed < 20) {
+      s = startDrawing(s, 0);
+      const guesser = (s.drawer + 1) % s.players;
+      s = markCorrect(s, guesser, COUNTDOWN_MS + 1000);
+      roundsPlayed++;
+      if (Math.max(...s.scores) >= 100) expect(matchOver(s)).toBe(true);
+      s = nextRound(s);
+    }
+    expect(s.phase).toBe('over');
+    expect(Math.max(...s.scores)).toBeGreaterThanOrEqual(100);
+    expect(roundsPlayed).toBeLessThanOrEqual(10);
   });
 });

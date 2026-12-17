@@ -7,6 +7,7 @@ import { recordDailyCompletion } from '../../ui/dailyProgress';
 import { dailyIndex, dailyShareText, dateKey, loadDaily, recordDaily, streakOf } from './daily';
 import { DoubleTakeMark } from './DoubleTakeArt';
 import { GLYPHS } from './glyphs';
+import { glyphForTile } from './wordGlyph';
 import { LEVELS, RH_PUZZLES } from './puzzles';
 import { MAX_ASSUMPTIONS, commit, displayPuzzleId, nextPuzzle, puzzleOf, reshuffle, reveal, revealsLeft, secondMeaning, start, type Progress, type RhState, type Verdict } from './game';
 import './redherring.css';
@@ -221,8 +222,9 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
             {s.order.map((w) => {
               const t = tiles.get(w)!;
               const sel = picked.includes(w);
-              // Only a word you spent a reveal on, and that has two meanings, shows its second one.
+              // Only a word you spent a reveal on, and that has two meanings, flips to its second meaning.
               const second = s.used.includes(w) ? secondMeaning(t) : null;
+              const glyphId = glyphForTile(t, !!second);
               const cls = ['rh-tile', sel ? 'sel' : '', second ? 'revealed' : '', revealing ? 'aimed' : '', sel && shake ? `shake${shake % 2}` : ''].join(' ');
               return (
                 <button
@@ -232,7 +234,7 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
                   aria-pressed={sel}
                   aria-label={`${w}${second ? `, also: ${second.text}` : ''}`}
                 >
-                  <span className="rh-glyph">{second?.glyph ? <Glyph id={second.glyph} /> : null}</span>
+                  <span className="rh-glyph"><Glyph id={glyphId} size={22} /></span>
                   <span className="rh-tw">{w}</span>
                   <span className="rh-sense">{second ? second.text : ''}</span>
                 </button>

@@ -10,7 +10,7 @@
  */
 import type { GameEvent, GameRules, Rng, Seat, Transition } from '../../engine/types';
 import { BRUSHES, INKS } from './Canvas';
-import { COUNTDOWN_MS, ROUND_CHOICES, defaultRounds, canSkipWord, createGame, giveUp, guess, nextRound, skipWord, winners, type SketchState, type Stroke } from './rules';
+import { COUNTDOWN_MS, POINT_RACE_ID, POINT_RACE_TARGET, ROUND_CHOICES, defaultRounds, canSkipWord, createGame, giveUp, guess, nextRound, skipWord, winners, type SketchState, type Stroke } from './rules';
 import { EVERYDAY_ID, MIX_ID, SKETCH_PACKS, sketchPackId, wordsFor } from './words';
 
 /** One pen stroke, or a piece of a long one. Points are x,y pairs in thousandths of the canvas. */
@@ -52,8 +52,10 @@ export type SketchRoomMove =
 export interface SketchRoomOptions {
   pack: string;
   promptHistory?: readonly string[];
-  /** 10, 12 or 15; missing means the default for the player count. */
+  /** 10 or 12; missing means the default for the player count. */
   rounds?: number;
+  /** Point Race mode: first player to reach this score wins. */
+  targetScore?: number;
 }
 
 export const MAX_POINTS = 140;
@@ -67,11 +69,12 @@ const BRUSH_WIDTHS: number[] = BRUSHES.map((b) => b.width);
 export function sketchRoomOptions(variant: string | undefined, promptHistory?: readonly string[], rounds?: string): SketchRoomOptions {
   const pack = sketchPackId(variant);
   const validPack = pack !== undefined && (pack === MIX_ID || SKETCH_PACKS.some((p) => p.id === pack));
+  const isRace = rounds === POINT_RACE_ID;
   const n = Number(rounds);
   return {
     pack: validPack ? pack : EVERYDAY_ID,
     ...(promptHistory ? { promptHistory } : {}),
-    ...((ROUND_CHOICES as readonly number[]).includes(n) ? { rounds: n } : {}),
+    ...(isRace ? { targetScore: POINT_RACE_TARGET } : (ROUND_CHOICES as readonly number[]).includes(n) ? { rounds: n } : {}),
   };
 }
 
@@ -128,7 +131,7 @@ export const sketchRoomRules: GameRules<SketchRoomState, SketchRoomMove, SketchR
 
   setup(players: number, options: SketchRoomOptions, rng: Rng): SketchRoomState {
     const words = wordsFor(sketchRoomOptions(options.pack).pack);
-    const game = createGame(players, words, rng, undefined, options.promptHistory, options.rounds ?? defaultRounds(players));
+    const game = createGame(players, words, rng, undefined, options.promptHistory, options.rounds ?? defaultRounds(players), options.targetScore);
     return { ...game, ...newRound() };
   },
 

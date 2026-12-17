@@ -42,11 +42,14 @@ export function Setup({
   onMode,
   onDaily,
   onEasy,
+  onRules,
 }: {
   /** A solo daily puzzle for this game (Hidden Link). */
   onDaily?: () => void;
   /** Red Herring only: the gentler Hidden Link mode. */
   onEasy?: () => void;
+  /** Opens the rules sheet directly from the pre-game lobby. */
+  onRules?: () => void;
   game: GameInfo;
   /** Switch to another mode of the same lobby game (Think Twice: trick questions, riddles, tug of war). */
   onMode?: (game: GameInfo) => void;
@@ -75,7 +78,6 @@ export function Setup({
   const host = modeHost(game);
   const shownVariants = variantsFor(game, count);
   const chosen = shownVariants.some((v) => v.id === variant) ? variant : shownVariants[0]?.id;
-  const noCheckersGuide = game.id === 'checkers';
   const variantTitle = game.variantLabel ?? 'Rules';
   const useVariantDropdown = shownVariants.length > DROPDOWN_THRESHOLD;
   const needWords = !!game.wordsInputVariant && chosen === game.wordsInputVariant;
@@ -109,13 +111,19 @@ export function Setup({
     setProfiles((ps) => ps.map((p, j) => (j === i ? { ...p, ...patch } : p)));
 
   return (
-    <main className={`setup ${game.theme}`} data-checkers-guide={noCheckersGuide ? 'off' : undefined}>
+    <main className={`setup ${game.theme}`}>
       <div className="setup-bar">
         <button className="ghost" aria-label="Back to games" onClick={onBack}>
           ← Games
         </button>
         <h1>{host.name}</h1>
       </div>
+
+      {onRules && (
+        <button type="button" className="howto setup-rules-cta" onClick={onRules}>
+          <span aria-hidden>📖</span> Rules <span className="howto-sub">How to play {host.name}</span>
+        </button>
+      )}
 
       {onEasy && (
         <button className="howto" onClick={onEasy}>
@@ -142,9 +150,9 @@ export function Setup({
         </fieldset>
       )}
 
-      {onTutorial && !noCheckersGuide && (
+      {onTutorial && (
         <button className="howto" onClick={onTutorial}>
-          <span aria-hidden>🎓</span> How to play <span className="howto-sub">Short guided practice</span>
+          <span aria-hidden>🎓</span> Guided practice <span className="howto-sub">Short interactive walkthrough</span>
         </button>
       )}
 

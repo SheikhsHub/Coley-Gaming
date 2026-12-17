@@ -40,6 +40,8 @@ async function tiedRoom() {
   const seats = ['remote', 'remote'] as const;
   const v = await call('p0', { action: 'create', config: { game: 'war', seats: [...seats], profiles: seats.map((_, i) => defaultProfile(i)), timerOn: false }, name: 'Tester A' });
   await call('p1', { action: 'join', code: v.code, name: 'Tester B' });
+  await call('p0', { action: 'ready', code: v.code, ready: true });
+  await call('p1', { action: 'ready', code: v.code, ready: true });
   let s = await call('p0', { action: 'start', code: v.code });
   s = await call('p0', { action: 'move', code: v.code, version: s.version, move: { kind: 'flip' } });
   await call('p1', { action: 'move', code: v.code, version: s.version, move: { kind: 'flip' } });

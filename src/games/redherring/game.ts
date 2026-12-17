@@ -84,17 +84,21 @@ export function commit(s: RhState, words: string[]): { state: RhState; verdict: 
 /** A word has two meanings when its tile carries a second one. */
 export const secondMeaning = (t: RhTile): { text: string; glyph: string | null } | null => (t.s?.[1] ? { text: t.s[1], glyph: t.g?.[1] ?? null } : null);
 
-/** Reveals allowed per game by tier: 1 Apprentice, 2 Tactician, 3 Grandmaster. */
+/** Reveals unlock after the first Link (combo) is solved. */
+export const revealsUnlocked = (solvedCount: number): boolean => solvedCount >= 1;
+/** Reveals allowed per game by tier once unlocked: 1 Apprentice, 2 Tactician, 3 Grandmaster. */
 export const revealsForLevel = (level: RhPuzzle['level']): number => level;
-export const revealsLeftForLevel = (level: RhPuzzle['level'], spent: number): number => Math.max(0, revealsForLevel(level) - spent);
-export const revealsLeft = (s: Pick<RhState, 'p' | 'used'>): number => revealsLeftForLevel(puzzleOf(s).level, s.used.length);
+export const revealsLeftForLevel = (level: RhPuzzle['level'], spent: number, solvedCount = 1): number =>
+  revealsUnlocked(solvedCount) ? Math.max(0, revealsForLevel(level) - spent) : 0;
+export const revealsLeft = (s: Pick<RhState, 'p' | 'used' | 'found'>): number =>
+  revealsLeftForLevel(puzzleOf(s).level, s.used.length, s.found);
 
 /**
  * Spends one reveal on one word. Only that word's own tile ever changes: a word with two
  * meanings flips, any other stays as it is. Nothing else on the board is marked.
  */
 export function reveal(s: RhState, word: string): { state: RhState; flipped: boolean } | null {
-  if (s.status !== 'playing' || revealsLeft(s) < 1 || !s.order.includes(word) || s.used.includes(word)) return null;
+  if (s.status !== 'playing' || !revealsUnlocked(s.found) || revealsLeft(s) < 1 || !s.order.includes(word) || s.used.includes(word)) return null;
   const tile = puzzleOf(s).tiles.find((t) => t.w === word);
   return { state: { ...s, used: [...s.used, word] }, flipped: !!tile && !!secondMeaning(tile) };
 }

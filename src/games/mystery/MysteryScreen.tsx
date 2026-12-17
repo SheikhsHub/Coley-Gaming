@@ -7,6 +7,7 @@ import type { SoundName } from '../../ui/sound';
 import { useGame, type OnlineHandle } from '../../online/useGame';
 import { TRAIT_CATS, TRAIT_ICON, caseById, type TraitCat } from './cases';
 import { ABSTAIN, MAX_STATEMENT, NOT_VOTED, PLACES, isBad, silenceFrom, mysteryRules, type Card, type MysteryOptions, type MysteryState, type Role } from './rules';
+import { formatVoiceLabel, rankNarratorVoices, speakNaturally } from './voice';
 
 export function soundFor(e: GameEvent): SoundName | null {
   switch (e.kind) {
@@ -626,19 +627,57 @@ export function casePages(intro: string, facts: [string, string][]): { head: str
 
 function ReadAloud({ title, pages, onClose }: { title: string; pages: { head: string; text: string }[]; onClose: () => void }) {
   const [i, setI] = useState(0);
-  const [voice, setVoice] = useState(false);
+  const [autoRead, setAutoRead] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [voiceUri, setVoiceUri] = useState<string>('');
+  const stopRef = useRef<(() => void) | null>(null);
   const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
   const page = pages[i]!;
+
   useEffect(() => {
-    if (!voice || !canSpeak) return;
-    const say = new SpeechSynthesisUtterance(page.text);
-    say.rate = 0.92;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(say);
-    return () => window.speechSynthesis.cancel();
-  }, [voice, i, page.text, canSpeak]);
-  const close = () => { if (canSpeak) window.speechSynthesis.cancel(); onClose(); };
+    if (!canSpeak) return;
+    const loadVoices = () => {
+      const ranked = rankNarratorVoices(window.speechSynthesis.getVoices()).slice(0, 8);
+      setVoices(ranked);
+      setVoiceUri((cur) => (cur && ranked.some((v) => v.voiceURI === cur) ? cur : ranked[0]?.voiceURI ?? ''));
+    };
+    loadVoices();
+    window.speechSynthesis.addEventListener?.('voiceschanged', loadVoices);
+    return () => window.speechSynthesis.removeEventListener?.('voiceschanged', loadVoices);
+  }, [canSpeak]);
+
+  const activeVoice = useMemo(
+    () => voices.find((v) => v.voiceURI === voiceUri) ?? voices[0] ?? null,
+    [voices, voiceUri],
+  );
+
+  const stopSpeech = () => {
+    stopRef.current?.();
+    stopRef.current = null;
+    setSpeaking(false);
+  };
+
+  const playPage = (selectedVoice: SpeechSynthesisVoice | null = activeVoice) => {
+    if (!canSpeak) return;
+    stopSpeech();
+    stopRef.current = speakNaturally(page.text, selectedVoice, setSpeaking);
+  };
+
+  useEffect(() => {
+    stopSpeech();
+    if (!autoRead || !canSpeak) return;
+    stopRef.current = speakNaturally(page.text, activeVoice, setSpeaking);
+    return () => stopSpeech();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoRead, i, page.text, activeVoice, canSpeak]);
+
+  const close = () => {
+    stopSpeech();
+    onClose();
+  };
   const last = i === pages.length - 1;
+
   return (
     <div className="mx-readaloud" role="dialog" aria-modal="true" aria-label={`Case file: ${title}`}>
       <div className="mx-ra-top">
@@ -656,10 +695,38 @@ function ReadAloud({ title, pages, onClose }: { title: string; pages: { head: st
         {last ? <button className="primary" onClick={close}>Start the night</button> : <button className="primary" onClick={() => setI(i + 1)}>Next</button>}
       </div>
       {canSpeak && (
-        <label className="toggle mx-ra-voice">
-          <input type="checkbox" checked={voice} onChange={(e) => setVoice(e.target.checked)} />
-          Let the phone read it
-        </label>
+        <div className="mx-ra-narrator">
+          <button
+            type="button"
+            className={`mx-ra-listen${speaking ? ' is-speaking' : ''}`}
+            onClick={() => (speaking ? stopSpeech() : playPage())}
+          >
+            {speaking ? '⏹ Stop reading' : '▶ Listen aloud'}
+          </button>
+          {voices.length > 0 && (
+            <select
+              className="mx-ra-voice-select"
+              aria-label="Narrator voice"
+              value={voiceUri}
+              onChange={(e) => {
+                const nextUri = e.target.value;
+                setVoiceUri(nextUri);
+                const nextVoice = voices.find((v) => v.voiceURI === nextUri) ?? null;
+                if (speaking) playPage(nextVoice);
+              }}
+            >
+              {voices.map((v) => (
+                <option key={v.voiceURI} value={v.voiceURI}>
+                  {formatVoiceLabel(v)}
+                </option>
+              ))}
+            </select>
+          )}
+          <label className="toggle mx-ra-voice">
+            <input type="checkbox" checked={autoRead} onChange={(e) => setAutoRead(e.target.checked)} />
+            Auto-read pages
+          </label>
+        </div>
       )}
     </div>
   );

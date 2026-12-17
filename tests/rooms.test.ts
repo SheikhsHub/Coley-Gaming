@@ -18,7 +18,14 @@ function setup() {
   const store = memoryStore();
   const clock = { advance: (ms: number) => (t += ms) };
   const svc = createRoomService(store, { now: () => t, rng: seededRng(7) });
-  return { store, svc, clock };
+  const readyAll = async (code: string) => {
+    const room = store.rooms.get(code.toUpperCase());
+    if (!room) return;
+    for (const m of room.members) {
+      if (m.seat < 100 && !m.ready) ok(await svc.handle(m.userId, { action: 'ready', code: room.code, ready: true }));
+    }
+  };
+  return { store, svc, clock, readyAll };
 }
 
 const ok = (r: RoomResponse): SeatView => {
@@ -32,7 +39,7 @@ function config(game: RoomConfig['game'], seats: RoomConfig['seats'], extra: Par
 
 describe('online rooms', () => {
   it('shares a lobby token change and carries it into the selected game', async () => {
-    const { svc } = setup();
+    const { svc, readyAll } = setup();
     const { code } = ok(await svc.handle('host', { action: 'open', name: 'Maya' }));
     await svc.handle('guest', { action: 'join', code, name: 'Devon' });
     const change = { action: 'identity', code, icon: 'crown', colour: 'heather' } as const;
@@ -44,6 +51,7 @@ describe('online rooms', () => {
     expect(await svc.handle('guest', { ...change, colour: 'pink' })).toMatchObject({ ok: false });
     const switched = ok(await svc.handle('host', { action: 'switch', code, config: { game: 'checkers' } }));
     expect(switched.config.profiles[1]).toEqual(guest.config.profiles[1]);
+    await readyAll(code);
     ok(await svc.handle('host', { action: 'start', code }));
     expect(await svc.handle('guest', { ...change, icon: 'controller' })).toMatchObject({ ok: false });
   });
@@ -73,12 +81,13 @@ describe('online rooms', () => {
   });
 
   it('only the host starts, and only once everyone has joined', async () => {
-    const { svc } = setup();
+    const { svc, readyAll } = setup();
     const v = ok(await svc.handle('host', { action: 'create', config: config('go', ['remote', 'remote'], { variant: '9' }), name: 'A' }));
     expect(await svc.handle('host', { action: 'start', code: v.code })).toMatchObject({ ok: false, error: expect.stringContaining('Waiting') });
     ok(await svc.handle('g', { action: 'join', code: v.code, name: 'B' }));
     expect(await svc.handle('stranger', { action: 'start', code: v.code })).toMatchObject({ ok: false });
     expect(await svc.handle('g', { action: 'start', code: v.code })).toMatchObject({ ok: false, error: 'Only the host can start the game.' });
+    await readyAll(v.code);
     const s = ok(await svc.handle('host', { action: 'start', code: v.code }));
     // A second Start (or a guest's, once running) changes nothing.
     expect(ok(await svc.handle('g', { action: 'start', code: v.code })).version).toBe(s.version);
@@ -91,9 +100,10 @@ describe('online rooms', () => {
   });
 
   it('goes back to the room lobby and switches game with the same people', async () => {
-    const { svc } = setup();
+    const { svc, readyAll } = setup();
     const v = ok(await svc.handle('h', { action: 'create', config: config('spades', ['remote', 'simple', 'remote', 'simple']), name: 'Jordan' }));
     ok(await svc.handle('g', { action: 'join', code: v.code, name: 'Bev' }));
+    await readyAll(v.code);
     ok(await svc.handle('h', { action: 'start', code: v.code }));
     expect(await svc.handle('g', { action: 'switch', code: v.code, config: { game: 'morris' } })).toMatchObject({ ok: false, error: expect.stringContaining('lobby') });
     expect(await svc.handle('x', { action: 'lobby', code: v.code })).toMatchObject({ ok: false });
@@ -118,6 +128,7 @@ describe('online rooms', () => {
     expect(late.seat).toBe(2);
     expect(late.config.seats).toEqual(['remote', 'remote', 'remote']);
     expect(new Set(late.config.profiles.map((p) => p.icon)).size).toBe(3);
+    await readyAll(v.code);
     const s = ok(await svc.handle('h', { action: 'start', code: v.code }));
     expect(s.phase).toBe('playing');
     // Spades needs 4: computers fill the empty seat; a newcomer later takes a computer's place.
@@ -139,9 +150,10 @@ describe('online rooms', () => {
   });
 
   it('keeps a Checkers Huff and its timer in sync across a Kitchen Table room', async () => {
-    const { svc, clock } = setup();
+    const { svc, clock, readyAll } = setup();
     const { code } = ok(await svc.handle('host', { action: 'create', config: config('checkers', ['remote', 'remote'], { variant: 'kitchen' }), name: 'Host' }));
     ok(await svc.handle('guest', { action: 'join', code, name: 'Guest' }));
+    await readyAll(code);
     let view = ok(await svc.handle('host', { action: 'start', code }));
     expect(view.game).toMatchObject({ variant: 'kitchen', phase: 'play' });
     const play = async (user: string, from: number, to: number) => {
@@ -168,6 +180,8 @@ describe('online rooms', () => {
     let view = ok(await svc.handle('h', { action: 'create', config: config('ludi', ['remote', 'remote']), name: 'Host' }));
     const { code } = view;
     ok(await svc.handle('g', { action: 'join', code, name: 'Guest' }));
+    ok(await svc.handle('h', { action: 'ready', code, ready: true }));
+    ok(await svc.handle('g', { action: 'ready', code, ready: true }));
     view = ok(await svc.handle('h', { action: 'start', code }));
     view = ok(await svc.handle('h', { action: 'move', code, version: view.version, move: { kind: 'roll' } }));
     view = ok(await svc.handle('h', { action: 'move', code, version: view.version, move: { kind: 'move', piece: 0 } }));
@@ -181,10 +195,11 @@ describe('online rooms', () => {
   });
 
   it('holds an eight-seat Stash roll in place until its owner distributes the dice', async () => {
-    const { svc, clock } = setup();
+    const { svc, clock, readyAll } = setup();
     const { code } = ok(await svc.handle('h', { action: 'open', name: 'Host' }));
     for (let i = 1; i < 8; i++) ok(await svc.handle(`guest${i}`, { action: 'join', code, name: `Guest ${i}` }));
     ok(await svc.handle('h', { action: 'switch', code, config: { game: 'stash' } }));
+    await readyAll(code);
     const start = ok(await svc.handle('h', { action: 'start', code }));
     expect(start.config.timerOn).toBe(false);
     const rolled = ok(await svc.handle('h', { action: 'move', code, version: start.version, move: 'roll' }));
@@ -206,9 +221,10 @@ describe('online rooms', () => {
   });
 
   it('applies moves only for the seat whose turn it is, with version checks', async () => {
-    const { svc } = setup();
+    const { svc, readyAll } = setup();
     const v = ok(await svc.handle('h', { action: 'create', config: config('ultimate-ttt', ['remote', 'remote']), name: 'A' }));
     ok(await svc.handle('g', { action: 'join', code: v.code, name: 'B' }));
+    await readyAll(v.code);
     let s = ok(await svc.handle('h', { action: 'start', code: v.code }));
     expect(await svc.handle('g', { action: 'move', code: v.code, version: s.version, move: 0 })).toMatchObject({ ok: false, error: expect.stringContaining('not your turn') });
     expect(await svc.handle('h', { action: 'move', code: v.code, version: s.version - 1, move: 0 })).toEqual({ ok: false, error: 'stale' });
@@ -219,9 +235,10 @@ describe('online rooms', () => {
   });
 
   it('never sends hidden mines, traps, other hands or the deal seed to a browser', async () => {
-    const { svc, store } = setup();
+    const { svc, store, readyAll } = setup();
     // Ultimate Tic Tac Toe mines.
     const u = ok(await svc.handle('h', { action: 'create', config: config('ultimate-ttt', ['remote', 'simple']), name: 'A' }));
+    await readyAll(u.code);
     const us = ok(await svc.handle('h', { action: 'start', code: u.code }));
     const full = store.rooms.get(u.code)!.session!.game as UtttState;
     expect(full.mines.length).toBeGreaterThan(0);
@@ -234,6 +251,7 @@ describe('online rooms', () => {
     // Modern Checkers mines: each player sees only their own.
     const c = ok(await svc.handle('h', { action: 'create', config: config('checkers', ['remote', 'remote'], { variant: 'modern' }), name: 'A' }));
     ok(await svc.handle('g', { action: 'join', code: c.code, name: 'B' }));
+    await readyAll(c.code);
     const cs = ok(await svc.handle('h', { action: 'start', code: c.code }));
     expect((cs.game as CheckersState).phase).toBe('plant');
     // Both plant at once: neither move is turned down as stale.
@@ -250,6 +268,7 @@ describe('online rooms', () => {
     // Spades hands and seed.
     const sp = ok(await svc.handle('h', { action: 'create', config: config('spades', ['remote', 'remote', 'simple', 'simple']), name: 'A' }));
     ok(await svc.handle('g', { action: 'join', code: sp.code, name: 'B' }));
+    await readyAll(sp.code);
     ok(await svc.handle('h', { action: 'start', code: sp.code }));
     const real = store.rooms.get(sp.code)!.session!.game as SpadesState;
     for (const seat of [0, 1, 2, 3]) {
@@ -270,8 +289,9 @@ describe('online rooms', () => {
   });
 
   it('reveals the mine map and secret only when the game is over', async () => {
-    const { svc, clock } = setup();
+    const { svc, clock, readyAll } = setup();
     const v = ok(await svc.handle('h', { action: 'create', config: config('ultimate-ttt', ['remote', 'challenging']), name: 'A' }));
+    await readyAll(v.code);
     let s = ok(await svc.handle('h', { action: 'start', code: v.code }));
     const ttt = ONLINE_GAMES['ultimate-ttt'].rules;
     for (let n = 0; n < 400 && s.phase === 'playing'; n++) {
@@ -288,9 +308,10 @@ describe('online rooms', () => {
   });
 
   it('times out a player only after the deadline, and pauses after a Spades trick', async () => {
-    const { svc, clock } = setup();
+    const { svc, clock, readyAll } = setup();
     const v = ok(await svc.handle('h', { action: 'create', config: config('morris', ['remote', 'remote']), name: 'A' }));
     ok(await svc.handle('g', { action: 'join', code: v.code, name: 'B' }));
+    await readyAll(v.code);
     const s = ok(await svc.handle('h', { action: 'start', code: v.code }));
     clock.advance(10_000);
     expect(ok(await svc.handle('g', { action: 'tick', code: v.code })).version).toBe(s.version);
@@ -301,6 +322,7 @@ describe('online rooms', () => {
 
     // Spades: everyone remote except one computer; play until a trick ends.
     const sp = ok(await svc.handle('h', { action: 'create', config: config('spades', ['remote', 'simple', 'simple', 'simple']), name: 'A' }));
+    await readyAll(sp.code);
     let x = ok(await svc.handle('h', { action: 'start', code: sp.code }));
     const rules = ONLINE_GAMES.spades.rules;
     for (let n = 0; n < 60; n++) {
@@ -325,11 +347,12 @@ describe('online rooms', () => {
   it('plays a full game of every online game with computers through JSON storage', async () => {
     for (const game of Object.keys(ONLINE_GAMES) as OnlineGameId[]) {
       if (ONLINE_GAMES[game].humansOnly) continue;
-      const { svc, clock } = setup();
+      const { svc, clock, readyAll } = setup();
       const rules = ONLINE_GAMES[game].rules;
       const n = game === 'spades' ? 4 : game === 'imposter' ? 3 : game === 'mystery' ? 4 : game === 'gofish' ? 3 : game === 'dominoes' ? 4 : game === 'ludi' || game === 'stash' ? 3 : 2;
       const seats: RoomConfig['seats'] = ['remote', ...Array.from({ length: n - 1 }, () => 'simple' as const)];
       const v = ok(await svc.handle('h', { action: 'create', config: config(game, seats, { settings: { target: '300' } }), name: 'A' }));
+      await readyAll(v.code);
       let s = ok(await svc.handle('h', { action: 'start', code: v.code }));
       for (let i = 0; i < 20000 && s.phase === 'playing'; i++) {
         clock.advance(10_000);
@@ -351,9 +374,10 @@ describe('online rooms', () => {
   }, 60_000);
 
   it('Go Fish: each phone sees only its own hand; the pond is card backs', async () => {
-    const { svc } = setup();
+    const { svc, readyAll } = setup();
     const v = ok(await svc.handle('a', { action: 'create', config: config('gofish', ['remote', 'remote']), name: 'A' }));
     ok(await svc.handle('b', { action: 'join', code: v.code, name: 'B' }));
+    await readyAll(v.code);
     ok(await svc.handle('a', { action: 'start', code: v.code }));
     const [va, vb] = await Promise.all(['a', 'b'].map(async (id) => ok(await svc.handle(id, { action: 'join', code: v.code, name: id }))));
     const ga = va!.game as GoFishState;
@@ -365,10 +389,11 @@ describe('online rooms', () => {
   });
 
   it('keeps the Imposter word and role on the server: each seat sees only its own secret', async () => {
-    const { svc } = setup();
+    const { svc, readyAll } = setup();
     const v = ok(await svc.handle('a', { action: 'create', config: config('imposter', ['remote', 'remote', 'remote']), name: 'A' }));
     ok(await svc.handle('b', { action: 'join', code: v.code, name: 'B' }));
     ok(await svc.handle('c', { action: 'join', code: v.code, name: 'C' }));
+    await readyAll(v.code);
     let s = ok(await svc.handle('a', { action: 'start', code: v.code }));
     const who = ['a', 'b', 'c'];
     const chars = ['cubist', 'splatter', 'dots'];
@@ -415,10 +440,11 @@ describe('online rooms', () => {
   });
 
   it('keeps Murder Mystery roles, unsearched evidence, other hands and planted clues on the server', async () => {
-    const { svc } = setup();
+    const { svc, readyAll } = setup();
     const ids = ['a', 'b', 'c', 'd'];
     const v = ok(await svc.handle('a', { action: 'create', config: config('mystery', ['remote', 'remote', 'remote', 'remote']), name: 'A' }));
     for (const id of ids.slice(1)) ok(await svc.handle(id, { action: 'join', code: v.code, name: id }));
+    await readyAll(v.code);
     let cur = ok(await svc.handle('a', { action: 'start', code: v.code }));
     // Whoever moves first searches the crime scene.
     const first = cur.turnSeat!;
@@ -439,7 +465,7 @@ describe('online rooms', () => {
   });
 
   it('Sketch It carries its private prompt history over rematches, lobby return and pack changes', async () => {
-    const { svc } = setup();
+    const { svc, readyAll } = setup();
     const { code } = ok(await svc.handle('host', { action: 'create', name: 'Host', config: config('sketch', ['remote', 'remote'], { variant: 'everyday', timerOn: false }) }));
     ok(await svc.handle('guest', { action: 'join', code, name: 'Guest' }));
     const seen = new Set<string>();
@@ -463,6 +489,7 @@ describe('online rooms', () => {
         ok(await svc.handle('host', { action: 'lobby', code }));
         ok(await svc.handle('host', { action: 'switch', code, config: { game: 'sketch', variant: 'mix' } }));
       }
+      await readyAll(code);
       let state = ok(await svc.handle('host', { action: 'start', code }));
       while (state.phase !== 'over') {
         const drawer = await inspect(state);
@@ -480,12 +507,13 @@ describe('online rooms', () => {
   });
 
   it('Sketch It: the word stays with the drawer, guessers play at once, and strokes keep the clock', async () => {
-    const { svc, clock } = setup();
+    const { svc, clock, readyAll } = setup();
     const who = ['a', 'b', 'c'];
     expect(await svc.handle('a', { action: 'create', config: config('sketch', ['remote', 'simple']), name: 'A' })).toMatchObject({ ok: false });
     const v = ok(await svc.handle('a', { action: 'create', config: config('sketch', ['remote', 'remote', 'remote'], { variant: 'cookout' }), name: 'A' }));
     ok(await svc.handle('b', { action: 'join', code: v.code, name: 'B' }));
     ok(await svc.handle('c', { action: 'join', code: v.code, name: 'C' }));
+    await readyAll(v.code);
     let s = ok(await svc.handle('a', { action: 'start', code: v.code }));
     const look = async (id: string) => ok(await svc.handle(id, { action: 'view', code: v.code }));
     const drawerSeat = (s.game as SketchRoomState).drawer;
@@ -558,10 +586,11 @@ describe('leaving a room', () => {
   });
 
   it('mid-game, sends everyone back to the room and keeps the game seated', async () => {
-    const { svc } = setup();
+    const { svc, readyAll } = setup();
     const v = ok(await svc.handle('a', { action: 'create', config: config('ludi', ['remote', 'remote', 'remote']), name: 'A' }));
     ok(await svc.handle('b', { action: 'join', code: v.code, name: 'B' }));
     ok(await svc.handle('c', { action: 'join', code: v.code, name: 'C' }));
+    await readyAll(v.code);
     ok(await svc.handle('a', { action: 'start', code: v.code }));
     ok(await svc.handle('b', { action: 'leave', code: v.code }));
     const a = ok(await svc.handle('a', { action: 'view', code: v.code }));
@@ -569,6 +598,7 @@ describe('leaving a room', () => {
     expect(a.config.game).toBe('ludi');
     expect(a.members.map((m) => m.name)).toEqual(['A', 'C']);
     expect(a.departed?.at(-1)?.name).toBe('B');
+    await readyAll(v.code);
     ok(await svc.handle('a', { action: 'start', code: v.code }));
   });
 

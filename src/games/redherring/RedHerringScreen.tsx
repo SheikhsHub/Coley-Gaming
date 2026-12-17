@@ -131,9 +131,11 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
 
   const onCommit = () => {
     if (picked.length !== 4 || over) return;
+    const wasLocked = s.found < 1;
     const { state, verdict } = commit(s, picked);
     setS(state);
-    setBanner(say(verdict));
+    const msg = say(verdict);
+    setBanner(verdict.kind === 'link' && wasLocked && msg ? { ...msg, text: `${msg.text} · Reveal unlocked!` } : msg);
     if (verdict.kind === 'link') {
       play(state.status === 'won' ? 'win' : 'good', 'redherring');
       haptic(state.status === 'won' ? 'win' : 'success');
@@ -194,7 +196,9 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
               ))}
             </span>
           </span>
-          <span className={`rh-status ${reveals > 0 ? 'on' : ''}`}>Reveals left: {reveals}</span>
+          <span className={`rh-status ${reveals > 0 ? 'on' : ''}`}>
+            {s.found < 1 ? 'Solve 1st Link for Reveal' : `Reveals left: ${reveals}`}
+          </span>
         </div>
 
         <div className={`rh-banner ${banner ? `show ${banner.tone}` : ''}`} role="status" aria-live="polite">
@@ -248,14 +252,23 @@ export function RedHerringScreen({ onExit, daily }: { onExit: () => void; daily?
             <button className="rh-btn" onClick={() => { play('move', 'redherring'); setS(reshuffle(s, Math.random)); }}>
               Shuffle
             </button>
-            <button className={`rh-btn ${revealing ? 'armed' : ''}`} aria-pressed={revealing} disabled={reveals < 1 && !revealing} onClick={() => { setRevealing((r) => !r); setBanner(revealing ? null : { tone: 'info', title: 'Reveal', text: 'Tap a word to check for a second meaning.' }); }}>
-              Reveal <span className="rh-count">{reveals}</span>
-            </button>
             <button className="rh-btn" disabled={!picked.length} onClick={() => setPicked([])}>
               Deselect
             </button>
+            <button
+              className={`rh-btn ${revealing ? 'armed' : ''}`}
+              aria-pressed={revealing}
+              disabled={reveals < 1 && !revealing}
+              title={s.found < 1 ? 'Solve your first Link to unlock Reveal' : undefined}
+              onClick={() => {
+                setRevealing((r) => !r);
+                setBanner(revealing ? null : { tone: 'info', title: 'Reveal', text: 'Tap a word to check for a second meaning.' });
+              }}
+            >
+              Reveal <span className="rh-count">{s.found < 1 ? '🔒' : reveals}</span>
+            </button>
             <button className="rh-btn rh-primary" disabled={picked.length !== 4} onClick={onCommit}>
-              Commit Link <span className="rh-count">{picked.length}/4</span>
+              Verify <span className="rh-count">{picked.length}/4</span>
             </button>
           </div>
         ) : (

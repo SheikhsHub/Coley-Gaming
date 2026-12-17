@@ -104,29 +104,45 @@ describe('Red Herring play', () => {
     expect(() => commit(s, wrong[0]!)).toThrow();
   });
 
-  it('grants 1 reveal in Apprentice, 2 in Tactician, and 3 in Grandmaster; a flip marks only the tapped word', () => {
+  it('unlocks 1 reveal in Apprentice, 2 in Tactician, and 3 in Grandmaster after the first Link is solved', () => {
     const appIdx = RH_PUZZLES.findIndex((p) => p.level === 1);
     const tacIdx = RH_PUZZLES.findIndex((p) => p.level === 2);
     const gmIdx = RH_PUZZLES.findIndex((p) => p.level === 3);
-    expect(revealsLeft(start(appIdx, () => 0.5))).toBe(1);
-    expect(revealsLeft(start(tacIdx, () => 0.5))).toBe(2);
-    expect(revealsLeft(start(gmIdx, () => 0.5))).toBe(3);
 
-    // Apprentice (RH-001): 1 reveal; plain word uses it up without flipping.
-    const appState = start(0, () => 0.5);
-    expect(revealsLeft(appState)).toBe(1);
-    const plain = reveal(appState, 'IBIS')!;
+    // Locked before the first combo (Link) is solved.
+    const appStart = start(appIdx, () => 0.5);
+    const tacStart = start(tacIdx, () => 0.5);
+    const gmStart = start(gmIdx, () => 0.5);
+    expect(revealsLeft(appStart)).toBe(0);
+    expect(revealsLeft(tacStart)).toBe(0);
+    expect(revealsLeft(gmStart)).toBe(0);
+    expect(reveal(appStart, appStart.order[0]!)).toBeNull();
+
+    // Solve the first Link in each tier to earn that tier's reveals.
+    const appAfter1 = commit(appStart, RH_PUZZLES[appIdx]!.links[0]!.words).state;
+    const tacAfter1 = commit(tacStart, RH_PUZZLES[tacIdx]!.links[0]!.words).state;
+    const gmAfter1 = commit(gmStart, RH_PUZZLES[gmIdx]!.links[0]!.words).state;
+    expect(revealsLeft(appAfter1)).toBe(1);
+    expect(revealsLeft(tacAfter1)).toBe(2);
+    expect(revealsLeft(gmAfter1)).toBe(3);
+
+    // Apprentice: 1 reveal after Link 0; plain remaining word uses it up without flipping.
+    const plainWord = RH_PUZZLES[appIdx]!.tiles.find((t) => !t.s && appAfter1.order.includes(t.w))!.w;
+    const plain = reveal(appAfter1, plainWord)!;
     expect(plain.flipped).toBe(false);
     expect(revealsLeft(plain.state)).toBe(0);
-    expect(plain.state.used).toEqual(['IBIS']);
-    expect(plain.state.order).toEqual(appState.order);
-    expect(reveal(plain.state, 'CRANE')).toBeNull();
+    expect(plain.state.used).toEqual([plainWord]);
+    expect(plain.state.order).toEqual(appAfter1.order);
+    expect(reveal(plain.state, plain.state.order.find((w) => w !== plainWord)!)).toBeNull();
 
-    // Tactician (2 reveals): a two-meaning word flips, and the same word cannot be spent on twice.
+    // Tactician (2 reveals): solve a link that leaves a two-meaning anchor on the board, then flip it.
     const tacPuzzle = RH_PUZZLES[tacIdx]!;
-    const anchor = tacPuzzle.tiles.find((t) => t.s?.[1])!.w;
-    const tacState = start(tacIdx, () => 0.5);
-    const two = reveal(tacState, anchor)!;
+    const tacLinkWithRemainingAnchor = tacPuzzle.links.find((l) =>
+      tacPuzzle.tiles.some((t) => t.s?.[1] && !l.words.includes(t.w)),
+    )!;
+    const tacSolved1 = commit(tacStart, tacLinkWithRemainingAnchor.words).state;
+    const anchor = tacPuzzle.tiles.find((t) => t.s?.[1] && tacSolved1.order.includes(t.w))!.w;
+    const two = reveal(tacSolved1, anchor)!;
     expect(two.flipped).toBe(true);
     expect(two.state.used).toEqual([anchor]);
     expect(revealsLeft(two.state)).toBe(1);

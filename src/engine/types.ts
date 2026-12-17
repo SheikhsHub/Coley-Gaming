@@ -84,7 +84,7 @@ export interface GameRules<S, M, O = Record<string, never>> {
    * from the game's own time bank. When given, the turn is always timed,
    * whatever the timer switch says.
    */
-  turnMs?(state: S): number;
+  turnMs?(state: S): number | undefined;
 
   /** Next absolute expiry when the game owns independent player clocks. */
   nextDeadline?(state: S): number | null;

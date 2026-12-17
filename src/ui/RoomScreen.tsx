@@ -11,12 +11,12 @@ import { checkersVariant } from '../games/checkers/rules';
 import { fourVariant } from '../games/four/rules';
 import { sketchPackId } from '../games/sketch/words';
 import { DROPDOWN_THRESHOLD, OptionDropdown } from './OptionDropdown';
-import { bingoDaub, bingoPattern, linkPuzzles, crossPuzzle, redHerringLevel, riddleCount, riddleLevel, thinkCount, dominoTarget, hangmanRounds, clockRounds, clockBank, clockPack, tugLimit, tugLevel, tugKinds, isOnlineGame, imposterOptions, mysteryOptions, spadesSettings } from '../games/options';
+import { bingoDaub, bingoPattern, linkPuzzles, crossMode, crossPuzzle, redHerringLevel, riddleCount, riddleLevel, thinkCount, dominoTarget, hangmanRounds, clockRounds, clockBank, clockPack, tugLimit, tugLevel, tugKinds, isOnlineGame, imposterOptions, mysteryOptions, spadesSettings } from '../games/options';
 import { warLength } from '../games/war/rules';
 import type { BoardSize } from '../games/go/rules';
 import { roomCall } from '../online/client';
 import { LockInSheet, StatsSheet } from './Stats';
-import { CODE_RE, OPEN_ROOM_MAX, isOpenRoom, isTableSeat, type OnlineGameId, type RoomConfig, type SeatView } from '../online/protocol';
+import { CODE_RE, OPEN_ROOM_MAX, PAUSE_BANK_MS, isOpenRoom, isTableSeat, type OnlineGameId, type RoomConfig, type SeatView } from '../online/protocol';
 import { seatControllers, useRoomView, type OnlineHandle } from '../online/useOnlineGame';
 import { DashRoomScreen, StashScreen, FiveDiceScreen, GameLoader, UtttScreen, CheckersScreen, ImposterScreen, MysteryScreen, SketchRoomScreen, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, LowBatteryRoomScreen, MemoryVaultRoomScreen, GrammarRoomScreen, HiddenLinkScreen, CrossWordsScreen, RedHerringTableScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, GoScreen, CorneredScreen, SpadesScreen } from './screens';
 import { colourHex, defaultProfile } from './players';
@@ -25,6 +25,8 @@ import type { AiLevel } from '../engine/types';
 import { ComputerOptions, computerLabel } from './ComputerOptions';
 import { BrandLockup, BrandMark, rollCallHeads } from './Logo';
 import { IdentityPicker, type Identity } from './IdentityPicker';
+import { PauseOverlay, formatPauseClock } from './PauseOverlay';
+import { RulesSheet } from './RulesSheet';
 
 const NAME_KEY = 'coley-gaming.name';
 
@@ -385,6 +387,8 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
   const [locking, setLocking] = useState(false);
   const [editingIdentity, setEditingIdentity] = useState(false);
   const [showStats, setShowStats] = useState(false);
+  const [showRules, setShowRules] = useState(false);
+  const [readyBusy, setReadyBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [confirmLeave, setConfirmLeave] = useState(false);
@@ -397,6 +401,9 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
   const tables = view.members.filter((m) => isTableSeat(m.seat));
   const amTable = isTableSeat(view.seat);
   const waitingFor = view.config.seats.filter((s) => s === 'remote').length - players.length;
+  const readyCount = players.filter((m) => m.ready).length;
+  const allReady = players.length > 0 && readyCount === players.length;
+  const amReady = Boolean(me?.ready);
   const link = roomLink(view.code);
   const open = isOpenRoom(view.config);
   const amHost = me?.userId === view.host;
@@ -428,6 +435,16 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
     await copy();
   };
 
+  const toggleReady = async () => {
+    if (readyBusy || amTable) return;
+    setError(null);
+    setReadyBusy(true);
+    const r = await roomCall({ action: 'ready', code: view.code, ready: !amReady });
+    setReadyBusy(false);
+    if (r.ok) accept(r.view);
+    else setError(r.error);
+  };
+
   const start = async () => {
     setError(null);
     const r = await roomCall({ action: 'start', code: view.code });
@@ -447,7 +464,16 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
     const o = st.options.find((x) => x.id === view.config.settings?.[st.id]);
     return o ? [o.label] : [];
   });
-  const status = !amHost ? (open ? `Waiting for ${hostName} to pick a game.` : waitingFor > 0 ? `Waiting for ${waitingFor} more to join.` : `Waiting for ${hostName} to start.`) : null;
+  const canStart = !open && waitingFor <= 0 && allReady;
+  const status = !amHost
+    ? (open
+      ? `Waiting for ${hostName} to pick a game.`
+      : waitingFor > 0
+        ? `Waiting for ${waitingFor} more to join.`
+        : !allReady
+          ? `Waiting for everyone to hit Ready (${readyCount}/${players.length}).`
+          : `Everyone is ready! Waiting for ${hostName} to start.`)
+    : null;
 
   return (
     <main className={`setup room wr-page ${game?.theme ?? ''}`}>
@@ -525,11 +551,18 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
             </>
           )}
         </div>
-        {amHost && (
-          <button className={open ? 'wr-pick' : 'wr-change'} onClick={() => setPicking(true)}>
-            {open ? 'Pick a game' : 'Change'}
-          </button>
-        )}
+        <div className="wr-game-btns">
+          {!open && game && (
+            <button type="button" className="wr-rules-btn" onClick={() => setShowRules(true)}>
+              Rules
+            </button>
+          )}
+          {amHost && (
+            <button className={open ? 'wr-pick' : 'wr-change'} onClick={() => setPicking(true)}>
+              {open ? 'Pick a game' : 'Change'}
+            </button>
+          )}
+        </div>
       </section>
 
       <div className="wr-listhead">
@@ -550,6 +583,7 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
                 ? [isMe ? 'You' : null, member.stats ? 'Stats saved' : null].filter(Boolean).join(' · ') || 'In the room'
                 : 'Waiting to join…'
               : computerLabel(kind, game?.chanceOnly);
+          const seatReady = kind !== 'remote' || Boolean(member?.ready);
           return (
             <li key={seat} className={`wr-row room-seat ${occupied ? '' : 'empty'}`} style={{ '--seat': colourHex(profile.colour) } as CSSProperties}>
               <span className={`wr-avatar ${isMe ? 'me' : ''}`} aria-hidden>
@@ -562,6 +596,11 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
                 </span>
                 <span className="wr-sub">{sub}</span>
               </div>
+              {occupied && !open && (
+                <span className={`wr-ready-badge ${seatReady ? 'is-ready' : ''}`}>
+                  {seatReady ? '✓ Ready' : 'Not ready'}
+                </span>
+              )}
               {isMe && member && !member.stats && (
                 <button className="wr-save" onClick={() => setLocking(true)}>
                   Save my stats
@@ -615,19 +654,48 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
               {status}
             </p>
           ) : (
-            <span>{open ? 'Pick a game to start' : waitingFor > 0 ? `Waiting for ${waitingFor} more to join` : 'Everyone is in'}</span>
+            <span>
+              {open
+                ? 'Pick a game to start'
+                : waitingFor > 0
+                  ? `Waiting for ${waitingFor} more to join`
+                  : allReady
+                    ? 'Everyone is ready!'
+                    : `${readyCount} of ${players.length} ready`}
+            </span>
           )}
-          <span>Only the host starts</span>
+          <span>All players hit Ready</span>
         </div>
+        {!open && me && !amTable && (
+          <button
+            type="button"
+            className={`wr-ready-btn ${amReady ? 'is-ready' : ''}`}
+            aria-pressed={amReady}
+            disabled={readyBusy}
+            onClick={() => void toggleReady()}
+          >
+            {amReady ? '✓ Ready (tap to undo)' : 'Hit Ready'}
+          </button>
+        )}
         {amHost && !open && (
-          <button className="wr-start" aria-label={waitingFor > 0 ? `Waiting for ${waitingFor} more` : 'Start game'} disabled={waitingFor > 0} onClick={() => void start()}>
-            {waitingFor > 0 ? `Waiting for ${waitingFor} more` : `▶ Start ${game?.name ?? 'game'}`}
+          <button
+            className="wr-start"
+            aria-label={waitingFor > 0 ? `Waiting for ${waitingFor} more` : !allReady ? 'Waiting for everyone to hit Ready' : 'Start game'}
+            disabled={!canStart}
+            onClick={() => void start()}
+          >
+            {waitingFor > 0
+              ? `Waiting for ${waitingFor} more`
+              : !allReady
+                ? `Waiting for Ready (${readyCount}/${players.length})`
+                : `▶ Start ${game?.name ?? 'game'}`}
           </button>
         )}
         <button className="re-link" onClick={() => setShowStats(true)}>
           Player stats
         </button>
       </div>
+      {showRules && game && <RulesSheet gameId={game.id} title={game.name} onClose={() => setShowRules(false)} />}
       {locking && me && (
         <LockInSheet
           theme={game?.theme}
@@ -907,15 +975,25 @@ function GamePicker({
 function RoomGame({ view, onLobby, onExit }: { view: SeatView; onLobby: (v: SeatView) => void; onExit: () => void }) {
   const [menu, setMenu] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [pauseBusy, setPauseBusy] = useState(false);
+  const [liveView, setLiveView] = useState<SeatView>(view);
+  const clockOffset = useRef(view.serverNow - Date.now());
   const [toast, setToast] = useState<{ text: string; key: number } | null>(null);
   const onError = useCallback((text: string) => {
     const key = Date.now();
     setToast({ text, key });
     setTimeout(() => setToast((t) => (t?.key === key ? null : t)), 4000);
   }, []);
-  const onView = useCallback((v: SeatView) => v.phase === 'lobby' && onLobby(v), [onLobby]);
+  const onView = useCallback(
+    (v: SeatView) => {
+      clockOffset.current = v.serverNow - Date.now();
+      setLiveView(v);
+      if (v.phase === 'lobby') onLobby(v);
+    },
+    [onLobby],
+  );
   const [online] = useState(() => ({ code: view.code, mySeat: view.seat, initial: view, onError, onView }));
-  const over = () => Boolean(document.querySelector('.result'));
+  const over = () => liveView.phase === 'over' || Boolean(document.querySelector('.result'));
   const backToLobby = async () => {
     setBusy(true);
     const r = await roomCall({ action: 'lobby', code: view.code });
@@ -923,11 +1001,64 @@ function RoomGame({ view, onLobby, onExit }: { view: SeatView; onLobby: (v: Seat
     if (r.ok) onLobby(r.view);
     else onError(r.error);
   };
+  const humanCount = liveView.config.seats.filter((s) => s === 'remote').length;
+  const canUsePause = humanCount >= 2 && liveView.phase === 'playing' && !isTableSeat(liveView.seat);
+  const myPauseMs = liveView.pauseBanks?.[liveView.seat] ?? PAUSE_BANK_MS;
+  const nowServer = useCallback(() => Date.now() + clockOffset.current, []);
+
+  const requestPause = async () => {
+    if (pauseBusy || !canUsePause || liveView.paused || myPauseMs <= 0) return;
+    setPauseBusy(true);
+    const r = await roomCall({ action: 'pause', code: view.code });
+    setPauseBusy(false);
+    if (r.ok) onView(r.view);
+    else onError(r.error);
+  };
+
+  const requestResume = async () => {
+    if (pauseBusy || !liveView.paused) return;
+    setPauseBusy(true);
+    const r = await roomCall({ action: 'resume', code: view.code });
+    setPauseBusy(false);
+    if (r.ok) onView(r.view);
+    else onError(r.error);
+  };
+
+  const forfeitedName =
+    liveView.forfeitedSeat !== undefined && liveView.forfeitedSeat !== null
+      ? liveView.config.profiles[liveView.forfeitedSeat]?.name ?? `Player ${liveView.forfeitedSeat + 1}`
+      : null;
+
   return (
     <>
+      {canUsePause && !liveView.paused && (
+        <button
+          type="button"
+          className="ah-pause-btn"
+          disabled={pauseBusy || myPauseMs <= 0}
+          aria-label={`Pause game (${formatPauseClock(myPauseMs)} left)`}
+          onClick={() => void requestPause()}
+        >
+          ⏸ Pause · {formatPauseClock(myPauseMs)}
+        </button>
+      )}
+      {forfeitedName && (
+        <p className="ah-forfeit-banner" role="status">
+          {forfeitedName}’s 3-minute pause expired — forfeited the match.
+        </p>
+      )}
       <GameLoader onExit={() => setMenu(true)}>
         <GameFor view={view} online={online} onExit={() => setMenu(true)} />
       </GameLoader>
+      {liveView.paused && liveView.phase === 'playing' && (
+        <PauseOverlay
+          paused={liveView.paused}
+          nowMs={nowServer}
+          canResume={liveView.paused.seat === liveView.seat}
+          busy={pauseBusy}
+          onResume={() => void requestResume()}
+        />
+      )}
       {menu && (
         <Portal theme={gameById(view.config.game)?.theme}>
         <div className="sheet-backdrop" onClick={() => setMenu(false)}>
@@ -988,7 +1119,7 @@ function GameFor({ view, online, onExit }: { view: SeatView; online: OnlineHandl
     case 'hiddenlink':
       return <HiddenLinkScreen {...common} puzzles={linkPuzzles(config.settings?.puzzles)} />;
     case 'crosswords':
-      return <CrossWordsScreen {...common} puzzle={crossPuzzle(config.settings?.puzzle)} />;
+      return <CrossWordsScreen {...common} puzzle={crossPuzzle(config.settings?.puzzle)} mode={crossMode(config.settings?.mode)} />;
     case 'redherring':
       return <RedHerringTableScreen {...common} level={redHerringLevel(config.settings?.level)} />;
     case 'tug':

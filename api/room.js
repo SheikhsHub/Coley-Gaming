@@ -1131,7 +1131,7 @@ function jumpsFrom(board, from, variant, guard) {
 		let extended = false;
 		const cleared = kitchen ? captures : [];
 		if (king && variant !== "classic") {
-			for (const [mid, land] of flyingJumps(board, piece.seat, from, sq, captures, guard, cleared, kitchen && path.length === 0)) {
+			for (const [mid, land] of flyingJumps(board, piece.seat, from, sq, captures, guard, cleared, false)) {
 				extended = true;
 				walk(land, [...path, land], [...captures, mid], king);
 			}
@@ -6905,6 +6905,12 @@ var CROSS_PUZZLE_IDS = [
 	"work-from-home"
 ];
 var crossPuzzle = (raw) => pickText(["random", ...CROSS_PUZZLE_IDS], raw, "random");
+var CROSS_MODES = [
+	"shared",
+	"duel15",
+	"duel20"
+];
+var crossMode = (raw) => pickText(CROSS_MODES, raw, "shared");
 /** Red Herring Table level, set by the host: 1 Apprentice, 2 Tactician, 3 Grandmaster. Unknown values become Apprentice. */
 var RH_LEVEL_IDS = [
 	"apprentice",
@@ -10591,6 +10597,8 @@ var CROSS_PUZZLES = [
 		]
 	}
 ];
+var isDuelMode = (s) => s.mode === "duel15" || s.mode === "duel20";
+var duelDurationMs = (mode) => mode === "duel15" ? 9e5 : mode === "duel20" ? 12e5 : void 0;
 /** A puzzle's entries with their printed numbers, numbered by start square, row by row. */
 function entriesOf(p) {
 	const starts = [...new Set(p.entries.map(([, , x, y]) => y * 1e3 + x))].sort((a, b) => a - b);
@@ -10609,22 +10617,36 @@ function cellsOf$2(e) {
 }
 var puzzleOf$3 = (s) => CROSS_PUZZLES[s.p];
 var openCount = (s) => s.solved.filter((x) => x === null).length;
-/** Changes whenever a word falls, so a stale check is refused. */
-var atOf$3 = (s) => `${s.solved.length - openCount(s)}`;
+var seatSolvedCount = (s, seat) => {
+	if (isDuelMode(s)) return s.solvedCounts?.[seat] ?? s.boards?.[seat]?.filter(Boolean).length ?? 0;
+	return s.solved.filter((x) => x === seat).length;
+};
+/** Changes whenever a word falls in shared mode, so a stale check is refused. */
+var atOf$3 = (s) => isDuelMode(s) ? "duel" : `${s.solved.length - openCount(s)}`;
 /** Only letters and digits go in the grid. */
 var clean$1 = (text) => text.toUpperCase().replace(/[^A-Z0-9]/g, "");
-/** Letters showing on the grid: every square of a solved or revealed word. Key is y * 1000 + x. */
-function shownLetters(s) {
+/** Letters showing on the grid for a specific seat (in duel mode) or shared board. Key is y * 1000 + x. */
+function shownLetters(s, seat) {
 	const shown = /* @__PURE__ */ new Map();
+	const board = isDuelMode(s) && seat !== void 0 ? s.boards?.[seat] : void 0;
 	entriesOf(puzzleOf$3(s)).forEach((e, i) => {
-		if (s.solved[i] === null) return;
+		if (!(board ? Boolean(board[i]) : s.solved[i] !== null)) return;
 		cellsOf$2(e).forEach(([x, y], k) => shown.set(y * 1e3 + x, e.answer[k]));
 	});
 	return shown;
 }
+/** Redacts opponent private boards during a Head-to-Head duel while keeping live word counts and scores public. */
+function redactCross(s, seat, over) {
+	if (!isDuelMode(s) || over || !s.boards) return s;
+	const empty = s.solved.map(() => false);
+	return {
+		...s,
+		boards: s.boards.map((b, i) => i === seat ? b : empty)
+	};
+}
 /** How many of an entry's squares are already showing. */
-function showing(s, i) {
-	const shown = shownLetters(s);
+function showing(s, i, seat) {
+	const shown = shownLetters(s, seat);
 	return cellsOf$2(entriesOf(puzzleOf$3(s))[i]).filter(([x, y]) => shown.has(y * 1e3 + x)).length;
 }
 function createState$15(players, options, rng) {
@@ -10632,10 +10654,19 @@ function createState$15(players, options, rng) {
 	const chosen = CROSS_PUZZLES.findIndex((p) => p.id === options.puzzle);
 	const p = chosen >= 0 ? chosen : Math.floor(rng() * CROSS_PUZZLES.length);
 	const seats = Array.from({ length: players }, (_, i) => i);
+	const entryCount = CROSS_PUZZLES[p].entries.length;
+	const mode = options.mode === "duel15" || options.mode === "duel20" ? options.mode : "shared";
+	const duel = mode !== "shared";
 	return {
 		players,
 		p,
-		solved: CROSS_PUZZLES[p].entries.map(() => null),
+		mode,
+		solved: Array(entryCount).fill(null),
+		...duel ? {
+			boards: seats.map(() => Array(entryCount).fill(false)),
+			solvedCounts: seats.map(() => 0),
+			finishedOrder: []
+		} : {},
 		locked: [],
 		passed: [],
 		turn: 0,
@@ -10644,14 +10675,47 @@ function createState$15(players, options, rng) {
 	};
 }
 var seatsOf$1 = (s) => Array.from({ length: s.players }, (_, i) => i);
-var eligible$1 = (s) => seatsOf$1(s).filter((i) => !s.locked.includes(i));
+var eligible$1 = (s) => {
+	if (isDuelMode(s)) {
+		const total = s.solved.length;
+		return seatsOf$1(s).filter((i) => seatSolvedCount(s, i) < total);
+	}
+	return seatsOf$1(s).filter((i) => !s.locked.includes(i));
+};
 function nextTurn$1(s, from) {
 	const el = eligible$1(s);
 	if (!el.length) return s.turn;
 	return [...seatsOf$1(s).filter((i) => i > from), ...seatsOf$1(s).filter((i) => i <= from)].find((i) => el.includes(i)) ?? el[0];
 }
-/** Ends the game once every word is in. */
+/** Ends a Head-to-Head duel: most words solved wins, then highest score, then earliest finish. */
+function settleDuel(s, events) {
+	const counts = seatsOf$1(s).map((i) => seatSolvedCount(s, i));
+	const bestWords = Math.max(...counts);
+	const topWords = seatsOf$1(s).filter((i) => counts[i] === bestWords);
+	const bestScore = Math.max(...topWords.map((i) => s.scores[i]));
+	const topScore = topWords.filter((i) => s.scores[i] === bestScore);
+	const finishOrder = s.finishedOrder ?? [];
+	const earliest = topScore.find((i) => finishOrder.includes(i));
+	const winners = topScore.length > 1 && earliest !== void 0 ? [topScore.reduce((a, b) => finishOrder.indexOf(a) < finishOrder.indexOf(b) ? a : b)] : topScore;
+	events.push({
+		kind: "win",
+		winners
+	});
+	return {
+		...s,
+		result: {
+			kind: "won",
+			winners
+		}
+	};
+}
+/** Ends the game once every word is in (or every player finished in duel mode). */
 function settle$2(s, events) {
+	if (isDuelMode(s)) {
+		const total = s.solved.length;
+		if (seatsOf$1(s).some((i) => seatSolvedCount(s, i) < total)) return s;
+		return settleDuel(s, events);
+	}
 	if (openCount(s) > 0) return s;
 	const best = Math.max(...s.scores);
 	const winners = seatsOf$1(s).filter((i) => s.scores[i] === best);
@@ -10692,6 +10756,12 @@ function legalMoves$11(s, seat) {
 	if (!canMove$8(s, seat)) return [];
 	const at = atOf$3(s);
 	const entries = entriesOf(puzzleOf$3(s));
+	if (isDuelMode(s)) return (s.boards?.[seat] ?? []).flatMap((done, e) => !done ? [{
+		kind: "word",
+		e,
+		text: entries[e].answer,
+		at
+	}] : []);
 	return [{
 		kind: "pass",
 		at
@@ -10705,9 +10775,14 @@ function legalMoves$11(s, seat) {
 function applyMove$17(state, seat, move) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (!canMove$8(state, seat)) throw new Error("You sit this one out.");
-	if (move?.at !== void 0 && move.at !== atOf$3(state)) throw new Error("Too late: the board has changed.");
+	const duel = isDuelMode(state);
+	if (!duel && move?.at !== void 0 && move.at !== atOf$3(state)) throw new Error("Too late: the board has changed.");
 	const events = [];
 	if (move?.kind === "pass") {
+		if (duel) return {
+			state,
+			events
+		};
 		events.push({
 			kind: "pass",
 			seat
@@ -10738,7 +10813,51 @@ function applyMove$17(state, seat, move) {
 	if (move?.kind !== "word") throw new Error("Pick a clue.");
 	const entries = entriesOf(puzzleOf$3(state));
 	const e = move.e;
-	if (!Number.isInteger(e) || e < 0 || e >= entries.length || state.solved[e] !== null) throw new Error("Pick a clue that is still open.");
+	if (!Number.isInteger(e) || e < 0 || e >= entries.length) throw new Error("Pick a clue that is still open.");
+	if (duel) {
+		const boards = (state.boards ?? seatsOf$1(state).map(() => entries.map(() => false))).map((b) => b.slice());
+		if (boards[seat][e]) throw new Error("You already solved that clue.");
+		const answer = entries[e].answer;
+		const text = clean$1(String(move.text ?? ""));
+		if (text.length !== answer.length) throw new Error(`Fill all ${answer.length} squares first.`);
+		const worth = answer.length * 10;
+		if (text === answer) {
+			events.push({
+				kind: "found",
+				seat,
+				e
+			});
+			boards[seat][e] = true;
+			const scores = state.scores.map((x, i) => i === seat ? x + worth : x);
+			const solvedCounts = boards.map((b) => b.filter(Boolean).length);
+			const finishedOrder = [...state.finishedOrder ?? []];
+			if (solvedCounts[seat] === entries.length && !finishedOrder.includes(seat)) finishedOrder.push(seat);
+			return {
+				state: settle$2({
+					...state,
+					boards,
+					solvedCounts,
+					finishedOrder,
+					scores
+				}, events),
+				events
+			};
+		}
+		events.push({
+			kind: "miss",
+			seat,
+			e
+		});
+		const scores = state.scores.map((x, i) => i === seat ? x - worth / 2 : x);
+		return {
+			state: {
+				...state,
+				scores
+			},
+			events
+		};
+	}
+	if (state.solved[e] !== null) throw new Error("Pick a clue that is still open.");
 	const answer = entries[e].answer;
 	const text = clean$1(String(move.text ?? ""));
 	if (text.length !== answer.length) throw new Error(`Fill all ${answer.length} squares first.`);
@@ -10788,13 +10907,17 @@ function applyMove$17(state, seat, move) {
 		events
 	};
 }
-/** Time is up: a word is revealed for nobody and the next player goes. */
+/** Time is up: in Head-to-Head duel mode, settle immediately; in shared mode, reveal one word. */
 function onTimeout$14(state) {
 	if (state.result.kind !== "playing") return {
 		state,
 		events: []
 	};
 	const events = [];
+	if (isDuelMode(state)) return {
+		state: settleDuel(state, events),
+		events
+	};
 	const r = reveal(state, events);
 	return {
 		state: {
@@ -10805,10 +10928,10 @@ function onTimeout$14(state) {
 	};
 }
 /** The computer solves the word with the most letters showing some of the time. */
-function chooseMove$12(s, _seat, level, rng) {
+function chooseMove$12(s, seat, level, rng) {
 	const at = atOf$3(s);
 	const entries = entriesOf(puzzleOf$3(s));
-	const open = s.solved.flatMap((x, i) => x === null ? [i] : []);
+	const open = isDuelMode(s) ? (s.boards?.[seat] ?? []).flatMap((done, i) => !done ? [i] : []) : s.solved.flatMap((x, i) => x === null ? [i] : []);
 	if (!open.length) return {
 		kind: "pass",
 		at
@@ -10816,7 +10939,7 @@ function chooseMove$12(s, _seat, level, rng) {
 	const roll = rng();
 	const sharp = ACCURACY[level] * .7;
 	if (roll < sharp) {
-		const best = [...open].sort((a, b) => showing(s, b) - showing(s, a))[0];
+		const best = [...open].sort((a, b) => showing(s, b, seat) - showing(s, a, seat))[0];
 		return {
 			kind: "word",
 			e: best,
@@ -10844,9 +10967,10 @@ var crossWordsRules = {
 	minPlayers: 1,
 	maxPlayers: 4,
 	setup: (players, options, rng) => createState$15(players, options ?? {}, rng),
-	currentSeat: (s) => s.result.kind !== "playing" ? null : eligible$1(s).includes(s.turn) ? s.turn : eligible$1(s)[0] ?? null,
+	currentSeat: (s) => s.result.kind !== "playing" ? null : isDuelMode(s) ? eligible$1(s)[0] ?? null : eligible$1(s).includes(s.turn) ? s.turn : eligible$1(s)[0] ?? null,
 	canMove: canMove$8,
 	turnKey: (s) => atOf$3(s),
+	turnMs: (s) => duelDurationMs(s.mode),
 	legalMoves: legalMoves$11,
 	applyMove: (s, seat, move) => applyMove$17(s, seat, move),
 	onTimeout: (s) => onTimeout$14(s),
@@ -56101,8 +56225,11 @@ var ONLINE_GAMES = {
 	crosswords: {
 		rules: crossWordsRules,
 		turnSeconds: 120,
-		options: (c) => ({ puzzle: crossPuzzle(c.settings?.puzzle) }),
-		redact: same,
+		options: (c) => ({
+			puzzle: crossPuzzle(c.settings?.puzzle),
+			mode: crossMode(c.settings?.mode)
+		}),
+		redact: (state, seat, over) => redactCross(state, seat, over),
 		concurrent: true
 	},
 	tug: {
@@ -56421,8 +56548,8 @@ var ALL_GAMES = [
 	{
 		id: "checkers",
 		category: "board",
-		name: "Checkers",
-		tagline: "Kitchen Table rules. Huff missed jumps, fly your kings.",
+		name: "Flying Kings",
+		tagline: "Fly your kings across any diagonal, map multi-jumps, and huff missed captures.",
 		minPlayers: 2,
 		maxPlayers: 2,
 		theme: "theme-checkers",
@@ -56556,16 +56683,34 @@ var ALL_GAMES = [
 		id: "crosswords",
 		category: "brain",
 		name: "Crosswise",
-		tagline: "Themed crosswords. Everyone races to fill the grid.",
+		tagline: "Themed crosswords. Share one grid, or go Head-to-Head on the clock.",
 		minPlayers: 1,
 		maxPlayers: 4,
 		theme: "theme-crosswords",
 		turnSeconds: 120,
 		ready: true,
 		settings: [{
+			id: "mode",
+			label: "Mode",
+			hint: "Shared board: race to claim words on one grid. Head-to-Head: everyone gets the same puzzle privately for 15 or 20 minutes — solve as many words as you can.",
+			options: [
+				{
+					id: "shared",
+					label: "Shared board"
+				},
+				{
+					id: "duel15",
+					label: "Head-to-Head · 15 min"
+				},
+				{
+					id: "duel20",
+					label: "Head-to-Head · 20 min"
+				}
+			]
+		}, {
 			id: "puzzle",
 			label: "Crossword",
-			hint: "Grouped from Apprentice to Grandmaster. Each right word scores 10 a letter. A wrong check costs half and sits you out until a word falls.",
+			hint: "Grouped from Apprentice to Grandmaster. Each right word scores 10 a letter. A wrong check costs half.",
 			options: [
 				{
 					id: "random",
@@ -57583,6 +57728,8 @@ function createStatsService(store, now = Date.now) {
 /** A room made from the lobby before anyone picks a game: people gather, then the host picks. */
 var OPEN_ROOM = "open";
 var isOpenRoom = (c) => c.game === OPEN_ROOM;
+/** Each human player gets a 3-minute pause allotment per live human-to-human match. */
+var PAUSE_BANK_MS = 18e4;
 var isTableSeat = (seat) => seat >= 100;
 /** Unambiguous letters and digits (no 0/O, 1/I/L). */
 var CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -57720,18 +57867,19 @@ function viewFor(room, seat, now) {
 		version: room.version,
 		phase: room.phase,
 		config: room.config,
-		members: room.members.map(({ userId, seat: s, name, playerId }) => ({
+		members: room.members.map(({ userId, seat: s, name, playerId, ready }) => ({
 			userId,
 			seat: s,
 			name,
-			...playerId ? { stats: true } : {}
+			...playerId ? { stats: true } : {},
+			...ready ? { ready: true } : {}
 		})),
 		host: room.host,
 		game: s && game ? game.redact(s.game, isTableSeat(seat) ? null : seat, over) : null,
 		status: s ? s.status : { kind: "playing" },
 		turnSeat,
 		...computerDelay === void 0 ? {} : { computerAt: room.updatedAt + computerDelay },
-		deadline: s ? s.timer.deadline : null,
+		deadline: room.paused ? null : s ? s.timer.deadline : null,
 		resumeAt: room.resumeAt,
 		lastEvents: s ? s.lastEvents : [],
 		lock: room.lock ? {
@@ -57740,7 +57888,10 @@ function viewFor(room, seat, now) {
 			map: over ? room.lock.map : null
 		} : null,
 		serverNow: now,
-		...room.departed?.length ? { departed: room.departed } : {}
+		...room.departed?.length ? { departed: room.departed } : {},
+		...room.pauseBanks?.length ? { pauseBanks: room.pauseBanks } : {},
+		...room.paused ? { paused: room.paused } : { paused: null },
+		...room.forfeitedSeat !== void 0 && room.forfeitedSeat !== null ? { forfeitedSeat: room.forfeitedSeat } : {}
 	};
 }
 function allViews(room, now) {
@@ -57816,6 +57967,44 @@ function createRoomService(store, deps = {
 			},
 			phase: session.status.kind === "playing" ? "playing" : "over",
 			resumeAt: pause ? now + pause : now
+		};
+	}
+	/** If a player's 3-minute pause allotment expired, they forfeit the match immediately. */
+	function settleExpiredPause(room, now) {
+		if (room.phase !== "playing" || !room.session || !room.paused || now < room.paused.expiresAt) return null;
+		const seat = room.paused.seat;
+		const banks = (room.pauseBanks ?? room.config.seats.map((s) => s === "remote" ? 18e4 : 0)).slice();
+		banks[seat] = 0;
+		const winners = room.config.seats.map((_, i) => i).filter((i) => i !== seat);
+		const status = {
+			kind: "won",
+			winners
+		};
+		const session = {
+			...room.session,
+			status,
+			timer: {
+				...room.session.timer,
+				deadline: null
+			},
+			lastEvents: [{
+				kind: "forfeit",
+				seat,
+				name: room.paused.name
+			}, {
+				kind: "win",
+				winners
+			}]
+		};
+		return {
+			...room,
+			session,
+			phase: "over",
+			pauseBanks: banks,
+			paused: null,
+			pausedDeadlineLeft: null,
+			forfeitedSeat: seat,
+			resumeAt: now
 		};
 	}
 	/** `built` is a config the server made itself (an open room); anything from a browser goes through cleanConfig. */
@@ -57943,6 +58132,20 @@ function createRoomService(store, deps = {
 						}
 					};
 				});
+				case "ready": return await mutate(req.code, userId, (room) => {
+					const me = memberOf(room, userId) ?? fail("You are not in this room.");
+					if (isTableSeat(me.seat)) fail("Join as a player to ready up.");
+					if (room.phase !== "lobby") fail("The game has already started.");
+					const nextReady = typeof req.ready === "boolean" ? req.ready : !me.ready;
+					if (Boolean(me.ready) === nextReady) return null;
+					return {
+						...room,
+						members: room.members.map((m) => m.userId === userId ? {
+							...m,
+							ready: nextReady
+						} : m)
+					};
+				});
 				case "leave":
 					for (let attempt = 0; attempt < 4; attempt++) {
 						const room = await load(req.code);
@@ -57967,8 +58170,12 @@ function createRoomService(store, deps = {
 							const profiles = room.config.profiles.filter((_, i) => i !== me.seat);
 							const members = room.members.filter((m) => m.userId !== userId).map((m) => !isTableSeat(m.seat) && m.seat > me.seat ? {
 								...m,
-								seat: m.seat - 1
-							} : m);
+								seat: m.seat - 1,
+								ready: false
+							} : {
+								...m,
+								ready: false
+							});
 							const midGame = room.phase !== "lobby";
 							next = {
 								...room,
@@ -57979,6 +58186,10 @@ function createRoomService(store, deps = {
 								},
 								members,
 								departed,
+								paused: null,
+								pausedDeadlineLeft: null,
+								pauseBanks: void 0,
+								forfeitedSeat: null,
 								...midGame ? {
 									sketchPromptHistory: sketchHistory(room),
 									lowBatteryHistory: lowBatteryHistory(room),
@@ -58011,7 +58222,8 @@ function createRoomService(store, deps = {
 									},
 									members: [...people.map((m, i) => ({
 										...m,
-										seat: i
+										seat: i,
+										ready: false
 									})), ...tablesOf(next.members)]
 								};
 							}
@@ -58039,8 +58251,10 @@ function createRoomService(store, deps = {
 					if (room.phase === "playing") return null;
 					if (userId !== room.host) fail("Only the host can start the game.");
 					if (isOpenRoom(room.config)) fail("Pick a game first.");
+					const seatedPeople = playersOf(room.members);
 					const remote = room.config.seats.filter((s) => s === "remote").length;
-					if (playersOf(room.members).length < remote) fail("Waiting for everyone to join.");
+					if (seatedPeople.length < remote) fail("Waiting for everyone to join.");
+					if (room.phase === "lobby" && !seatedPeople.every((m) => m.ready)) fail("Everyone in the lobby must hit Ready before starting.");
 					const game = gameOf(room);
 					const timer = createTimer(room.config.timerOn, game.turnSeconds * 1e3);
 					const lowBatterySeen = lowBatteryHistory(room);
@@ -58061,13 +58275,69 @@ function createRoomService(store, deps = {
 							map: [...map].sort((a, b) => a - b)
 						};
 					}
+					const pauseBanks = room.config.seats.filter((s) => s === "remote").length >= 2 ? room.config.seats.map((s) => s === "remote" ? PAUSE_BANK_MS : 0) : void 0;
 					return {
 						...room,
 						session,
 						lock,
 						phase: "playing",
 						resumeAt: now,
-						lowBatteryHistory: lowBatterySeen
+						lowBatteryHistory: lowBatterySeen,
+						pauseBanks,
+						paused: null,
+						pausedDeadlineLeft: null,
+						forfeitedSeat: null
+					};
+				});
+				case "pause": return await mutate(req.code, userId, (room, now) => {
+					const me = memberOf(room, userId) ?? fail("You are not in this room.");
+					if (isTableSeat(me.seat)) fail("Join as a player to pause.");
+					const curSession = room.session;
+					if (room.phase !== "playing" || !curSession) return fail("The game is not running.");
+					if (room.config.seats.filter((s) => s === "remote").length < 2) fail("Pause allotment is for live human-to-human games.");
+					const expired = settleExpiredPause(room, now);
+					if (expired) return expired;
+					if (room.paused) fail(`${room.paused.name} already paused the game.`);
+					const banks = room.pauseBanks ?? room.config.seats.map((s) => s === "remote" ? 18e4 : 0);
+					const remaining = banks[me.seat] ?? 0;
+					if (remaining <= 0) fail("Your 3-minute pause allotment has been used up.");
+					const savedDeadlineLeft = curSession.timer.deadline !== null ? Math.max(0, curSession.timer.deadline - now) : null;
+					return {
+						...room,
+						pauseBanks: banks,
+						paused: {
+							seat: me.seat,
+							name: me.name,
+							startedAt: now,
+							expiresAt: now + remaining
+						},
+						pausedDeadlineLeft: savedDeadlineLeft
+					};
+				});
+				case "resume": return await mutate(req.code, userId, (room, now) => {
+					const me = memberOf(room, userId) ?? fail("You are not in this room.");
+					const curSession = room.session;
+					if (room.phase !== "playing" || !curSession || !room.paused) return null;
+					const expired = settleExpiredPause(room, now);
+					if (expired) return expired;
+					if (room.paused.seat !== me.seat) fail(`Only ${room.paused.name} can resume while their pause is active.`);
+					const elapsed = Math.max(0, now - room.paused.startedAt);
+					const banks = (room.pauseBanks ?? room.config.seats.map((s) => s === "remote" ? 18e4 : 0)).slice();
+					banks[me.seat] = Math.max(0, (banks[me.seat] ?? 0) - elapsed);
+					const deadline = room.pausedDeadlineLeft !== null && room.pausedDeadlineLeft !== void 0 ? now + room.pausedDeadlineLeft : curSession.timer.deadline;
+					return {
+						...room,
+						session: {
+							...curSession,
+							timer: {
+								...curSession.timer,
+								deadline
+							}
+						},
+						pauseBanks: banks,
+						paused: null,
+						pausedDeadlineLeft: null,
+						resumeAt: now
 					};
 				});
 				case "lockin": {
@@ -58102,11 +58372,19 @@ function createRoomService(store, deps = {
 					if (room.phase === "lobby") return null;
 					return {
 						...room,
+						members: room.members.map((m) => ({
+							...m,
+							ready: false
+						})),
 						sketchPromptHistory: sketchHistory(room),
 						lowBatteryHistory: lowBatteryHistory(room),
 						phase: "lobby",
 						session: null,
 						lock: null,
+						paused: null,
+						pausedDeadlineLeft: null,
+						pauseBanks: void 0,
+						forfeitedSeat: null,
 						resumeAt: now
 					};
 				});
@@ -58115,9 +58393,14 @@ function createRoomService(store, deps = {
 					if (room.phase !== "lobby") fail("Go back to the room lobby first.");
 					if (userId !== room.host) fail("Only the host can pick the game.");
 					const recent = req.config?.game === "sketch" ? cleanRecent(req.recent) : [];
+					const switched = switchConfig(room, req.config);
 					return {
 						...room,
-						...switchConfig(room, req.config),
+						...switched,
+						members: switched.members.map((m) => ({
+							...m,
+							ready: false
+						})),
 						...recent.length ? { sketchPromptHistory: withRecent(sketchHistory(room), recent) } : {}
 					};
 				});
@@ -58127,6 +58410,9 @@ function createRoomService(store, deps = {
 						const me = memberOf(room, userId) ?? fail("You are not in this room.");
 						if (isTableSeat(me.seat)) fail("The table screen shows the game; moves are made on players’ phones.");
 						if (room.phase !== "playing" || !room.session) fail("The game is not running.");
+						const expired = settleExpiredPause(room, now);
+						if (expired) return expired;
+						if (room.paused) fail(`${room.paused.name} paused the game.`);
 						const game = gameOf(room);
 						const kitchenCheckers = game.rules.id === "checkers" && room.config.variant === "kitchen";
 						if ((!game.concurrent || kitchenCheckers) && req.version !== room.version) fail("stale");
@@ -58142,13 +58428,19 @@ function createRoomService(store, deps = {
 					});
 				case "tick": return await mutate(req.code, userId, (room, now) => {
 					memberOf(room, userId) ?? fail("You are not in this room.");
-					if (room.phase !== "playing" || !room.session || now < room.resumeAt) return null;
+					if (room.phase !== "playing" || !room.session) return null;
+					const expired = settleExpiredPause(room, now);
+					if (expired) return expired;
+					if (room.paused || now < room.resumeAt) return null;
 					const session = tick(gameOf(room).rules, room.session, now);
 					return session === room.session ? null : advance(room, session, now);
 				});
 				case "step": return await mutate(req.code, userId, (room, now) => {
 					memberOf(room, userId) ?? fail("You are not in this room.");
 					if (room.phase !== "playing" || !room.session) return null;
+					const expired = settleExpiredPause(room, now);
+					if (expired) return expired;
+					if (room.paused) return null;
 					const game = gameOf(room);
 					const delay = game.rules.computerDelayMs?.(room.session.game) ?? 700;
 					if (now < room.resumeAt || now < room.updatedAt + delay) return null;

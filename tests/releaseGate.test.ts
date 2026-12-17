@@ -28,6 +28,8 @@ async function twoPhones(game: RoomConfig['game'], timerOn = true) {
   const env = setup();
   const v = ok(await env.svc.handle('phone-a', { action: 'create', config: cfg(game, ['remote', 'remote'], timerOn), name: 'Tester A' }));
   ok(await env.svc.handle('phone-b', { action: 'join', code: v.code, name: 'Tester B' }));
+  ok(await env.svc.handle('phone-a', { action: 'ready', code: v.code, ready: true }));
+  ok(await env.svc.handle('phone-b', { action: 'ready', code: v.code, ready: true }));
   const s = ok(await env.svc.handle('phone-a', { action: 'start', code: v.code }));
   return { ...env, code: v.code, start: s };
 }
@@ -97,6 +99,8 @@ describe('release gate: two devices', () => {
     const { svc, code } = await twoPhones('four');
     const r = await svc.handle('phone-b', { action: 'lobby', code });
     expect(ok(r).phase).toBe('lobby');
+    ok(await svc.handle('phone-a', { action: 'ready', code, ready: true }));
+    ok(await svc.handle('phone-b', { action: 'ready', code, ready: true }));
     expect(ok(await svc.handle('phone-a', { action: 'start', code })).phase).toBe('playing');
   });
 });

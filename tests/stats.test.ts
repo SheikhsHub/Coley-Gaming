@@ -43,6 +43,7 @@ describe('saved player stats', () => {
     const rules = ONLINE_GAMES.morris.rules;
     const c = ok(await svc.handle('phone-a', { action: 'create', config: cfg('morris', ['remote', 'simple']), name: 'Rowan' }));
     expect(c.members[0]!.stats).toBe(true); // same phone, same name: stats on without the PIN
+    ok(await svc.handle('phone-a', { action: 'ready', code: c.code, ready: true }));
     let g = ok(await svc.handle('phone-a', { action: 'start', code: c.code }));
     for (let i = 0; i < 5000 && g.phase === 'playing'; i++) {
       advance(10_000);

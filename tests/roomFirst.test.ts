@@ -57,6 +57,7 @@ describe('room first', () => {
     expect(picked.config.game).toBe('imposter');
     expect(picked.members.map((m) => [m.seat, m.name])).toEqual([[0, 'Tester A'], [1, 'Guest 1'], [2, 'Guest 2']]);
     expect(await svc.handle('g1', { action: 'start', code })).toMatchObject({ ok: false, error: 'Only the host can start the game.' });
+    for (const id of ['host', 'g0', 'g1']) ok(await svc.handle(id, { action: 'ready', code, ready: true }));
     expect(ok(await svc.handle('host', { action: 'start', code })).phase).toBe('playing');
   });
 
@@ -75,6 +76,7 @@ describe('room first', () => {
     expect(ok(await svc.handle('g0', { action: 'join', code, name: 'Guest 1' })).seat).toBe(1);
     expect(ok(await svc.handle('host', { action: 'join', code, name: 'Tester A' })).seat).toBe(0);
     ok(await svc.handle('host', { action: 'switch', code, config: { game: 'four' } }));
+    for (const id of ['host', 'g0']) ok(await svc.handle(id, { action: 'ready', code, ready: true }));
     const playing = ok(await svc.handle('host', { action: 'start', code }));
     const back = ok(await svc.handle('g0', { action: 'join', code, name: 'Guest 1' }));
     expect([back.seat, back.phase, back.version]).toEqual([1, 'playing', playing.version]);
@@ -85,6 +87,7 @@ describe('room first', () => {
   it('back to the room lobby keeps the room and code; the host picks the next game', async () => {
     const { svc, code } = await openRoom(1);
     ok(await svc.handle('host', { action: 'switch', code, config: { game: 'four' } }));
+    for (const id of ['host', 'g0']) ok(await svc.handle(id, { action: 'ready', code, ready: true }));
     ok(await svc.handle('host', { action: 'start', code }));
     const lobby = ok(await svc.handle('g0', { action: 'lobby', code }));
     expect([lobby.phase, lobby.code, lobby.members.length, lobby.config.game]).toEqual(['lobby', code, 2, 'four']);
@@ -93,6 +96,7 @@ describe('room first', () => {
     ok(await svc.handle('host', { action: 'switch', code, config: { game: 'thinktwice' } }));
     const next = ok(await svc.handle('g1', { action: 'join', code, name: 'Guest 2' }));
     expect(next.config.seats).toEqual(['remote', 'remote', 'remote']);
+    for (const id of ['host', 'g0', 'g1']) ok(await svc.handle(id, { action: 'ready', code, ready: true }));
     expect(ok(await svc.handle('host', { action: 'start', code })).phase).toBe('playing');
   });
 
@@ -103,6 +107,7 @@ describe('room first', () => {
     const sp = ok(await svc.handle('host', { action: 'switch', code, config: { game: 'spades' } }));
     expect(sp.config.seats).toEqual(['remote', 'remote', 'simple', 'simple']);
     expect(sp.members.some((m) => m.seat === TABLE_SEAT)).toBe(true);
+    for (const id of ['host', 'g0']) ok(await svc.handle(id, { action: 'ready', code, ready: true }));
     ok(await svc.handle('host', { action: 'start', code }));
     const table = ok(await svc.handle('tv', { action: 'view', code }));
     expect((table.game as SpadesState).hands.flat().every((c) => c === HIDDEN_CARD)).toBe(true);

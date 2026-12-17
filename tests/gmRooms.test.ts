@@ -30,6 +30,7 @@ async function phones(game: RoomConfig['game'], settings: Record<string, string>
   const config: RoomConfig = { game, seats: ids.map(() => 'remote'), profiles: ids.map((_, i) => defaultProfile(i)), timerOn: false, settings };
   const v = ok(await svc.handle(ids[0]!, { action: 'create', config, name: 'Tester A' }));
   for (const id of ids.slice(1)) ok(await svc.handle(id, { action: 'join', code: v.code, name: 'Tester' }));
+  for (const id of ids) ok(await svc.handle(id, { action: 'ready', code: v.code, ready: true }));
   ok(await svc.handle(ids[0]!, { action: 'start', code: v.code }));
   const code = v.code;
   const view = async (seat = 0) => ok(await svc.handle(ids[seat]!, { action: 'view', code }));

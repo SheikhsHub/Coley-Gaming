@@ -196,6 +196,9 @@ export async function buildFixture(name: string): Promise<FixtureScreen | null> 
     renameRoom(r0.view.code, code);
     await svc.handle(FICTIONAL_USERS.guest1.id, { action: 'join', code, name: 'Devon' });
     await svc.handle(FICTIONAL_USERS.guest2.id, { action: 'join', code, name: 'Nadia' });
+    for (const u of [FICTIONAL_USERS.host.id, FICTIONAL_USERS.guest1.id, FICTIONAL_USERS.guest2.id]) {
+      await svc.handle(u, { action: 'ready', code, ready: true });
+    }
     const st = await svc.handle(FICTIONAL_USERS.host.id, { action: 'start', code });
     if (!st.ok) return null;
     // Keep the fictional drawing and answer stable when the real prompt bank changes.
@@ -322,6 +325,9 @@ export async function buildFixture(name: string): Promise<FixtureScreen | null> 
     await svc.handle(FICTIONAL_USERS.guest1.id, { action: 'join', code, name: 'Devon' });
     await svc.handle(FICTIONAL_USERS.guest2.id, { action: 'join', code, name: 'Nadia' });
     await svc.handle(FICTIONAL_USERS.guest3.id, { action: 'join', code, name: 'Tariq' });
+    for (const u of [FICTIONAL_USERS.host.id, FICTIONAL_USERS.guest1.id, FICTIONAL_USERS.guest2.id, FICTIONAL_USERS.guest3.id]) {
+      await svc.handle(u, { action: 'ready', code, ready: true });
+    }
     const st = await svc.handle(FICTIONAL_USERS.host.id, { action: 'start', code });
     if (!st.ok) return null;
     const userBySeat = [FICTIONAL_USERS.host.id, FICTIONAL_USERS.guest1.id, FICTIONAL_USERS.guest2.id, FICTIONAL_USERS.guest3.id];
@@ -367,6 +373,9 @@ export async function buildFixture(name: string): Promise<FixtureScreen | null> 
     renameRoom(r0.view.code, code);
     await svc.handle(FICTIONAL_USERS.guest1.id, { action: 'join', code, name: 'Devon' });
     await svc.handle(FICTIONAL_USERS.guest2.id, { action: 'join', code, name: 'Nadia' });
+    for (const u of [FICTIONAL_USERS.host.id, FICTIONAL_USERS.guest1.id, FICTIONAL_USERS.guest2.id]) {
+      await svc.handle(u, { action: 'ready', code, ready: true });
+    }
     const st = await svc.handle(FICTIONAL_USERS.host.id, { action: 'start', code });
     if (!st.ok) return null;
     let cur = st.view;
@@ -400,6 +409,9 @@ export async function buildFixture(name: string): Promise<FixtureScreen | null> 
     const code = 'RM55K';
     renameRoom(r0.view.code, code);
     await svc.handle(FICTIONAL_USERS.guest1.id, { action: 'join', code, name: 'Devon' });
+    for (const u of [FICTIONAL_USERS.host.id, FICTIONAL_USERS.guest1.id]) {
+      await svc.handle(u, { action: 'ready', code, ready: true });
+    }
     const st = await svc.handle(FICTIONAL_USERS.host.id, { action: 'start', code });
     if (!st.ok) return null;
     const users = [FICTIONAL_USERS.host.id, FICTIONAL_USERS.guest1.id];

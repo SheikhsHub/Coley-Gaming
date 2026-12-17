@@ -189,7 +189,7 @@ export function CheckersScreen({
         <button className="re-back" onClick={onExit}>
           ‹ Games
         </button>
-        <h1>Checkers · {variant === 'modern' ? 'Modern' : kitchen ? 'Kitchen Table' : 'Official'}</h1>
+        <h1>{kitchen ? 'Flying Kings' : `Flying Kings · ${variant === 'modern' ? 'Modern' : 'Classic'}`}</h1>
       </div>
       <PlayerBar profiles={profiles} seats={seats} mySeat={online?.mySeat} active={s.phase === 'plant' ? null : game.seat} badges={badges} seatColours={seatColours} />
       <TurnTimer boardPulse remaining={curtain !== null ? null : game.remaining} total={turnSeconds * 1000} />

@@ -86,7 +86,9 @@ describe('room-first screens', () => {
     await act(async () => void fireEvent.click(screen.getByRole('button', { name: /^Choose/ })));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByRole('heading', { name: 'Sketch It' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Start game' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Rules' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Hit Ready' })).toBeTruthy();
+    expect((screen.getByRole('button', { name: 'Waiting for everyone to hit Ready' }) as HTMLButtonElement).disabled).toBe(true);
     // Everyone is still in the room, and a guest's start is refused by the server.
     const view = await svc.handle('g1', { action: 'view', code });
     expect(view.ok && view.view.members.length).toBe(3);

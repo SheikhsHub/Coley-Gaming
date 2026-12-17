@@ -109,6 +109,7 @@ describe('Dine-In Dash', () => {
     expect(await service.handle('a', { action: 'start', code })).toMatchObject({ ok: false });
     for (const guest of ['b', 'c', 'd']) view(await service.handle(guest, { action: 'join', code, name: guest.toUpperCase() }));
     expect(await service.handle('e', { action: 'join', code, name: 'E' })).toMatchObject({ ok: false });
+    for (const user of ['a', 'b', 'c', 'd']) view(await service.handle(user, { action: 'ready', code, ready: true }));
     const opened = view(await service.handle('a', { action: 'start', code }));
     const dash = opened.game as DashView;
     expect(dash.startsAt).toBe(now + DASH_ROOM_COUNTDOWN_MS);

@@ -3,7 +3,7 @@ import { lazy, useEffect, useRef, useState, type JSX, type RefObject } from 'rea
 import { gameById, turnSeconds, type GameInfo } from '../games/catalog';
 import { checkersVariant } from '../games/checkers/rules';
 import { fourVariant } from '../games/four/rules';
-import { bingoDaub, bingoPattern, linkPuzzles, crossPuzzle, redHerringLevel, riddleCount, riddleLevel, thinkCount, dominoTarget, hangmanRounds, lbRounds, lbLevel, gsCards, gsMode, mvCards, mvStudy, clockRounds, clockBank, clockPack, tugLimit, tugLevel, tugKinds, isOnlineGame, imposterOptions, mysteryOptions, spadesSettings } from '../games/options';
+import { bingoDaub, bingoPattern, linkPuzzles, crossMode, crossPuzzle, redHerringLevel, riddleCount, riddleLevel, thinkCount, dominoTarget, hangmanRounds, lbRounds, lbLevel, gsCards, gsMode, mvCards, mvStudy, clockRounds, clockBank, clockPack, tugLimit, tugLevel, tugKinds, isOnlineGame, imposterOptions, mysteryOptions, spadesSettings } from '../games/options';
 import { warLength } from '../games/war/rules';
 import type { BoardSize } from '../games/go/rules';
 import { EVERYDAY_ID, wordsFor } from '../games/sketch/words';
@@ -17,6 +17,7 @@ import { Setup, type SetupResult } from './Setup';
 
 const DailyLink = lazy(() => import('../games/hiddenlink/DailyLink').then((m) => ({ default: m.DailyLink })));
 import { RulesSheet } from './RulesSheet';
+import { LocalPauseBar } from './PauseOverlay';
 import { setShareGame } from './share';
 import { dailyNumber } from '../games/redherring/dailyCore';
 import { StatsSheet } from './Stats';
@@ -325,7 +326,7 @@ export function App() {
             }
             const cw = gameById('crosswords');
             if (cw) {
-              const ids = (cw.settings?.[0]?.options ?? []).map((o) => o.id).filter((x) => x !== 'random');
+              const ids = (cw.settings?.find((st) => st.id === 'puzzle')?.options ?? []).map((o) => o.id).filter((x) => x !== 'random');
               const dailyId = ids.length ? ids[(dailyNumber() - 1) % ids.length]! : 'random';
               setScreen({
                 name: 'play',
@@ -354,6 +355,7 @@ export function App() {
         <Setup
           key={screen.game.id}
           game={screen.game}
+          onRules={() => setRulesOpen(true)}
           onMode={(game) => setScreen({ name: 'setup', game })}
           onDaily={screen.game.id === 'hiddenlink' ? () => setScreen({ name: 'dailylink' }) : screen.game.id === 'redherring' ? () => setScreen({ name: 'rhdaily' }) : undefined}
           onEasy={screen.game.id === 'redherring' ? () => { const g = gameById('hiddenlink'); if (g) setScreen({ name: 'setup', game: g }); } : undefined}
@@ -377,14 +379,25 @@ export function App() {
         />
       )}
       {(screen.name === 'tutorial' || screen.name === 'practice' || screen.name === 'play') && (
-        <GameLoader key={screen.name} onExit={() => toSetup(screen.game)}>
+        <GameLoader key={screen.name === 'play' ? `${screen.name}-${screen.round}` : screen.name} onExit={() => toSetup(screen.game)}>
           {screen.name === 'tutorial' &&
             tutorialFor(screen.game)?.(
               () => toSetup(screen.game),
               () => setScreen({ name: 'practice', game: screen.game }),
             )}
           {screen.name === 'practice' && practiceFor(screen.game, () => toSetup(screen.game))}
-          {screen.name === 'play' && playFor(screen.game, screen.setup, confirmLeave('Leave this game? It will end for everyone on this screen.', screen.game.id === 'solitaire' ? toLobby : () => toSetup(screen.game)), sketchPrompts)}
+          {screen.name === 'play' && (
+            <>
+              <LocalPauseBar
+                key={screen.round}
+                profiles={screen.setup.profiles}
+                humanSeats={screen.setup.seats.flatMap((s, i) => (s.kind === 'human' ? [i] : []))}
+                onRestart={() => setScreen({ name: 'play', game: screen.game, setup: screen.setup, round: Date.now() })}
+                onExit={() => toSetup(screen.game)}
+              />
+              {playFor(screen.game, screen.setup, confirmLeave('Leave this game? It will end for everyone on this screen.', screen.game.id === 'solitaire' ? toLobby : () => toSetup(screen.game)), sketchPrompts)}
+            </>
+          )}
         </GameLoader>
       )}
     </>
@@ -432,7 +445,7 @@ function playFor(game: GameInfo, setup: SetupResult, onExit: () => void, sketchP
     case 'hiddenlink':
       return <HiddenLinkScreen {...common} puzzles={linkPuzzles(setup.settings?.puzzles)} />;
     case 'crosswords':
-      return <CrossWordsScreen {...common} puzzle={crossPuzzle(setup.settings?.puzzle)} />;
+      return <CrossWordsScreen {...common} puzzle={crossPuzzle(setup.settings?.puzzle)} mode={crossMode(setup.settings?.mode)} />;
     case 'redherring':
       // One player: the solo puzzle with its archive. With computers: Table mode on this device (people play Table in a room).
       return setup.seats.length > 1 ? <RedHerringTableScreen {...common} level={redHerringLevel(setup.settings?.level)} /> : <RedHerringScreen onExit={onExit} />;

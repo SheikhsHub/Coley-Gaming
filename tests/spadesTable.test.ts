@@ -31,6 +31,7 @@ async function room() {
   const v = ok(await svc.handle('p0', { action: 'create', config: spades(['remote', 'remote', 'remote', 'simple']), name: 'Tester A' }));
   ok(await svc.handle('p1', { action: 'join', code: v.code, name: 'Tester B' }));
   ok(await svc.handle('p2', { action: 'join', code: v.code, name: 'Tester C' }));
+  for (const id of ['p0', 'p1', 'p2']) ok(await svc.handle(id, { action: 'ready', code: v.code, ready: true }));
   const table = ok(await svc.handle('tv', { action: 'watch', code: v.code, name: 'Living room TV' }));
   return { ...env, code: v.code, table };
 }

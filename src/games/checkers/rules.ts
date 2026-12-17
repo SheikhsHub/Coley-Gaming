@@ -188,7 +188,7 @@ function jumpsFrom(board: readonly (Piece | null)[], from: number, variant: Vari
     let extended = false;
     const cleared = kitchen ? captures : [];
     if (king && variant !== 'classic') {
-      for (const [mid, land] of flyingJumps(board, piece.seat, from, sq, captures, guard, cleared, kitchen && path.length === 0)) {
+      for (const [mid, land] of flyingJumps(board, piece.seat, from, sq, captures, guard, cleared, false)) {
         extended = true;
         walk(land, [...path, land], [...captures, mid], king);
       }

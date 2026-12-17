@@ -63,7 +63,7 @@ export function RedHerringTableScreen({
     setUsed([]);
     setRevealing(false);
   }, [puzzle.id]);
-  const reveals = revealsLeftForLevel(puzzle.level, used.length);
+  const reveals = revealsLeftForLevel(puzzle.level, used.length, mine.solved.length);
   const tiles = useMemo(() => new Map(puzzle.tiles.map((t) => [t.w, t])), [puzzle]);
 
   // Only your own commits speak: the note comes from your own board.
@@ -71,8 +71,10 @@ export function RedHerringTableScreen({
   useEffect(() => {
     const n = mine.note;
     if (!n) return;
-    if (n.kind === 'link') setNote({ tone: 'good', title: 'Link locked', text: puzzle.links[n.link]!.title });
-    else if (n.kind === 'bait') setNote({ tone: 'trap', title: `Double Take, ${puzzle.baits[n.bait]!.title}`, text: puzzle.baits[n.bait]!.why });
+    if (n.kind === 'link') {
+      const unlocked = mine.solved.length === 1 ? ' · Reveal unlocked!' : '';
+      setNote({ tone: 'good', title: 'Link locked', text: `${puzzle.links[n.link]!.title}${unlocked}` });
+    } else if (n.kind === 'bait') setNote({ tone: 'trap', title: `Double Take, ${puzzle.baits[n.bait]!.title}`, text: puzzle.baits[n.bait]!.why });
     else if (n.kind === 'close') setNote({ tone: 'info', title: 'Three of these share a Link', text: 'One word belongs somewhere else.' });
     else if (n.kind === 'repeat') setNote({ tone: 'info', title: 'Already tried', text: 'That four didn’t cost you again.' });
     else setNote({ tone: 'info', title: 'False assumption', text: 'Those four don’t form a Link.' });
@@ -168,7 +170,9 @@ export function RedHerringTableScreen({
               ))}
             </span>
           </span>
-          <span className={`rh-status ${reveals > 0 ? 'on' : ''}`}>Reveals left: {reveals}</span>
+          <span className={`rh-status ${reveals > 0 ? 'on' : ''}`}>
+            {mine.solved.length < 1 ? 'Solve 1st Link for Reveal' : `Reveals left: ${reveals}`}
+          </span>
         </div>
 
         <div className={`rh-banner ${note && !over ? `show ${note.tone}` : ''}`} role="status" aria-live="polite">
@@ -223,14 +227,20 @@ export function RedHerringTableScreen({
             <button className="rh-btn" onClick={() => setOrder((o) => shuffle(o, Math.random))}>
               Shuffle
             </button>
-            <button className={`rh-btn ${revealing ? 'armed' : ''}`} aria-pressed={revealing} disabled={actor === null || (reveals < 1 && !revealing)} onClick={() => setRevealing((r) => !r)}>
-              Reveal <span className="rh-count">{reveals}</span>
-            </button>
             <button className="rh-btn" disabled={!picked.length} onClick={() => setPicked([])}>
               Deselect
             </button>
+            <button
+              className={`rh-btn ${revealing ? 'armed' : ''}`}
+              aria-pressed={revealing}
+              disabled={actor === null || (reveals < 1 && !revealing)}
+              title={mine.solved.length < 1 ? 'Solve your first Link to unlock Reveal' : undefined}
+              onClick={() => setRevealing((r) => !r)}
+            >
+              Reveal <span className="rh-count">{mine.solved.length < 1 ? '🔒' : reveals}</span>
+            </button>
             <button className="rh-btn rh-primary" disabled={actor === null || picked.length !== 4} onClick={commit}>
-              Commit Link <span className="rh-count">{picked.length}/4</span>
+              Verify <span className="rh-count">{picked.length}/4</span>
             </button>
           </div>
         )}

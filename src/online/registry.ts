@@ -15,7 +15,7 @@ import { fourRules, fourVariant } from '../games/four/rules';
 import { tttRules } from '../games/ttt/rules';
 import { ludiPause, ludiRules } from '../games/ludi/rules';
 import { hiddenLinkRules } from '../games/hiddenlink/rules';
-import { crossWordsRules } from '../games/crosswords/rules';
+import { crossWordsRules, redactCross, type CrossState } from '../games/crosswords/rules';
 import { redHerringTableRules, redactTable, type TableState } from '../games/redherring/table';
 import { riddleRules } from '../games/riddles/rules';
 import { thinkRules } from '../games/thinktwice/rules';
@@ -141,9 +141,9 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
   crosswords: {
     rules: crossWordsRules,
     turnSeconds: 120,
-    options: (c) => ({ puzzle: crossPuzzle(c.settings?.puzzle) }),
-    redact: same,
-    // Everyone races on the same grid.
+    options: (c) => ({ puzzle: crossPuzzle(c.settings?.puzzle), mode: crossMode(c.settings?.mode) }),
+    redact: (state, seat, over) => redactCross(state as CrossState, seat, over),
+    // Everyone races on the same grid (or on their own private copy in Head-to-Head).
     concurrent: true,
   },
   tug: {
@@ -297,6 +297,6 @@ export {
   hangmanRounds, bingoDaub, bingoPattern, dominoTarget, isOnlineGame, spadesSettings, mysteryOptions, imposterOptions,
 } from '../games/options';
 import {
-  crossPuzzle, redHerringLevel, linkPuzzles, riddleCount, riddleLevel, thinkCount, tugLimit, tugLevel, tugKinds, clockRounds, clockBank, clockPack,
+  crossMode, crossPuzzle, redHerringLevel, linkPuzzles, riddleCount, riddleLevel, thinkCount, tugLimit, tugLevel, tugKinds, clockRounds, clockBank, clockPack,
   hangmanRounds, bingoDaub, bingoPattern, dominoTarget, spadesSettings, mysteryOptions, imposterOptions, lbLevel, lbRounds, mvCards, mvStudy, gsCards, gsMode,
 } from '../games/options';

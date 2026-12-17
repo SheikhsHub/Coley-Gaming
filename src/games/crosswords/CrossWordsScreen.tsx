@@ -7,7 +7,8 @@ import { Icon } from '../../ui/Icon';
 import { colourHex, type PlayerProfile } from '../../ui/players';
 import { playChime, type SoundName } from '../../ui/sound';
 import { useGame, type OnlineHandle } from '../../online/useGame';
-import { REVEALED, atOf, canMove, cellsOf, clean, crossWordsRules, entriesOf, openCount, puzzleOf, shownLetters, type Entry } from './rules';
+import { REVEALED, atOf, canMove, cellsOf, clean, crossWordsRules, duelDurationMs, entriesOf, isDuelMode, openCount, puzzleOf, seatSolvedCount, shownLetters, type Entry } from './rules';
+import type { CrossMode } from '../options';
 import './crosswords.css';
 
 export function soundFor(e: GameEvent): SoundName | null {
@@ -37,6 +38,7 @@ export function CrossWordsScreen({
   onExit,
   online,
   puzzle,
+  mode = 'shared',
 }: {
   profiles: PlayerProfile[];
   seats: SeatController[];
@@ -45,16 +47,29 @@ export function CrossWordsScreen({
   onExit: () => void;
   online?: OnlineHandle;
   puzzle: string;
+  mode?: CrossMode;
 }) {
   const names = profiles.map((p) => p.name);
-  const config = useMemo(() => ({ seats, options: { puzzle }, timerOn, turnSeconds, soundFor }), [seats, puzzle, timerOn, turnSeconds]);
+  const duelMs = duelDurationMs(mode);
+  const effectiveTimerOn = duelMs !== undefined ? true : timerOn;
+  const effectiveTurnSeconds = duelMs !== undefined ? Math.round(duelMs / 1000) : turnSeconds;
+  const config = useMemo(
+    () => ({ seats, options: { puzzle, mode }, timerOn: effectiveTimerOn, turnSeconds: effectiveTurnSeconds, soundFor }),
+    [seats, puzzle, mode, effectiveTimerOn, effectiveTurnSeconds],
+  );
   const game = useGame(crossWordsRules, config, false, online);
   const s = game.session.game;
+  const duel = isDuelMode(s);
   const over = game.session.status.kind !== 'playing';
   const p = puzzleOf(s);
   const entries = useMemo(() => entriesOf(p), [p]);
   const width = p.grid[0]!.length;
-  const shown = useMemo(() => shownLetters(s), [s]);
+
+  const humans = seats.flatMap((c, i) => (c.kind === 'human' ? [i] : []));
+  const viewerSeat: Seat = online ? online.mySeat : (humans[0] ?? 0);
+  const myBoard = duel ? (s.boards?.[viewerSeat] ?? entries.map(() => false)) : null;
+  const isEntrySolved = (i: number): boolean => (duel ? Boolean(myBoard?.[i]) : s.solved[i] !== null);
+  const shown = useMemo(() => shownLetters(s, duel ? viewerSeat : undefined), [s, duel, viewerSeat]);
 
   const [sel, setSel] = useState<number | null>(null);
   const [drafts, setDrafts] = useState<Record<number, string>>({});
@@ -94,14 +109,15 @@ export function CrossWordsScreen({
   const best = readBest()[p.id];
 
   // The stadium wave: when a word falls, its letters rise one after another and settle.
-  const prevSolved = useRef(s.solved);
+  const trackedSolved = duel ? myBoard!.map((done) => (done ? viewerSeat : null)) : s.solved;
+  const prevSolved = useRef(trackedSolved);
   const [waves, setWaves] = useState<Map<number, 'found' | 'revealed'>>(new Map());
   useEffect(() => {
     const before = prevSolved.current;
-    prevSolved.current = s.solved;
-    if (before.length !== s.solved.length) return;
+    prevSolved.current = trackedSolved;
+    if (before.length !== trackedSolved.length) return;
     const fresh = new Map<number, 'found' | 'revealed'>();
-    s.solved.forEach((by, i) => {
+    trackedSolved.forEach((by, i) => {
       if (by !== null && before[i] === null) fresh.set(i, by === REVEALED ? 'revealed' : 'found');
     });
     if (!fresh.size) return;
@@ -113,26 +129,33 @@ export function CrossWordsScreen({
       return next;
     }), 1500);
     return () => clearTimeout(t);
-  }, [s.solved]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s.solved, s.boards]);
   const waveAt = new Map<number, { i: number; kind: 'found' | 'revealed' }>();
   waves.forEach((kind, e) => cellsOf(entries[e]!).forEach(([x, y], i) => waveAt.set(key(x, y), { i, kind })));
 
-  const humans = seats.flatMap((c, i) => (c.kind === 'human' ? [i] : []));
-  const actor: Seat | null = online ? (canMove(s, online.mySeat) ? online.mySeat : null) : game.isHumanTurn && game.seat !== null ? game.seat : null;
-  const shared = !online && humans.length > 1;
+  const actor: Seat | null = online
+    ? (canMove(s, online.mySeat) ? online.mySeat : null)
+    : duel
+      ? (canMove(s, viewerSeat) ? viewerSeat : null)
+      : game.isHumanTurn && game.seat !== null
+        ? game.seat
+        : null;
+  const shared = !online && !duel && humans.length > 1;
   const me = online?.mySeat;
   const at = atOf(s);
+  const mySolvedCount = duel ? seatSolvedCount(s, viewerSeat) : entries.length - openCount(s);
 
   // A word that has fallen can't stay selected: move on to the next open one.
   useEffect(() => {
-    if (sel !== null && s.solved[sel] !== null) setSel(nextOpen(sel));
+    if (sel !== null && isEntrySolved(sel)) setSel(nextOpen(sel));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [at]);
+  }, [at, mySolvedCount]);
 
   const nextOpen = (from: number, step = 1): number | null => {
     for (let k = 1; k <= entries.length; k++) {
       const i = (((from + k * step) % entries.length) + entries.length) % entries.length;
-      if (s.solved[i] === null) return i;
+      if (!isEntrySolved(i)) return i;
     }
     return null;
   };
@@ -141,7 +164,7 @@ export function CrossWordsScreen({
   const tapCell = (x: number, y: number) => {
     const here = entriesAt(x, y);
     if (!here.length) return;
-    const open = here.filter((i) => s.solved[i] === null);
+    const open = here.filter((i) => !isEntrySolved(i));
     const pool = open.length ? open : here;
     // Tapping inside the selected word again flips to the crossing word, if there is one.
     const pick = sel !== null && pool.includes(sel) ? (pool.find((i) => i !== sel) ?? sel) : pool[0]!;
@@ -157,18 +180,22 @@ export function CrossWordsScreen({
   const numbers = new Map(entries.map((e) => [key(e.x, e.y), e.n]));
   const solverOf = new Map<number, Seat>();
   entries.forEach((e, i) => {
-    const by = s.solved[i];
+    const by = duel ? (myBoard?.[i] ? viewerSeat : null) : s.solved[i];
     if (by !== null && by !== undefined && by !== REVEALED) cellsOf(e).forEach(([x, y]) => solverOf.set(key(x, y), by));
   });
 
-  const done = entries.length - openCount(s);
+  const done = mySolvedCount;
   const line = over
     ? 'Game over'
-    : actor !== null
-      ? `${shared ? `${names[actor]}: ` : ''}pick a clue and type the answer`
-      : me !== undefined && s.locked.includes(me)
-        ? 'Not that one. You sit out until a word falls.'
-        : `${names[s.turn]} is solving…`;
+    : duel
+      ? actor !== null
+        ? `Head-to-Head · Solve as many words as you can before the clock hits 0:00`
+        : `Board complete! Waiting for the others or the clock.`
+      : actor !== null
+        ? `${shared ? `${names[actor]}: ` : ''}pick a clue and type the answer`
+        : me !== undefined && s.locked.includes(me)
+          ? 'Not that one. You sit out until a word falls.'
+          : `${names[s.turn]} is solving…`;
 
   const type = (raw: string) => {
     if (sel === null || !selEntry) return;
@@ -186,7 +213,7 @@ export function CrossWordsScreen({
       .filter(({ e }) => e.dir === dir)
       .sort((a, b) => a.e.n - b.e.n)
       .map(({ e, i }) => {
-        const by = s.solved[i] ?? null;
+        const by = duel ? (myBoard?.[i] ? viewerSeat : null) : (s.solved[i] ?? null);
         return (
           <li key={i}>
             <button className={`cw-clue ${sel === i ? 'on' : ''} ${by !== null ? 'done' : ''}`} onClick={() => setSel(i)}>
@@ -210,31 +237,35 @@ export function CrossWordsScreen({
         <button className="re-back" onClick={onExit}>
           ‹ {online ? 'Room' : 'Games'}
         </button>
-        <h1>Crosswise</h1>
+        <h1>{duel ? `Crosswise · Head-to-Head` : 'Crosswise'}</h1>
       </div>
       <ul className="dm-seats">
         {profiles.map((pr, i) => (
-          <li key={i} className={`dm-seat ${!over && (online ? canMove(s, i) && i === me : game.seat === i) ? 'active' : ''}`} style={seatStyle(pr)}>
+          <li key={i} className={`dm-seat ${!over && (duel ? i === viewerSeat : online ? canMove(s, i) && i === me : game.seat === i) ? 'active' : ''}`} style={seatStyle(pr)}>
             <span className="seat-badge small">
               <Icon id={pr.icon} size={18} />
             </span>
             <span className="dm-seat-text">
               <span className="chip-name">{pr.name}</span>
               <span className="chip-sub">
-                {s.scores[i]}
-                {!over && s.locked.includes(i) ? ' · sitting out' : ''}
+                {duel ? `${seatSolvedCount(s, i)}/${entries.length} words · ${s.scores[i]} pts` : s.scores[i]}
+                {!over && !duel && s.locked.includes(i) ? ' · sitting out' : ''}
               </span>
             </span>
           </li>
         ))}
       </ul>
-      <TurnTimer remaining={game.remaining} total={turnSeconds * 1000} />
+      <TurnTimer remaining={game.remaining} total={effectiveTurnSeconds * 1000} />
       <p className="turn-line" aria-live="polite">
         {line}
       </p>
       <ResultPanel status={game.session.status} profiles={profiles} onAgain={game.restart ? () => game.restart?.() : undefined} onExit={onExit}>
-        <p className="result-sub">{profiles.map((pr, i) => `${pr.name} ${s.scores[i]}`).join(' · ')}</p>
-        {finish && (
+        <p className="result-sub">
+          {profiles
+            .map((pr, i) => (duel ? `${pr.name} ${seatSolvedCount(s, i)}/${entries.length} words (${s.scores[i]} pts)` : `${pr.name} ${s.scores[i]}`))
+            .join(' · ')}
+        </p>
+        {finish && !duel && (
           <p className="cw-finish">
             {finish.record ? 'New best! ' : ''}Finished in <b>{clock(finish.ms)}</b>
             {!finish.record && ` · Best ${clock(finish.best)}`}
@@ -243,8 +274,8 @@ export function CrossWordsScreen({
       </ResultPanel>
 
       <p className="cw-meta">
-        {p.title} · {done} of {entries.length} words · {clock((over && finish ? finish.ms : now - startedAt))}
-        {best !== undefined && ` · best ${clock(best)}`}
+        {p.title} · {done} of {entries.length} words{duel && game.remaining !== null ? ` · ${clock(game.remaining)} left` : ` · ${clock((over && finish ? finish.ms : now - startedAt))}`}
+        {!duel && best !== undefined && ` · best ${clock(best)}`}
       </p>
       <div className="cw-grid" style={{ '--cols': width } as CSSProperties} role="grid" aria-label={`${p.title} crossword`}>
         {p.grid.flatMap((row, y) =>
@@ -314,7 +345,7 @@ export function CrossWordsScreen({
           ) : (
             <p className="cw-cluetext">Tap a square or a clue to start.</p>
           )}
-          {actor !== null && (
+          {actor !== null && !duel && (
             <button className="secondary cw-pass" onClick={() => game.humanMove(actor, { kind: 'pass', at })}>
               Pass
             </button>

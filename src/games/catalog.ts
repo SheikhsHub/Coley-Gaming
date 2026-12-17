@@ -92,7 +92,7 @@ export const ALL_GAMES: readonly GameInfo[] = [
   { id: 'hold-release', category: 'cards', name: 'Hold or Play', tagline: 'Play one secret card. Bank the pile or play it on the next reveal.', minPlayers: 3, maxPlayers: 4, theme: 'theme-war', ready: true },
   { id: 'chess', category: 'board', name: 'Chess', tagline: 'Play Classic, race the clock, or earn time in Chess Press.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', ready: true },
   { id: 'ultimate-ttt', category: 'board', name: 'Ultimate Tic Tac Toe', tagline: 'Nine boards, hidden mines.', minPlayers: 2, maxPlayers: 4, theme: 'theme-uttt', ready: true },
-  { id: 'checkers', category: 'board', name: 'Checkers', tagline: 'Kitchen Table rules. Huff missed jumps, fly your kings.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', ready: true },
+  { id: 'checkers', category: 'board', name: 'Flying Kings', tagline: 'Fly your kings across any diagonal, map multi-jumps, and huff missed captures.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', ready: true },
   { id: 'ttt', category: 'board', name: 'Tic Tac Toe', tagline: 'Classic 3×3, or Modern 6×6 for up to four.', minPlayers: 2, maxPlayers: 4, theme: 'theme-ttt', ready: true, retired: true, variants: [
     { id: 'classic', label: 'Classic', hint: '3×3, three in a row. Two players.', maxPlayers: 2 },
     { id: 'modern', label: 'Modern', hint: '6×6, four in a row. Two to four players.' },
@@ -111,9 +111,14 @@ export const ALL_GAMES: readonly GameInfo[] = [
     settings: [
       { id: 'puzzles', label: 'Puzzles', hint: 'They climb from medium to hard. Ties go to sudden death.', options: [{ id: '6', label: '6 puzzles' }, { id: '4', label: '4 puzzles' }] },
     ] },
-  { id: 'crosswords', category: 'brain', name: 'Crosswise', tagline: 'Themed crosswords. Everyone races to fill the grid.', minPlayers: 1, maxPlayers: 4, theme: 'theme-crosswords', turnSeconds: 120, ready: true,
+  { id: 'crosswords', category: 'brain', name: 'Crosswise', tagline: 'Themed crosswords. Share one grid, or go Head-to-Head on the clock.', minPlayers: 1, maxPlayers: 4, theme: 'theme-crosswords', turnSeconds: 120, ready: true,
     settings: [
-      { id: 'puzzle', label: 'Crossword', hint: 'Grouped from Apprentice to Grandmaster. Each right word scores 10 a letter. A wrong check costs half and sits you out until a word falls.', options: [
+      { id: 'mode', label: 'Mode', hint: 'Shared board: race to claim words on one grid. Head-to-Head: everyone gets the same puzzle privately for 15 or 20 minutes — solve as many words as you can.', options: [
+        { id: 'shared', label: 'Shared board' },
+        { id: 'duel15', label: 'Head-to-Head · 15 min' },
+        { id: 'duel20', label: 'Head-to-Head · 20 min' },
+      ] },
+      { id: 'puzzle', label: 'Crossword', hint: 'Grouped from Apprentice to Grandmaster. Each right word scores 10 a letter. A wrong check costs half.', options: [
         { id: 'random', label: 'Surprise me' },
         { id: 'animal-kingdom', label: 'Animal Kingdom', group: 'Apprentice' },
         { id: 'around-the-house', label: 'Around the House', group: 'Apprentice' },

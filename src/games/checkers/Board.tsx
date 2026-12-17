@@ -96,7 +96,17 @@ export function CheckersBoard({
 
   const movable = new Set(moves.map((m) => m.from));
   const candidates = from === null ? [] : moves.filter((m) => m.from === from && path.every((p, i) => m.path[i] === p));
+  const exactMatch = path.length > 0 ? candidates.find((m) => m.path.length === path.length) ?? null : null;
   const targets = new Set(candidates.map((m) => m.path[path.length]).filter((x): x is number => x !== undefined));
+  const mapping = from !== null && path.length > 0;
+
+  const commitMove = (chosen: CheckersMove) => {
+    // Animate the entire mapped route hop-by-hop from start to finish so the computer executes it smoothly.
+    sent.current = { move: chosen, shown: 0 };
+    setFrom(null);
+    setPath([]);
+    onMove(chosen);
+  };
 
   const tap = (sq: number) => {
     if (plant) {
@@ -110,11 +120,17 @@ export function CheckersBoard({
     if (targets.has(sq)) {
       const nextPath = [...path, sq];
       const remaining = candidates.filter((m) => m.path[path.length] === sq);
-      // A capture must run to the end, so a finished path is never a prefix of another.
+      // Execute immediately when the route reaches its final landing square; otherwise keep mapping hops.
       if (remaining.length === 1 && remaining[0]!.path.length === nextPath.length) {
-        sent.current = { move: remaining[0]!, shown: path.length };
-        onMove(remaining[0]!);
-      } else setPath(nextPath);
+        commitMove(remaining[0]!);
+      } else {
+        setPath(nextPath);
+      }
+      return;
+    }
+    // Tapping the latest mapped waypoint again steps back one hop.
+    if (mapping && path[path.length - 1] === sq) {
+      setPath((prev) => prev.slice(0, -1));
       return;
     }
     if (movable.has(sq) && path.length === 0) {
@@ -126,28 +142,27 @@ export function CheckersBoard({
     setPath([]);
   };
 
-  // Mid-jump: show the piece where it has got to, and the pieces it has jumped as taken.
+  // While mapping a multi-jump route, keep the piece poised at `from` and mark planned captures & waypoints.
   const board = state.board.slice();
-  let taken: number[] = [];
-  if (from !== null && path.length > 0) {
-    const piece = board[from]!;
-    board[from] = null;
-    taken = candidates[0]?.captures.slice(0, path.length) ?? [];
-    for (const sq of taken) board[sq] = null;
-    board[path[path.length - 1]!] = piece;
-  }
+  const plannedCaptures: number[] = mapping ? (candidates[0]?.captures.slice(0, path.length) ?? []) : [];
 
   const last = state.lastMove;
   const lastTo = last ? last.path[last.path.length - 1]! : null;
   const order = Array.from({ length: 64 }, (_, i) => (bottomSeat === 0 ? i : 63 - i));
   const flip = bottomSeat === 0 ? 1 : -1;
   const cursor = path.length ? path[path.length - 1]! : from;
-  // After a move the turn has passed, so the seat to move is the one whose pieces were jumped;
-  // mid-jump it is the viewer's opponent.
-  const victimSeat = path.length ? (state.turn + 1) % 2 : state.turn;
+  const victimSeat = mapping ? (state.turn + 1) % 2 : state.turn;
   const victimColour = hexOfSeat(victimSeat);
 
-  // The last move is animated hop by hop along its route (skipping hops this device already showed).
+  // Build SVG coordinates for the mapped jump trail (in 0..800 board viewBox).
+  const sqCenter = (sq: number): [number, number] => {
+    const r = bottomSeat === 0 ? rowOf(sq) : 7 - rowOf(sq);
+    const c = bottomSeat === 0 ? colOf(sq) : 7 - colOf(sq);
+    return [c * 100 + 50, r * 100 + 50];
+  };
+  const trailPoints = mapping && from !== null ? [from, ...path].map(sqCenter) : [];
+
+  // The last move is animated hop by hop along its route.
   const shown = sent.current && last && sameMove(sent.current.move, last) ? sent.current.shown : 0;
   const route = last ? [last.from, ...last.path].slice(shown) : [];
   const moving = useRef<HTMLSpanElement | null>(null);
@@ -167,82 +182,127 @@ export function CheckersBoard({
   }, [moveKey]);
 
   return (
-    <div
-      className={`ck-board ck-look-${boardLook} ${plant ? 'planting' : ''} ${mustCapture ? 'must-capture' : ''}`}
-      data-board-look={boardLook}
-      role="grid"
-      aria-label="Checkers board"
-    >
-      {order.map((sq) => {
-        const dark = isDark(sq);
-        const piece = board[sq];
-        const p = piece ? profiles[piece.seat] : undefined;
-        const pColour = piece ? colourOfSeat(piece.seat) : null;
-        const blown = state.blown.includes(sq);
-        const picked = plant?.picked.includes(sq) ?? false;
-        const showMine = blown || mines.includes(sq) || picked;
-        const pickable = plant?.allowed.includes(sq) ?? false;
-        // Jumped pieces fade as the moving piece passes them.
-        const jumpIdx = last ? last.captures.indexOf(sq) : -1;
-        const ghost = jumpIdx >= shown;
-        const shielded = !!piece && state.shielded[piece.seat] === sq;
-        const canMoveSq = guide && movable.has(sq);
-        const forcedJumpSq = mustCapture && canMoveSq;
-        return (
-          <button
-            key={sq}
-            className={[
-              'ck-sq',
-              dark ? 'dark' : 'light',
-              guide && targets.has(sq) ? 'target' : '',
-              sq === cursor ? `selected ${pColour === 'yellow' ? 'sel-yellow' : ''}` : '',
-              forcedJumpSq ? 'forced-jump' : '',
-              guide && dark && last && !plant && (sq === last.from || sq === lastTo) ? 'last' : '',
-              hintSquares.includes(sq) ? 'hint' : '',
-              pickable ? 'pickable' : '',
-              picked ? 'picked' : '',
-            ].join(' ')}
-            disabled={!dark || (plant ? !pickable : false)}
-            onClick={() => tap(sq)}
-            aria-label={`Row ${8 - rowOf(sq)}, column ${colOf(sq) + 1}${p ? `, ${p.name}${piece!.king ? ' king' : ''}` : ''}${
-              shielded ? ', shielded' : ''
-            }${showMine ? (blown ? ', spent mine' : ', mine') : ''}${forcedJumpSq ? ', must jump' : canMoveSq ? ', can move' : ''}${guide && targets.has(sq) ? ', legal destination' : ''}`}
-          >
-            {ghost && (
-              <span
-                className="ck-ghost"
-                key={`g${moveKey}`}
-                style={{ animationDelay: `${(jumpIdx - shown + 0.5) * HOP_MS}ms`, '--mark': victimColour } as CSSProperties}
-              />
+    <div className="ck-board-shell">
+      <div
+        className={`ck-board ck-look-${boardLook} ${plant ? 'planting' : ''} ${mustCapture ? 'must-capture' : ''} ${mapping ? 'is-mapping' : ''}`}
+        data-board-look={boardLook}
+        role="grid"
+        aria-label="Flying Kings board"
+      >
+        {trailPoints.length >= 2 && (
+          <svg className="ck-trail-svg" viewBox="0 0 800 800" aria-hidden="true">
+            <polyline
+              points={trailPoints.map(([x, y]) => `${x},${y}`).join(' ')}
+              fill="none"
+              stroke="#e8478b"
+              strokeWidth="12"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeDasharray="20 14"
+            />
+          </svg>
+        )}
+        {order.map((sq) => {
+          const dark = isDark(sq);
+          const piece = board[sq];
+          const p = piece ? profiles[piece.seat] : undefined;
+          const pColour = piece ? colourOfSeat(piece.seat) : null;
+          const blown = state.blown.includes(sq);
+          const picked = plant?.picked.includes(sq) ?? false;
+          const showMine = blown || mines.includes(sq) || picked;
+          const pickable = plant?.allowed.includes(sq) ?? false;
+          // Jumped pieces fade as the moving piece passes them.
+          const jumpIdx = last ? last.captures.indexOf(sq) : -1;
+          const ghost = jumpIdx >= shown;
+          const shielded = !!piece && state.shielded[piece.seat] === sq;
+          const canMoveSq = guide && movable.has(sq);
+          const forcedJumpSq = mustCapture && canMoveSq;
+          const waypointIdx = mapping ? path.indexOf(sq) : -1;
+          const plannedVictim = plannedCaptures.includes(sq);
+          const showTargetDot = (guide || mapping) && targets.has(sq);
+          return (
+            <button
+              key={sq}
+              className={[
+                'ck-sq',
+                dark ? 'dark' : 'light',
+                showTargetDot ? 'target' : '',
+                sq === cursor || (mapping && sq === from) ? `selected ${pColour === 'yellow' ? 'sel-yellow' : ''}` : '',
+                waypointIdx >= 0 ? 'mapped-waypoint' : '',
+                forcedJumpSq ? 'forced-jump' : '',
+                guide && dark && last && !plant && (sq === last.from || sq === lastTo) ? 'last' : '',
+                hintSquares.includes(sq) ? 'hint' : '',
+                pickable ? 'pickable' : '',
+                picked ? 'picked' : '',
+              ].join(' ')}
+              disabled={!dark || (plant ? !pickable : false)}
+              onClick={() => tap(sq)}
+              aria-label={`Row ${8 - rowOf(sq)}, column ${colOf(sq) + 1}${p ? `, ${p.name}${piece!.king ? ' king' : ''}` : ''}${
+                shielded ? ', shielded' : ''
+              }${showMine ? (blown ? ', spent mine' : ', mine') : ''}${forcedJumpSq ? ', must jump' : canMoveSq ? ', can move' : ''}${
+                waypointIdx >= 0 ? `, jump stop ${waypointIdx + 1}` : ''
+              }${showTargetDot ? ', legal destination' : ''}`}
+            >
+              {ghost && (
+                <span
+                  className="ck-ghost"
+                  key={`g${moveKey}`}
+                  style={{ animationDelay: `${(jumpIdx - shown + 0.5) * HOP_MS}ms`, '--mark': victimColour } as CSSProperties}
+                />
+              )}
+              {piece && p && pColour && (
+                <span
+                  key={sq === lastTo ? `m${moveKey}` : undefined}
+                  ref={sq === lastTo && !mapping ? moving : undefined}
+                  className={`ck-piece ck-c-${pColour} ck-pat-${piece.seat} ${piece.king ? 'king' : ''} ${canMoveSq ? 'movable' : ''} ${forcedJumpSq ? 'must-jump' : ''} ${shielded ? 'shielded' : ''} ${plannedVictim ? 'planned-capture' : ''}`}
+                  data-piece-colour={pColour}
+                  data-piece-pattern={piece.seat === 0 ? 'diamond-ring' : 'ridge-dot'}
+                  style={{ '--mark': hexOfSeat(piece.seat) } as CSSProperties}
+                >
+                  {!piece.king && (
+                    <span className="ck-emblem" aria-hidden>
+                      {piece.seat === 0 ? '◆' : '○'}
+                    </span>
+                  )}
+                  {piece.king && (
+                    <span className="ck-crown" aria-hidden>
+                      ♛
+                    </span>
+                  )}
+                  {shielded && <span className="ck-shield">🛡</span>}
+                </span>
+              )}
+              {waypointIdx >= 0 && (
+                <span className="ck-waypoint-badge" aria-hidden="true">
+                  {waypointIdx + 1}
+                </span>
+              )}
+              {showMine && <span className={`ck-mine ${blown ? 'spent' : ''}`}>✹</span>}
+              {showTargetDot && <span className="ck-dot" aria-hidden />}
+            </button>
+          );
+        })}
+      </div>
+      {mapping && (
+        <div className="ck-map-bar" role="status" aria-live="polite">
+          <span>
+            Jump route: <b>{path.length}</b> {path.length === 1 ? 'hop' : 'hops'} mapped — tap next landing square
+          </span>
+          <div className="ck-map-actions">
+            {exactMatch && (
+              <button type="button" className="primary ck-map-go" onClick={() => commitMove(exactMatch)}>
+                Execute
+              </button>
             )}
-            {taken.includes(sq) && <span className="ck-ghost held" style={{ '--mark': victimColour } as CSSProperties} />}
-            {piece && p && pColour && (
-              <span
-                key={sq === lastTo ? `m${moveKey}` : undefined}
-                ref={sq === lastTo && path.length === 0 ? moving : undefined}
-                className={`ck-piece ck-c-${pColour} ck-pat-${piece.seat} ${piece.king ? 'king' : ''} ${canMoveSq ? 'movable' : ''} ${forcedJumpSq ? 'must-jump' : ''} ${shielded ? 'shielded' : ''}`}
-                data-piece-colour={pColour}
-                data-piece-pattern={piece.seat === 0 ? 'diamond-ring' : 'ridge-dot'}
-                style={{ '--mark': hexOfSeat(piece.seat) } as CSSProperties}
-              >
-                {!piece.king && (
-                  <span className="ck-emblem" aria-hidden>
-                    {piece.seat === 0 ? '◆' : '○'}
-                  </span>
-                )}
-                {piece.king && (
-                  <span className="ck-crown" aria-hidden>
-                    ♛
-                  </span>
-                )}
-                {shielded && <span className="ck-shield">🛡</span>}
-              </span>
-            )}
-            {showMine && <span className={`ck-mine ${blown ? 'spent' : ''}`}>✹</span>}
-            {guide && targets.has(sq) && <span className="ck-dot" aria-hidden />}
-          </button>
-        );
-      })}
+            <button type="button" className="secondary" onClick={() => setPath((prev) => prev.slice(0, -1))}>
+              Undo hop
+            </button>
+            <button type="button" className="ghost" onClick={() => { setFrom(null); setPath([]); }}>
+              Clear
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

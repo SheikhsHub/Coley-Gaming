@@ -28,12 +28,14 @@ import {
   MAX_TABLE_SCREENS,
   OPEN_ROOM,
   OPEN_ROOM_MAX,
+  PAUSE_BANK_MS,
   TABLE_SEAT,
   isOpenRoom,
   isTableSeat,
   type OnlineGameId,
   type Member,
   type RoomConfig,
+  type RoomPause,
   type RoomPhase,
   type RoomRequest,
   type RoomResponse,
@@ -60,6 +62,14 @@ export interface RoomRecord {
   lock: { hash: string; secret: string; map: number[] } | null;
   /** Who left recently (kept short), shown to everyone still in the room. */
   departed?: { name: string; at: number }[];
+  /** Remaining pause allotment per seat (3 minutes per human seat in live H2H matches). */
+  pauseBanks?: number[];
+  /** Currently active pause window if a player stepped away. */
+  paused?: RoomPause | null;
+  /** Saved remaining ms on the turn deadline while paused, restored on resume. */
+  pausedDeadlineLeft?: number | null;
+  /** Seat that forfeited due to pause expiration, if any. */
+  forfeitedSeat?: Seat | null;
   /** Computers and timeouts wait until this time. */
   resumeAt: number;
   updatedAt: number;
@@ -212,19 +222,22 @@ export function viewFor(room: RoomRecord, seat: Seat, now: number): SeatView {
     version: room.version,
     phase: room.phase,
     config: room.config,
-    members: room.members.map(({ userId, seat: s, name, playerId }) => ({ userId, seat: s, name, ...(playerId ? { stats: true } : {}) })),
+    members: room.members.map(({ userId, seat: s, name, playerId, ready }) => ({ userId, seat: s, name, ...(playerId ? { stats: true } : {}), ...(ready ? { ready: true } : {}) })),
     host: room.host,
     // A table screen is nobody's seat: every secret stays hidden.
     game: s && game ? game.redact(s.game, isTableSeat(seat) ? null : seat, over) : null,
     status: s ? s.status : { kind: 'playing' },
     turnSeat,
     ...(computerDelay === undefined ? {} : { computerAt: room.updatedAt + computerDelay }),
-    deadline: s ? s.timer.deadline : null,
+    deadline: room.paused ? null : s ? s.timer.deadline : null,
     resumeAt: room.resumeAt,
     lastEvents: s ? s.lastEvents : [],
     lock: room.lock ? { hash: room.lock.hash, secret: over ? room.lock.secret : null, map: over ? room.lock.map : null } : null,
     serverNow: now,
     ...(room.departed?.length ? { departed: room.departed } : {}),
+    ...(room.pauseBanks?.length ? { pauseBanks: room.pauseBanks } : {}),
+    ...(room.paused ? { paused: room.paused } : { paused: null }),
+    ...(room.forfeitedSeat !== undefined && room.forfeitedSeat !== null ? { forfeitedSeat: room.forfeitedSeat } : {}),
   };
 }
 
@@ -289,6 +302,32 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
       session: { ...session, timer },
       phase: session.status.kind === 'playing' ? 'playing' : 'over',
       resumeAt: pause ? now + pause : now,
+    };
+  }
+
+  /** If a player's 3-minute pause allotment expired, they forfeit the match immediately. */
+  function settleExpiredPause(room: RoomRecord, now: number): RoomRecord | null {
+    if (room.phase !== 'playing' || !room.session || !room.paused || now < room.paused.expiresAt) return null;
+    const seat = room.paused.seat;
+    const banks = (room.pauseBanks ?? room.config.seats.map((s) => (s === 'remote' ? PAUSE_BANK_MS : 0))).slice();
+    banks[seat] = 0;
+    const winners = room.config.seats.map((_, i) => i).filter((i) => i !== seat);
+    const status = { kind: 'won' as const, winners };
+    const session: SessionState<unknown> = {
+      ...room.session,
+      status,
+      timer: { ...room.session.timer, deadline: null },
+      lastEvents: [{ kind: 'forfeit', seat, name: room.paused.name }, { kind: 'win', winners }],
+    };
+    return {
+      ...room,
+      session,
+      phase: 'over',
+      pauseBanks: banks,
+      paused: null,
+      pausedDeadlineLeft: null,
+      forfeitedSeat: seat,
+      resumeAt: now,
     };
   }
 
@@ -392,6 +431,19 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
             return { ...room, config: { ...room.config, profiles } };
           });
 
+        case 'ready':
+          return await mutate(req.code, userId, (room) => {
+            const me = memberOf(room, userId) ?? fail('You are not in this room.');
+            if (isTableSeat(me.seat)) fail('Join as a player to ready up.');
+            if (room.phase !== 'lobby') fail('The game has already started.');
+            const nextReady = typeof req.ready === 'boolean' ? req.ready : !me.ready;
+            if (Boolean(me.ready) === nextReady) return null;
+            return {
+              ...room,
+              members: room.members.map((m) => (m.userId === userId ? { ...m, ready: nextReady } : m)),
+            };
+          });
+
         case 'leave': {
           for (let attempt = 0; attempt < 4; attempt++) {
             const room = await load(req.code);
@@ -409,7 +461,7 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
               const profiles = room.config.profiles.filter((_, i) => i !== me.seat);
               const members = room.members
                 .filter((m) => m.userId !== userId)
-                .map((m) => (!isTableSeat(m.seat) && m.seat > me.seat ? { ...m, seat: m.seat - 1 } : m));
+                .map((m) => (!isTableSeat(m.seat) && m.seat > me.seat ? { ...m, seat: m.seat - 1, ready: false } : { ...m, ready: false }));
               // A game can't carry on with a player missing: everyone goes back to the room together.
               const midGame = room.phase !== 'lobby';
               next = {
@@ -417,6 +469,10 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
                 config: { ...room.config, seats: seats.length ? seats : room.config.seats.slice(0, 1), profiles: profiles.length ? profiles : room.config.profiles.slice(0, 1) },
                 members,
                 departed,
+                paused: null,
+                pausedDeadlineLeft: null,
+                pauseBanks: undefined,
+                forfeitedSeat: null,
                 ...(midGame ? { sketchPromptHistory: sketchHistory(room), lowBatteryHistory: lowBatteryHistory(room), phase: 'lobby' as const, session: null, lock: null, resumeAt: now } : {}),
               };
             }
@@ -430,7 +486,7 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
                 next = {
                   ...next,
                   config: { ...next.config, game: OPEN_ROOM, seats: people.map(() => 'remote'), profiles: people.map((m) => next.config.profiles[m.seat]!) },
-                  members: [...people.map((m, i) => ({ ...m, seat: i })), ...tablesOf(next.members)],
+                  members: [...people.map((m, i) => ({ ...m, seat: i, ready: false })), ...tablesOf(next.members)],
                 };
               }
             }
@@ -452,8 +508,12 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
             if (room.phase === 'playing') return null;
             if (userId !== room.host) fail('Only the host can start the game.');
             if (isOpenRoom(room.config)) fail('Pick a game first.');
+            const seatedPeople = playersOf(room.members);
             const remote = room.config.seats.filter((s) => s === 'remote').length;
-            if (playersOf(room.members).length < remote) fail('Waiting for everyone to join.');
+            if (seatedPeople.length < remote) fail('Waiting for everyone to join.');
+            if (room.phase === 'lobby' && !seatedPeople.every((m) => m.ready)) {
+              fail('Everyone in the lobby must hit Ready before starting.');
+            }
             const game = gameOf(room);
             const timer = createTimer(room.config.timerOn, game.turnSeconds * 1000);
             const lowBatterySeen = lowBatteryHistory(room);
@@ -467,7 +527,65 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
               const secret = generateSecret();
               lock = { hash: (await commit({ cells: map }, secret)).hash, secret, map: [...map].sort((a, b) => a - b) };
             }
-            return { ...room, session, lock, phase: 'playing', resumeAt: now, lowBatteryHistory: lowBatterySeen };
+            const humanCount = room.config.seats.filter((s) => s === 'remote').length;
+            const pauseBanks = humanCount >= 2 ? room.config.seats.map((s) => (s === 'remote' ? PAUSE_BANK_MS : 0)) : undefined;
+            return {
+              ...room,
+              session,
+              lock,
+              phase: 'playing',
+              resumeAt: now,
+              lowBatteryHistory: lowBatterySeen,
+              pauseBanks,
+              paused: null,
+              pausedDeadlineLeft: null,
+              forfeitedSeat: null,
+            };
+          });
+
+        case 'pause':
+          return await mutate(req.code, userId, (room, now) => {
+            const me = memberOf(room, userId) ?? fail('You are not in this room.');
+            if (isTableSeat(me.seat)) fail('Join as a player to pause.');
+            const curSession = room.session;
+            if (room.phase !== 'playing' || !curSession) return fail('The game is not running.');
+            const humanCount = room.config.seats.filter((s) => s === 'remote').length;
+            if (humanCount < 2) fail('Pause allotment is for live human-to-human games.');
+            const expired = settleExpiredPause(room, now);
+            if (expired) return expired;
+            if (room.paused) fail(`${room.paused.name} already paused the game.`);
+            const banks = room.pauseBanks ?? room.config.seats.map((s) => (s === 'remote' ? PAUSE_BANK_MS : 0));
+            const remaining = banks[me.seat] ?? 0;
+            if (remaining <= 0) fail('Your 3-minute pause allotment has been used up.');
+            const savedDeadlineLeft = curSession.timer.deadline !== null ? Math.max(0, curSession.timer.deadline - now) : null;
+            return {
+              ...room,
+              pauseBanks: banks,
+              paused: { seat: me.seat, name: me.name, startedAt: now, expiresAt: now + remaining },
+              pausedDeadlineLeft: savedDeadlineLeft,
+            };
+          });
+
+        case 'resume':
+          return await mutate(req.code, userId, (room, now) => {
+            const me = memberOf(room, userId) ?? fail('You are not in this room.');
+            const curSession = room.session;
+            if (room.phase !== 'playing' || !curSession || !room.paused) return null;
+            const expired = settleExpiredPause(room, now);
+            if (expired) return expired;
+            if (room.paused.seat !== me.seat) fail(`Only ${room.paused.name} can resume while their pause is active.`);
+            const elapsed = Math.max(0, now - room.paused.startedAt);
+            const banks = (room.pauseBanks ?? room.config.seats.map((s) => (s === 'remote' ? PAUSE_BANK_MS : 0))).slice();
+            banks[me.seat] = Math.max(0, (banks[me.seat] ?? 0) - elapsed);
+            const deadline = room.pausedDeadlineLeft !== null && room.pausedDeadlineLeft !== undefined ? now + room.pausedDeadlineLeft : curSession.timer.deadline;
+            return {
+              ...room,
+              session: { ...curSession, timer: { ...curSession.timer, deadline } },
+              pauseBanks: banks,
+              paused: null,
+              pausedDeadlineLeft: null,
+              resumeAt: now,
+            };
           });
 
         case 'lockin': {
@@ -498,7 +616,20 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
           return await mutate(req.code, userId, (room, now) => {
             memberOf(room, userId) ?? fail('You are not in this room.');
             if (room.phase === 'lobby') return null;
-            return { ...room, sketchPromptHistory: sketchHistory(room), lowBatteryHistory: lowBatteryHistory(room), phase: 'lobby', session: null, lock: null, resumeAt: now };
+            return {
+              ...room,
+              members: room.members.map((m) => ({ ...m, ready: false })),
+              sketchPromptHistory: sketchHistory(room),
+              lowBatteryHistory: lowBatteryHistory(room),
+              phase: 'lobby',
+              session: null,
+              lock: null,
+              paused: null,
+              pausedDeadlineLeft: null,
+              pauseBanks: undefined,
+              forfeitedSeat: null,
+              resumeAt: now,
+            };
           });
 
         case 'switch':
@@ -508,7 +639,13 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
             if (room.phase !== 'lobby') fail('Go back to the room lobby first.');
             if (userId !== room.host) fail('Only the host can pick the game.');
             const recent = req.config?.game === 'sketch' ? cleanRecent(req.recent) : [];
-            return { ...room, ...switchConfig(room, req.config), ...(recent.length ? { sketchPromptHistory: withRecent(sketchHistory(room), recent) } : {}) };
+            const switched = switchConfig(room, req.config);
+            return {
+              ...room,
+              ...switched,
+              members: switched.members.map((m) => ({ ...m, ready: false })),
+              ...(recent.length ? { sketchPromptHistory: withRecent(sketchHistory(room), recent) } : {}),
+            };
           });
 
         case 'move': {
@@ -517,6 +654,9 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
             const me = memberOf(room, userId) ?? fail('You are not in this room.');
             if (isTableSeat(me.seat)) fail('The table screen shows the game; moves are made on players’ phones.');
             if (room.phase !== 'playing' || !room.session) fail('The game is not running.');
+            const expired = settleExpiredPause(room, now);
+            if (expired) return expired;
+            if (room.paused) fail(`${room.paused.name} paused the game.`);
             const game = gameOf(room);
             // Games where several people act at once accept moves on any version; the rules check them.
             const kitchenCheckers = game.rules.id === 'checkers' && room.config.variant === 'kitchen';
@@ -536,7 +676,10 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
         case 'tick':
           return await mutate(req.code, userId, (room, now) => {
             memberOf(room, userId) ?? fail('You are not in this room.');
-            if (room.phase !== 'playing' || !room.session || now < room.resumeAt) return null;
+            if (room.phase !== 'playing' || !room.session) return null;
+            const expired = settleExpiredPause(room, now);
+            if (expired) return expired;
+            if (room.paused || now < room.resumeAt) return null;
             const game = gameOf(room);
             const session = tick(game.rules, room.session, now);
             return session === room.session ? null : advance(room, session, now);
@@ -546,6 +689,9 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
           return await mutate(req.code, userId, (room, now) => {
             memberOf(room, userId) ?? fail('You are not in this room.');
             if (room.phase !== 'playing' || !room.session) return null;
+            const expired = settleExpiredPause(room, now);
+            if (expired) return expired;
+            if (room.paused) return null;
             const game = gameOf(room);
             const delay = game.rules.computerDelayMs?.(room.session.game) ?? COMPUTER_DELAY_MS;
             if (now < room.resumeAt || now < room.updatedAt + delay) return null;

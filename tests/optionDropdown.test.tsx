@@ -36,7 +36,7 @@ describe('Setup option pickers & alphabetical fold-down dropdowns', () => {
 
   it('uses the same alphabetical fold-down across Crosswise, Clock Clash, Imposter, and Murder Mystery', () => {
     const cases: { id: string; label: string; count: number }[] = [
-      { id: 'crosswords', label: 'Crossword', count: gameById('crosswords')!.settings![0]!.options.length },
+      { id: 'crosswords', label: 'Crossword', count: gameById('crosswords')!.settings!.find((s) => s.id === 'puzzle')!.options.length },
       { id: 'clockclash', label: 'Cards', count: gameById('clockclash')!.settings![0]!.options.length },
       { id: 'imposter', label: 'Categories', count: gameById('imposter')!.variants!.length },
       { id: 'mystery', label: 'Case', count: gameById('mystery')!.variants!.length },

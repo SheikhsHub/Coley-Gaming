@@ -343,7 +343,7 @@ describe('Kitchen Table', () => {
     expect(settled.board.filter((piece) => piece?.seat === 1)).toHaveLength(1);
   });
 
-  it('makes a flying king land after each victim and rejects an initial backward jump', () => {
+  it('lets a flying king jump on any diagonal whenever an open square sits behind the victim', () => {
     const blocked = kitchen([[sq(7, 0), king(0)], [sq(5, 2), man(1)], [sq(4, 3), man(1)]]);
     expect(legalMoves(blocked).every((move) => move.captures.length === 0)).toBe(true);
     expect(dests(legalMoves(blocked))).toEqual([sq(6, 1)]);
@@ -355,7 +355,10 @@ describe('Kitchen Table', () => {
 
     const reverse = kitchen([[sq(7, 0), king(0)], [sq(5, 2), man(1)], [sq(5, 4), man(1)]]);
     expect(legalMoves(reverse).some((move) => move.path.join() === [sq(4, 3), sq(6, 5)].join())).toBe(true);
+
+    // Flying kings jump backward along their diagonal too, landing on any open box beyond the jumped piece.
     const backwards = kitchen([[sq(4, 3), king(0)], [sq(5, 4), man(1)]]);
-    expect(legalMoves(backwards).every((move) => move.captures.length === 0)).toBe(true);
+    const backJumps = legalMoves(backwards).filter((move) => move.captures.length > 0);
+    expect(backJumps.map((m) => m.path[0]).sort((a, b) => a! - b!)).toEqual([sq(6, 5), sq(7, 6)]);
   });
 });

@@ -132,6 +132,13 @@ export function useOnlineGame<S, M>(handle: OnlineHandle, soundFor: (e: GameEven
       setNow(t);
       const v = view;
       if (t - lastNudge.current < 1000) return;
+      if (v.paused) {
+        if (t >= v.paused.expiresAt) {
+          lastNudge.current = t;
+          void roomCall({ action: 'tick', code }).then((r) => r.ok && accept(r.view));
+        }
+        return;
+      }
       const waited = t - Math.max(v.serverNow, v.resumeAt);
       const driver = iAmHost || waited > BACKUP_DRIVER_MS;
       if (v.deadline !== null && t >= v.deadline && t >= v.resumeAt && (v.turnSeat === mySeat || driver)) {

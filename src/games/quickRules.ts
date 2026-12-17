@@ -108,26 +108,19 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
   ],
   checkers: [
     {
-      title: 'Rules',
+      title: 'Flying Kings',
       items: [
-        'Move diagonally forward one square. Kings move one square diagonally either way.',
-        'Captures are compulsory. If you can keep jumping, you must.',
-        'Reach the far row to be crowned; that ends your turn.',
-        'You lose with no pieces or no legal move. 80 moves in a row with no capture is a draw.',
-      ],
-    },
-    {
-      title: 'Kitchen Table',
-      items: [
-        'A jump is optional. If you skip a capture, your opponent may huff one of the pieces that could have jumped before they take their turn.',
-        'Start a capture forward. After the first jump, continue forward or backward with the same piece when another jump is available.',
-        'Flying kings slide along clear diagonals. Each jump must clear one opposing piece and land in an empty square before the next jump.',
+        'Move diagonally forward one square. Reach the far row to crown a Flying King.',
+        'Flying Kings glide any distance along an open diagonal and can jump an opponent on any diagonal as long as an open square sits behind them on that line.',
+        'Map multi-jumps by tapping each landing square in order (1, 2, 3…) — once mapped, your piece flies through the full chain automatically.',
+        'A jump is optional: if you skip an available capture, your opponent may huff one of the pieces that missed the jump before taking their turn.',
+        'Men start a capture forward, then may continue forward or backward on follow-up jumps in the same chain.',
       ],
     },
     {
       title: 'Tips',
       items: [
-        'Keep your back row filled as long as you can — it stops the other side getting kings.',
+        'Keep your back row filled as long as you can — it stops the other side from crowning Flying Kings.',
       ],
     },
   ],
@@ -151,8 +144,8 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
     {
       title: 'Rules',
       items: [
-        'Sort all sixteen words into four hidden Links of four. Pick four, then Commit Link.',
-        'Use Reveal to check if a word has a second meaning: 1 reveal in Apprentice, 2 in Tactician, and 3 in Grandmaster.',
+        'Sort all sixteen words into four hidden Links of four. Pick four, then tap Verify.',
+        'Solve your first Link to unlock Reveal: 1 reveal in Apprentice, 2 in Tactician, and 3 in Grandmaster. Use Reveal on a word to check if it has a second meaning.',
         'One tempting four is a decoy that crosses two Links. Fall for it and you see why it fooled you.',
         'You start with three Assumptions. Each wrong four costs one; the same wrong four twice only costs once.',
       ],
@@ -172,12 +165,20 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
   ],
   crosswords: [
     {
-      title: 'Rules',
+      title: 'Shared board',
       items: [
         'One crossword, everyone racing to fill it. Tap a square or a clue, type the answer, then Check.',
         'Right: the word locks in under your colour and scores 10 a letter. Wrong: lose half that and sit out until someone solves a word.',
         'Stuck? Pass. When everyone has passed, or the clock runs out, one word is revealed for nobody.',
-        'When every word is in, the highest score wins. In a room everyone plays at once; on one screen you take turns.',
+        'When every word is in, the highest score wins.',
+      ],
+    },
+    {
+      title: 'Head-to-Head (15 or 20 min)',
+      items: [
+        'Everyone gets the exact same crossword privately on their own board with a 15- or 20-minute match clock.',
+        'Solve as many words as you can before time runs out. Your answers stay hidden from opponents, while live word counts stay visible.',
+        'Most words solved wins (tie-breaker: highest score, then fastest finish).',
       ],
     },
     {

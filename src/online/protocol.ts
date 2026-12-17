@@ -33,6 +33,18 @@ export interface Member {
   name: string;
   /** This person locked in their name: their wins and losses are being saved. */
   stats?: boolean;
+  /** In the pre-game lobby: every seated player must tap Ready before the game starts. */
+  ready?: boolean;
+}
+
+/** Each human player gets a 3-minute pause allotment per live human-to-human match. */
+export const PAUSE_BANK_MS = 3 * 60 * 1000;
+
+export interface RoomPause {
+  seat: Seat;
+  name: string;
+  startedAt: number;
+  expiresAt: number;
 }
 
 /** One player's saved record across online room games. */
@@ -82,6 +94,12 @@ export interface SeatView<S = unknown> {
   serverNow: number;
   /** Who left the room recently, newest last, so every phone can say so. */
   departed?: { name: string; at: number }[];
+  /** Remaining pause milliseconds per seat for this match (3 min per human seat). */
+  pauseBanks?: number[];
+  /** Active pause window if a player stepped away, or null. */
+  paused?: RoomPause | null;
+  /** Seat that forfeited because their 3-minute pause expired, if any. */
+  forfeitedSeat?: Seat | null;
 }
 
 export type RoomRequest =
@@ -93,7 +111,13 @@ export type RoomRequest =
   | { action: 'watch'; code: string; name: string }
   | { action: 'view'; code: string }
   | { action: 'identity'; code: string; icon: PlayerProfile['icon']; colour: PlayerProfile['colour'] }
+  /** Toggle or set Ready status in the pregame lobby. */
+  | { action: 'ready'; code: string; ready?: boolean }
   | { action: 'start'; code: string }
+  /** Pause a live human-to-human game using the caller's 3-minute allotment. */
+  | { action: 'pause'; code: string }
+  /** Resume a paused game before the 3-minute allotment expires. */
+  | { action: 'resume'; code: string }
   /** Leave the room for good: the seat goes, and everyone is told. */
   | { action: 'leave'; code: string }
   /** Ends the current game; everyone returns to the room lobby. */

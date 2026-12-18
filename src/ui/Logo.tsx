@@ -104,7 +104,7 @@ export function BrandMark({ filled = 4, size = 32, className, title, tone = 'lig
 }
 
 /** Horizontal lockup: icon + "All Here." Height sets the size; the name is outlined, so no font is loaded. */
-export function BrandLockup({ height = 40, className, intro = false, tone = 'light' }: { height?: number; className?: string; intro?: boolean; tone?: Tone }) {
+export function BrandLockup({ height = 40, className, intro = false, tone = 'dark' }: { height?: number; className?: string; intro?: boolean; tone?: Tone }) {
   const p = BRAND_PALETTES[tone];
   return (
     <svg

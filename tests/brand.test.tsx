@@ -78,7 +78,7 @@ describe('All Here brand', () => {
 
   it('draws the lockup with all four seats, one fill for the name and a pink full stop', () => {
     const { container } = render(<BrandLockup intro />);
-    expect(seatFills(container)).toEqual(light);
+    expect(seatFills(container)).toEqual(dark);
     expect(container.querySelector('.brand-word')?.getAttribute('fill')).toBe('currentColor');
     expect(container.querySelector('.brand-dot')?.getAttribute('fill')).toBe('#E8478B');
   });

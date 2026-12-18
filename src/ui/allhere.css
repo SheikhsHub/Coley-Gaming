@@ -844,7 +844,7 @@ body {
   background:
     radial-gradient(circle at 92% 18%, rgba(226, 181, 64, 0.24), transparent 52%),
     radial-gradient(circle at 12% 90%, rgba(218, 82, 93, 0.18), transparent 48%),
-    linear-gradient(135deg, #112f2c 0%, #311234 62%, #1b3a36 100%);
+    linear-gradient(135deg, #112f2c 0%, #244a45 62%, #1b3a36 100%);
   border: 1px solid rgba(250, 247, 242, 0.12);
   box-shadow: var(--shadow-strong);
 }

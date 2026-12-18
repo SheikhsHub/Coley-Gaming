@@ -683,79 +683,154 @@ body {
 }
 .re-card.re-party-invite {
   position: relative;
-  padding: 22px 18px 18px;
+  overflow: hidden;
+  padding: 0 18px 18px;
+  border-radius: 6px 6px 18px 18px;
   background:
-    radial-gradient(circle at 88% 10%, rgba(226, 181, 64, 0.28), transparent 46%),
-    radial-gradient(circle at 12% 92%, rgba(244, 219, 228, 0.34), transparent 48%),
-    var(--white);
-  border: 2px solid color-mix(in srgb, var(--butter-deep) 65%, var(--butter));
+    repeating-linear-gradient(180deg, transparent 0 31px, color-mix(in srgb, var(--butter-deep) 7%, transparent) 31px 32px),
+    linear-gradient(180deg, #fffdf7, #fbf6ea);
+  border: 1px solid color-mix(in srgb, var(--butter-deep) 45%, var(--line));
   box-shadow:
-    inset 0 0 0 4px var(--white),
-    inset 0 0 0 5.5px color-mix(in srgb, var(--butter) 55%, var(--line)),
-    0 14px 32px rgba(37, 36, 42, 0.09);
+    inset 0 0 0 6px #fffdf7,
+    inset 0 0 0 7px color-mix(in srgb, var(--butter) 45%, var(--line)),
+    0 1px 0 #fffdf7,
+    0 2px 0 color-mix(in srgb, var(--line-strong) 60%, transparent),
+    0 18px 36px rgba(17, 47, 44, 0.12);
+  color: #112f2c;
 }
-.re-party-head {
+.re-letter {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   gap: 6px;
-  padding-bottom: 6px;
+  padding: 80px 4px 8px;
 }
-.re-party-crest {
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
+.re-letter-flap {
+  position: absolute;
+  top: 0;
+  left: -18px;
+  right: -18px;
+  height: 46px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--butter) 30%, #f6eedb), #f3e9d2);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--butter-deep) 30%, transparent));
+}
+.re-letter-seal {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-8deg);
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--butter);
-  color: #112f2c;
-  font-size: 1rem;
-  font-weight: 800;
-  box-shadow: 0 2px 8px rgba(37, 36, 42, 0.12);
+  background: radial-gradient(circle at 35% 30%, #d4606b, #a8323e 62%, #8e2833);
+  box-shadow: 0 0 0 3px color-mix(in srgb, #a8323e 35%, transparent), 0 4px 10px rgba(120, 30, 40, 0.35);
 }
-.re-party-eyebrow {
-  font-size: 0.68rem;
+.re-letter-seal span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 232, 226, 0.55);
+  color: #fde8e4;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.re-party-invite .re-party-eyebrow {
+  margin-top: 6px;
+  font-size: 0.66rem;
   font-weight: 850;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--grey);
+  color: #8a6a1c;
 }
 .re-party-title {
   margin: 0;
   font-family: 'Fraunces', Georgia, serif;
   font-style: italic;
-  font-size: 1.85rem;
+  font-size: 2rem;
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.1;
-  color: var(--ink);
-}
-.re-party-host {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 2px;
-  padding: 5px 14px;
-  border-radius: 999px;
-  background: var(--butter);
-  border: 1px solid color-mix(in srgb, #112f2c 16%, var(--butter-deep));
   color: #112f2c;
-  font-size: 0.88rem;
 }
-.re-party-host-k {
-  font-weight: 650;
-  opacity: 0.82;
+.re-letter-rule {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 70%;
+  color: var(--butter-deep);
+  font-size: 0.7rem;
 }
-.re-party-host-v {
-  font-weight: 850;
+.re-letter-rule::before,
+.re-letter-rule::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: color-mix(in srgb, var(--butter-deep) 55%, transparent);
 }
-.re-party-copy {
-  margin: 4px 0 0;
+.re-letter-dear {
+  align-self: flex-start;
+  margin: 8px 0 0;
+  font-family: 'Fraunces', Georgia, serif;
+  font-style: italic;
+  font-size: 1.12rem;
+  font-weight: 600;
+}
+.re-letter-body {
+  align-self: stretch;
+  margin: 0;
+  text-align: left;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 0.98rem;
+  font-weight: 400;
+  line-height: 1.55;
+  color: #2f4a46;
+}
+.re-letter-body strong { color: #112f2c; }
+.re-letter-code { letter-spacing: 0.08em; }
+.re-letter-sign {
+  align-self: flex-end;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin: 6px 0 0;
+  text-align: right;
+}
+.re-letter-sign-k {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 400;
   font-size: 0.9rem;
-  line-height: 1.4;
-  color: var(--grey);
-  max-width: 30ch;
+  color: #5a6b68;
+}
+.re-letter-sign-v {
+  font-family: 'Fraunces', Georgia, serif;
+  font-style: italic;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #112f2c;
+}
+.re-letter-rsvp {
+  margin-top: 10px;
+  font-size: 0.66rem;
+  font-weight: 850;
+  letter-spacing: 0.3em;
+  color: #8a6a1c;
+}
+.re-party-invite .re-box {
+  background: #fffdf7;
+  color: #112f2c;
+}
+.re-party-invite .re-note,
+.re-party-invite .re-link {
+  color: #5a6b68;
 }
 .re-chip-live {
   background: var(--emerald-bg);

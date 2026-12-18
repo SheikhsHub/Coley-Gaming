@@ -23,7 +23,7 @@ describe('All Here (Variant B) UI & local fixtures', () => {
     expect(screen.getByRole('heading', { name: 'All Here' })).toBeTruthy();
     expect(screen.queryByText(/Porchlight/i)).toBeNull();
     expect(document.querySelector('.lobby-brand svg rect[width="390"]')).toBeTruthy();
-    expect(screen.getByRole('heading', { level: 2, name: 'Pull up a chair.' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: 'Pull Up A Chair.' })).toBeTruthy();
     expect(screen.getByText('One screen or every phone. No login.')).toBeTruthy();
     expect(screen.queryByText(/Gather around one screen/)).toBeNull();
     expect(screen.queryByText(/Room-first play/i)).toBeNull();

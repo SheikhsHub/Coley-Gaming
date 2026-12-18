@@ -131,7 +131,7 @@ export function Lobby({
         {(onCreateRoom || onJoin || onStats) && (
           <section className="lobby-hero" aria-labelledby="lobby-hero-title">
             <div className="lobby-hero-copy">
-              <h2 id="lobby-hero-title" className="lobby-hero-title">Pull up a chair.</h2>
+              <h2 id="lobby-hero-title" className="lobby-hero-title">Pull Up A Chair.</h2>
               <p className="lobby-hero-sub">One screen or every phone. No login.</p>
             </div>
             {onCreateRoom && (

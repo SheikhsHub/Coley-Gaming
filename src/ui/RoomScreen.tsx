@@ -75,6 +75,22 @@ export function roomLink(code: string, hostName?: string): string {
   return `${shareOrigin()}/?${q.toString()}`;
 }
 
+/** The message a guest receives when the host shares the room: written like a short invitation letter. */
+export function inviteLetter(hostName: string | undefined, gameName: string | undefined, code: string): string {
+  const host = hostName?.trim();
+  const occasion = gameName ? ` for a game of ${gameName}` : '';
+  return [
+    'You’re Invited ✉️',
+    '',
+    `${host ? `${host} requests` : 'You are warmly requested'} the pleasure of your company at the All Here table${occasion}.`,
+    '',
+    `Room code: ${code}`,
+    'Pull Up A Chair: tap the link to take your seat.',
+    '',
+    host ? `With warm regards,\n${host}` : 'With warm regards,\nYour Host',
+  ].join('\n');
+}
+
 /** Cleans a typed code: capitals, no spaces or dashes. */
 export function normaliseCode(raw: string): string {
   return raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -183,19 +199,27 @@ export function RoomEntry({ code: given, hostName, prefillName, focusJoin = fals
       }}
     >
       {joinFirst ? (
-        <div className="re-party-head">
-          <div className="re-party-crest" aria-hidden>✦</div>
-          <span className="re-party-eyebrow">{given ? 'Formal Table Invitation' : 'All Here House Party'}</span>
-          <h2 className="re-party-title">You’re Invited</h2>
-          <div className="re-party-host">
-            <span className="re-party-host-k">Hosted by</span>
-            <strong className="re-party-host-v">{hostName ?? 'Your Host'}</strong>
+        <div className="re-letter">
+          <div className="re-letter-flap" aria-hidden />
+          <div className="re-letter-seal" aria-hidden>
+            <span>AH</span>
           </div>
-          <p className="re-party-copy">
+          <span className="re-party-eyebrow">{given ? 'A Personal Invitation' : 'All Here House Party'}</span>
+          <h2 className="re-party-title">You’re Invited</h2>
+          <div className="re-letter-rule" aria-hidden>
+            <span>✦</span>
+          </div>
+          <p className="re-letter-dear">Dear {name.trim() || 'Guest'},</p>
+          <p className="re-letter-body">
             {given && codeOk
-              ? `Your seat is saved for room ${clean}. Add your name above to step inside.`
-              : 'Pull up a chair — enter your 5-character invitation code below to RSVP.'}
+              ? <>The pleasure of your company is requested at the <strong>All Here</strong> table. A seat has been saved for you in room <strong className="re-letter-code">{clean}</strong>.</>
+              : <>The pleasure of your company is requested at the <strong>All Here</strong> table. Pull Up A Chair: enter your 5-character invitation code below to RSVP.</>}
           </p>
+          <p className="re-letter-sign">
+            <span className="re-letter-sign-k">With warm regards,</span>
+            <strong className="re-letter-sign-v">{hostName ?? 'Your Host'}</strong>
+          </p>
+          <span className="re-letter-rsvp">RSVP</span>
         </div>
       ) : (
         <div className="re-cardhead">
@@ -453,7 +477,7 @@ function WaitingRoom({ initial, onView, onExit }: { initial: SeatView; onView: (
       try {
         await navigator.share({
           title: game ? `You’re Invited · ${game.name}` : 'You’re Invited · All Here',
-          text: `${rawHostName ? `${rawHostName} invited you to the table. ` : ''}Room code ${view.code}`,
+          text: inviteLetter(rawHostName, game?.name, view.code),
           url: link,
         });
         return;

@@ -1,6 +1,33 @@
-# Handoff — Porchlight (Coley-Gaming)
+# Handoff — All Here (`SheikhsHub/Coley-Gaming`)
 
-Last updated 2026-12-12. Production commit `c3599e9` (unchanged). Review candidate `355c407` on `claude/porchlight-quality`.
+Last updated 2026-12-18 (`13281c4` on `main` and `gravity/ios-ui-nav-polish`, verified 77 test files / 636 tests passing).
+
+## Current Baseline & Where to Reach the App (2026-12-18)
+
+- **Live Production URL:** https://coley-gaming.vercel.app (`main`)
+- **Preview Branch:** `gravity/ios-ui-nav-polish` (synced with `main` at `13281c4`)
+- **API Health Check:** `https://coley-gaming.vercel.app/api/room` (`{"ok":true,"configured":true}`)
+- **A/B Icon Routes:** `/purple/` (promoted to root default at `v=6`), `/pink/`
+- **What Changed Since 2026-12-16:**
+  - **Double Take (ex-Red Herring):** `DT-XXX` IDs, 3 Assumptions, 1/2/3 reveals by tier, `Shuffle | Deselect | Reveal | Verify`, tier-specific miss banners (`Rookie` / `Experienced` / `Grandmaster`), decluttered `Details` fold.
+  - **Sketch It:** 3-2-1 countdown, 10 / 12 / Point Race (100 pts), 1–2 word drawable prompts, active Theme bar above drawer & guesser screens with word inline beside `PROMPT`.
+  - **Chess & Ultimate Tic Tac Toe:** Both reinstated into flagship roster (`TOP_10_IDS`, 14 games total); Chess includes tappable clock pulse + custom low-treble audio.
+  - **Flying Kings (ex-Checkers) & Four in a Row:** Diagonal flying kings + multi-jump mapping; Classic + Drop Out (2 bottom pulls); 12 curated tokens & 10 colors.
+  - **Crosswise & Murder Mystery:** 15/20-min Head-to-Head Crosswise; Case 3 header fix & Noir ambience.
+  - **Rooms & Invites:** Lobby Rules + Ready gate, 3-min per-player Pause Bank + inline `.ah-pause-dock`, yellow **Host** badge, formal **You’re Invited** card (`?room=CODE&host=NAME`), global tiers **Rookie / Experienced / Grandmaster**.
+  - **Phase 1 Started (`13281c4`):** Promoted Purple/Aubergine + Butter rim icon to root (`index.html`, `site.webmanifest` `v=6`), restored Dock fanned-arc in `Lobby.tsx`.
+
+## Active Roadmap (Antigravity = Director, Claude Code = Lead Impl + Audit #2, ChatGPT = Audit #3)
+
+- **Phase 0 (Zero-Login Server Gate):** Disable Vercel Preview SSO Protection, verify Supabase Anonymous Sign-Ins = ON, run `setup.sql` + `supabase/migrations/*.sql`.
+- **Phase 1 (Remaining):** Consolidate `src/ui/styles.css` + `src/ui/allhere.css`, prune 9 retired + unused Vault games to shrink `api/room.js` (<1.1 MB).
+- **Phase 2 (Online & Resilience):** Add `'chess'` to `ONLINE_GAME_IDS` + `src/online/registry.ts` (server-authoritative chess + clock tap), add 24h async turn mode (`chess`, `checkers`, `ultimate-ttt`, `crosswords`), and add automatic Host transfer on disconnect in `server/rooms.ts`.
+- **Phase 3 (Returnability):** Sync `Today’s Table` streaks to Supabase PIN profiles, add NYT-style emoji share grids, expand Double Take puzzles past 90, and replace Murder Mystery Web Speech TTS.
+- **Phase 4 (Audits & Native iOS):** 3-model audit, scrub Mystery placeholder names & copyrighted picture packs, wrap in Capacitor + Universal Links.
+
+---
+
+# Earlier Handoff — Porchlight (Coley-Gaming, 2026-12-12)
 
 Read this first, then `CLAUDE.md`, `docs/build-brief.md` and `docs/decisions.md`.
 

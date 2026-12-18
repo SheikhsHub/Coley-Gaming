@@ -80,6 +80,7 @@ create table if not exists public.player_results (
 );
 
 alter table public.room_members add column if not exists player_id uuid references public.players (id) on delete set null;
+alter table public.room_members add column if not exists ready boolean not null default false;
 
 alter table public.rooms        enable row level security;
 alter table public.room_secrets enable row level security;
@@ -128,7 +129,7 @@ as $$
     'code', r.code, 'host', r.host, 'config', r.config, 'phase', r.phase, 'version', r.version,
     'session', s.session, 'lock', s.lock, 'resumeAt', s.resume_at, 'updatedAt', s.updated_at,
     'members', coalesce((
-      select jsonb_agg(jsonb_build_object('userId', m.user_id, 'seat', m.seat, 'name', m.name, 'playerId', m.player_id) order by m.seat)
+      select jsonb_agg(jsonb_build_object('userId', m.user_id, 'seat', m.seat, 'name', m.name, 'playerId', m.player_id, 'ready', m.ready) order by m.seat)
       from public.room_members m where m.room_code = r.code
     ), '[]'::jsonb)
   )
@@ -159,7 +160,7 @@ begin
     end if;
   else
     update public.rooms
-       set config = p_room->'config', phase = p_room->>'phase', version = (p_room->>'version')::integer, updated_at = now()
+       set host = (p_room->>'host')::uuid, config = p_room->'config', phase = p_room->>'phase', version = (p_room->>'version')::integer, updated_at = now()
      where code = v_code and version = p_expected;
     if not found then
       return false;
@@ -174,11 +175,11 @@ begin
   delete from public.room_members
    where room_code = v_code
      and user_id not in (select (m->>'userId')::uuid from jsonb_array_elements(p_room->'members') m);
-  insert into public.room_members (room_code, user_id, seat, name, player_id)
-  select v_code, (m->>'userId')::uuid, (m->>'seat')::integer, m->>'name', nullif(m->>'playerId', '')::uuid
+  insert into public.room_members (room_code, user_id, seat, name, player_id, ready)
+  select v_code, (m->>'userId')::uuid, (m->>'seat')::integer, m->>'name', nullif(m->>'playerId', '')::uuid, coalesce((m->>'ready')::boolean, false)
     from jsonb_array_elements(p_room->'members') m
     order by (m->>'seat')::integer
-  on conflict (room_code, user_id) do update set seat = excluded.seat, name = excluded.name, player_id = excluded.player_id;
+  on conflict (room_code, user_id) do update set seat = excluded.seat, name = excluded.name, player_id = excluded.player_id, ready = excluded.ready;
 
   insert into public.room_views (room_code, seat, version, view)
   select v_code, (v->>'seat')::integer, (p_room->>'version')::integer, v->'view'

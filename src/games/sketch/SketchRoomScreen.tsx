@@ -162,27 +162,28 @@ export function SketchRoomScreen({
         {!game.restart && <p className="result-sub">The host can start another game.</p>}
       </ResultPanel>
 
-      {s.phase === 'reveal' && drawing && seenTurn !== turnId && (
-        <PassScreen profile={profiles[me]!} title="Your turn to draw," note="Keep your word hidden." button="Show my word" onReady={() => setSeenTurn(turnId)} />
-      )}
       {s.phase === 'reveal' &&
         (drawing ? (
-          <section className="sk-card">
-            <div className="sk-theme-pill">Theme · <b>{theme}</b></div>
-            <p className="sk-label">Your word — only you can see it</p>
-            <p className="sk-word">{s.word}</p>
-            <p>Draw it — no letters or numbers. Everyone else types guesses on their own phone.</p>
-            <div className="actions">
-              <button className="primary" onClick={() => send({ type: 'start' })}>
-                Ready — start the countdown
-              </button>
-              {!s.skipped && s.skipAvailable !== false && (
-                <button className="secondary" onClick={() => send({ type: 'skip' })}>
-                  Skip this word (once)
+          seenTurn !== turnId ? (
+            <PassScreen profile={profiles[me]!} title="Your turn to draw," note="Keep your word hidden." button="Show my word" onReady={() => setSeenTurn(turnId)} />
+          ) : (
+            <section className="sk-card">
+              <div className="sk-theme-pill">Theme · <b>{theme}</b></div>
+              <p className="sk-label">Your word — only you can see it</p>
+              <p className="sk-word">{s.word}</p>
+              <p>Draw it — no letters or numbers. Everyone else types guesses on their own phone.</p>
+              <div className="actions">
+                <button className="primary" onClick={() => send({ type: 'start' })}>
+                  Ready — start the countdown
                 </button>
-              )}
-            </div>
-          </section>
+                {!s.skipped && s.skipAvailable !== false && (
+                  <button className="secondary" onClick={() => send({ type: 'skip' })}>
+                    Skip this word (once)
+                  </button>
+                )}
+              </div>
+            </section>
+          )
         ) : (
           <section className="sk-card">
             <div className="sk-theme-pill">Theme · <b>{theme}</b></div>

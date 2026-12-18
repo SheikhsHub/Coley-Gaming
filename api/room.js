@@ -58501,16 +58501,66 @@ function createRoomService(store, deps = {
 	};
 }
 // server/supabaseStore.ts
+/**
+* Packs server-only room state (including member `ready` flags and live pause banks)
+* inside `config.__storeMeta` so it survives `cg_save_room` / `cg_load_room` even on
+* databases that have not yet run a schema migration. `views` are passed untouched, so
+* `__storeMeta` is never exposed to clients.
+*/
+function packRoomForStorage(room) {
+	const meta = {
+		readyIds: room.members.filter((m) => m.ready).map((m) => m.userId),
+		host: room.host,
+		...room.departed !== void 0 ? { departed: room.departed } : {},
+		...room.pauseBanks !== void 0 ? { pauseBanks: room.pauseBanks } : {},
+		...room.paused !== void 0 ? { paused: room.paused } : {},
+		...room.pausedDeadlineLeft !== void 0 ? { pausedDeadlineLeft: room.pausedDeadlineLeft } : {},
+		...room.forfeitedSeat !== void 0 ? { forfeitedSeat: room.forfeitedSeat } : {},
+		...room.sketchPromptHistory !== void 0 ? { sketchPromptHistory: room.sketchPromptHistory } : {},
+		...room.lowBatteryHistory !== void 0 ? { lowBatteryHistory: room.lowBatteryHistory } : {}
+	};
+	const config = {
+		...room.config,
+		__storeMeta: meta
+	};
+	return {
+		...room,
+		config
+	};
+}
+/** Strips `config.__storeMeta` and re-hydrates member `ready` flags and room metadata. */
+function unpackRoomFromStorage(raw) {
+	if (!raw) return null;
+	const { __storeMeta: meta, ...cleanConfig } = raw.config ?? {};
+	const readySet = new Set(meta?.readyIds ?? []);
+	const members = (raw.members ?? []).map((m) => m.ready || readySet.has(m.userId) ? {
+		...m,
+		ready: true
+	} : m);
+	return {
+		...raw,
+		host: meta?.host ?? raw.host,
+		config: cleanConfig,
+		members,
+		...meta?.departed !== void 0 ? { departed: meta.departed } : {},
+		...meta?.pauseBanks !== void 0 ? { pauseBanks: meta.pauseBanks } : {},
+		...meta?.paused !== void 0 ? { paused: meta.paused } : {},
+		...meta?.pausedDeadlineLeft !== void 0 ? { pausedDeadlineLeft: meta.pausedDeadlineLeft } : {},
+		...meta?.forfeitedSeat !== void 0 ? { forfeitedSeat: meta.forfeitedSeat } : {},
+		...meta?.sketchPromptHistory !== void 0 ? { sketchPromptHistory: meta.sketchPromptHistory } : {},
+		...meta?.lowBatteryHistory !== void 0 ? { lowBatteryHistory: meta.lowBatteryHistory } : {}
+	};
+}
 function supabaseStore(db) {
 	return {
 		async load(code) {
 			const { data, error } = await db.rpc("cg_load_room", { p_code: code });
 			if (error) throw new Error(`load failed: ${error.message}`);
-			return data ?? null;
+			return unpackRoomFromStorage(data ?? null);
 		},
 		async save(room, expected, views) {
 			const { data, error } = await db.rpc("cg_save_room", {
-				p_room: room,
+				p_room: packRoomForStorage(room),
 				p_expected: expected,
 				p_views: views
 			});

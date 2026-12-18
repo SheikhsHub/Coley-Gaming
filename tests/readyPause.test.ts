@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createRoomService, memoryStore } from '../server/rooms';
+import { createRoomService, memoryStore, type RoomRecord, type RoomStore } from '../server/rooms';
+import { packRoomForStorage, unpackRoomFromStorage } from '../server/supabaseStore';
 import { seededRng } from '../src/engine/rng';
 import { PAUSE_BANK_MS, type RoomConfig, type RoomResponse, type SeatView } from '../src/online/protocol';
 import { defaultProfile } from '../src/ui/players';
@@ -79,6 +80,50 @@ describe('pregame Ready gate and 3-minute Pause allotment', () => {
     expect(forfeited.forfeitedSeat).toBe(0);
     expect(forfeited.status).toEqual({ kind: 'won', winners: [1] });
     expect(forfeited.pauseBanks?.[0]).toBe(0);
+    expect(started.phase).toBe('playing');
+  });
+
+  it('preserves every player Ready state across Supabase storage round-trips without leaking metadata', async () => {
+    // Simulates the legacy SQL schema where room_members drops `ready` and only config/session/lock survive.
+    const raw = new Map<string, RoomRecord>();
+    const simulatedSqlStore: RoomStore = {
+      async load(code) {
+        const stored = raw.get(code);
+        if (!stored) return null;
+        const sqlRow: RoomRecord = {
+          code: stored.code,
+          host: stored.host,
+          config: structuredClone(stored.config),
+          phase: stored.phase,
+          version: stored.version,
+          session: stored.session,
+          lock: stored.lock,
+          resumeAt: stored.resumeAt,
+          updatedAt: stored.updatedAt,
+          members: stored.members.map(({ userId, seat, name, playerId }) => ({ userId, seat, name, playerId })),
+        };
+        return unpackRoomFromStorage(sqlRow);
+      },
+      async save(room, expected) {
+        const current = raw.get(room.code);
+        if (expected === null ? current !== undefined : current?.version !== expected) return false;
+        raw.set(room.code, structuredClone(packRoomForStorage(room)));
+        return true;
+      },
+    };
+    let t = 2_000_000;
+    const svc = createRoomService(simulatedSqlStore, { now: () => t, rng: seededRng(21) });
+    const { code } = ok(await svc.handle('dad', { action: 'create', config: cfg('checkers', ['remote', 'remote']), name: 'Dad' }));
+    ok(await svc.handle('dorian', { action: 'join', code, name: 'Dorian' }));
+
+    const afterDad = ok(await svc.handle('dad', { action: 'ready', code, ready: true }));
+    expect(afterDad.members.filter((m) => m.ready).map((m) => m.userId)).toEqual(['dad']);
+
+    const afterDorian = ok(await svc.handle('dorian', { action: 'ready', code, ready: true }));
+    expect(afterDorian.members.filter((m) => m.ready).map((m) => m.userId)).toEqual(['dad', 'dorian']);
+    expect('__storeMeta' in afterDorian.config).toBe(false);
+
+    const started = ok(await svc.handle('dad', { action: 'start', code }));
     expect(started.phase).toBe('playing');
   });
 });

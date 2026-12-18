@@ -116,9 +116,9 @@ export function BrandLockup({ height = 40, className, intro = false, tone = 'lig
   );
 }
 
-/** How many of the mark's four seats to show for a room: seats filled, scaled to four. Full only when everyone is in. */
+/** How many of the mark's four seats to show for a room: fills seat-by-seat as players arrive, and lights all four when every seat is full. */
 export function rollCallHeads(filled: number, total: number): number {
   if (total <= 0 || filled <= 0) return 0;
   if (filled >= total) return 4;
-  return Math.min(3, Math.max(1, Math.floor((4 * filled) / total)));
+  return Math.min(4, Math.floor(filled));
 }

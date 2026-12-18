@@ -2599,6 +2599,9 @@ body:has(.mx-readaloud) .ah-pause-btn {
   padding: 14px 180px 0 16px;
 }
 .ah-pause-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   min-height: 36px;
   padding: 0 12px;
   border-radius: 999px;
@@ -2610,6 +2613,12 @@ body:has(.mx-readaloud) .ah-pause-btn {
   font-weight: 750;
   white-space: nowrap;
   cursor: pointer;
+}
+.ah-pause-ico {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  color: var(--pink, #e8478b);
 }
 .ah-pause-btn:disabled {
   opacity: 0.45;

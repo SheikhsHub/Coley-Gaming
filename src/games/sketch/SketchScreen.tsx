@@ -125,36 +125,33 @@ export function SketchScreen({
         <p className="result-sub">{s.scores.map((v, i) => `${profiles[i]!.name} ${v}`).join(' · ')}</p>
       </ResultPanel>
 
-      {s.phase === 'reveal' && (
-        <section className="sk-card">
-          {!revealed ? (
-            <PassScreen profile={drawer} onReady={() => setRevealed(true)} />
-          ) : (
-            <>
-              <div className="sk-theme-pill">Theme · <b>{theme}</b></div>
-              <p className="sk-label">Your word</p>
-              <p className="sk-word">{s.word}</p>
-              <p>Draw it — no letters or numbers. Everyone else shouts guesses. The moment someone gets it, tap their name.</p>
-              <div className="actions">
-                <button className="primary" onClick={begin}>
-                  Ready — start the countdown
+      {s.phase === 'reveal' &&
+        (!revealed ? (
+          <PassScreen profile={drawer} onReady={() => setRevealed(true)} />
+        ) : (
+          <section className="sk-card">
+            <div className="sk-theme-pill">Theme · <b>{theme}</b></div>
+            <p className="sk-label">Your word</p>
+            <p className="sk-word">{s.word}</p>
+            <p>Draw it — no letters or numbers. Everyone else shouts guesses. The moment someone gets it, tap their name.</p>
+            <div className="actions">
+              <button className="primary" onClick={begin}>
+                Ready — start the countdown
+              </button>
+              {!skipped && canSkipWord(s) && (
+                <button
+                  className="secondary"
+                  onClick={() => {
+                    setSkipped(true);
+                    setS((cur) => skipWord(cur));
+                  }}
+                >
+                  Skip this word (once)
                 </button>
-                {!skipped && canSkipWord(s) && (
-                  <button
-                    className="secondary"
-                    onClick={() => {
-                      setSkipped(true);
-                      setS((cur) => skipWord(cur));
-                    }}
-                  >
-                    Skip this word (once)
-                  </button>
-                )}
-              </div>
-            </>
-          )}
-        </section>
-      )}
+              )}
+            </div>
+          </section>
+        ))}
 
       {s.phase === 'drawing' && (
         <>

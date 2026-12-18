@@ -9,6 +9,15 @@ export function formatPauseClock(ms: number): string {
   return `${min}:${String(sec).padStart(2, '0')}`;
 }
 
+export function PauseIcon() {
+  return (
+    <svg className="ah-pause-ico" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false">
+      <rect x="3" y="2.5" width="3.6" height="11" rx="1.4" fill="currentColor" />
+      <rect x="9.4" y="2.5" width="3.6" height="11" rx="1.4" fill="currentColor" />
+    </svg>
+  );
+}
+
 /**
  * Full-screen pause curtain for live human-to-human games.
  * Shows the pausing player's live 3-minute allotment countdown and warns that
@@ -169,7 +178,8 @@ export function LocalPauseBar({
       {!paused && forfeitedSeat === null && (
         <div className="ah-pause-dock">
           <button type="button" className="ah-pause-btn" onClick={() => setPicking(true)}>
-            ⏸ Pause
+            <PauseIcon />
+            <span>Pause</span>
           </button>
           <PauseBankStrip entries={bankEntries} />
         </div>

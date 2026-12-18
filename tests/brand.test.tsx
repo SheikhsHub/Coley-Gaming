@@ -57,13 +57,13 @@ describe('All Here brand', () => {
     expect(left).toBeGreaterThanOrEqual(table.x + table.r);
   });
 
-  it('scales seats to four heads and fills the table only when everyone is in', () => {
+  it('fills seats one-by-one as players arrive and lights all four when full', () => {
     expect(rollCallHeads(0, 4)).toBe(0);
     expect([1, 2, 3, 4].map((n) => rollCallHeads(n, 4))).toEqual([1, 2, 3, 4]);
-    expect(rollCallHeads(1, 2)).toBe(2);
-    expect(rollCallHeads(5, 6)).toBe(3);
+    expect(rollCallHeads(1, 2)).toBe(1);
+    expect(rollCallHeads(2, 2)).toBe(4);
+    expect([1, 2, 3, 4].map((n) => rollCallHeads(n, 8))).toEqual([1, 2, 3, 4]);
     expect(rollCallHeads(6, 6)).toBe(4);
-    expect(rollCallHeads(1, 8)).toBe(1);
   });
 
   it('shows pink only at a full table and keeps the seats in brand order', () => {

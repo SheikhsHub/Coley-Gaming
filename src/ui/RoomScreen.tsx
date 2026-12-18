@@ -25,7 +25,7 @@ import type { AiLevel } from '../engine/types';
 import { ComputerOptions, computerLabel } from './ComputerOptions';
 import { BrandLockup, BrandMark, rollCallHeads } from './Logo';
 import { IdentityPicker, type Identity } from './IdentityPicker';
-import { PauseBankStrip, PauseOverlay, formatPauseClock } from './PauseOverlay';
+import { PauseBankStrip, PauseIcon, PauseOverlay, formatPauseClock } from './PauseOverlay';
 import { RulesSheet } from './RulesSheet';
 
 const NAME_KEY = 'coley-gaming.name';
@@ -1084,7 +1084,8 @@ function RoomGame({ view, onLobby, onExit }: { view: SeatView; onLobby: (v: Seat
               aria-label={`Pause game (${formatPauseClock(myPauseMs)} left)`}
               onClick={() => void requestPause()}
             >
-              ⏸ Pause · {formatPauseClock(myPauseMs)}
+              <PauseIcon />
+              <span>Pause · {formatPauseClock(myPauseMs)}</span>
             </button>
           )}
           {liveView.phase === 'playing' && pauseEntries.length >= 2 && (

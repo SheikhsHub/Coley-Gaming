@@ -348,8 +348,8 @@ function Folder({ shelf, className }: { shelf: LobbyShelfDef; className: string 
 function FolderStack({ shelf, vaultOpen, onPick, onClose }: { shelf: LobbyShelfDef; vaultOpen: boolean; onPick: (g: GameInfo) => void; onClose: () => void }) {
   const c = shelf;
   const games = lobbyGamesForShelf(c.id, vaultOpen);
-  // The arc suits a few short names; long names read better in the labelled column.
-  const arc = games.length <= 5 && games.every((g) => g.name.length <= 10);
+  // The arc suits up to five games; longer lists or very long titles read better in the labelled column.
+  const arc = games.length <= 5 && games.every((g) => g.name.length <= 16);
   const first = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);

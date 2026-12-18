@@ -134,3 +134,59 @@ export function rollCallHeads(filled: number, total: number): number {
   if (filled >= total) return 4;
   return Math.min(4, Math.floor(filled));
 }
+
+/** Irregular wax edge: a circle with a few soft lobes, computed once. */
+const WAX_EDGE = (() => {
+  const c = MARK.size / 2;
+  const pts: string[] = [];
+  const n = 72;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    const r = 470 + 22 * Math.sin(a * 7 + 0.6) + 12 * Math.sin(a * 13 + 2.1) + 8 * Math.cos(a * 4);
+    pts.push(`${(c + r * Math.cos(a)).toFixed(1)} ${(c + r * Math.sin(a)).toFixed(1)}`);
+  }
+  return `M${pts.join('L')}Z`;
+})();
+
+/** The All Here mark pressed into a red wax seal (decorative). */
+export function WaxSeal({ size = 64, className }: { size?: number; className?: string }) {
+  const c = MARK.size / 2;
+  const { table: t, rim } = MARK;
+  const press = `translate(${c} ${c}) scale(0.68) translate(${-c} ${-c})`;
+  const shapes = (fill: string, stroke?: string) => (
+    <>
+      <rect x={t.x} y={t.y} width={t.size} height={t.size} rx={t.r} fill={stroke ? 'none' : fill} stroke={stroke} strokeWidth={stroke ? 22 : undefined} />
+      {TURNS.map((deg) => (
+        <g key={deg} transform={deg ? `rotate(${deg} ${c} ${c})` : undefined} fill={fill}>
+          <path d={MARK.shoulders} />
+          <circle cx={MARK.head.cx} cy={MARK.head.cy} r={MARK.head.r} />
+        </g>
+      ))}
+      <rect x={rim.x} y={rim.y} width={rim.size} height={rim.size} rx={rim.r} fill="none" stroke={stroke ?? '#a8323e'} strokeWidth={rim.width} />
+    </>
+  );
+  return (
+    <svg className={['wax-seal', className].filter(Boolean).join(' ')} viewBox={`0 0 ${MARK.size} ${MARK.size}`} width={size} height={size} aria-hidden focusable="false">
+      <defs>
+        <radialGradient id="wax-body" cx="38%" cy="32%" r="75%">
+          <stop offset="0" stopColor="#d9616c" />
+          <stop offset="0.55" stopColor="#b23a46" />
+          <stop offset="1" stopColor="#862532" />
+        </radialGradient>
+        <radialGradient id="wax-well" cx="50%" cy="50%" r="50%">
+          <stop offset="0.75" stopColor="#9c2e3a" />
+          <stop offset="1" stopColor="#7f2230" />
+        </radialGradient>
+      </defs>
+      <path d={WAX_EDGE} fill="url(#wax-body)" />
+      <circle cx={c} cy={c} r={372} fill="url(#wax-well)" />
+      <circle cx={c} cy={c} r={372} fill="none" stroke="#e98a92" strokeOpacity={0.45} strokeWidth={10} transform={`translate(-5 -6)`} />
+      <circle cx={c} cy={c} r={372} fill="none" stroke="#5e1822" strokeOpacity={0.5} strokeWidth={8} transform={`translate(6 7)`} />
+      <g transform={press}>
+        <g transform="translate(14 16)" opacity={0.55}>{shapes('#5e1822')}</g>
+        <g transform="translate(-8 -9)" opacity={0.6}>{shapes('#f3b3b6')}</g>
+        {shapes('#c94a56')}
+      </g>
+    </svg>
+  );
+}

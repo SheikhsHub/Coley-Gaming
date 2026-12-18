@@ -23,7 +23,7 @@ import { colourHex, defaultProfile } from './players';
 import { Icon } from './Icon';
 import type { AiLevel } from '../engine/types';
 import { ComputerOptions, computerLabel } from './ComputerOptions';
-import { BrandLockup, BrandMark, rollCallHeads } from './Logo';
+import { BrandLockup, BrandMark, WaxSeal, rollCallHeads } from './Logo';
 import { IdentityPicker, type Identity } from './IdentityPicker';
 import { PauseBankStrip, PauseIcon, PauseOverlay, formatPauseClock } from './PauseOverlay';
 import { RulesSheet } from './RulesSheet';
@@ -202,7 +202,7 @@ export function RoomEntry({ code: given, hostName, prefillName, focusJoin = fals
         <div className="re-letter">
           <div className="re-letter-flap" aria-hidden />
           <div className="re-letter-seal" aria-hidden>
-            <span>AH</span>
+            <WaxSeal size={72} />
           </div>
           <span className="re-party-eyebrow">{given ? 'A Personal Invitation' : 'All Here House Party'}</span>
           <h2 className="re-party-title">You’re Invited</h2>

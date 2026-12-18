@@ -705,7 +705,7 @@ body {
   align-items: center;
   text-align: center;
   gap: 6px;
-  padding: 80px 4px 8px;
+  padding: 96px 4px 8px;
 }
 .re-letter-flap {
   position: absolute;
@@ -719,30 +719,14 @@ body {
 }
 .re-letter-seal {
   position: absolute;
-  top: 22px;
+  top: 12px;
   left: 50%;
   transform: translateX(-50%) rotate(-8deg);
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(circle at 35% 30%, #d4606b, #a8323e 62%, #8e2833);
-  box-shadow: 0 0 0 3px color-mix(in srgb, #a8323e 35%, transparent), 0 4px 10px rgba(120, 30, 40, 0.35);
+  width: 72px;
+  height: 72px;
+  filter: drop-shadow(0 4px 6px rgba(110, 28, 38, 0.35));
 }
-.re-letter-seal span {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(255, 232, 226, 0.55);
-  color: #fde8e4;
-  font-family: 'Fraunces', Georgia, serif;
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-}
+.re-letter-seal .wax-seal { display: block; }
 .re-party-invite .re-party-eyebrow {
   margin-top: 6px;
   font-size: 0.66rem;

@@ -37,25 +37,20 @@ export function Setup({
   game,
   onBack,
   onStart,
-  onTutorial,
   onCreateRoom,
   onMode,
   onDaily,
   onEasy,
-  onRules,
 }: {
   /** A solo daily puzzle for this game (Hidden Link). */
   onDaily?: () => void;
   /** Red Herring only: the gentler Hidden Link mode. */
   onEasy?: () => void;
-  /** Opens the rules sheet directly from the pre-game lobby. */
-  onRules?: () => void;
   game: GameInfo;
   /** Switch to another mode of the same lobby game (Think Twice: trick questions, riddles, tug of war). */
   onMode?: (game: GameInfo) => void;
   onBack: () => void;
   onStart: (r: SetupResult) => void;
-  onTutorial?: () => void;
   /** Present when online rooms are available for this game; resolves to an error message or null. */
   onCreateRoom?: (r: SetupResult) => Promise<string | null>;
 }) {
@@ -119,12 +114,6 @@ export function Setup({
         <h1>{host.name}</h1>
       </div>
 
-      {onRules && (
-        <button type="button" className="howto setup-rules-cta" onClick={onRules}>
-          <span aria-hidden>📖</span> Rules <span className="howto-sub">How to play {host.name}</span>
-        </button>
-      )}
-
       {onEasy && (
         <button className="howto" onClick={onEasy}>
           <span aria-hidden>🧩</span> Easy mode: Hidden Link <span className="howto-sub">The gentler way into Double Take</span>
@@ -148,12 +137,6 @@ export function Setup({
           ))}
           {game.id !== host.id && <p className="variant-hint">{game.tagline}</p>}
         </fieldset>
-      )}
-
-      {onTutorial && (
-        <button className="howto" onClick={onTutorial}>
-          <span aria-hidden>🎓</span> Guided practice <span className="howto-sub">Short interactive walkthrough</span>
-        </button>
       )}
 
       {game.variants && (

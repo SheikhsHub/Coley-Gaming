@@ -167,22 +167,24 @@ describe('sketch rounds', () => {
     expect(Math.ceil((COUNTDOWN_STEP_MS * 2) / COUNTDOWN_STEP_MS)).toBe(2);
     expect(Math.ceil(COUNTDOWN_STEP_MS / COUNTDOWN_STEP_MS)).toBe(1);
   });
-  it('supports Point Race (First to 100) and ends once a player hits 100 points', () => {
+  it('supports Point Race (First to 150) and ends once a player hits 150 points', () => {
     expect(parseSketchMatch(POINT_RACE_ID, 2)).toEqual({ targetScore: POINT_RACE_TARGET });
     let s = createGame(2, WORDS, seededRng(2), undefined, [], undefined, POINT_RACE_TARGET);
-    expect(s.targetScore).toBe(100);
-    // Repeated quick guesses (+15 guesser, +10 drawer) hit 100 in ~8 rounds.
+    expect(s.targetScore).toBe(150);
+    // Repeated quick guesses (+15 guesser, +10 drawer) hit 150 in ~12 rounds.
     let roundsPlayed = 0;
-    while (s.phase !== 'over' && roundsPlayed < 20) {
+    while (s.phase !== 'over' && roundsPlayed < 30) {
       s = startDrawing(s, 0);
       const guesser = (s.drawer + 1) % s.players;
       s = markCorrect(s, guesser, COUNTDOWN_MS + 1000);
       roundsPlayed++;
-      if (Math.max(...s.scores) >= 100) expect(matchOver(s)).toBe(true);
+      if (Math.max(...s.scores) >= 150) expect(matchOver(s)).toBe(true);
       s = nextRound(s);
     }
     expect(s.phase).toBe('over');
-    expect(Math.max(...s.scores)).toBeGreaterThanOrEqual(100);
-    expect(roundsPlayed).toBeLessThanOrEqual(10);
+    expect(Math.max(...s.scores)).toBeGreaterThanOrEqual(150);
+    expect(roundsPlayed).toBeLessThanOrEqual(14);
+    // Rooms saved with the old 100-point race keep it.
+    expect(parseSketchMatch('race100', 2)).toEqual({ targetScore: 100 });
   });
 });

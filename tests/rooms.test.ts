@@ -503,7 +503,7 @@ describe('online rooms', () => {
         await move('next');
       }
     }
-    expect(seen.size).toBe(400); // 20 matches × 10 rounds (two players) × a skip each round
+    expect(seen.size).toBe(480); // 20 matches × 12 rounds (two players) × a skip each round
   });
 
   it('Sketch It: the word stays with the drawer, guessers play at once, and strokes keep the clock', async () => {

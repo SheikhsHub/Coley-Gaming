@@ -356,13 +356,11 @@ export function App() {
         <Setup
           key={screen.game.id}
           game={screen.game}
-          onRules={() => setRulesOpen(true)}
           onMode={(game) => setScreen({ name: 'setup', game })}
           onDaily={screen.game.id === 'hiddenlink' ? () => setScreen({ name: 'dailylink' }) : screen.game.id === 'redherring' ? () => setScreen({ name: 'rhdaily' }) : undefined}
           onEasy={screen.game.id === 'redherring' ? () => { const g = gameById('hiddenlink'); if (g) setScreen({ name: 'setup', game: g }); } : undefined}
           onBack={toLobby}
           onStart={(setup) => setScreen({ name: 'play', game: screen.game, setup, round: Date.now() })}
-          onTutorial={tutorialFor(screen.game) ? () => setScreen({ name: 'tutorial', game: screen.game }) : undefined}
           onCreateRoom={
             onlineAvailable && isOnlineGame(screen.game.id)
               ? async (setup) => {

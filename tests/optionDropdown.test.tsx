@@ -11,7 +11,7 @@ describe('Setup option pickers & alphabetical fold-down dropdowns', () => {
   it('offers exactly 3 clean Match options for Sketch It', () => {
     const sketch = gameById('sketch')!;
     const match = sketch.settings?.find((s) => s.id === 'rounds');
-    expect(match?.options.map((o) => o.label)).toEqual(['10 rounds', '12 rounds', 'Point Race']);
+    expect(match?.options.map((o) => o.label)).toEqual(['12 rounds', '15 rounds', 'Point Race']);
   });
 
   it('folds Sketch It categories into a closed dropdown sorted alphabetically A–Z', () => {

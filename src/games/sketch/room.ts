@@ -10,7 +10,7 @@
  */
 import type { GameEvent, GameRules, Rng, Seat, Transition } from '../../engine/types';
 import { BRUSHES, INKS } from './Canvas';
-import { COUNTDOWN_MS, POINT_RACE_ID, POINT_RACE_TARGET, ROUND_CHOICES, defaultRounds, canSkipWord, createGame, giveUp, guess, nextRound, skipWord, winners, type SketchState, type Stroke } from './rules';
+import { COUNTDOWN_MS, LEGACY_RACE_ID, LEGACY_RACE_TARGET, POINT_RACE_ID, POINT_RACE_TARGET, ROUND_CHOICES, defaultRounds, canSkipWord, createGame, giveUp, guess, nextRound, skipWord, winners, type SketchState, type Stroke } from './rules';
 import { EVERYDAY_ID, MIX_ID, SKETCH_PACKS, sketchPackId, wordsFor } from './words';
 
 /** One pen stroke, or a piece of a long one. Points are x,y pairs in thousandths of the canvas. */
@@ -70,11 +70,12 @@ export function sketchRoomOptions(variant: string | undefined, promptHistory?: r
   const pack = sketchPackId(variant);
   const validPack = pack !== undefined && (pack === MIX_ID || SKETCH_PACKS.some((p) => p.id === pack));
   const isRace = rounds === POINT_RACE_ID;
+  const isLegacyRace = rounds === LEGACY_RACE_ID;
   const n = Number(rounds);
   return {
     pack: validPack ? pack : EVERYDAY_ID,
     ...(promptHistory ? { promptHistory } : {}),
-    ...(isRace ? { targetScore: POINT_RACE_TARGET } : (ROUND_CHOICES as readonly number[]).includes(n) ? { rounds: n } : {}),
+    ...(isRace ? { targetScore: POINT_RACE_TARGET } : isLegacyRace ? { targetScore: LEGACY_RACE_TARGET } : (ROUND_CHOICES as readonly number[]).includes(n) ? { rounds: n } : {}),
   };
 }
 

@@ -55150,17 +55150,19 @@ var BRUSHES = [
 // src/games/sketch/rules.ts
 /** The 3-2-1 before the clock starts (1.2s per beat); nobody draws or guesses during it. */
 var COUNTDOWN_MS = 3600;
-/** Round counts players can pick (15 kept for legacy saved rooms). */
+/** Round counts players can pick: 12 or 15 (10 kept for older saved rooms). */
 var ROUND_CHOICES = [
 	10,
 	12,
 	15
 ];
-/** Point Race mode: first player to reach 100 points wins. */
-var POINT_RACE_ID = "race100";
-/** The default: 10 rounds for two players, 12 for more. */
+/** Point Race mode: first player to reach 150 points wins. */
+var POINT_RACE_ID = "race150";
+/** Older rooms saved before the target moved to 150 keep their 100-point race. */
+var LEGACY_RACE_ID = "race100";
+/** The default: 12 rounds for two players, 15 for more. */
 function defaultRounds(players) {
-	return players <= 2 ? 10 : 12;
+	return players <= 2 ? 12 : 15;
 }
 /** The difficulty a round aims for: easy in the first third, medium in the middle, hard at the end, one step easier after two misses. */
 function targetTier(round, totalRounds, misses = 0) {
@@ -55197,7 +55199,7 @@ function recordPrompt(history, word) {
 function createGame(players, words, rng, turnsEach = 2, history = [], rounds, targetScore) {
 	const unique = uniquePrompts(words);
 	const isRace = typeof targetScore === "number" && targetScore > 0;
-	const totalRounds = isRace ? Math.min(unique.length, 40) : rounds ?? players * turnsEach;
+	const totalRounds = isRace ? Math.min(unique.length, 60) : rounds ?? players * turnsEach;
 	const minNeeded = isRace ? Math.min(players * turnsEach, 4) : totalRounds;
 	if (unique.length < minNeeded) throw new Error(`Need at least ${minNeeded} words`);
 	const lastIssued = new Map(history.map((key, index) => [key, index]));
@@ -55353,11 +55355,12 @@ function sketchRoomOptions(variant, promptHistory, rounds) {
 	const pack = sketchPackId(variant);
 	const validPack = pack !== void 0 && (pack === "mix" || SKETCH_PACKS.some((p) => p.id === pack));
 	const isRace = rounds === POINT_RACE_ID;
+	const isLegacyRace = rounds === LEGACY_RACE_ID;
 	const n = Number(rounds);
 	return {
 		pack: validPack ? pack : EVERYDAY_ID,
 		...promptHistory ? { promptHistory } : {},
-		...isRace ? { targetScore: 100 } : ROUND_CHOICES.includes(n) ? { rounds: n } : {}
+		...isRace ? { targetScore: 150 } : isLegacyRace ? { targetScore: 100 } : ROUND_CHOICES.includes(n) ? { rounds: n } : {}
 	};
 }
 /** "Game Boy" → "_ _ _ _   _ _ _" so guessers know the shape of the answer. */
@@ -57547,18 +57550,18 @@ var ALL_GAMES = [
 		settings: [{
 			id: "rounds",
 			label: "Match",
-			hint: "10 or 12 rounds, or Point Race (first to 100 points). Words start easy and get harder.",
+			hint: "12 or 15 rounds, or Point Race (first to 150 points). Words start easy and get harder.",
 			options: [
-				{
-					id: "10",
-					label: "10 rounds"
-				},
 				{
 					id: "12",
 					label: "12 rounds"
 				},
 				{
-					id: "race100",
+					id: "15",
+					label: "15 rounds"
+				},
+				{
+					id: "race150",
 					label: "Point Race"
 				}
 			]

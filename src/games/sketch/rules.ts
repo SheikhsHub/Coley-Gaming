@@ -29,19 +29,23 @@ export const QUICK_BONUS = 5;
 export const SKIP_PENALTY = 5;
 /** Each player draws this many times when no round count is chosen. */
 export const TURNS_EACH = 2;
-/** Round counts players can pick (15 kept for legacy saved rooms). */
+/** Round counts players can pick: 12 or 15 (10 kept for older saved rooms). */
 export const ROUND_CHOICES = [10, 12, 15] as const;
-/** Point Race mode: first player to reach 100 points wins. */
-export const POINT_RACE_ID = 'race100';
-export const POINT_RACE_TARGET = 100;
-export const POINT_RACE_MAX_ROUNDS = 40;
-/** The default: 10 rounds for two players, 12 for more. */
+/** Point Race mode: first player to reach 150 points wins. */
+export const POINT_RACE_ID = 'race150';
+export const POINT_RACE_TARGET = 150;
+/** Older rooms saved before the target moved to 150 keep their 100-point race. */
+export const LEGACY_RACE_ID = 'race100';
+export const LEGACY_RACE_TARGET = 100;
+export const POINT_RACE_MAX_ROUNDS = 60;
+/** The default: 12 rounds for two players, 15 for more. */
 export function defaultRounds(players: number): number {
-  return players <= 2 ? 10 : 12;
+  return players <= 2 ? 12 : 15;
 }
 /** Parses the lobby "Match length" setting into either a round count or Point Race target. */
 export function parseSketchMatch(setting: string | undefined, players: number): { rounds?: number; targetScore?: number } {
   if (setting === POINT_RACE_ID) return { targetScore: POINT_RACE_TARGET };
+  if (setting === LEGACY_RACE_ID) return { targetScore: LEGACY_RACE_TARGET };
   const n = Number(setting);
   if ((ROUND_CHOICES as readonly number[]).includes(n)) return { rounds: n };
   return { rounds: defaultRounds(players) };

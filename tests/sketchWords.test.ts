@@ -218,11 +218,11 @@ describe('Sketch It session rotation', () => {
 });
 
 describe('Sketch It difficulty and rounds', () => {
-  it('two players default to 10 rounds, more to 12, and words climb from easy to hard', async () => {
+  it('two players default to 12 rounds, more to 15, and words climb from easy to hard', async () => {
     const { createGame, defaultRounds, targetTier, nextRound } = await import('../src/games/sketch/rules');
     const { wordsFor, tierOf } = await import('../src/games/sketch/words');
-    expect(defaultRounds(2)).toBe(10);
-    expect(defaultRounds(3)).toBe(12);
+    expect(defaultRounds(2)).toBe(12);
+    expect(defaultRounds(3)).toBe(15);
     expect(targetTier(1, 12)).toBe(1);
     expect(targetTier(6, 12)).toBe(2);
     expect(targetTier(12, 12)).toBe(3);

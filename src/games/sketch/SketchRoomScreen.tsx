@@ -187,7 +187,7 @@ export function SketchRoomScreen({
                 </button>
                 {!s.skipped && s.skipAvailable !== false && (
                   <button className="secondary" onClick={() => send({ type: 'skip' })}>
-                    Skip this word (once)
+                    Skip this word (−5 pts)
                   </button>
                 )}
               </div>
@@ -367,7 +367,7 @@ export function SketchRoomScreen({
         <RoundBurst
           roundKey={`r${s.round}`}
           guesser={s.correct[0] ? name(s.correct[0].seat) : null}
-          colour={PLAYER_COLOURS.find((c) => c.id === profiles[s.correct[0]?.seat ?? 0]?.colour)?.hex ?? '#e8478b'}
+          colour={PLAYER_COLOURS.find((c) => c.id === profiles[s.correct[0]?.seat ?? 0]?.colour)?.hex ?? '#d0624f'}
           points={s.correct[0]?.points ?? 0}
           quick={!!s.correct[0]?.quick}
           drawer={name(s.drawer)}
@@ -415,12 +415,11 @@ export function SketchRoomScreen({
         // Everyone is on their own phone: one big bar on every screen moves the game to the next turn.
         const last = matchOver(s);
         const nextSeat = (s.drawer + 1) % s.players;
-        const colour = PLAYER_COLOURS.find((c) => c.id === profiles[nextSeat]?.colour)?.hex ?? '#181322';
+        const colour = PLAYER_COLOURS.find((c) => c.id === profiles[nextSeat]?.colour)?.hex ?? '#142b36';
         return (
-          <div className="sk-nextbar" style={{ ['--next' as string]: last ? '#181322' : colour }}>
-            <span className="sk-nextbar-label">{last ? 'Last round done' : 'Next turn'}</span>
+          <div className="sk-nextbar" style={{ ['--next' as string]: last ? '#142b36' : colour }}>
             <button className="sk-nextbar-btn" onClick={() => send({ type: 'next' })}>
-              {last ? 'See final scores' : nextSeat === me ? 'My turn to draw →' : `${name(nextSeat)} draws next →`}
+              {last ? 'Finish game' : 'Next round'}
             </button>
           </div>
         );

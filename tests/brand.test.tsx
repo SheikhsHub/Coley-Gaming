@@ -15,8 +15,8 @@ afterEach(cleanup);
 const seatFills = (root: ParentNode) => [...root.querySelectorAll('.brand-head.in > g')].map((g) => g.getAttribute('fill'));
 
 describe('All Here brand', () => {
-  const light = ['#181322', '#F9D873', '#9B92A3', '#E8478B'];
-  const dark = ['#FAF7F2', '#F9D873', '#B8AEC0', '#E8478B'];
+  const light = ['#142b36', '#E0BA5E', '#8F9AA1', '#D0624F'];
+  const dark = ['#F5F1E8', '#E0BA5E', '#748EA1', '#D0624F'];
 
   it('names the lobby heading All Here', () => {
     render(<Lobby onPick={() => {}} />);
@@ -25,17 +25,17 @@ describe('All Here brand', () => {
 
   it('sets the page title, favicon, touch icon and manifest', () => {
     expect(indexHtml).toContain('<title>All Here</title>');
-    for (const f of ['/favicon.svg?v=8', '/favicon-32.png?v=8', '/favicon-16.png?v=8', '/apple-touch-icon.png?v=8', '/site.webmanifest']) {
+    for (const f of ['/favicon.svg?v=9', '/favicon-32.png?v=9', '/favicon-16.png?v=9', '/apple-touch-icon.png?v=9', '/site.webmanifest']) {
       expect(indexHtml).toContain(`"${f}"`);
     }
     const m = JSON.parse(manifest);
     expect(m.name).toBe('All Here');
-    expect(m.icons.map((i: { src: string }) => i.src)).toEqual(['/icon-192.png?v=8', '/icon-512.png?v=8']);
+    expect(m.icons.map((i: { src: string }) => i.src)).toEqual(['/icon-192.png?v=9', '/icon-512.png?v=9']);
   });
 
   it('uses the approved palettes', () => {
-    expect(BRAND_PALETTES.light).toEqual({ tile: '#FAF7F2', table: '#4A1240', rim: '#E7DFD3', seats: light });
-    expect(BRAND_PALETTES.dark).toEqual({ tile: '#4A1240', table: '#F9D873', rim: '#E8478B', seats: dark });
+    expect(BRAND_PALETTES.light).toEqual({ tile: '#F5F1E8', table: '#1C2F3A', rim: '#E2DCCD', seats: light });
+    expect(BRAND_PALETTES.dark).toEqual({ tile: '#1C2F3A', table: '#E0BA5E', rim: '#D0624F', seats: dark });
   });
 
   it('places heads clockwise from the top, each a 90° turn of the last', () => {
@@ -81,7 +81,7 @@ describe('All Here brand', () => {
     const { container } = render(<BrandLockup intro />);
     expect(seatFills(container)).toEqual(dark);
     expect(container.querySelector('.brand-word')?.getAttribute('fill')).toBe('currentColor');
-    expect(container.querySelector('.brand-dot')?.getAttribute('fill')).toBe('#E8478B');
+    expect(container.querySelector('.brand-dot')?.getAttribute('fill')).toBe('#D0624F');
   });
 
   it('ships a favicon with the light mark and a dark-mode mark', () => {

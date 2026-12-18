@@ -73,7 +73,7 @@ export function PassScreen({ profile, onReady, title = 'Pass the phone to', note
   note?: string;
   button?: string;
 }) {
-  const colour = PLAYER_COLOURS.find((c) => c.id === profile.colour)?.hex ?? '#181322';
+  const colour = PLAYER_COLOURS.find((c) => c.id === profile.colour)?.hex ?? '#142b36';
   useEffect(() => buzz([80, 60, 80]), []);
   return (
     <div className="sk-pass" style={{ ['--pass' as string]: colour }} role="dialog" aria-modal="true" aria-label={`${title} ${profile.name}`}>

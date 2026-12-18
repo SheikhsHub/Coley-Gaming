@@ -146,7 +146,7 @@ export function SketchScreen({
                     setS((cur) => skipWord(cur));
                   }}
                 >
-                  Skip this word (once)
+                  Skip this word (−5 pts)
                 </button>
               )}
             </div>
@@ -229,7 +229,7 @@ export function SketchScreen({
         <RoundBurst
           roundKey={`r${s.round}`}
           guesser={profiles[s.correct[0]!.seat]!.name}
-          colour={PLAYER_COLOURS.find((c) => c.id === profiles[s.correct[0]!.seat]?.colour)?.hex ?? '#e8478b'}
+          colour={PLAYER_COLOURS.find((c) => c.id === profiles[s.correct[0]!.seat]?.colour)?.hex ?? '#d0624f'}
           points={s.correct[0]!.points}
           quick={!!s.correct[0]!.quick}
           drawer={profiles[s.drawer]!.name}
@@ -255,7 +255,7 @@ export function SketchScreen({
             )}
           </ul>
           <button className="primary sk-passbtn" onClick={next}>
-            {matchOver(s) ? 'See final scores' : `Pass the phone to ${profiles[(s.drawer + 1) % profiles.length]!.name} →`}
+            {matchOver(s) ? 'Finish game' : `Pass the phone to ${profiles[(s.drawer + 1) % profiles.length]!.name} →`}
           </button>
         </section>
       )}

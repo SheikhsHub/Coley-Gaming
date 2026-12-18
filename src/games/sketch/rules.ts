@@ -5,7 +5,7 @@
  *
  * A game is a series of rounds. Each round one player draws a secret word and
  * the others guess. The first correct guess ends the round: the guesser gets
- * 10, the drawer 5, and both get 5 more if it came in the first 15 seconds.
+ * 10, the drawer 5, and both get 5 more if it came in the first 30 seconds.
  * A 3-2-1 countdown runs before the clock starts.
  */
 import type { Rng, Seat } from '../../engine/types';
@@ -23,8 +23,10 @@ export const GUESS_POINTS = 10;
 /** Points the drawer gets when someone guesses. */
 export const DRAWER_POINTS = 5;
 /** A guess this soon after the countdown earns both players a bonus. */
-export const QUICK_MS = 15_000;
+export const QUICK_MS = 30_000;
 export const QUICK_BONUS = 5;
+/** Points the drawer loses for swapping their word for another. */
+export const SKIP_PENALTY = 5;
 /** Each player draws this many times when no round count is chosen. */
 export const TURNS_EACH = 2;
 /** Round counts players can pick (15 kept for legacy saved rooms). */
@@ -264,11 +266,13 @@ export function canSkipWord(s: SketchState): boolean {
   return s.deck.length > s.totalRounds - s.round;
 }
 
-/** Issued prompts, including skips, stay out of the deck for the rest of the match. */
+/** Issued prompts, including skips, stay out of the deck for the rest of the match. Skipping costs the drawer SKIP_PENALTY. */
 export function skipWord(s: SketchState): SketchState {
   if (!canSkipWord(s)) return s;
   const [word, ...deck] = pickFor(s.deck, tierOf(s.word), issuedPrompts(s));
-  return { ...s, word: word!, deck, promptHistory: recordPrompt(issuedPrompts(s), word!) };
+  const scores = s.scores.slice();
+  scores[s.drawer]! -= SKIP_PENALTY;
+  return { ...s, scores, word: word!, deck, promptHistory: recordPrompt(issuedPrompts(s), word!) };
 }
 
 export function winners(s: SketchState): Seat[] {

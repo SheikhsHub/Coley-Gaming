@@ -295,7 +295,7 @@ var PLAYER_COLOURS = [
 	{
 		id: "black",
 		label: "Charcoal",
-		hex: "#25242a"
+		hex: "#142b36"
 	},
 	{
 		id: "white",
@@ -55262,7 +55262,7 @@ function endRound(s, why) {
 function markCorrect(s, seat, now) {
 	if (s.phase !== "drawing" || seat === s.drawer || seat < 0 || seat >= s.players) return s;
 	if (s.correct.length > 0) return s;
-	const quick = typeof s.startedAt === "number" && now - s.startedAt <= 15e3;
+	const quick = typeof s.startedAt === "number" && now - s.startedAt <= 3e4;
 	const points = 10 + (quick ? 5 : 0);
 	const drawer = 5 + (quick ? 5 : 0);
 	const scores = s.scores.slice();
@@ -55328,12 +55328,15 @@ function canSkipWord(s) {
 	if (typeof s.targetScore === "number") return s.deck.length > 0;
 	return s.deck.length > s.totalRounds - s.round;
 }
-/** Issued prompts, including skips, stay out of the deck for the rest of the match. */
+/** Issued prompts, including skips, stay out of the deck for the rest of the match. Skipping costs the drawer SKIP_PENALTY. */
 function skipWord(s) {
 	if (!canSkipWord(s)) return s;
 	const [word, ...deck] = pickFor(s.deck, tierOf(s.word), issuedPrompts(s));
+	const scores = s.scores.slice();
+	scores[s.drawer] -= 5;
 	return {
 		...s,
+		scores,
 		word,
 		deck,
 		promptHistory: recordPrompt(issuedPrompts(s), word)

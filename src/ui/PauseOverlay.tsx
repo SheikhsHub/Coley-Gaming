@@ -85,25 +85,22 @@ export function PauseBankStrip({
 }) {
   if (entries.length < 2) return null;
   return (
-    <details className="ah-pause-strip" aria-label="Player pause banks">
-      <summary className="ah-pause-strip-label">Pause bank</summary>
-      <ul className="ah-pause-strip-list">
-        {entries.map((e) => {
-          const empty = e.remainingMs <= 0;
-          const low = !empty && e.remainingMs <= 60_000;
-          const isPaused = activeSeat === e.seat;
-          return (
-            <li
-              key={e.seat}
-              className={`ah-pause-pill${isPaused ? ' is-paused' : ''}${low ? ' is-low' : ''}${empty ? ' is-empty' : ''}`}
-            >
-              <span>{e.name}</span>
-              <b>{formatPauseClock(e.remainingMs)}</b>
-            </li>
-          );
-        })}
-      </ul>
-    </details>
+    <ul className="ah-pause-strip-list" aria-label="Pause bank: time left for each player">
+      {entries.map((e) => {
+        const empty = e.remainingMs <= 0;
+        const low = !empty && e.remainingMs <= 60_000;
+        const isPaused = activeSeat === e.seat;
+        return (
+          <li
+            key={e.seat}
+            className={`ah-pause-pill${isPaused ? ' is-paused' : ''}${low ? ' is-low' : ''}${empty ? ' is-empty' : ''}`}
+          >
+            <span>{e.name}</span>
+            <b>{formatPauseClock(e.remainingMs)}</b>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

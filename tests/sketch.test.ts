@@ -20,6 +20,7 @@ import {
   POINT_RACE_TARGET,
   QUICK_BONUS,
   QUICK_MS,
+  SKIP_PENALTY,
   countingDown,
   drawerEarned,
   matchOver,
@@ -103,15 +104,15 @@ describe('sketch rounds', () => {
   it('ends the round on the first correct guess: 10 to the guesser, 5 to the drawer', () => {
     let s = startDrawing(game(4), 1000);
     const live = 1000 + COUNTDOWN_MS;
-    s = guess(s, 1, 'nope', live + 20_000).state;
-    s = guess(s, 2, s.word, live + 20_000).state;
+    s = guess(s, 1, 'nope', live + 40_000).state;
+    s = guess(s, 2, s.word, live + 40_000).state;
     expect(s.scores).toEqual([DRAWER_POINTS, 0, GUESS_POINTS, 0]);
     expect(s.phase).toBe('roundEnd');
     expect(s.ended).toBe('first-guess');
     expect(drawerEarned(s)).toBe(5);
-    expect(markCorrect(s, 3, live + 21_000)).toBe(s);
+    expect(markCorrect(s, 3, live + 41_000)).toBe(s);
   });
-  it('gives both players 5 more for a guess in the first 15 seconds', () => {
+  it('gives both players 5 more for a guess in the first 30 seconds', () => {
     let s = startDrawing(game(3), 0);
     s = markCorrect(s, 1, COUNTDOWN_MS + QUICK_MS);
     expect(s.scores).toEqual([DRAWER_POINTS + QUICK_BONUS, GUESS_POINTS + QUICK_BONUS, 0]);
@@ -151,6 +152,8 @@ describe('sketch rounds', () => {
     expect(t.word).not.toBe(s.word);
     expect(t.deck).toHaveLength(s.deck.length - 1);
     expect(t.deck).not.toContain(s.word);
+    expect(t.scores[s.drawer]).toBe(s.scores[s.drawer]! - SKIP_PENALTY);
+    expect(t.scores.filter((_, i) => i !== s.drawer)).toEqual(s.scores.filter((_, i) => i !== s.drawer));
     expect(skipWord(startDrawing(s, 0)).word).toBe(s.word);
   });
   it('reports ties as shared wins', () => {

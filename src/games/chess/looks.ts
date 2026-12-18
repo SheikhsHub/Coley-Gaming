@@ -3,21 +3,21 @@ export type BoardLook = { id: string; name: string; light: string; dark: string 
 export type PieceLook = { id: string; name: string; fill: string; edge: string };
 
 export const BOARDS: BoardLook[] = [
-  { id: 'classic', name: 'Aubergine & Cream', light: '#faf7f2', dark: '#4a1240' },
-  { id: 'blush', name: 'Heather Slate & Cream', light: '#faf7f2', dark: '#7289a1' },
-  { id: 'midnight', name: 'Blush & Violet-Ink', light: '#f7e1ea', dark: '#181322' },
-  { id: 'butter', name: 'Butter & Plum', light: '#f9d873', dark: '#573d52' },
+  { id: 'classic', name: 'Pine & Washi', light: '#f5f1e8', dark: '#1c2f3a' },
+  { id: 'blush', name: 'Heather Slate & Cream', light: '#f5f1e8', dark: '#748ea1' },
+  { id: 'midnight', name: 'Persimmon Blush & Pine', light: '#f6e3dc', dark: '#142b36' },
+  { id: 'butter', name: 'Ochre & Slate', light: '#e0ba5e', dark: '#3a4f5c' },
 ];
 
 export const PIECE_COLOURS: PieceLook[] = [
-  { id: 'white', name: 'Cream', fill: '#faf7f2', edge: '#181322' },
-  { id: 'black', name: 'Violet-Ink', fill: '#181322', edge: '#faf7f2' },
-  { id: 'yellow', name: 'Butter', fill: '#f9d873', edge: '#181322' },
-  { id: 'pink', name: 'Rose', fill: '#e8478b', edge: '#faf7f2' },
-  { id: 'grey', name: 'Heather Slate', fill: '#7289a1', edge: '#faf7f2' },
-  { id: 'purple', name: 'Aubergine', fill: '#4a1240', edge: '#faf7f2' },
-  { id: 'teal', name: 'Sage', fill: '#14b8a6', edge: '#181322' },
-  { id: 'red', name: 'Crimson', fill: '#c81e32', edge: '#faf7f2' },
+  { id: 'white', name: 'Cream', fill: '#f5f1e8', edge: '#142b36' },
+  { id: 'black', name: 'Pine', fill: '#142b36', edge: '#f5f1e8' },
+  { id: 'yellow', name: 'Ochre', fill: '#e0ba5e', edge: '#142b36' },
+  { id: 'pink', name: 'Rose', fill: '#e8478b', edge: '#f5f1e8' },
+  { id: 'grey', name: 'Heather Slate', fill: '#748ea1', edge: '#f5f1e8' },
+  { id: 'purple', name: 'Aubergine', fill: '#4a1240', edge: '#f5f1e8' },
+  { id: 'teal', name: 'Sage', fill: '#14b8a6', edge: '#142b36' },
+  { id: 'red', name: 'Crimson', fill: '#c81e32', edge: '#f5f1e8' },
 ];
 
 export type ChessLook = { board: string; w: string; b: string };

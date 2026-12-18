@@ -302,8 +302,8 @@ export function App() {
         )}
       </button>
       {rulesGame && (
-        <button className="mute rules-btn how-btn" aria-label={`How to play ${rulesGame.name}`} onClick={() => setRulesOpen(true)}>
-          How to play
+        <button className="mute rules-btn how-btn" aria-label={`How to play ${rulesGame.name}`} title="How to play" onClick={() => setRulesOpen(true)}>
+          ?
         </button>
       )}
       {rulesOpen && rulesGame && <RulesSheet gameId={rulesGame.id} title={rulesGame.name} onClose={() => setRulesOpen(false)} />}

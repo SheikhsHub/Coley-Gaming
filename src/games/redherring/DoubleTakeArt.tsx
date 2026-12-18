@@ -1,6 +1,6 @@
 /**
  * Double Take cover & brand mark in the official All Here house palette:
- * Charcoal Grey (#17161B / #25242A), White (#FFFFFF), House Pink (#E8478B), House Yellow (#F9D873).
+ * Charcoal Grey (#17161B / #142B36), White (#FFFFFF), House Pink (#D0624F), House Yellow (#E0BA5E).
  */
 
 /** Compact Double Take emblem (two overlapping flipped cards + spark) for headers & badges. */
@@ -38,9 +38,9 @@ export function DoubleTakeArt({ className = 'cover-art' }: { className?: string 
           const y = 14 + row * 24;
           const isWhite = whites.has(idx);
           const isYellow = idx === yellow;
-          const fill = isWhite ? '#FFFFFF' : isYellow ? '#F9D873' : '#22212A';
-          const stroke = isWhite ? '#FFFFFF' : isYellow ? '#F9D873' : '#343240';
-          const ink = isWhite || isYellow ? '#25242A' : '#6A6778';
+          const fill = isWhite ? '#FFFFFF' : isYellow ? '#E0BA5E' : '#22212A';
+          const stroke = isWhite ? '#FFFFFF' : isYellow ? '#E0BA5E' : '#343240';
+          const ink = isWhite || isYellow ? '#142B36' : '#6A6778';
           return (
             <g key={idx}>
               <rect x={x} y={y} width="20" height="20" rx="5" fill={fill} stroke={stroke} strokeWidth="1" />
@@ -51,12 +51,12 @@ export function DoubleTakeArt({ className = 'cover-art' }: { className?: string 
         })}
         {/* The tilted House Pink Double Take decoy tile */}
         <g transform="translate(62 38) rotate(13 11 11)">
-          <rect x="-1.5" y="-1.5" width="25" height="25" rx="6.5" fill="#E8478B" opacity="0.28" />
-          <rect x="0" y="0" width="22" height="22" rx="5.5" fill="#E8478B" stroke="#F58BB6" strokeWidth="1" />
+          <rect x="-1.5" y="-1.5" width="25" height="25" rx="6.5" fill="#D0624F" opacity="0.28" />
+          <rect x="0" y="0" width="22" height="22" rx="5.5" fill="#D0624F" stroke="#F58BB6" strokeWidth="1" />
           <rect x="4.5" y="5.5" width="7.5" height="9.5" rx="1.6" stroke="#FFFFFF" strokeWidth="1.5" opacity="0.7" />
           <rect x="9.5" y="6.8" width="7.5" height="9.5" rx="1.6" fill="#FFFFFF" stroke="#FFFFFF" strokeWidth="1.2" />
-          <circle cx="13.2" cy="11.5" r="1.4" fill="#E8478B" />
-          <circle cx="18.2" cy="4" r="1.8" fill="#F9D873" />
+          <circle cx="13.2" cy="11.5" r="1.4" fill="#D0624F" />
+          <circle cx="18.2" cy="4" r="1.8" fill="#E0BA5E" />
         </g>
       </g>
     </svg>

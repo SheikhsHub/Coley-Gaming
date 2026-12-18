@@ -7,8 +7,8 @@ import { Portal } from './Portal';
  * (Dec–Feb) a soft snow-globe flurry of drifting snowflakes.
  * Respects prefers-reduced-motion and never blocks taps.
  */
-const HOUSE_COLOURS = ['#E8478B', '#F9D873', '#6E8FC4', '#FAF8F4', '#25242A'] as const;
-const BALLOON_COLOURS = ['#E8478B', '#F9D873', '#6E8FC4', '#FAF8F4', '#C7A6E8', '#F2846B'] as const;
+const HOUSE_COLOURS = ['#D0624F', '#E0BA5E', '#6E8FC4', '#F5F1E8', '#142B36'] as const;
+const BALLOON_COLOURS = ['#D0624F', '#E0BA5E', '#6E8FC4', '#F5F1E8', '#C7A6E8', '#F2846B'] as const;
 const SNOW_GLYPHS = ['❄', '✻', '•'] as const;
 
 export type CelebrationTheme = 'auto' | 'winter' | 'classic';

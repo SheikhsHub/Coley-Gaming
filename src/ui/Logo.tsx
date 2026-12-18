@@ -21,8 +21,8 @@ export const HEADS: readonly (readonly [number, number])[] = TURNS.map((deg) => 
 });
 
 export const BRAND_PALETTES = {
-  light: { tile: '#FAF7F2', table: '#4A1240', rim: '#E7DFD3', seats: ['#181322', '#F9D873', '#9B92A3', '#E8478B'] },
-  dark: { tile: '#4A1240', table: '#F9D873', rim: '#E8478B', seats: ['#FAF7F2', '#F9D873', '#B8AEC0', '#E8478B'] },
+  light: { tile: '#F5F1E8', table: '#1C2F3A', rim: '#E2DCCD', seats: ['#142b36', '#E0BA5E', '#8F9AA1', '#D0624F'] },
+  dark: { tile: '#1C2F3A', table: '#E0BA5E', rim: '#D0624F', seats: ['#F5F1E8', '#E0BA5E', '#748EA1', '#D0624F'] },
 } as const;
 
 type Tone = keyof typeof BRAND_PALETTES;
@@ -123,7 +123,7 @@ export function BrandLockup({ height = 40, className, intro = false, tone = 'dar
         ))}
       </g>
       <path className="brand-word" d={WORDMARK_D} fill="currentColor" />
-      <circle className="brand-dot" cx={WORDMARK_DOT.cx} cy={WORDMARK_DOT.cy} r={WORDMARK_DOT.r} fill="#E8478B" />
+      <circle className="brand-dot" cx={WORDMARK_DOT.cx} cy={WORDMARK_DOT.cy} r={WORDMARK_DOT.r} fill="#D0624F" />
     </svg>
   );
 }

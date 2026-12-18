@@ -135,15 +135,9 @@ Gate on `a9b6614` with this branch's test: tsc, **78 files / 639 tests**, build 
 
 ## Sketch It keyboard (`.sk-dock.typing`), measured with all four stylesheets in Chromium
 
-| Phone (keyboard open) | Canvas box | Aspect (should be 1.333) | Result |
-|---|---|---|---|
-| 375×667, visual viewport 300 px | 243×182 | 1.335 | OK |
-| 390×844, visual viewport 464 px | 376×346 | **1.087** | **Drawing shown stretched ~23% taller** |
-| 430×932, visual viewport 552 px | 416×434 | **0.959** | **Stretched ~39% taller** |
+**Correction (same day): no distortion.** An earlier version of this section said the drawing was stretched while typing on 390 and 430 px phones. That was wrong. The canvas *box* is taller than 4:3 there (376×346 at 390×844 with the keyboard open), but the computed `object-fit` on `.sk-canvas` is `contain`, so the 4:3 bitmap is letterboxed, not stretched. A rendered circle stays round; the only visible effect is a dotted band above and below the drawing. The container-query "fix" that was proposed is withdrawn: in the rendered check it lost the drawing.
 
-- Cause: `styles.css:1626` sets `height:100%` together with `max-width:100%`. When the space is taller than ¾ of the width, both limits apply, so `aspect-ratio` is ignored, and the 4:3 bitmap is drawn into a box of a different shape.
 - Strokes are **never lost or misplaced**. `Canvas.tsx` `fit()` resets the bitmap and repaints from stored fractional points on every ResizeObserver or `visualViewport` resize. Simulated keyboard open: one refit, no resize loop, no page errors, ink still at the centre pixel.
-- **Proposed fix (verified in the same harness: 1.333 at all three sizes):** `.sk-dock.typing .sk-canvaswrap { container-type: size }` and `.sk-dock.typing .sk-canvaswrap .sk-canvas { width: min(100cqw, calc(100cqh * 4 / 3)); height: auto; max-height: none; max-width: none; }`. Container query units need iOS 16 or later.
 - Guess input is 16 px, so iOS won't zoom. The dock fills the visual viewport exactly (guess form bottom = viewport bottom).
 - **Done button is 54×30 px**, under Apple's 44 px touch target. It passes WCAG 2.5.8 (24 px). Suggest `min-height: 44px`.
 - **RISK (needs a real iPhone):** iOS Safari doesn't focus a `<button>` on tap. So tapping **Guess** blurs the input with `relatedTarget = null`, and `onBlur` sets `typing=false`: the dock collapses during the tap, then `guess()` refocuses the input and it reopens. The tap can land after the layout jump, which means a flicker and possibly a lost guess. Pressing Return (`enterKeyHint="send"`) is unaffected. Fix if confirmed: `onPointerDown={(e) => e.preventDefault()}` on the Guess button only, so focus stays in the input.

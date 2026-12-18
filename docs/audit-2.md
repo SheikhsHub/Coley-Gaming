@@ -126,3 +126,50 @@ Vault games by server weight (mapped KB): grammar 120.7, thinktwice 66.0, lowbat
 2. Pick a pruning tier: (a) clean 6 games, about −32 KB; (b) plus Tug mode and the riddle pack move, about −235 KB; (c) plus some Vault games.
 3. Check which `setup.sql` the live database runs (SQL editor: does `cg_load_room` mention `'ready'`?).
 4. Approve the Phase 2 order: host presence and transfer first, then online chess, then the 24 h async mode.
+
+---
+
+# Audit #2, pass 1 re-run on `a9b6614` (Aubergine Parlor + Sketch keyboard fix)
+
+Gate on `a9b6614` with this branch's test: tsc, **78 files / 639 tests**, build pass; `api/room.js` 1,108.45 KB (unchanged). Live `/api/room`: ok + configured.
+
+## Sketch It keyboard (`.sk-dock.typing`), measured with all four stylesheets in Chromium
+
+| Phone (keyboard open) | Canvas box | Aspect (should be 1.333) | Result |
+|---|---|---|---|
+| 375×667, visual viewport 300 px | 243×182 | 1.335 | OK |
+| 390×844, visual viewport 464 px | 376×346 | **1.087** | **Drawing shown stretched ~23% taller** |
+| 430×932, visual viewport 552 px | 416×434 | **0.959** | **Stretched ~39% taller** |
+
+- Cause: `styles.css:1626` sets `height:100%` together with `max-width:100%`. When the space is taller than ¾ of the width, both limits apply, so `aspect-ratio` is ignored, and the 4:3 bitmap is drawn into a box of a different shape.
+- Strokes are **never lost or misplaced**. `Canvas.tsx` `fit()` resets the bitmap and repaints from stored fractional points on every ResizeObserver or `visualViewport` resize. Simulated keyboard open: one refit, no resize loop, no page errors, ink still at the centre pixel.
+- **Proposed fix (verified in the same harness: 1.333 at all three sizes):** `.sk-dock.typing .sk-canvaswrap { container-type: size }` and `.sk-dock.typing .sk-canvaswrap .sk-canvas { width: min(100cqw, calc(100cqh * 4 / 3)); height: auto; max-height: none; max-width: none; }`. Container query units need iOS 16 or later.
+- Guess input is 16 px, so iOS won't zoom. The dock fills the visual viewport exactly (guess form bottom = viewport bottom).
+- **Done button is 54×30 px**, under Apple's 44 px touch target. It passes WCAG 2.5.8 (24 px). Suggest `min-height: 44px`.
+- **RISK (needs a real iPhone):** iOS Safari doesn't focus a `<button>` on tap. So tapping **Guess** blurs the input with `relatedTarget = null`, and `onBlur` sets `typing=false`: the dock collapses during the tap, then `guess()` refocuses the input and it reopens. The tap can land after the layout jump, which means a flicker and possibly a lost guess. Pressing Return (`enterKeyHint="send"`) is unaffected. Fix if confirmed: `onPointerDown={(e) => e.preventDefault()}` on the Guess button only, so focus stays in the input.
+- The countdown-to-draw handoff is correct: during the 3-2-1 the input can take focus but `guess()` and the button are disabled; `counting` ends when the clock passes the countdown or the first stroke arrives. Typing resets when the phase changes, when you become the drawer, or when you guess right.
+- `.sk-nextbar` is fixed to the bottom (z 60, safe-area padding) and never touches the top controls. Typing is already reset at round end, so the two never stack.
+
+## Persistence
+
+Unchanged since `b1c579a`. `tests/storeRoundTrip.test.ts` still passes on `a9b6614`: two server instances, consecutive calls, oldest SQL shape, no `__storeMeta` in any response or `room_views` payload.
+
+## Overlays
+
+Same as above. The Sketch pass card is now inline, and its button override (`heather.css:252`, `.play .sk-pass button.primary`) now beats the global pink rule, which fixes the earlier pink-on-pink finding. The Mystery read-aloud and leaderboard buttons are still forced to pink.
+
+## Aubergine Parlor contrast (WCAG 2.x, computed)
+
+| Pair | Ratio | Grade |
+|---|---|---|
+| violet-ink #181322 on paper / stone | 17.0 / 15.5 | AAA |
+| aubergine #4A1240 on paper | 13.5 | AAA |
+| butter #F9D873 on aubergine / ink | 10.4 / 13.1 | AAA |
+| **white on rose #E8478B (every primary CTA)** | **3.68** | **Fails AA for normal text.** Button labels are 16–17 px bold; "large" text starts at 18.66 px bold |
+| white on rose hover #D63A7C | 4.42 | Fails AA (just) |
+| rose text on paper | 3.44 | Fails AA for text |
+| heather slate #7289A1 on paper / stone | 3.38 / 3.07 | Large text and decoration only (no plain-text uses found) |
+| violet-ink on rose | 4.94 | AA |
+| white on disabled #CBC8D1 | 1.65 | Exempt (disabled), but hard to read |
+
+Fix options, owner's choice: (a) CTA rose `#C2306E` with white text = 5.33 (AA), keeping #E8478B for accents and borders; (b) keep #E8478B with violet-ink text = 4.94 (AA); (c) make CTA labels 19 px bold (large text, 3:1 passes). Recommendation: (a). It's the smallest visual change that passes everywhere.

@@ -9,14 +9,14 @@ export type CheckersBoardLook = 'rose' | 'walnut' | 'contrast';
 export type CheckersPieceColour = 'pink' | 'yellow' | 'black' | 'red';
 
 export const CHECKERS_BOARD_LOOKS: readonly { id: CheckersBoardLook; label: string; light: string; dark: string }[] = [
-  { id: 'rose', label: 'Rose & Gray', light: '#e8e6ec', dark: '#b37684' },
+  { id: 'rose', label: 'Rose & Gray', light: '#faf7f2', dark: '#8f4d6b' },
   { id: 'walnut', label: 'Walnut & Ivory', light: '#f6efe2', dark: '#7b5239' },
-  { id: 'contrast', label: 'Black & White', light: '#f8f8fa', dark: '#2c2b33' },
+  { id: 'contrast', label: 'Black & White', light: '#faf7f2', dark: '#181322' },
 ];
 
 export const CHECKERS_PIECE_COLOURS: readonly { id: CheckersPieceColour; label: string; hex: string }[] = [
   { id: 'pink', label: 'Pink', hex: '#e8478b' },
-  { id: 'yellow', label: 'Yellow', hex: '#f2c94c' },
+  { id: 'yellow', label: 'Yellow', hex: '#f9d873' },
   { id: 'black', label: 'Black', hex: '#1e1d23' },
   { id: 'red', label: 'Red', hex: '#c92a37' },
 ];

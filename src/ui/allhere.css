@@ -559,16 +559,16 @@ body {
 .folder.folder-red .folder-mark { color: #7a1944; text-shadow: none; }
 .folder-yellow { --accent: #f9d873; }
 .folder.folder-yellow .folder-mark { color: #6e4f00; text-shadow: none; }
-/* Match every playing card's top plating to its folder color: Pink, Yellow, Grey. */
+/* Match every playing card's top plating to its shelf: Rose Pink, Butter Gold, Heather Slate. */
 .shelf-classics,
 .shelf-cards,
 .shelf-expression { --cover-accent: #e8478b; }
 .shelf-daily,
 .shelf-brain,
-.shelf-dice { --cover-accent: #f2b705; }
+.shelf-dice { --cover-accent: #f9d873; }
 .shelf-party,
 .shelf-board,
-.shelf-trivia { --cover-accent: #8e8e98; }
+.shelf-trivia { --cover-accent: #7289a1; }
 .fan-cover::before,
 .stack-cover::before {
   height: 6px;
@@ -1850,21 +1850,21 @@ body:has(.dm-page) .mute {
   }
 }
 
-/* Look 1 (Default): Warm Rose / Cool Light Gray with Charcoal & Cream framing */
+/* Look 1 (Default): Aubergine Parlor Rose & Warm Cotton */
 .ck-board.ck-look-rose {
   border-color: #181322;
 }
 .ck-board.ck-look-rose .ck-sq.light {
-  background: #e8e6ec;
+  background: #faf7f2;
 }
 .ck-board.ck-look-rose .ck-sq.dark {
-  background: #b37684;
+  background: #8f4d6b;
 }
 .ck-board.ck-look-rose .ck-sq.dark.last {
-  background: #9f6070;
+  background: #7a3c58;
 }
 .ck-board.ck-look-rose .ck-sq.target {
-  background: #8e5564;
+  background: #69314b;
 }
 
 /* Look 2: Walnut & Ivory */
@@ -1884,21 +1884,21 @@ body:has(.dm-page) .mute {
   background: #5c3a26;
 }
 
-/* Look 3: High-contrast Black & White */
+/* Look 3: High-contrast Violet-Ink & Warm Cotton */
 .ck-board.ck-look-contrast {
-  border-color: #16151a;
+  border-color: #181322;
 }
 .ck-board.ck-look-contrast .ck-sq.light {
-  background: #f8f8fa;
+  background: #faf7f2;
 }
 .ck-board.ck-look-contrast .ck-sq.dark {
-  background: #2c2b33;
+  background: #181322;
 }
 .ck-board.ck-look-contrast .ck-sq.dark.last {
-  background: #3e3d48;
+  background: #2f233e;
 }
 .ck-board.ck-look-contrast .ck-sq.target {
-  background: #474654;
+  background: #4a1240;
 }
 
 /* Selection highlight: butter yellow on non-yellow pieces, high-contrast charcoal/white on yellow pieces */
@@ -1953,7 +1953,7 @@ body:has(.dm-page) .mute {
     0 5px 9px rgba(18, 17, 22, 0.28);
 }
 .ck-board .ck-piece.ck-c-black {
-  border-color: #efedf0;
+  border-color: #f1ece4;
   color: #faf7f2;
   box-shadow:
     0 0 0 1.5px rgba(252, 251, 248, 0.55),

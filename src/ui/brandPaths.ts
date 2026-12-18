@@ -10,12 +10,13 @@ export const WORDMARK_DOT = { cx: 2971.64, cy: 645.01, r: 40.04 } as const;
 
 export const LOCKUP_WIDTH = 3011.67;
 
-/** Mark geometry, 1024 grid. Seats are drawn for the top position and turned 90° clockwise each. */
+/** Mark geometry, 1024 grid (centered symmetrical Wada Cross Rim). Seats draw at top and turn 90° clockwise each. */
 export const MARK = {
   size: 1024,
   tileRadius: 230,
-  table: { x: 312, y: 312, size: 400, r: 66 },
-  rim: { x: 337, y: 337, size: 350, r: 41, width: 10 },
-  shoulders: 'M482 294A56 56 0 0 1 538 238H590A56 56 0 0 1 646 294Z',
-  head: { cx: 564, cy: 170, r: 54 },
+  crossRim: { x: 41, y: 41, size: 942, r: 205, width: 26 },
+  table: { x: 317, y: 317, size: 390, r: 92 },
+  rim: { x: 368, y: 368, size: 288, r: 62, width: 25 },
+  shoulders: 'M399 215H625A51 51 0 0 1 625 317H399A51 51 0 0 1 399 215Z',
+  head: { cx: 512, cy: 133, r: 67 },
 } as const;

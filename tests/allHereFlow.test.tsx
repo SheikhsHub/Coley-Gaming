@@ -22,7 +22,7 @@ describe('All Here (Variant B) UI & local fixtures', () => {
     render(<Lobby onPick={() => {}} onCreateRoom={() => {}} onJoin={() => {}} onStats={() => {}} />);
     expect(screen.getByRole('heading', { name: 'All Here' })).toBeTruthy();
     expect(screen.queryByText(/Porchlight/i)).toBeNull();
-    expect(document.querySelector('.lobby-brand svg rect[width="400"]')).toBeTruthy();
+    expect(document.querySelector('.lobby-brand svg rect[width="390"]')).toBeTruthy();
     expect(screen.getByRole('heading', { level: 2, name: 'Pull up a chair.' })).toBeTruthy();
     expect(screen.getByText('One screen or every phone. No login.')).toBeTruthy();
     expect(screen.queryByText(/Gather around one screen/)).toBeNull();
@@ -91,5 +91,36 @@ describe('All Here (Variant B) UI & local fixtures', () => {
       const again = await localRoomCall({ action: 'start', code: rematch.view.code });
       expect(again.ok && again.view.phase === 'playing' && again.view.status.kind === 'playing').toBe(true);
     }
+  });
+
+  it('keeps the Sketch It guesser keyboard usable, shows Done dismiss, and submits guesses cleanly', async () => {
+    const fx = await buildFixture('sketch-guess');
+    expect(fx?.kind).toBe('room');
+    if (!fx || fx.kind !== 'room') return;
+    const view = { ...fx.view, deadline: fx.view.serverNow + 45_000 };
+    render(
+      <SketchRoomScreen
+        profiles={view.config.profiles}
+        seats={seatControllers(view.config)}
+        timerOn={true}
+        variant={view.config.variant}
+        online={{ code: view.code, mySeat: view.seat, initial: view }}
+        onExit={() => {}}
+      />,
+    );
+    const input = screen.getByRole('textbox', { name: 'Your guess' }) as HTMLInputElement;
+    expect(input.disabled).toBe(false);
+    await act(async () => void fireEvent.focus(input));
+    expect(document.querySelector('.sk-dock.typing')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Done' })).toBeTruthy();
+
+    await act(async () => void fireEvent.change(input, { target: { value: 'umbrella' } }));
+    const guessBtn = screen.getByRole('button', { name: 'Guess' }) as HTMLButtonElement;
+    expect(guessBtn.disabled).toBe(false);
+    await act(async () => void fireEvent.submit(input.closest('form')!));
+    expect(input.value).toBe('');
+
+    await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Done' })));
+    expect(document.querySelector('.sk-dock.typing')).toBeNull();
   });
 });

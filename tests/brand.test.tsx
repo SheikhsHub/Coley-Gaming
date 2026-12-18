@@ -25,12 +25,12 @@ describe('All Here brand', () => {
 
   it('sets the page title, favicon, touch icon and manifest', () => {
     expect(indexHtml).toContain('<title>All Here</title>');
-    for (const f of ['/favicon.svg?v=7', '/favicon-32.png?v=7', '/favicon-16.png?v=7', '/apple-touch-icon.png?v=7', '/site.webmanifest']) {
+    for (const f of ['/favicon.svg?v=8', '/favicon-32.png?v=8', '/favicon-16.png?v=8', '/apple-touch-icon.png?v=8', '/site.webmanifest']) {
       expect(indexHtml).toContain(`"${f}"`);
     }
     const m = JSON.parse(manifest);
     expect(m.name).toBe('All Here');
-    expect(m.icons.map((i: { src: string }) => i.src)).toEqual(['/icon-192.png?v=7', '/icon-512.png?v=7']);
+    expect(m.icons.map((i: { src: string }) => i.src)).toEqual(['/icon-192.png?v=8', '/icon-512.png?v=8']);
   });
 
   it('uses the approved palettes', () => {
@@ -47,14 +47,15 @@ describe('All Here brand', () => {
     }
   });
 
-  it('ends each pair of shoulders where the straight table edge ends', () => {
+  it('centers each pill shoulder symmetrically along the table edge', () => {
     const { table } = MARK;
-    // The top seat's shoulders run from x to x + width; the straight edge ends at table.x + size - r.
     const nums = MARK.shoulders.match(/-?\d+(\.\d+)?/g)!.map(Number);
-    const left = nums[0]!;
-    const right = nums[nums.length - 2]!;
-    expect(right).toBe(table.x + table.size - table.r);
-    expect(left).toBeGreaterThanOrEqual(table.x + table.r);
+    const leftArcCenter = nums[0]!;
+    const rightArcCenter = nums[2]!;
+    const arcRadius = nums[3]!;
+    expect(leftArcCenter + rightArcCenter).toBe(MARK.size);
+    expect(leftArcCenter - arcRadius).toBeGreaterThanOrEqual(table.x);
+    expect(rightArcCenter + arcRadius).toBeLessThanOrEqual(table.x + table.size);
   });
 
   it('fills seats one-by-one as players arrive and lights all four when full', () => {

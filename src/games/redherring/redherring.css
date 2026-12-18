@@ -92,7 +92,7 @@
 
 .rh-solved { display: grid; gap: 8px; }
 .rh-solved:empty { display: none; }
-.rh-link { display: grid; gap: 2px; text-align: center; padding: 12px; border-radius: 12px; color: #25242a; animation: rh-pop 0.35s ease; }
+.rh-link { display: grid; gap: 2px; text-align: center; padding: 12px; border-radius: 12px; color: #181322; animation: rh-pop 0.35s ease; }
 .rh-link b { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; }
 .rh-link span { font-size: 0.92rem; font-weight: 600; }
 .rh-link.t1 { background: var(--rh-t1); }
@@ -127,8 +127,8 @@
 .rh-tile.anchor .rh-glyph { color: var(--rh-cream); }
 .rh-tw { font-weight: 800; font-size: clamp(0.66rem, 3.3vw, 0.86rem); letter-spacing: 0.02em; overflow-wrap: anywhere; line-height: 1.1; }
 .rh-sense { font-family: var(--rh-mono); font-size: 0.6rem; color: var(--rh-muted); text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.rh-tile.sel { background: var(--rh-cream); border-color: var(--rh-yellow); box-shadow: 0 0 0 2px var(--rh-yellow); color: #25242a; }
-.rh-tile.sel .rh-glyph, .rh-tile.sel .rh-sense { color: #25242a; }
+.rh-tile.sel { background: var(--rh-cream); border-color: var(--rh-yellow); box-shadow: 0 0 0 2px var(--rh-yellow); color: #181322; }
+.rh-tile.sel .rh-glyph, .rh-tile.sel .rh-sense { color: #181322; }
 .rh-tile.flip { animation: rh-flip 0.45s ease; }
 .rh-tile.tangled { border-color: var(--rh-crimson); box-shadow: 0 0 0 1px var(--rh-crimson), 0 0 14px rgba(232, 71, 139, 0.35); animation: rh-flip 0.45s ease; }
 .rh-tile.tangled .rh-glyph, .rh-tile.tangled .rh-sense { color: var(--rh-crimson-hi); }
@@ -214,7 +214,7 @@
 .rh-tile:disabled { cursor: default; }
 .rh-family .turn-timer, .rh-family .timer { margin: 0; }
 .rh-result:empty { display: none; }
-.rh-result .result-panel, .rh-result section { color: var(--h-ink, #25242a); }
+.rh-result .result-panel, .rh-result section { color: var(--h-ink, #181322); }
 
 /* The app's shared "?" and sound buttons float at the top right: leave them room, and dress them for the dark board. */
 .rh-top { padding-right: 128px; }
@@ -250,8 +250,8 @@ html:has(.rh-page), body:has(.rh-page) { color-scheme: dark; background: #121116
 .rh-main > .rh-result:empty { display: none; }
 
 /* Reveals: a flipped word becomes a crisp white tile with a House Pink outline and pink sense label. */
-.rh-tile.revealed { background: var(--rh-cream); border-color: var(--rh-crimson); box-shadow: 0 0 0 2px var(--rh-crimson); color: #25242a; animation: rh-flip 0.45s ease; }
+.rh-tile.revealed { background: var(--rh-cream); border-color: var(--rh-crimson); box-shadow: 0 0 0 2px var(--rh-crimson); color: #181322; animation: rh-flip 0.45s ease; }
 .rh-tile.revealed .rh-glyph, .rh-tile.revealed .rh-sense { color: var(--rh-crimson); }
 .rh-tile.revealed.sel { box-shadow: 0 0 0 2px var(--rh-yellow), inset 0 0 0 3px var(--rh-crimson); }
 .rh-grid .rh-tile.aimed { border-style: dashed; border-color: var(--rh-yellow); }
-.rh-btn.armed { background: var(--rh-yellow); border-color: var(--rh-yellow); color: #25242a; }
+.rh-btn.armed { background: var(--rh-yellow); border-color: var(--rh-yellow); color: #181322; }

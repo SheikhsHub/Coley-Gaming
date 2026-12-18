@@ -30,21 +30,21 @@ type Tone = keyof typeof BRAND_PALETTES;
 /** Tile, Wada cross rim, table and inner rim, shared by the mark and the lockup. */
 function MarkBase({ tone }: { tone: Tone }) {
   const p = BRAND_PALETTES[tone];
-  const { table: t, rim } = MARK;
+  const { table: t, rim, crossRim } = MARK;
   return (
     <>
       <rect className="brand-tile" width={MARK.size} height={MARK.size} rx={MARK.tileRadius} fill={p.tile} />
       <rect
         className="brand-cross-rim"
-        x={28}
-        y={28}
-        width={MARK.size - 56}
-        height={MARK.size - 56}
-        rx={MARK.tileRadius - 24}
+        x={crossRim.x}
+        y={crossRim.y}
+        width={crossRim.size}
+        height={crossRim.size}
+        rx={crossRim.r}
         fill="none"
         stroke={p.rim}
-        strokeWidth={tone === 'dark' ? 20 : 18}
-        opacity={tone === 'dark' ? 0.55 : 0.9}
+        strokeWidth={crossRim.width}
+        opacity={tone === 'dark' ? 0.65 : 0.9}
       />
       <rect x={t.x} y={t.y} width={t.size} height={t.size} rx={t.r} fill={p.table} />
       <rect x={rim.x} y={rim.y} width={rim.size} height={rim.size} rx={rim.r} fill="none" stroke={p.tile} strokeWidth={rim.width} />

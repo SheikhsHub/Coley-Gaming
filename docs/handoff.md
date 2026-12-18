@@ -1,45 +1,46 @@
 # Handoff — All Here (`SheikhsHub/Coley-Gaming`)
 
-Last updated 2026-12-18 (Aubergine Parlor + Wada Cross Rim brand rollout live; verified 77 test files / 637 tests passing, `api/room.js` rebuilt).
+Last updated 2026-12-18 (Pick 1 Aubergine Parlor app-wide + Centered Wada Cross Rim Logo v=8 + Checkers/Chess/Sketch It & iOS Keyboard fixes; verified 77 test files / 638 tests passing, `api/room.js` rebuilt).
 
 ## Current Baseline & Where to Reach the App (2026-12-18)
 
 - **Live Production URL:** https://coley-gaming.vercel.app (`main`)
 - **Preview Branch:** `gravity/ios-ui-nav-polish` (synced with `main`)
 - **API Health Check:** `https://coley-gaming.vercel.app/api/room` (`{"ok":true,"configured":true}`)
-- **Brand & Icons (`v=7`, Sanzo Wada Plates 276, 277, 287, 034 — "Aubergine Parlor"):**
-  - **70 / 20 / 10 Tokens** applied across `src/ui/allhere.css`, `src/ui/styles.css`, `src/ui/heather.css`, `index.html`, and `public/site.webmanifest`: warm cotton paper (`#FAF7F2`), warm stone (`#F1ECE4`), deep violet-ink (`#181322`), aubergine (`#4A1240`), surgical rose-pink CTA (`#E8478B`), butter host gold (`#F9D873`), heather slate (`#7289A1`), and aubergine invite-card gradient.
-  - **Logo & App Icons (`v=7`):** `BrandMark` (`src/ui/Logo.tsx`), `public/favicon.svg`, `public/app-icon.svg`, and all PNG icons (`apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `favicon-32.png`, `favicon-16.png`, synced to `public/purple/`) upgraded to Dark Aubergine + Butter Gold + **Wada Cross Rim** (`#E8478B`) for home screens, and Warm Paper + Aubergine table + 4 high-contrast seats (`#181322`, `#F9D873`, `#9B92A3`, `#E8478B`) for in-app seat-by-seat roll call.
-- **Game Mechanics & Lobby Hotfixes (`b1c579a`):**
-  1. `.sk-pass` inline card below `.play-bar` / `.ah-pause-dock` (never covers Exit, Pause, or How to play); secret word gated until dismissed.
-  2. Branded pink-accented SVG `<PauseIcon />` replacing iOS `⏸` emoji.
-  3. Seat-by-seat `rollCallHeads` (`1→1`, `2→2`, `3→3`, `4+→4`, full→4).
-  4. `server/supabaseStore.ts` `packRoomForStorage` / `unpackRoomFromStorage` (`config.__storeMeta`, stripped before views) + `supabase/setup.sql` native `ready` column & `host` update so multi-player Ready, Pause, and Host transfers never overwrite each other.
+- **Brand & Logo (`v=8`, Sanzo Wada Plates 276, 277, 287, 034 — "Aubergine Parlor"):**
+  - **70 / 20 / 10 Tokens Applied App-Wide:** Swept `src/ui/allhere.css`, `src/ui/styles.css`, `src/ui/heather.css`, `src/games/experienced.css`, `src/games/sprint-games.css`, `src/games/hold/hold.css`, `src/games/settable/table.css`, `src/games/redherring/redherring.css`, `src/games/crosswords/crosswords.css`, `index.html`, and `public/site.webmanifest`. Warm cotton paper (`#FAF7F2`), warm stone (`#F1ECE4`), deep violet-ink (`#181322`), aubergine (`#4A1240`), surgical rose-pink CTA (`#E8478B`), butter host gold (`#F9D873`), heather slate (`#7289A1`), and aubergine hero/invite gradients.
+  - **Centered Symmetrical Wada Cross Rim Logo (`v=8`):** Updated `MARK` in `src/ui/brandPaths.ts`, `src/ui/Logo.tsx`, `public/app-icon.svg`, `public/favicon.svg`, and rasterized PNGs (`apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `favicon-32.png`, `favicon-16.png`, synced to `public/purple/`). `BrandLockup` uses Dark Aubergine + Butter Gold + Rose Wada Cross Rim; `BrandMark` (lobby roll call) uses Warm Paper + Aubergine table + 4 high-contrast seats (`#181322`, `#F9D873`, `#9B92A3`, `#E8478B`) filling 1→2→3→4 seat-by-seat.
+- **Game Fixes Completed (Checkers, Chess, Sketch It, Rooms):**
+  1. **Sketch It Keyboard & Pass Screen Fixed:** Removed `onPointerDown` `preventDefault()` on submit button (which suppressed touch taps on iOS Safari), allowed input focus during 3-2-1 countdown (guarding submit only), auto-reset `typing` state on round/correct transitions, added `Done` keyboard dismiss pill + `env(safe-area-inset-top)` + `16px` no-zoom input font + 4:3 canvas scaling in `.sk-dock.typing`, fixed `heather.css` pink-on-pink override on `.sk-pass button.primary`, and moved `.sk-pass` inline so Exit/Pause/How to play are never covered. Verified via new jsdom test in `tests/allHereFlow.test.tsx`.
+  2. **Chess Fixed:** Fixed undefined `var(--card)` background bug on `.strategy-panel` (`experienced.css`), upgraded default board (`Aubergine & Cream`), added Heather Slate / Blush / Butter boards & updated piece sets (`src/games/chess/looks.ts`), unified clock & turn bar styling.
+  3. **Flying Kings (Checkers) Fixed:** Harmonized default `rose` & `contrast` board themes (`src/games/checkers/Board.tsx`, `src/ui/allhere.css`) with warm cotton `#FAF7F2`, aubergine-rose `#8F4D6B`, violet-ink `#181322`, and butter `#F9D873`.
+  4. **Rooms & Ready Persistence Fixed:** Branded `<PauseIcon />` SVG, seat-by-seat `rollCallHeads`, and `server/supabaseStore.ts` `packRoomForStorage`/`unpackRoomFromStorage` (`config.__storeMeta`, stripped before client views) + `supabase/setup.sql` native `ready` column & `host` update.
 
-## Directive for Claude Code (Review + Maintenance + Next Phase)
+## Detailed Handoff Directive for Claude Code (Review + Maintenance + Phase 2)
 
 **Role:** Lead Implementer & Audit #2 (Antigravity = Director, ChatGPT = Audit #3).
-**Repo:** `SheikhsHub/Coley-Gaming` (`main` & `gravity/ios-ui-nav-polish` synced).
+**Repo:** `SheikhsHub/Coley-Gaming` (`git pull origin main`; `gravity/ios-ui-nav-polish` is synced).
 **Reference Book (Local Mac):** `~/Library/Mobile Documents/com~apple~CloudDocs/Documents/Codex/Porchlight A-B Review.QTZr77/All Here/Dictionary of color.pdf`
-Always run `npx tsc --noEmit && npx vitest run --maxWorkers=2 && npm run build` (rebuilds `api/room.js`!) before pushing.
+**Mandatory Gate:** Always run `npx tsc --noEmit && npx vitest run --maxWorkers=2 && npm run build` (rebuilds `api/room.js`!) before committing/pushing.
 
-### 1. Immediate Code Review & Verification
-- Audit `server/supabaseStore.ts` (`packRoomForStorage` / `unpackRoomFromStorage`) and `server/rooms.ts`: verify `__storeMeta` can never leak into `RoomView` or `room_views`, and verify `ready`, `pause` / `resume` / `forfeit`, and host transfer survive multi-device Supabase round-trips cleanly.
-- Audit all remaining `position: fixed` overlays (`.im-curtain`, `.mx-readaloud`, `.sk-dock.typing`, `.ah-pause-backdrop`, `.stack-backdrop`) at 390px iOS width so Exit Room (`‹`), Pause, and top controls are never overlapped.
-- Audit all game-specific stylesheets (`src/games/**/*.css`) for any leftover hardcoded `#25242a` / `#faf8f4` / `#efedf0` values that clash with the new Aubergine Parlor tokens (`#181322`, `#faf7f2`, `#f1ece4`).
+### 1. Immediate Code Review & QA Verification
+- **Sketch It Keyboard (`src/games/sketch/SketchRoomScreen.tsx` & `src/ui/styles.css`):** Verify `.sk-dock.typing` on real 390px iOS Safari (keyboard open/close, rapid multi-guesses, `Done` button, countdown-to-draw transition, and roundEnd `sk-nextbar`). Confirm `Canvas.tsx` resize observer doesn't clear or distort strokes when `visualViewport` shrinks.
+- **Supabase Store (`server/supabaseStore.ts` & `server/rooms.ts`):** Confirm `config.__storeMeta` can NEVER leak into `RoomView` or `room_views`, and verify multi-player `ready`, `pause`/`resume`/`forfeit`, and `host` transfer persist cleanly across consecutive `/api/room` calls.
+- **Overlays & Safe Areas:** Audit `.im-curtain`, `.mx-readaloud`, `.ah-pause-backdrop`, `.stack-backdrop`, and `.sk-nextbar` at 390px iOS width to verify Exit (`‹`), Pause, and top controls are never overlapped.
+- **Colorway Consistency:** Spot-check `src/ui/players.ts` (`#25242a` player token left intentionally for charcoal token) and all remaining screens to confirm zero regressions in contrast (WCAG AA/AAA).
 
 ### 2. Maintenance & Phase 1 Completion
 - Consolidate duplicate rules across `src/ui/styles.css` (157 KB), `src/ui/allhere.css` (77 KB), and `src/ui/heather.css` (26 KB) without changing visual behavior; remove dead selectors.
-- Report (do NOT delete without owner confirmation) the 9 `retired` games and unused Vault entries in `src/games/catalog.ts` + `src/online/registry.ts` with projected `api/room.js` bundle savings (<1.1 MB target).
-- Run `npm audit`, check unused dependencies, and verify `tests/releaseGate.test.ts` + `tests/brand.test.tsx`.
+- Report (do NOT delete without owner confirmation) the 9 `retired` games and unused Vault entries in `src/games/catalog.ts` + `src/online/registry.ts` with exact projected `api/room.js` bundle savings (<1.1 MB target).
+- Run `npm audit`, prune unused dependencies if any, and verify `tests/releaseGate.test.ts` + `tests/brand.test.tsx`.
 
-### 3. Next Feature Pass (Phase 2 — Online & Resilience, one pass at a time)
-- Wire `'chess'` into `ONLINE_GAME_IDS` (`src/games/options.ts`), `OnlineGameId` (`src/online/protocol.ts`), and `ONLINE_GAMES` (`src/online/registry.ts`) with server-authoritative move validation and clock tap.
-- Add 24-hour Async turn mode for `chess`, `checkers` (Flying Kings), `ultimate-ttt`, and `crosswords`.
-- Harden automatic Host transfer on disconnect/leave in `server/rooms.ts` (persisted via `supabaseStore.ts`).
+### 3. Phase 2 Feature Pass (One Feature Per Pass, Never Batch)
+1. **Online Chess:** Wire `'chess'` into `ONLINE_GAME_IDS` (`src/games/options.ts`), `OnlineGameId` (`src/online/protocol.ts`), and `ONLINE_GAMES` (`src/online/registry.ts`) with server-authoritative `chess.js` move validation, clock tap handoff, and pause support.
+2. **24h Async Turn Mode:** Add optional 24-hour turn timer for `chess`, `checkers` (Flying Kings), `ultimate-ttt`, and `crosswords`.
+3. **Host Auto-Transfer Hardening:** Verify and test host transfer on disconnect/leave in `server/rooms.ts` with Supabase round-trip persistence.
 
-### 4. Later Phases (Do Not Start Until Phase 2 Passes)
-- **Phase 3:** Server-synced `Today’s Table` streaks on PIN profiles, NYT-style emoji share grids, expand Double Take >90 puzzles, replace Murder Mystery Web Speech TTS.
+### 4. Later Phases (Hold Until Phase 2 Passes)
+- **Phase 3:** Server-synced `Today’s Table` streaks on PIN profiles, NYT-style emoji share cards, expand Double Take >90 puzzles, replace Murder Mystery Web Speech TTS.
 - **Phase 4:** 3-model audit (Antigravity + Claude + ChatGPT), scrub Mystery placeholder names & copyrighted picture packs, Capacitor + Universal Links.
 
 ---

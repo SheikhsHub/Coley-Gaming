@@ -126,9 +126,9 @@ html body .setup .primary {
 html body .setup .primary:hover:not(:disabled) { background: #d63a7c; }
 html body .setup .primary:disabled { background: #cbc8d1; color: #ffffff; opacity: 1; }
 html body .setup .secondary {
-  border: 1px solid #d9d6e0;
-  background: #e9e7ee;
-  color: #25242a;
+  border: 1px solid #e7dfd3;
+  background: #f1ece4;
+  color: #181322;
 }
 html body .setup .secondary:hover:not(:disabled) { background: #dfdce6; }
 html body .setup .chip { border-color: var(--h-grey-2); font-weight: 800; }
@@ -136,7 +136,7 @@ html body .setup .chip.on { background: var(--h-ink); border-color: var(--h-ink)
 html body .setup .note { color: var(--h-grey-text); font-weight: 600; }
 html body .stats-error { display: grid; gap: 10px; justify-items: start; margin-top: 6px; }
 html body .stats-error .warn { margin: 0; }
-html body .stats-retry { min-height: 44px; padding: 0 18px; border-radius: 14px; border: 1px solid #d9d6e0; background: #e9e7ee; color: #25242a; font-weight: 800; }
+html body .stats-retry { min-height: 44px; padding: 0 18px; border-radius: 14px; border: 1px solid #e7dfd3; background: #f1ece4; color: #181322; font-weight: 800; }
 
 /* Rules and sound: plain line icons, top right, no boxes. */
 html body .mute {
@@ -249,10 +249,20 @@ html body button.primary.wr-leave-yes {
   background: #a13d65;
   border-color: #a13d65;
 }
+html body .play .sk-pass button.primary {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #181322;
+  box-shadow: 0 4px 14px rgba(24, 19, 34, 0.16);
+}
+html body .play .sk-pass button.primary:hover:not(:disabled) {
+  background: #faf7f2;
+  border-color: #faf7f2;
+}
 html body button.primary:disabled,
 html body .play .primary:disabled {
-  background: #cbc8d1;
-  border-color: #cbc8d1;
+  background: #cfc5b8;
+  border-color: #cfc5b8;
   color: #ffffff;
   opacity: 1;
 }
@@ -260,15 +270,15 @@ html body button.secondary,
 html body .play .secondary,
 html body .setup .secondary {
   border-radius: 14px;
-  border: 1px solid #d9d6e0;
-  background: #e9e7ee;
-  color: #25242a;
+  border: 1px solid #e7dfd3;
+  background: #f1ece4;
+  color: #181322;
   font-weight: 800;
 }
 html body button.secondary:hover:not(:disabled),
 html body .play .secondary:hover:not(:disabled),
 html body .setup .secondary:hover:not(:disabled) {
-  background: #dfdce6;
+  background: #e7dfd3;
 }
 html body .play button.ghost:not(.play-bar > button:first-child) {
   border-radius: 14px;
@@ -315,7 +325,7 @@ html body .dm-page .turn-secs { color: rgba(255, 255, 255, 0.8); }
 @media (prefers-reduced-motion: reduce) {
   html body .turn-fill { transition: none; }
 }
-html body .dm-page .turn-line { color: #faf8f4; }
+html body .dm-page .turn-line { color: #faf7f2; }
 
 /* ---------- Game-specific player boxes, brought into the same flat pill ----------
    Think Twice, Teacher's Pet, Low Battery, Memory Vault, Bingo, Clock Clash,
@@ -430,7 +440,7 @@ html body .opt-dropdown-trigger {
   border: 1.5px solid var(--h-grey-2, var(--line-strong));
   border-radius: 14px;
   background: var(--white, #ffffff);
-  color: var(--ink, #25242a);
+  color: var(--ink, #181322);
   font-size: 0.98rem;
   font-weight: 750;
   text-align: left;
@@ -438,10 +448,10 @@ html body .opt-dropdown-trigger {
   transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
 }
 html body .opt-dropdown-trigger:hover {
-  border-color: #25242a;
+  border-color: #181322;
 }
 html body .opt-dropdown.open .opt-dropdown-trigger {
-  border-color: #25242a;
+  border-color: #181322;
   box-shadow: 0 0 0 2px rgba(37, 36, 42, 0.08);
 }
 html body .opt-dropdown-current {
@@ -503,7 +513,7 @@ html body .opt-dropdown-item {
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: var(--ink, #25242a);
+  color: var(--ink, #181322);
   font-size: 0.94rem;
   font-weight: 600;
   text-align: left;
@@ -513,7 +523,7 @@ html body .opt-dropdown-item + .opt-dropdown-item {
   border-top: 1px solid #efede7;
 }
 html body .opt-dropdown-item:hover {
-  background: #faf8f4;
+  background: #faf7f2;
 }
 html body .opt-dropdown-item.on {
   background: #f6f3eb;
@@ -543,7 +553,7 @@ html body .opt-dropdown-tag {
   flex: none;
 }
 html body .opt-dropdown-check {
-  color: #25242a;
+  color: #181322;
   font-weight: 900;
 }
 
@@ -566,12 +576,12 @@ html body .hp-page .hp-segment > .chip { width: 100%; min-height: 48px; padding:
 /* Share: one bright yellow button on every score screen. */
 html body .share-btn {
   display: block; width: 100%; margin: 10px 0 0; min-height: 50px; border: 0; border-radius: 14px;
-  background: #ffd60a; color: #25242a; font: inherit; font-weight: 800; font-size: 1.05rem; letter-spacing: 0.01em;
+  background: #ffd60a; color: #181322; font: inherit; font-weight: 800; font-size: 1.05rem; letter-spacing: 0.01em;
   box-shadow: 0 2px 0 rgba(37, 36, 42, 0.18); cursor: pointer;
 }
 html body .share-btn:active { transform: translateY(1px); box-shadow: none; }
-html body .share-btn:focus-visible { outline: 3px solid #25242a; outline-offset: 2px; }
-html body .share-note { min-height: 1.1em; margin: 6px 0 0; font-size: 0.85rem; color: var(--h-grey-6, #6b6a72); text-align: center; }
+html body .share-btn:focus-visible { outline: 3px solid #181322; outline-offset: 2px; }
+html body .share-note { min-height: 1.1em; margin: 6px 0 0; font-size: 0.85rem; color: var(--h-grey-text); text-align: center; }
 
 /* How to play: a labelled rounded-rectangle button instead of a bare "?". */
 html body .rules-btn.how-btn { width: auto; min-width: 0; padding: 0 14px; border-radius: 12px; font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
@@ -594,16 +604,16 @@ html body .home-top-pair .daily-row-rh {
   margin: 0;
   padding: 22px 22px 20px;
   border-radius: 22px;
-  background: #25242a;
-  border: 1.5px solid #35333d;
-  color: #faf8f4;
+  background: linear-gradient(135deg, #181322 0%, #341136 62%, #4a1240 100%);
+  border: 1.5px solid #4a1240;
+  color: #faf7f2;
   box-shadow: var(--shadow);
   text-align: left;
 }
 html body .home-top-pair .tile.featured:hover,
 html body .home-top-pair .daily-row-rh:hover {
   opacity: 1;
-  border-color: #4f4b5c;
+  border-color: #6b245c;
   transform: translateY(-1px);
 }
 html body .home-top-pair .tile.featured .featured-photo,
@@ -624,7 +634,7 @@ html body .home-top-pair .daily-row-rh::before {
   inset: 0;
   height: 100%;
   z-index: -1;
-  background: linear-gradient(90deg, #25242a 42%, #25242ad9 48%, transparent 65%);
+  background: linear-gradient(90deg, #181322 42%, rgba(24, 19, 34, 0.86) 48%, transparent 65%);
   pointer-events: none;
 }
 html body .home-top-pair .daily-row-rh .daily-row-text {
@@ -643,7 +653,7 @@ html body .home-top-pair .daily-row-rh .daily-row-label {
   padding: 2px 9px;
   border-radius: 8px;
   background: #f9d873;
-  color: #25242a;
+  color: #181322;
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -657,7 +667,7 @@ html body .home-top-pair .daily-row-rh .daily-row-title {
   font-weight: 840;
   line-height: 1.06;
   letter-spacing: -0.02em;
-  color: #faf8f4;
+  color: #faf7f2;
   padding-right: 0;
   max-width: 58%;
 }
@@ -666,7 +676,7 @@ html body .home-top-pair .daily-row-rh .daily-row-sub {
   font-size: 0.94rem;
   font-weight: 560;
   line-height: 1.35;
-  color: #faf8f4;
+  color: #faf7f2;
   max-width: 18ch;
 }
 html body .home-top-pair .tile.featured .hero-card-foot {
@@ -680,7 +690,7 @@ html body .home-top-pair .tile.featured .tile-players {
   padding-top: 0;
   font-size: 0.78rem;
   font-weight: 700;
-  color: rgba(250, 248, 244, 0.72);
+  color: rgba(250, 247, 242, 0.74);
 }
 html body .home-top-pair .tile.featured .daily-row-play,
 html body .home-top-pair .daily-row-rh .daily-row-play {
@@ -697,7 +707,7 @@ html body .home-top-pair .daily-row-rh .daily-row-play {
   margin-top: auto;
 }
 html body .home-top-pair .daily-row-rh.solved .daily-row-play {
-  background: #24232d;
+  background: #181322;
   color: #f9d873;
   box-shadow: inset 0 0 0 1px #f9d873;
 }
@@ -709,7 +719,7 @@ html body .home-top-pair .daily-row-rh.solved .daily-row-play {
   }
   html body .home-top-pair .tile.featured::before,
   html body .home-top-pair .daily-row-rh::before {
-    background: linear-gradient(90deg, #25242a 52%, #25242aeb 60%, transparent 78%);
+    background: linear-gradient(90deg, #181322 52%, rgba(24, 19, 34, 0.92) 60%, transparent 78%);
   }
   html body .home-top-pair .tile.featured .tile-tag,
   html body .home-top-pair .daily-row-rh .daily-row-sub {

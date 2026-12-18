@@ -98,18 +98,23 @@ export function SketchRoomScreen({
 
   const iGotIt = s.correct.some((c) => c.seat === me);
   // The room clock includes the 3-2-1; the drawing clock is what's left after it.
-  const counting = s.phase === 'drawing' && game.remaining !== null && game.remaining > ROUND_MS;
+  // Once strokes appear, never keep a guesser stuck in countdown due to clock drift.
+  const counting = s.phase === 'drawing' && s.strokes.length === 0 && game.remaining !== null && game.remaining > ROUND_MS;
   const drawLeft = game.remaining === null ? null : Math.min(ROUND_MS, game.remaining);
   // Keyboard open: shrink the drawing into the space above it so guessers can see and type at once.
   const [typing, setTyping] = useState(false);
   const dock = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (s.phase !== 'drawing' || drawing || iGotIt) setTyping(false);
+  }, [s.phase, drawing, iGotIt]);
   useEffect(() => {
     const vv = window.visualViewport;
     const el = dock.current;
     if (!typing || !vv || !el) return;
     const fit = () => {
-      el.style.setProperty('--vv-top', `${vv.offsetTop}px`);
-      el.style.setProperty('--vv-h', `${vv.height}px`);
+      el.style.setProperty('--vv-top', `${Math.max(0, vv.offsetTop)}px`);
+      el.style.setProperty('--vv-h', `${Math.max(220, vv.height)}px`);
     };
     fit();
     vv.addEventListener('resize', fit);
@@ -117,6 +122,8 @@ export function SketchRoomScreen({
     return () => {
       vv.removeEventListener('resize', fit);
       vv.removeEventListener('scroll', fit);
+      el.style.removeProperty('--vv-top');
+      el.style.removeProperty('--vv-h');
     };
   }, [typing]);
   // The new drawer's phone buzzes and shows their turn.
@@ -128,10 +135,12 @@ export function SketchRoomScreen({
   const latestFeed = s.feed.length > 0 ? s.feed[s.feed.length - 1]! : null;
   const badges = Object.fromEntries(s.scores.map((v, i) => [i, `${v} pts${i === s.drawer && s.phase !== 'over' ? ' · drawing' : ''}`]));
   const guess = () => {
+    if (counting) return;
     const t = text.trim().slice(0, MAX_GUESS);
     if (!t) return;
     send({ type: 'guess', text: t });
     setText('');
+    inputRef.current?.focus();
   };
 
   return (
@@ -229,7 +238,19 @@ export function SketchRoomScreen({
             <div className="sk-dock-top">
               <span className="sk-dock-theme">{theme}</span>
               <span className="sk-blanks">{s.shape}</span>
-              {drawLeft !== null && <span className={`sk-clock ${drawLeft <= 10000 ? 'low' : ''}`}>◷ {clock(drawLeft)}</span>}
+              <div className="sk-dock-right">
+                {drawLeft !== null && <span className={`sk-clock ${drawLeft <= 10000 ? 'low' : ''}`}>◷ {clock(drawLeft)}</span>}
+                <button
+                  type="button"
+                  className="sk-dock-done"
+                  onClick={() => {
+                    inputRef.current?.blur();
+                    setTyping(false);
+                  }}
+                >
+                  Done
+                </button>
+              </div>
             </div>
           )}
           <div className={`sk-canvaswrap ${!drawing ? 'guesser' : ''}`}>
@@ -277,22 +298,27 @@ export function SketchRoomScreen({
               }}
             >
               <input
+                ref={inputRef}
                 type="text"
                 inputMode="text"
                 enterKeyHint="send"
                 autoCorrect="off"
+                autoCapitalize="off"
                 spellCheck={false}
                 aria-label="Your guess"
-                placeholder="Type your guess…"
+                placeholder={counting ? 'Get ready to guess…' : 'Type your guess…'}
                 maxLength={MAX_GUESS}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 onFocus={() => setTyping(true)}
-                onBlur={() => setTyping(false)}
-                disabled={counting}
+                onBlur={(e) => {
+                  const next = e.relatedTarget as Node | null;
+                  if (next && dock.current?.contains(next)) return;
+                  setTyping(false);
+                }}
                 autoComplete="off"
               />
-              <button className="primary" type="submit" disabled={!text.trim() || counting} onPointerDown={(e) => e.preventDefault()}>
+              <button className="primary" type="submit" disabled={!text.trim() || counting}>
                 Guess
               </button>
             </form>
@@ -389,9 +415,9 @@ export function SketchRoomScreen({
         // Everyone is on their own phone: one big bar on every screen moves the game to the next turn.
         const last = matchOver(s);
         const nextSeat = (s.drawer + 1) % s.players;
-        const colour = PLAYER_COLOURS.find((c) => c.id === profiles[nextSeat]?.colour)?.hex ?? '#25242a';
+        const colour = PLAYER_COLOURS.find((c) => c.id === profiles[nextSeat]?.colour)?.hex ?? '#181322';
         return (
-          <div className="sk-nextbar" style={{ ['--next' as string]: last ? '#25242a' : colour }}>
+          <div className="sk-nextbar" style={{ ['--next' as string]: last ? '#181322' : colour }}>
             <span className="sk-nextbar-label">{last ? 'Last round done' : 'Next turn'}</span>
             <button className="sk-nextbar-btn" onClick={() => send({ type: 'next' })}>
               {last ? 'See final scores' : nextSeat === me ? 'My turn to draw →' : `${name(nextSeat)} draws next →`}

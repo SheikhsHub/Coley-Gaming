@@ -27,6 +27,7 @@ import { BrandLockup, BrandMark, rollCallHeads } from './Logo';
 import { IdentityPicker, type Identity } from './IdentityPicker';
 import { PauseBankStrip, PauseIcon, PauseOverlay, formatPauseClock } from './PauseOverlay';
 import { RulesSheet } from './RulesSheet';
+import { shareOrigin } from '../online/origin';
 
 const NAME_KEY = 'coley-gaming.name';
 
@@ -71,7 +72,7 @@ export function roomLink(code: string, hostName?: string): string {
   const host = hostName?.trim();
   const q = new URLSearchParams({ room: code });
   if (host) q.set('host', host);
-  return `${window.location.origin}/?${q.toString()}`;
+  return `${shareOrigin()}/?${q.toString()}`;
 }
 
 /** Cleans a typed code: capitals, no spaces or dashes. */

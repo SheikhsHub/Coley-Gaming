@@ -20,15 +20,20 @@ Once playtesting feels great:
 - Open a PR from `gravity/ios-ui-nav-polish` → `main` (or merge locally and push `main`) to update `https://coley-gaming.vercel.app`.
 
 ## 4. iOS TestFlight / App Store Path (Capacitor)
-`capacitor.config.ts` and the native iOS Taptic Engine bridge in `src/ui/feedback.ts` are already wired. On a Mac with Xcode:
+Code side (branch `claude/native-shell`): Capacitor 9 is installed (`@capacitor/core`, `ios`, `haptics`; `cli` as a dev dependency). The web build ships inside the app (App Review guideline 4.2), so:
+- API calls go to `https://coley-gaming.vercel.app/api/room` when running in the app (`src/online/origin.ts`), and the room server answers CORS only for the app's origins (`capacitor://localhost`, `https://localhost`, `http://localhost`).
+- Invite, group and daily-puzzle links always use the live web address, so people without the app can open them.
+
+On the Mac (needs Node 24+ for the Capacitor 9 CLI, and Xcode):
 ```bash
-npm install @capacitor/core @capacitor/cli @capacitor/ios @capacitor/haptics
-npm run build
-npx cap add ios
-npx cap sync ios
-npx cap open ios
+git fetch origin claude/native-shell   # review, then check out the reviewed commit
+npm install
+npx cap add ios        # once: creates the ios/ project (commit it)
+npm run cap:ios        # build, copy into ios/, open Xcode
 ```
-Then archive in Xcode and upload to **TestFlight**.
+In Xcode: pick your team (a free Apple ID runs it on your own phone for 7 days), set the bundle ID `com.sheikhshub.allhere`, run on a plugged-in iPhone. TestFlight needs the Apple Developer Program ($99/yr).
+
+Still to do before App Review: App Store icon set from the 1024 px master, launch screen, privacy answers (anonymous sign-in, saved stats), Universal Links so invite links open the app (needs enrollment), trademark check, and items 4 and 6 in the handoff (real family names, copyrighted picture packs).
 
 ## 5. Preliminary Brand / Trademark Notes (Not Legal Advice)
 Before App Store submission, run an official search on [USPTO Trademark Search](https://tmsearch.uspto.gov/):

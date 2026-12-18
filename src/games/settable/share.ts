@@ -1,3 +1,5 @@
+import { shareOrigin, sharePath } from '../../online/origin';
+
 const KEY = 'allhere.settable.best.v1';
 
 function scores(): Record<string, number> {
@@ -27,7 +29,7 @@ export function saveBest(date: string, movesLeft: number): number {
 }
 
 export function puzzleLink(date: string): string {
-  const url = new URL(window.location.pathname, window.location.origin);
+  const url = new URL(sharePath(), shareOrigin());
   url.searchParams.set('table', date);
   return url.href;
 }

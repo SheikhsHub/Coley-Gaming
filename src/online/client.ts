@@ -8,6 +8,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { AnalyticsTrackRequest, GroupSyncRequest, GroupSyncResponse, RoomRequest, RoomResponse, SeatView, StatsResponse } from './protocol';
+import { apiUrl } from './origin';
 
 const URL = import.meta.env.VITE_SUPABASE_SAME_ORIGIN === '1'
   ? globalThis.location?.origin
@@ -84,7 +85,7 @@ async function post<T extends { ok: boolean }>(req: RoomRequest): Promise<T | { 
     return { ok: false, error: (e as Error).message };
   }
   try {
-    const res = await fetch('/api/room', {
+    const res = await fetch(apiUrl(), {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
       body: JSON.stringify(req),

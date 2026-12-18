@@ -9,6 +9,7 @@
 import { dateKey } from '../games/redherring/dailyCore';
 import { groupCall } from '../online/client';
 import type { DailyAnchorId } from './dailyProgress';
+import { shareOrigin } from '../online/origin';
 
 export interface GroupMember {
   name: string;
@@ -41,7 +42,7 @@ export function normaliseGroupCode(raw: string): string {
 }
 
 export function groupLink(code: string, name?: string): string {
-  const base = `${window.location.origin}/?group=${encodeURIComponent(code)}`;
+  const base = `${shareOrigin()}/?group=${encodeURIComponent(code)}`;
   return name ? `${base}&gname=${encodeURIComponent(name)}` : base;
 }
 

@@ -31,12 +31,39 @@ function service() {
 
 let cached: ReturnType<typeof service> = null;
 
+// The native iOS shell serves the bundled app from these origins and calls
+// this endpoint cross-origin. Mirrors NATIVE_ORIGINS in src/online/origin.ts.
+// The web app is same-origin and needs no CORS headers.
+const NATIVE_ORIGINS = new Set(['capacitor://localhost', 'https://localhost', 'http://localhost']);
+
+function corsHeaders(request: Request): Record<string, string> {
+  const origin = request.headers.get('origin') ?? '';
+  if (!NATIVE_ORIGINS.has(origin)) return {};
+  return {
+    'access-control-allow-origin': origin,
+    'access-control-allow-methods': 'GET, POST, OPTIONS',
+    'access-control-allow-headers': 'authorization, content-type',
+    'access-control-max-age': '600',
+    vary: 'Origin',
+  };
+}
+
+export async function OPTIONS(request: Request) {
+  return new Response(null, { status: 204, headers: corsHeaders(request) });
+}
+
 export async function GET() {
   // Health check: says whether the server is configured, nothing more.
   return json({ ok: true, configured: Boolean(process.env.VITE_SUPABASE_URL && process.env.SUPABASE_SECRET_KEY) });
 }
 
 export async function POST(request: Request) {
+  const res = await handlePost(request);
+  for (const [k, v] of Object.entries(corsHeaders(request))) res.headers.set(k, v);
+  return res;
+}
+
+async function handlePost(request: Request): Promise<Response> {
   cached ??= service();
   if (!cached) return json({ ok: false, error: 'Online rooms are not set up yet (server key missing).' }, 503);
 

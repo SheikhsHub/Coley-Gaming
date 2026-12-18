@@ -58782,6 +58782,28 @@ function service() {
 	};
 }
 var cached = null;
+var NATIVE_ORIGINS = /* @__PURE__ */ new Set([
+	"capacitor://localhost",
+	"https://localhost",
+	"http://localhost"
+]);
+function corsHeaders(request) {
+	const origin = request.headers.get("origin") ?? "";
+	if (!NATIVE_ORIGINS.has(origin)) return {};
+	return {
+		"access-control-allow-origin": origin,
+		"access-control-allow-methods": "GET, POST, OPTIONS",
+		"access-control-allow-headers": "authorization, content-type",
+		"access-control-max-age": "600",
+		vary: "Origin"
+	};
+}
+async function OPTIONS(request) {
+	return new Response(null, {
+		status: 204,
+		headers: corsHeaders(request)
+	});
+}
 async function GET() {
 	return json({
 		ok: true,
@@ -58789,6 +58811,11 @@ async function GET() {
 	});
 }
 async function POST(request) {
+	const res = await handlePost(request);
+	for (const [k, v] of Object.entries(corsHeaders(request))) res.headers.set(k, v);
+	return res;
+}
+async function handlePost(request) {
 	cached ??= service();
 	if (!cached) return json({
 		ok: false,
@@ -58835,4 +58862,4 @@ async function POST(request) {
 		}, 500);
 	}
 }
-export { GET, POST };
+export { GET, OPTIONS, POST };

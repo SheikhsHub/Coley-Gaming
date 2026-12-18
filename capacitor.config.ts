@@ -7,7 +7,7 @@ const config = {
   appId: 'com.sheikhshub.allhere',
   appName: 'All Here',
   webDir: 'dist',
-  backgroundColor: '#FAF8F4',
+  backgroundColor: '#F5F1E8',
   server: {
     androidScheme: 'https',
     iosScheme: 'https',
@@ -20,7 +20,7 @@ const config = {
   plugins: {
     SplashScreen: {
       launchAutoHide: true,
-      backgroundColor: '#FAF8F4',
+      backgroundColor: '#F5F1E8',
     },
   },
 };

@@ -6,11 +6,12 @@ import {
   DAILY_MISTAKES, dailyLinkStreak, dailyOrder, dailyPuzzle, dailyRecord, guessDaily, saveDailyRecord, shareText, startDaily,
   type DailyState,
 } from './daily';
+import { shareOrigin, sharePath } from '../../online/origin';
 
 const dayFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
 export function dailyLinkUrl(date: string): string {
-  const url = new URL(window.location.origin + window.location.pathname);
+  const url = new URL(shareOrigin() + sharePath());
   url.searchParams.set('link', date);
   return url.toString();
 }

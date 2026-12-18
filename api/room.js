@@ -295,7 +295,7 @@ var PLAYER_COLOURS = [
 	{
 		id: "black",
 		label: "Charcoal",
-		hex: "#142b36"
+		hex: "#112f2c"
 	},
 	{
 		id: "white",

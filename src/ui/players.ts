@@ -30,7 +30,7 @@ export const PLAYER_COLOURS = [
   { id: 'gold', label: 'Yellow', hex: '#e0a800' },
   { id: 'slate', label: 'Grey', hex: '#5a5d68' },
   { id: 'heather', label: 'Heather Blue', hex: '#5c82b8' },
-  { id: 'black', label: 'Charcoal', hex: '#142b36' },
+  { id: 'black', label: 'Charcoal', hex: '#112f2c' },
   { id: 'white', label: 'Cream', hex: '#f5f3ec' },
   { id: 'teal', label: 'Teal', hex: '#0f9d8a' },
   { id: 'purple', label: 'Lilac', hex: '#8b5cf6' },

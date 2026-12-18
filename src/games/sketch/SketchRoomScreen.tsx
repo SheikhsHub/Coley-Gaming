@@ -367,7 +367,7 @@ export function SketchRoomScreen({
         <RoundBurst
           roundKey={`r${s.round}`}
           guesser={s.correct[0] ? name(s.correct[0].seat) : null}
-          colour={PLAYER_COLOURS.find((c) => c.id === profiles[s.correct[0]?.seat ?? 0]?.colour)?.hex ?? '#d0624f'}
+          colour={PLAYER_COLOURS.find((c) => c.id === profiles[s.correct[0]?.seat ?? 0]?.colour)?.hex ?? '#da525d'}
           points={s.correct[0]?.points ?? 0}
           quick={!!s.correct[0]?.quick}
           drawer={name(s.drawer)}
@@ -415,9 +415,9 @@ export function SketchRoomScreen({
         // Everyone is on their own phone: one big bar on every screen moves the game to the next turn.
         const last = matchOver(s);
         const nextSeat = (s.drawer + 1) % s.players;
-        const colour = PLAYER_COLOURS.find((c) => c.id === profiles[nextSeat]?.colour)?.hex ?? '#142b36';
+        const colour = PLAYER_COLOURS.find((c) => c.id === profiles[nextSeat]?.colour)?.hex ?? '#112f2c';
         return (
-          <div className="sk-nextbar" style={{ ['--next' as string]: last ? '#142b36' : colour }}>
+          <div className="sk-nextbar" style={{ ['--next' as string]: last ? '#112f2c' : colour }}>
             <button className="sk-nextbar-btn" onClick={() => send({ type: 'next' })}>
               {last ? 'Finish game' : 'Next round'}
             </button>

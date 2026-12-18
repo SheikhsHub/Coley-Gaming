@@ -9,6 +9,7 @@ import { Countdown, LastTen, PassScreen, RoundBurst } from './RoundFx';
 import { PLAYER_COLOURS } from '../../ui/players';
 import { SketchCanvas, Tools } from './Canvas';
 import { ROUND_MS, canSkipWord, countingDown, drawerEarned, createGame, giveUp, issuedPrompts, markCorrect, matchOver, nextRound, parseSketchMatch, skipWord, startDrawing, tick, winners, type SketchState, type Stroke } from './rules';
+import { gameNow } from '../../ui/gameClock';
 
 /** "Game Boy" → "_ _ _ _   _ _ _" so guessers know the shape of the answer. */
 export function blanks(word: string): string {
@@ -48,7 +49,7 @@ export function SketchScreen({
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [ink, setInk] = useState('#111827');
   const [brush, setBrush] = useState(0.018);
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(() => gameNow());
 
   useEffect(() => {
     if (s.promptHistory) promptHistory.current = s.promptHistory;
@@ -57,9 +58,9 @@ export function SketchScreen({
 
   // Round clock.
   useEffect(() => {
-    if (s.phase !== 'drawing' || (s.endsAt === null && !countingDown(s, Date.now()))) return;
+    if (s.phase !== 'drawing' || (s.endsAt === null && !countingDown(s, gameNow()))) return;
     const id = setInterval(() => {
-      const t = Date.now();
+      const t = gameNow();
       setNow(t);
       setS((cur) => {
         const next = tick(cur, t);
@@ -82,8 +83,8 @@ export function SketchScreen({
 
   const begin = () => {
     setStrokes([]);
-    setS((cur) => startDrawing(cur, Date.now(), timerOn ? ROUND_MS : null));
-    setNow(Date.now());
+    setS((cur) => startDrawing(cur, gameNow(), timerOn ? ROUND_MS : null));
+    setNow(gameNow());
     play('move', 'sketch');
   };
   const next = () => {
@@ -207,7 +208,7 @@ export function SketchScreen({
                     className={`chip wide sk-name ${s.correct.some((c) => c.seat === i) ? 'on' : ''}`}
                     disabled={counting || s.correct.some((c) => c.seat === i)}
                     onClick={() => {
-                      setS((cur) => markCorrect(cur, i, Date.now()));
+                      setS((cur) => markCorrect(cur, i, gameNow()));
                     }}
                   >
                     {p.name}

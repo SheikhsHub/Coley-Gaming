@@ -1,6 +1,32 @@
 # Handoff — All Here (`SheikhsHub/Coley-Gaming`)
 
-Last updated 2026-12-18 (Pick 1 Aubergine Parlor app-wide + Centered Wada Cross Rim Logo v=8 + Checkers/Chess/Sketch It & iOS Keyboard fixes; verified 77 test files / 638 tests passing, `api/room.js` rebuilt).
+Last updated 2026-12-18 by Claude Code (Lead Implementer; project taken over from Antigravity). Gravity's notes below are kept as history; where they conflict, this section wins.
+
+## Claude takeover status (2026-12-18)
+
+**Production** (`main` = `gravity/ios-ui-nav-polish` = `f255099`, deployed and checked: `/api/room` ok, icons `v=10`):
+- Palette: Sanzo Wada combination **325** (Eugenia Red, Naples Yellow, Yellow Ocher, Deep Slate Green) on a cream canvas. Tokens: ink `#112F2C`, dark `#1B3A36`, CTA fill `#B8434F` (white text 5.31:1), accent `#DA525D`, ochre `#E2B540`, tint `#FBE6A0`, canvas `#F5F1E8`. Player identity colours (pink `#E8478B`, aubergine piece `#4A1240`) are intentionally unchanged. Source data: colors.elwyn.co (unattributed hex conversions of Wada; treat as approximate).
+- Sketch: drawer 5 / guesser 10; solved in first 30 s gives both +5; skipping a word costs the drawer 5 (scores can go negative). Round end shows only "Next round" / "Finish game".
+- iOS keyboard: page entry animation uses `animation-fill-mode: backwards` (a leftover transform trapped `position: fixed` docks inside the page).
+- Top row: pause bank pills inline; How to play is a round "?" button.
+
+**Next release** (branch `claude/takeover`, on top of `claude/native-shell`):
+- Native iOS groundwork: Capacitor 9 (`@capacitor/core`, `ios`, `haptics`; `cli` dev). `src/online/origin.ts` sends API calls to the live site and shares live links when running in the app; `/api/room` answers CORS only for `capacitor://localhost`, `https://localhost`, `http://localhost`. Mac steps: `docs/ios-launch-checklist.md` §4.
+- Local Pause now stops time: `src/ui/gameClock.ts` (`gameNow()` freezes while the pause bar is up). Chess and local Sketch read time from it; the computer does not move while paused.
+- Chess: running out of time against a side that cannot mate (lone king, or king plus one bishop or knight) is a draw (`src/games/chess/timeout.ts`).
+- Sketch typing dock Done button is 44 px tall.
+- Audit #2 report (`docs/audit-2.md`) and the cross-device storage round-trip test.
+
+**Open items, in order:**
+1. iOS: create `ios/` on the Mac (Node 24+, Xcode 27.3 installed) and run on a phone. Claude Code on the Mac is sandboxed (no GitHub, no npm, no temp folder), so the owner runs the clone/`cap add ios` steps or widens that sandbox.
+2. Apple Developer Program ($99/yr, owner decision) for TestFlight and Universal Links.
+3. Double Take Table mode: spent reveals live in component state, so a reload refunds them.
+4. Chess rules live in `ChessScreen.tsx` (not a pure rules module) and have no screen tests.
+5. No presence/disconnect handling in rooms; host auto-transfer only on explicit leave.
+6. Phase 1 maintenance (report first, no deletion without approval): CSS duplicates, retired-game pruning (≈ −32 KB to −235 KB of the 1.1 MB server bundle; table in `docs/audit-2.md`).
+7. Before any public listing: real family names in Murder Mystery, copyrighted picture packs, trademark check on "All Here", privacy answers.
+
+**Mac copy note:** `~/Downloads/Games/Coley-Gaming` is on old branch `gravity/rh-walkthrough` (`6e8420b`) with uncommitted Double Take edits from 2026-12-16 (3 Assumptions, one reveal per puzzle, a DOUBLES table). Production has since moved on (3 Assumptions, reveals by tier, its own two-meaning data), so those edits look superseded. They are untouched; the owner decides whether to keep them.
 
 ## Current Baseline & Where to Reach the App (2026-12-18)
 

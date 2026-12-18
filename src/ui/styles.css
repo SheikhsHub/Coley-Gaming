@@ -1620,7 +1620,7 @@ button.bg-sq.on { color: #fff; }
 .sk-dock.typing { position: fixed; left: 0; right: 0; top: var(--vv-top, 0); height: var(--vv-h, 100dvh); max-height: 100dvh; z-index: 60; display: flex; flex-direction: column; gap: 6px; padding: max(8px, env(safe-area-inset-top)) 10px 8px; background: var(--paper, #f5f1e8); overflow: hidden; }
 .sk-dock.typing .sk-dock-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex: none; }
 .sk-dock.typing .sk-dock-right { display: inline-flex; align-items: center; gap: 6px; flex: none; }
-.sk-dock.typing .sk-dock-done { min-height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--white); color: var(--ink); font-size: .78rem; font-weight: 800; }
+.sk-dock.typing .sk-dock-done { min-height: 44px; min-width: 56px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--white); color: var(--ink); font-size: .85rem; font-weight: 800; }
 .sk-dock.typing .sk-blanks { font-weight: 900; letter-spacing: .08em; font-size: .95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sk-dock.typing .sk-canvaswrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .sk-dock.typing .sk-canvaswrap .sk-canvas { height: 100%; max-height: 100%; width: auto; max-width: 100%; aspect-ratio: 4 / 3; }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Portal } from './Portal';
 import type { RoomPause } from '../online/protocol';
+import { pauseGameClock, resumeGameClock } from './gameClock';
 
 export function formatPauseClock(ms: number): string {
   const totalSec = Math.max(0, Math.ceil(ms / 1000));
@@ -126,12 +127,16 @@ export function LocalPauseBar({
   const [paused, setPaused] = useState<RoomPause | null>(null);
   const [forfeitedSeat, setForfeitedSeat] = useState<number | null>(null);
 
+  // Leaving or restarting while paused must not leave the game clock stopped.
+  useEffect(() => () => resumeGameClock(), []);
+
   useEffect(() => {
     if (!paused) return;
     const id = window.setInterval(() => {
       if (Date.now() >= paused.expiresAt) {
         setBanks((b) => ({ ...b, [paused.seat]: 0 }));
         setForfeitedSeat(paused.seat);
+        resumeGameClock();
         setPaused(null);
       }
     }, 250);
@@ -145,6 +150,7 @@ export function LocalPauseBar({
     if (left <= 0) return;
     const now = Date.now();
     setPicking(false);
+    pauseGameClock(now);
     setPaused({
       seat,
       name: profiles[seat]?.name ?? `Player ${seat + 1}`,
@@ -155,6 +161,7 @@ export function LocalPauseBar({
 
   const resume = () => {
     if (!paused) return;
+    resumeGameClock();
     const elapsed = Math.max(0, Date.now() - paused.startedAt);
     setBanks((b) => ({ ...b, [paused.seat]: Math.max(0, (b[paused.seat] ?? 0) - elapsed) }));
     setPaused(null);

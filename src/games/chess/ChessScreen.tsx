@@ -12,6 +12,8 @@ import { play } from '../../ui/sound';
 import { opponent, rewardMove, startChessClock, switchChessClock, timeLeft, type ChessClock, type ChessMode, type Side } from './clock';
 import { BOARDS, PIECE_COLOURS, boardOf, loadLook, pieceOf, saveLook, type ChessLook } from './looks';
 import type { CSSProperties } from 'react';
+import { canStillMate } from './timeout';
+import { gameNow, isGameClockPaused } from '../../ui/gameClock';
 import '../experienced.css';
 
 const MODES = [
@@ -72,13 +74,13 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
   useEffect(() => {
     if (!clock || result) return;
     const update = () => {
-      const now = Date.now();
+      const now = gameNow();
       setTime(now);
       const rem = timeLeft(clock, clock.side, now);
       if (rem === 0) {
         play('timeout', 'chess');
         haptic('error');
-        setResult(`${NAMES[opponent(clock.side)]} wins on time.`);
+        setResult(timeoutResult(clock.side));
         return;
       }
       for (const mark of [30_000, 10_000]) {
@@ -101,7 +103,7 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
   }, [started]);
 
   function start() {
-    const now = Date.now();
+    const now = gameNow();
     lowWarned.current = {};
     setGame(new Chess());
     setClock(timed ? startChessClock(mode === 'press' ? 5 : minutes, now) : null);
@@ -116,12 +118,17 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
     setStarted(true);
   }
 
+  function timeoutResult(flagged: Side): string {
+    const other = opponent(flagged);
+    return canStillMate(game, other) ? `${NAMES[other]} wins on time.` : `Draw: ${NAMES[flagged]} ran out of time, but ${NAMES[other]} cannot checkmate.`;
+  }
+
   function flagAt(now: number) {
     if (!clock || timeLeft(clock, clock.side, now) > 0) return false;
     setTime(now);
     play('timeout', 'chess');
     haptic('error');
-    setResult(`${NAMES[opponent(clock.side)]} wins on time.`);
+    setResult(timeoutResult(clock.side));
     return true;
   }
 
@@ -129,7 +136,7 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
 
   function move(to: Square, promote?: PieceSymbol) {
     if (!selected || result || pendingSwitch) return;
-    const now = Date.now();
+    const now = gameNow();
     if (flagAt(now)) return;
     const legal = targets.filter((item) => item.to === to);
     if (!legal.length) return;
@@ -160,14 +167,14 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
   }
 
   function tap(square: Square) {
-    if (result || pendingSwitch || promotion || computerTurn || flagAt(Date.now())) return;
+    if (result || pendingSwitch || promotion || computerTurn || flagAt(gameNow())) return;
     if (targets.some((item) => item.to === square)) move(square);
     else setSelected(selected !== square && game.get(square)?.color === game.turn() ? square : null);
   }
 
   function handoff() {
     if (!clock || !pendingSwitch || result) return;
-    const now = Date.now();
+    const now = gameNow();
     if (flagAt(now)) return;
     setTime(now);
     setClock(switchChessClock(clock, now));
@@ -180,9 +187,9 @@ export function ChessScreen({ onExit }: { onExit: () => void }) {
   useEffect(() => {
     if (!started || !level || !computerTurn || result) return;
     const timer = window.setTimeout(() => {
-      if (flagAt(Date.now())) return;
+      if (isGameClockPaused() || flagAt(gameNow())) return;
       const answer = chooseChessMove(game, level, cryptoRng());
-      const now = Date.now();
+      const now = gameNow();
       if (answer && !flagAt(now)) commitMove(answer.from, answer.to, answer.promotion, now);
     }, 340);
     return () => window.clearTimeout(timer);

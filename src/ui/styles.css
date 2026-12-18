@@ -1,23 +1,23 @@
-/* Lead palette (lobby + Spades): yellow, grey, pink, white. */
+/* Lead palette — Aubergine Parlor (Sanzo Wada Plates 276, 277, 287, 034). */
 :root {
-  --yellow: #f7c948;
-  --yellow-deep: #e0a800;
+  --yellow: #f9d873;
+  --yellow-deep: #e2c252;
   --pink: #e8478b;
-  --pink-soft: #fbd3e3;
-  /* Monochrome chrome. --white is the card surface; --paper the page. */
-  --paper: #f5f5f7;
+  --pink-soft: #f7e1ea;
+  /* Warm paper ground & deep violet-ink chrome. --white is the card surface; --paper the page. */
+  --paper: #faf7f2;
   --white: #ffffff;
-  --card-2: #f0f0f2;
-  --ink: #0a0a0a;
-  --grey: #6e6e73;
-  --grey-soft: #e3e3e6;
-  --line: #e5e5e7;
-  --line-strong: #c9c9cd;
+  --card-2: #f1ece4;
+  --ink: #181322;
+  --grey: #615669;
+  --grey-soft: #e7dfd3;
+  --line: #e7dfd3;
+  --line-strong: #cfc5b8;
   --accent: #e8478b;
-  --accent-2: #f7c948;
+  --accent-2: #f9d873;
   --accent-text: #c2306f;
   --radius: 18px;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
+  --shadow: 0 1px 2px rgba(24, 19, 34, 0.04), 0 8px 24px rgba(24, 19, 34, 0.07);
   /* Interface text: Nunito 700-900 (src/ui/fonts.css). Headings take Fraunces (allhere.css, Type). */
   font-family: 'Nunito', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif;
   font-weight: 700;

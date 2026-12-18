@@ -21,19 +21,31 @@ export const HEADS: readonly (readonly [number, number])[] = TURNS.map((deg) => 
 });
 
 export const BRAND_PALETTES = {
-  light: { tile: '#F9D873', table: '#25242A', seats: ['#25242A', '#FFFFFF', '#A19DA5', '#E8478B'] },
-  dark: { tile: '#4A1240', table: '#F9D873', seats: ['#F9D873', '#FFFFFF', '#B9B3BD', '#E8478B'] },
+  light: { tile: '#FAF7F2', table: '#4A1240', rim: '#E7DFD3', seats: ['#181322', '#F9D873', '#9B92A3', '#E8478B'] },
+  dark: { tile: '#4A1240', table: '#F9D873', rim: '#E8478B', seats: ['#FAF7F2', '#F9D873', '#B8AEC0', '#E8478B'] },
 } as const;
 
 type Tone = keyof typeof BRAND_PALETTES;
 
-/** Tile, table and rim, shared by the mark and the lockup. */
+/** Tile, Wada cross rim, table and inner rim, shared by the mark and the lockup. */
 function MarkBase({ tone }: { tone: Tone }) {
   const p = BRAND_PALETTES[tone];
   const { table: t, rim } = MARK;
   return (
     <>
       <rect className="brand-tile" width={MARK.size} height={MARK.size} rx={MARK.tileRadius} fill={p.tile} />
+      <rect
+        className="brand-cross-rim"
+        x={28}
+        y={28}
+        width={MARK.size - 56}
+        height={MARK.size - 56}
+        rx={MARK.tileRadius - 24}
+        fill="none"
+        stroke={p.rim}
+        strokeWidth={tone === 'dark' ? 20 : 18}
+        opacity={tone === 'dark' ? 0.55 : 0.9}
+      />
       <rect x={t.x} y={t.y} width={t.size} height={t.size} rx={t.r} fill={p.table} />
       <rect x={rim.x} y={rim.y} width={rim.size} height={rim.size} rx={rim.r} fill="none" stroke={p.tile} strokeWidth={rim.width} />
     </>

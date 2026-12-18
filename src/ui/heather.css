@@ -12,17 +12,17 @@
  */
 
 :root {
-  --h-ink: #25242a;
-  --h-paper: #fbfafb;
+  --h-ink: #181322;
+  --h-paper: #faf7f2;
   --h-white: #ffffff;
-  --h-grey: #efedf1;      /* heather grey: quiet surfaces */
-  --h-grey-2: #dedbe3;    /* hairlines */
-  --h-grey-3: #b9b5c0;    /* disabled, dividers on grey */
-  --h-grey-text: #6f6a78; /* secondary text */
-  --h-pink: #f8e3eb;      /* heather pink */
+  --h-grey: #f1ece4;      /* warm stone: quiet surfaces */
+  --h-grey-2: #e7dfd3;    /* warm hairlines */
+  --h-grey-3: #cfc5b8;    /* disabled, dividers on stone */
+  --h-grey-text: #615669; /* plum-tinted secondary text */
+  --h-pink: #f7e1ea;      /* blush pink */
   --h-pink-deep: #e8478b;
-  --h-yellow: #fcf1cc;    /* heather yellow */
-  --h-yellow-deep: #f2c94c;
+  --h-yellow: #fcf0c7;    /* soft butter */
+  --h-yellow-deep: #f9d873;
   --h-radius: 14px;
 }
 

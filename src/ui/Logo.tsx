@@ -21,8 +21,8 @@ export const HEADS: readonly (readonly [number, number])[] = TURNS.map((deg) => 
 });
 
 export const BRAND_PALETTES = {
-  light: { tile: '#F5F1E8', table: '#1B3A36', rim: '#E2DCCD', seats: ['#112f2c', '#E2B540', '#8C9A97', '#DA525D'] },
-  dark: { tile: '#1B3A36', table: '#E2B540', rim: '#DA525D', seats: ['#F5F1E8', '#E2B540', '#6F8A86', '#DA525D'] },
+  light: { tile: '#F5F1E8', table: '#142B36', rim: '#E2DCCD', seats: ['#142b36', '#E8B84B', '#6E8FA3', '#E05A47'] },
+  dark: { tile: '#142B36', table: '#E8B84B', rim: '#E05A47', seats: ['#F5F1E8', '#E8B84B', '#6E8FA3', '#E05A47'] },
 } as const;
 
 type Tone = keyof typeof BRAND_PALETTES;
@@ -123,7 +123,7 @@ export function BrandLockup({ height = 40, className, intro = false, tone = 'dar
         ))}
       </g>
       <path className="brand-word" d={WORDMARK_D} fill="currentColor" />
-      <circle className="brand-dot" cx={WORDMARK_DOT.cx} cy={WORDMARK_DOT.cy} r={WORDMARK_DOT.r} fill="#DA525D" />
+      <circle className="brand-dot" cx={WORDMARK_DOT.cx} cy={WORDMARK_DOT.cy} r={WORDMARK_DOT.r} fill="#E05A47" />
     </svg>
   );
 }
@@ -169,23 +169,23 @@ export function WaxSeal({ size = 64, className }: { size?: number; className?: s
     <svg className={['wax-seal', className].filter(Boolean).join(' ')} viewBox={`0 0 ${MARK.size} ${MARK.size}`} width={size} height={size} aria-hidden focusable="false">
       <defs>
         <radialGradient id="wax-body" cx="38%" cy="32%" r="75%">
-          <stop offset="0" stopColor="#d9616c" />
-          <stop offset="0.55" stopColor="#b23a46" />
-          <stop offset="1" stopColor="#862532" />
+          <stop offset="0" stopColor="#ec7a66" />
+          <stop offset="0.55" stopColor="#c94a37" />
+          <stop offset="1" stopColor="#8e2e20" />
         </radialGradient>
         <radialGradient id="wax-well" cx="50%" cy="50%" r="50%">
-          <stop offset="0.75" stopColor="#9c2e3a" />
-          <stop offset="1" stopColor="#7f2230" />
+          <stop offset="0.75" stopColor="#a93b2a" />
+          <stop offset="1" stopColor="#86301f" />
         </radialGradient>
       </defs>
       <path d={WAX_EDGE} fill="url(#wax-body)" />
       <circle cx={c} cy={c} r={372} fill="url(#wax-well)" />
-      <circle cx={c} cy={c} r={372} fill="none" stroke="#e98a92" strokeOpacity={0.45} strokeWidth={10} transform={`translate(-5 -6)`} />
-      <circle cx={c} cy={c} r={372} fill="none" stroke="#5e1822" strokeOpacity={0.5} strokeWidth={8} transform={`translate(6 7)`} />
+      <circle cx={c} cy={c} r={372} fill="none" stroke="#f4a08f" strokeOpacity={0.45} strokeWidth={10} transform={`translate(-5 -6)`} />
+      <circle cx={c} cy={c} r={372} fill="none" stroke="#5c1d14" strokeOpacity={0.5} strokeWidth={8} transform={`translate(6 7)`} />
       <g transform={press}>
-        <g transform="translate(14 16)" opacity={0.55}>{shapes('#5e1822')}</g>
-        <g transform="translate(-8 -9)" opacity={0.6}>{shapes('#f3b3b6')}</g>
-        {shapes('#c94a56')}
+        <g transform="translate(14 16)" opacity={0.55}>{shapes('#5c1d14')}</g>
+        <g transform="translate(-8 -9)" opacity={0.6}>{shapes('#f8c0b2')}</g>
+        {shapes('#d65a45')}
       </g>
     </svg>
   );

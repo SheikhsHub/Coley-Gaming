@@ -230,7 +230,7 @@ export function SketchScreen({
         <RoundBurst
           roundKey={`r${s.round}`}
           guesser={profiles[s.correct[0]!.seat]!.name}
-          colour={PLAYER_COLOURS.find((c) => c.id === profiles[s.correct[0]!.seat]?.colour)?.hex ?? '#da525d'}
+          colour={PLAYER_COLOURS.find((c) => c.id === profiles[s.correct[0]!.seat]?.colour)?.hex ?? '#e05a47'}
           points={s.correct[0]!.points}
           quick={!!s.correct[0]!.quick}
           drawer={profiles[s.drawer]!.name}

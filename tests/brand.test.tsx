@@ -15,8 +15,8 @@ afterEach(cleanup);
 const seatFills = (root: ParentNode) => [...root.querySelectorAll('.brand-head.in > g')].map((g) => g.getAttribute('fill'));
 
 describe('All Here brand', () => {
-  const light = ['#112f2c', '#E2B540', '#8C9A97', '#DA525D'];
-  const dark = ['#F5F1E8', '#E2B540', '#6F8A86', '#DA525D'];
+  const light = ['#142b36', '#E8B84B', '#6E8FA3', '#E05A47'];
+  const dark = ['#F5F1E8', '#E8B84B', '#6E8FA3', '#E05A47'];
 
   it('names the lobby heading All Here', () => {
     render(<Lobby onPick={() => {}} />);
@@ -34,8 +34,8 @@ describe('All Here brand', () => {
   });
 
   it('uses the approved palettes', () => {
-    expect(BRAND_PALETTES.light).toEqual({ tile: '#F5F1E8', table: '#1B3A36', rim: '#E2DCCD', seats: light });
-    expect(BRAND_PALETTES.dark).toEqual({ tile: '#1B3A36', table: '#E2B540', rim: '#DA525D', seats: dark });
+    expect(BRAND_PALETTES.light).toEqual({ tile: '#F5F1E8', table: '#142B36', rim: '#E2DCCD', seats: light });
+    expect(BRAND_PALETTES.dark).toEqual({ tile: '#142B36', table: '#E8B84B', rim: '#E05A47', seats: dark });
   });
 
   it('places heads clockwise from the top, each a 90° turn of the last', () => {
@@ -81,7 +81,7 @@ describe('All Here brand', () => {
     const { container } = render(<BrandLockup intro />);
     expect(seatFills(container)).toEqual(dark);
     expect(container.querySelector('.brand-word')?.getAttribute('fill')).toBe('currentColor');
-    expect(container.querySelector('.brand-dot')?.getAttribute('fill')).toBe('#DA525D');
+    expect(container.querySelector('.brand-dot')?.getAttribute('fill')).toBe('#E05A47');
   });
 
   it('ships a favicon with the light mark and a dark-mode mark', () => {

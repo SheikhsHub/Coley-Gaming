@@ -31,7 +31,7 @@ const ROWS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
  * bursts, then leaves a scrap of rubber on a limp string.
  */
 const BALLOONS: { x: number; y: number; color: string }[] = [
-  { x: 40, y: 36, color: '#da525d' },
+  { x: 40, y: 36, color: '#e05a47' },
   { x: 62, y: 26, color: '#f7c948' },
   { x: 84, y: 38, color: '#2bb6a3' },
   { x: 30, y: 66, color: '#7c5cff' },

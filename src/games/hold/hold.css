@@ -50,7 +50,7 @@
 }
 .hp-badge.butter {
   background: var(--butter, #f6de86);
-  color: #112f2c;
+  color: #142b36;
 }
 .hp-badge.blush {
   background: var(--blush, #f4dbe4);
@@ -154,7 +154,7 @@
   padding: 4px 11px;
   border-radius: 999px;
   background: var(--butter, #f6de86);
-  color: #112f2c;
+  color: #142b36;
   font-size: 0.78rem;
   font-weight: 800;
 }
@@ -235,7 +235,7 @@
   display: grid;
   place-items: center;
   background: var(--butter, #f6de86);
-  color: #112f2c;
+  color: #142b36;
   margin-bottom: 2px;
 }
 .hp-handoff-who {
@@ -264,8 +264,8 @@
 }
 .hp-lock-dot.locked {
   background: var(--butter, #f6de86);
-  border-color: color-mix(in srgb, #112f2c 18%, var(--butter, #f6de86));
-  color: #112f2c;
+  border-color: color-mix(in srgb, #142b36 18%, var(--butter, #f6de86));
+  color: #142b36;
 }
 .hp-lock-dot.next {
   border-color: var(--ink);
@@ -326,7 +326,7 @@
 }
 .hp-winner {
   background: color-mix(in srgb, var(--butter, #f6de86) 35%, var(--white));
-  border-color: #112f2c;
+  border-color: #142b36;
   box-shadow: 0 0 0 2px var(--butter, #f6de86);
 }
 @media not all {
@@ -339,7 +339,7 @@
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--butter, #f6de86);
-  color: #112f2c;
+  color: #142b36;
   font-size: 0.7rem;
   font-weight: 820;
 }
@@ -394,7 +394,7 @@
   padding: 1px 6px;
   border-radius: 999px;
   background: var(--butter, #f6de86);
-  color: #112f2c;
+  color: #142b36;
   font-size: 0.65rem;
   font-weight: 850;
 }

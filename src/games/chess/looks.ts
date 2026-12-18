@@ -3,20 +3,20 @@ export type BoardLook = { id: string; name: string; light: string; dark: string 
 export type PieceLook = { id: string; name: string; fill: string; edge: string };
 
 export const BOARDS: BoardLook[] = [
-  { id: 'classic', name: 'Slate Green & Cream', light: '#f5f1e8', dark: '#1b3a36' },
-  { id: 'blush', name: 'Heather Slate & Cream', light: '#f5f1e8', dark: '#6f8a86' },
-  { id: 'midnight', name: 'Eugenia Blush & Slate Green', light: '#f8dfe1', dark: '#112f2c' },
-  { id: 'butter', name: 'Ochre & Slate Green', light: '#e2b540', dark: '#2f4a46' },
+  { id: 'classic', name: 'Slate Green & Cream', light: '#f5f1e8', dark: '#16303c' },
+  { id: 'blush', name: 'Heather Slate & Cream', light: '#f5f1e8', dark: '#6e8fa3' },
+  { id: 'midnight', name: 'Eugenia Blush & Slate Green', light: '#f9e0da', dark: '#142b36' },
+  { id: 'butter', name: 'Ochre & Slate Green', light: '#e8b84b', dark: '#314c59' },
 ];
 
 export const PIECE_COLOURS: PieceLook[] = [
-  { id: 'white', name: 'Cream', fill: '#f5f1e8', edge: '#112f2c' },
-  { id: 'black', name: 'Slate Green', fill: '#112f2c', edge: '#f5f1e8' },
-  { id: 'yellow', name: 'Ochre', fill: '#e2b540', edge: '#112f2c' },
+  { id: 'white', name: 'Cream', fill: '#f5f1e8', edge: '#142b36' },
+  { id: 'black', name: 'Slate Green', fill: '#142b36', edge: '#f5f1e8' },
+  { id: 'yellow', name: 'Ochre', fill: '#e8b84b', edge: '#142b36' },
   { id: 'pink', name: 'Rose', fill: '#e8478b', edge: '#f5f1e8' },
-  { id: 'grey', name: 'Heather Slate', fill: '#6f8a86', edge: '#f5f1e8' },
+  { id: 'grey', name: 'Heather Slate', fill: '#6e8fa3', edge: '#f5f1e8' },
   { id: 'purple', name: 'Aubergine', fill: '#4a1240', edge: '#f5f1e8' },
-  { id: 'teal', name: 'Sage', fill: '#14b8a6', edge: '#112f2c' },
+  { id: 'teal', name: 'Sage', fill: '#14b8a6', edge: '#142b36' },
   { id: 'red', name: 'Crimson', fill: '#c81e32', edge: '#f5f1e8' },
 ];
 

@@ -55859,7 +55859,8 @@ var order = (a, b) => a.id - b.id || a.part - b.part;
 function shortDeck(s) {
 	if (s.deck.every(isShortPrompt)) return s;
 	const deck = s.deck.filter(isShortPrompt);
-	const need = typeof s.targetScore === "number" ? 1 : s.totalRounds - s.round + 1;
+	const remaining = Math.max(0, s.totalRounds - s.round);
+	const need = Math.max(deck.length, remaining * 2 + 1);
 	if (deck.length < need) {
 		const used = /* @__PURE__ */ new Set([
 			...s.promptHistory ?? [],

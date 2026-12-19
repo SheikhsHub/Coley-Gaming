@@ -145,6 +145,26 @@ describe('rooms saved before the one-or-two-word rule', () => {
     expect(new Set(cleaned.deck.map(promptKey)).size).toBe(cleaned.deck.length);
     expect(cleaned.deck).not.toContain(s.word);
   });
+  it('keeps a saved Point Race going through its full round budget when every remaining prompt is retired', () => {
+    const base = sketchRoomRules.setup(3, { pack: EVERYDAY_ID, targetScore: 150 }, seededRng(11));
+    expect(base.totalRounds).toBe(60);
+    let s = { ...base, deck: LONG.slice() };
+    const longKeys = new Set(LONG.map(promptKey));
+    let rounds = 1;
+    while (s.phase !== 'over') {
+      if (s.phase === 'reveal') s = sketchRoomRules.applyMove(s, s.drawer, { type: 'start' }, seededRng(1), { now: 0 }).state;
+      expect(longKeys.has(promptKey(s.word)), s.word).toBe(false);
+      s = sketchRoomRules.applyMove(s, s.drawer, { type: 'giveUp' }, seededRng(1)).state;
+      s = sketchRoomRules.applyMove(s, 0, { type: 'next' }, seededRng(1)).state;
+      if (s.phase !== 'over') rounds++;
+    }
+    expect(rounds).toBe(60);
+  });
+  it('reserves spares for skips in a saved Point Race', () => {
+    const s = shortDeck({ ...sketchRoomRules.setup(3, { pack: EVERYDAY_ID, targetScore: 150 }, seededRng(11)), deck: LONG.slice() });
+    expect(s.deck.length).toBeGreaterThanOrEqual((s.totalRounds - s.round) * 2 + 1);
+    expect(sketchRoomRules.legalMoves(s, s.drawer).some((m) => m.type === 'skip')).toBe(true);
+  });
   it('leaves a clean deck untouched', () => {
     const s = fresh();
     expect(shortDeck(s)).toBe(s);

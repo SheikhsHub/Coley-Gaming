@@ -129,7 +129,9 @@ const order = (a: RoomStroke, b: RoomStroke) => a.id - b.id || a.part - b.part;
 export function shortDeck(s: SketchRoomState): SketchRoomState {
   if (s.deck.every(isShortPrompt)) return s;
   const deck = s.deck.filter(isShortPrompt);
-  const need = typeof s.targetScore === 'number' ? 1 : s.totalRounds - s.round + 1;
+  // Every remaining round (a Point Race has up to totalRounds of them) plus one spare per round for skips.
+  const remaining = Math.max(0, s.totalRounds - s.round);
+  const need = Math.max(deck.length, remaining * 2 + 1);
   if (deck.length < need) {
     const used = new Set([...(s.promptHistory ?? []), promptKey(s.word), ...deck.map(promptKey)]);
     for (const w of wordsFor(EVERYDAY_ID)) {

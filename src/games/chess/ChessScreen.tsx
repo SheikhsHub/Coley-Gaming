@@ -107,9 +107,15 @@ export function ChessScreen({
     const event = game.session.lastEvents.find((e) => e.kind === 'promotion');
     if (!event) return;
     setBanner({ seat: event.seat ?? 0, piece: String(event.piece ?? 'q') });
+  }, [stamp, game.session.lastEvents]);
+
+  // The banner's own timer: it lives and dies with the banner, so a clock tap
+  // (which changes the stamp) can no longer cancel the dismissal.
+  useEffect(() => {
+    if (!banner) return;
     const id = setTimeout(() => setBanner(null), PROMOTION_MS);
     return () => clearTimeout(id);
-  }, [stamp, game.session.lastEvents]);
+  }, [banner]);
 
   // Pick my saved colour once, before the first move, if the rules allow it.
   const triedColour = useRef('');

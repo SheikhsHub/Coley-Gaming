@@ -41,9 +41,15 @@ export function shapeOutline(a: Point, b: Point, shape: ShapeId, aspect = 4 / 3)
     // Equal width and height in real pixels (canvas is wider than tall).
     const dx = (b.x - a.x) * aspect;
     const dy = b.y - a.y;
-    const side = Math.max(Math.abs(dx), Math.abs(dy));
-    x2 = a.x + (Math.sign(dx || 1) * side) / aspect;
-    y2 = a.y + Math.sign(dy || 1) * side;
+    const sx = Math.sign(dx || 1);
+    const sy = Math.sign(dy || 1);
+    // One shared side, capped by the room left from the anchor in the drag direction on BOTH axes (in pixels),
+    // so clamping can never squash one side of the shape.
+    const roomX = (sx > 0 ? 1 - a.x : a.x) * aspect;
+    const roomY = sy > 0 ? 1 - a.y : a.y;
+    const side = Math.min(Math.max(Math.abs(dx), Math.abs(dy)), roomX, roomY);
+    x2 = a.x + (sx * side) / aspect;
+    y2 = a.y + sy * side;
   }
   const x1 = a.x;
   const y1 = a.y;
@@ -71,6 +77,21 @@ function dots(ctx: CanvasRenderingContext2D, w: number, h: number) {
       ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fill();
     }
+}
+
+/**
+ * Backing-store size for the drawing surface. Both sides come from the box the
+ * canvas really has (its content box, without the border), at the same pixel
+ * ratio, so a square stays square whatever the CSS border or aspect does.
+ */
+export function canvasPixels(clientWidth: number, clientHeight: number, dpr = 1): { width: number; height: number } {
+  return { width: Math.max(1, Math.round(clientWidth * dpr)), height: Math.max(1, Math.round(clientHeight * dpr)) };
+}
+
+/** A pointer position as fractions of the canvas content box (the border does not count). */
+export function canvasPoint(clientX: number, clientY: number, box: { left: number; top: number; width: number; height: number }, border = { left: 0, top: 0 }): Point {
+  const clamp = (v: number) => Math.min(1, Math.max(0, v));
+  return { x: clamp((clientX - box.left - border.left) / box.width), y: clamp((clientY - box.top - border.top) / box.height) };
 }
 
 let ink: HTMLCanvasElement | null = null;
@@ -148,10 +169,10 @@ export function SketchCanvas({
     if (!c) return;
     const fit = () => {
       const dpr = window.devicePixelRatio || 1;
-      const w = c.clientWidth;
-      if (!w) return;
-      c.width = Math.round(w * dpr);
-      c.height = Math.round(w * 0.75 * dpr);
+      if (!c.clientWidth || !c.clientHeight) return;
+      const px = canvasPixels(c.clientWidth, c.clientHeight, dpr);
+      c.width = px.width;
+      c.height = px.height;
       redraw();
     };
     fit();
@@ -168,9 +189,9 @@ export function SketchCanvas({
   useEffect(redraw, [strokes]);
 
   const at = (e: PointerEvent<HTMLCanvasElement>): Point => {
-    const r = e.currentTarget.getBoundingClientRect();
-    const clamp = (v: number) => Math.min(1, Math.max(0, v));
-    return { x: clamp((e.clientX - r.left) / r.width), y: clamp((e.clientY - r.top) / r.height) };
+    const c = e.currentTarget;
+    const r = c.getBoundingClientRect();
+    return canvasPoint(e.clientX, e.clientY, { left: r.left, top: r.top, width: c.clientWidth || r.width, height: c.clientHeight || r.height }, { left: c.clientLeft, top: c.clientTop });
   };
 
   return (
@@ -190,8 +211,8 @@ export function SketchCanvas({
         if (!live.current) return;
         const here = at(e);
         if (origin.current) {
-          const r = e.currentTarget.getBoundingClientRect();
-          live.current.points = shapeOutline(origin.current, here, shape, r.width / r.height);
+          const c = e.currentTarget;
+          live.current.points = shapeOutline(origin.current, here, shape, (c.clientWidth || 4) / (c.clientHeight || 3));
         } else live.current.points.push(here);
         redraw();
       }}

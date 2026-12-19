@@ -4463,10 +4463,11 @@ function createState$21(players, options, _rng, now = 0) {
 	};
 }
 /** What the next game carries over (the room server keeps this between games). */
-function carryOver(state) {
+function carryOver(state, status) {
+	const result = status && status.kind !== "playing" ? status : state.result;
 	return {
 		white: state.white,
-		winner: state.result.kind === "won" ? state.result.winners[0] === 1 ? 1 : 0 : null,
+		winner: result.kind === "won" ? result.winners[0] === 1 ? 1 : 0 : null,
 		colours: state.colours
 	};
 }
@@ -4700,6 +4701,10 @@ var chessRules = {
 	onTimeout: onTimeout$20,
 	status: (s) => s.result,
 	nextDeadline: (s) => s.result.kind === "playing" ? s.since + s.balances[s.side] : null,
+	shiftClock: (s, ms) => ({
+		...s,
+		since: s.since + ms
+	}),
 	computerDelayMs: () => 650,
 	chooseMove: chooseMove$18
 };
@@ -55807,7 +55812,9 @@ function winners(s) {
 	const best = Math.max(...s.scores);
 	return s.scores.flatMap((v, i) => v === best ? [i] : []);
 }
-var INK_IDS = INKS.map((i) => i.id);
+/** Colours older iOS builds still send. Yellow was #f59e0b before it became #facc15. */
+var LEGACY_INK_IDS = ["#f59e0b"];
+var INK_IDS = [...INKS.map((i) => i.id), ...LEGACY_INK_IDS];
 var BRUSH_WIDTHS = BRUSHES.map((b) => b.width);
 /** Custom words stay on one screen. Use the default pack for unsupported room selections. */
 function sketchRoomOptions(variant, promptHistory, rounds) {
@@ -58790,7 +58797,7 @@ function createRoomService(store, deps = {
 					if (room.config.game === "sketch") options = sketchRoomOptions(room.config.variant, sketchHistory(room), room.config.settings?.rounds);
 					if (room.config.game === "chess" && isChessState(room.session?.game)) options = {
 						...options,
-						previous: carryOver(room.session.game)
+						previous: carryOver(room.session.game, room.session.status)
 					};
 					if (room.config.game === "lowbattery") options = {
 						...options,
@@ -58856,11 +58863,14 @@ function createRoomService(store, deps = {
 					const elapsed = Math.max(0, now - room.paused.startedAt);
 					const banks = (room.pauseBanks ?? room.config.seats.map((s) => s === "remote" ? 18e4 : 0)).slice();
 					banks[me.seat] = Math.max(0, (banks[me.seat] ?? 0) - elapsed);
-					const deadline = room.pausedDeadlineLeft !== null && room.pausedDeadlineLeft !== void 0 ? now + room.pausedDeadlineLeft : curSession.timer.deadline;
+					const rules = gameOf(room).rules;
+					const shifted = rules.shiftClock ? rules.shiftClock(curSession.game, elapsed) : curSession.game;
+					const deadline = rules.shiftClock && rules.nextDeadline ? rules.nextDeadline(shifted) : room.pausedDeadlineLeft !== null && room.pausedDeadlineLeft !== void 0 ? now + room.pausedDeadlineLeft : curSession.timer.deadline;
 					return {
 						...room,
 						session: {
 							...curSession,
+							game: shifted,
 							timer: {
 								...curSession.timer,
 								deadline

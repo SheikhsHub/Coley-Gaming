@@ -520,7 +520,7 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
             const lowBatterySeen = lowBatteryHistory(room);
             let options = game.options(room.config);
             if (room.config.game === 'sketch') options = sketchRoomOptions(room.config.variant, sketchHistory(room), room.config.settings?.rounds);
-            if (room.config.game === 'chess' && isChessState(room.session?.game)) options = { ...(options as object), previous: carryOver(room.session!.game) };
+            if (room.config.game === 'chess' && isChessState(room.session?.game)) options = { ...(options as object), previous: carryOver(room.session!.game, room.session!.status) };
             if (room.config.game === 'lowbattery') options = { ...(options as object), seen: lowBatterySeen };
             const session = startSession(game.rules, controllers(room.config), options, timer, deps.rng, now);
             const map = game.hiddenMap?.(session.game) ?? [];
@@ -579,10 +579,16 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
             const elapsed = Math.max(0, now - room.paused.startedAt);
             const banks = (room.pauseBanks ?? room.config.seats.map((s) => (s === 'remote' ? PAUSE_BANK_MS : 0))).slice();
             banks[me.seat] = Math.max(0, (banks[me.seat] ?? 0) - elapsed);
-            const deadline = room.pausedDeadlineLeft !== null && room.pausedDeadlineLeft !== undefined ? now + room.pausedDeadlineLeft : curSession.timer.deadline;
+            const rules = gameOf(room).rules;
+            // A game that derives its deadline from its own clock (Chess) gets that clock moved on
+            // together with the session deadline, so the next move cannot bring back the old one.
+            const shifted = rules.shiftClock ? rules.shiftClock(curSession.game, elapsed) : curSession.game;
+            const deadline = rules.shiftClock && rules.nextDeadline
+              ? rules.nextDeadline(shifted)
+              : room.pausedDeadlineLeft !== null && room.pausedDeadlineLeft !== undefined ? now + room.pausedDeadlineLeft : curSession.timer.deadline;
             return {
               ...room,
-              session: { ...curSession, timer: { ...curSession.timer, deadline } },
+              session: { ...curSession, game: shifted, timer: { ...curSession.timer, deadline } },
               pauseBanks: banks,
               paused: null,
               pausedDeadlineLeft: null,

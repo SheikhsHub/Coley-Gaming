@@ -89,6 +89,13 @@ export interface GameRules<S, M, O = Record<string, never>> {
   /** Next absolute expiry when the game owns independent player clocks. */
   nextDeadline?(state: S): number | null;
 
+  /**
+   * Optional: move the game's own clock forward by `ms` (a pause that has just
+   * ended). Games that derive their deadline from state (nextDeadline) need
+   * this, or the next move would recompute the pre-pause deadline.
+   */
+  shiftClock?(state: S, ms: number): S;
+
   /** Optional reaction time for a computer seat. */
   computerDelayMs?(state: S): number;
 

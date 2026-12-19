@@ -181,6 +181,9 @@ describe('defect 5: canvas keeps squares square', () => {
     expect(end.x).toBeCloseTo(1, 6);
     expect(end.y).toBeCloseTo(1, 6);
     expect(canvasPoint(0, 0, box, { left: 4, top: 4 })).toEqual({ x: 0, y: 0 });
+    // The very last pixel row maps to y = 1 and a touch below the board stays at 1 (the bottom edge is live).
+    expect(canvasPoint(10 + 4 + r.x + r.width / 2, 20 + 4 + r.y + r.height - 0.01, box, { left: 4, top: 4 }).y).toBeGreaterThan(0.999);
+    expect(canvasPoint(10 + 4 + r.x, 20 + 4 + r.y + r.height + 30, box, { left: 4, top: 4 }).y).toBe(1);
   });
   it('keeps equal pixel sides in all four drag directions, at every edge and a corner', () => {
     const aspect = 4 / 3;

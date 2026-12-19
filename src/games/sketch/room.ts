@@ -10,7 +10,7 @@
  */
 import type { GameEvent, GameRules, Rng, Seat, Transition } from '../../engine/types';
 import { BRUSHES, INKS } from './Canvas';
-import { COUNTDOWN_MS, LEGACY_RACE_ID, LEGACY_RACE_TARGET, POINT_RACE_ID, POINT_RACE_TARGET, ROUND_CHOICES, defaultRounds, canSkipWord, createGame, giveUp, guess, nextRound, skipWord, winners, type SketchState, type Stroke } from './rules';
+import { COUNTDOWN_MS, matchOver, LEGACY_RACE_ID, LEGACY_RACE_TARGET, POINT_RACE_ID, POINT_RACE_TARGET, ROUND_CHOICES, defaultRounds, canSkipWord, createGame, giveUp, guess, nextRound, skipWord, winners, type SketchState, type Stroke } from './rules';
 import { EVERYDAY_ID, MIX_ID, SKETCH_PACKS, isShortPrompt, promptKey, sketchPackId, wordsFor } from './words';
 
 /** One pen stroke, or a piece of a long one. Points are x,y pairs in thousandths of the canvas. */
@@ -37,6 +37,8 @@ export interface SketchRoomState extends SketchState {
   shape?: string;
   /** Drawer-only flag for redacted views without the deck. */
   skipAvailable?: boolean;
+  /** Set by the server on a round-end view: this was the last round, so the next step ends the match. Views carry no deck, so a phone cannot work this out itself. */
+  last?: boolean;
 }
 
 export type SketchRoomMove =
@@ -260,5 +262,5 @@ export const sketchRoomRules: GameRules<SketchRoomState, SketchRoomMove, SketchR
 export function redactSketch(s: SketchRoomState, seat: Seat | null): SketchRoomState {
   const open = s.phase === 'roundEnd' || s.phase === 'over' || seat === s.drawer;
   const { promptHistory: _history, ...visible } = s;
-  return { ...visible, deck: [], word: open ? s.word : '', shape: blanks(s.word), skipAvailable: seat === s.drawer && canSkipWord(s) };
+  return { ...visible, deck: [], word: open ? s.word : '', shape: blanks(s.word), skipAvailable: seat === s.drawer && canSkipWord(s), last: s.phase === 'roundEnd' ? matchOver(s) : undefined };
 }

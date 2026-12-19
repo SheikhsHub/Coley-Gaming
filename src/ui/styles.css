@@ -437,7 +437,7 @@ fieldset.sketch-categories legend { float: none; padding: 0; margin: 0 0 8px; }
 .sk-feed li.close { background: color-mix(in srgb, #ca8a04 20%, var(--white)); color: var(--ink); }
 .theme-sketch .chip-sub { display: none; }
 .sk-name { min-height: 44px; }
-.sk-canvas { width: 100%; aspect-ratio: 4 / 3; display: block; background: #fff; border-radius: 16px; border: 4px solid var(--surface); box-shadow: var(--shadow); border-color: var(--line); touch-action: none; cursor: crosshair; }
+.sk-canvas { width: 100%; aspect-ratio: 4 / 3; display: block; background: #fff; border-radius: 16px; border: 4px solid var(--surface); box-shadow: var(--shadow); border-color: var(--line); touch-action: none; cursor: crosshair; object-fit: contain; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 .sk-canvas.off { cursor: default; margin: 10px 0; }
 .sk-tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin: 10px 0; }
 .sk-inks, .sk-brushes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

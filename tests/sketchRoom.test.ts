@@ -28,4 +28,18 @@ describe('Sketch It room helpers', () => {
     expect(v.shape).toMatch(/_/);
     expect(redactSketch(s, s.drawer).word).toBe(s.word);
   });
+
+  it('tells every phone whether a round end is mid-match (Next round) or the last (Finish game)', () => {
+    const s = sketchRoomRules.setup(3, { pack: 'mix', rounds: 10 }, seededRng(2));
+    const mid = { ...s, phase: 'roundEnd' as const, round: 3 };
+    // Views carry no deck, so the phone cannot work this out itself: the server says so.
+    expect(redactSketch(mid, 1).deck).toEqual([]);
+    expect(redactSketch(mid, 1).last).toBe(false);
+    expect(redactSketch(mid, s.drawer).last).toBe(false);
+    const end = { ...s, phase: 'roundEnd' as const, round: s.totalRounds };
+    expect(redactSketch(end, 1).last).toBe(true);
+    const race = { ...s, phase: 'roundEnd' as const, targetScore: 150, scores: [150, 20, 0] };
+    expect(redactSketch(race, 2).last).toBe(true);
+    expect(redactSketch({ ...s, phase: 'drawing' as const }, 1).last).toBeUndefined();
+  });
 });

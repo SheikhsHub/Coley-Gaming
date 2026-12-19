@@ -25,7 +25,7 @@ import { StatsSheet } from './Stats';
 import { ConfirmSheet } from './ConfirmSheet';
 import { track } from './analytics';
 import { JoinRoom, RoomEntry, RoomScreen, normaliseCode, roomConfig, savedRoom } from './RoomScreen';
-import { isMuted, play, playEntry, primeSound, setMuted } from './sound';
+import { installSoundKeepAlive, isMuted, play, playEntry, primeSound, setMuted } from './sound';
 
 const TableScreen = lazy(() => import('../games/settable/TableScreen').then((m) => ({ default: m.TableScreen })));
 const WarPlaytest = lazy(() => import('../games/hold/WarPlaytest').then((m) => ({ default: m.WarPlaytest })));
@@ -120,7 +120,9 @@ export function App() {
     document.addEventListener('touchstart', unlock, { passive: true });
     document.addEventListener('pointerdown', unlock, { passive: true });
     document.addEventListener('click', unlock);
+    const stopKeepAlive = installSoundKeepAlive();
     return () => {
+      stopKeepAlive();
       document.removeEventListener('touchstart', unlock);
       document.removeEventListener('pointerdown', unlock);
       document.removeEventListener('click', unlock);

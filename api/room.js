@@ -4483,10 +4483,11 @@ function createState$21(players, options, _rng, now = 0) {
 	};
 }
 /** What the next game carries over (the room server keeps this between games). */
-function carryOver(state) {
+function carryOver(state, status) {
+	const result = status && status.kind !== "playing" ? status : state.result;
 	return {
 		white: state.white,
-		winner: state.result.kind === "won" ? state.result.winners[0] === 1 ? 1 : 0 : null,
+		winner: result.kind === "won" ? result.winners[0] === 1 ? 1 : 0 : null,
 		colours: state.colours
 	};
 }
@@ -4720,6 +4721,10 @@ var chessRules = {
 	onTimeout: onTimeout$20,
 	status: (s) => s.result,
 	nextDeadline: (s) => s.result.kind === "playing" ? s.since + s.balances[s.side] : null,
+	shiftClock: (s, ms) => ({
+		...s,
+		since: s.since + ms
+	}),
 	computerDelayMs: () => 650,
 	chooseMove: chooseMove$18
 };
@@ -55827,7 +55832,9 @@ function winners(s) {
 	const best = Math.max(...s.scores);
 	return s.scores.flatMap((v, i) => v === best ? [i] : []);
 }
-var INK_IDS = INKS.map((i) => i.id);
+/** Colours older iOS builds still send. Yellow was #f59e0b before it became #facc15. */
+var LEGACY_INK_IDS = ["#f59e0b"];
+var INK_IDS = [...INKS.map((i) => i.id), ...LEGACY_INK_IDS];
 var BRUSH_WIDTHS = BRUSHES.map((b) => b.width);
 /** Custom words stay on one screen. Use the default pack for unsupported room selections. */
 function sketchRoomOptions(variant, promptHistory, rounds) {
@@ -58451,6 +58458,7 @@ function viewFor(room, seat, now) {
 		deadline: room.paused ? null : s ? s.timer.deadline : null,
 		resumeAt: room.resumeAt,
 		lastEvents: s ? s.lastEvents : [],
+		eventSeq: room.eventSeq ?? 0,
 		lock: room.lock ? {
 			hash: room.lock.hash,
 			secret: over ? room.lock.secret : null,
@@ -58503,8 +58511,10 @@ function createRoomService(store, deps = {
 			const now = deps.now();
 			const next = await change(room, now);
 			if (!next) return respond(room, userId, now);
+			const eventSeq = (room.eventSeq ?? 0) + (next.session?.lastEvents !== room.session?.lastEvents ? 1 : 0);
 			const saved = {
 				...next,
+				eventSeq,
 				version: room.version + 1,
 				updatedAt: now
 			};
@@ -58537,6 +58547,16 @@ function createRoomService(store, deps = {
 			phase: session.status.kind === "playing" ? "playing" : "over",
 			resumeAt: pause ? now + pause : now
 		};
+	}
+	/**
+	* If the running clock has already run out, apply that timeout now. Any action that would
+	* otherwise be accepted after expiry (a pause, a late move) settles the clock first, so the
+	* result the clock earned cannot be reversed by what came after it.
+	*/
+	function settleExpiredClock(room, now) {
+		if (room.phase !== "playing" || !room.session || room.paused || now < room.resumeAt) return null;
+		const ticked = tick(gameOf(room).rules, room.session, now);
+		return ticked === room.session ? null : advance(room, ticked, now);
 	}
 	/** If a player's 3-minute pause allotment expired, they forfeit the match immediately. */
 	function settleExpiredPause(room, now) {
@@ -58804,8 +58824,10 @@ function createRoomService(store, deps = {
 								host: heir.userId
 							};
 						}
+						const eventSeq = (room.eventSeq ?? 0) + (next.session?.lastEvents !== room.session?.lastEvents ? 1 : 0);
 						const saved = {
 							...next,
+							eventSeq,
 							version: room.version + 1,
 							updatedAt: now
 						};
@@ -58831,7 +58853,7 @@ function createRoomService(store, deps = {
 					if (room.config.game === "sketch") options = sketchRoomOptions(room.config.variant, sketchHistory(room), room.config.settings?.rounds);
 					if (room.config.game === "chess" && isChessState(room.session?.game)) options = {
 						...options,
-						previous: carryOver(room.session.game)
+						previous: carryOver(room.session.game, room.session.status)
 					};
 					if (room.config.game === "lowbattery") options = {
 						...options,
@@ -58871,6 +58893,8 @@ function createRoomService(store, deps = {
 					const expired = settleExpiredPause(room, now);
 					if (expired) return expired;
 					if (room.paused) fail(`${room.paused.name} already paused the game.`);
+					const flagged = settleExpiredClock(room, now);
+					if (flagged) return flagged;
 					const banks = room.pauseBanks ?? room.config.seats.map((s) => s === "remote" ? 18e4 : 0);
 					const remaining = banks[me.seat] ?? 0;
 					if (remaining <= 0) fail("Your 3-minute pause allotment has been used up.");
@@ -58897,11 +58921,14 @@ function createRoomService(store, deps = {
 					const elapsed = Math.max(0, now - room.paused.startedAt);
 					const banks = (room.pauseBanks ?? room.config.seats.map((s) => s === "remote" ? 18e4 : 0)).slice();
 					banks[me.seat] = Math.max(0, (banks[me.seat] ?? 0) - elapsed);
-					const deadline = room.pausedDeadlineLeft !== null && room.pausedDeadlineLeft !== void 0 ? now + room.pausedDeadlineLeft : curSession.timer.deadline;
+					const rules = gameOf(room).rules;
+					const shifted = rules.shiftClock ? rules.shiftClock(curSession.game, elapsed) : curSession.game;
+					const deadline = rules.shiftClock && rules.nextDeadline ? rules.nextDeadline(shifted) : room.pausedDeadlineLeft !== null && room.pausedDeadlineLeft !== void 0 ? now + room.pausedDeadlineLeft : curSession.timer.deadline;
 					return {
 						...room,
 						session: {
 							...curSession,
+							game: shifted,
 							timer: {
 								...curSession.timer,
 								deadline
@@ -58986,6 +59013,8 @@ function createRoomService(store, deps = {
 						const expired = settleExpiredPause(room, now);
 						if (expired) return expired;
 						if (room.paused) fail(`${room.paused.name} paused the game.`);
+						const flagged = settleExpiredClock(room, now);
+						if (flagged) return flagged;
 						const game = gameOf(room);
 						const kitchenCheckers = game.rules.id === "checkers" && room.config.variant === "kitchen";
 						if ((!game.concurrent || kitchenCheckers) && req.version !== room.version) fail("stale");
@@ -59070,7 +59099,8 @@ function packRoomForStorage(room) {
 		...room.pausedDeadlineLeft !== void 0 ? { pausedDeadlineLeft: room.pausedDeadlineLeft } : {},
 		...room.forfeitedSeat !== void 0 ? { forfeitedSeat: room.forfeitedSeat } : {},
 		...room.sketchPromptHistory !== void 0 ? { sketchPromptHistory: room.sketchPromptHistory } : {},
-		...room.lowBatteryHistory !== void 0 ? { lowBatteryHistory: room.lowBatteryHistory } : {}
+		...room.lowBatteryHistory !== void 0 ? { lowBatteryHistory: room.lowBatteryHistory } : {},
+		...room.eventSeq !== void 0 ? { eventSeq: room.eventSeq } : {}
 	};
 	const config = {
 		...room.config,
@@ -59101,7 +59131,8 @@ function unpackRoomFromStorage(raw) {
 		...meta?.pausedDeadlineLeft !== void 0 ? { pausedDeadlineLeft: meta.pausedDeadlineLeft } : {},
 		...meta?.forfeitedSeat !== void 0 ? { forfeitedSeat: meta.forfeitedSeat } : {},
 		...meta?.sketchPromptHistory !== void 0 ? { sketchPromptHistory: meta.sketchPromptHistory } : {},
-		...meta?.lowBatteryHistory !== void 0 ? { lowBatteryHistory: meta.lowBatteryHistory } : {}
+		...meta?.lowBatteryHistory !== void 0 ? { lowBatteryHistory: meta.lowBatteryHistory } : {},
+		...meta?.eventSeq !== void 0 ? { eventSeq: meta.eventSeq } : {}
 	};
 }
 function supabaseStore(db) {

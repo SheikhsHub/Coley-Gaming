@@ -13,6 +13,7 @@ interface StoreMeta {
   forfeitedSeat?: RoomRecord['forfeitedSeat'];
   sketchPromptHistory?: RoomRecord['sketchPromptHistory'];
   lowBatteryHistory?: RoomRecord['lowBatteryHistory'];
+  eventSeq?: RoomRecord['eventSeq'];
 }
 
 type StoredConfig = RoomConfig & { __storeMeta?: StoreMeta };
@@ -35,6 +36,7 @@ export function packRoomForStorage(room: RoomRecord): RoomRecord {
     ...(room.forfeitedSeat !== undefined ? { forfeitedSeat: room.forfeitedSeat } : {}),
     ...(room.sketchPromptHistory !== undefined ? { sketchPromptHistory: room.sketchPromptHistory } : {}),
     ...(room.lowBatteryHistory !== undefined ? { lowBatteryHistory: room.lowBatteryHistory } : {}),
+    ...(room.eventSeq !== undefined ? { eventSeq: room.eventSeq } : {}),
   };
   const config: StoredConfig = { ...room.config, __storeMeta: meta };
   return { ...room, config };
@@ -61,6 +63,7 @@ export function unpackRoomFromStorage(raw: RoomRecord | null): RoomRecord | null
     ...(meta?.forfeitedSeat !== undefined ? { forfeitedSeat: meta.forfeitedSeat } : {}),
     ...(meta?.sketchPromptHistory !== undefined ? { sketchPromptHistory: meta.sketchPromptHistory } : {}),
     ...(meta?.lowBatteryHistory !== undefined ? { lowBatteryHistory: meta.lowBatteryHistory } : {}),
+    ...(meta?.eventSeq !== undefined ? { eventSeq: meta.eventSeq } : {}),
   };
 }
 

@@ -27,6 +27,12 @@ export interface OnlineHandle {
   onError?: (message: string) => void;
 }
 
+/** True when `view` carries events not yet heard. Older servers send no eventSeq, so they fall back to the version. */
+export function isNewEvents(heard: { version: number; seq?: number }, view: { version: number; eventSeq?: number }): boolean {
+  if (view.version <= heard.version) return false;
+  return view.eventSeq === undefined || heard.seq === undefined || view.eventSeq > heard.seq;
+}
+
 export function seatControllers(config: RoomConfig): SeatController[] {
   return config.seats.map((s) => (s === 'remote' ? { kind: 'human' } : { kind: 'computer', level: s }));
 }
@@ -114,13 +120,19 @@ export function useOnlineGame<S, M>(handle: OnlineHandle, soundFor: (e: GameEven
   const seats = useMemo(() => seatControllers(view.config), [view.config]);
   const playing = view.phase === 'playing';
 
-  // Sounds, once per new version.
-  const heard = useRef(view.version);
+  // Sounds, once per new set of events. A pause or resume bumps the version but repeats the
+  // old events, so the room's eventSeq (not the version) decides what is new.
+  const heard = useRef({ version: view.version, seq: view.eventSeq });
   useEffect(() => {
-    if (view.version <= heard.current) return;
-    heard.current = view.version;
+    if (!isNewEvents(heard.current, view)) return;
+    heard.current = { version: view.version, seq: view.eventSeq };
     playEventSounds(view.lastEvents, soundFor, view.config.game);
-  }, [view.version, view.lastEvents, soundFor]);
+  }, [view.version, view.eventSeq, view.lastEvents, soundFor]);
+  // Screens key their own effects (banners, notices, haptics) on the events array. Hand them
+  // the same array until the events really change, so a repeated update cannot re-trigger them.
+  const stableEvents = useRef({ seq: view.eventSeq, events: view.lastEvents });
+  if (view.eventSeq === undefined || view.eventSeq !== stableEvents.current.seq) stableEvents.current = { seq: view.eventSeq, events: view.lastEvents };
+  const lastEvents = stableEvents.current.events;
 
   // Clock: show the countdown and ask the server to end an expired turn.
   const lastNudge = useRef(0);
@@ -181,9 +193,9 @@ export function useOnlineGame<S, M>(handle: OnlineHandle, soundFor: (e: GameEven
       timer: { ...createTimer(view.config.timerOn), deadline: view.deadline },
       timedSeat: view.turnSeat,
       status: view.status,
-      lastEvents: view.lastEvents,
+      lastEvents,
     }),
-    [view, seats],
+    [view, seats, lastEvents],
   );
 
   const seat = playing ? view.turnSeat : null;

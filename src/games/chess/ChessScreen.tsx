@@ -101,15 +101,27 @@ export function ChessScreen({
   // "Promotion": a full-screen flash on both players' screens for one second.
   const stamp = 'view' in game ? game.view.version : game.session.lastEvents;
   const shown = useRef(stamp);
+  const lastPromotion = useRef<string | null>(null);
   useEffect(() => {
     if (shown.current === stamp) return;
     shown.current = stamp;
+    if (s.moves === 0) lastPromotion.current = null; // a new game
     const event = game.session.lastEvents.find((e) => e.kind === 'promotion');
     if (!event) return;
+    // A room update that repeats the same promotion (pause, resume) must not restart the banner.
+    const promotionKey = `${s.moves}:${s.san ?? ''}:${event.seat ?? 0}:${String(event.piece ?? 'q')}`;
+    if (lastPromotion.current === promotionKey) return;
+    lastPromotion.current = promotionKey;
     setBanner({ seat: event.seat ?? 0, piece: String(event.piece ?? 'q') });
+  }, [stamp, game.session.lastEvents]);
+
+  // The banner's own timer: it lives and dies with the banner, so a clock tap
+  // (which changes the stamp) can no longer cancel the dismissal.
+  useEffect(() => {
+    if (!banner) return;
     const id = setTimeout(() => setBanner(null), PROMOTION_MS);
     return () => clearTimeout(id);
-  }, [stamp, game.session.lastEvents]);
+  }, [banner]);
 
   // Pick my saved colour once, before the first move, if the rules allow it.
   const triedColour = useRef('');

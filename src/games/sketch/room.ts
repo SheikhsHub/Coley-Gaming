@@ -62,7 +62,9 @@ export const MAX_POINTS = 140;
 export const MAX_STROKES = 600;
 export const MAX_GUESS = 40;
 const FEED_KEEP = 30;
-const INK_IDS: string[] = INKS.map((i) => i.id);
+/** Colours older iOS builds still send. Yellow was #f59e0b before it became #facc15. */
+export const LEGACY_INK_IDS: readonly string[] = ['#f59e0b'];
+const INK_IDS: string[] = [...INKS.map((i) => i.id), ...LEGACY_INK_IDS];
 const BRUSH_WIDTHS: number[] = BRUSHES.map((b) => b.width);
 
 /** Custom words stay on one screen. Use the default pack for unsupported room selections. */

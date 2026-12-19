@@ -118,8 +118,11 @@ export function createState(players: number, options: ChessOptions, _rng: Rng, n
 }
 
 /** What the next game carries over (the room server keeps this between games). */
-export function carryOver(state: ChessState): ChessCarry {
-  return { white: state.white, winner: state.result.kind === 'won' ? state.result.winners[0] === 1 ? 1 : 0 : null, colours: state.colours };
+export function carryOver(state: ChessState, status?: GameStatus): ChessCarry {
+  // The room session's status is the record of the result: a forfeit (pause bank spent)
+  // ends the session without the chess state ever learning it.
+  const result = status && status.kind !== 'playing' ? status : state.result;
+  return { white: state.white, winner: result.kind === 'won' ? result.winners[0] === 1 ? 1 : 0 : null, colours: state.colours };
 }
 
 export function isChessState(value: unknown): value is ChessState {
@@ -262,6 +265,7 @@ export const chessRules: GameRules<ChessState, ChessMove, ChessOptions> = {
   onTimeout,
   status: (s) => s.result,
   nextDeadline: (s) => (s.result.kind === 'playing' ? s.since + s.balances[s.side] : null),
+  shiftClock: (s, ms) => ({ ...s, since: s.since + ms }),
   computerDelayMs: () => 650,
   chooseMove,
 };

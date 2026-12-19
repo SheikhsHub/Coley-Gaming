@@ -79,19 +79,31 @@ function dots(ctx: CanvasRenderingContext2D, w: number, h: number) {
     }
 }
 
-/**
- * Backing-store size for the drawing surface. Both sides come from the box the
- * canvas really has (its content box, without the border), at the same pixel
- * ratio, so a square stays square whatever the CSS border or aspect does.
- */
-export function canvasPixels(clientWidth: number, clientHeight: number, dpr = 1): { width: number; height: number } {
-  return { width: Math.max(1, Math.round(clientWidth * dpr)), height: Math.max(1, Math.round(clientHeight * dpr)) };
+/** Every client draws in the same 4:3 coordinate space, whatever box CSS gives the canvas. */
+export const CANVAS_ASPECT = 4 / 3;
+
+/** The largest 4:3 rectangle that fits the canvas content box, centred (what `object-fit: contain` shows). */
+export function containedRect(boxWidth: number, boxHeight: number): { x: number; y: number; width: number; height: number } {
+  const width = Math.min(boxWidth, boxHeight * CANVAS_ASPECT);
+  const height = width / CANVAS_ASPECT;
+  return { x: (boxWidth - width) / 2, y: (boxHeight - height) / 2, width, height };
 }
 
-/** A pointer position as fractions of the canvas content box (the border does not count). */
+/**
+ * Backing-store size: the 4:3 rectangle that fits the content box, at one pixel
+ * ratio for both sides, so a height-capped guesser canvas is letterboxed
+ * instead of stretched and squares stay square.
+ */
+export function canvasPixels(boxWidth: number, boxHeight: number, dpr = 1): { width: number; height: number } {
+  const r = containedRect(boxWidth, boxHeight);
+  return { width: Math.max(1, Math.round(r.width * dpr)), height: Math.max(1, Math.round(r.height * dpr)) };
+}
+
+/** A pointer position as fractions of the drawing (the contained 4:3 rectangle). The border does not count. */
 export function canvasPoint(clientX: number, clientY: number, box: { left: number; top: number; width: number; height: number }, border = { left: 0, top: 0 }): Point {
   const clamp = (v: number) => Math.min(1, Math.max(0, v));
-  return { x: clamp((clientX - box.left - border.left) / box.width), y: clamp((clientY - box.top - border.top) / box.height) };
+  const r = containedRect(box.width, box.height);
+  return { x: clamp((clientX - box.left - border.left - r.x) / r.width), y: clamp((clientY - box.top - border.top - r.y) / r.height) };
 }
 
 let ink: HTMLCanvasElement | null = null;
@@ -211,8 +223,7 @@ export function SketchCanvas({
         if (!live.current) return;
         const here = at(e);
         if (origin.current) {
-          const c = e.currentTarget;
-          live.current.points = shapeOutline(origin.current, here, shape, (c.clientWidth || 4) / (c.clientHeight || 3));
+          live.current.points = shapeOutline(origin.current, here, shape, CANVAS_ASPECT);
         } else live.current.points.push(here);
         redraw();
       }}

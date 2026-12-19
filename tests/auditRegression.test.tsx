@@ -7,7 +7,7 @@ import { seededRng } from '../src/engine/rng';
 import { defaultProfile } from '../src/ui/players';
 import type { RoomConfig, RoomResponse } from '../src/online/protocol';
 import { carryOver, createState, type ChessState } from '../src/games/chess/rules';
-import { INKS, canvasPixels, canvasPoint, shapeOutline } from '../src/games/sketch/Canvas';
+import { INKS, canvasPixels, canvasPoint, containedRect, shapeOutline } from '../src/games/sketch/Canvas';
 import { LEGACY_INK_IDS, sketchRoomRules } from '../src/games/sketch/room';
 import type { GameEvent } from '../src/engine/types';
 
@@ -144,15 +144,22 @@ describe('defect 4: the promotion banner always goes away', () => {
 
 // ---- 5. Canvas fit ---------------------------------------------------------
 describe('defect 5: canvas keeps squares square', () => {
-  it('sizes both sides of the backing store from the real box at the same pixel ratio', () => {
-    // 4px borders on a 4:3 border box leave a content box that is not exactly 4:3.
-    const px = canvasPixels(292, 217, 2);
-    expect(px).toEqual({ width: 584, height: 434 });
+  it('keeps a 4:3 backing store whatever box CSS gives the canvas (height-capped guesser view)', () => {
+    expect(canvasPixels(292, 217, 2)).toEqual({ width: 579, height: 434 });
+    // A wide, short box (max-height cap): letterboxed to 4:3, never stretched.
+    const px = canvasPixels(400, 150, 1);
+    expect(px.width / px.height).toBeCloseTo(4 / 3, 2);
+    expect(px.height).toBeLessThanOrEqual(150);
   });
-  it('maps pointers over the content box, so the edges reach 0 and 1', () => {
-    const box = { left: 10, top: 20, width: 292, height: 217 };
-    expect(canvasPoint(10 + 4, 20 + 4, box, { left: 4, top: 4 })).toEqual({ x: 0, y: 0 });
-    expect(canvasPoint(10 + 4 + 292, 20 + 4 + 217, box, { left: 4, top: 4 })).toEqual({ x: 1, y: 1 });
+  it('maps pointers over the contained drawing, so its edges reach 0 and 1', () => {
+    const box = { left: 10, top: 20, width: 400, height: 150 };
+    const r = containedRect(400, 150);
+    expect(r.x).toBeCloseTo(100, 6);
+    expect(canvasPoint(10 + 4 + r.x, 20 + 4 + r.y, box, { left: 4, top: 4 })).toEqual({ x: 0, y: 0 });
+    const end = canvasPoint(10 + 4 + r.x + r.width, 20 + 4 + r.y + r.height, box, { left: 4, top: 4 });
+    expect(end.x).toBeCloseTo(1, 6);
+    expect(end.y).toBeCloseTo(1, 6);
+    expect(canvasPoint(0, 0, box, { left: 4, top: 4 })).toEqual({ x: 0, y: 0 });
   });
   it('keeps equal pixel sides in all four drag directions, at every edge and a corner', () => {
     const aspect = 4 / 3;

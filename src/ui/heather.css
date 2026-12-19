@@ -140,7 +140,7 @@ html body .stats-retry { min-height: 44px; padding: 0 18px; border-radius: 14px;
 
 /* Rules and sound: plain line icons, top right, no boxes. */
 html body .mute {
-  top: 8px;
+  top: calc(env(safe-area-inset-top) + 8px);
   width: 40px;
   height: 40px;
   border: 1.5px solid transparent;
@@ -153,7 +153,7 @@ html body .mute.rules-btn {
   border-color: var(--h-ink);
   width: 30px;
   height: 30px;
-  top: 13px;
+  top: calc(env(safe-area-inset-top) + 13px);
   font-size: 0.9rem;
   font-weight: 800;
 }
@@ -585,7 +585,7 @@ html body .share-note { min-height: 1.1em; margin: 6px 0 0; font-size: 0.85rem; 
 
 /* How to play: a labelled rounded-rectangle button instead of a bare "?". */
 /* How to play is a round "?" beside the sound icon, so the top row stays one clean line. */
-html body .rules-btn.how-btn { width: 32px; height: 32px; min-width: 0; padding: 0; top: 12px; right: 52px; border-radius: 999px; font-size: 1.05rem; font-weight: 800; line-height: 1; display: grid; place-items: center; }
+html body .rules-btn.how-btn { width: 32px; height: 32px; min-width: 0; padding: 0; top: calc(env(safe-area-inset-top) + 12px); right: 52px; border-radius: 999px; font-size: 1.05rem; font-weight: 800; line-height: 1; display: grid; place-items: center; }
 
 /* Home top: Sketch It and Double Take share an identical twin hero-card layout. */
 html body .home-top { display: grid; gap: 10px; margin: 4px 0 12px; }

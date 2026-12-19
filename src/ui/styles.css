@@ -64,7 +64,7 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 }
 
 /* Lobby */
-.lobby { max-width: 1100px; margin: 0 auto; padding: 28px 16px 56px; color: var(--ink); }
+.lobby { max-width: 1100px; margin: 0 auto; padding: max(28px, calc(env(safe-area-inset-top) + 12px)) 16px 56px; color: var(--ink); }
 .lobby-head h1 { font-size: clamp(2rem, 5.5vw, 3rem); font-weight: 760; margin: 8px 0 6px; letter-spacing: -0.035em; }
 .lobby-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
 .lobby-btn { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--white); color: var(--ink); font-weight: 600; font-size: .95rem; transition: background .15s, border-color .15s; }
@@ -136,7 +136,7 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 @media (prefers-reduced-motion: reduce) { .tile { animation: none; transition: none; } }
 
 /* Setup */
-.setup { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
+.setup { max-width: 760px; margin: 0 auto; padding: max(20px, calc(env(safe-area-inset-top) + 12px)) 16px 48px; }
 .setup-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding-right: 56px; }
 .setup-bar h1 { margin: 0; font-size: 1.8rem; font-weight: 760; letter-spacing: -0.03em; color: var(--ink); }
 .ghost { border: 0; background: transparent; padding: 10px 6px; color: var(--grey); font-weight: 550; }

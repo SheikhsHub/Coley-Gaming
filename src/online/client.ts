@@ -8,7 +8,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { AnalyticsTrackRequest, GroupSyncRequest, GroupSyncResponse, RoomRequest, RoomResponse, SeatView, StatsResponse } from './protocol';
-import { apiUrl } from './origin';
+import { apiUrl, isNativeShell } from './origin';
 
 const URL = import.meta.env.VITE_SUPABASE_SAME_ORIGIN === '1'
   ? globalThis.location?.origin
@@ -45,6 +45,10 @@ export async function ensureSignedIn(): Promise<string> {
 }
 
 export async function roomCall(req: Exclude<RoomRequest, { action: 'stats' } | { action: 'group' } | { action: 'event' }>): Promise<RoomResponse> {
+  if (localFixtureMode && isNativeShell()) {
+    // A phone build must never pretend: demo rooms exist only on that phone and guests cannot find them.
+    return { ok: false, error: 'This app build is missing its connection to the game server. Please update the app.' };
+  }
   if (localFixtureMode) {
     const { localRoomCall } = await import('./localRooms');
     return localRoomCall(req);

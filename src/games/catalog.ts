@@ -239,7 +239,6 @@ export const ALL_GAMES: readonly GameInfo[] = [
   { id: 'sketch', category: 'expression', name: 'Sketch It', tagline: 'Draw it. Guess it. Fast.', minPlayers: 2, maxPlayers: 4, theme: 'theme-sketch', featured: 'lead', ready: true,
     humansOnly: true, timerLabel: '60-second drawing timer', wordsInputVariant: 'custom', variantLabel: 'Categories', variants: [
     { id: 'everyday', label: 'Everyday things', hint: 'Toothbrush, kite, teddy bear, giraffe, pizza… gets harder each round.' },
-    { id: 'scenes', label: 'Silly scenes', hint: 'Dog on a skateboard, cat in a box, penguin with a scarf…' },
     { id: 'holidays', label: 'Holidays', hint: 'Christmas tree, snowman, pumpkin, fireworks, turkey…' },
     { id: 'landmarks', label: 'Landmarks', hint: 'Pyramids, Eiffel Tower, Big Ben, White House, Space Needle…' },
     { id: 'logos', label: 'Logos and icons', hint: 'Apple logo, Nike swoosh, Wi-Fi symbol, peace sign…' },

@@ -2359,6 +2359,48 @@ var CASE_OPTIONS = [{
 /** Additional draw-and-guess prompts by pack. Imposter keeps its own existing word bank. */
 var EXTRA_SKETCH_WORDS = {
 	everyday: [
+		"school nurse",
+		"green light",
+		"alarm clock",
+		"coffee mug",
+		"hair dryer",
+		"ironing board",
+		"frying pan",
+		"french fries",
+		"ice cream",
+		"cheese pizza",
+		"peanut butter",
+		"orange juice",
+		"popcorn bag",
+		"sleeping bag",
+		"paper airplane",
+		"tape dispenser",
+		"scissors",
+		"crayon box",
+		"jump rope",
+		"hula hoop",
+		"soccer goal",
+		"baseball bat",
+		"golf club",
+		"treadmill",
+		"dumbbell",
+		"flip flops",
+		"rain boots",
+		"winter coat",
+		"sun hat",
+		"wristwatch",
+		"wedding ring",
+		"cowboy hat",
+		"treehouse",
+		"dog house",
+		"bird feeder",
+		"flower pot",
+		"fire hydrant",
+		"shopping cart",
+		"trash can",
+		"lemonade stand",
+		"magnifying glass",
+		"basketball hoop",
 		"alligator",
 		"alpaca",
 		"armadillo",
@@ -3186,7 +3228,6 @@ var PACKS$1 = [
 * drawing and the timer set the difficulty.
 */
 var EVERYDAY_ID = "everyday";
-var SCENES_ID = "scenes";
 var EVERYDAY = {
 	id: EVERYDAY_ID,
 	label: "Everyday things",
@@ -3287,33 +3328,6 @@ var EVERYDAY = {
 		"apple"
 	]
 };
-var SCENES = {
-	id: SCENES_ID,
-	label: "Silly scenes",
-	words: [
-		"dog on a skateboard",
-		"penguin with a scarf",
-		"cat in a box",
-		"raccoon in a trash can",
-		"fish in a bowl",
-		"bird in a nest",
-		"spider on a web",
-		"frog on a lily pad",
-		"mouse with cheese",
-		"monkey on a bike",
-		"turtle with a crown",
-		"bear with a balloon",
-		"owl with glasses",
-		"duck with an umbrella",
-		"pig in the mud",
-		"cat with a kite",
-		"snail on a skateboard",
-		"elephant in a tutu",
-		"shark wearing sunglasses",
-		"ghost riding a bike",
-		"robot with a flower"
-	]
-};
 /**
 * Themed-pack prompts Sketch It leaves out because a drawing can't show
 * them (plated dishes, ideas, dances). Imposter, where players describe the
@@ -3386,6 +3400,7 @@ var SHARED_MOMENTS_ID = "shared-moments";
 var SHARED_MOMENTS_LABEL = "Shared Moments";
 /** Resolve saved Sketch It selections from before the two packs merged. */
 function sketchPackId(id) {
+	if (id === "scenes") return EVERYDAY_ID;
 	return id === "crew" || id === "classics" ? SHARED_MOMENTS_ID : id;
 }
 var SHARED_MOMENTS = {
@@ -3657,7 +3672,6 @@ var GEN_Z = {
 };
 var SKETCH_PACKS = [
 	EVERYDAY,
-	SCENES,
 	{
 		id: "holidays",
 		label: "Holidays",
@@ -3936,7 +3950,6 @@ var ALIASES = {
 	],
 	sailboat: ["boat", "sailing boat"],
 	rocket: ["rocket ship", "spaceship"],
-	"hot air balloon": ["air balloon"],
 	car: ["automobile"],
 	mailbox: [
 		"postbox",
@@ -3965,18 +3978,7 @@ var ALIASES = {
 	ladybug: ["ladybird"],
 	dinosaur: ["dino", "t rex"],
 	starfish: ["sea star"],
-	"ice cream cone": ["ice cream", "cone"],
 	pizza: ["pizza slice", "slice of pizza"],
-	"dog on a skateboard": ["skateboarding dog", "dog skateboarding"],
-	"penguin with a scarf": ["penguin in a scarf", "penguin wearing a scarf"],
-	"raccoon in a trash can": [
-		"raccoon in a garbage can",
-		"raccoon in a bin",
-		"raccoon in the trash"
-	],
-	"fish in a bowl": ["goldfish bowl", "fishbowl"],
-	"spider on a web": ["spider web", "spiderweb"],
-	"water balloons": ["water balloon"],
 	pager: ["beeper"],
 	"pirate ship": ["pirate boat", "ship"],
 	"traffic light": ["stoplight", "traffic signal"],
@@ -3984,9 +3986,7 @@ var ALIASES = {
 	"treasure chest": ["treasure", "chest"],
 	binoculars: ["field glasses"],
 	"fishing rod": ["fishing pole", "rod"],
-	"birthday cake": ["cake"],
-	"shark wearing sunglasses": ["shark with sunglasses", "shark in sunglasses"],
-	"ghost riding a bike": ["ghost on a bike", "ghost biking"]
+	"birthday cake": ["cake"]
 };
 /** Lower case, letters and digits only, no "a", "an" or "the", so "The Walkman!" matches "walkman" and "cat in box" matches "cat in a box". */
 function normalize(text) {
@@ -3994,6 +3994,9 @@ function normalize(text) {
 }
 function promptKey(text) {
 	return normalize(text) || text.trim().toLowerCase().replace(/\s+/g, " ");
+}
+function isShortPrompt(word) {
+	return word.trim().split(/\s+/).length <= 2;
 }
 function uniquePrompts(words) {
 	const byKey = /* @__PURE__ */ new Map();
@@ -4005,6 +4008,9 @@ function uniquePrompts(words) {
 }
 function wordsFor(packId, custom = []) {
 	if (packId === "custom") return custom;
+	return curatedWords(sketchPackId(packId) ?? packId).filter(isShortPrompt);
+}
+function curatedWords(packId) {
 	if (packId === "everyday") return uniquePrompts([
 		...HOME_EASY,
 		...DECK_SIMPLE,
@@ -57992,11 +57998,6 @@ var ALL_GAMES = [
 				id: "everyday",
 				label: "Everyday things",
 				hint: "Toothbrush, kite, teddy bear, giraffe, pizza… gets harder each round."
-			},
-			{
-				id: "scenes",
-				label: "Silly scenes",
-				hint: "Dog on a skateboard, cat in a box, penguin with a scarf…"
 			},
 			{
 				id: "holidays",

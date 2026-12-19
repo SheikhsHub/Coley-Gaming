@@ -83,7 +83,6 @@ export const PACKS: WordPack[] = [
  * drawing and the timer set the difficulty.
  */
 export const EVERYDAY_ID = 'everyday';
-export const SCENES_ID = 'scenes';
 
 const EVERYDAY: WordPack = {
   id: EVERYDAY_ID,
@@ -99,17 +98,6 @@ const EVERYDAY: WordPack = {
     'rabbit', 'elephant', 'giraffe', 'octopus', 'snail', 'butterfly', 'bee', 'owl', 'penguin', 'frog', 'crab',
     'shark', 'whale', 'duck', 'pig', 'starfish', 'ladybug', 'dinosaur', 'pizza', 'ice cream cone',
     'banana', 'apple',
-  ],
-};
-
-const SCENES: WordPack = {
-  id: SCENES_ID,
-  label: 'Silly scenes',
-  words: [
-    'dog on a skateboard', 'penguin with a scarf', 'cat in a box', 'raccoon in a trash can', 'fish in a bowl',
-    'bird in a nest', 'spider on a web', 'frog on a lily pad', 'mouse with cheese', 'monkey on a bike',
-    'turtle with a crown', 'bear with a balloon', 'owl with glasses', 'duck with an umbrella', 'pig in the mud',
-    'cat with a kite', 'snail on a skateboard', 'elephant in a tutu', 'shark wearing sunglasses', 'ghost riding a bike', 'robot with a flower',
   ],
 };
 
@@ -137,6 +125,7 @@ export const SHARED_MOMENTS_LABEL = 'Shared Moments';
 
 /** Resolve saved Sketch It selections from before the two packs merged. */
 export function sketchPackId(id: string | undefined): string | undefined {
+  if (id === 'scenes') return EVERYDAY_ID; // Silly scenes was all phrases; retired with the 3+ word prompts.
   return id === 'crew' || id === 'classics' ? SHARED_MOMENTS_ID : id;
 }
 
@@ -237,7 +226,7 @@ const LOGOS: WordPack = {
 };
 
 export const SKETCH_PACKS: WordPack[] = [
-  EVERYDAY, SCENES, HOLIDAYS, LANDMARKS, LOGOS, GEN_Z, ...PACKS.filter((pack) => sketchPackId(pack.id) === pack.id), SHARED_MOMENTS,
+  EVERYDAY, HOLIDAYS, LANDMARKS, LOGOS, GEN_Z, ...PACKS.filter((pack) => sketchPackId(pack.id) === pack.id), SHARED_MOMENTS,
 ];
 
 /**
@@ -291,7 +280,6 @@ export const ALIASES: Record<string, string[]> = {
   airplane: ['plane', 'aeroplane', 'jet'],
   sailboat: ['boat', 'sailing boat'],
   rocket: ['rocket ship', 'spaceship'],
-  'hot air balloon': ['air balloon'],
   car: ['automobile'],
   mailbox: ['postbox', 'letterbox', 'mail box'],
   bucket: ['pail'],
@@ -312,14 +300,7 @@ export const ALIASES: Record<string, string[]> = {
   ladybug: ['ladybird'],
   dinosaur: ['dino', 't rex'],
   starfish: ['sea star'],
-  'ice cream cone': ['ice cream', 'cone'],
   pizza: ['pizza slice', 'slice of pizza'],
-  'dog on a skateboard': ['skateboarding dog', 'dog skateboarding'],
-  'penguin with a scarf': ['penguin in a scarf', 'penguin wearing a scarf'],
-  'raccoon in a trash can': ['raccoon in a garbage can', 'raccoon in a bin', 'raccoon in the trash'],
-  'fish in a bowl': ['goldfish bowl', 'fishbowl'],
-  'spider on a web': ['spider web', 'spiderweb'],
-  'water balloons': ['water balloon'],
   pager: ['beeper'],
   'pirate ship': ['pirate boat', 'ship'],
   'traffic light': ['stoplight', 'traffic signal'],
@@ -328,8 +309,6 @@ export const ALIASES: Record<string, string[]> = {
   binoculars: ['field glasses'],
   'fishing rod': ['fishing pole', 'rod'],
   'birthday cake': ['cake'],
-  'shark wearing sunglasses': ['shark with sunglasses', 'shark in sunglasses'],
-  'ghost riding a bike': ['ghost on a bike', 'ghost biking'],
 };
 
 export const MIX_ID = 'mix';
@@ -351,6 +330,12 @@ export function promptKey(text: string): string {
   return normalize(text) || text.trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
+/** Sketch It prompts are one or two words. Longer phrases are never served. */
+export const MAX_PROMPT_WORDS = 2;
+export function isShortPrompt(word: string): boolean {
+  return word.trim().split(/\s+/).length <= MAX_PROMPT_WORDS;
+}
+
 export function uniquePrompts(words: readonly string[]): string[] {
   const byKey = new Map<string, string>();
   for (const raw of words) {
@@ -362,6 +347,10 @@ export function uniquePrompts(words: readonly string[]): string[] {
 
 export function wordsFor(packId: string, custom: string[] = []): string[] {
   if (packId === CUSTOM_ID) return custom;
+  return curatedWords(sketchPackId(packId) ?? packId).filter(isShortPrompt);
+}
+
+function curatedWords(packId: string): string[] {
   // Everyday things starts with the easy household words too.
   if (packId === EVERYDAY_ID) {
     return uniquePrompts([...HOME_EASY, ...DECK_SIMPLE, ...EVERYDAY.words, ...DECK_EASY, ...DECK_MEDIUM, ...(EXTRA_SKETCH_WORDS[EVERYDAY_ID] ?? [])]);

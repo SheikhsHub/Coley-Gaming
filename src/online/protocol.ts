@@ -88,6 +88,8 @@ export interface SeatView<S = unknown> {
   /** Computers and timeouts wait until this time (pauses after a trick or hand). */
   resumeAt: number;
   lastEvents: GameEvent[];
+  /** Rises only when lastEvents holds new events; stays put when an update repeats the old ones. */
+  eventSeq?: number;
   /** Fair-play lock for hidden mines/traps; the secret appears only when the game is over. */
   lock: { hash: string; secret: string | null; map: number[] | null } | null;
   /** Server clock when this view was made; lets the browser correct its own clock. */

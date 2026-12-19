@@ -71,6 +71,8 @@ export interface RoomRecord {
   pausedDeadlineLeft?: number | null;
   /** Seat that forfeited due to pause expiration, if any. */
   forfeitedSeat?: Seat | null;
+  /** Counts changes to the session's event list, so repeats of an old event (pause, resume) can be told from new ones. */
+  eventSeq?: number;
   /** Computers and timeouts wait until this time. */
   resumeAt: number;
   updatedAt: number;
@@ -233,6 +235,7 @@ export function viewFor(room: RoomRecord, seat: Seat, now: number): SeatView {
     deadline: room.paused ? null : s ? s.timer.deadline : null,
     resumeAt: room.resumeAt,
     lastEvents: s ? s.lastEvents : [],
+    eventSeq: room.eventSeq ?? 0,
     lock: room.lock ? { hash: room.lock.hash, secret: over ? room.lock.secret : null, map: over ? room.lock.map : null } : null,
     serverNow: now,
     ...(room.departed?.length ? { departed: room.departed } : {}),
@@ -279,7 +282,8 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
       const now = deps.now();
       const next = await change(room, now);
       if (!next) return respond(room, userId, now);
-      const saved: RoomRecord = { ...next, version: room.version + 1, updatedAt: now };
+      const eventSeq = (room.eventSeq ?? 0) + (next.session?.lastEvents !== room.session?.lastEvents ? 1 : 0);
+      const saved: RoomRecord = { ...next, eventSeq, version: room.version + 1, updatedAt: now };
       if (await store.save(saved, room.version, allViews(saved, now))) {
         await recordEnd(room, saved);
         return respond(saved, userId, now);
@@ -304,6 +308,17 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
       phase: session.status.kind === 'playing' ? 'playing' : 'over',
       resumeAt: pause ? now + pause : now,
     };
+  }
+
+  /**
+   * If the running clock has already run out, apply that timeout now. Any action that would
+   * otherwise be accepted after expiry (a pause, a late move) settles the clock first, so the
+   * result the clock earned cannot be reversed by what came after it.
+   */
+  function settleExpiredClock(room: RoomRecord, now: number): RoomRecord | null {
+    if (room.phase !== 'playing' || !room.session || room.paused || now < room.resumeAt) return null;
+    const ticked = tick(gameOf(room).rules, room.session, now);
+    return ticked === room.session ? null : advance(room, ticked, now);
   }
 
   /** If a player's 3-minute pause allotment expired, they forfeit the match immediately. */
@@ -496,7 +511,8 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
               const heir = playersOf(next.members).sort((a, b) => a.seat - b.seat)[0] ?? next.members[0];
               if (heir) next = { ...next, host: heir.userId };
             }
-            const saved: RoomRecord = { ...next, version: room.version + 1, updatedAt: now };
+            const eventSeq = (room.eventSeq ?? 0) + (next.session?.lastEvents !== room.session?.lastEvents ? 1 : 0);
+            const saved: RoomRecord = { ...next, eventSeq, version: room.version + 1, updatedAt: now };
             if (await store.save(saved, room.version, allViews(saved, now))) return { ok: true, view: viewFor(saved, -1, now) };
           }
           return fail('The room is busy. Try again.');
@@ -556,6 +572,9 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
             const expired = settleExpiredPause(room, now);
             if (expired) return expired;
             if (room.paused) fail(`${room.paused.name} already paused the game.`);
+            // The clock may already have run out: that result stands, and no pause is taken.
+            const flagged = settleExpiredClock(room, now);
+            if (flagged) return flagged;
             const banks = room.pauseBanks ?? room.config.seats.map((s) => (s === 'remote' ? PAUSE_BANK_MS : 0));
             const remaining = banks[me.seat] ?? 0;
             if (remaining <= 0) fail('Your 3-minute pause allotment has been used up.');
@@ -665,6 +684,9 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
             const expired = settleExpiredPause(room, now);
             if (expired) return expired;
             if (room.paused) fail(`${room.paused.name} paused the game.`);
+            // A move that arrives after the clock ran out is too late: the timeout is applied instead.
+            const flagged = settleExpiredClock(room, now);
+            if (flagged) return flagged;
             const game = gameOf(room);
             // Games where several people act at once accept moves on any version; the rules check them.
             const kitchenCheckers = game.rules.id === 'checkers' && room.config.variant === 'kitchen';

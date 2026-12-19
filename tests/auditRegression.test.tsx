@@ -219,3 +219,80 @@ describe('defect 5: canvas keeps squares square', () => {
     expect(w).toBeCloseTo(Math.max(...pts.map((p) => p.y)) - Math.min(...pts.map((p) => p.y)), 6);
   });
 });
+
+// ---- Re-audit 3 -------------------------------------------------------------
+import { isNewEvents } from '../src/online/useOnlineGame';
+
+describe('re-audit 3a: an action after the clock has expired cannot reverse the clock result', () => {
+  it('a pause taken after white’s flag fell does not start a pause that later flips the winner', async () => {
+    const t = { now: 1_000_000 };
+    const { svc, code } = await chessRoom(t);
+    const started = ok(await svc.handle('host', { action: 'start', code }));
+    t.now = started.deadline! + 1_000; // white (seat 0) is out of time, nobody has ticked yet
+    const after = ok(await svc.handle('guest', { action: 'pause', code }));
+    expect(after.phase).toBe('over');
+    expect(after.paused).toBeNull();
+    expect(after.status).toEqual({ kind: 'won', winners: [1] });
+    t.now += 4 * 60_000; // longer than the whole pause bank
+    const later = ok(await svc.handle('host', { action: 'tick', code }));
+    expect(later.status).toEqual({ kind: 'won', winners: [1] });
+    expect(later.forfeitedSeat ?? null).toBeNull();
+  });
+  it('the same holds when the player whose clock ran out is the one who pauses', async () => {
+    const t = { now: 1_000_000 };
+    const { svc, code } = await chessRoom(t);
+    const started = ok(await svc.handle('host', { action: 'start', code }));
+    t.now = started.deadline! + 1_000;
+    const after = ok(await svc.handle('host', { action: 'pause', code }));
+    expect(after.paused).toBeNull();
+    expect(after.status).toEqual({ kind: 'won', winners: [1] });
+  });
+  it('sweep: a late move in another timed game becomes the timeout, not an accepted move', async () => {
+    const t = { now: 1_000_000 };
+    const svc = createRoomService(memoryStore(), { now: () => t.now, rng: seededRng(9) });
+    const config: RoomConfig = { game: 'four', seats: ['remote', 'remote'], profiles: [defaultProfile(0), defaultProfile(1)], timerOn: true };
+    const code = ok(await svc.handle('host', { action: 'create', config, name: 'Host' })).code;
+    ok(await svc.handle('guest', { action: 'join', code, name: 'Guest' }));
+    ok(await svc.handle('host', { action: 'ready', code, ready: true }));
+    ok(await svc.handle('guest', { action: 'ready', code, ready: true }));
+    const started = ok(await svc.handle('host', { action: 'start', code }));
+    const mover = started.turnSeat === 0 ? 'host' : 'guest';
+    t.now = started.deadline! + 500;
+    const v = ok(await svc.handle(mover, { action: 'move', code, version: started.version, move: 3 }));
+    expect(v.lastEvents.some((e) => e.kind === 'timeout')).toBe(true);
+    expect(v.turnSeat).not.toBe(started.turnSeat);
+  });
+});
+
+describe('re-audit 3b: a repeated event does not replay its sound', () => {
+  it('pause and resume bump the version but not eventSeq', async () => {
+    const t = { now: 1_000_000 };
+    const svc = createRoomService(memoryStore(), { now: () => t.now, rng: seededRng(11) });
+    const config: RoomConfig = { game: 'four', seats: ['remote', 'remote'], profiles: [defaultProfile(0), defaultProfile(1)], timerOn: true };
+    const code = ok(await svc.handle('host', { action: 'create', config, name: 'Host' })).code;
+    ok(await svc.handle('guest', { action: 'join', code, name: 'Guest' }));
+    ok(await svc.handle('host', { action: 'ready', code, ready: true }));
+    ok(await svc.handle('guest', { action: 'ready', code, ready: true }));
+    const started = ok(await svc.handle('host', { action: 'start', code }));
+    const mover = started.turnSeat === 0 ? 'host' : 'guest';
+    const moved = ok(await svc.handle(mover, { action: 'move', code, version: started.version, move: 3 }));
+    expect(moved.eventSeq).toBeGreaterThan(started.eventSeq!);
+    t.now += 1000;
+    const paused = ok(await svc.handle('host', { action: 'pause', code }));
+    t.now += 1000;
+    const resumed = ok(await svc.handle('host', { action: 'resume', code }));
+    expect(paused.version).toBeGreaterThan(moved.version);
+    expect(resumed.version).toBeGreaterThan(paused.version);
+    expect(paused.eventSeq).toBe(moved.eventSeq);
+    expect(resumed.eventSeq).toBe(moved.eventSeq);
+    expect(resumed.lastEvents).toEqual(moved.lastEvents);
+  });
+  it('the client plays events once per eventSeq, and falls back to the version for older servers', () => {
+    const heard = { version: 5, seq: 3 };
+    expect(isNewEvents(heard, { version: 6, eventSeq: 3 })).toBe(false); // pause
+    expect(isNewEvents(heard, { version: 7, eventSeq: 3 })).toBe(false); // resume
+    expect(isNewEvents(heard, { version: 8, eventSeq: 4 })).toBe(true); // a real new event
+    expect(isNewEvents(heard, { version: 5, eventSeq: 9 })).toBe(false); // stale view
+    expect(isNewEvents({ version: 5 }, { version: 6 })).toBe(true); // old server
+  });
+});

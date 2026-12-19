@@ -101,11 +101,17 @@ export function ChessScreen({
   // "Promotion": a full-screen flash on both players' screens for one second.
   const stamp = 'view' in game ? game.view.version : game.session.lastEvents;
   const shown = useRef(stamp);
+  const lastPromotion = useRef<string | null>(null);
   useEffect(() => {
     if (shown.current === stamp) return;
     shown.current = stamp;
+    if (s.moves === 0) lastPromotion.current = null; // a new game
     const event = game.session.lastEvents.find((e) => e.kind === 'promotion');
     if (!event) return;
+    // A room update that repeats the same promotion (pause, resume) must not restart the banner.
+    const promotionKey = `${s.moves}:${s.san ?? ''}:${event.seat ?? 0}:${String(event.piece ?? 'q')}`;
+    if (lastPromotion.current === promotionKey) return;
+    lastPromotion.current = promotionKey;
     setBanner({ seat: event.seat ?? 0, piece: String(event.piece ?? 'q') });
   }, [stamp, game.session.lastEvents]);
 

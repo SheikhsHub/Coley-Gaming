@@ -41,8 +41,9 @@ export function shapeOutline(a: Point, b: Point, shape: ShapeId, aspect = 4 / 3)
     // Equal width and height in real pixels (canvas is wider than tall).
     const dx = (b.x - a.x) * aspect;
     const dy = b.y - a.y;
-    const sx = Math.sign(dx || 1);
-    const sy = Math.sign(dy || 1);
+    // No movement on an axis (a drag along an edge): go the way with more room, never into the wall.
+    const sx = dx !== 0 ? Math.sign(dx) : a.x <= 0.5 ? 1 : -1;
+    const sy = dy !== 0 ? Math.sign(dy) : a.y <= 0.5 ? 1 : -1;
     // One shared side, capped by the room left from the anchor in the drag direction on BOTH axes (in pixels),
     // so clamping can never squash one side of the shape.
     const roomX = (sx > 0 ? 1 - a.x : a.x) * aspect;

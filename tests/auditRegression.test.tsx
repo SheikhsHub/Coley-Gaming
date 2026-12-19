@@ -140,6 +140,27 @@ describe('defect 4: the promotion banner always goes away', () => {
     await act(async () => { vi.advanceTimersByTime(1000); });
     expect(view.container.querySelector('.cl-promotion')).toBeNull();
   });
+  it('re-audit: a room update repeating the same promotion does not restart the dismissal timer', async () => {
+    const { ChessScreen } = await import('../src/games/chess/ChessScreen');
+    const game = { ...createState(2, {}, seededRng(1), 0), moves: 7, san: 'e8=Q' };
+    const promo = (): GameEvent[] => [{ kind: 'promotion', seat: 0, piece: 'q' }];
+    const set = (events: GameEvent[]) => { current = { session: { game, status: { kind: 'playing' as const }, lastEvents: events, seats: [], timer: {} }, remaining: null, humanMove: vi.fn(), restart: vi.fn() }; };
+    const props = { profiles: [defaultProfile(0), defaultProfile(1)], seats: [{ kind: 'human' as const }, { kind: 'human' as const }], timerOn: false, turnSeconds: 30, mode: 'race' as const, minutes: 12, onExit: () => {} };
+    set([]);
+    const view = render(<ChessScreen {...props} />);
+    set(promo());
+    view.rerender(<ChessScreen {...props} />);
+    expect(view.container.querySelector('.cl-promotion')).not.toBeNull();
+    await act(async () => { vi.advanceTimersByTime(600); });
+    // Pause / resume updates arrive carrying the same promotion again, as fresh arrays.
+    set(promo());
+    view.rerender(<ChessScreen {...props} />);
+    set(promo());
+    view.rerender(<ChessScreen {...props} />);
+    await act(async () => { vi.advanceTimersByTime(450); });
+    // 1050 ms after the first banner: gone, not extended to 1600 ms.
+    expect(view.container.querySelector('.cl-promotion')).toBeNull();
+  });
 });
 
 // ---- 5. Canvas fit ---------------------------------------------------------
@@ -174,6 +195,22 @@ describe('defect 5: canvas keeps squares square', () => {
         expect(w, `${shape} ${JSON.stringify(a)}->${JSON.stringify(b)}`).toBeCloseTo(h, 6);
         for (const p of pts) { expect(p.x).toBeGreaterThanOrEqual(0); expect(p.x).toBeLessThanOrEqual(1); expect(p.y).toBeGreaterThanOrEqual(0); expect(p.y).toBeLessThanOrEqual(1); }
       }
+    }
+  });
+  it('re-audit: dragging along the exact right, bottom, left or top edge still makes a real shape', () => {
+    const aspect = 4 / 3;
+    const drags = [
+      [{ x: 1, y: 0.2 }, { x: 1, y: 0.7 }], [{ x: 0.2, y: 1 }, { x: 0.7, y: 1 }],
+      [{ x: 0, y: 0.2 }, { x: 0, y: 0.7 }], [{ x: 0.2, y: 0 }, { x: 0.7, y: 0 }],
+      [{ x: 1, y: 1 }, { x: 1, y: 0.4 }], [{ x: 1, y: 1 }, { x: 0.4, y: 1 }],
+    ] as const;
+    for (const [a, b] of drags) for (const shape of ['square', 'circle'] as const) {
+      const pts = shapeOutline(a, b, shape, aspect);
+      const xs = pts.map((p) => p.x * aspect), ys = pts.map((p) => p.y);
+      const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
+      expect(h, `${shape} ${JSON.stringify(a)}->${JSON.stringify(b)}`).toBeGreaterThan(0.1);
+      expect(w).toBeCloseTo(h, 6);
+      for (const p of pts) { expect(p.x).toBeGreaterThanOrEqual(0); expect(p.x).toBeLessThanOrEqual(1); expect(p.y).toBeGreaterThanOrEqual(0); expect(p.y).toBeLessThanOrEqual(1); }
     }
   });
   it('the audit’s drag (0.90,0.30)->(1.00,0.80) is no longer squashed', () => {

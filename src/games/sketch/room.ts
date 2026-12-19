@@ -11,7 +11,7 @@
 import type { GameEvent, GameRules, Rng, Seat, Transition } from '../../engine/types';
 import { BRUSHES, INKS } from './Canvas';
 import { COUNTDOWN_MS, LEGACY_RACE_ID, LEGACY_RACE_TARGET, POINT_RACE_ID, POINT_RACE_TARGET, ROUND_CHOICES, defaultRounds, canSkipWord, createGame, giveUp, guess, nextRound, skipWord, winners, type SketchState, type Stroke } from './rules';
-import { EVERYDAY_ID, MIX_ID, SKETCH_PACKS, sketchPackId, wordsFor } from './words';
+import { EVERYDAY_ID, MIX_ID, SKETCH_PACKS, isShortPrompt, promptKey, sketchPackId, wordsFor } from './words';
 
 /** One pen stroke, or a piece of a long one. Points are x,y pairs in thousandths of the canvas. */
 export interface RoomStroke {
@@ -121,6 +121,27 @@ function validStroke(s: unknown): s is RoomStroke {
 
 const order = (a: RoomStroke, b: RoomStroke) => a.id - b.id || a.part - b.part;
 
+/**
+ * A room saved before the one-or-two-word rule may still hold long prompts in its deck.
+ * Drop them before the next prompt is dealt, and top the deck up from Everyday things
+ * (a saved room does not remember its pack) if that leaves too few to finish the match.
+ */
+export function shortDeck(s: SketchRoomState): SketchRoomState {
+  if (s.deck.every(isShortPrompt)) return s;
+  const deck = s.deck.filter(isShortPrompt);
+  // Every remaining round (a Point Race has up to totalRounds of them) plus one spare per round for skips.
+  const remaining = Math.max(0, s.totalRounds - s.round);
+  const need = Math.max(deck.length, remaining * 2 + 1);
+  if (deck.length < need) {
+    const used = new Set([...(s.promptHistory ?? []), promptKey(s.word), ...deck.map(promptKey)]);
+    for (const w of wordsFor(EVERYDAY_ID)) {
+      if (deck.length >= need) break;
+      if (!used.has(promptKey(w))) deck.push(w);
+    }
+  }
+  return { ...s, deck };
+}
+
 function newRound(): Pick<SketchRoomState, 'strokes' | 'feed' | 'skipped'> {
   return { strokes: [], feed: [], skipped: false };
 }
@@ -151,7 +172,7 @@ export const sketchRoomRules: GameRules<SketchRoomState, SketchRoomMove, SketchR
   },
 
   legalMoves(s, seat) {
-    if (s.phase === 'reveal' && seat === s.drawer) return s.skipped || !canSkipWord(s) ? [{ type: 'start' }] : [{ type: 'start' }, { type: 'skip' }];
+    if (s.phase === 'reveal' && seat === s.drawer) return s.skipped || !canSkipWord(shortDeck(s)) ? [{ type: 'start' }] : [{ type: 'start' }, { type: 'skip' }];
     if (s.phase === 'drawing') return seat === s.drawer ? [{ type: 'undo' }, { type: 'clear' }, { type: 'giveUp' }] : [{ type: 'guess', text: '' }];
     if (s.phase === 'roundEnd') return [{ type: 'next' }];
     return [];
@@ -168,8 +189,8 @@ export const sketchRoomRules: GameRules<SketchRoomState, SketchRoomMove, SketchR
         if (!drawer || s.phase !== 'reveal') bad();
         return { state: { ...s, phase: 'drawing', endsAt: null, startedAt: now + COUNTDOWN_MS }, events: [{ kind: 'start', seat }] };
       case 'skip':
-        if (!drawer || s.skipped || !canSkipWord(s)) bad();
-        return { state: { ...s, ...skipWord(s), skipped: true }, events: [] };
+        if (!drawer || s.skipped || !canSkipWord(shortDeck(s))) bad();
+        return { state: { ...s, ...skipWord(shortDeck(s)), skipped: true }, events: [] };
       case 'stroke': {
         if (!drawer || s.phase !== 'drawing' || !validStroke(move.s) || s.strokes.length >= MAX_STROKES) bad();
         const st = move.s;
@@ -201,7 +222,7 @@ export const sketchRoomRules: GameRules<SketchRoomState, SketchRoomMove, SketchR
         return { state: { ...s, ...giveUp(s), strokes: s.strokes, feed: s.feed, skipped: s.skipped }, events: [{ kind: 'roundEnd' }] };
       case 'next': {
         if (s.phase !== 'roundEnd') bad();
-        const n = nextRound(s);
+        const n = nextRound(shortDeck(s));
         if (n.phase === 'over') return { state: { ...s, phase: 'over' }, events: [{ kind: 'win' }] };
         return { state: { ...n, ...newRound() }, events: [{ kind: 'round' }] };
       }
@@ -214,7 +235,7 @@ export const sketchRoomRules: GameRules<SketchRoomState, SketchRoomMove, SketchR
     if (s.phase === 'reveal') return { state: { ...s, phase: 'drawing', endsAt: null, startedAt: (now ?? 0) + COUNTDOWN_MS }, events: [{ kind: 'start' }] };
     if (s.phase === 'drawing') return { state: { ...s, phase: 'roundEnd', endsAt: null, ended: 'time' }, events: [{ kind: 'roundEnd' }] };
     if (s.phase === 'roundEnd') {
-      const n = nextRound(s);
+      const n = nextRound(shortDeck(s));
       if (n.phase === 'over') return { state: { ...s, phase: 'over' }, events: [{ kind: 'win' }] };
       return { state: { ...n, ...newRound() }, events: [{ kind: 'round' }] };
     }

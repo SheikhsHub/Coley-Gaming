@@ -1,6 +1,8 @@
 /** Additional draw-and-guess prompts by pack. Imposter keeps its own existing word bank. */
 export const EXTRA_SKETCH_WORDS: Record<string, readonly string[]> = {
   everyday: [
+    // Added Dec 2026 (owner list)
+    'school nurse', 'green light', 'alarm clock', 'coffee mug', 'hair dryer', 'ironing board', 'frying pan', 'french fries', 'ice cream', 'cheese pizza', 'peanut butter', 'orange juice', 'popcorn bag', 'sleeping bag', 'paper airplane', 'tape dispenser', 'scissors', 'crayon box', 'jump rope', 'hula hoop', 'soccer goal', 'baseball bat', 'golf club', 'treadmill', 'dumbbell', 'flip flops', 'rain boots', 'winter coat', 'sun hat', 'wristwatch', 'wedding ring', 'cowboy hat', 'treehouse', 'dog house', 'bird feeder', 'flower pot', 'fire hydrant', 'shopping cart', 'trash can', 'lemonade stand', 'magnifying glass', 'basketball hoop',
     // Animals, plants and places
     'alligator', 'alpaca', 'armadillo', 
     'barn', 'beaver', 'bluebird', 

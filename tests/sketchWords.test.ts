@@ -6,8 +6,8 @@
 import { describe, expect, it } from 'vitest';
 import { seededRng } from '../src/engine/rng';
 import { COUNTDOWN_MS, ROUND_MS, canSkipWord, checkGuess, createGame, giveUp, guess, issuedPrompts, nextRound, skipWord, startDrawing, tick, winners, type SketchState } from '../src/games/sketch/rules';
-import { ALIASES, EVERYDAY_ID, MIX_ID, PACKS, SCENES_ID, SHARED_MOMENTS_ID, SKETCH_PACKS, promptKey, wordsFor } from '../src/games/sketch/words';
-import { sketchRoomOptions } from '../src/games/sketch/room';
+import { ALIASES, EVERYDAY_ID, MIX_ID, PACKS, SHARED_MOMENTS_ID, SKETCH_PACKS, promptKey, wordsFor, isShortPrompt } from '../src/games/sketch/words';
+import { sketchRoomOptions, sketchRoomRules, shortDeck } from '../src/games/sketch/room';
 import { GAMES } from '../src/games/catalog';
 
 const everyday = wordsFor(EVERYDAY_ID);
@@ -19,7 +19,8 @@ describe('sketch prompt bank', () => {
     expect(sketchRoomOptions(undefined).pack).toBe(EVERYDAY_ID);
     expect(sketchRoomOptions('nonsense').pack).toBe(EVERYDAY_ID);
     expect(sketchRoomOptions(MIX_ID).pack).toBe(MIX_ID);
-    expect(sketchRoomOptions(SCENES_ID).pack).toBe(SCENES_ID);
+    expect(sketchRoomOptions('scenes').pack).toBe(EVERYDAY_ID);
+    expect(wordsFor('scenes')).toEqual(everyday);
   });
   it('combines both older Sketch It categories into a curated Shared Moments pack', () => {
     const choices = GAMES.find((g) => g.id === 'sketch')!.variants!.map((v) => v.id);
@@ -39,27 +40,31 @@ describe('sketch prompt bank', () => {
       expect(mix).not.toContain(word);
     }
   });
-  it('provides hundreds of short ideas and a larger scenes and mix library', () => {
+  it('provides hundreds of short ideas and a larger mix library', () => {
     expect(everyday.length).toBeGreaterThanOrEqual(550);
-    expect(wordsFor(SCENES_ID).length).toBeGreaterThanOrEqual(100);
-    expect(mix.length).toBeGreaterThanOrEqual(900);
+    expect(mix.length).toBeGreaterThanOrEqual(850);
     expect(mix.filter((word) => word.length > 40)).toEqual([]);
   });
   it('holds the requested and referenced beginner prompts, short and plain', () => {
     for (const w of ['kite', 'umbrella', 'ladder', 'spider', 'crown', 'backpack', 'jellyfish', 'lighthouse', 'roller skates',
       'bucket', 'camera', 'mailbox', 'toothbrush', 'balloon', 'guitar', 'skateboard', 'stop sign', 'butterfly', 'elephant',
-      'giraffe', 'octopus', 'snail', 'rainbow', 'snowman', 'sandcastle', 'banana', 'pizza', 'ice cream cone', 'water bottle'])
+      'giraffe', 'octopus', 'snail', 'rainbow', 'snowman', 'sandcastle', 'banana', 'pizza', 'ice cream', 'water bottle'])
       expect(everyday).toContain(w);
     expect(everyday.length).toBeGreaterThanOrEqual(40);
-    for (const w of everyday) expect(w.split(' ').length, w).toBeLessThanOrEqual(3);
-    expect(everyday.filter((w) => w.split(' ').length === 3)).toEqual(['hot air balloon', 'ice cream cone']);
-    expect(everyday.filter((w) => w.split(' ').length <= 2).length / everyday.length).toBeGreaterThan(0.95);
     for (const w of ['light', 'note', 'eye', 'eyes', 'bat']) expect(everyday).not.toContain(w);
   });
-  it('offers the medium scenes as their own optional pack', () => {
-    for (const w of ['dog on a skateboard', 'penguin with a scarf', 'cat in a box', 'raccoon in a trash can'])
-      expect(wordsFor(SCENES_ID)).toContain(w);
-    expect(everyday).not.toContain('cat in a box');
+  it('serves no prompt longer than two words, in any pack or the mix', () => {
+    const ids = [...SKETCH_PACKS.map((p) => p.id), EVERYDAY_ID, MIX_ID, SHARED_MOMENTS_ID];
+    for (const id of ids) for (const w of wordsFor(id)) expect(w.trim().split(/\s+/).length, `${id}: ${w}`).toBeLessThanOrEqual(2);
+    for (const bad of ['hot air balloon', 'ice cream cone', 'dog on a skateboard', 'Statue of Liberty', 'cooler full of drinks'])
+      expect(mix.concat(everyday), bad).not.toContain(bad);
+    expect(SKETCH_PACKS.some((p) => p.id === 'scenes')).toBe(false);
+    expect(GAMES.find((g) => g.id === 'sketch')!.variants!.some((v) => v.id === 'scenes')).toBe(false);
+  });
+  it('holds the owner list of added words (Dec 2026)', () => {
+    for (const w of ['school nurse', 'green light', 'alarm clock', 'french fries', 'peanut butter', 'popcorn bag', 'tape dispenser', 'crayon box',
+      'hula hoop', 'treadmill', 'flip flops', 'wedding ring', 'dog house', 'bird feeder', 'flower pot', 'wheelbarrow', 'fire hydrant', 'lemonade stand'])
+      expect(everyday, w).toContain(w);
   });
   it('drops undrawable qualifiers', () => {
     const all = SKETCH_PACKS.flatMap((p) => p.words);
@@ -74,7 +79,6 @@ describe('sketch prompt bank', () => {
     }
     for (const w of ['cactus', 'anchor', 'pirate ship', 'traffic light', 'snow globe', 'treasure chest', 'dinosaur', 'binoculars', 'fishing rod', 'birthday cake'])
       expect(everyday).toContain(w);
-    for (const w of ['shark wearing sunglasses', 'ghost riding a bike']) expect(wordsFor(SCENES_ID)).toContain(w);
     for (const p of PACKS) expect(wordsFor(p.id).length, p.label).toBeGreaterThanOrEqual(24); // a 4-player match uses 8
   });
   it('keeps every themed pack at 40+ unique words (Imposter shares them)', () => {
@@ -89,10 +93,81 @@ describe('sketch prompt bank', () => {
   it('aliases point at real prompts and never accept another prompt', () => {
     const clashes: string[] = [];
     for (const [word, aliases] of Object.entries(ALIASES)) {
-      expect(mix, word).toContain(word);
+      if (isShortPrompt(word)) expect(mix.concat(everyday), word).toContain(word); // long ones only serve custom lists
+      if (!isShortPrompt(word)) continue; // aliases of retired long prompts only apply to custom lists
       for (const a of aliases) for (const other of mix) if (other !== word && checkGuess(a, other) === 'yes') clashes.push(`${a} (${word}) ~ ${other}`);
     }
     expect(clashes).toEqual([]);
+  });
+});
+
+describe('custom prompts keep their accepted answers', () => {
+  it('accepts the same aliases for long custom prompts as before the filter', () => {
+    expect(checkGuess('ice cream', 'ice cream cone')).toBe('yes');
+    expect(checkGuess('air balloon', 'hot air balloon')).toBe('yes');
+    expect(checkGuess('skateboarding dog', 'dog on a skateboard')).toBe('yes');
+    expect(checkGuess('goldfish bowl', 'fish in a bowl')).toBe('yes');
+  });
+  it('lets a custom word list use long prompts', () => {
+    expect(wordsFor('custom', ['ice cream cone', 'kite'])).toEqual(['ice cream cone', 'kite']);
+  });
+});
+
+describe('rooms saved before the one-or-two-word rule', () => {
+  const fresh = () => sketchRoomRules.setup(3, { pack: EVERYDAY_ID }, seededRng(7));
+  const old = (extra: string[]) => {
+    const s = fresh();
+    return { ...s, deck: [...extra, ...s.deck] };
+  };
+  const LONG = ['hot air balloon', 'ice cream cone', 'dog on a skateboard', 'Statue of Liberty'];
+  it('never deals a long prompt when the round advances or the drawer skips', () => {
+    let s = old(LONG);
+    const longKeys = new Set(LONG.map(promptKey));
+    const seen: string[] = [];
+    s = { ...s, deck: LONG.concat(s.deck) };
+    // Play every round: skip first, then give up, then advance.
+    while (s.phase !== 'over') {
+      if (s.phase === 'reveal') {
+        if (sketchRoomRules.legalMoves(s, s.drawer).some((m) => m.type === 'skip')) s = sketchRoomRules.applyMove(s, s.drawer, { type: 'skip' }, seededRng(1)).state;
+        s = sketchRoomRules.applyMove(s, s.drawer, { type: 'start' }, seededRng(1), { now: 0 }).state;
+      }
+      seen.push(s.word);
+      s = sketchRoomRules.applyMove(s, s.drawer, { type: 'giveUp' }, seededRng(1)).state;
+      s = sketchRoomRules.applyMove(s, 0, { type: 'next' }, seededRng(1)).state;
+    }
+    for (const w of seen) expect(longKeys.has(promptKey(w)), w).toBe(false);
+  });
+  it('refills from the updated pack when too few short prompts remain', () => {
+    const s = { ...fresh(), deck: LONG.slice() };
+    const cleaned = shortDeck(s);
+    expect(cleaned.deck.every(isShortPrompt)).toBe(true);
+    expect(cleaned.deck.length).toBeGreaterThanOrEqual(s.totalRounds - s.round + 1);
+    expect(new Set(cleaned.deck.map(promptKey)).size).toBe(cleaned.deck.length);
+    expect(cleaned.deck).not.toContain(s.word);
+  });
+  it('keeps a saved Point Race going through its full round budget when every remaining prompt is retired', () => {
+    const base = sketchRoomRules.setup(3, { pack: EVERYDAY_ID, targetScore: 150 }, seededRng(11));
+    expect(base.totalRounds).toBe(60);
+    let s = { ...base, deck: LONG.slice() };
+    const longKeys = new Set(LONG.map(promptKey));
+    let rounds = 1;
+    while (s.phase !== 'over') {
+      if (s.phase === 'reveal') s = sketchRoomRules.applyMove(s, s.drawer, { type: 'start' }, seededRng(1), { now: 0 }).state;
+      expect(longKeys.has(promptKey(s.word)), s.word).toBe(false);
+      s = sketchRoomRules.applyMove(s, s.drawer, { type: 'giveUp' }, seededRng(1)).state;
+      s = sketchRoomRules.applyMove(s, 0, { type: 'next' }, seededRng(1)).state;
+      if (s.phase !== 'over') rounds++;
+    }
+    expect(rounds).toBe(60);
+  });
+  it('reserves spares for skips in a saved Point Race', () => {
+    const s = shortDeck({ ...sketchRoomRules.setup(3, { pack: EVERYDAY_ID, targetScore: 150 }, seededRng(11)), deck: LONG.slice() });
+    expect(s.deck.length).toBeGreaterThanOrEqual((s.totalRounds - s.round) * 2 + 1);
+    expect(sketchRoomRules.legalMoves(s, s.drawer).some((m) => m.type === 'skip')).toBe(true);
+  });
+  it('leaves a clean deck untouched', () => {
+    const s = fresh();
+    expect(shortDeck(s)).toBe(s);
   });
 });
 
@@ -105,9 +180,7 @@ describe('sketch answers', () => {
     yes('jelly fish', 'jellyfish');
     yes('light house', 'lighthouse');
     yes('Rollerskates', 'roller skates');
-    yes('cat in box', 'cat in a box');
-    yes('The cat in the box', 'cat in a box');
-    yes('Ice-cream cone!', 'ice cream cone');
+    yes('The fire-hydrant!', 'fire hydrant');
   });
   it('accepts simple plurals either way', () => {
     yes('kites', 'kite');
@@ -122,26 +195,19 @@ describe('sketch answers', () => {
     yes('parasol', 'umbrella');
     yes('book bag', 'backpack');
     yes('bottle', 'water bottle');
-    yes('ice cream', 'ice cream cone');
     yes('postbox', 'mailbox');
     yes('pail', 'bucket');
     yes('bike', 'bicycle');
     yes('plane', 'airplane');
     yes('bunny', 'rabbit');
     yes('present', 'gift');
-    yes('skateboarding dog', 'dog on a skateboard');
-    yes('raccoon in the trash', 'raccoon in a trash can');
     yes('stoplight', 'traffic light');
     yes('treasure', 'treasure chest');
     yes('fishing pole', 'fishing rod');
-    yes('shark with sunglasses', 'shark wearing sunglasses');
-    yes('ghost on a bike', 'ghost riding a bike');
   });
   it('still refuses wrong answers', () => {
-    not('balloon', 'hot air balloon');
     not('light', 'light bulb');
     not('dog', 'cat');
-    not('skateboard', 'dog on a skateboard');
     not('', 'kite');
   });
 });
@@ -260,8 +326,7 @@ describe('Sketch It difficulty and rounds', () => {
     }
     for (const packId of ['cookout', 'modern', '90s', 'landmarks', 'holidays', 'logos', SHARED_MOMENTS_ID]) {
       const words = wordsFor(packId);
-      const longPrompts = words.filter((w) => w.trim().split(/\s+/).length >= 3);
-      expect(longPrompts.length, packId).toBeLessThanOrEqual(1);
+      expect(words.filter((w) => w.trim().split(/\s+/).length >= 3), packId).toEqual([]);
       const game = createGame(2, words, seededRng(42), undefined, [], 10, 100);
       expect(tierOf(game.word), `${packId} starter "${game.word}"`).toBe(1);
     }

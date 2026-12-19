@@ -3930,6 +3930,19 @@ function tierOf(word) {
 * articles and simple plurals are already ignored when matching.
 */
 var ALIASES = {
+	"hot air balloon": ["air balloon"],
+	"ice cream cone": ["ice cream", "cone"],
+	"dog on a skateboard": ["skateboarding dog", "dog skateboarding"],
+	"raccoon in a trash can": [
+		"raccoon in a garbage can",
+		"raccoon in a bin",
+		"raccoon in the trash"
+	],
+	"shark wearing sunglasses": ["shark with sunglasses", "shark in sunglasses"],
+	"ghost riding a bike": ["ghost on a bike", "ghost biking"],
+	"penguin with a scarf": ["penguin in a scarf", "penguin wearing a scarf"],
+	"fish in a bowl": ["goldfish bowl", "fishbowl"],
+	"spider on a web": ["spider web", "spiderweb"],
 	umbrella: ["parasol", "brolly"],
 	"roller skates": ["skates", "roller skate"],
 	backpack: [
@@ -3979,6 +3992,7 @@ var ALIASES = {
 	dinosaur: ["dino", "t rex"],
 	starfish: ["sea star"],
 	pizza: ["pizza slice", "slice of pizza"],
+	"water balloons": ["water balloon"],
 	pager: ["beeper"],
 	"pirate ship": ["pirate boat", "ship"],
 	"traffic light": ["stoplight", "traffic signal"],
@@ -55837,6 +55851,31 @@ function validStroke(s) {
 	return !!r && Number.isInteger(r.id) && r.id >= 0 && r.id < 1e6 && Number.isInteger(r.part) && r.part >= 0 && r.part < 100 && INK_IDS.includes(r.c) && BRUSH_WIDTHS.includes(r.w) && Array.isArray(r.p) && r.p.length >= 2 && r.p.length <= 280 && r.p.length % 2 === 0 && r.p.every((v) => Number.isInteger(v) && v >= 0 && v <= 1e3);
 }
 var order = (a, b) => a.id - b.id || a.part - b.part;
+/**
+* A room saved before the one-or-two-word rule may still hold long prompts in its deck.
+* Drop them before the next prompt is dealt, and top the deck up from Everyday things
+* (a saved room does not remember its pack) if that leaves too few to finish the match.
+*/
+function shortDeck(s) {
+	if (s.deck.every(isShortPrompt)) return s;
+	const deck = s.deck.filter(isShortPrompt);
+	const need = typeof s.targetScore === "number" ? 1 : s.totalRounds - s.round + 1;
+	if (deck.length < need) {
+		const used = /* @__PURE__ */ new Set([
+			...s.promptHistory ?? [],
+			promptKey(s.word),
+			...deck.map(promptKey)
+		]);
+		for (const w of wordsFor(EVERYDAY_ID)) {
+			if (deck.length >= need) break;
+			if (!used.has(promptKey(w))) deck.push(w);
+		}
+	}
+	return {
+		...s,
+		deck
+	};
+}
 function newRound() {
 	return {
 		strokes: [],
@@ -55865,7 +55904,7 @@ var sketchRoomRules = {
 		return `${s.round}:${s.phase}`;
 	},
 	legalMoves(s, seat) {
-		if (s.phase === "reveal" && seat === s.drawer) return s.skipped || !canSkipWord(s) ? [{ type: "start" }] : [{ type: "start" }, { type: "skip" }];
+		if (s.phase === "reveal" && seat === s.drawer) return s.skipped || !canSkipWord(shortDeck(s)) ? [{ type: "start" }] : [{ type: "start" }, { type: "skip" }];
 		if (s.phase === "drawing") return seat === s.drawer ? [
 			{ type: "undo" },
 			{ type: "clear" },
@@ -55899,11 +55938,11 @@ var sketchRoomRules = {
 					}]
 				};
 			case "skip":
-				if (!drawer || s.skipped || !canSkipWord(s)) bad();
+				if (!drawer || s.skipped || !canSkipWord(shortDeck(s))) bad();
 				return {
 					state: {
 						...s,
-						...skipWord(s),
+						...skipWord(shortDeck(s)),
 						skipped: true
 					},
 					events: []
@@ -55999,7 +56038,7 @@ var sketchRoomRules = {
 				};
 			case "next": {
 				if (s.phase !== "roundEnd") bad();
-				const n = nextRound(s);
+				const n = nextRound(shortDeck(s));
 				if (n.phase === "over") return {
 					state: {
 						...s,
@@ -56038,7 +56077,7 @@ var sketchRoomRules = {
 			events: [{ kind: "roundEnd" }]
 		};
 		if (s.phase === "roundEnd") {
-			const n = nextRound(s);
+			const n = nextRound(shortDeck(s));
 			if (n.phase === "over") return {
 				state: {
 					...s,

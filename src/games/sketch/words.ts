@@ -269,6 +269,16 @@ export function tierOf(word: string): Tier {
  * articles and simple plurals are already ignored when matching.
  */
 export const ALIASES: Record<string, string[]> = {
+  // Aliases of retired long prompts stay: a custom word list can still use those prompts.
+  'hot air balloon': ['air balloon'],
+  'ice cream cone': ['ice cream', 'cone'],
+  'dog on a skateboard': ['skateboarding dog', 'dog skateboarding'],
+  'raccoon in a trash can': ['raccoon in a garbage can', 'raccoon in a bin', 'raccoon in the trash'],
+  'shark wearing sunglasses': ['shark with sunglasses', 'shark in sunglasses'],
+  'ghost riding a bike': ['ghost on a bike', 'ghost biking'],
+  'penguin with a scarf': ['penguin in a scarf', 'penguin wearing a scarf'],
+  'fish in a bowl': ['goldfish bowl', 'fishbowl'],
+  'spider on a web': ['spider web', 'spiderweb'],
   umbrella: ['parasol', 'brolly'],
   'roller skates': ['skates', 'roller skate'],
   backpack: ['bookbag', 'rucksack', 'knapsack', 'school bag'],
@@ -301,6 +311,7 @@ export const ALIASES: Record<string, string[]> = {
   dinosaur: ['dino', 't rex'],
   starfish: ['sea star'],
   pizza: ['pizza slice', 'slice of pizza'],
+  'water balloons': ['water balloon'],
   pager: ['beeper'],
   'pirate ship': ['pirate boat', 'ship'],
   'traffic light': ['stoplight', 'traffic signal'],

@@ -1,0 +1,112 @@
+/*
+ * Skin theme: the NYT-Games model. Each game owns a signature colour (--sig, one of the skin's
+ * --sk-sig1..7) on a calm warm base; the hero is the skin's butter colour. Loads last. Everything
+ * here reads --sk-* variables, so it follows whichever skin is active (src/ui/skins.json).
+ */
+:root {
+  --sk-ink: #142b36;
+}
+
+/* Signature colour per game theme. */
+.theme-imposter, .theme-hangman, .theme-bingo, .theme-dominoes, .theme-memoryvault { --sig: var(--sk-sig1); }
+.theme-sketch, .theme-ludi, .theme-four, .theme-riddles, .theme-gofish { --sig: var(--sk-sig2); }
+.theme-spades, .theme-redherring, .theme-tug, .theme-hiddenlink, .theme-crosswords { --sig: var(--sk-sig3); }
+.theme-checkers, .theme-go, .theme-morris, .theme-cornered, .theme-uttt, .theme-ttt { --sig: var(--sk-sig4); }
+.theme-mystery, .theme-war, .theme-settable, .theme-grammar { --sig: var(--sk-sig5); }
+.theme-thinktwice, .theme-lowbattery { --sig: var(--sk-sig6); }
+.theme-clockclash { --sig: var(--sk-sig7); }
+
+/* Hero: the skin's butter colour, ink text, outlined buttons with a hard shadow. */
+html body .lobby-hero {
+  background: var(--sk-butter);
+  color: var(--sk-ink);
+  border: 2.5px solid var(--sk-ink);
+  box-shadow: 0 5px 0 var(--sk-ink);
+}
+html body .lobby-hero-title { color: var(--sk-ink); }
+html body .lobby-hero-sub { color: color-mix(in srgb, var(--sk-ink) 74%, transparent); }
+html body .lobby-hero :focus-visible { outline-color: var(--sk-ink); }
+html body .rf-create {
+  background: var(--sk-cta);
+  color: var(--sk-ink);
+  border: 2.5px solid var(--sk-ink);
+  box-shadow: 0 4px 0 var(--sk-ink);
+}
+html body .rf-create:hover { background: var(--sk-cta); filter: brightness(0.97); }
+html body .rf-join,
+html body .rf-stats {
+  background: #fff;
+  color: var(--sk-ink);
+  border: 2.5px solid var(--sk-ink);
+  box-shadow: 0 3px 0 var(--sk-ink);
+}
+html body .rf-join:hover,
+html body .rf-stats:hover { background: #fff; filter: brightness(0.97); }
+
+/* Featured trio: Sketch It, the daily Double Take and Chess Press each wear their colour. */
+html body .home-top-pair .tile.featured { --sig: var(--sk-sig2); background: var(--sig); }
+html body .home-top-pair .daily-row-rh { --sig: var(--sk-sig3); background: var(--sig); }
+html body .chess-press-tile { --sig: var(--sk-sig4); }
+html body .home-top-pair .tile.featured,
+html body .home-top-pair .daily-row-rh,
+html body .chess-press-tile {
+  border: 2.5px solid var(--sk-ink);
+  box-shadow: 0 4px 0 var(--sk-ink);
+}
+html body .home-top-pair .tile.featured:hover,
+html body .home-top-pair .daily-row-rh:hover { border-color: var(--sk-ink); }
+html body .home-top-pair .tile.featured::before,
+html body .home-top-pair .daily-row-rh::before {
+  background: linear-gradient(90deg, var(--sig) 42%, color-mix(in srgb, var(--sig) 88%, transparent) 48%, transparent 65%);
+}
+@media (max-width: 520px) {
+  html body .home-top-pair .tile.featured::before,
+  html body .home-top-pair .daily-row-rh::before {
+    background: linear-gradient(90deg, var(--sig) 52%, color-mix(in srgb, var(--sig) 92%, transparent) 60%, transparent 78%);
+  }
+}
+html body .home-top-pair .tile.featured .tile-name,
+html body .home-top-pair .tile.featured .tile-tag,
+html body .home-top-pair .tile.featured .tile-players,
+html body .home-top-pair .daily-row-rh .daily-row-title,
+html body .home-top-pair .daily-row-rh .daily-row-sub { color: var(--sk-ink); }
+html body .home-top-pair .tile.featured .tile-kicker,
+html body .home-top-pair .daily-row-rh .daily-row-label,
+html body .chess-press-kicker {
+  background: #fff;
+  color: var(--sk-ink);
+  border: 2px solid var(--sk-ink);
+}
+html body .home-top-pair .tile.featured .daily-row-play,
+html body .home-top-pair .daily-row-rh .daily-row-play,
+html body .chess-press-tile .daily-row-play {
+  background: #fff;
+  color: var(--sk-ink);
+  border: 2px solid var(--sk-ink);
+  box-shadow: 0 2px 0 var(--sk-ink);
+}
+html body .home-top-pair .daily-row-rh.solved .daily-row-play { background: var(--sk-ink); color: var(--sk-butter); box-shadow: none; }
+
+/* Game tiles on the shelves, search results and in the fanned folders. */
+html body .tile-grid .tile {
+  background: var(--sig, #fff);
+  border: 2.5px solid var(--sk-ink);
+  box-shadow: 0 4px 0 var(--sk-ink);
+  color: var(--sk-ink);
+}
+html body .tile-grid .tile .tile-name,
+html body .tile-grid .tile .tile-tag,
+html body .tile-grid .tile .tile-players { color: var(--sk-ink); }
+html body .tile-grid .tile .tile-art {
+  background: color-mix(in srgb, var(--sig, #fff) 45%, #fff);
+  border: 2px solid var(--sk-ink);
+}
+html body .fan-cover { background: var(--sig, #fff); border-color: var(--sk-ink); }
+html body .fan-name, html body .fan-mark { color: var(--sk-ink); }
+
+/* Folders on the home shelves wear skin colours too. */
+html body .folder-red { --accent: var(--sk-sig2); }
+html body .folder-yellow { --accent: var(--sk-sig1); }
+html body .folder-grey { --accent: var(--sk-sig3); }
+html body .folder.folder-grey .folder-back { fill: var(--sk-sig7); }
+html body .folder .folder-mark { color: var(--sk-ink); }

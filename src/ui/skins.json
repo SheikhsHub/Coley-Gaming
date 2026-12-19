@@ -16,7 +16,14 @@
         "lineStrong": "#D2C3AA",
         "cta": "#F88379",
         "onCta": "#142B36",
-        "ctaInk": "#C93B30"
+        "ctaInk": "#C93B30",
+        "sig1": "#FFEB3B",
+        "sig2": "#F88379",
+        "sig3": "#82C8E5",
+        "sig4": "#E6D8C4",
+        "sig5": "#FFF6A8",
+        "sig6": "#FCC5BF",
+        "sig7": "#CDE9F5"
       },
       "logo": {
         "light": {
@@ -66,7 +73,14 @@
         "lineStrong": "#DCC8B0",
         "cta": "#FF8243",
         "onCta": "#142B36",
-        "ctaInk": "#C4531A"
+        "ctaInk": "#C4531A",
+        "sig1": "#FCE883",
+        "sig2": "#FF8243",
+        "sig3": "#FFC0CB",
+        "sig4": "#5CC5C5",
+        "sig5": "#FFF3B8",
+        "sig6": "#FFD9BF",
+        "sig7": "#BDEBEB"
       },
       "logo": {
         "light": {
@@ -116,7 +130,14 @@
         "lineStrong": "#C3D0D6",
         "cta": "#66C4FF",
         "onCta": "#142B36",
-        "ctaInk": "#1F7FBF"
+        "ctaInk": "#1F7FBF",
+        "sig1": "#FFC067",
+        "sig2": "#66C4FF",
+        "sig3": "#66F4FF",
+        "sig4": "#7D99AA",
+        "sig5": "#FFDDAA",
+        "sig6": "#B5E1FF",
+        "sig7": "#B8FBFF"
       },
       "logo": {
         "light": {

@@ -8,6 +8,7 @@ import favicon from '../public/favicon.svg?raw';
 import { Lobby } from '../src/ui/Lobby';
 import { BRAND_PALETTES, BrandLockup, BrandMark, HEADS, rollCallHeads } from '../src/ui/Logo';
 import { MARK } from '../src/ui/brandPaths';
+import skins from '../src/ui/skins.json';
 
 afterEach(cleanup);
 
@@ -15,8 +16,9 @@ afterEach(cleanup);
 const seatFills = (root: ParentNode) => [...root.querySelectorAll('.brand-head.in > g')].map((g) => g.getAttribute('fill'));
 
 describe('All Here brand', () => {
-  const light = ['#142b36', '#E8B84B', '#6E8FA3', '#E05A47'];
-  const dark = ['#F5F1E8', '#E8B84B', '#6E8FA3', '#E05A47'];
+  const active = skins.skins[skins.default as keyof typeof skins.skins];
+  const light = active.logo.light.seats;
+  const dark = active.logo.dark.seats;
 
   it('names the lobby heading All Here', () => {
     render(<Lobby onPick={() => {}} />);
@@ -33,9 +35,9 @@ describe('All Here brand', () => {
     expect(m.icons.map((i: { src: string }) => i.src)).toEqual(['/icon-192.png?v=10', '/icon-512.png?v=10']);
   });
 
-  it('uses the approved palettes', () => {
-    expect(BRAND_PALETTES.light).toEqual({ tile: '#F5F1E8', table: '#142B36', rim: '#E2DCCD', seats: light });
-    expect(BRAND_PALETTES.dark).toEqual({ tile: '#142B36', table: '#E8B84B', rim: '#E05A47', seats: dark });
+  it('uses the active skin palettes', () => {
+    expect(BRAND_PALETTES.light).toEqual({ ...active.logo.light, seats: light });
+    expect(BRAND_PALETTES.dark).toEqual({ ...active.logo.dark, seats: dark });
   });
 
   it('places heads clockwise from the top, each a 90° turn of the last', () => {
@@ -81,7 +83,7 @@ describe('All Here brand', () => {
     const { container } = render(<BrandLockup intro />);
     expect(seatFills(container)).toEqual(dark);
     expect(container.querySelector('.brand-word')?.getAttribute('fill')).toBe('currentColor');
-    expect(container.querySelector('.brand-dot')?.getAttribute('fill')).toBe('#E05A47');
+    expect(container.querySelector('.brand-dot')?.getAttribute('fill')).toBe(active.logo.dot);
   });
 
   it('ships a favicon with the light mark and a dark-mode mark', () => {

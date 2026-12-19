@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Portal } from './Portal';
+import { skin } from './skin';
 
 /**
  * Unhurried celebratory stage in All Here house colours:
@@ -7,8 +8,8 @@ import { Portal } from './Portal';
  * (Dec–Feb) a soft snow-globe flurry of drifting snowflakes.
  * Respects prefers-reduced-motion and never blocks taps.
  */
-const HOUSE_COLOURS = ['#E05A47', '#E8B84B', '#6E8FC4', '#F5F1E8', '#142B36'] as const;
-const BALLOON_COLOURS = ['#E05A47', '#E8B84B', '#6E8FC4', '#F5F1E8', '#C7A6E8', '#F2846B'] as const;
+const HOUSE_COLOURS = skin.confetti;
+const BALLOON_COLOURS = [...skin.confetti.slice(0, 4), '#C7A6E8'] as const;
 const SNOW_GLYPHS = ['❄', '✻', '•'] as const;
 
 export type CelebrationTheme = 'auto' | 'winter' | 'classic';

@@ -8,6 +8,7 @@
     "build": "vite build && vite build -c vite.server.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "skin:build": "node tools/skins.mjs css && node tools/skins.mjs icons",
     "verify": "tsc --noEmit && vitest run && npm run build",
     "test:live": "NODE_USE_ENV_PROXY=1 vitest run -c vitest.live.config.ts",
     "cap:ios": "npm run build && cap sync ios && cap open ios"

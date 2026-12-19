@@ -26,6 +26,7 @@ const themeOf = (id?: string): SoundTheme | undefined => {
 
 const MUTE_KEY = 'gamenight.muted';
 let ctx: AudioContext | null = null;
+let audioUnlocked = false;
 
 export function isMuted(): boolean {
   try {
@@ -70,9 +71,83 @@ function out(a: AudioContext): AudioNode {
 
 function audio(): AudioContext | null {
   if (typeof AudioContext === 'undefined') return null;
-  ctx ??= new AudioContext();
-  if (ctx.state === 'suspended') void ctx.resume().catch(() => {});
+  // A closed context (iOS can do this after a long background) is dead for good: build a new one.
+  if (ctx && ctx.state === 'closed') {
+    ctx = null;
+    bus = null;
+  }
+  if (!ctx) {
+    ctx = new AudioContext({ latencyHint: 'interactive' });
+    // iOS "interrupts" the context for calls, Siri, the silent switch and app switches. Bring it
+    // back as soon as it is allowed instead of waiting for the next sound to find it asleep.
+    ctx.addEventListener('statechange', () => {
+      if (ctx && ctx.state !== 'running' && ctx.state !== 'closed' && typeof document !== 'undefined' && !document.hidden) void ctx.resume().catch(() => {});
+    });
+  }
+  if (ctx.state !== 'running') void ctx.resume().catch(() => {});
   return ctx;
+}
+
+/** Wakes the audio context from a user gesture, a page show or a return to the app. Safe to call often. */
+export function wakeSound(): void {
+  if (mutedNow) return;
+  const a = audio();
+  if (!a) return;
+  // A context that fell asleep needs the silent-buffer kick again, from inside this gesture.
+  if (a.state !== 'running') audioUnlocked = false;
+  primeSound();
+}
+
+let keepAliveInstalled = false;
+
+/**
+ * Keeps sound alive on iOS: the context is resumed on every touch or key press (iOS only allows
+ * resuming inside a gesture), and again when the app comes back to the front.
+ */
+export function installSoundKeepAlive(): () => void {
+  if (keepAliveInstalled || typeof document === 'undefined') return () => {};
+  keepAliveInstalled = true;
+  const wake = () => wakeSound();
+  const opts = { passive: true, capture: true } as const;
+  const events = ['touchend', 'pointerup', 'click', 'keydown'] as const;
+  for (const e of events) document.addEventListener(e, wake, opts);
+  const onShow = () => {
+    if (!document.hidden) wakeSound();
+  };
+  document.addEventListener('visibilitychange', onShow);
+  window.addEventListener('pageshow', onShow);
+  window.addEventListener('focus', onShow);
+  return () => {
+    keepAliveInstalled = false;
+    for (const e of events) document.removeEventListener(e, wake, opts);
+    document.removeEventListener('visibilitychange', onShow);
+    window.removeEventListener('pageshow', onShow);
+    window.removeEventListener('focus', onShow);
+  };
+}
+
+/**
+ * Runs a sound only once the context is really running. A sound scheduled on a sleeping context
+ * piles up and bursts out together later (the "cutting in and out"); here it waits for the resume,
+ * and is dropped if it would arrive late.
+ */
+function whenRunning<A extends unknown[]>(fn: (...args: A) => void): (...args: A) => void {
+  return (...args: A) => {
+    if (mutedNow) return;
+    const a = audio();
+    if (!a) return;
+    if (a.state === 'running') {
+      fn(...args);
+      return;
+    }
+    const asked = typeof performance !== 'undefined' ? performance.now() : 0;
+    a.resume()
+      .then(() => {
+        const waited = (typeof performance !== 'undefined' ? performance.now() : 0) - asked;
+        if (a.state === 'running' && waited < 500) fn(...args);
+      })
+      .catch(() => {});
+  };
 }
 
 function tone(
@@ -535,7 +610,7 @@ function royalFanfare(a: AudioContext, t: number): void {
   bell(a, 1567.98, t + 0.52, 0.8, 0.1, { shimmer: true, cutoff: 5200 });
 }
 
-export function play(name: SoundName, gameId?: string): void {
+function playNow(name: SoundName, gameId?: string): void {
   if (mutedNow) return;
   const a = audio();
   if (!a) return;
@@ -671,7 +746,7 @@ function silkNote(
  * Each flagship game has its own serene chord color, contour, and whisper-soft texture
  * while sharing one cohesive airy All Here acoustic feel.
  */
-export function playEntry(gameId?: string): void {
+function playEntryNow(gameId?: string): void {
   if (mutedNow || (typeof document !== 'undefined' && document.hidden)) return;
   const a = audio();
   if (!a) return;
@@ -797,10 +872,10 @@ export function playEntry(gameId?: string): void {
 }
 
 /** Subtle, tactile UI micro-sounds for lobby folders, game entry, and room readiness. */
-export function playUi(kind: UiSoundName): void {
+function playUiNow(kind: UiSoundName): void {
   if (mutedNow) return;
   if (kind === 'enter') {
-    playEntry();
+    playEntryNow();
     return;
   }
   const a = audio();
@@ -817,8 +892,6 @@ export function playUi(kind: UiSoundName): void {
     tone(a, 420, t, 0.04, 'sine', 0.05, 0.004, 340);
   }
 }
-
-let audioUnlocked = false;
 
 export function primeSound(): void {
   if (mutedNow) return;
@@ -838,7 +911,7 @@ export function primeSound(): void {
 }
 
 /** A low, rounded pulse in the final seconds on board games. */
-export function playBoardCountdown(seconds: number): void {
+function playBoardCountdownNow(seconds: number): void {
   if (mutedNow || seconds < 1 || seconds > 5 || (typeof document !== 'undefined' && document.hidden)) return;
   const a = audio();
   if (!a) return;
@@ -848,7 +921,7 @@ export function playBoardCountdown(seconds: number): void {
 }
 
 /** A luminous chime for a correct answer; routes to the game's own voice when `gameId` is given. */
-export function playChime(gameId?: string): void {
+function playChimeNow(gameId?: string): void {
   if (mutedNow || (typeof document !== 'undefined' && document.hidden)) return;
   const a = audio();
   if (!a) return;
@@ -857,10 +930,17 @@ export function playChime(gameId?: string): void {
 }
 
 /** A light tick each second in the last ten seconds of a Dine-In Dash; brighter in the last three. */
-export function playDashTick(seconds: number): void {
+function playDashTickNow(seconds: number): void {
   if (mutedNow || seconds < 1 || seconds > 10 || (typeof document !== 'undefined' && document.hidden)) return;
   const a = audio();
   if (!a) return;
   const at = a.currentTime;
   marimba(a, seconds <= 3 ? 987.77 : 740, at, 0.065, seconds <= 3 ? 0.07 : 0.045);
 }
+
+export const play = whenRunning(playNow);
+export const playEntry = whenRunning(playEntryNow);
+export const playUi = whenRunning(playUiNow);
+export const playBoardCountdown = whenRunning(playBoardCountdownNow);
+export const playChime = whenRunning(playChimeNow);
+export const playDashTick = whenRunning(playDashTickNow);

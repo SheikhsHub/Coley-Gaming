@@ -56128,7 +56128,8 @@ function redactSketch(s, seat) {
 		deck: [],
 		word: open ? s.word : "",
 		shape: blanks(s.word),
-		skipAvailable: seat === s.drawer && canSkipWord(s)
+		skipAvailable: seat === s.drawer && canSkipWord(s),
+		last: s.phase === "roundEnd" ? matchOver(s) : void 0
 	};
 }
 var ITEMS = [

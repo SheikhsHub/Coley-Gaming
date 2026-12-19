@@ -107,6 +107,17 @@ export function canvasPoint(clientX: number, clientY: number, box: { left: numbe
   return { x: clamp((clientX - box.left - border.left - r.x) / r.width), y: clamp((clientY - box.top - border.top - r.y) / r.height) };
 }
 
+/** The canvas content box (inside the border) in viewport pixels, with fractions kept. */
+function contentBox(c: HTMLCanvasElement): { left: number; top: number; width: number; height: number } {
+  const r = c.getBoundingClientRect();
+  const cs = getComputedStyle(c);
+  const bl = parseFloat(cs.borderLeftWidth) || 0;
+  const bt = parseFloat(cs.borderTopWidth) || 0;
+  const br = parseFloat(cs.borderRightWidth) || 0;
+  const bb = parseFloat(cs.borderBottomWidth) || 0;
+  return { left: r.left + bl, top: r.top + bt, width: r.width - bl - br, height: r.height - bt - bb };
+}
+
 let ink: HTMLCanvasElement | null = null;
 
 function paint(ctx: CanvasRenderingContext2D, w: number, h: number, strokes: Stroke[]) {
@@ -182,8 +193,9 @@ export function SketchCanvas({
     if (!c) return;
     const fit = () => {
       const dpr = window.devicePixelRatio || 1;
-      if (!c.clientWidth || !c.clientHeight) return;
-      const px = canvasPixels(c.clientWidth, c.clientHeight, dpr);
+      const box = contentBox(c);
+      if (box.width < 1 || box.height < 1) return;
+      const px = canvasPixels(box.width, box.height, dpr);
       c.width = px.width;
       c.height = px.height;
       redraw();
@@ -203,8 +215,31 @@ export function SketchCanvas({
 
   const at = (e: PointerEvent<HTMLCanvasElement>): Point => {
     const c = e.currentTarget;
-    const r = c.getBoundingClientRect();
-    return canvasPoint(e.clientX, e.clientY, { left: r.left, top: r.top, width: c.clientWidth || r.width, height: c.clientHeight || r.height }, { left: c.clientLeft, top: c.clientTop });
+    // The real (fractional) box, never the rounded clientWidth/Height, so the bottom and right edges map exactly onto the drawing.
+    const box = contentBox(c);
+    return canvasPoint(e.clientX, e.clientY, { left: box.left, top: box.top, width: box.width, height: box.height }, { left: 0, top: 0 });
+  };
+
+  // iOS can still scroll the page under a finger even with touch-action: none. Stop it on the board.
+  useEffect(() => {
+    const c = ref.current;
+    if (!c) return;
+    const stop = (e: TouchEvent) => {
+      if (e.cancelable) e.preventDefault();
+    };
+    c.addEventListener('touchstart', stop, { passive: false });
+    c.addEventListener('touchmove', stop, { passive: false });
+    return () => {
+      c.removeEventListener('touchstart', stop);
+      c.removeEventListener('touchmove', stop);
+    };
+  }, []);
+
+  const finish = () => {
+    const s = live.current;
+    live.current = null;
+    origin.current = null;
+    if (s && onStroke) onStroke(s);
   };
 
   return (
@@ -214,7 +249,13 @@ export function SketchCanvas({
       aria-label={disabled ? 'Drawing' : 'Drawing area. Draw with your finger or mouse.'}
       onPointerDown={(e) => {
         if (disabled || !onStroke) return;
-        e.currentTarget.setPointerCapture(e.pointerId);
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (live.current) finish();
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          /* the pointer is already gone */
+        }
         const start = at(e);
         origin.current = shape === 'free' ? null : start;
         live.current = { colour: ink, width: brush, points: [start] };
@@ -228,16 +269,9 @@ export function SketchCanvas({
         } else live.current.points.push(here);
         redraw();
       }}
-      onPointerUp={() => {
-        const s = live.current;
-        live.current = null;
-        origin.current = null;
-        if (s && onStroke) onStroke(s);
-      }}
-      onPointerCancel={() => {
-        live.current = null;
-        redraw();
-      }}
+      onPointerUp={finish}
+      // The system can cancel a touch near a screen edge. Keep what was drawn instead of losing the stroke.
+      onPointerCancel={finish}
     />
   );
 }

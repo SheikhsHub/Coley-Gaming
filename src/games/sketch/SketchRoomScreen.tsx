@@ -7,7 +7,7 @@ import type { PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
 import { useGame, type OnlineHandle } from '../../online/useGame';
 import { SketchCanvas, Tools, type ShapeId } from './Canvas';
-import { COUNTDOWN_MS, ROUND_MS, drawerEarned, matchOver, type Stroke } from './rules';
+import { COUNTDOWN_MS, ROUND_MS, drawerEarned, type Stroke } from './rules';
 import { PLAYER_COLOURS } from '../../ui/players';
 import { Countdown, LastTen, PassScreen, RoundBurst, buzz } from './RoundFx';
 import { MAX_GUESS, fromStroke, sketchRoomOptions, sketchRoomRules, toStroke, type RoomStroke, type SketchRoomMove, type SketchRoomState } from './room';
@@ -414,7 +414,8 @@ export function SketchRoomScreen({
       )}
       {s.phase === 'roundEnd' && (() => {
         // Everyone is on their own phone: one big bar on every screen moves the game to the next turn.
-        const last = matchOver(s);
+        // The phone's view has no deck, so only the server can say this is the last round.
+        const last = s.last === true;
         const nextSeat = (s.drawer + 1) % s.players;
         const colour = PLAYER_COLOURS.find((c) => c.id === profiles[nextSeat]?.colour)?.hex ?? '#142b36';
         return (

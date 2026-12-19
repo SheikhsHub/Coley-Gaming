@@ -58,6 +58,7 @@ export function SketchTutorial({ onDone }: { onDone: () => void }) {
             strokes={strokes}
             ink={ink}
             brush={brush}
+            shape={shape}
             onStroke={(s) => {
               setStrokes((ss) => [...ss, s]);
               if (!done) finish();

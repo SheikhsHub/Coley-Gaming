@@ -12,7 +12,7 @@
 
 import { ALL_GAMES } from '../games/catalog';
 
-export type SoundName = 'move' | 'capture' | 'explosion' | 'win' | 'timeout' | 'good' | 'close' | 'wrong' | 'surprise';
+export type SoundName = 'move' | 'capture' | 'explosion' | 'win' | 'timeout' | 'good' | 'close' | 'wrong' | 'surprise' | 'promotion';
 export type UiSoundName = 'folder' | 'tap' | 'ready' | 'enter';
 
 type SoundTheme = 'board' | 'cards' | 'dice' | 'brain' | 'expression' | 'experienced';
@@ -520,6 +520,21 @@ function playFlagship(a: AudioContext, t: number, name: SoundName, gameId?: stri
   }
 }
 
+/** Four rising horn calls, then a held major chord with a bright bell on top. About a second long. */
+function royalFanfare(a: AudioContext, t: number): void {
+  const calls: [number, number][] = [[392.0, 0], [523.25, 0.1], [659.25, 0.2], [783.99, 0.3]];
+  for (const [f, d] of calls) {
+    tone(a, f, t + d, 0.16, 'triangle', 0.15, 0.012);
+    tone(a, f * 2, t + d, 0.12, 'sine', 0.05, 0.01);
+  }
+  for (const f of [523.25, 659.25, 783.99]) {
+    tone(a, f, t + 0.42, 0.62, 'triangle', 0.1, 0.03);
+    tone(a, f / 2, t + 0.42, 0.62, 'sine', 0.06, 0.03);
+  }
+  bell(a, 1046.5, t + 0.42, 0.9, 0.17, { shimmer: true, cutoff: 5200 });
+  bell(a, 1567.98, t + 0.52, 0.8, 0.1, { shimmer: true, cutoff: 5200 });
+}
+
 export function play(name: SoundName, gameId?: string): void {
   if (mutedNow) return;
   const a = audio();
@@ -529,6 +544,12 @@ export function play(name: SoundName, gameId?: string): void {
   // Match wins always carry the luminous All Here halo so every victory feels unified.
   if (name === 'win') {
     allHereHalo(a, t, true);
+    return;
+  }
+
+  // A pawn becomes a queen: a short royal brass fanfare that is the same in every game.
+  if (name === 'promotion') {
+    royalFanfare(a, t);
     return;
   }
 

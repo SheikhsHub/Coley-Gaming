@@ -59,7 +59,7 @@ export function Setup({
     Array.from({ length: game.maxPlayers }, (_, i) => rosterProfile(i)),
   );
   const [controllers, setControllers] = useState<ControllerChoice[]>(() =>
-    Array.from({ length: game.maxPlayers }, (_, i) => (i === 0 ? 'human' : 'simple')),
+    Array.from({ length: game.maxPlayers }, (_, i) => (i === 0 || game.liveOnly ? 'human' : 'simple')),
   );
   // Off by default so a beginner is never rushed; switch it on for a clock.
   const [timerOn, setTimerOn] = useState(false);
@@ -90,7 +90,7 @@ export function Setup({
   const resultNow = (): SetupResult => ({
     profiles: active,
     seats: game.humansOnly ? active.map(() => ({ kind: 'human' as const })) : controllers.slice(0, count).map(toController),
-    timerOn: !game.selfPaced && timerOn,
+    timerOn: !game.selfPaced && (!!game.alwaysTimed || timerOn),
     variant: chosen,
     words: needWords ? typed : undefined,
     settings: game.settings ? settings : undefined,
@@ -100,7 +100,7 @@ export function Setup({
   const firstOpponent = currentSeats[1];
   const roomPreset = currentSeats[0] === 'human' && currentSeats.slice(1).every((seat) => seat === firstOpponent);
   // Secret-hand games: one person can practise here; two or more need a room.
-  const needsRoom = !!game.privateHands && people > 1;
+  const needsRoom = !!(game.privateHands || game.liveOnly) && people > 1;
 
   const update = (i: number, patch: Partial<PlayerProfile>) =>
     setProfiles((ps) => ps.map((p, j) => (j === i ? { ...p, ...patch } : p)));
@@ -206,7 +206,7 @@ export function Setup({
         </fieldset>
       )}
 
-      {game.privateHands && (
+      {(game.privateHands || game.liveOnly) && (
         <OpponentPicker
           level={firstOpponent === 'human' ? null : firstOpponent ?? null}
           mixed={!roomPreset}
@@ -260,7 +260,7 @@ export function Setup({
           disabled={!game.ready || clash || needsRoom || (needWords && typed.length < minWords)}
           onClick={() => onStart(result())}
         >
-          {game.privateHands ? 'Solo practice on this device' : 'Play on this screen'}
+          {game.liveOnly ? 'Play the computer' : game.privateHands ? 'Solo practice on this device' : 'Play on this screen'}
         </button>
         <button
           className="secondary"
@@ -278,7 +278,10 @@ export function Setup({
           {creating ? 'Creating room…' : 'Create room'}
         </button>
       </div>
-      {needsRoom && (
+      {needsRoom && game.liveOnly && (
+        <p className="note">{game.name} is played live: each person on their own phone. Tap Create room and share the code.</p>
+      )}
+      {needsRoom && !game.liveOnly && (
         <p className="note">
           {game.name} hands are secret, so two or more people each play on their own phone. Tap Create room; a TV or tablet can join as the table screen to show the trick and score.
         </p>

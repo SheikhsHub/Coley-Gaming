@@ -161,3 +161,73 @@
 .chess-piece-swatch { width: 38px; height: 38px; padding: 0; border-radius: 50%; border: 2px solid var(--line); background: #e8e3d6; font-size: 1.5rem; line-height: 1; font-family: 'Apple Symbols', 'Segoe UI Symbol', 'DejaVu Sans', 'Noto Sans Symbols 2', serif; }
 .chess-piece-swatch[aria-pressed="true"] { border-color: #142b36; box-shadow: 0 0 0 3px #e8b84b; }
 .chess-piece-swatch:disabled { opacity: .25; }
+
+/* ---------- Chess, head to head: the board is the screen ---------- */
+.chess-live {
+  --board: min(100vw, 75dvh);
+  display: flex; flex-direction: column; align-items: center; min-height: 100dvh; height: 100dvh;
+  padding: calc(env(safe-area-inset-top) + 6px) 0 calc(env(safe-area-inset-bottom) + 8px);
+  background: #f5f1e8; color: #142b36; overflow: hidden; box-sizing: border-box;
+}
+.cl-top { display: flex; align-items: center; gap: 6px; width: 100%; box-sizing: border-box; padding: 0 120px 0 8px; min-height: 40px; }
+.cl-back, .cl-gear { width: 34px; height: 34px; padding: 0; border-radius: 10px; border: 0; background: transparent; color: #142b36; font-size: 1.5rem; line-height: 1; }
+.cl-gear { font-size: 1.1rem; }
+/* The opponent's clock is half the size of yours: you mostly watch your own. */
+.cl-opp { display: flex; align-items: baseline; gap: 8px; min-width: 0; margin-left: 4px; font-size: .78rem; font-weight: 700; }
+.cl-opp-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 9em; }
+.cl-opp-name::before, .cl-clock-name::before { content: ''; display: inline-block; width: .6em; height: .6em; margin-right: .4em; border-radius: 50%; background: var(--chip, #142b36); border: 1px solid #142b36; vertical-align: baseline; }
+.cl-opp-clock { font-variant-numeric: tabular-nums; font-size: 1rem; font-weight: 800; }
+.cl-turn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 34px; font-size: 1.05rem; }
+.cl-turn.mine strong { background: #e8b84b; padding: 3px 14px; border-radius: 999px; }
+.cl-check { color: #c94a37; font-weight: 800; }
+.cl-bonus { color: #1d7a5d; font-weight: 800; }
+.cl-board {
+  position: relative; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr)); flex: none;
+  width: var(--board); height: var(--board); overflow: hidden; box-shadow: 0 6px 16px rgba(20, 43, 54, .22);
+}
+.cl-square { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; font-size: calc(var(--board) / 8 * .82); }
+.cl-square:disabled { opacity: 1; }
+.cl-square.light { background: var(--sq-light); }
+.cl-square.dark { background: var(--sq-dark); }
+.cl-square.last { box-shadow: inset 0 0 0 3px #e8b84b; }
+.cl-square.picked { box-shadow: inset 0 0 0 4px #e8b84b; }
+.cl-square.legal::after { content: ''; position: absolute; inset: 38%; border-radius: 50%; background: #e8b84bcc; pointer-events: none; }
+.cl-square.legal:has(.cl-piece)::after { inset: 4%; background: transparent; border: 3px solid #e8b84b; }
+.cl-piece { line-height: 1; font-family: 'Apple Symbols', 'Segoe UI Symbol', 'DejaVu Sans', 'Noto Sans Symbols 2', serif; filter: drop-shadow(0 1px 1px rgba(20, 43, 54, .34)); }
+.cl-piece.side-w { color: var(--pc-w); -webkit-text-stroke: 1.2px var(--pc-w-edge); }
+.cl-piece.side-b { color: var(--pc-b); -webkit-text-stroke: 1.2px var(--pc-b-edge); }
+.cl-promote { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; gap: 6px; padding: 10px; border-radius: 16px; background: #fffdf8; border: 2px solid #142b36; z-index: 3; }
+.cl-promote button { width: 56px; height: 56px; border-radius: 12px; border: 1px solid #d8d1c0; background: var(--sq-light); font-size: 2.2rem; display: grid; place-items: center; padding: 0; }
+.cl-options { display: grid; gap: 8px; width: min(100%, 460px); box-sizing: border-box; padding: 8px 14px; font-size: .85rem; font-weight: 700; }
+.cl-row { display: grid; gap: 4px; }
+.cl-row small { font-weight: 600; opacity: .75; }
+.cl-swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.cl-swatch { width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 2px solid #142b36; }
+.cl-swatch:disabled { opacity: .22; }
+.cl-board-swatch { width: 38px; height: 38px; padding: 0; border-radius: 9px; border: 2px solid #d8d1c0; background-size: 50% 50% !important; }
+.cl-swatch[aria-pressed="true"], .cl-board-swatch[aria-pressed="true"] { outline: 3px solid #e05a47; outline-offset: 2px; }
+.cl-toggle { display: flex; align-items: center; gap: 8px; }
+/* Your clock: the biggest target on the screen, right under your thumb. */
+.cl-bottom { display: flex; flex: 1 1 auto; align-items: flex-end; justify-content: center; width: 100%; padding: 6px 12px 0; box-sizing: border-box; min-height: 96px; }
+.cl-clock {
+  display: grid; justify-items: center; align-content: center; gap: 0; width: 100%; max-width: 520px; height: 100%; max-height: 180px; min-height: 96px;
+  border-radius: 22px; border: 3px solid #142b36; background: #fffdf8; color: #142b36;
+}
+.cl-clock:disabled { opacity: 1; }
+.cl-clock strong { font-size: clamp(2.6rem, 14vw, 4.2rem); font-variant-numeric: tabular-nums; line-height: 1; }
+.cl-clock-name { font-size: .85rem; font-weight: 700; }
+.cl-clock-hint { font-size: .8rem; font-weight: 800; letter-spacing: .08em; min-height: 1em; }
+.cl-clock.running { background: #fff4d2; }
+.cl-clock.tap { background: #e8b84b; animation: cl-clock-glow 1s ease-in-out infinite; }
+@keyframes cl-clock-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(232, 184, 75, .0); } 50% { box-shadow: 0 0 0 8px rgba(232, 184, 75, .45); } }
+.cl-clock.low strong { color: #c94a37; }
+.cl-promotion {
+  position: fixed; inset: 0; z-index: 60; display: grid; place-content: center; justify-items: center; gap: 6px; pointer-events: none;
+  background: radial-gradient(circle, rgba(232, 184, 75, .96), rgba(20, 43, 54, .94)); color: #fffdf8; text-align: center;
+  animation: cl-promo 1s ease-out both;
+}
+.cl-promotion strong { font-size: clamp(2.4rem, 12vw, 4.4rem); letter-spacing: .06em; text-transform: uppercase; }
+.cl-promotion-crown { font-size: 5rem; line-height: 1; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .35)); animation: cl-crown 1s ease-out both; }
+@keyframes cl-promo { 0% { opacity: 0; } 12% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes cl-crown { 0% { transform: translateY(18px) scale(.6); } 40% { transform: translateY(0) scale(1.15); } 100% { transform: scale(1); } }
+.cl-reason { margin: 4px 0; font-weight: 700; }

@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { Chess } from "chess.js";
 import "react";
 import "react/jsx-runtime";
 // src/engine/types.ts
@@ -715,7 +716,7 @@ var MINES_PER_REGION = {
 	nine: 1,
 	grid: 2
 };
-function createState$22(players, mineMap) {
+function createState$23(players, mineMap) {
 	const mode = players === 2 ? "nine" : "grid";
 	return {
 		mode,
@@ -770,7 +771,7 @@ function gridFourAt(cells, cell) {
 	}
 	return null;
 }
-function legalMoves$18(s) {
+function legalMoves$19(s) {
 	if (s.result.kind !== "playing") return [];
 	const out = [];
 	if (s.mode === "grid") {
@@ -841,10 +842,10 @@ function clone$1(s) {
 		mines: s.mines.slice()
 	};
 }
-function applyMove$24(state, seat, cell, rng) {
+function applyMove$25(state, seat, cell, rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (seat !== state.turn) throw new Error("not your turn");
-	if (!legalMoves$18(state).includes(cell)) throw new Error(`illegal move ${cell}`);
+	if (!legalMoves$19(state).includes(cell)) throw new Error(`illegal move ${cell}`);
 	const s = clone$1(state);
 	const events = [{
 		kind: "place",
@@ -890,9 +891,9 @@ function applyMove$24(state, seat, cell, rng) {
 	if (s.result.kind === "playing") {
 		setForced(s, cell);
 		advanceTurn(s, events);
-		if (legalMoves$18(s).length === 0) {
+		if (legalMoves$19(s).length === 0) {
 			s.forced = null;
-			if (legalMoves$18(s).length === 0) s.result = { kind: "draw" };
+			if (legalMoves$19(s).length === 0) s.result = { kind: "draw" };
 		}
 	}
 	if (s.result.kind === "won") events.push({
@@ -904,7 +905,7 @@ function applyMove$24(state, seat, cell, rng) {
 		events
 	};
 }
-function onTimeout$21(state, seat) {
+function onTimeout$22(state, seat) {
 	if (seat !== state.turn) return {
 		state,
 		events: []
@@ -986,8 +987,8 @@ function scoreMove(s, cell, seat) {
 	score += local === 4 ? 15 : local % 2 === 0 ? 8 : 0;
 	return score;
 }
-function chooseMove$19(s, seat, level, rng) {
-	const moves = legalMoves$18(s);
+function chooseMove$20(s, seat, level, rng) {
+	const moves = legalMoves$19(s);
 	if (moves.length === 0) throw new Error("no legal moves");
 	if (level === "simple") return moves.find((m) => wouldWinGame(s, m, seat)) ?? moves[randomInt(rng, moves.length)];
 	const ranked = moves.map((move) => ({
@@ -1000,11 +1001,11 @@ function chooseMove$19(s, seat, level, rng) {
 		return tied[randomInt(rng, tied.length)].move;
 	}
 	return ranked.slice(0, 10).map(({ move, score }) => {
-		const after = applyMove$24({
+		const after = applyMove$25({
 			...s,
 			mines: []
 		}, seat, move, rng).state;
-		const replies = after.result.kind === "playing" ? legalMoves$18(after) : [];
+		const replies = after.result.kind === "playing" ? legalMoves$19(after) : [];
 		return {
 			move,
 			score: score - Math.max(0, ...replies.map((reply) => scoreMove(after, reply, after.turn))) * .55
@@ -1017,14 +1018,14 @@ var utttRules = {
 	maxPlayers: 4,
 	setup: (players, _options, rng) => {
 		const mode = players === 2 ? "nine" : "grid";
-		return createState$22(players, placeBalancedMines(mineRegions(mode), MINES_PER_REGION[mode], rng).cells);
+		return createState$23(players, placeBalancedMines(mineRegions(mode), MINES_PER_REGION[mode], rng).cells);
 	},
 	currentSeat: (s) => s.result.kind === "playing" ? s.turn : null,
-	legalMoves: (s, seat) => seat === s.turn ? legalMoves$18(s) : [],
-	applyMove: applyMove$24,
-	onTimeout: onTimeout$21,
+	legalMoves: (s, seat) => seat === s.turn ? legalMoves$19(s) : [],
+	applyMove: applyMove$25,
+	onTimeout: onTimeout$22,
 	status: (s) => s.result,
-	chooseMove: chooseMove$19
+	chooseMove: chooseMove$20
 };
 // src/games/checkers/rules.ts
 function checkersVariant(value) {
@@ -1058,7 +1059,7 @@ function randomPlant(seat, rng) {
 }
 /** Seats still to plant. */
 var toPlant = (s) => s.phase === "plant" ? [0, 1].filter((seat) => s.planted[seat].length < 2) : [];
-function createState$21(variant) {
+function createState$22(variant) {
 	const board = Array(64).fill(null);
 	for (let sq = 0; sq < 64; sq++) {
 		if (!isDark(sq)) continue;
@@ -1186,7 +1187,7 @@ function stepsFrom(board, from, flying = false) {
 	}
 	return out;
 }
-function legalMoves$17(s, seat = s.turn) {
+function legalMoves$18(s, seat = s.turn) {
 	if (s.result.kind !== "playing" || s.phase !== "play" || seat !== s.turn) return [];
 	const mine = [];
 	for (let sq = 0; sq < 64; sq++) if (s.board[sq]?.seat === seat) mine.push(sq);
@@ -1233,7 +1234,7 @@ function finishTurn(s, mover, events) {
 		winners: [mover]
 	};
 	else if (s.pliesSinceCapture >= 80) s.result = { kind: "draw" };
-	else if (legalMoves$17(s).length === 0 && availableHuffs(s, next).length === 0) s.result = {
+	else if (legalMoves$18(s).length === 0 && availableHuffs(s, next).length === 0) s.result = {
 		kind: "won",
 		winners: [mover]
 	};
@@ -1319,7 +1320,7 @@ function huff(state, seat, square) {
 		kind: "won",
 		winners: [seat]
 	};
-	else if (legalMoves$17(s).length === 0) s.result = {
+	else if (legalMoves$18(s).length === 0) s.result = {
 		kind: "won",
 		winners: [1 - seat]
 	};
@@ -1332,7 +1333,7 @@ function huff(state, seat, square) {
 		events
 	};
 }
-function applyMove$23(state, seat, move, _rng) {
+function applyMove$24(state, seat, move, _rng) {
 	if (state.result.kind !== "playing") throw new Error("game over");
 	if (!move || typeof move !== "object") throw new Error("illegal move");
 	if (isPlant(move)) return plant(state, seat, move);
@@ -1342,7 +1343,7 @@ function applyMove$23(state, seat, move, _rng) {
 		if (move.kind !== "huff") throw new Error("illegal move");
 		return huff(state, seat, move.square);
 	}
-	const legal = legalMoves$17(state).find((m) => sameMove$1(m, move));
+	const legal = legalMoves$18(state).find((m) => sameMove$1(m, move));
 	if (!legal) throw new Error("illegal move");
 	const { s, events } = moveCore(state, seat, legal);
 	const to = legal.path[legal.path.length - 1];
@@ -1381,7 +1382,7 @@ function applyMove$23(state, seat, move, _rng) {
 		events
 	};
 }
-function onTimeout$20(state, seat) {
+function onTimeout$21(state, seat) {
 	if (state.result.kind !== "playing") return {
 		state,
 		events: []
@@ -1404,7 +1405,7 @@ function onTimeout$20(state, seat) {
 		events
 	};
 }
-function evaluate$2(board, seat) {
+function evaluate$3(board, seat) {
 	let score = 0;
 	for (let sq = 0; sq < 64; sq++) {
 		const p = board[sq];
@@ -1417,23 +1418,23 @@ function evaluate$2(board, seat) {
 	}
 	return score;
 }
-function search$2(s, depth, alpha, beta, me) {
+function search$3(s, depth, alpha, beta, me) {
 	const penalty = chooseHuff(s, s.turn);
 	if (penalty) {
 		const after = huff(s, s.turn, penalty.square).state;
 		if (after.result.kind === "won") return after.result.winners.includes(me) ? 1e5 + depth : -1e5 - depth;
-		return search$2(after, depth, alpha, beta, me);
+		return search$3(after, depth, alpha, beta, me);
 	}
-	const moves = legalMoves$17(s);
+	const moves = legalMoves$18(s);
 	if (moves.length === 0) return s.turn === me ? -1e5 - depth : 1e5 + depth;
-	if (depth === 0) return evaluate$2(s.board, me);
+	if (depth === 0) return evaluate$3(s.board, me);
 	const maximizing = s.turn === me;
 	let best = maximizing ? -1e400 : 1e400;
 	for (const m of moves) {
 		const { s: next } = moveCore(s, s.turn, m);
 		next.turn = (s.turn + 1) % 2;
 		next.shielded = [null, null];
-		const v = search$2(next, depth - 1, alpha, beta, me);
+		const v = search$3(next, depth - 1, alpha, beta, me);
 		if (maximizing) {
 			best = Math.max(best, v);
 			alpha = Math.max(alpha, v);
@@ -1451,17 +1452,17 @@ function exposed(s, seat, m) {
 	next.turn = (seat + 1) % 2;
 	next.shielded = [null, null];
 	const to = m.path[m.path.length - 1];
-	return legalMoves$17(next).some((r) => r.captures.includes(to));
+	return legalMoves$18(next).some((r) => r.captures.includes(to));
 }
 function chooseHuff(s, seat) {
 	const moves = availableHuffs(s, seat);
 	return moves.find((move) => s.board[move.square]?.king) ?? moves[0];
 }
-function chooseMove$18(s, seat, level, rng) {
+function chooseMove$19(s, seat, level, rng) {
 	if (s.phase === "plant") return randomPlant(seat, rng);
 	const penalty = chooseHuff(s, seat);
 	if (penalty) return penalty;
-	const moves = legalMoves$17(s, seat);
+	const moves = legalMoves$18(s, seat);
 	if (moves.length === 0) throw new Error("no legal moves");
 	let pick;
 	if (level === "simple") {
@@ -1476,7 +1477,7 @@ function chooseMove$18(s, seat, level, rng) {
 			const { s: next } = moveCore(s, seat, m);
 			next.turn = (seat + 1) % 2;
 			next.shielded = [null, null];
-			const v = search$2(next, depth, -1e400, 1e400, seat);
+			const v = search$3(next, depth, -1e400, 1e400, seat);
 			if (v > best) {
 				best = v;
 				picks = [m];
@@ -1493,17 +1494,3213 @@ var checkersRules = {
 	id: "checkers",
 	minPlayers: 2,
 	maxPlayers: 2,
-	setup: (_players, options) => createState$21(options.variant),
+	setup: (_players, options) => createState$22(options.variant),
 	currentSeat: (s) => s.result.kind !== "playing" ? null : s.phase === "plant" ? toPlant(s)[0] ?? null : s.turn,
 	canMove: (s, seat) => s.result.kind === "playing" && (s.phase === "plant" ? toPlant(s).includes(seat) : s.turn === seat),
 	legalMoves: (s, seat) => s.phase === "plant" ? toPlant(s).includes(seat) ? [{
 		kind: "plant",
 		squares: plantSquares(seat).slice(0, 2)
-	}] : [] : [...availableHuffs(s, seat), ...legalMoves$17(s, seat)],
+	}] : [] : [...availableHuffs(s, seat), ...legalMoves$18(s, seat)],
 	turnKey: (s) => s.variant === "kitchen" ? String(s.turn) : void 0,
+	applyMove: applyMove$24,
+	onTimeout: onTimeout$21,
+	status: (s) => s.result,
+	chooseMove: chooseMove$19
+};
+// src/games/clockclash/packIndex.ts
+/**
+* Clock Clash pack ids and names without the cards, so the lobby and setup
+* can list packs without downloading them. tests/options.test.ts keeps this
+* in step with packs.ts and picturePacks.ts.
+*/
+var WORD_IDS = [
+	"phrase",
+	"acronyms",
+	"symbols",
+	"times",
+	"roman",
+	"games",
+	"names",
+	"riddles",
+	"teasers"
+];
+var PICTURE_IDS = [
+	"p-animals",
+	"p-flags",
+	"p-landmarks",
+	"p-food",
+	"p-style",
+	"p-stuff",
+	"p-puzzles"
+];
+var PACK_IDS = [...WORD_IDS, ...PICTURE_IDS];
+var PACK_LABELS = {
+	phrase: "Finish the Phrase",
+	acronyms: "Acronyms",
+	symbols: "Symbols & Units",
+	times: "Times Tables",
+	roman: "Roman Numerals",
+	games: "Playground & Board Games",
+	names: "Famous Names",
+	riddles: "Riddles",
+	teasers: "Brain Teasers",
+	"p-animals": "Animals",
+	"p-flags": "Flags & Symbols",
+	"p-landmarks": "American Landmarks",
+	"p-food": "Food & Sweets",
+	"p-style": "Hair & Style",
+	"p-stuff": "Everyday Things",
+	"p-puzzles": "Picture Puzzles"
+};
+// src/games/mystery/cases.ts
+/** The family, who appear as suspects in every family case. A player with one of these names plays themselves. */
+var FAMILY = [
+	"Rowan",
+	"Imani",
+	"Amara",
+	"Riley",
+	"Malik",
+	"Jules",
+	"Grandma Hazel",
+	"Avery",
+	"Ellis",
+	"Zora",
+	"Miles",
+	"Nico",
+	"Theo"
+];
+var fam = (notes) => FAMILY.map((name) => ({
+	name,
+	note: notes[name]
+}));
+var STORY_CASES = [
+	{
+		id: "cookout",
+		title: "The Family Cookout",
+		tagline: "The grill was hot. The family was hotter.",
+		intro: "The whole family came out for the summer reunion: music in the yard, cards on the table, smoke from the grill. Just after the fireworks, Uncle Reggie — grill master, loan shark, keeper of the secret sauce recipe — was found dead. Nobody has left. Somebody in this family did it.",
+		victim: "Uncle Reggie",
+		victimNote: "Grill master for thirty years. Lent everybody money. Wrote it all down in a little red book that is now missing.",
+		timeOfDeath: "around 9:40 pm, right after the fireworks",
+		found: "Uncle Reggie was found face-down by the cooler, apron still on, tongs still in his hand.",
+		places: [
+			{
+				name: "Grill",
+				look: "Coals still glowing. A tray of half-done ribs nobody wants to touch now.",
+				herrings: ["A burned hot dog bun with one bite out of it.", "An empty bottle of hot sauce, wiped clean of fingerprints — but it was always like that."]
+			},
+			{
+				name: "Spades Table",
+				look: "Cards scattered mid-hand. Somebody was about to win a book.",
+				herrings: ["A scorecard where someone clearly cheated in round two.", "A sticky cup of red punch with lipstick on the rim."]
+			},
+			{
+				name: "Kitchen",
+				look: "Pots everywhere, foil on everything, a fan buzzing in the window.",
+				herrings: ["A pan of mac and cheese with a suspicious crater in the middle.", "A recipe card in Grandma’s handwriting, torn in half."]
+			},
+			{
+				name: "Garage",
+				look: "Folding chairs, a deep freezer, and the smell of motor oil.",
+				herrings: ["An open toolbox with one wrench missing — it has been missing since Easter.", "A cooler full of melted ice and one lonely soda."]
+			},
+			{
+				name: "Front Porch",
+				look: "A swing creaking in the breeze. Mosquito coils burning down.",
+				herrings: ["A pair of sunglasses left on the swing.", "A phone face-down on the step, buzzing with a group chat."]
+			},
+			{
+				name: "Pool",
+				look: "The water is still. A pool noodle floats in a slow circle.",
+				herrings: ["Wet footprints from a kid who was told to stay out of the pool.", "A towel with the price tag still on."]
+			}
+		],
+		personas: fam({
+			Rowan: "Ran the music all day. Owes Reggie for the new speakers.",
+			Imani: "Brought the potato salad. Has wanted the sauce recipe for years.",
+			Amara: "Asked Reggie for a loan last week. Got told no in front of everybody.",
+			Riley: "Lost the grill job to Reggie years ago. Still brings his own tongs.",
+			Malik: "Kept score at the spades table. Swears the scorecard was right.",
+			Jules: "Was in charge of the fireworks. Had a perfect view of the yard.",
+			"Grandma Hazel": "Sees all. Says nothing. Until now.",
+			Avery: "Said grace before the meal. Knows everybody’s business.",
+			Ellis: "Showed up late with a mystery dish nobody asked for.",
+			Zora: "Watched the kids by the pool. Says nobody went near the garage.",
+			Miles: "Reggie caught them sneaking ribs off the grill. Twice.",
+			Nico: "Made the mac and cheese. Somebody dug a crater in it, and Nico wants answers.",
+			Theo: "Fixed the cooler this morning. Knows exactly what was in it."
+		}),
+		weapons: [
+			"cast-iron skillet",
+			"grill tongs",
+			"extension cord",
+			"bag of charcoal",
+			"folding chair",
+			"cooler lid"
+		],
+		motives: [
+			"Reggie’s little red book showed they owed him more than they could ever pay back.",
+			"Reggie was going to give the secret sauce recipe to someone else.",
+			"Reggie knew a family secret and threatened to tell it at dinner.",
+			"Reggie was selling the family house, and they would have lost everything."
+		]
+	},
+	{
+		id: "gallery",
+		title: "Death at the Art Gallery",
+		tagline: "The art was priceless. The collector, less so.",
+		intro: "Opening night at the Ashford Gallery: sparkling cider, a string quartet, and a new painting worth more than the building. During the toast the lights flickered. When they came back on, the collector Victor Lane was dead behind the velvet rope — and the painting was still on the wall. So why did he die?",
+		victim: "Victor Lane",
+		victimNote: "Famous collector. Made artists rich, then ruined them. Carried a ledger of fakes he planned to expose tonight.",
+		timeOfDeath: "around 8:15 pm, during the toast",
+		found: "Victor Lane lay behind the velvet rope, crystal glass shattered beside him, eyes on the painting.",
+		places: [
+			{
+				name: "Main Hall",
+				look: "White walls, one enormous canvas, a velvet rope that is now crooked.",
+				herrings: ["A guest book where someone signed “Picasso”.", "A spilled tray of tiny crab cakes."]
+			},
+			{
+				name: "Sculpture Garden",
+				look: "Lanterns, marble figures, and a fountain with coins in it.",
+				herrings: ["A coin in the fountain from a country that no longer exists.", "A broken statue finger — it broke years ago, the label says so."]
+			},
+			{
+				name: "Artist Studio",
+				look: "Turpentine smell, half-finished canvases, a radio playing jazz.",
+				herrings: ["A sketch of the victim, with devil horns drawn on.", "A paint palette, still wet, in every colour but red."]
+			},
+			{
+				name: "Gift Shop",
+				look: "Postcards, tote bags, and a till left open.",
+				herrings: ["A receipt for forty postcards of the same painting.", "A snow globe of the gallery, cracked."]
+			},
+			{
+				name: "Rooftop Bar",
+				look: "City lights and an abandoned DJ booth.",
+				herrings: ["A business card for a private detective.", "Two glasses, one with ice still melting."]
+			},
+			{
+				name: "Storage Vault",
+				look: "Crates, bubble wrap, and a security camera that was unplugged.",
+				herrings: ["A crate labelled FRAGILE that is completely empty.", "A forged certificate — for a painting nobody here owns."]
+			}
+		],
+		personas: fam({
+			Rowan: "Painted the big canvas on the wall. Victor called it “wallpaper” in the paper.",
+			Imani: "Runs the gallery. Owes Victor more than the building is worth.",
+			Amara: "Art history buff. Has whispered all night that the painting is fake.",
+			Riley: "Working security tonight. Was not at the post during the toast.",
+			Malik: "Victor’s assistant for one week. Already knows where the secrets are filed.",
+			Jules: "Rival collector. Victor outbid them three times this year.",
+			"Grandma Hazel": "Bought a painting from Victor in 1975. It turned out to be a fake.",
+			Avery: "Writes the reviews that make or break careers. Brought a notebook.",
+			Ellis: "Young painter. Victor bought their first piece, then sold it cheap just to embarrass them.",
+			Zora: "Ran the gift shop till. It came up short tonight.",
+			Miles: "DJ at the rooftop bar. Left the booth right before the toast.",
+			Nico: "Catered the opening. Victor sent the crab cakes back.",
+			Theo: "Moved crates in the storage vault all afternoon. The camera down there was unplugged."
+		}),
+		weapons: [
+			"marble bust",
+			"poisoned punch",
+			"palette knife",
+			"picture wire",
+			"bronze award",
+			"heavy frame"
+		],
+		motives: [
+			"Victor’s ledger proved they had sold a forgery.",
+			"Victor was about to ruin their career in tomorrow’s paper.",
+			"Victor had cut them out of a fortune in his will.",
+			"Victor was blackmailing them over an old scandal."
+		]
+	},
+	{
+		id: "lounge",
+		title: "Blackout at the Sullivan Lounge",
+		tagline: "The band played on. One guest didn’t.",
+		intro: "Friday night at the Sullivan Lounge: candles, a smoky trumpet, and a packed room. At the end of the second set the power cut out for ninety seconds. When the lights came back, club owner Lionel “Sugar” Banks was slumped at his own corner table. The doors were locked. The killer is still in the room.",
+		victim: "Sugar Banks",
+		victimNote: "Owned the club for twenty years. Sold it secretly last week. Told no one — or so he thought.",
+		timeOfDeath: "around 11:30 pm, during the blackout",
+		found: "Sugar Banks was slumped at his corner table, a cup of coffee still warm beside him.",
+		places: [
+			{
+				name: "Stage",
+				look: "Instruments abandoned mid-song. A spotlight stuck on an empty mic.",
+				herrings: ["A set list with one song crossed out three times.", "A trumpet mute with gum stuck inside."]
+			},
+			{
+				name: "Bar",
+				look: "Rows of bottles, a register drawer hanging open.",
+				herrings: ["A paper napkin with a phone number and a heart.", "A tip jar that is suddenly very full."]
+			},
+			{
+				name: "Dressing Room",
+				look: "Mirror lights, sequins, flowers from an admirer.",
+				herrings: ["A bouquet with no card, just a pressed petal.", "Stage makeup in a shade nobody here wears."]
+			},
+			{
+				name: "Back Office",
+				look: "A safe, a ledger, and a photo of Sugar with a famous singer.",
+				herrings: ["A bill from the electric company, three months overdue.", "A framed gold record — the frame is real, the record is not."]
+			},
+			{
+				name: "Coat Check",
+				look: "Racks of coats, a bell, and a ticket book.",
+				herrings: ["A coat with a pocket full of sunflower seeds.", "A lost umbrella with initials that match no one."]
+			},
+			{
+				name: "Alley Door",
+				look: "Rain, a flickering bulb, and a fire exit propped open with a brick.",
+				herrings: ["Gum wrappers — dozens, from many nights.", "A cat that refuses to explain itself."]
+			}
+		],
+		personas: fam({
+			Rowan: "Trumpet player. Sugar fired them tonight, then hired them back an hour later.",
+			Imani: "Headline singer. The contract ends Sunday.",
+			Amara: "Works coat check. Hears every whisper in the room.",
+			Riley: "Regular at the corner table. Retired cop, still carries a notebook.",
+			Malik: "Head waiter. The register is short, and Malik knows it.",
+			Jules: "Sound tech. Was standing by the fuse box when the lights died.",
+			"Grandma Hazel": "Danced here the night it opened. Says Sugar never deserved the place.",
+			Avery: "The quiet buyer who signed the papers last week.",
+			Ellis: "Piano player. Swears they never stopped playing in the dark.",
+			Zora: "Took photos all night. The camera roll stops right before the blackout.",
+			Miles: "Busser. Cleared Sugar’s table five minutes before the blackout.",
+			Nico: "Cooks in the back kitchen. Sugar owed three weeks of pay.",
+			Theo: "Sugar’s oldest friend. Always thought the club would go to Theo one day."
+		}),
+		weapons: [
+			"candlestick lamp",
+			"microphone cord",
+			"sparkling cider bottle",
+			"letter opener",
+			"pool cue",
+			"brass ashtray"
+		],
+		motives: [
+			"Sugar had sold the club out from under them.",
+			"Sugar found out they had been stealing from the register for years.",
+			"Sugar was about to reveal who really wrote the club’s biggest hit.",
+			"Sugar had changed his will that very morning."
+		]
+	}
+];
+var CASES = [...[
+	{
+		id: "lodge",
+		title: "Snowed In at Pine Ridge Lodge",
+		tagline: "No roads out. No phone signal. One less guest by morning.",
+		intro: "The family rented a cabin lodge for the holidays. Then the blizzard hit: roads closed, power flickering, fire roaring. At midnight the lodge owner, Mr. Halvorsen, was found frozen stiff on the back deck — and the snow outside shows no footprints leaving. Whoever did it is still inside, warming their hands by the fire.",
+		victim: "Mr. Halvorsen",
+		victimNote: "Grumpy lodge owner. Charged for everything, even the firewood. Kept a lockbox nobody was allowed to touch.",
+		timeOfDeath: "around midnight, when the lights went out",
+		found: "Mr. Halvorsen was found on the deck, a mug of cocoa frozen solid in his hand.",
+		places: [
+			{
+				name: "Fireplace Lounge",
+				look: "A crackling fire, antlers on the wall, a half-finished puzzle on the rug.",
+				herrings: ["A puzzle piece hidden under the couch cushion — someone was cheating.", "A marshmallow, burnt to charcoal, still on the stick."]
+			},
+			{
+				name: "Hot Tub",
+				look: "Steam rising into the snow. The bubbles are still on.",
+				herrings: ["A rubber duck wearing tiny sunglasses.", "A towel frozen into the shape of a chair."]
+			},
+			{
+				name: "Ski Room",
+				look: "Skis, poles and a wall of wet boots dripping on the mat.",
+				herrings: ["A ski pass from a resort three states away.", "A single mitten with a hole in the thumb."]
+			},
+			{
+				name: "Kitchen",
+				look: "A pot of chili, a stack of bowls, and a fridge humming loud.",
+				herrings: ["A bag of cocoa powder with a hole chewed in it.", "A burnt grilled cheese hidden in the trash."]
+			},
+			{
+				name: "Loft Bunks",
+				look: "Bunk beds, sleeping bags, a flashlight left on.",
+				herrings: ["A diary that just says “It’s too cold” forty times.", "A phone charger plugged into nothing."]
+			},
+			{
+				name: "Back Deck",
+				look: "Snow piled high, wind howling, a frozen grill under a tarp.",
+				herrings: ["A snowman with a carrot nose and a suspicious smile.", "Icicles snapped off the railing — the wind did that."]
+			}
+		],
+		personas: fam({
+			Rowan: "Booked the lodge. Argued with Halvorsen about the deposit.",
+			Imani: "Claims she was in the hot tub the whole time. Her hair says otherwise.",
+			Amara: "Saw Halvorsen open the lockbox earlier. Hasn’t said a word about it.",
+			Riley: "Volunteered to get more firewood — and was gone a long time.",
+			Malik: "Found the lodge’s Wi-Fi password taped inside the owner’s office.",
+			Jules: "First one awake, last one asleep. Notices everything.",
+			"Grandma Hazel": "Knew Halvorsen from back in the day. Won’t say how.",
+			Avery: "Planned the trip schedule down to the minute. Midnight wasn’t on it.",
+			Ellis: "Fixed the fuse box when the power first went out. Knows where every switch is.",
+			Zora: "Was building a snow fort by the deck before the storm got bad.",
+			Miles: "Lost a card game to Halvorsen. Paid for it in firewood duty.",
+			Nico: "Cooked the chili. Halvorsen said it needed salt. Big mistake.",
+			Theo: "Took the last hot shower. Nobody has forgiven him."
+		}),
+		weapons: [
+			"icicle",
+			"fire poker",
+			"snow shovel",
+			"frozen fish",
+			"ski pole",
+			"cast-iron kettle"
+		],
+		motives: [
+			"Halvorsen’s lockbox held the deed to land that belonged to their family.",
+			"Halvorsen threatened to keep everyone’s deposit and call the police over a broken window.",
+			"Halvorsen knew they had been sneaking out of the lodge every night.",
+			"Halvorsen was planning to sell the lodge — the place where they proposed."
+		]
+	},
+	{
+		id: "wedding",
+		title: "Something Borrowed, Someone Dead",
+		tagline: "Dearly beloved, we are gathered here to find a killer.",
+		intro: "The wedding was perfect — until the cake. Right after the first dance, the wedding planner, Clarence Vane, was found behind the dessert table, face-down in the second tier. The DJ is still playing. The guests are still dancing. And somewhere in the electric slide line, a killer is keeping perfect time.",
+		victim: "Clarence Vane",
+		victimNote: "Bossy wedding planner. Had a clipboard, a headset and a secret list of every guest’s embarrassing stories.",
+		timeOfDeath: "around 9:15 pm, during the cake cutting",
+		found: "Clarence Vane was found face-down in the second tier of the cake, headset still on.",
+		places: [
+			{
+				name: "Dance Floor",
+				look: "Disco lights, a crowd mid-slide, and a DJ who won’t stop.",
+				herrings: ["A heel snapped clean off a shoe.", "A glow stick, still glowing, stuck to the ceiling."]
+			},
+			{
+				name: "Dessert Table",
+				look: "A ruined cake, a chocolate fountain, and nobody standing near it now.",
+				herrings: ["A fork with frosting from the top tier — someone sneaked a taste.", "A cupcake with one candle, never lit."]
+			},
+			{
+				name: "Photo Booth",
+				look: "Props everywhere: giant glasses, feather boas, a cardboard crown.",
+				herrings: ["A photo strip of four people making the same face.", "A rubber chicken prop. Why is there a rubber chicken?"]
+			},
+			{
+				name: "Bridal Suite",
+				look: "Garment bags, a mirror covered in sticky notes, flowers everywhere.",
+				herrings: ["A spare veil with a coffee stain.", "A note: “DO NOT let Uncle sing.”"]
+			},
+			{
+				name: "Parking Lot",
+				look: "Tin cans tied to a car, “Just Married” written in shaving cream.",
+				herrings: ["A shaving cream can, completely empty.", "A car alarm that has been going off since 8 pm."]
+			},
+			{
+				name: "Kitchen",
+				look: "Caterers rushing, plates stacked high, a sink full of punch glasses.",
+				herrings: ["A tray of shrimp that has definitely been out too long.", "A chef’s hat with a name stitched inside — the chef is on break."]
+			}
+		],
+		personas: fam({
+			Rowan: "Best man. Had the rings. Lost the rings. Found the rings.",
+			Imani: "Maid of honour. Clarence took her microphone during the toast.",
+			Amara: "In charge of the guest book. Says half the names in it are fake.",
+			Riley: "Brought his own playlist. Clarence said no. Twice.",
+			Malik: "Caught the bouquet. Looked terrified about it.",
+			Jules: "Ring bearer energy. Everywhere at once, all night.",
+			"Grandma Hazel": "Sat front row. Saw everything. Approved of almost nothing.",
+			Avery: "Gave the toast. Clarence cut it off at minute nine.",
+			Ellis: "Ushered the guests. Seated Clarence right next to the speakers.",
+			Zora: "Flower girl duties. Has petals in places petals shouldn’t be.",
+			Miles: "Ran the photos. Has a picture of everyone — except at 9:15.",
+			Nico: "Did everyone’s hair. Clarence said the bride’s was “fine”.",
+			Theo: "Showed up in a white suit. To a wedding. Clarence had words."
+		}),
+		weapons: [
+			"cake knife",
+			"sparkling cider bottle",
+			"flower vase",
+			"microphone stand",
+			"garter belt",
+			"heavy centerpiece"
+		],
+		motives: [
+			"Clarence was about to read their most embarrassing story out loud at the reception.",
+			"Clarence had overcharged the family thousands of dollars and they found the receipts.",
+			"Clarence tried to stop the wedding — and nearly succeeded.",
+			"Clarence knew who really lost the rings, and was going to tell."
+		]
+	},
+	{
+		id: "videoshoot",
+		title: "Cut! Murder on the Music Video Set",
+		tagline: "Lights. Camera. Homicide.",
+		intro: "The family landed cameo roles in a music video for a rising star. Smoke machines, a vintage car, an entire crew. Between takes, the director, Jax Monroe, was found slumped in his folding chair, megaphone at his feet. The cameras were rolling — but somebody switched them off for exactly two minutes.",
+		victim: "Jax Monroe",
+		victimNote: "Hotshot director. Yelled “again!” forty times a day. Owned the only copy of the footage everyone wanted.",
+		timeOfDeath: "around 3:00 pm, during the lunch break",
+		found: "Jax Monroe was found slumped in his director’s chair, megaphone at his feet.",
+		places: [
+			{
+				name: "Main Stage",
+				look: "A vintage car under bright lights, smoke drifting across the floor.",
+				herrings: ["A tub of glitter, spilled in a perfect circle.", "A cardboard cutout of the singer, knocked over."]
+			},
+			{
+				name: "Makeup Trailer",
+				look: "Mirrors ringed with bulbs, wigs on stands, a curling iron still hot.",
+				herrings: ["A wig with a twig stuck in it.", "A lipstick worn down to nothing."]
+			},
+			{
+				name: "Wardrobe Rack",
+				look: "Racks of sequins, leather jackets and one very large hat.",
+				herrings: ["A jacket with a phone number written inside the collar.", "A sock. Just one. Glittery."]
+			},
+			{
+				name: "Catering Tent",
+				look: "Trays of wraps, a coffee urn, and a sign saying CAST FIRST.",
+				herrings: ["A coffee cup with someone’s name spelled four different ways.", "A plate of wings with only the flats eaten."]
+			},
+			{
+				name: "Control Booth",
+				look: "Monitors, cables, a soundboard blinking red.",
+				herrings: ["A sticky note with a password crossed out.", "An energy drink can, still cold, nobody claims."]
+			},
+			{
+				name: "Back Lot",
+				look: "Generators humming, a golf cart, and a fence with a gap in it.",
+				herrings: ["Golf cart tyre tracks in a big lazy loop.", "A security badge for a totally different movie."]
+			}
+		],
+		personas: fam({
+			Rowan: "Background dancer. Jax cut his best move from the final edit.",
+			Imani: "Stylist for the day. Jax called her outfit choices “a crime”.",
+			Amara: "Ran the clapboard. Knows exactly who was where on every take.",
+			Riley: "Drove the vintage car. Scratched it. Jax noticed.",
+			Malik: "Wanted a speaking line. Didn’t get one.",
+			Jules: "Kept wandering into the shot. Jax had him banned from set.",
+			"Grandma Hazel": "Brought her own folding chair. Sat in Jax’s by “accident”.",
+			Avery: "Executive producer, technically. Paid for the shoot and wanted the final cut.",
+			Ellis: "Ran the smoke machine. The smoke was thickest right at 3:00.",
+			Zora: "Choreographed the dance. Jax changed it twelve times.",
+			Miles: "Filmed behind-the-scenes on his phone. The battery died at the worst moment.",
+			Nico: "Did makeup. Jax made her redo his eyebrows four times.",
+			Theo: "Did the lunch run. Came back with the wrong order and a strange story."
+		}),
+		weapons: [
+			"boom microphone",
+			"sandbag",
+			"curling iron",
+			"clapboard",
+			"light stand",
+			"trophy prop"
+		],
+		motives: [
+			"Jax’s footage showed them doing something they swore never happened.",
+			"Jax was cutting them out of the video entirely.",
+			"Jax owed them money from a gig years ago and laughed about it.",
+			"Jax was going to post their blooper reel online."
+		]
+	},
+	{
+		id: "cruise",
+		title: "Overboard on the Family Cruise",
+		tagline: "All-you-can-eat buffet. All-you-can-suspect family.",
+		intro: "Seven days in the Caribbean, all inclusive. Night four: island night on the top deck, steel drums and limbo. At the stroke of eleven, the ship’s entertainment director, Captain Fun (real name: Gerald), was found tangled in the limbo pole. The ship is in the middle of the ocean. Nobody can leave — and the killer knows it.",
+		victim: "Gerald “Captain Fun”",
+		victimNote: "Entertainment director. Ran every game with a whistle. Had been quietly cheating the trivia night so his favourites won.",
+		timeOfDeath: "around 11:00 pm, during limbo night",
+		found: "Captain Fun was found tangled in the limbo pole, whistle still around his neck.",
+		places: [
+			{
+				name: "Pool Deck",
+				look: "Lounge chairs, steel drums, and a limbo pole lying in the water.",
+				herrings: ["A coconut cup with a tiny umbrella, still full.", "A flip-flop floating in circles in the pool."]
+			},
+			{
+				name: "Buffet",
+				look: "A dessert station, an ice sculpture of a dolphin, and a lot of crab legs.",
+				herrings: ["A plate piled with eleven crab legs, abandoned.", "The ice dolphin is missing its nose — it melted, the chef says."]
+			},
+			{
+				name: "Arcade",
+				look: "Arcade machines ringing, a prize counter, and a token on the carpet.",
+				herrings: ["A golden arcade token worth more than the whole trip.", "A lucky rabbit’s foot keychain, not so lucky now."]
+			},
+			{
+				name: "Cabin Hallway",
+				look: "Long, narrow, identical doors, room service trays stacked outside.",
+				herrings: ["A “Do Not Disturb” sign hung upside down.", "A room service order for nine desserts and no meal."]
+			},
+			{
+				name: "Karaoke Lounge",
+				look: "Neon lights, a tiny stage, and a microphone still warm.",
+				herrings: ["A song request slip: “Anything but this song again”.", "A tambourine with a dent in it from enthusiasm."]
+			},
+			{
+				name: "Lifeboat Station",
+				look: "Orange vests, a dark corner, and the sound of waves below.",
+				herrings: ["A life vest with a name tag from a different ship.", "Binoculars pointed at a passing island."]
+			}
+		],
+		personas: fam({
+			Rowan: "Won the limbo contest two nights running. Lost tonight. Took it hard.",
+			Imani: "Spa day every day. Says she never left the spa. The spa closes at nine.",
+			Amara: "Booked the trip for everyone. Found an extra charge on the bill.",
+			Riley: "Challenged Captain Fun to trivia. Lost to a question that was wrong.",
+			Malik: "Has been to the arcade every night. Top score, he says.",
+			Jules: "Made friends with the whole crew in two days. Knows the ship’s secrets.",
+			"Grandma Hazel": "Brought her own seasoning to the buffet. The chef took it personally.",
+			Avery: "Planned every shore excursion. Captain Fun cancelled his favourite.",
+			Ellis: "Signed up for the talent show. Captain Fun gave his slot away.",
+			Zora: "Her cabin is right by the lifeboat station. She heard something.",
+			Miles: "Won the belly-flop contest. The prize never showed up.",
+			Nico: "Captain Fun dragged her into the dance-off without asking.",
+			Theo: "Fell asleep by the pool on day one. The sunburn makes him easy to spot."
+		}),
+		weapons: [
+			"limbo pole",
+			"life preserver",
+			"conga drum",
+			"anchor paperweight",
+			"frozen lobster",
+			"crystal glass"
+		],
+		motives: [
+			"Captain Fun rigged trivia night and cost them the grand prize.",
+			"Captain Fun saw them doing something at the arcade they would rather keep quiet.",
+			"Captain Fun was about to have them kicked off the ship at the next port.",
+			"Captain Fun found out they had sneaked a stowaway on board."
+		]
+	},
+	{
+		id: "gameshow",
+		title: "Final Round: Murder on Family Feast",
+		tagline: "Survey says… somebody did it.",
+		intro: "The family made it onto Family Feast, the hottest game show on TV. Bright lights, a live audience, a $50,000 grand prize. During the commercial break before the final round, host Chip Diamond — perfect teeth, terrible jokes — was found slumped behind the prize wheel. The cameras come back on in five minutes. Find the killer before the show goes live.",
+		victim: "Chip Diamond",
+		victimNote: "Game show host for twenty years. Charming on camera, cruel off it. Kept the answer cards in his jacket pocket — and they are missing.",
+		timeOfDeath: "around 7:45 pm, during the commercial break",
+		found: "Chip Diamond was found slumped behind the prize wheel, still holding his cue cards.",
+		places: [
+			{
+				name: "Main Stage",
+				look: "Podiums, a giant scoreboard, and the prize wheel still spinning slowly.",
+				herrings: ["A buzzer that sticks every time you press it.", "Confetti from the last show, swept into a corner."]
+			},
+			{
+				name: "Green Room",
+				look: "A couch, a mirror, and a snack table that has been completely raided.",
+				herrings: ["An empty bag of hot chips and orange fingerprints on the remote.", "A contestant badge for a family from last season."]
+			},
+			{
+				name: "Control Room",
+				look: "Rows of screens, a countdown clock, and a producer’s cold coffee.",
+				herrings: ["A script with every joke crossed out in red pen.", "A sticky note: “Do NOT let Chip ad-lib.”"]
+			},
+			{
+				name: "Prize Vault",
+				look: "A cage of prizes: a jet ski, a fridge, and a giant novelty cheque.",
+				herrings: ["A jet ski key on a floating keychain.", "A blender still in its box with a dent in the corner."]
+			},
+			{
+				name: "Makeup Room",
+				look: "Powder, hairspray, and a chair with CHIP stitched on the back.",
+				herrings: ["A tub of teeth-whitening strips, nearly empty.", "A toupee on a stand. Whose? Nobody will say."]
+			},
+			{
+				name: "Audience Seats",
+				look: "Three hundred empty chairs and an APPLAUSE sign flickering.",
+				herrings: ["A homemade sign: “WE LOVE YOU CHIP” with the CHIP scribbled out.", "A lost phone playing the show’s theme song on repeat."]
+			}
+		],
+		personas: fam({
+			Rowan: "Team captain. Chip mocked his answer on live TV.",
+			Imani: "Buzzed in early three times. Chip docked the points every time.",
+			Amara: "Walked past the answer cards in the green room. Says she didn’t look.",
+			Riley: "Spun the prize wheel so hard it came off its hinge.",
+			Malik: "Kept the family’s score. Thinks the scoreboard was rigged.",
+			Jules: "Took the backstage tour twice. Knows every hallway.",
+			"Grandma Hazel": "Shouted every answer before the contestants could. Chip did not like it.",
+			Avery: "Read the prize contract. Found a clause that cancels the prize if the host “is unavailable”.",
+			Ellis: "Sat in the audience to cheer. Left his seat during the break.",
+			Zora: "Was promised a walk-on. Chip forgot her name on air.",
+			Miles: "Filmed everything for the family group chat — except the break.",
+			Nico: "Designed the team’s matching outfits. Chip called them “loud”.",
+			Theo: "Ate all the green room snacks. Chip banned him from the green room."
+		}),
+		weapons: [
+			"golden buzzer",
+			"host trophy",
+			"prize wheel peg",
+			"stage spotlight",
+			"novelty cheque",
+			"microphone"
+		],
+		motives: [
+			"Chip was rigging the final round so another family would win.",
+			"Chip was about to disqualify them for seeing the answers.",
+			"Chip had their worst blooper and planned to play it on air.",
+			"Chip owed them money from a loan he swore he never took."
+		]
+	},
+	{
+		id: "dits",
+		title: "Last Call at Dit’s Restaurant & Grill",
+		tagline: "Short ribs on the stove. A body in the walk-in.",
+		intro: "Saturday night at Dit’s Restaurant & Grill: a full house, barbecue smoke rolling off the grill, and the family’s long table booked for a birthday dinner. Just before the cake came out, the restaurant’s new investor, Mr. Bartholomew Crane, was found locked in the walk-in freezer. The front door was bolted for the private party. Whoever did it is still sitting at the table.",
+		victim: "Mr. Crane",
+		victimNote: "Bought half of Dit’s last month. Wanted to change the recipes, shrink the portions and raise the prices.",
+		timeOfDeath: "around 9:15 pm, just before the birthday cake",
+		found: "Mr. Crane was found in the walk-in freezer, a clipboard of new menu prices frozen to his glove.",
+		places: [
+			{
+				name: "Dining Room",
+				look: "Long tables pushed together, balloons, and a birthday banner hanging a little crooked.",
+				herrings: ["A birthday card signed by everyone except one person.", "A napkin folded into a swan, then crushed flat."]
+			},
+			{
+				name: "Grill Line",
+				look: "Barbecue chicken smoking, flames jumping, a ticket rail full of orders.",
+				herrings: ["A burnt corn muffin with one bite out of it.", "A bottle of scotch bonnet sauce with the cap missing."]
+			},
+			{
+				name: "Walk-in Freezer",
+				look: "Frosted shelves, boxes of meat, and a latch that sticks if you slam it.",
+				herrings: ["A tub of butter pecan ice cream with a spoon still in it.", "A frozen work glove that belongs to the kitchen staff."]
+			},
+			{
+				name: "Bar",
+				look: "Sweet tea on tap and a TV replaying the game highlights.",
+				herrings: ["A bar tab left open under a fake name.", "A lime wedge squeezed completely dry."]
+			},
+			{
+				name: "Back Office",
+				look: "A desk buried in receipts and a photo from the restaurant’s opening day.",
+				herrings: ["A letter from the health inspector — the restaurant passed.", "The first dollar the restaurant ever made, framed on the wall."]
+			},
+			{
+				name: "Patio",
+				look: "String lights, dominoes slapping the table, and old soul on the speaker.",
+				herrings: ["A domino game stopped on a double six.", "Sunglasses left on a chair — at night."]
+			}
+		],
+		personas: fam({
+			Rowan: "Booked the private party. Got into it with Crane over the bill.",
+			Imani: "Guest of honor. Crane cut the cake order in half.",
+			Amara: "Waited tables here for years. Crane wanted to cut the staff.",
+			Riley: "Runs the grill. Crane wanted to change the barbecue sauce recipe.",
+			Malik: "Keeps the books at Dit’s. Found numbers in Crane’s papers that don’t add up.",
+			Jules: "Won every domino game on the patio. Had a clear view of the back door.",
+			"Grandma Hazel": "Gave Dit’s the original short rib recipe. Crane wanted it off the menu.",
+			Avery: "Gave a toast before dinner. Disappeared right after.",
+			Ellis: "Brought a cooler of their own drinks. Crane made them leave it outside.",
+			Zora: "Decorated the dining room. Swears someone moved the balloons.",
+			Miles: "Was sent to the walk-in for ice. Says the latch was already stuck.",
+			Nico: "Baked the birthday cake at home. Crane said it tasted store-bought.",
+			Theo: "Fixed the freezer door last week. Knows exactly how the latch sticks."
+		}),
+		weapons: [
+			"cast-iron stockpot",
+			"meat cleaver",
+			"rolling pin",
+			"bottle of syrup",
+			"frozen leg of lamb",
+			"box of dominoes"
+		],
+		motives: [
+			"Crane was going to fire the whole staff and close Dit’s for a remodel.",
+			"Crane found out they had been taking food home without paying.",
+			"Crane was going to sell the family short rib recipe to a restaurant chain.",
+			"Crane had proof they still owed him money from an old loan."
+		]
+	},
+	{
+		id: "bank",
+		title: "Heist Night at Island Bank",
+		tagline: "The vault was locked. The manager wasn’t so lucky.",
+		intro: "The family was invited to an after-hours gala in the grand hall of Island Bank downtown. Halfway through the speeches the alarms blared and the lights went red. When the guards got the doors open again, vault manager Mr. Augustus Pryce was dead beside the vault — and one gold bar was gone. The building went into lockdown. Nobody has left.",
+		victim: "Mr. Pryce",
+		victimNote: "Ran the vault for twenty years. Knew every combination. Kept a black notebook of everybody’s debts.",
+		timeOfDeath: "around 10:00 pm, when the alarms went off",
+		found: "Mr. Pryce lay beside the open vault door, one gold coin clutched in his fist.",
+		places: [
+			{
+				name: "Grand Hall",
+				look: "Marble floors, a chandelier, and rows of chairs facing an empty podium.",
+				herrings: ["A speech with the last page missing.", "A crystal glass with a tiny flag pin dropped inside."]
+			},
+			{
+				name: "Vault",
+				look: "A steel door a foot thick and safety deposit boxes floor to ceiling.",
+				herrings: ["A deposit box full of old coins from 1969.", "A gold bar wrapper — it’s chocolate."]
+			},
+			{
+				name: "Money Museum",
+				look: "Glass cases of old banknotes and coins, and a display about the bank’s first dollar.",
+				herrings: ["A fingerprint smudge on a display case — from a school trip this morning.", "A museum brochure folded into a paper airplane."]
+			},
+			{
+				name: "Security Room",
+				look: "A wall of screens, half of them showing nothing but static.",
+				herrings: ["A guard’s crossword, finished in pen.", "A cold cup of black coffee."]
+			},
+			{
+				name: "Teller Windows",
+				look: "A long counter, pens on chains, and a “Next customer, please” sign.",
+				herrings: ["A deposit slip with a phone number on the back.", "A pen that isn’t chained to anything."]
+			},
+			{
+				name: "Rooftop Terrace",
+				look: "City lights, a cool breeze, and the harbour far below.",
+				herrings: ["Sunflower seed shells on the railing, hours old.", "A dropped earring shaped like a hummingbird."]
+			}
+		],
+		personas: fam({
+			Rowan: "Got an invitation to the gala. Nobody knows how.",
+			Imani: "Opened a safety deposit box this afternoon. Won’t say what’s inside.",
+			Amara: "Took the vault tour and asked a lot of questions about the locks.",
+			Riley: "Retired bank guard. Still knows the shift change by heart.",
+			Malik: "Accountant. Spotted something wrong in Pryce’s ledger last month.",
+			Jules: "Was on the rooftop when the alarms went off. Alone.",
+			"Grandma Hazel": "Has banked here for fifty years. Pryce once lost her savings book.",
+			Avery: "Gave a speech at the gala. Pryce heckled from the front row.",
+			Ellis: "Fixed the security cameras last week. Half of them are static tonight.",
+			Zora: "Spent the whole night in the money museum. Knows every coin by heart.",
+			Miles: "Asked Pryce for a summer job. Got laughed at.",
+			Nico: "Catered the gala. Pryce complained about the patties.",
+			Theo: "Owes Pryce money. It’s in the black notebook — and the notebook is missing."
+		}),
+		weapons: [
+			"gold bar",
+			"bag of coins",
+			"velvet rope",
+			"letter opener",
+			"marble paperweight",
+			"heavy ledger"
+		],
+		motives: [
+			"Pryce’s black notebook showed exactly how much they owed.",
+			"Pryce caught them trying to open a deposit box that wasn’t theirs.",
+			"Pryce was about to report a mistake that would cost them their job.",
+			"Pryce knew the real story of where the family money came from."
+		]
+	}
+], ...STORY_CASES];
+/** Physical traits every suspect has, in public. The killer’s traits leave evidence. */
+var TRAIT_CATS = [
+	{
+		id: "shoes",
+		label: "Shoes",
+		values: [
+			"boots",
+			"sneakers",
+			"dress shoes",
+			"sandals"
+		]
+	},
+	{
+		id: "extra",
+		label: "Wearing",
+		values: [
+			"glasses",
+			"a hat",
+			"a watch",
+			"a gold chain"
+		]
+	},
+	{
+		id: "hand",
+		label: "Hand",
+		values: ["left-handed", "right-handed"]
+	}
+];
+/** Two wordings for each trait clue, so repeated clues read differently. */
+var TRAIT_CLUES = {
+	boots: ["Heavy boot prints at the {place}, heading for the door.", "A clump of mud from a boot tread, still wet, by the {place}."],
+	sneakers: ["A sneaker scuff on the {place} floor — someone left in a hurry.", "A sneaker lace, snapped, caught on a nail at the {place}."],
+	"dress shoes": ["A hard-soled dress-shoe print, sharp and clean, at the {place}.", "A shoe-shine smear on the {place} floorboards."],
+	sandals: ["A sandal strap, torn off, left at the {place}.", "Bare toe prints next to a sandal sole at the {place}."],
+	glasses: ["A cracked lens from a pair of glasses at the {place}.", "A tiny glasses screw on the {place} floor."],
+	"a hat": ["A hat lying upside down at the {place}, brim bent.", "Hat-band fibres snagged on a hook at the {place}."],
+	"a watch": ["A broken watch strap — not the victim’s — at the {place}.", "A watch face, stopped at the time of death, at the {place}."],
+	"a gold chain": ["A gold chain link caught on the victim’s sleeve — found at the {place}.", "A gold clasp, freshly snapped, at the {place}."],
+	"left-handed": ["A note at the {place} written by a left hand — the ink smeared to the right.", "The bruise pattern found at the {place} shows a left-handed blow."],
+	"right-handed": ["A note at the {place} written by a right hand, slanting hard.", "The bruise pattern found at the {place} shows a right-handed blow."]
+};
+/** Personas for seats: a player whose name matches a suspect plays that suspect; the rest are dealt from what is left. */
+function matchPersonas(file, names, deal) {
+	const norm = (x) => x.toLowerCase().replace(/[^a-z]+/g, " ").trim();
+	const taken = /* @__PURE__ */ new Set();
+	const out = names.map((n) => {
+		const nm = norm(n);
+		if (!nm) return null;
+		const i = file.personas.findIndex((p, k) => !taken.has(k) && (norm(p.name) === nm || norm(p.name).split(" ").includes(nm)));
+		if (i < 0) return null;
+		taken.add(i);
+		return i;
+	});
+	const rest = deal.filter((k) => !taken.has(k));
+	return out.map((v) => v ?? rest.shift());
+}
+function caseById(id) {
+	return CASES.find((c) => c.id === id) ?? CASES[0];
+}
+var CASE_OPTIONS = [{
+	id: "random",
+	label: "Surprise me",
+	hint: "A random case file."
+}, ...CASES.map((c) => ({
+	id: c.id,
+	label: c.title,
+	hint: c.tagline
+}))];
+// src/games/sketch/extraPrompts.ts
+/** Additional draw-and-guess prompts by pack. Imposter keeps its own existing word bank. */
+var EXTRA_SKETCH_WORDS = {
+	everyday: [
+		"alligator",
+		"alpaca",
+		"armadillo",
+		"barn",
+		"beaver",
+		"bluebird",
+		"bulldog",
+		"camel",
+		"capybara",
+		"caterpillar",
+		"chameleon",
+		"cheetah",
+		"chicken",
+		"chipmunk",
+		"clam",
+		"cobra",
+		"coral reef",
+		"dalmatian",
+		"deer",
+		"dolphin",
+		"donkey",
+		"dragon",
+		"dragonfly",
+		"eagle",
+		"falcon",
+		"flamingo",
+		"fox",
+		"garden gnome",
+		"gecko",
+		"goldfish",
+		"gorilla",
+		"grasshopper",
+		"hamster",
+		"hedgehog",
+		"hermit crab",
+		"hippopotamus",
+		"hummingbird",
+		"igloo",
+		"iguana",
+		"jaguar",
+		"kangaroo",
+		"koala",
+		"leopard",
+		"lion",
+		"llama",
+		"lobster",
+		"meerkat",
+		"moose",
+		"moth",
+		"mountain goat",
+		"narwhal",
+		"opossum",
+		"ostrich",
+		"otter",
+		"panda",
+		"panther",
+		"parrot",
+		"peacock",
+		"pelican",
+		"platypus",
+		"polar bear",
+		"poodle",
+		"porcupine",
+		"pufferfish",
+		"raccoon",
+		"reindeer",
+		"rhinoceros",
+		"rooster",
+		"salmon",
+		"sand dollar",
+		"scorpion",
+		"seagull",
+		"seahorse",
+		"seal",
+		"sheep",
+		"shrimp",
+		"skunk",
+		"sloth",
+		"sparrow",
+		"squid",
+		"squirrel",
+		"swan",
+		"swordfish",
+		"tiger",
+		"toucan",
+		"turkey",
+		"vulture",
+		"walrus",
+		"woodpecker",
+		"zebra",
+		"accordion",
+		"acorn",
+		"apron",
+		"axe",
+		"bandage",
+		"barrel",
+		"bathrobe",
+		"bathtub",
+		"blanket",
+		"blender",
+		"broom",
+		"bubble wrap",
+		"butterfly net",
+		"button",
+		"calculator",
+		"can opener",
+		"carpet",
+		"cash register",
+		"ceiling fan",
+		"chain",
+		"chalkboard",
+		"chessboard",
+		"clothespin",
+		"comb",
+		"compass",
+		"couch",
+		"crayon",
+		"cutting board",
+		"doormat",
+		"doorbell",
+		"drawer",
+		"drill",
+		"dustpan",
+		"eye patch",
+		"earmuffs",
+		"eraser",
+		"extension cord",
+		"feather duster",
+		"fire extinguisher",
+		"flagpole",
+		"funnel",
+		"gas pump",
+		"garden hose",
+		"garbage bag",
+		"gate",
+		"globe",
+		"glue stick",
+		"goggles",
+		"greenhouse",
+		"hairbrush",
+		"hammock",
+		"hand saw",
+		"hanger",
+		"harmonica",
+		"high chair",
+		"ice tray",
+		"iron",
+		"jackhammer",
+		"knitting needles",
+		"laundry basket",
+		"lawn mower",
+		"lint roller",
+		"lunchbox",
+		"measuring cup",
+		"megaphone",
+		"microscope",
+		"mirror",
+		"mixing bowl",
+		"mop",
+		"mouse trap",
+		"nail file",
+		"necktie",
+		"newspaper",
+		"oven mitt",
+		"paintbrush",
+		"paper clip",
+		"paper towel",
+		"piano",
+		"picture frame",
+		"pillow",
+		"pizza cutter",
+		"pliers",
+		"pocket watch",
+		"pushpin",
+		"quilt",
+		"rake",
+		"razor",
+		"remote control",
+		"rolling pin",
+		"rubber band",
+		"ruler",
+		"safety pin",
+		"salt shaker",
+		"sewing machine",
+		"shoe rack",
+		"shopping basket",
+		"shower curtain",
+		"shovel",
+		"sink",
+		"slipper",
+		"smoke detector",
+		"soap dish",
+		"solar panel",
+		"sponge",
+		"stapler",
+		"stethoscope",
+		"suitcase",
+		"sunglasses",
+		"tablecloth",
+		"tape measure",
+		"telescope",
+		"thermometer",
+		"toaster",
+		"toilet",
+		"toolbox",
+		"toothpaste",
+		"tongs",
+		"towel",
+		"traffic cone",
+		"trumpet",
+		"tuba",
+		"typewriter",
+		"vacuum cleaner",
+		"vending machine",
+		"vest",
+		"violin",
+		"wallet",
+		"washing machine",
+		"watering can",
+		"wheelbarrow",
+		"whisk",
+		"window blinds",
+		"wood stove",
+		"workbench",
+		"wrench",
+		"zipper",
+		"archery target",
+		"bagpipes",
+		"baseball glove",
+		"baseball diamond",
+		"beach ball",
+		"bowling pins",
+		"boxing gloves",
+		"bumper car",
+		"bus stop",
+		"cable car",
+		"canoe",
+		"car tire",
+		"car wash",
+		"cargo ship",
+		"carousel",
+		"cheerleader",
+		"climbing rope",
+		"concert stage",
+		"covered wagon",
+		"crosswalk",
+		"drawbridge",
+		"dumpster",
+		"ferry",
+		"Ferris wheel",
+		"fire truck",
+		"goalpost",
+		"go-kart",
+		"gondola",
+		"hang glider",
+		"hard hat",
+		"haunted house",
+		"hockey stick",
+		"ice rink",
+		"jet ski",
+		"kayak",
+		"kick scooter",
+		"lifeboat",
+		"lifeguard tower",
+		"life jacket",
+		"limousine",
+		"log cabin",
+		"monster truck",
+		"motorcycle",
+		"obstacle course",
+		"parachute",
+		"parking meter",
+		"pedal boat",
+		"playground",
+		"pogo stick",
+		"police car",
+		"pool float",
+		"racing flag",
+		"roller coaster",
+		"rowboat",
+		"running track",
+		"satellite",
+		"scuba fins",
+		"seesaw",
+		"ski lift",
+		"sled",
+		"slot machine",
+		"snorkel",
+		"snow boots",
+		"snowflake",
+		"snowplow",
+		"soccer ball",
+		"space helmet",
+		"speedboat",
+		"stadium",
+		"submarine",
+		"sunflower",
+		"surfboard",
+		"swimming pool",
+		"swing set",
+		"taxi",
+		"tennis racket",
+		"ticket booth",
+		"tow truck",
+		"trampoline",
+		"unicycle",
+		"volleyball net",
+		"watchtower",
+		"water slide",
+		"waterfall",
+		"wind turbine",
+		"wooden raft",
+		"wrecking ball",
+		"yacht",
+		"yard sale",
+		"zip line",
+		"avocado",
+		"baguette",
+		"blueberry",
+		"breadstick",
+		"broccoli",
+		"burrito",
+		"candy cane",
+		"cherry",
+		"cinnamon roll",
+		"coconut",
+		"cookie jar",
+		"croissant",
+		"cucumber",
+		"cupcake",
+		"doughnut",
+		"egg carton",
+		"eggplant",
+		"garlic",
+		"grapes",
+		"gumball machine",
+		"honeycomb",
+		"ice cube",
+		"jelly bean",
+		"lemon",
+		"lime",
+		"lollipop",
+		"milk carton",
+		"nachos",
+		"olive",
+		"onion",
+		"pancake",
+		"peanut",
+		"pear",
+		"pickle",
+		"pineapple",
+		"popcorn",
+		"pretzel",
+		"pumpkin",
+		"rice cooker",
+		"sandwich",
+		"soda can",
+		"spaghetti",
+		"strawberry",
+		"sushi roll",
+		"taco",
+		"toast",
+		"tomato",
+		"waffle",
+		"walnut",
+		"witch hat",
+		"knight helmet",
+		"opera mask",
+		"animal tracks",
+		"clover",
+		"comet",
+		"cowboy boots",
+		"crescent moon",
+		"crystal ball",
+		"diamond ring",
+		"disco ball",
+		"feather",
+		"friendship bracelet",
+		"full moon",
+		"genie lamp",
+		"giant footprint",
+		"horseshoe",
+		"jigsaw puzzle",
+		"jingle bells",
+		"leaf pile",
+		"magician",
+		"mermaid",
+		"meteor",
+		"mittens",
+		"origami crane",
+		"paint palette",
+		"peace sign",
+		"planet Saturn",
+		"popsicle",
+		"rain cloud",
+		"rose bush",
+		"skeleton",
+		"sombrero",
+		"speech bubble",
+		"spiral shell",
+		"superhero cape",
+		"thunderbolt",
+		"tin robot",
+		"top hat",
+		"wizard staff",
+		"wooden sword"
+	],
+	scenes: [
+		"bear roasting marshmallows",
+		"octopus playing drums",
+		"dog chasing a frisbee",
+		"rabbit pulling a wagon",
+		"hamster in a wheel",
+		"giraffe tying a scarf",
+		"penguin ice skating",
+		"elephant spraying water",
+		"turtle hiding in its shell",
+		"squirrel burying an acorn",
+		"cat tangled in yarn",
+		"frog catching a fly",
+		"lobster playing violin",
+		"owl reading a book",
+		"lion brushing its teeth",
+		"dolphin jumping through a hoop",
+		"skunk wearing a gas mask",
+		"zebra carrying groceries",
+		"seal balancing a ball",
+		"panda eating bamboo",
+		"monkey peeling a banana",
+		"cow jumping over the moon",
+		"goat climbing a fence",
+		"duck crossing the road",
+		"fox stealing a sandwich",
+		"horse pulling a carriage",
+		"kangaroo boxing",
+		"shark at the dentist",
+		"dog fetching a stick",
+		"mouse ringing a doorbell",
+		"beaver building a dam",
+		"whale blowing a waterspout",
+		"gull stealing fries",
+		"rabbit in a magician’s hat",
+		"cat climbing curtains",
+		"snowman melting in the sun",
+		"robot doing laundry",
+		"astronaut planting a flag",
+		"pirate digging for treasure",
+		"alien eating popcorn",
+		"wizard casting a spell",
+		"mermaid combing her hair",
+		"knight riding a dragon",
+		"ghost washing dishes",
+		"vampire putting on sunscreen",
+		"dinosaur at a tea party",
+		"astronaut walking a dog",
+		"umbrella blown inside out",
+		"balloons lifting a chair",
+		"kite stuck in power lines",
+		"popcorn spilling at the movies",
+		"ice cream melting off a cone",
+		"tower of pancakes falling",
+		"cake with one giant candle",
+		"tree growing through a roof",
+		"car stuck in a snowbank",
+		"rocket landing on a pancake",
+		"elephant carrying an umbrella",
+		"person walking a tightrope",
+		"kid building a pillow fort",
+		"swimmer dodging a shark fin",
+		"cyclist riding through a puddle",
+		"bike towing a bathtub",
+		"crossed fishing lines",
+		"person wrestling a garden hose",
+		"cowboy riding a giant snail",
+		"gardener chasing a chicken",
+		"pirate wearing oven mitts",
+		"robot watering a cactus",
+		"caterpillar wearing shoes",
+		"crab stealing a beach towel",
+		"octopus juggling oranges",
+		"bear trapped in a hammock",
+		"giraffe looking through a skylight",
+		"turtle carrying a mailbox",
+		"fairy mending an umbrella",
+		"snowman in a sauna",
+		"cat hiding in a laundry basket",
+		"crocodile blowing bubbles",
+		"dog carrying too many sticks",
+		"owl riding a scooter",
+		"chicken hatching a dinosaur egg",
+		"duckling following a toy train",
+		"goldfish wearing a snorkel",
+		"astronaut vacuuming the moon",
+		"pirate steering a shopping cart",
+		"unicorn stuck in an elevator"
+	],
+	"90s": [
+		"arcade",
+		"troll doll",
+		"sticker book",
+		"bubble tape",
+		"CD case",
+		"VHS case",
+		"TV antenna",
+		"fanny pack",
+		"game cartridge",
+		"joystick",
+		"comic book",
+		"projector",
+		"glow stick",
+		"ring pop",
+		"beanbag",
+		"slime",
+		"chalk",
+		"marble"
+	],
+	cookout: [
+		"picnic basket",
+		"ice bucket",
+		"picnic blanket",
+		"paper lantern",
+		"lawn darts",
+		"picnic ants",
+		"corn holders",
+		"lemonade stand",
+		"bbq grill",
+		"fire pit",
+		"corn cob",
+		"kabob",
+		"mustard",
+		"relish",
+		"paper cup",
+		"folding table",
+		"marshmallow",
+		"ice chest",
+		"grill brush",
+		"paper napkin",
+		"camp stool",
+		"melon slice",
+		"ribs plate",
+		"grill tongs"
+	],
+	modern: [
+		"USB stick",
+		"fitness ring",
+		"foldable phone",
+		"smart glasses",
+		"earbuds",
+		"phone case",
+		"laptop",
+		"webcam",
+		"VR headset",
+		"power bank",
+		"smart plug",
+		"tripod",
+		"dashcam",
+		"router",
+		"headphones",
+		"hoverboard",
+		"game chair",
+		"charging pad",
+		"desk lamp",
+		"wireless mouse",
+		"stylus",
+		"earphones"
+	]
+};
+// src/games/sketch/words.ts
+var PACKS$1 = [
+	{
+		id: "90s",
+		label: "90s nostalgia",
+		words: [
+			"Game Boy",
+			"Tamagotchi",
+			"pager",
+			"Walkman",
+			"Blockbuster",
+			"dial-up modem",
+			"Super Soaker",
+			"flip phone",
+			"boombox",
+			"cassette tape",
+			"VHS tape",
+			"floppy disk",
+			"Discman",
+			"Furby",
+			"Beanie Baby",
+			"slap bracelet",
+			"scrunchie",
+			"overalls",
+			"Pokémon cards",
+			"Nintendo 64",
+			"Polaroid camera",
+			"lava lamp",
+			"pogs",
+			"Etch A Sketch",
+			"Rubik's Cube",
+			"rollerblades",
+			"Trapper Keeper",
+			"cordless phone",
+			"answering machine",
+			"mixtape",
+			"bucket hat",
+			"windbreaker",
+			"Lite-Brite",
+			"Bop It",
+			"Easy-Bake Oven",
+			"phone booth",
+			"butterfly clips",
+			"jelly sandals",
+			"TV on a cart",
+			"Gak",
+			"yo-yo",
+			"Hacky Sack",
+			"Moon Shoes",
+			"Tickle Me Elmo",
+			"frosted tips"
+		]
+	},
+	{
+		id: "cookout",
+		label: "Cookout and family",
+		words: [
+			"grandma",
+			"uncle at the grill",
+			"potato salad",
+			"folding chairs",
+			"kids' table",
+			"cooler full of drinks",
+			"paper plates",
+			"foil pan",
+			"hot dog",
+			"burger",
+			"ribs",
+			"corn on the cob",
+			"watermelon",
+			"baked beans",
+			"mac and cheese",
+			"sweet tea",
+			"lemonade",
+			"cornhole",
+			"water balloons",
+			"sprinkler",
+			"bug spray",
+			"citronella candle",
+			"Bluetooth speaker",
+			"DJ",
+			"auntie with the camera",
+			"foil-wrapped plate",
+			"lawn chair",
+			"charcoal bag",
+			"grill smoke",
+			"dominoes",
+			"red cup",
+			"napkins blowing away",
+			"fly swatter",
+			"picnic table",
+			"pop-up tent",
+			"kiddie pool",
+			"sparklers",
+			"long line for food",
+			"spatula",
+			"ketchup bottle",
+			"ice bag",
+			"bag of chips",
+			"family photo",
+			"baby in a stroller"
+		]
+	},
+	{
+		id: "modern",
+		label: "Modern life",
+		words: [
+			"Ozempic",
+			"Ring doorbell",
+			"air fryer",
+			"group chat",
+			"Uber",
+			"self-checkout",
+			"selfie stick",
+			"smartwatch",
+			"AirPods",
+			"video call",
+			"phone charger",
+			"low battery",
+			"QR code",
+			"Wi-Fi",
+			"binge-watching",
+			"food delivery",
+			"robot vacuum",
+			"e-scooter",
+			"electric car",
+			"standing desk",
+			"working from home",
+			"face mask",
+			"hand sanitizer",
+			"password",
+			"emoji",
+			"hashtag",
+			"influencer",
+			"podcast",
+			"ring light",
+			"smart speaker",
+			"drone",
+			"tablet",
+			"package on the porch",
+			"latte",
+			"avocado toast",
+			"fitness tracker",
+			"pickleball",
+			"dance trend",
+			"voice note",
+			"screenshot",
+			"text message",
+			"water bottle",
+			"tangled cable",
+			"muted on Zoom"
+		]
+	},
+	{
+		id: "crew",
+		label: "Our crew",
+		words: [
+			"blow dryer",
+			"salon chair",
+			"lace front",
+			"college dorm",
+			"slam dunk",
+			"flat iron",
+			"hair rollers",
+			"edge control",
+			"bonnet",
+			"box braids",
+			"wig stand",
+			"nail salon",
+			"false eyelashes",
+			"lipstick",
+			"curling iron",
+			"shampoo bowl",
+			"scissors",
+			"barber clippers",
+			"basketball hoop",
+			"jump shot",
+			"sneakers",
+			"jersey",
+			"scoreboard",
+			"referee whistle",
+			"crossover",
+			"free throw",
+			"graduation cap",
+			"diploma",
+			"textbook",
+			"backpack",
+			"dining hall",
+			"roommate",
+			"bunk bed",
+			"mini fridge",
+			"ramen noodles",
+			"all-nighter",
+			"library",
+			"lecture hall",
+			"spring break",
+			"hair appointment",
+			"mirror selfie",
+			"bonnet dryer",
+			"press-on nails",
+			"buzzer beater"
+		]
+	},
+	{
+		id: "classics",
+		label: "Black American classics",
+		words: [
+			"Soul Train line",
+			"family reunion T-shirts",
+			"durag",
+			"hot comb",
+			"Sunday dinner",
+			"HBCU marching band",
+			"Electric Slide",
+			"step show",
+			"church fan",
+			"church hat",
+			"choir robe",
+			"gospel choir",
+			"collard greens",
+			"cornbread",
+			"sweet potato pie",
+			"peach cobbler",
+			"fried chicken",
+			"red velvet cake",
+			"Double Dutch",
+			"block party",
+			"fire hydrant spray",
+			"ice cream truck",
+			"barbershop",
+			"record player",
+			"afro pick",
+			"high-top fade",
+			"Juneteenth",
+			"kente stole",
+			"Cupid Shuffle",
+			"praise dance",
+			"potluck",
+			"plastic-covered couch",
+			"candy dish",
+			"Easter speech",
+			"cocoa butter",
+			"satin pillowcase",
+			"deviled eggs",
+			"drumline",
+			"graduation party",
+			"spades game",
+			"china plates",
+			"Sunday suit",
+			"big family photo",
+			"bowl of grits"
+		]
+	}
+];
+/**
+* Sketch It's default: familiar objects, animals and simple scenes with a
+* shape you can draw in a few lines. One or two words, no qualifiers; the
+* drawing and the timer set the difficulty.
+*/
+var EVERYDAY_ID = "everyday";
+var SCENES_ID = "scenes";
+var EVERYDAY = {
+	id: EVERYDAY_ID,
+	label: "Everyday things",
+	words: [
+		"kite",
+		"umbrella",
+		"ladder",
+		"spider",
+		"crown",
+		"backpack",
+		"jellyfish",
+		"lighthouse",
+		"roller skates",
+		"water bottle",
+		"bucket",
+		"mailbox",
+		"balloon",
+		"stop sign",
+		"sandcastle",
+		"pirate ship",
+		"traffic light",
+		"snow globe",
+		"treasure chest",
+		"binoculars",
+		"fishing rod",
+		"birthday cake",
+		"key",
+		"light bulb",
+		"candle",
+		"clock",
+		"glasses",
+		"hammer",
+		"toothbrush",
+		"guitar",
+		"drum",
+		"bicycle",
+		"skateboard",
+		"rocket",
+		"airplane",
+		"sailboat",
+		"train",
+		"car",
+		"hot air balloon",
+		"anchor",
+		"teapot",
+		"chair",
+		"lamp",
+		"camera",
+		"envelope",
+		"gift",
+		"trophy",
+		"magnet",
+		"bell",
+		"flashlight",
+		"tent",
+		"castle",
+		"house",
+		"bridge",
+		"windmill",
+		"tractor",
+		"helicopter",
+		"snowman",
+		"rainbow",
+		"tree",
+		"flower",
+		"cactus",
+		"mushroom",
+		"volcano",
+		"mountain",
+		"island",
+		"campfire",
+		"cat",
+		"dog",
+		"fish",
+		"snake",
+		"turtle",
+		"rabbit",
+		"elephant",
+		"giraffe",
+		"octopus",
+		"snail",
+		"butterfly",
+		"bee",
+		"owl",
+		"penguin",
+		"frog",
+		"crab",
+		"shark",
+		"whale",
+		"duck",
+		"pig",
+		"starfish",
+		"ladybug",
+		"dinosaur",
+		"pizza",
+		"ice cream cone",
+		"banana",
+		"apple"
+	]
+};
+var SCENES = {
+	id: SCENES_ID,
+	label: "Silly scenes",
+	words: [
+		"dog on a skateboard",
+		"penguin with a scarf",
+		"cat in a box",
+		"raccoon in a trash can",
+		"fish in a bowl",
+		"bird in a nest",
+		"spider on a web",
+		"frog on a lily pad",
+		"mouse with cheese",
+		"monkey on a bike",
+		"turtle with a crown",
+		"bear with a balloon",
+		"owl with glasses",
+		"duck with an umbrella",
+		"pig in the mud",
+		"cat with a kite",
+		"snail on a skateboard",
+		"elephant in a tutu",
+		"shark wearing sunglasses",
+		"ghost riding a bike",
+		"robot with a flower"
+	]
+};
+/**
+* Themed-pack prompts Sketch It leaves out because a drawing can't show
+* them (plated dishes, ideas, dances). Imposter, where players describe the
+* word instead of drawing it, still uses them.
+*/
+var HARD_TO_DRAW = /* @__PURE__ */ new Set([
+	"red velvet cake",
+	"Sunday dinner",
+	"potluck",
+	"sweet potato pie",
+	"peach cobbler",
+	"collard greens",
+	"cornbread",
+	"bowl of grits",
+	"deviled eggs",
+	"mac and cheese",
+	"baked beans",
+	"potato salad",
+	"sweet tea",
+	"Juneteenth",
+	"Easter speech",
+	"Electric Slide",
+	"Cupid Shuffle",
+	"praise dance",
+	"password",
+	"group chat",
+	"Wi-Fi",
+	"influencer",
+	"binge-watching",
+	"working from home",
+	"all-nighter",
+	"roommate",
+	"spring break",
+	"hair appointment",
+	"Ozempic",
+	"podcast",
+	"voice note",
+	"food delivery",
+	"edge control",
+	"crossover",
+	"Gak",
+	"uncle at the grill",
+	"cooler full of drinks",
+	"corn on the cob",
+	"citronella candle",
+	"auntie with the camera",
+	"foil-wrapped plate",
+	"napkins blowing away",
+	"long line for food",
+	"bag of chips",
+	"baby in a stroller",
+	"Bluetooth speaker",
+	"package on the porch",
+	"muted on Zoom",
+	"self-checkout",
+	"dance trend",
+	"tangled cable",
+	"fitness tracker",
+	"dial-up modem",
+	"Etch A Sketch",
+	"Trapper Keeper",
+	"answering machine",
+	"Easy-Bake Oven",
+	"TV on a cart",
+	"Tickle Me Elmo",
+	"frosted tips",
+	"Pokémon cards"
+]);
+var SHARED_MOMENTS_ID = "shared-moments";
+var SHARED_MOMENTS_LABEL = "Shared Moments";
+/** Resolve saved Sketch It selections from before the two packs merged. */
+function sketchPackId(id) {
+	return id === "crew" || id === "classics" ? SHARED_MOMENTS_ID : id;
+}
+var SHARED_MOMENTS = {
+	id: SHARED_MOMENTS_ID,
+	label: SHARED_MOMENTS_LABEL,
+	words: [
+		"blow dryer",
+		"salon chair",
+		"flat iron",
+		"hair rollers",
+		"box braids",
+		"wig stand",
+		"nail salon",
+		"false eyelashes",
+		"lipstick",
+		"curling iron",
+		"shampoo bowl",
+		"barber clippers",
+		"mirror selfie",
+		"bonnet dryer",
+		"press-on nails",
+		"salon cape",
+		"styling comb",
+		"makeup sponge",
+		"manicure table",
+		"barber pole",
+		"facial roller",
+		"claw clip",
+		"barbershop",
+		"afro pick",
+		"high-top fade",
+		"satin pillowcase",
+		"college dorm",
+		"graduation cap",
+		"diploma",
+		"textbook",
+		"dining hall",
+		"bunk bed",
+		"mini fridge",
+		"ramen noodles",
+		"library",
+		"lecture hall",
+		"graduation gown",
+		"dorm key",
+		"desk organizer",
+		"slam dunk",
+		"basketball hoop",
+		"jump shot",
+		"sneakers",
+		"jersey",
+		"scoreboard",
+		"referee whistle",
+		"free throw",
+		"buzzer beater",
+		"practice jersey",
+		"mascot costume",
+		"pom-poms",
+		"team trophy",
+		"locker bench",
+		"derby helmet",
+		"sweatband",
+		"Double Dutch",
+		"reunion shirt",
+		"name tag",
+		"block party",
+		"fire hydrant",
+		"ice cream truck",
+		"record player",
+		"vinyl record",
+		"drumline",
+		"marching baton",
+		"drum major",
+		"tambourine",
+		"graduation party",
+		"family photo",
+		"candy dish",
+		"candy jar",
+		"picket fence",
+		"porch swing",
+		"cookout banner",
+		"fish basket",
+		"porch railing",
+		"community garden",
+		"grandfather clock",
+		"rocking chair",
+		"quilting frame"
+	]
+};
+/** Around the house: the easiest things to draw, used first in a game. */
+var HOME_EASY = [
+	"toothbrush",
+	"razor",
+	"spoon",
+	"fork",
+	"cup",
+	"comb",
+	"sock",
+	"shoe",
+	"hat",
+	"bed",
+	"door",
+	"window",
+	"phone",
+	"TV",
+	"pencil",
+	"book",
+	"scissors",
+	"sun",
+	"moon",
+	"star",
+	"heart",
+	"cloud",
+	"teddy bear",
+	"bear",
+	"horse",
+	"deer",
+	"cow",
+	"bird",
+	"baby bottle",
+	"toilet paper",
+	"soap",
+	"fridge",
+	"microwave",
+	"pot",
+	"frying pan",
+	"bowl",
+	"plate",
+	"table",
+	"couch",
+	"pillow",
+	"towel",
+	"shirt",
+	"pants",
+	"dress",
+	"belt",
+	"ring",
+	"necklace",
+	"watch",
+	"egg",
+	"cookie",
+	"carrot",
+	"cheese",
+	"bread",
+	"donut",
+	"hot dog",
+	"hamburger",
+	"french fries",
+	"mug",
+	"bottle",
+	"jar",
+	"box",
+	"bag"
+];
+/** Owner's deck, Dec 2026: Simple words are easy (tier 1), Easy words medium, Medium words hard. */
+var DECK_SIMPLE = [
+	"apple",
+	"banana",
+	"pizza",
+	"cupcake",
+	"taco",
+	"pretzel",
+	"ice cream",
+	"carrot",
+	"chair",
+	"spoon",
+	"key",
+	"clock",
+	"lamp",
+	"scissors",
+	"ladder",
+	"broom",
+	"shoe",
+	"hat",
+	"glasses",
+	"umbrella",
+	"backpack",
+	"mitten",
+	"crown",
+	"ring",
+	"sun",
+	"cloud",
+	"rainbow",
+	"tree",
+	"flower",
+	"leaf",
+	"star",
+	"moon",
+	"cat",
+	"dog",
+	"fish",
+	"bird",
+	"snake",
+	"spider",
+	"boat",
+	"train"
+];
+var DECK_EASY = [
+	"lighthouse",
+	"tornado",
+	"cactus",
+	"submarine",
+	"skateboard",
+	"pineapple",
+	"volcano",
+	"campfire",
+	"scarecrow",
+	"hammock",
+	"flamingo",
+	"snowman",
+	"hourglass",
+	"helicopter",
+	"treehouse",
+	"anchor",
+	"igloo",
+	"telescope",
+	"giraffe",
+	"toaster"
+];
+var DECK_MEDIUM = [
+	"sleepwalking",
+	"quicksand",
+	"brainstorm",
+	"time machine",
+	"sunburn",
+	"tightrope walker",
+	"drive-thru",
+	"photobomb",
+	"seasick",
+	"pickpocket",
+	"traffic jam",
+	"treasure map",
+	"parallel parking",
+	"pillow fight",
+	"ghostwriter",
+	"avalanche",
+	"catnap",
+	"sword swallower",
+	"lawnmower",
+	"roller coaster"
+];
+var GEN_Z = {
+	id: "genz",
+	label: "Gen Z",
+	words: [
+		"AirPods",
+		"Crocs",
+		"boba",
+		"TikTok",
+		"Labubu",
+		"matcha",
+		"Roblox",
+		"BeReal",
+		"doomscrolling",
+		"ghosting",
+		"rizz",
+		"NPC",
+		"mewing",
+		"Skibidi",
+		"selfie",
+		"livestream",
+		"podcast",
+		"influencer",
+		"Minecraft",
+		"Fortnite",
+		"Discord",
+		"Spotify",
+		"Snapchat"
+	]
+};
+var SKETCH_PACKS = [
+	EVERYDAY,
+	SCENES,
+	{
+		id: "holidays",
+		label: "Holidays",
+		words: [
+			"Christmas tree",
+			"Santa hat",
+			"mistletoe",
+			"candy cane",
+			"stocking",
+			"gift",
+			"reindeer",
+			"snowman",
+			"gingerbread",
+			"ornament",
+			"wreath",
+			"sleigh",
+			"elf hat",
+			"jingle bells",
+			"fireplace",
+			"pumpkin",
+			"ghost",
+			"witch hat",
+			"bat",
+			"candy corn",
+			"treat bag",
+			"Easter egg",
+			"Easter bunny",
+			"Easter basket",
+			"turkey",
+			"pumpkin pie",
+			"Pilgrim hat",
+			"fireworks",
+			"American flag",
+			"top hat",
+			"heart balloon",
+			"chocolates",
+			"Cupid arrow",
+			"love letter",
+			"shamrock",
+			"gold pot",
+			"party hat",
+			"confetti",
+			"ball drop",
+			"countdown clock",
+			"birthday cake",
+			"party horn",
+			"graduation cap",
+			"menorah",
+			"dreidel"
+		]
+	},
+	{
+		id: "landmarks",
+		label: "American landmarks",
+		words: [
+			"Mount Rushmore",
+			"Statue of Liberty",
+			"Golden Gate",
+			"White House",
+			"Liberty Bell",
+			"Gateway Arch",
+			"Space Needle",
+			"Hollywood sign",
+			"Grand Canyon",
+			"Niagara Falls",
+			"Brooklyn Bridge",
+			"Las Vegas",
+			"Times Square",
+			"Disney castle",
+			"Pentagon",
+			"Mount Everest",
+			"Eiffel Tower",
+			"Pyramids",
+			"Big Ben",
+			"Great Wall",
+			"Taj Mahal",
+			"Colosseum",
+			"Stonehenge",
+			"Mount Fuji",
+			"Sphinx",
+			"Sydney Opera",
+			"London Eye",
+			"Route 66"
+		]
+	},
+	{
+		id: "logos",
+		label: "Logos and icons",
+		words: [
+			"Instagram logo",
+			"Twitter bird",
+			"Apple logo",
+			"Nike swoosh",
+			"McDonald’s arches",
+			"Target logo",
+			"Starbucks cup",
+			"YouTube logo",
+			"Snapchat ghost",
+			"Wi-Fi symbol",
+			"Bluetooth symbol",
+			"Netflix N",
+			"Google G",
+			"Olympic rings",
+			"peace sign",
+			"recycling",
+			"battery icon",
+			"thumbs up",
+			"heart emoji",
+			"smiley face",
+			"play button",
+			"pause button",
+			"power button",
+			"magnifying glass",
+			"shopping cart",
+			"location pin",
+			"gear icon",
+			"trash can",
+			"mail icon",
+			"camera icon",
+			"music note",
+			"padlock",
+			"Pepsi logo",
+			"Mercedes logo",
+			"Shell logo",
+			"Pac-Man"
+		]
+	},
+	GEN_Z,
+	...PACKS$1.filter((pack) => sketchPackId(pack.id) === pack.id),
+	SHARED_MOMENTS
+];
+var EASY = new Set([
+	...EVERYDAY.words,
+	...HOME_EASY,
+	...DECK_SIMPLE,
+	"hot dog",
+	"burger",
+	"ribs",
+	"watermelon",
+	"lemonade",
+	"spatula",
+	"red cup",
+	"picnic table",
+	"kiddie pool",
+	"fire pit",
+	"corn cob",
+	"paper cup",
+	"mustard",
+	"marshmallow",
+	"ice bucket",
+	"lawn chair",
+	"sparklers",
+	"bbq grill",
+	"picnic basket",
+	"cornhole",
+	"folding chairs",
+	"Game Boy",
+	"flip phone",
+	"boombox",
+	"yo-yo",
+	"bucket hat",
+	"lava lamp",
+	"rollerblades",
+	"fanny pack",
+	"joystick",
+	"arcade",
+	"troll doll",
+	"glow stick",
+	"beanbag",
+	"slime",
+	"AirPods",
+	"drone",
+	"tablet",
+	"latte",
+	"laptop",
+	"earbuds",
+	"headphones",
+	"webcam",
+	"tripod",
+	"scooter",
+	"smartwatch",
+	"selfie stick",
+	"air fryer",
+	"ring light",
+	"emoji",
+	"hashtag",
+	"VR headset",
+	"hoverboard",
+	"Pyramids",
+	"Big Ben",
+	"Eiffel Tower",
+	"White House",
+	"Liberty Bell",
+	"Gateway Arch",
+	"Space Needle",
+	"Sphinx",
+	"Christmas tree",
+	"Santa hat",
+	"snowman",
+	"wreath",
+	"sleigh",
+	"ghost",
+	"witch hat",
+	"turkey",
+	"fireworks",
+	"Apple logo",
+	"Nike swoosh",
+	"peace sign",
+	"thumbs up",
+	"smiley face",
+	"play button",
+	"music note",
+	"Pac-Man",
+	"sneakers",
+	"jersey",
+	"lipstick",
+	"barber pole",
+	"porch swing",
+	"rocking chair",
+	"fire hydrant",
+	"bonnet"
+].map((w) => promptKey(w)));
+var HARD = new Set([
+	...DECK_MEDIUM,
+	"Mount Rushmore",
+	"Grand Canyon",
+	"Pentagon",
+	"Times Square",
+	"Great Wall",
+	"Colosseum",
+	"Sydney Opera",
+	"Mercedes logo",
+	"Shell logo",
+	"sewing machine",
+	"typewriter",
+	"vending machine",
+	"cash register",
+	"roller coaster",
+	"Ferris wheel",
+	"carousel",
+	"stethoscope",
+	"microscope",
+	"accordion",
+	"bagpipes",
+	"covered wagon",
+	"drawbridge"
+].map((w) => promptKey(w)));
+function tierOf(word) {
+	const key = promptKey(word);
+	if (HARD.has(key) || word.trim().split(/\s+/).length >= 3) return 3;
+	if (EASY.has(key)) return 1;
+	return 2;
+}
+/**
+* Other answers that count, keyed by the prompt as written. Case, spaces,
+* articles and simple plurals are already ignored when matching.
+*/
+var ALIASES = {
+	umbrella: ["parasol", "brolly"],
+	"roller skates": ["skates", "roller skate"],
+	backpack: [
+		"bookbag",
+		"rucksack",
+		"knapsack",
+		"school bag"
+	],
+	"water bottle": ["bottle", "drink bottle"],
+	"light bulb": ["bulb", "lightbulb"],
+	glasses: ["spectacles", "eyeglasses"],
+	bicycle: ["bike"],
+	violin: ["fiddle"],
+	airplane: [
+		"plane",
+		"aeroplane",
+		"jet"
+	],
+	sailboat: ["boat", "sailing boat"],
+	rocket: ["rocket ship", "spaceship"],
+	"hot air balloon": ["air balloon"],
+	car: ["automobile"],
+	mailbox: [
+		"postbox",
+		"letterbox",
+		"mail box"
+	],
+	bucket: ["pail"],
+	"stop sign": ["stop"],
+	sandcastle: ["sand castle"],
+	gift: ["present"],
+	house: ["home"],
+	flashlight: ["torch"],
+	teapot: ["kettle"],
+	campfire: ["bonfire", "fire"],
+	flower: [
+		"rose",
+		"tulip",
+		"daisy"
+	],
+	rabbit: ["bunny"],
+	cat: ["kitty", "kitten"],
+	dog: ["puppy"],
+	turtle: ["tortoise"],
+	frog: ["toad"],
+	bee: ["bumblebee"],
+	ladybug: ["ladybird"],
+	dinosaur: ["dino", "t rex"],
+	starfish: ["sea star"],
+	"ice cream cone": ["ice cream", "cone"],
+	pizza: ["pizza slice", "slice of pizza"],
+	"dog on a skateboard": ["skateboarding dog", "dog skateboarding"],
+	"penguin with a scarf": ["penguin in a scarf", "penguin wearing a scarf"],
+	"raccoon in a trash can": [
+		"raccoon in a garbage can",
+		"raccoon in a bin",
+		"raccoon in the trash"
+	],
+	"fish in a bowl": ["goldfish bowl", "fishbowl"],
+	"spider on a web": ["spider web", "spiderweb"],
+	"water balloons": ["water balloon"],
+	pager: ["beeper"],
+	"pirate ship": ["pirate boat", "ship"],
+	"traffic light": ["stoplight", "traffic signal"],
+	"snow globe": ["snowglobe"],
+	"treasure chest": ["treasure", "chest"],
+	binoculars: ["field glasses"],
+	"fishing rod": ["fishing pole", "rod"],
+	"birthday cake": ["cake"],
+	"shark wearing sunglasses": ["shark with sunglasses", "shark in sunglasses"],
+	"ghost riding a bike": ["ghost on a bike", "ghost biking"]
+};
+/** Lower case, letters and digits only, no "a", "an" or "the", so "The Walkman!" matches "walkman" and "cat in box" matches "cat in a box". */
+function normalize(text) {
+	return text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").replace(/\b(the|a|an)\b/g, " ").replace(/\s+/g, "");
+}
+function promptKey(text) {
+	return normalize(text) || text.trim().toLowerCase().replace(/\s+/g, " ");
+}
+function uniquePrompts(words) {
+	const byKey = /* @__PURE__ */ new Map();
+	for (const raw of words) {
+		const word = raw.trim();
+		if (word && !byKey.has(promptKey(word))) byKey.set(promptKey(word), word);
+	}
+	return [...byKey.values()];
+}
+function wordsFor(packId, custom = []) {
+	if (packId === "custom") return custom;
+	if (packId === "everyday") return uniquePrompts([
+		...HOME_EASY,
+		...DECK_SIMPLE,
+		...EVERYDAY.words,
+		...DECK_EASY,
+		...DECK_MEDIUM,
+		...EXTRA_SKETCH_WORDS["everyday"] ?? []
+	]);
+	const fromPack = (pack) => [...pack.id === GEN_Z.id ? pack.words : pack.words.filter((word) => !HARD_TO_DRAW.has(word)), ...EXTRA_SKETCH_WORDS[pack.id] ?? []];
+	if (packId === "mix") return uniquePrompts(SKETCH_PACKS.flatMap(fromPack));
+	const pack = SKETCH_PACKS.find((entry) => entry.id === sketchPackId(packId));
+	return pack ? fromPack(pack) : [];
+}
+var PACK_OPTIONS = [
+	{
+		id: "art",
+		label: "Art gallery"
+	},
+	...PACKS$1.map((p) => ({
+		id: p.id,
+		label: p.label
+	})),
+	{
+		id: "mix",
+		label: "Mix of everything"
+	}
+];
+var LINK_PUZZLE_COUNTS = [4, 6];
+var RIDDLE_COUNTS = [8, 12];
+var RIDDLE_LEVELS = [
+	"climb",
+	"200",
+	"400",
+	"600"
+];
+var THINK_COUNTS = [8, 12];
+var TUG_LIMITS = [15, 25];
+var TUG_LEVELS = [
+	"mixed",
+	"1",
+	"2",
+	"3"
+];
+var TUG_KINDS = [
+	"all",
+	"words",
+	"pictures"
+];
+var CLOCK_ROUNDS = [3, 5];
+var CLOCK_OPTIONS = [30, 60];
+var PACK_CHOICES = [
+	"mixed",
+	"mixed-words",
+	"mixed-pictures",
+	...PACK_IDS
+];
+var HANGMAN_ROUNDS = [3, 5];
+var LB_ROUNDS = [
+	8,
+	5,
+	12
+];
+var LB_LEVELS = [
+	"medium",
+	"challenging",
+	"hard",
+	"adaptive"
+];
+var GS_CARDS = [
+	16,
+	10,
+	24
+];
+var GS_MODES = [
+	"matched",
+	"1",
+	"2",
+	"3",
+	"climb",
+	"adaptive"
+];
+var MV_CARDS_OPT = [
+	9,
+	6,
+	12
+];
+var MV_STUDY = [
+	15,
+	10,
+	20
+];
+var PATTERNS = [
+	"line",
+	"corners",
+	"full"
+];
+var DAUBS = ["auto", "self"];
+var DOMINO_TARGETS = [
+	1,
+	3,
+	6
+];
+var ONLINE_GAME_IDS = [
+	"settable",
+	"stash",
+	"five-dice",
+	"spades",
+	"ultimate-ttt",
+	"checkers",
+	"morris",
+	"go",
+	"cornered",
+	"imposter",
+	"mystery",
+	"sketch",
+	"gofish",
+	"four",
+	"ttt",
+	"war",
+	"ludi",
+	"dominoes",
+	"hangman",
+	"bingo",
+	"riddles",
+	"thinktwice",
+	"hiddenlink",
+	"clockclash",
+	"tug",
+	"lowbattery",
+	"memoryvault",
+	"grammar",
+	"crosswords",
+	"redherring",
+	"chess"
+];
+var RACE_MINUTES = [
+	12,
+	15,
+	20
+];
+var chessMode = (raw) => raw === "press" ? "press" : "race";
+/** Chess Race minutes per player; unknown values become 15. */
+var chessMinutes = (raw) => RACE_MINUTES.includes(Number(raw)) ? Number(raw) : 15;
+function isOnlineGame(id) {
+	return ONLINE_GAME_IDS.includes(id);
+}
+var pick$2 = (list, raw, fallback) => list.includes(Number(raw)) ? Number(raw) : fallback;
+var pickText = (list, raw, fallback) => list.includes(raw) ? raw : fallback;
+/** Puzzles in a Hidden Link game; unknown values become 6. */
+var linkPuzzles = (raw) => pick$2(LINK_PUZZLE_COUNTS, raw, 6);
+/** Crosswise puzzle ids, easiest first (kept here so the lobby never loads the grids). */
+var CROSS_PUZZLE_IDS = [
+	"animal-kingdom",
+	"around-the-house",
+	"baby-shower",
+	"computer-terms",
+	"cookout",
+	"holidays",
+	"kitchen",
+	"old-time-sayings",
+	"school-days",
+	"90s-nostalgia",
+	"ai",
+	"cartoon-characters",
+	"coffee-and-chat",
+	"family-photos",
+	"jamaican-kitchen",
+	"late-night",
+	"laugh-lines",
+	"nappy-roots",
+	"new-dad",
+	"new-york",
+	"online-banking",
+	"riddles",
+	"sports-talk",
+	"cartoon-legends",
+	"cartoon-villains",
+	"cooking-pro",
+	"hip-hop-rnb",
+	"lovers-lane",
+	"seasons-sights-sounds",
+	"social-media",
+	"work-from-home"
+];
+var crossPuzzle = (raw) => pickText(["random", ...CROSS_PUZZLE_IDS], raw, "random");
+var CROSS_MODES = [
+	"shared",
+	"duel15",
+	"duel20"
+];
+var crossMode = (raw) => pickText(CROSS_MODES, raw, "shared");
+/** Red Herring Table level, set by the host: 1 Apprentice, 2 Tactician, 3 Grandmaster. Unknown values become Apprentice. */
+var RH_LEVEL_IDS = [
+	"apprentice",
+	"tactician",
+	"grandmaster"
+];
+var redHerringLevel = (raw) => RH_LEVEL_IDS.indexOf(raw) + 1 || 1;
+/** Riddles in a Riddle Me This game; unknown values become 8. */
+var riddleCount = (raw) => pick$2(RIDDLE_COUNTS, raw, 8);
+/** Riddle difficulty; unknown values become The Climb. */
+var riddleLevel = (raw) => pickText(RIDDLE_LEVELS, raw, "climb");
+/** Puzzles in a Think Twice game; unknown values become 8. */
+var thinkCount = (raw) => pick$2(THINK_COUNTS, raw, 8);
+/** Tug of War puzzle limit; unknown values become 15. */
+var tugLimit = (raw) => pick$2(TUG_LIMITS, raw, 15);
+/** Tug of War level; unknown values become Mixed. */
+var tugLevel = (raw) => pickText(TUG_LEVELS, raw, "mixed");
+/** Tug of War puzzle kinds; unknown values become All. */
+var tugKinds = (raw) => pickText(TUG_KINDS, raw, "all");
+/** Clock Clash rounds; unknown values become 3. */
+var clockRounds = (raw) => pick$2(CLOCK_ROUNDS, raw, 3);
+/** Clock Clash seconds per bank; unknown values become 30. */
+var clockBank = (raw) => pick$2(CLOCK_OPTIONS, raw, 30);
+/** Clock Clash pack; unknown values become Mixed. */
+var clockPack = (raw) => pickText(PACK_CHOICES, raw, "mixed");
+/** Words in a Balloon Pop game; unknown values become 3. */
+var hangmanRounds = (raw) => pick$2(HANGMAN_ROUNDS, raw, 3);
+/** Puzzles in a Low Battery match; unknown values become 8. */
+var lbRounds = (raw) => pick$2(LB_ROUNDS, raw, 8);
+/** Low Battery difficulty; unknown values become Medium. */
+var lbLevel = (raw) => pickText(LB_LEVELS, raw, "medium");
+/** Questions in a Grammar & Spelling match; unknown values become 16. */
+var gsCards = (raw) => pick$2(GS_CARDS, raw, 16);
+/** Grammar & Spelling difficulty; unknown values become matched levels. */
+var gsMode = (raw) => pickText(GS_MODES, raw, "matched");
+/** Cards in a Memory Vault match; unknown values become 9. */
+var mvCards = (raw) => pick$2(MV_CARDS_OPT, raw, 9);
+/** Memory Vault study seconds; unknown values become 15. */
+var mvStudy = (raw) => pick$2(MV_STUDY, raw, 15);
+/** Bingo marking; unknown values become automatic. */
+var bingoDaub = (raw) => pickText(DAUBS, raw, "auto");
+/** Bingo winning pattern; unknown values become a line. */
+var bingoPattern = (raw) => pickText(PATTERNS, raw, "line");
+/** Hands to win a Dominoes game; unknown values become 6 (six love). */
+var dominoTarget = (raw) => pick$2(DOMINO_TARGETS, raw, 6);
+function spadesSettings(raw = {}) {
+	return {
+		removed: [
+			"CH",
+			"CD",
+			"HD"
+		].includes(raw.removed ?? "") ? raw.removed : "CH",
+		bagPenalty: raw.bagPenalty === "0" ? 0 : 100,
+		target: raw.target === "300" ? 300 : 500
+	};
+}
+/** Murder Mystery options from the host's setup; unknown cases become a random one. */
+function mysteryOptions(variant, names = []) {
+	return {
+		caseId: CASE_OPTIONS.some((c) => c.id === variant) ? variant : "random",
+		names: names.map((n) => String(n).slice(0, 40))
+	};
+}
+/** Imposter options from the host's setup; unknown values fall back to the defaults. */
+function imposterOptions(variant, settings = {}) {
+	return {
+		pack: PACK_OPTIONS.some((p) => p.id === variant) ? variant : "art",
+		rounds: settings.rounds === "3" ? "3" : "each"
+	};
+}
+// src/games/chess/computer.ts
+var VALUE$1 = {
+	p: 100,
+	n: 320,
+	b: 335,
+	r: 500,
+	q: 900,
+	k: 0
+};
+var MATE = 1e5;
+function ordering(move) {
+	return (move.san.endsWith("#") ? MATE : move.san.endsWith("+") ? 65 : 0) + (move.captured ? 10 * VALUE$1[move.captured] - VALUE$1[move.piece] : 0) + (move.promotion ? VALUE$1[move.promotion] : 0);
+}
+function evaluate$2(game, side) {
+	return game.board().flat().reduce((score, piece, index) => {
+		if (!piece) return score;
+		const file = index % 8;
+		const rank = Math.floor(index / 8);
+		const center = 7 - Math.abs(file - 3.5) - Math.abs(rank - 3.5);
+		const advancement = piece.color === "w" ? 6 - rank : rank - 1;
+		const position = piece.type === "p" ? advancement * 7 + center * 2 : piece.type === "n" || piece.type === "b" ? center * 7 : 0;
+		return score + (piece.color === side ? 1 : -1) * (VALUE$1[piece.type] + position);
+	}, 0);
+}
+function search$2(game, side, remaining, alpha, beta) {
+	if (remaining === 0) return evaluate$2(game, side);
+	const moves = game.moves({ verbose: true }).sort((a, b) => ordering(b) - ordering(a));
+	const ours = game.turn() === side;
+	if (!moves.length) return game.isCheck() ? (ours ? -1 : 1) * (MATE + remaining) : 0;
+	if (game.isInsufficientMaterial() || game.isDrawByFiftyMoves()) return 0;
+	let best = ours ? -1e400 : 1e400;
+	for (const move of moves.slice(0, 10)) {
+		game.move(move);
+		const score = move.san.endsWith("#") ? (ours ? 1 : -1) * (MATE + remaining) : search$2(game, side, remaining - 1, alpha, beta);
+		game.undo();
+		if (ours) {
+			best = Math.max(best, score);
+			alpha = Math.max(alpha, best);
+		} else {
+			best = Math.min(best, score);
+			beta = Math.min(beta, best);
+		}
+		if (alpha >= beta) break;
+	}
+	return best;
+}
+/** Searches legal moves and restores the original board, including its move history. */
+function chooseChessMove(game, level, rng) {
+	const side = game.turn();
+	const depth = level === "expert" ? 3 : level === "challenging" ? 2 : 1;
+	const moves = game.moves({ verbose: true });
+	const mate = moves.find((move) => move.san.endsWith("#"));
+	if (mate) return mate;
+	const scored = moves.map((move) => {
+		game.move(move);
+		const score = search$2(game, side, depth - 1, -1e400, 1e400);
+		game.undo();
+		return {
+			move,
+			score
+		};
+	}).sort((a, b) => b.score - a.score);
+	const best = scored[0];
+	if (!best) return void 0;
+	const candidates = level === "simple" && rng() >= .3 ? scored.slice(0, 10) : scored.filter((entry) => entry.score === best.score);
+	return candidates[Math.floor(rng() * candidates.length)].move;
+}
+// src/games/chess/palette.ts
+/**
+* Eight piece colours. White, Black and Pink are the house three; the other
+* five come from the Kyoto Salon palette (vermilion, ochre gold, heather slate)
+* plus jade and plum, chosen to read on all four boards.
+*/
+var PIECE_COLOURS = [
+	{
+		id: "white",
+		name: "White",
+		fill: "#fbf9f3",
+		edge: "#142b36"
+	},
+	{
+		id: "black",
+		name: "Black",
+		fill: "#16191c",
+		edge: "#f5f1e8"
+	},
+	{
+		id: "pink",
+		name: "Pink",
+		fill: "#e8478b",
+		edge: "#fff4f8"
+	},
+	{
+		id: "gold",
+		name: "Gold",
+		fill: "#e8b84b",
+		edge: "#142b36"
+	},
+	{
+		id: "vermilion",
+		name: "Vermilion",
+		fill: "#e05a47",
+		edge: "#fff4ef"
+	},
+	{
+		id: "heather",
+		name: "Heather",
+		fill: "#8fb0c4",
+		edge: "#142b36"
+	},
+	{
+		id: "jade",
+		name: "Jade",
+		fill: "#2f9e84",
+		edge: "#f5f1e8"
+	},
+	{
+		id: "plum",
+		name: "Plum",
+		fill: "#6a2f6b",
+		edge: "#f5f1e8"
+	}
+];
+var pieceOf = (id) => PIECE_COLOURS.find((x) => x.id === id) ?? PIECE_COLOURS[0];
+var isPieceColour = (id) => PIECE_COLOURS.some((c) => c.id === id);
+/** Relative luminance (0 dark, 1 light) of a piece colour, for the "first mover is lighter" rule. */
+function lightness(id) {
+	const hex = pieceOf(id).fill.replace("#", "");
+	const [r, g, b] = [
+		0,
+		2,
+		4
+	].map((i) => {
+		const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+		return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
+	});
+	return .2126 * r + .7152 * g + .0722 * b;
+}
+// src/games/chess/timeout.ts
+/**
+* Whether `color` still has enough material to checkmate. Under the usual rule,
+* a player whose flag falls only loses if the opponent could still mate; a lone
+* king, or king with one bishop or one knight, cannot, so the game is a draw.
+*/
+function canStillMate(game, color) {
+	const pieces = game.board().flat().filter((p) => p && p.color === color && p.type !== "k");
+	if (pieces.length === 0) return false;
+	if (pieces.length === 1 && (pieces[0].type === "b" || pieces[0].type === "n")) return false;
+	return true;
+}
+/** Seconds a move, a capture and a promotion add in Chess Press. */
+var PRESS_BONUS = {
+	move: 15e3,
+	capture: 3e4,
+	promotion: 45e3
+};
+var other = (seat) => seat === 0 ? 1 : 0;
+var pair = (seat) => seat === 0 ? 0 : 1;
+var sideOf = (state, seat) => seat === state.white ? "w" : "b";
+var positionKey = (fen) => fen.split(" ").slice(0, 4).join(" ");
+/** Whether `seat` may take colour `id` now: not the other's colour, and white stays the lighter. */
+function colourAllowed(state, seat, id) {
+	if (!isPieceColour(id)) return false;
+	const rival = state.colours[other(seat)];
+	if (id === rival) return false;
+	return seat === state.white ? lightness(id) > lightness(rival) : lightness(id) < lightness(rival);
+}
+function createState$21(players, options, _rng, now = 0) {
+	if (players !== 2) throw new Error("Chess needs 2 players");
+	const mode = chessMode(options.mode);
+	const prev = options.previous ?? null;
+	const white = prev ? prev.winner ?? other(prev.white) : 0;
+	let colours = prev && prev.colours.every(isPieceColour) && prev.colours[0] !== prev.colours[1] ? [prev.colours[0], prev.colours[1]] : [white === 0 ? "white" : "black", white === 0 ? "black" : "white"];
+	if (lightness(colours[white]) < lightness(colours[other(white)])) colours = [colours[1], colours[0]];
+	const time = (mode === "press" ? 5 : chessMinutes(options.minutes)) * 6e4;
+	const chess = new Chess();
+	return {
+		mode,
+		fen: chess.fen(),
+		white,
+		colours,
+		balances: [time, time],
+		side: white,
+		since: now,
+		phase: "move",
+		moves: 0,
+		last: null,
+		san: null,
+		bonus: 0,
+		seen: { [positionKey(chess.fen())]: 1 },
+		lone: [0, 0],
+		computers: [options.computers?.[0] === true, options.computers?.[1] === true],
+		result: { kind: "playing" },
+		reason: ""
+	};
+}
+/** What the next game carries over (the room server keeps this between games). */
+function carryOver(state) {
+	return {
+		white: state.white,
+		winner: state.result.kind === "won" ? state.result.winners[0] === 1 ? 1 : 0 : null,
+		colours: state.colours
+	};
+}
+function isChessState(value) {
+	const s = value;
+	return !!s && typeof s.fen === "string" && typeof s.white === "number" && Array.isArray(s.colours) && Array.isArray(s.balances);
+}
+/** Milliseconds `seat` has left as of `now` (it only runs for the seat on the clock). */
+function timeLeftMs(state, seat, now) {
+	if (state.result.kind !== "playing" || seat !== state.side) return Math.max(0, state.balances[seat]);
+	return Math.max(0, state.balances[seat] - Math.max(0, now - state.since));
+}
+function remainingOf(s, ctx) {
+	if (ctx?.remainingMs !== void 0) return Math.max(0, ctx.remainingMs);
+	return timeLeftMs(s, s.side, ctx?.now ?? s.since);
+}
+function setBalance(s, seat, ms) {
+	const b = [s.balances[0], s.balances[1]];
+	b[seat] = ms;
+	return b;
+}
+function flagFall(s, seat) {
+	const winner = other(seat);
+	const mates = canStillMate(new Chess(s.fen), sideOf(s, winner));
+	const result = mates ? {
+		kind: "won",
+		winners: [winner]
+	} : { kind: "draw" };
+	const reason = mates ? "on time" : "Time ran out, but there is not enough material to checkmate.";
+	return {
+		state: {
+			...s,
+			balances: setBalance(s, seat, 0),
+			result,
+			reason
+		},
+		events: [{
+			kind: "flag",
+			seat
+		}]
+	};
+}
+function tapped(s, remaining, now) {
+	return {
+		...s,
+		balances: setBalance(s, s.side, remaining),
+		side: other(s.side),
+		since: now,
+		phase: "move",
+		bonus: 0
+	};
+}
+function drawReason(chess, lone, seen) {
+	if (chess.isStalemate()) return "Stalemate.";
+	if (chess.isInsufficientMaterial()) return "Draw: not enough material to checkmate.";
+	if (seen >= 3) return "Draw by repetition.";
+	if (chess.isDrawByFiftyMoves()) return "Draw by the fifty-move rule.";
+	if (lone >= 20) return `Stalemate: a lone king survived 20 moves.`;
+	return "";
+}
+function applyMove$23(s, who, move, _rng, ctx) {
+	if (s.result.kind !== "playing") throw new Error("game is over");
+	const seat = pair(who);
+	if (move.kind === "colour") {
+		if (s.moves > 0) throw new Error("Colours are locked once play starts.");
+		if (!colourAllowed(s, seat, move.id)) throw new Error("That colour is not available.");
+		const colours = [s.colours[0], s.colours[1]];
+		colours[seat] = move.id;
+		return {
+			state: {
+				...s,
+				colours
+			},
+			events: []
+		};
+	}
+	if (seat !== s.side) throw new Error("Not your turn.");
+	const now = ctx?.now ?? s.since;
+	const remaining = remainingOf(s, ctx);
+	if (remaining <= 0) return flagFall(s, seat);
+	if (move.kind === "tap") {
+		if (s.phase !== "tap") throw new Error("Move first, then tap your clock.");
+		return {
+			state: tapped(s, remaining, now),
+			events: [{
+				kind: "tap",
+				seat
+			}]
+		};
+	}
+	if (s.phase !== "move") throw new Error("Tap your clock first.");
+	const chess = new Chess(s.fen);
+	let played;
+	try {
+		played = chess.move({
+			from: move.from,
+			to: move.to,
+			promotion: move.promotion
+		});
+	} catch {
+		throw new Error("Illegal move.");
+	}
+	const mover = played.color;
+	const bonus = s.mode === "press" ? played.promotion ? PRESS_BONUS.promotion : played.captured ? PRESS_BONUS.capture : PRESS_BONUS.move : 0;
+	const key = positionKey(chess.fen());
+	const seen = {
+		...s.seen,
+		[key]: (s.seen[key] ?? 0) + 1
+	};
+	const alone = chess.board().flat().filter((p) => p && p.color === mover).length === 1;
+	const lone = [s.lone[0], s.lone[1]];
+	lone[seat] = alone ? lone[seat] + 1 : 0;
+	const events = [{
+		kind: "move",
+		seat,
+		san: played.san
+	}];
+	if (played.captured) events.push({
+		kind: "capture",
+		seat,
+		piece: played.captured,
+		enPassant: played.isEnPassant()
+	});
+	if (played.promotion) events.push({
+		kind: "promotion",
+		seat,
+		piece: played.promotion
+	});
+	if (played.isKingsideCastle() || played.isQueensideCastle()) events.push({
+		kind: "castle",
+		seat
+	});
+	let next = {
+		...s,
+		fen: chess.fen(),
+		balances: setBalance(s, seat, remaining + bonus),
+		since: now,
+		phase: "tap",
+		moves: s.moves + 1,
+		last: [played.from, played.to],
+		san: played.san,
+		bonus: bonus / 1e3,
+		seen,
+		lone
+	};
+	if (chess.isCheckmate()) {
+		events.push({
+			kind: "mate",
+			seat
+		});
+		return {
+			state: {
+				...next,
+				result: {
+					kind: "won",
+					winners: [seat]
+				},
+				reason: "by checkmate"
+			},
+			events
+		};
+	}
+	const reason = drawReason(chess, lone[seat], seen[key] ?? 1);
+	if (reason) {
+		events.push({
+			kind: "draw",
+			seat
+		});
+		return {
+			state: {
+				...next,
+				result: { kind: "draw" },
+				reason
+			},
+			events
+		};
+	}
+	if (chess.isCheck()) events.push({
+		kind: "check",
+		seat
+	});
+	if (s.computers[seat]) {
+		next = tapped(next, remaining + bonus, now);
+		events.push({
+			kind: "tap",
+			seat
+		});
+	}
+	return {
+		state: next,
+		events
+	};
+}
+function onTimeout$20(s) {
+	if (s.result.kind !== "playing") return {
+		state: s,
+		events: []
+	};
+	return flagFall(s, s.side);
+}
+function legalMoves$17(s, seat) {
+	if (s.result.kind !== "playing" || seat !== s.side) return [];
+	if (s.phase === "tap") return [{ kind: "tap" }];
+	return new Chess(s.fen).moves({ verbose: true }).map((m) => ({
+		kind: "move",
+		from: m.from,
+		to: m.to,
+		...m.promotion ? { promotion: m.promotion } : {}
+	}));
+}
+function chooseMove$18(s, _seat, level, rng) {
+	if (s.phase === "tap") return { kind: "tap" };
+	const best = chooseChessMove(new Chess(s.fen), level, rng);
+	if (!best) throw new Error("No legal moves.");
+	return {
+		kind: "move",
+		from: best.from,
+		to: best.to,
+		...best.promotion ? { promotion: best.promotion } : {}
+	};
+}
+var chessRules = {
+	id: "chess",
+	minPlayers: 2,
+	maxPlayers: 2,
+	setup: createState$21,
+	currentSeat: (s) => s.result.kind === "playing" ? s.side : null,
+	canMove: (s, seat) => s.result.kind === "playing" && (seat === s.side || s.moves === 0 && (seat === 0 || seat === 1)),
+	legalMoves: legalMoves$17,
 	applyMove: applyMove$23,
 	onTimeout: onTimeout$20,
 	status: (s) => s.result,
+	nextDeadline: (s) => s.result.kind === "playing" ? s.since + s.balances[s.side] : null,
+	computerDelayMs: () => 650,
 	chooseMove: chooseMove$18
 };
 var MILLS = (() => {
@@ -4231,2756 +7428,6 @@ var PUZZLES$2 = [...[
 		"herring": "Boom sounds like a ball. Mothball and lily pad."
 	}
 ], ...MORE_PUZZLES];
-// src/games/clockclash/packIndex.ts
-/**
-* Clock Clash pack ids and names without the cards, so the lobby and setup
-* can list packs without downloading them. tests/options.test.ts keeps this
-* in step with packs.ts and picturePacks.ts.
-*/
-var WORD_IDS = [
-	"phrase",
-	"acronyms",
-	"symbols",
-	"times",
-	"roman",
-	"games",
-	"names",
-	"riddles",
-	"teasers"
-];
-var PICTURE_IDS = [
-	"p-animals",
-	"p-flags",
-	"p-landmarks",
-	"p-food",
-	"p-style",
-	"p-stuff",
-	"p-puzzles"
-];
-var PACK_IDS = [...WORD_IDS, ...PICTURE_IDS];
-var PACK_LABELS = {
-	phrase: "Finish the Phrase",
-	acronyms: "Acronyms",
-	symbols: "Symbols & Units",
-	times: "Times Tables",
-	roman: "Roman Numerals",
-	games: "Playground & Board Games",
-	names: "Famous Names",
-	riddles: "Riddles",
-	teasers: "Brain Teasers",
-	"p-animals": "Animals",
-	"p-flags": "Flags & Symbols",
-	"p-landmarks": "American Landmarks",
-	"p-food": "Food & Sweets",
-	"p-style": "Hair & Style",
-	"p-stuff": "Everyday Things",
-	"p-puzzles": "Picture Puzzles"
-};
-// src/games/mystery/cases.ts
-/** The family, who appear as suspects in every family case. A player with one of these names plays themselves. */
-var FAMILY = [
-	"Rowan",
-	"Imani",
-	"Amara",
-	"Riley",
-	"Malik",
-	"Jules",
-	"Grandma Hazel",
-	"Avery",
-	"Ellis",
-	"Zora",
-	"Miles",
-	"Nico",
-	"Theo"
-];
-var fam = (notes) => FAMILY.map((name) => ({
-	name,
-	note: notes[name]
-}));
-var STORY_CASES = [
-	{
-		id: "cookout",
-		title: "The Family Cookout",
-		tagline: "The grill was hot. The family was hotter.",
-		intro: "The whole family came out for the summer reunion: music in the yard, cards on the table, smoke from the grill. Just after the fireworks, Uncle Reggie — grill master, loan shark, keeper of the secret sauce recipe — was found dead. Nobody has left. Somebody in this family did it.",
-		victim: "Uncle Reggie",
-		victimNote: "Grill master for thirty years. Lent everybody money. Wrote it all down in a little red book that is now missing.",
-		timeOfDeath: "around 9:40 pm, right after the fireworks",
-		found: "Uncle Reggie was found face-down by the cooler, apron still on, tongs still in his hand.",
-		places: [
-			{
-				name: "Grill",
-				look: "Coals still glowing. A tray of half-done ribs nobody wants to touch now.",
-				herrings: ["A burned hot dog bun with one bite out of it.", "An empty bottle of hot sauce, wiped clean of fingerprints — but it was always like that."]
-			},
-			{
-				name: "Spades Table",
-				look: "Cards scattered mid-hand. Somebody was about to win a book.",
-				herrings: ["A scorecard where someone clearly cheated in round two.", "A sticky cup of red punch with lipstick on the rim."]
-			},
-			{
-				name: "Kitchen",
-				look: "Pots everywhere, foil on everything, a fan buzzing in the window.",
-				herrings: ["A pan of mac and cheese with a suspicious crater in the middle.", "A recipe card in Grandma’s handwriting, torn in half."]
-			},
-			{
-				name: "Garage",
-				look: "Folding chairs, a deep freezer, and the smell of motor oil.",
-				herrings: ["An open toolbox with one wrench missing — it has been missing since Easter.", "A cooler full of melted ice and one lonely soda."]
-			},
-			{
-				name: "Front Porch",
-				look: "A swing creaking in the breeze. Mosquito coils burning down.",
-				herrings: ["A pair of sunglasses left on the swing.", "A phone face-down on the step, buzzing with a group chat."]
-			},
-			{
-				name: "Pool",
-				look: "The water is still. A pool noodle floats in a slow circle.",
-				herrings: ["Wet footprints from a kid who was told to stay out of the pool.", "A towel with the price tag still on."]
-			}
-		],
-		personas: fam({
-			Rowan: "Ran the music all day. Owes Reggie for the new speakers.",
-			Imani: "Brought the potato salad. Has wanted the sauce recipe for years.",
-			Amara: "Asked Reggie for a loan last week. Got told no in front of everybody.",
-			Riley: "Lost the grill job to Reggie years ago. Still brings his own tongs.",
-			Malik: "Kept score at the spades table. Swears the scorecard was right.",
-			Jules: "Was in charge of the fireworks. Had a perfect view of the yard.",
-			"Grandma Hazel": "Sees all. Says nothing. Until now.",
-			Avery: "Said grace before the meal. Knows everybody’s business.",
-			Ellis: "Showed up late with a mystery dish nobody asked for.",
-			Zora: "Watched the kids by the pool. Says nobody went near the garage.",
-			Miles: "Reggie caught them sneaking ribs off the grill. Twice.",
-			Nico: "Made the mac and cheese. Somebody dug a crater in it, and Nico wants answers.",
-			Theo: "Fixed the cooler this morning. Knows exactly what was in it."
-		}),
-		weapons: [
-			"cast-iron skillet",
-			"grill tongs",
-			"extension cord",
-			"bag of charcoal",
-			"folding chair",
-			"cooler lid"
-		],
-		motives: [
-			"Reggie’s little red book showed they owed him more than they could ever pay back.",
-			"Reggie was going to give the secret sauce recipe to someone else.",
-			"Reggie knew a family secret and threatened to tell it at dinner.",
-			"Reggie was selling the family house, and they would have lost everything."
-		]
-	},
-	{
-		id: "gallery",
-		title: "Death at the Art Gallery",
-		tagline: "The art was priceless. The collector, less so.",
-		intro: "Opening night at the Ashford Gallery: sparkling cider, a string quartet, and a new painting worth more than the building. During the toast the lights flickered. When they came back on, the collector Victor Lane was dead behind the velvet rope — and the painting was still on the wall. So why did he die?",
-		victim: "Victor Lane",
-		victimNote: "Famous collector. Made artists rich, then ruined them. Carried a ledger of fakes he planned to expose tonight.",
-		timeOfDeath: "around 8:15 pm, during the toast",
-		found: "Victor Lane lay behind the velvet rope, crystal glass shattered beside him, eyes on the painting.",
-		places: [
-			{
-				name: "Main Hall",
-				look: "White walls, one enormous canvas, a velvet rope that is now crooked.",
-				herrings: ["A guest book where someone signed “Picasso”.", "A spilled tray of tiny crab cakes."]
-			},
-			{
-				name: "Sculpture Garden",
-				look: "Lanterns, marble figures, and a fountain with coins in it.",
-				herrings: ["A coin in the fountain from a country that no longer exists.", "A broken statue finger — it broke years ago, the label says so."]
-			},
-			{
-				name: "Artist Studio",
-				look: "Turpentine smell, half-finished canvases, a radio playing jazz.",
-				herrings: ["A sketch of the victim, with devil horns drawn on.", "A paint palette, still wet, in every colour but red."]
-			},
-			{
-				name: "Gift Shop",
-				look: "Postcards, tote bags, and a till left open.",
-				herrings: ["A receipt for forty postcards of the same painting.", "A snow globe of the gallery, cracked."]
-			},
-			{
-				name: "Rooftop Bar",
-				look: "City lights and an abandoned DJ booth.",
-				herrings: ["A business card for a private detective.", "Two glasses, one with ice still melting."]
-			},
-			{
-				name: "Storage Vault",
-				look: "Crates, bubble wrap, and a security camera that was unplugged.",
-				herrings: ["A crate labelled FRAGILE that is completely empty.", "A forged certificate — for a painting nobody here owns."]
-			}
-		],
-		personas: fam({
-			Rowan: "Painted the big canvas on the wall. Victor called it “wallpaper” in the paper.",
-			Imani: "Runs the gallery. Owes Victor more than the building is worth.",
-			Amara: "Art history buff. Has whispered all night that the painting is fake.",
-			Riley: "Working security tonight. Was not at the post during the toast.",
-			Malik: "Victor’s assistant for one week. Already knows where the secrets are filed.",
-			Jules: "Rival collector. Victor outbid them three times this year.",
-			"Grandma Hazel": "Bought a painting from Victor in 1975. It turned out to be a fake.",
-			Avery: "Writes the reviews that make or break careers. Brought a notebook.",
-			Ellis: "Young painter. Victor bought their first piece, then sold it cheap just to embarrass them.",
-			Zora: "Ran the gift shop till. It came up short tonight.",
-			Miles: "DJ at the rooftop bar. Left the booth right before the toast.",
-			Nico: "Catered the opening. Victor sent the crab cakes back.",
-			Theo: "Moved crates in the storage vault all afternoon. The camera down there was unplugged."
-		}),
-		weapons: [
-			"marble bust",
-			"poisoned punch",
-			"palette knife",
-			"picture wire",
-			"bronze award",
-			"heavy frame"
-		],
-		motives: [
-			"Victor’s ledger proved they had sold a forgery.",
-			"Victor was about to ruin their career in tomorrow’s paper.",
-			"Victor had cut them out of a fortune in his will.",
-			"Victor was blackmailing them over an old scandal."
-		]
-	},
-	{
-		id: "lounge",
-		title: "Blackout at the Sullivan Lounge",
-		tagline: "The band played on. One guest didn’t.",
-		intro: "Friday night at the Sullivan Lounge: candles, a smoky trumpet, and a packed room. At the end of the second set the power cut out for ninety seconds. When the lights came back, club owner Lionel “Sugar” Banks was slumped at his own corner table. The doors were locked. The killer is still in the room.",
-		victim: "Sugar Banks",
-		victimNote: "Owned the club for twenty years. Sold it secretly last week. Told no one — or so he thought.",
-		timeOfDeath: "around 11:30 pm, during the blackout",
-		found: "Sugar Banks was slumped at his corner table, a cup of coffee still warm beside him.",
-		places: [
-			{
-				name: "Stage",
-				look: "Instruments abandoned mid-song. A spotlight stuck on an empty mic.",
-				herrings: ["A set list with one song crossed out three times.", "A trumpet mute with gum stuck inside."]
-			},
-			{
-				name: "Bar",
-				look: "Rows of bottles, a register drawer hanging open.",
-				herrings: ["A paper napkin with a phone number and a heart.", "A tip jar that is suddenly very full."]
-			},
-			{
-				name: "Dressing Room",
-				look: "Mirror lights, sequins, flowers from an admirer.",
-				herrings: ["A bouquet with no card, just a pressed petal.", "Stage makeup in a shade nobody here wears."]
-			},
-			{
-				name: "Back Office",
-				look: "A safe, a ledger, and a photo of Sugar with a famous singer.",
-				herrings: ["A bill from the electric company, three months overdue.", "A framed gold record — the frame is real, the record is not."]
-			},
-			{
-				name: "Coat Check",
-				look: "Racks of coats, a bell, and a ticket book.",
-				herrings: ["A coat with a pocket full of sunflower seeds.", "A lost umbrella with initials that match no one."]
-			},
-			{
-				name: "Alley Door",
-				look: "Rain, a flickering bulb, and a fire exit propped open with a brick.",
-				herrings: ["Gum wrappers — dozens, from many nights.", "A cat that refuses to explain itself."]
-			}
-		],
-		personas: fam({
-			Rowan: "Trumpet player. Sugar fired them tonight, then hired them back an hour later.",
-			Imani: "Headline singer. The contract ends Sunday.",
-			Amara: "Works coat check. Hears every whisper in the room.",
-			Riley: "Regular at the corner table. Retired cop, still carries a notebook.",
-			Malik: "Head waiter. The register is short, and Malik knows it.",
-			Jules: "Sound tech. Was standing by the fuse box when the lights died.",
-			"Grandma Hazel": "Danced here the night it opened. Says Sugar never deserved the place.",
-			Avery: "The quiet buyer who signed the papers last week.",
-			Ellis: "Piano player. Swears they never stopped playing in the dark.",
-			Zora: "Took photos all night. The camera roll stops right before the blackout.",
-			Miles: "Busser. Cleared Sugar’s table five minutes before the blackout.",
-			Nico: "Cooks in the back kitchen. Sugar owed three weeks of pay.",
-			Theo: "Sugar’s oldest friend. Always thought the club would go to Theo one day."
-		}),
-		weapons: [
-			"candlestick lamp",
-			"microphone cord",
-			"sparkling cider bottle",
-			"letter opener",
-			"pool cue",
-			"brass ashtray"
-		],
-		motives: [
-			"Sugar had sold the club out from under them.",
-			"Sugar found out they had been stealing from the register for years.",
-			"Sugar was about to reveal who really wrote the club’s biggest hit.",
-			"Sugar had changed his will that very morning."
-		]
-	}
-];
-var CASES = [...[
-	{
-		id: "lodge",
-		title: "Snowed In at Pine Ridge Lodge",
-		tagline: "No roads out. No phone signal. One less guest by morning.",
-		intro: "The family rented a cabin lodge for the holidays. Then the blizzard hit: roads closed, power flickering, fire roaring. At midnight the lodge owner, Mr. Halvorsen, was found frozen stiff on the back deck — and the snow outside shows no footprints leaving. Whoever did it is still inside, warming their hands by the fire.",
-		victim: "Mr. Halvorsen",
-		victimNote: "Grumpy lodge owner. Charged for everything, even the firewood. Kept a lockbox nobody was allowed to touch.",
-		timeOfDeath: "around midnight, when the lights went out",
-		found: "Mr. Halvorsen was found on the deck, a mug of cocoa frozen solid in his hand.",
-		places: [
-			{
-				name: "Fireplace Lounge",
-				look: "A crackling fire, antlers on the wall, a half-finished puzzle on the rug.",
-				herrings: ["A puzzle piece hidden under the couch cushion — someone was cheating.", "A marshmallow, burnt to charcoal, still on the stick."]
-			},
-			{
-				name: "Hot Tub",
-				look: "Steam rising into the snow. The bubbles are still on.",
-				herrings: ["A rubber duck wearing tiny sunglasses.", "A towel frozen into the shape of a chair."]
-			},
-			{
-				name: "Ski Room",
-				look: "Skis, poles and a wall of wet boots dripping on the mat.",
-				herrings: ["A ski pass from a resort three states away.", "A single mitten with a hole in the thumb."]
-			},
-			{
-				name: "Kitchen",
-				look: "A pot of chili, a stack of bowls, and a fridge humming loud.",
-				herrings: ["A bag of cocoa powder with a hole chewed in it.", "A burnt grilled cheese hidden in the trash."]
-			},
-			{
-				name: "Loft Bunks",
-				look: "Bunk beds, sleeping bags, a flashlight left on.",
-				herrings: ["A diary that just says “It’s too cold” forty times.", "A phone charger plugged into nothing."]
-			},
-			{
-				name: "Back Deck",
-				look: "Snow piled high, wind howling, a frozen grill under a tarp.",
-				herrings: ["A snowman with a carrot nose and a suspicious smile.", "Icicles snapped off the railing — the wind did that."]
-			}
-		],
-		personas: fam({
-			Rowan: "Booked the lodge. Argued with Halvorsen about the deposit.",
-			Imani: "Claims she was in the hot tub the whole time. Her hair says otherwise.",
-			Amara: "Saw Halvorsen open the lockbox earlier. Hasn’t said a word about it.",
-			Riley: "Volunteered to get more firewood — and was gone a long time.",
-			Malik: "Found the lodge’s Wi-Fi password taped inside the owner’s office.",
-			Jules: "First one awake, last one asleep. Notices everything.",
-			"Grandma Hazel": "Knew Halvorsen from back in the day. Won’t say how.",
-			Avery: "Planned the trip schedule down to the minute. Midnight wasn’t on it.",
-			Ellis: "Fixed the fuse box when the power first went out. Knows where every switch is.",
-			Zora: "Was building a snow fort by the deck before the storm got bad.",
-			Miles: "Lost a card game to Halvorsen. Paid for it in firewood duty.",
-			Nico: "Cooked the chili. Halvorsen said it needed salt. Big mistake.",
-			Theo: "Took the last hot shower. Nobody has forgiven him."
-		}),
-		weapons: [
-			"icicle",
-			"fire poker",
-			"snow shovel",
-			"frozen fish",
-			"ski pole",
-			"cast-iron kettle"
-		],
-		motives: [
-			"Halvorsen’s lockbox held the deed to land that belonged to their family.",
-			"Halvorsen threatened to keep everyone’s deposit and call the police over a broken window.",
-			"Halvorsen knew they had been sneaking out of the lodge every night.",
-			"Halvorsen was planning to sell the lodge — the place where they proposed."
-		]
-	},
-	{
-		id: "wedding",
-		title: "Something Borrowed, Someone Dead",
-		tagline: "Dearly beloved, we are gathered here to find a killer.",
-		intro: "The wedding was perfect — until the cake. Right after the first dance, the wedding planner, Clarence Vane, was found behind the dessert table, face-down in the second tier. The DJ is still playing. The guests are still dancing. And somewhere in the electric slide line, a killer is keeping perfect time.",
-		victim: "Clarence Vane",
-		victimNote: "Bossy wedding planner. Had a clipboard, a headset and a secret list of every guest’s embarrassing stories.",
-		timeOfDeath: "around 9:15 pm, during the cake cutting",
-		found: "Clarence Vane was found face-down in the second tier of the cake, headset still on.",
-		places: [
-			{
-				name: "Dance Floor",
-				look: "Disco lights, a crowd mid-slide, and a DJ who won’t stop.",
-				herrings: ["A heel snapped clean off a shoe.", "A glow stick, still glowing, stuck to the ceiling."]
-			},
-			{
-				name: "Dessert Table",
-				look: "A ruined cake, a chocolate fountain, and nobody standing near it now.",
-				herrings: ["A fork with frosting from the top tier — someone sneaked a taste.", "A cupcake with one candle, never lit."]
-			},
-			{
-				name: "Photo Booth",
-				look: "Props everywhere: giant glasses, feather boas, a cardboard crown.",
-				herrings: ["A photo strip of four people making the same face.", "A rubber chicken prop. Why is there a rubber chicken?"]
-			},
-			{
-				name: "Bridal Suite",
-				look: "Garment bags, a mirror covered in sticky notes, flowers everywhere.",
-				herrings: ["A spare veil with a coffee stain.", "A note: “DO NOT let Uncle sing.”"]
-			},
-			{
-				name: "Parking Lot",
-				look: "Tin cans tied to a car, “Just Married” written in shaving cream.",
-				herrings: ["A shaving cream can, completely empty.", "A car alarm that has been going off since 8 pm."]
-			},
-			{
-				name: "Kitchen",
-				look: "Caterers rushing, plates stacked high, a sink full of punch glasses.",
-				herrings: ["A tray of shrimp that has definitely been out too long.", "A chef’s hat with a name stitched inside — the chef is on break."]
-			}
-		],
-		personas: fam({
-			Rowan: "Best man. Had the rings. Lost the rings. Found the rings.",
-			Imani: "Maid of honour. Clarence took her microphone during the toast.",
-			Amara: "In charge of the guest book. Says half the names in it are fake.",
-			Riley: "Brought his own playlist. Clarence said no. Twice.",
-			Malik: "Caught the bouquet. Looked terrified about it.",
-			Jules: "Ring bearer energy. Everywhere at once, all night.",
-			"Grandma Hazel": "Sat front row. Saw everything. Approved of almost nothing.",
-			Avery: "Gave the toast. Clarence cut it off at minute nine.",
-			Ellis: "Ushered the guests. Seated Clarence right next to the speakers.",
-			Zora: "Flower girl duties. Has petals in places petals shouldn’t be.",
-			Miles: "Ran the photos. Has a picture of everyone — except at 9:15.",
-			Nico: "Did everyone’s hair. Clarence said the bride’s was “fine”.",
-			Theo: "Showed up in a white suit. To a wedding. Clarence had words."
-		}),
-		weapons: [
-			"cake knife",
-			"sparkling cider bottle",
-			"flower vase",
-			"microphone stand",
-			"garter belt",
-			"heavy centerpiece"
-		],
-		motives: [
-			"Clarence was about to read their most embarrassing story out loud at the reception.",
-			"Clarence had overcharged the family thousands of dollars and they found the receipts.",
-			"Clarence tried to stop the wedding — and nearly succeeded.",
-			"Clarence knew who really lost the rings, and was going to tell."
-		]
-	},
-	{
-		id: "videoshoot",
-		title: "Cut! Murder on the Music Video Set",
-		tagline: "Lights. Camera. Homicide.",
-		intro: "The family landed cameo roles in a music video for a rising star. Smoke machines, a vintage car, an entire crew. Between takes, the director, Jax Monroe, was found slumped in his folding chair, megaphone at his feet. The cameras were rolling — but somebody switched them off for exactly two minutes.",
-		victim: "Jax Monroe",
-		victimNote: "Hotshot director. Yelled “again!” forty times a day. Owned the only copy of the footage everyone wanted.",
-		timeOfDeath: "around 3:00 pm, during the lunch break",
-		found: "Jax Monroe was found slumped in his director’s chair, megaphone at his feet.",
-		places: [
-			{
-				name: "Main Stage",
-				look: "A vintage car under bright lights, smoke drifting across the floor.",
-				herrings: ["A tub of glitter, spilled in a perfect circle.", "A cardboard cutout of the singer, knocked over."]
-			},
-			{
-				name: "Makeup Trailer",
-				look: "Mirrors ringed with bulbs, wigs on stands, a curling iron still hot.",
-				herrings: ["A wig with a twig stuck in it.", "A lipstick worn down to nothing."]
-			},
-			{
-				name: "Wardrobe Rack",
-				look: "Racks of sequins, leather jackets and one very large hat.",
-				herrings: ["A jacket with a phone number written inside the collar.", "A sock. Just one. Glittery."]
-			},
-			{
-				name: "Catering Tent",
-				look: "Trays of wraps, a coffee urn, and a sign saying CAST FIRST.",
-				herrings: ["A coffee cup with someone’s name spelled four different ways.", "A plate of wings with only the flats eaten."]
-			},
-			{
-				name: "Control Booth",
-				look: "Monitors, cables, a soundboard blinking red.",
-				herrings: ["A sticky note with a password crossed out.", "An energy drink can, still cold, nobody claims."]
-			},
-			{
-				name: "Back Lot",
-				look: "Generators humming, a golf cart, and a fence with a gap in it.",
-				herrings: ["Golf cart tyre tracks in a big lazy loop.", "A security badge for a totally different movie."]
-			}
-		],
-		personas: fam({
-			Rowan: "Background dancer. Jax cut his best move from the final edit.",
-			Imani: "Stylist for the day. Jax called her outfit choices “a crime”.",
-			Amara: "Ran the clapboard. Knows exactly who was where on every take.",
-			Riley: "Drove the vintage car. Scratched it. Jax noticed.",
-			Malik: "Wanted a speaking line. Didn’t get one.",
-			Jules: "Kept wandering into the shot. Jax had him banned from set.",
-			"Grandma Hazel": "Brought her own folding chair. Sat in Jax’s by “accident”.",
-			Avery: "Executive producer, technically. Paid for the shoot and wanted the final cut.",
-			Ellis: "Ran the smoke machine. The smoke was thickest right at 3:00.",
-			Zora: "Choreographed the dance. Jax changed it twelve times.",
-			Miles: "Filmed behind-the-scenes on his phone. The battery died at the worst moment.",
-			Nico: "Did makeup. Jax made her redo his eyebrows four times.",
-			Theo: "Did the lunch run. Came back with the wrong order and a strange story."
-		}),
-		weapons: [
-			"boom microphone",
-			"sandbag",
-			"curling iron",
-			"clapboard",
-			"light stand",
-			"trophy prop"
-		],
-		motives: [
-			"Jax’s footage showed them doing something they swore never happened.",
-			"Jax was cutting them out of the video entirely.",
-			"Jax owed them money from a gig years ago and laughed about it.",
-			"Jax was going to post their blooper reel online."
-		]
-	},
-	{
-		id: "cruise",
-		title: "Overboard on the Family Cruise",
-		tagline: "All-you-can-eat buffet. All-you-can-suspect family.",
-		intro: "Seven days in the Caribbean, all inclusive. Night four: island night on the top deck, steel drums and limbo. At the stroke of eleven, the ship’s entertainment director, Captain Fun (real name: Gerald), was found tangled in the limbo pole. The ship is in the middle of the ocean. Nobody can leave — and the killer knows it.",
-		victim: "Gerald “Captain Fun”",
-		victimNote: "Entertainment director. Ran every game with a whistle. Had been quietly cheating the trivia night so his favourites won.",
-		timeOfDeath: "around 11:00 pm, during limbo night",
-		found: "Captain Fun was found tangled in the limbo pole, whistle still around his neck.",
-		places: [
-			{
-				name: "Pool Deck",
-				look: "Lounge chairs, steel drums, and a limbo pole lying in the water.",
-				herrings: ["A coconut cup with a tiny umbrella, still full.", "A flip-flop floating in circles in the pool."]
-			},
-			{
-				name: "Buffet",
-				look: "A dessert station, an ice sculpture of a dolphin, and a lot of crab legs.",
-				herrings: ["A plate piled with eleven crab legs, abandoned.", "The ice dolphin is missing its nose — it melted, the chef says."]
-			},
-			{
-				name: "Arcade",
-				look: "Arcade machines ringing, a prize counter, and a token on the carpet.",
-				herrings: ["A golden arcade token worth more than the whole trip.", "A lucky rabbit’s foot keychain, not so lucky now."]
-			},
-			{
-				name: "Cabin Hallway",
-				look: "Long, narrow, identical doors, room service trays stacked outside.",
-				herrings: ["A “Do Not Disturb” sign hung upside down.", "A room service order for nine desserts and no meal."]
-			},
-			{
-				name: "Karaoke Lounge",
-				look: "Neon lights, a tiny stage, and a microphone still warm.",
-				herrings: ["A song request slip: “Anything but this song again”.", "A tambourine with a dent in it from enthusiasm."]
-			},
-			{
-				name: "Lifeboat Station",
-				look: "Orange vests, a dark corner, and the sound of waves below.",
-				herrings: ["A life vest with a name tag from a different ship.", "Binoculars pointed at a passing island."]
-			}
-		],
-		personas: fam({
-			Rowan: "Won the limbo contest two nights running. Lost tonight. Took it hard.",
-			Imani: "Spa day every day. Says she never left the spa. The spa closes at nine.",
-			Amara: "Booked the trip for everyone. Found an extra charge on the bill.",
-			Riley: "Challenged Captain Fun to trivia. Lost to a question that was wrong.",
-			Malik: "Has been to the arcade every night. Top score, he says.",
-			Jules: "Made friends with the whole crew in two days. Knows the ship’s secrets.",
-			"Grandma Hazel": "Brought her own seasoning to the buffet. The chef took it personally.",
-			Avery: "Planned every shore excursion. Captain Fun cancelled his favourite.",
-			Ellis: "Signed up for the talent show. Captain Fun gave his slot away.",
-			Zora: "Her cabin is right by the lifeboat station. She heard something.",
-			Miles: "Won the belly-flop contest. The prize never showed up.",
-			Nico: "Captain Fun dragged her into the dance-off without asking.",
-			Theo: "Fell asleep by the pool on day one. The sunburn makes him easy to spot."
-		}),
-		weapons: [
-			"limbo pole",
-			"life preserver",
-			"conga drum",
-			"anchor paperweight",
-			"frozen lobster",
-			"crystal glass"
-		],
-		motives: [
-			"Captain Fun rigged trivia night and cost them the grand prize.",
-			"Captain Fun saw them doing something at the arcade they would rather keep quiet.",
-			"Captain Fun was about to have them kicked off the ship at the next port.",
-			"Captain Fun found out they had sneaked a stowaway on board."
-		]
-	},
-	{
-		id: "gameshow",
-		title: "Final Round: Murder on Family Feast",
-		tagline: "Survey says… somebody did it.",
-		intro: "The family made it onto Family Feast, the hottest game show on TV. Bright lights, a live audience, a $50,000 grand prize. During the commercial break before the final round, host Chip Diamond — perfect teeth, terrible jokes — was found slumped behind the prize wheel. The cameras come back on in five minutes. Find the killer before the show goes live.",
-		victim: "Chip Diamond",
-		victimNote: "Game show host for twenty years. Charming on camera, cruel off it. Kept the answer cards in his jacket pocket — and they are missing.",
-		timeOfDeath: "around 7:45 pm, during the commercial break",
-		found: "Chip Diamond was found slumped behind the prize wheel, still holding his cue cards.",
-		places: [
-			{
-				name: "Main Stage",
-				look: "Podiums, a giant scoreboard, and the prize wheel still spinning slowly.",
-				herrings: ["A buzzer that sticks every time you press it.", "Confetti from the last show, swept into a corner."]
-			},
-			{
-				name: "Green Room",
-				look: "A couch, a mirror, and a snack table that has been completely raided.",
-				herrings: ["An empty bag of hot chips and orange fingerprints on the remote.", "A contestant badge for a family from last season."]
-			},
-			{
-				name: "Control Room",
-				look: "Rows of screens, a countdown clock, and a producer’s cold coffee.",
-				herrings: ["A script with every joke crossed out in red pen.", "A sticky note: “Do NOT let Chip ad-lib.”"]
-			},
-			{
-				name: "Prize Vault",
-				look: "A cage of prizes: a jet ski, a fridge, and a giant novelty cheque.",
-				herrings: ["A jet ski key on a floating keychain.", "A blender still in its box with a dent in the corner."]
-			},
-			{
-				name: "Makeup Room",
-				look: "Powder, hairspray, and a chair with CHIP stitched on the back.",
-				herrings: ["A tub of teeth-whitening strips, nearly empty.", "A toupee on a stand. Whose? Nobody will say."]
-			},
-			{
-				name: "Audience Seats",
-				look: "Three hundred empty chairs and an APPLAUSE sign flickering.",
-				herrings: ["A homemade sign: “WE LOVE YOU CHIP” with the CHIP scribbled out.", "A lost phone playing the show’s theme song on repeat."]
-			}
-		],
-		personas: fam({
-			Rowan: "Team captain. Chip mocked his answer on live TV.",
-			Imani: "Buzzed in early three times. Chip docked the points every time.",
-			Amara: "Walked past the answer cards in the green room. Says she didn’t look.",
-			Riley: "Spun the prize wheel so hard it came off its hinge.",
-			Malik: "Kept the family’s score. Thinks the scoreboard was rigged.",
-			Jules: "Took the backstage tour twice. Knows every hallway.",
-			"Grandma Hazel": "Shouted every answer before the contestants could. Chip did not like it.",
-			Avery: "Read the prize contract. Found a clause that cancels the prize if the host “is unavailable”.",
-			Ellis: "Sat in the audience to cheer. Left his seat during the break.",
-			Zora: "Was promised a walk-on. Chip forgot her name on air.",
-			Miles: "Filmed everything for the family group chat — except the break.",
-			Nico: "Designed the team’s matching outfits. Chip called them “loud”.",
-			Theo: "Ate all the green room snacks. Chip banned him from the green room."
-		}),
-		weapons: [
-			"golden buzzer",
-			"host trophy",
-			"prize wheel peg",
-			"stage spotlight",
-			"novelty cheque",
-			"microphone"
-		],
-		motives: [
-			"Chip was rigging the final round so another family would win.",
-			"Chip was about to disqualify them for seeing the answers.",
-			"Chip had their worst blooper and planned to play it on air.",
-			"Chip owed them money from a loan he swore he never took."
-		]
-	},
-	{
-		id: "dits",
-		title: "Last Call at Dit’s Restaurant & Grill",
-		tagline: "Short ribs on the stove. A body in the walk-in.",
-		intro: "Saturday night at Dit’s Restaurant & Grill: a full house, barbecue smoke rolling off the grill, and the family’s long table booked for a birthday dinner. Just before the cake came out, the restaurant’s new investor, Mr. Bartholomew Crane, was found locked in the walk-in freezer. The front door was bolted for the private party. Whoever did it is still sitting at the table.",
-		victim: "Mr. Crane",
-		victimNote: "Bought half of Dit’s last month. Wanted to change the recipes, shrink the portions and raise the prices.",
-		timeOfDeath: "around 9:15 pm, just before the birthday cake",
-		found: "Mr. Crane was found in the walk-in freezer, a clipboard of new menu prices frozen to his glove.",
-		places: [
-			{
-				name: "Dining Room",
-				look: "Long tables pushed together, balloons, and a birthday banner hanging a little crooked.",
-				herrings: ["A birthday card signed by everyone except one person.", "A napkin folded into a swan, then crushed flat."]
-			},
-			{
-				name: "Grill Line",
-				look: "Barbecue chicken smoking, flames jumping, a ticket rail full of orders.",
-				herrings: ["A burnt corn muffin with one bite out of it.", "A bottle of scotch bonnet sauce with the cap missing."]
-			},
-			{
-				name: "Walk-in Freezer",
-				look: "Frosted shelves, boxes of meat, and a latch that sticks if you slam it.",
-				herrings: ["A tub of butter pecan ice cream with a spoon still in it.", "A frozen work glove that belongs to the kitchen staff."]
-			},
-			{
-				name: "Bar",
-				look: "Sweet tea on tap and a TV replaying the game highlights.",
-				herrings: ["A bar tab left open under a fake name.", "A lime wedge squeezed completely dry."]
-			},
-			{
-				name: "Back Office",
-				look: "A desk buried in receipts and a photo from the restaurant’s opening day.",
-				herrings: ["A letter from the health inspector — the restaurant passed.", "The first dollar the restaurant ever made, framed on the wall."]
-			},
-			{
-				name: "Patio",
-				look: "String lights, dominoes slapping the table, and old soul on the speaker.",
-				herrings: ["A domino game stopped on a double six.", "Sunglasses left on a chair — at night."]
-			}
-		],
-		personas: fam({
-			Rowan: "Booked the private party. Got into it with Crane over the bill.",
-			Imani: "Guest of honor. Crane cut the cake order in half.",
-			Amara: "Waited tables here for years. Crane wanted to cut the staff.",
-			Riley: "Runs the grill. Crane wanted to change the barbecue sauce recipe.",
-			Malik: "Keeps the books at Dit’s. Found numbers in Crane’s papers that don’t add up.",
-			Jules: "Won every domino game on the patio. Had a clear view of the back door.",
-			"Grandma Hazel": "Gave Dit’s the original short rib recipe. Crane wanted it off the menu.",
-			Avery: "Gave a toast before dinner. Disappeared right after.",
-			Ellis: "Brought a cooler of their own drinks. Crane made them leave it outside.",
-			Zora: "Decorated the dining room. Swears someone moved the balloons.",
-			Miles: "Was sent to the walk-in for ice. Says the latch was already stuck.",
-			Nico: "Baked the birthday cake at home. Crane said it tasted store-bought.",
-			Theo: "Fixed the freezer door last week. Knows exactly how the latch sticks."
-		}),
-		weapons: [
-			"cast-iron stockpot",
-			"meat cleaver",
-			"rolling pin",
-			"bottle of syrup",
-			"frozen leg of lamb",
-			"box of dominoes"
-		],
-		motives: [
-			"Crane was going to fire the whole staff and close Dit’s for a remodel.",
-			"Crane found out they had been taking food home without paying.",
-			"Crane was going to sell the family short rib recipe to a restaurant chain.",
-			"Crane had proof they still owed him money from an old loan."
-		]
-	},
-	{
-		id: "bank",
-		title: "Heist Night at Island Bank",
-		tagline: "The vault was locked. The manager wasn’t so lucky.",
-		intro: "The family was invited to an after-hours gala in the grand hall of Island Bank downtown. Halfway through the speeches the alarms blared and the lights went red. When the guards got the doors open again, vault manager Mr. Augustus Pryce was dead beside the vault — and one gold bar was gone. The building went into lockdown. Nobody has left.",
-		victim: "Mr. Pryce",
-		victimNote: "Ran the vault for twenty years. Knew every combination. Kept a black notebook of everybody’s debts.",
-		timeOfDeath: "around 10:00 pm, when the alarms went off",
-		found: "Mr. Pryce lay beside the open vault door, one gold coin clutched in his fist.",
-		places: [
-			{
-				name: "Grand Hall",
-				look: "Marble floors, a chandelier, and rows of chairs facing an empty podium.",
-				herrings: ["A speech with the last page missing.", "A crystal glass with a tiny flag pin dropped inside."]
-			},
-			{
-				name: "Vault",
-				look: "A steel door a foot thick and safety deposit boxes floor to ceiling.",
-				herrings: ["A deposit box full of old coins from 1969.", "A gold bar wrapper — it’s chocolate."]
-			},
-			{
-				name: "Money Museum",
-				look: "Glass cases of old banknotes and coins, and a display about the bank’s first dollar.",
-				herrings: ["A fingerprint smudge on a display case — from a school trip this morning.", "A museum brochure folded into a paper airplane."]
-			},
-			{
-				name: "Security Room",
-				look: "A wall of screens, half of them showing nothing but static.",
-				herrings: ["A guard’s crossword, finished in pen.", "A cold cup of black coffee."]
-			},
-			{
-				name: "Teller Windows",
-				look: "A long counter, pens on chains, and a “Next customer, please” sign.",
-				herrings: ["A deposit slip with a phone number on the back.", "A pen that isn’t chained to anything."]
-			},
-			{
-				name: "Rooftop Terrace",
-				look: "City lights, a cool breeze, and the harbour far below.",
-				herrings: ["Sunflower seed shells on the railing, hours old.", "A dropped earring shaped like a hummingbird."]
-			}
-		],
-		personas: fam({
-			Rowan: "Got an invitation to the gala. Nobody knows how.",
-			Imani: "Opened a safety deposit box this afternoon. Won’t say what’s inside.",
-			Amara: "Took the vault tour and asked a lot of questions about the locks.",
-			Riley: "Retired bank guard. Still knows the shift change by heart.",
-			Malik: "Accountant. Spotted something wrong in Pryce’s ledger last month.",
-			Jules: "Was on the rooftop when the alarms went off. Alone.",
-			"Grandma Hazel": "Has banked here for fifty years. Pryce once lost her savings book.",
-			Avery: "Gave a speech at the gala. Pryce heckled from the front row.",
-			Ellis: "Fixed the security cameras last week. Half of them are static tonight.",
-			Zora: "Spent the whole night in the money museum. Knows every coin by heart.",
-			Miles: "Asked Pryce for a summer job. Got laughed at.",
-			Nico: "Catered the gala. Pryce complained about the patties.",
-			Theo: "Owes Pryce money. It’s in the black notebook — and the notebook is missing."
-		}),
-		weapons: [
-			"gold bar",
-			"bag of coins",
-			"velvet rope",
-			"letter opener",
-			"marble paperweight",
-			"heavy ledger"
-		],
-		motives: [
-			"Pryce’s black notebook showed exactly how much they owed.",
-			"Pryce caught them trying to open a deposit box that wasn’t theirs.",
-			"Pryce was about to report a mistake that would cost them their job.",
-			"Pryce knew the real story of where the family money came from."
-		]
-	}
-], ...STORY_CASES];
-/** Physical traits every suspect has, in public. The killer’s traits leave evidence. */
-var TRAIT_CATS = [
-	{
-		id: "shoes",
-		label: "Shoes",
-		values: [
-			"boots",
-			"sneakers",
-			"dress shoes",
-			"sandals"
-		]
-	},
-	{
-		id: "extra",
-		label: "Wearing",
-		values: [
-			"glasses",
-			"a hat",
-			"a watch",
-			"a gold chain"
-		]
-	},
-	{
-		id: "hand",
-		label: "Hand",
-		values: ["left-handed", "right-handed"]
-	}
-];
-/** Two wordings for each trait clue, so repeated clues read differently. */
-var TRAIT_CLUES = {
-	boots: ["Heavy boot prints at the {place}, heading for the door.", "A clump of mud from a boot tread, still wet, by the {place}."],
-	sneakers: ["A sneaker scuff on the {place} floor — someone left in a hurry.", "A sneaker lace, snapped, caught on a nail at the {place}."],
-	"dress shoes": ["A hard-soled dress-shoe print, sharp and clean, at the {place}.", "A shoe-shine smear on the {place} floorboards."],
-	sandals: ["A sandal strap, torn off, left at the {place}.", "Bare toe prints next to a sandal sole at the {place}."],
-	glasses: ["A cracked lens from a pair of glasses at the {place}.", "A tiny glasses screw on the {place} floor."],
-	"a hat": ["A hat lying upside down at the {place}, brim bent.", "Hat-band fibres snagged on a hook at the {place}."],
-	"a watch": ["A broken watch strap — not the victim’s — at the {place}.", "A watch face, stopped at the time of death, at the {place}."],
-	"a gold chain": ["A gold chain link caught on the victim’s sleeve — found at the {place}.", "A gold clasp, freshly snapped, at the {place}."],
-	"left-handed": ["A note at the {place} written by a left hand — the ink smeared to the right.", "The bruise pattern found at the {place} shows a left-handed blow."],
-	"right-handed": ["A note at the {place} written by a right hand, slanting hard.", "The bruise pattern found at the {place} shows a right-handed blow."]
-};
-/** Personas for seats: a player whose name matches a suspect plays that suspect; the rest are dealt from what is left. */
-function matchPersonas(file, names, deal) {
-	const norm = (x) => x.toLowerCase().replace(/[^a-z]+/g, " ").trim();
-	const taken = /* @__PURE__ */ new Set();
-	const out = names.map((n) => {
-		const nm = norm(n);
-		if (!nm) return null;
-		const i = file.personas.findIndex((p, k) => !taken.has(k) && (norm(p.name) === nm || norm(p.name).split(" ").includes(nm)));
-		if (i < 0) return null;
-		taken.add(i);
-		return i;
-	});
-	const rest = deal.filter((k) => !taken.has(k));
-	return out.map((v) => v ?? rest.shift());
-}
-function caseById(id) {
-	return CASES.find((c) => c.id === id) ?? CASES[0];
-}
-var CASE_OPTIONS = [{
-	id: "random",
-	label: "Surprise me",
-	hint: "A random case file."
-}, ...CASES.map((c) => ({
-	id: c.id,
-	label: c.title,
-	hint: c.tagline
-}))];
-// src/games/sketch/extraPrompts.ts
-/** Additional draw-and-guess prompts by pack. Imposter keeps its own existing word bank. */
-var EXTRA_SKETCH_WORDS = {
-	everyday: [
-		"alligator",
-		"alpaca",
-		"armadillo",
-		"barn",
-		"beaver",
-		"bluebird",
-		"bulldog",
-		"camel",
-		"capybara",
-		"caterpillar",
-		"chameleon",
-		"cheetah",
-		"chicken",
-		"chipmunk",
-		"clam",
-		"cobra",
-		"coral reef",
-		"dalmatian",
-		"deer",
-		"dolphin",
-		"donkey",
-		"dragon",
-		"dragonfly",
-		"eagle",
-		"falcon",
-		"flamingo",
-		"fox",
-		"garden gnome",
-		"gecko",
-		"goldfish",
-		"gorilla",
-		"grasshopper",
-		"hamster",
-		"hedgehog",
-		"hermit crab",
-		"hippopotamus",
-		"hummingbird",
-		"igloo",
-		"iguana",
-		"jaguar",
-		"kangaroo",
-		"koala",
-		"leopard",
-		"lion",
-		"llama",
-		"lobster",
-		"meerkat",
-		"moose",
-		"moth",
-		"mountain goat",
-		"narwhal",
-		"opossum",
-		"ostrich",
-		"otter",
-		"panda",
-		"panther",
-		"parrot",
-		"peacock",
-		"pelican",
-		"platypus",
-		"polar bear",
-		"poodle",
-		"porcupine",
-		"pufferfish",
-		"raccoon",
-		"reindeer",
-		"rhinoceros",
-		"rooster",
-		"salmon",
-		"sand dollar",
-		"scorpion",
-		"seagull",
-		"seahorse",
-		"seal",
-		"sheep",
-		"shrimp",
-		"skunk",
-		"sloth",
-		"sparrow",
-		"squid",
-		"squirrel",
-		"swan",
-		"swordfish",
-		"tiger",
-		"toucan",
-		"turkey",
-		"vulture",
-		"walrus",
-		"woodpecker",
-		"zebra",
-		"accordion",
-		"acorn",
-		"apron",
-		"axe",
-		"bandage",
-		"barrel",
-		"bathrobe",
-		"bathtub",
-		"blanket",
-		"blender",
-		"broom",
-		"bubble wrap",
-		"butterfly net",
-		"button",
-		"calculator",
-		"can opener",
-		"carpet",
-		"cash register",
-		"ceiling fan",
-		"chain",
-		"chalkboard",
-		"chessboard",
-		"clothespin",
-		"comb",
-		"compass",
-		"couch",
-		"crayon",
-		"cutting board",
-		"doormat",
-		"doorbell",
-		"drawer",
-		"drill",
-		"dustpan",
-		"eye patch",
-		"earmuffs",
-		"eraser",
-		"extension cord",
-		"feather duster",
-		"fire extinguisher",
-		"flagpole",
-		"funnel",
-		"gas pump",
-		"garden hose",
-		"garbage bag",
-		"gate",
-		"globe",
-		"glue stick",
-		"goggles",
-		"greenhouse",
-		"hairbrush",
-		"hammock",
-		"hand saw",
-		"hanger",
-		"harmonica",
-		"high chair",
-		"ice tray",
-		"iron",
-		"jackhammer",
-		"knitting needles",
-		"laundry basket",
-		"lawn mower",
-		"lint roller",
-		"lunchbox",
-		"measuring cup",
-		"megaphone",
-		"microscope",
-		"mirror",
-		"mixing bowl",
-		"mop",
-		"mouse trap",
-		"nail file",
-		"necktie",
-		"newspaper",
-		"oven mitt",
-		"paintbrush",
-		"paper clip",
-		"paper towel",
-		"piano",
-		"picture frame",
-		"pillow",
-		"pizza cutter",
-		"pliers",
-		"pocket watch",
-		"pushpin",
-		"quilt",
-		"rake",
-		"razor",
-		"remote control",
-		"rolling pin",
-		"rubber band",
-		"ruler",
-		"safety pin",
-		"salt shaker",
-		"sewing machine",
-		"shoe rack",
-		"shopping basket",
-		"shower curtain",
-		"shovel",
-		"sink",
-		"slipper",
-		"smoke detector",
-		"soap dish",
-		"solar panel",
-		"sponge",
-		"stapler",
-		"stethoscope",
-		"suitcase",
-		"sunglasses",
-		"tablecloth",
-		"tape measure",
-		"telescope",
-		"thermometer",
-		"toaster",
-		"toilet",
-		"toolbox",
-		"toothpaste",
-		"tongs",
-		"towel",
-		"traffic cone",
-		"trumpet",
-		"tuba",
-		"typewriter",
-		"vacuum cleaner",
-		"vending machine",
-		"vest",
-		"violin",
-		"wallet",
-		"washing machine",
-		"watering can",
-		"wheelbarrow",
-		"whisk",
-		"window blinds",
-		"wood stove",
-		"workbench",
-		"wrench",
-		"zipper",
-		"archery target",
-		"bagpipes",
-		"baseball glove",
-		"baseball diamond",
-		"beach ball",
-		"bowling pins",
-		"boxing gloves",
-		"bumper car",
-		"bus stop",
-		"cable car",
-		"canoe",
-		"car tire",
-		"car wash",
-		"cargo ship",
-		"carousel",
-		"cheerleader",
-		"climbing rope",
-		"concert stage",
-		"covered wagon",
-		"crosswalk",
-		"drawbridge",
-		"dumpster",
-		"ferry",
-		"Ferris wheel",
-		"fire truck",
-		"goalpost",
-		"go-kart",
-		"gondola",
-		"hang glider",
-		"hard hat",
-		"haunted house",
-		"hockey stick",
-		"ice rink",
-		"jet ski",
-		"kayak",
-		"kick scooter",
-		"lifeboat",
-		"lifeguard tower",
-		"life jacket",
-		"limousine",
-		"log cabin",
-		"monster truck",
-		"motorcycle",
-		"obstacle course",
-		"parachute",
-		"parking meter",
-		"pedal boat",
-		"playground",
-		"pogo stick",
-		"police car",
-		"pool float",
-		"racing flag",
-		"roller coaster",
-		"rowboat",
-		"running track",
-		"satellite",
-		"scuba fins",
-		"seesaw",
-		"ski lift",
-		"sled",
-		"slot machine",
-		"snorkel",
-		"snow boots",
-		"snowflake",
-		"snowplow",
-		"soccer ball",
-		"space helmet",
-		"speedboat",
-		"stadium",
-		"submarine",
-		"sunflower",
-		"surfboard",
-		"swimming pool",
-		"swing set",
-		"taxi",
-		"tennis racket",
-		"ticket booth",
-		"tow truck",
-		"trampoline",
-		"unicycle",
-		"volleyball net",
-		"watchtower",
-		"water slide",
-		"waterfall",
-		"wind turbine",
-		"wooden raft",
-		"wrecking ball",
-		"yacht",
-		"yard sale",
-		"zip line",
-		"avocado",
-		"baguette",
-		"blueberry",
-		"breadstick",
-		"broccoli",
-		"burrito",
-		"candy cane",
-		"cherry",
-		"cinnamon roll",
-		"coconut",
-		"cookie jar",
-		"croissant",
-		"cucumber",
-		"cupcake",
-		"doughnut",
-		"egg carton",
-		"eggplant",
-		"garlic",
-		"grapes",
-		"gumball machine",
-		"honeycomb",
-		"ice cube",
-		"jelly bean",
-		"lemon",
-		"lime",
-		"lollipop",
-		"milk carton",
-		"nachos",
-		"olive",
-		"onion",
-		"pancake",
-		"peanut",
-		"pear",
-		"pickle",
-		"pineapple",
-		"popcorn",
-		"pretzel",
-		"pumpkin",
-		"rice cooker",
-		"sandwich",
-		"soda can",
-		"spaghetti",
-		"strawberry",
-		"sushi roll",
-		"taco",
-		"toast",
-		"tomato",
-		"waffle",
-		"walnut",
-		"witch hat",
-		"knight helmet",
-		"opera mask",
-		"animal tracks",
-		"clover",
-		"comet",
-		"cowboy boots",
-		"crescent moon",
-		"crystal ball",
-		"diamond ring",
-		"disco ball",
-		"feather",
-		"friendship bracelet",
-		"full moon",
-		"genie lamp",
-		"giant footprint",
-		"horseshoe",
-		"jigsaw puzzle",
-		"jingle bells",
-		"leaf pile",
-		"magician",
-		"mermaid",
-		"meteor",
-		"mittens",
-		"origami crane",
-		"paint palette",
-		"peace sign",
-		"planet Saturn",
-		"popsicle",
-		"rain cloud",
-		"rose bush",
-		"skeleton",
-		"sombrero",
-		"speech bubble",
-		"spiral shell",
-		"superhero cape",
-		"thunderbolt",
-		"tin robot",
-		"top hat",
-		"wizard staff",
-		"wooden sword"
-	],
-	scenes: [
-		"bear roasting marshmallows",
-		"octopus playing drums",
-		"dog chasing a frisbee",
-		"rabbit pulling a wagon",
-		"hamster in a wheel",
-		"giraffe tying a scarf",
-		"penguin ice skating",
-		"elephant spraying water",
-		"turtle hiding in its shell",
-		"squirrel burying an acorn",
-		"cat tangled in yarn",
-		"frog catching a fly",
-		"lobster playing violin",
-		"owl reading a book",
-		"lion brushing its teeth",
-		"dolphin jumping through a hoop",
-		"skunk wearing a gas mask",
-		"zebra carrying groceries",
-		"seal balancing a ball",
-		"panda eating bamboo",
-		"monkey peeling a banana",
-		"cow jumping over the moon",
-		"goat climbing a fence",
-		"duck crossing the road",
-		"fox stealing a sandwich",
-		"horse pulling a carriage",
-		"kangaroo boxing",
-		"shark at the dentist",
-		"dog fetching a stick",
-		"mouse ringing a doorbell",
-		"beaver building a dam",
-		"whale blowing a waterspout",
-		"gull stealing fries",
-		"rabbit in a magician’s hat",
-		"cat climbing curtains",
-		"snowman melting in the sun",
-		"robot doing laundry",
-		"astronaut planting a flag",
-		"pirate digging for treasure",
-		"alien eating popcorn",
-		"wizard casting a spell",
-		"mermaid combing her hair",
-		"knight riding a dragon",
-		"ghost washing dishes",
-		"vampire putting on sunscreen",
-		"dinosaur at a tea party",
-		"astronaut walking a dog",
-		"umbrella blown inside out",
-		"balloons lifting a chair",
-		"kite stuck in power lines",
-		"popcorn spilling at the movies",
-		"ice cream melting off a cone",
-		"tower of pancakes falling",
-		"cake with one giant candle",
-		"tree growing through a roof",
-		"car stuck in a snowbank",
-		"rocket landing on a pancake",
-		"elephant carrying an umbrella",
-		"person walking a tightrope",
-		"kid building a pillow fort",
-		"swimmer dodging a shark fin",
-		"cyclist riding through a puddle",
-		"bike towing a bathtub",
-		"crossed fishing lines",
-		"person wrestling a garden hose",
-		"cowboy riding a giant snail",
-		"gardener chasing a chicken",
-		"pirate wearing oven mitts",
-		"robot watering a cactus",
-		"caterpillar wearing shoes",
-		"crab stealing a beach towel",
-		"octopus juggling oranges",
-		"bear trapped in a hammock",
-		"giraffe looking through a skylight",
-		"turtle carrying a mailbox",
-		"fairy mending an umbrella",
-		"snowman in a sauna",
-		"cat hiding in a laundry basket",
-		"crocodile blowing bubbles",
-		"dog carrying too many sticks",
-		"owl riding a scooter",
-		"chicken hatching a dinosaur egg",
-		"duckling following a toy train",
-		"goldfish wearing a snorkel",
-		"astronaut vacuuming the moon",
-		"pirate steering a shopping cart",
-		"unicorn stuck in an elevator"
-	],
-	"90s": [
-		"arcade",
-		"troll doll",
-		"sticker book",
-		"bubble tape",
-		"CD case",
-		"VHS case",
-		"TV antenna",
-		"fanny pack",
-		"game cartridge",
-		"joystick",
-		"comic book",
-		"projector",
-		"glow stick",
-		"ring pop",
-		"beanbag",
-		"slime",
-		"chalk",
-		"marble"
-	],
-	cookout: [
-		"picnic basket",
-		"ice bucket",
-		"picnic blanket",
-		"paper lantern",
-		"lawn darts",
-		"picnic ants",
-		"corn holders",
-		"lemonade stand",
-		"bbq grill",
-		"fire pit",
-		"corn cob",
-		"kabob",
-		"mustard",
-		"relish",
-		"paper cup",
-		"folding table",
-		"marshmallow",
-		"ice chest",
-		"grill brush",
-		"paper napkin",
-		"camp stool",
-		"melon slice",
-		"ribs plate",
-		"grill tongs"
-	],
-	modern: [
-		"USB stick",
-		"fitness ring",
-		"foldable phone",
-		"smart glasses",
-		"earbuds",
-		"phone case",
-		"laptop",
-		"webcam",
-		"VR headset",
-		"power bank",
-		"smart plug",
-		"tripod",
-		"dashcam",
-		"router",
-		"headphones",
-		"hoverboard",
-		"game chair",
-		"charging pad",
-		"desk lamp",
-		"wireless mouse",
-		"stylus",
-		"earphones"
-	]
-};
-// src/games/sketch/words.ts
-var PACKS$1 = [
-	{
-		id: "90s",
-		label: "90s nostalgia",
-		words: [
-			"Game Boy",
-			"Tamagotchi",
-			"pager",
-			"Walkman",
-			"Blockbuster",
-			"dial-up modem",
-			"Super Soaker",
-			"flip phone",
-			"boombox",
-			"cassette tape",
-			"VHS tape",
-			"floppy disk",
-			"Discman",
-			"Furby",
-			"Beanie Baby",
-			"slap bracelet",
-			"scrunchie",
-			"overalls",
-			"Pokémon cards",
-			"Nintendo 64",
-			"Polaroid camera",
-			"lava lamp",
-			"pogs",
-			"Etch A Sketch",
-			"Rubik's Cube",
-			"rollerblades",
-			"Trapper Keeper",
-			"cordless phone",
-			"answering machine",
-			"mixtape",
-			"bucket hat",
-			"windbreaker",
-			"Lite-Brite",
-			"Bop It",
-			"Easy-Bake Oven",
-			"phone booth",
-			"butterfly clips",
-			"jelly sandals",
-			"TV on a cart",
-			"Gak",
-			"yo-yo",
-			"Hacky Sack",
-			"Moon Shoes",
-			"Tickle Me Elmo",
-			"frosted tips"
-		]
-	},
-	{
-		id: "cookout",
-		label: "Cookout and family",
-		words: [
-			"grandma",
-			"uncle at the grill",
-			"potato salad",
-			"folding chairs",
-			"kids' table",
-			"cooler full of drinks",
-			"paper plates",
-			"foil pan",
-			"hot dog",
-			"burger",
-			"ribs",
-			"corn on the cob",
-			"watermelon",
-			"baked beans",
-			"mac and cheese",
-			"sweet tea",
-			"lemonade",
-			"cornhole",
-			"water balloons",
-			"sprinkler",
-			"bug spray",
-			"citronella candle",
-			"Bluetooth speaker",
-			"DJ",
-			"auntie with the camera",
-			"foil-wrapped plate",
-			"lawn chair",
-			"charcoal bag",
-			"grill smoke",
-			"dominoes",
-			"red cup",
-			"napkins blowing away",
-			"fly swatter",
-			"picnic table",
-			"pop-up tent",
-			"kiddie pool",
-			"sparklers",
-			"long line for food",
-			"spatula",
-			"ketchup bottle",
-			"ice bag",
-			"bag of chips",
-			"family photo",
-			"baby in a stroller"
-		]
-	},
-	{
-		id: "modern",
-		label: "Modern life",
-		words: [
-			"Ozempic",
-			"Ring doorbell",
-			"air fryer",
-			"group chat",
-			"Uber",
-			"self-checkout",
-			"selfie stick",
-			"smartwatch",
-			"AirPods",
-			"video call",
-			"phone charger",
-			"low battery",
-			"QR code",
-			"Wi-Fi",
-			"binge-watching",
-			"food delivery",
-			"robot vacuum",
-			"e-scooter",
-			"electric car",
-			"standing desk",
-			"working from home",
-			"face mask",
-			"hand sanitizer",
-			"password",
-			"emoji",
-			"hashtag",
-			"influencer",
-			"podcast",
-			"ring light",
-			"smart speaker",
-			"drone",
-			"tablet",
-			"package on the porch",
-			"latte",
-			"avocado toast",
-			"fitness tracker",
-			"pickleball",
-			"dance trend",
-			"voice note",
-			"screenshot",
-			"text message",
-			"water bottle",
-			"tangled cable",
-			"muted on Zoom"
-		]
-	},
-	{
-		id: "crew",
-		label: "Our crew",
-		words: [
-			"blow dryer",
-			"salon chair",
-			"lace front",
-			"college dorm",
-			"slam dunk",
-			"flat iron",
-			"hair rollers",
-			"edge control",
-			"bonnet",
-			"box braids",
-			"wig stand",
-			"nail salon",
-			"false eyelashes",
-			"lipstick",
-			"curling iron",
-			"shampoo bowl",
-			"scissors",
-			"barber clippers",
-			"basketball hoop",
-			"jump shot",
-			"sneakers",
-			"jersey",
-			"scoreboard",
-			"referee whistle",
-			"crossover",
-			"free throw",
-			"graduation cap",
-			"diploma",
-			"textbook",
-			"backpack",
-			"dining hall",
-			"roommate",
-			"bunk bed",
-			"mini fridge",
-			"ramen noodles",
-			"all-nighter",
-			"library",
-			"lecture hall",
-			"spring break",
-			"hair appointment",
-			"mirror selfie",
-			"bonnet dryer",
-			"press-on nails",
-			"buzzer beater"
-		]
-	},
-	{
-		id: "classics",
-		label: "Black American classics",
-		words: [
-			"Soul Train line",
-			"family reunion T-shirts",
-			"durag",
-			"hot comb",
-			"Sunday dinner",
-			"HBCU marching band",
-			"Electric Slide",
-			"step show",
-			"church fan",
-			"church hat",
-			"choir robe",
-			"gospel choir",
-			"collard greens",
-			"cornbread",
-			"sweet potato pie",
-			"peach cobbler",
-			"fried chicken",
-			"red velvet cake",
-			"Double Dutch",
-			"block party",
-			"fire hydrant spray",
-			"ice cream truck",
-			"barbershop",
-			"record player",
-			"afro pick",
-			"high-top fade",
-			"Juneteenth",
-			"kente stole",
-			"Cupid Shuffle",
-			"praise dance",
-			"potluck",
-			"plastic-covered couch",
-			"candy dish",
-			"Easter speech",
-			"cocoa butter",
-			"satin pillowcase",
-			"deviled eggs",
-			"drumline",
-			"graduation party",
-			"spades game",
-			"china plates",
-			"Sunday suit",
-			"big family photo",
-			"bowl of grits"
-		]
-	}
-];
-/**
-* Sketch It's default: familiar objects, animals and simple scenes with a
-* shape you can draw in a few lines. One or two words, no qualifiers; the
-* drawing and the timer set the difficulty.
-*/
-var EVERYDAY_ID = "everyday";
-var SCENES_ID = "scenes";
-var EVERYDAY = {
-	id: EVERYDAY_ID,
-	label: "Everyday things",
-	words: [
-		"kite",
-		"umbrella",
-		"ladder",
-		"spider",
-		"crown",
-		"backpack",
-		"jellyfish",
-		"lighthouse",
-		"roller skates",
-		"water bottle",
-		"bucket",
-		"mailbox",
-		"balloon",
-		"stop sign",
-		"sandcastle",
-		"pirate ship",
-		"traffic light",
-		"snow globe",
-		"treasure chest",
-		"binoculars",
-		"fishing rod",
-		"birthday cake",
-		"key",
-		"light bulb",
-		"candle",
-		"clock",
-		"glasses",
-		"hammer",
-		"toothbrush",
-		"guitar",
-		"drum",
-		"bicycle",
-		"skateboard",
-		"rocket",
-		"airplane",
-		"sailboat",
-		"train",
-		"car",
-		"hot air balloon",
-		"anchor",
-		"teapot",
-		"chair",
-		"lamp",
-		"camera",
-		"envelope",
-		"gift",
-		"trophy",
-		"magnet",
-		"bell",
-		"flashlight",
-		"tent",
-		"castle",
-		"house",
-		"bridge",
-		"windmill",
-		"tractor",
-		"helicopter",
-		"snowman",
-		"rainbow",
-		"tree",
-		"flower",
-		"cactus",
-		"mushroom",
-		"volcano",
-		"mountain",
-		"island",
-		"campfire",
-		"cat",
-		"dog",
-		"fish",
-		"snake",
-		"turtle",
-		"rabbit",
-		"elephant",
-		"giraffe",
-		"octopus",
-		"snail",
-		"butterfly",
-		"bee",
-		"owl",
-		"penguin",
-		"frog",
-		"crab",
-		"shark",
-		"whale",
-		"duck",
-		"pig",
-		"starfish",
-		"ladybug",
-		"dinosaur",
-		"pizza",
-		"ice cream cone",
-		"banana",
-		"apple"
-	]
-};
-var SCENES = {
-	id: SCENES_ID,
-	label: "Silly scenes",
-	words: [
-		"dog on a skateboard",
-		"penguin with a scarf",
-		"cat in a box",
-		"raccoon in a trash can",
-		"fish in a bowl",
-		"bird in a nest",
-		"spider on a web",
-		"frog on a lily pad",
-		"mouse with cheese",
-		"monkey on a bike",
-		"turtle with a crown",
-		"bear with a balloon",
-		"owl with glasses",
-		"duck with an umbrella",
-		"pig in the mud",
-		"cat with a kite",
-		"snail on a skateboard",
-		"elephant in a tutu",
-		"shark wearing sunglasses",
-		"ghost riding a bike",
-		"robot with a flower"
-	]
-};
-/**
-* Themed-pack prompts Sketch It leaves out because a drawing can't show
-* them (plated dishes, ideas, dances). Imposter, where players describe the
-* word instead of drawing it, still uses them.
-*/
-var HARD_TO_DRAW = /* @__PURE__ */ new Set([
-	"red velvet cake",
-	"Sunday dinner",
-	"potluck",
-	"sweet potato pie",
-	"peach cobbler",
-	"collard greens",
-	"cornbread",
-	"bowl of grits",
-	"deviled eggs",
-	"mac and cheese",
-	"baked beans",
-	"potato salad",
-	"sweet tea",
-	"Juneteenth",
-	"Easter speech",
-	"Electric Slide",
-	"Cupid Shuffle",
-	"praise dance",
-	"password",
-	"group chat",
-	"Wi-Fi",
-	"influencer",
-	"binge-watching",
-	"working from home",
-	"all-nighter",
-	"roommate",
-	"spring break",
-	"hair appointment",
-	"Ozempic",
-	"podcast",
-	"voice note",
-	"food delivery",
-	"edge control",
-	"crossover",
-	"Gak",
-	"uncle at the grill",
-	"cooler full of drinks",
-	"corn on the cob",
-	"citronella candle",
-	"auntie with the camera",
-	"foil-wrapped plate",
-	"napkins blowing away",
-	"long line for food",
-	"bag of chips",
-	"baby in a stroller",
-	"Bluetooth speaker",
-	"package on the porch",
-	"muted on Zoom",
-	"self-checkout",
-	"dance trend",
-	"tangled cable",
-	"fitness tracker",
-	"dial-up modem",
-	"Etch A Sketch",
-	"Trapper Keeper",
-	"answering machine",
-	"Easy-Bake Oven",
-	"TV on a cart",
-	"Tickle Me Elmo",
-	"frosted tips",
-	"Pokémon cards"
-]);
-var SHARED_MOMENTS_ID = "shared-moments";
-var SHARED_MOMENTS_LABEL = "Shared Moments";
-/** Resolve saved Sketch It selections from before the two packs merged. */
-function sketchPackId(id) {
-	return id === "crew" || id === "classics" ? SHARED_MOMENTS_ID : id;
-}
-var SHARED_MOMENTS = {
-	id: SHARED_MOMENTS_ID,
-	label: SHARED_MOMENTS_LABEL,
-	words: [
-		"blow dryer",
-		"salon chair",
-		"flat iron",
-		"hair rollers",
-		"box braids",
-		"wig stand",
-		"nail salon",
-		"false eyelashes",
-		"lipstick",
-		"curling iron",
-		"shampoo bowl",
-		"barber clippers",
-		"mirror selfie",
-		"bonnet dryer",
-		"press-on nails",
-		"salon cape",
-		"styling comb",
-		"makeup sponge",
-		"manicure table",
-		"barber pole",
-		"facial roller",
-		"claw clip",
-		"barbershop",
-		"afro pick",
-		"high-top fade",
-		"satin pillowcase",
-		"college dorm",
-		"graduation cap",
-		"diploma",
-		"textbook",
-		"dining hall",
-		"bunk bed",
-		"mini fridge",
-		"ramen noodles",
-		"library",
-		"lecture hall",
-		"graduation gown",
-		"dorm key",
-		"desk organizer",
-		"slam dunk",
-		"basketball hoop",
-		"jump shot",
-		"sneakers",
-		"jersey",
-		"scoreboard",
-		"referee whistle",
-		"free throw",
-		"buzzer beater",
-		"practice jersey",
-		"mascot costume",
-		"pom-poms",
-		"team trophy",
-		"locker bench",
-		"derby helmet",
-		"sweatband",
-		"Double Dutch",
-		"reunion shirt",
-		"name tag",
-		"block party",
-		"fire hydrant",
-		"ice cream truck",
-		"record player",
-		"vinyl record",
-		"drumline",
-		"marching baton",
-		"drum major",
-		"tambourine",
-		"graduation party",
-		"family photo",
-		"candy dish",
-		"candy jar",
-		"picket fence",
-		"porch swing",
-		"cookout banner",
-		"fish basket",
-		"porch railing",
-		"community garden",
-		"grandfather clock",
-		"rocking chair",
-		"quilting frame"
-	]
-};
-/** Around the house: the easiest things to draw, used first in a game. */
-var HOME_EASY = [
-	"toothbrush",
-	"razor",
-	"spoon",
-	"fork",
-	"cup",
-	"comb",
-	"sock",
-	"shoe",
-	"hat",
-	"bed",
-	"door",
-	"window",
-	"phone",
-	"TV",
-	"pencil",
-	"book",
-	"scissors",
-	"sun",
-	"moon",
-	"star",
-	"heart",
-	"cloud",
-	"teddy bear",
-	"bear",
-	"horse",
-	"deer",
-	"cow",
-	"bird",
-	"baby bottle",
-	"toilet paper",
-	"soap",
-	"fridge",
-	"microwave",
-	"pot",
-	"frying pan",
-	"bowl",
-	"plate",
-	"table",
-	"couch",
-	"pillow",
-	"towel",
-	"shirt",
-	"pants",
-	"dress",
-	"belt",
-	"ring",
-	"necklace",
-	"watch",
-	"egg",
-	"cookie",
-	"carrot",
-	"cheese",
-	"bread",
-	"donut",
-	"hot dog",
-	"hamburger",
-	"french fries",
-	"mug",
-	"bottle",
-	"jar",
-	"box",
-	"bag"
-];
-/** Owner's deck, Dec 2026: Simple words are easy (tier 1), Easy words medium, Medium words hard. */
-var DECK_SIMPLE = [
-	"apple",
-	"banana",
-	"pizza",
-	"cupcake",
-	"taco",
-	"pretzel",
-	"ice cream",
-	"carrot",
-	"chair",
-	"spoon",
-	"key",
-	"clock",
-	"lamp",
-	"scissors",
-	"ladder",
-	"broom",
-	"shoe",
-	"hat",
-	"glasses",
-	"umbrella",
-	"backpack",
-	"mitten",
-	"crown",
-	"ring",
-	"sun",
-	"cloud",
-	"rainbow",
-	"tree",
-	"flower",
-	"leaf",
-	"star",
-	"moon",
-	"cat",
-	"dog",
-	"fish",
-	"bird",
-	"snake",
-	"spider",
-	"boat",
-	"train"
-];
-var DECK_EASY = [
-	"lighthouse",
-	"tornado",
-	"cactus",
-	"submarine",
-	"skateboard",
-	"pineapple",
-	"volcano",
-	"campfire",
-	"scarecrow",
-	"hammock",
-	"flamingo",
-	"snowman",
-	"hourglass",
-	"helicopter",
-	"treehouse",
-	"anchor",
-	"igloo",
-	"telescope",
-	"giraffe",
-	"toaster"
-];
-var DECK_MEDIUM = [
-	"sleepwalking",
-	"quicksand",
-	"brainstorm",
-	"time machine",
-	"sunburn",
-	"tightrope walker",
-	"drive-thru",
-	"photobomb",
-	"seasick",
-	"pickpocket",
-	"traffic jam",
-	"treasure map",
-	"parallel parking",
-	"pillow fight",
-	"ghostwriter",
-	"avalanche",
-	"catnap",
-	"sword swallower",
-	"lawnmower",
-	"roller coaster"
-];
-var GEN_Z = {
-	id: "genz",
-	label: "Gen Z",
-	words: [
-		"AirPods",
-		"Crocs",
-		"boba",
-		"TikTok",
-		"Labubu",
-		"matcha",
-		"Roblox",
-		"BeReal",
-		"doomscrolling",
-		"ghosting",
-		"rizz",
-		"NPC",
-		"mewing",
-		"Skibidi",
-		"selfie",
-		"livestream",
-		"podcast",
-		"influencer",
-		"Minecraft",
-		"Fortnite",
-		"Discord",
-		"Spotify",
-		"Snapchat"
-	]
-};
-var SKETCH_PACKS = [
-	EVERYDAY,
-	SCENES,
-	{
-		id: "holidays",
-		label: "Holidays",
-		words: [
-			"Christmas tree",
-			"Santa hat",
-			"mistletoe",
-			"candy cane",
-			"stocking",
-			"gift",
-			"reindeer",
-			"snowman",
-			"gingerbread",
-			"ornament",
-			"wreath",
-			"sleigh",
-			"elf hat",
-			"jingle bells",
-			"fireplace",
-			"pumpkin",
-			"ghost",
-			"witch hat",
-			"bat",
-			"candy corn",
-			"treat bag",
-			"Easter egg",
-			"Easter bunny",
-			"Easter basket",
-			"turkey",
-			"pumpkin pie",
-			"Pilgrim hat",
-			"fireworks",
-			"American flag",
-			"top hat",
-			"heart balloon",
-			"chocolates",
-			"Cupid arrow",
-			"love letter",
-			"shamrock",
-			"gold pot",
-			"party hat",
-			"confetti",
-			"ball drop",
-			"countdown clock",
-			"birthday cake",
-			"party horn",
-			"graduation cap",
-			"menorah",
-			"dreidel"
-		]
-	},
-	{
-		id: "landmarks",
-		label: "American landmarks",
-		words: [
-			"Mount Rushmore",
-			"Statue of Liberty",
-			"Golden Gate",
-			"White House",
-			"Liberty Bell",
-			"Gateway Arch",
-			"Space Needle",
-			"Hollywood sign",
-			"Grand Canyon",
-			"Niagara Falls",
-			"Brooklyn Bridge",
-			"Las Vegas",
-			"Times Square",
-			"Disney castle",
-			"Pentagon",
-			"Mount Everest",
-			"Eiffel Tower",
-			"Pyramids",
-			"Big Ben",
-			"Great Wall",
-			"Taj Mahal",
-			"Colosseum",
-			"Stonehenge",
-			"Mount Fuji",
-			"Sphinx",
-			"Sydney Opera",
-			"London Eye",
-			"Route 66"
-		]
-	},
-	{
-		id: "logos",
-		label: "Logos and icons",
-		words: [
-			"Instagram logo",
-			"Twitter bird",
-			"Apple logo",
-			"Nike swoosh",
-			"McDonald’s arches",
-			"Target logo",
-			"Starbucks cup",
-			"YouTube logo",
-			"Snapchat ghost",
-			"Wi-Fi symbol",
-			"Bluetooth symbol",
-			"Netflix N",
-			"Google G",
-			"Olympic rings",
-			"peace sign",
-			"recycling",
-			"battery icon",
-			"thumbs up",
-			"heart emoji",
-			"smiley face",
-			"play button",
-			"pause button",
-			"power button",
-			"magnifying glass",
-			"shopping cart",
-			"location pin",
-			"gear icon",
-			"trash can",
-			"mail icon",
-			"camera icon",
-			"music note",
-			"padlock",
-			"Pepsi logo",
-			"Mercedes logo",
-			"Shell logo",
-			"Pac-Man"
-		]
-	},
-	GEN_Z,
-	...PACKS$1.filter((pack) => sketchPackId(pack.id) === pack.id),
-	SHARED_MOMENTS
-];
-var EASY = new Set([
-	...EVERYDAY.words,
-	...HOME_EASY,
-	...DECK_SIMPLE,
-	"hot dog",
-	"burger",
-	"ribs",
-	"watermelon",
-	"lemonade",
-	"spatula",
-	"red cup",
-	"picnic table",
-	"kiddie pool",
-	"fire pit",
-	"corn cob",
-	"paper cup",
-	"mustard",
-	"marshmallow",
-	"ice bucket",
-	"lawn chair",
-	"sparklers",
-	"bbq grill",
-	"picnic basket",
-	"cornhole",
-	"folding chairs",
-	"Game Boy",
-	"flip phone",
-	"boombox",
-	"yo-yo",
-	"bucket hat",
-	"lava lamp",
-	"rollerblades",
-	"fanny pack",
-	"joystick",
-	"arcade",
-	"troll doll",
-	"glow stick",
-	"beanbag",
-	"slime",
-	"AirPods",
-	"drone",
-	"tablet",
-	"latte",
-	"laptop",
-	"earbuds",
-	"headphones",
-	"webcam",
-	"tripod",
-	"scooter",
-	"smartwatch",
-	"selfie stick",
-	"air fryer",
-	"ring light",
-	"emoji",
-	"hashtag",
-	"VR headset",
-	"hoverboard",
-	"Pyramids",
-	"Big Ben",
-	"Eiffel Tower",
-	"White House",
-	"Liberty Bell",
-	"Gateway Arch",
-	"Space Needle",
-	"Sphinx",
-	"Christmas tree",
-	"Santa hat",
-	"snowman",
-	"wreath",
-	"sleigh",
-	"ghost",
-	"witch hat",
-	"turkey",
-	"fireworks",
-	"Apple logo",
-	"Nike swoosh",
-	"peace sign",
-	"thumbs up",
-	"smiley face",
-	"play button",
-	"music note",
-	"Pac-Man",
-	"sneakers",
-	"jersey",
-	"lipstick",
-	"barber pole",
-	"porch swing",
-	"rocking chair",
-	"fire hydrant",
-	"bonnet"
-].map((w) => promptKey(w)));
-var HARD = new Set([
-	...DECK_MEDIUM,
-	"Mount Rushmore",
-	"Grand Canyon",
-	"Pentagon",
-	"Times Square",
-	"Great Wall",
-	"Colosseum",
-	"Sydney Opera",
-	"Mercedes logo",
-	"Shell logo",
-	"sewing machine",
-	"typewriter",
-	"vending machine",
-	"cash register",
-	"roller coaster",
-	"Ferris wheel",
-	"carousel",
-	"stethoscope",
-	"microscope",
-	"accordion",
-	"bagpipes",
-	"covered wagon",
-	"drawbridge"
-].map((w) => promptKey(w)));
-function tierOf(word) {
-	const key = promptKey(word);
-	if (HARD.has(key) || word.trim().split(/\s+/).length >= 3) return 3;
-	if (EASY.has(key)) return 1;
-	return 2;
-}
-/**
-* Other answers that count, keyed by the prompt as written. Case, spaces,
-* articles and simple plurals are already ignored when matching.
-*/
-var ALIASES = {
-	umbrella: ["parasol", "brolly"],
-	"roller skates": ["skates", "roller skate"],
-	backpack: [
-		"bookbag",
-		"rucksack",
-		"knapsack",
-		"school bag"
-	],
-	"water bottle": ["bottle", "drink bottle"],
-	"light bulb": ["bulb", "lightbulb"],
-	glasses: ["spectacles", "eyeglasses"],
-	bicycle: ["bike"],
-	violin: ["fiddle"],
-	airplane: [
-		"plane",
-		"aeroplane",
-		"jet"
-	],
-	sailboat: ["boat", "sailing boat"],
-	rocket: ["rocket ship", "spaceship"],
-	"hot air balloon": ["air balloon"],
-	car: ["automobile"],
-	mailbox: [
-		"postbox",
-		"letterbox",
-		"mail box"
-	],
-	bucket: ["pail"],
-	"stop sign": ["stop"],
-	sandcastle: ["sand castle"],
-	gift: ["present"],
-	house: ["home"],
-	flashlight: ["torch"],
-	teapot: ["kettle"],
-	campfire: ["bonfire", "fire"],
-	flower: [
-		"rose",
-		"tulip",
-		"daisy"
-	],
-	rabbit: ["bunny"],
-	cat: ["kitty", "kitten"],
-	dog: ["puppy"],
-	turtle: ["tortoise"],
-	frog: ["toad"],
-	bee: ["bumblebee"],
-	ladybug: ["ladybird"],
-	dinosaur: ["dino", "t rex"],
-	starfish: ["sea star"],
-	"ice cream cone": ["ice cream", "cone"],
-	pizza: ["pizza slice", "slice of pizza"],
-	"dog on a skateboard": ["skateboarding dog", "dog skateboarding"],
-	"penguin with a scarf": ["penguin in a scarf", "penguin wearing a scarf"],
-	"raccoon in a trash can": [
-		"raccoon in a garbage can",
-		"raccoon in a bin",
-		"raccoon in the trash"
-	],
-	"fish in a bowl": ["goldfish bowl", "fishbowl"],
-	"spider on a web": ["spider web", "spiderweb"],
-	"water balloons": ["water balloon"],
-	pager: ["beeper"],
-	"pirate ship": ["pirate boat", "ship"],
-	"traffic light": ["stoplight", "traffic signal"],
-	"snow globe": ["snowglobe"],
-	"treasure chest": ["treasure", "chest"],
-	binoculars: ["field glasses"],
-	"fishing rod": ["fishing pole", "rod"],
-	"birthday cake": ["cake"],
-	"shark wearing sunglasses": ["shark with sunglasses", "shark in sunglasses"],
-	"ghost riding a bike": ["ghost on a bike", "ghost biking"]
-};
-/** Lower case, letters and digits only, no "a", "an" or "the", so "The Walkman!" matches "walkman" and "cat in box" matches "cat in a box". */
-function normalize(text) {
-	return text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").replace(/\b(the|a|an)\b/g, " ").replace(/\s+/g, "");
-}
-function promptKey(text) {
-	return normalize(text) || text.trim().toLowerCase().replace(/\s+/g, " ");
-}
-function uniquePrompts(words) {
-	const byKey = /* @__PURE__ */ new Map();
-	for (const raw of words) {
-		const word = raw.trim();
-		if (word && !byKey.has(promptKey(word))) byKey.set(promptKey(word), word);
-	}
-	return [...byKey.values()];
-}
-function wordsFor(packId, custom = []) {
-	if (packId === "custom") return custom;
-	if (packId === "everyday") return uniquePrompts([
-		...HOME_EASY,
-		...DECK_SIMPLE,
-		...EVERYDAY.words,
-		...DECK_EASY,
-		...DECK_MEDIUM,
-		...EXTRA_SKETCH_WORDS["everyday"] ?? []
-	]);
-	const fromPack = (pack) => [...pack.id === GEN_Z.id ? pack.words : pack.words.filter((word) => !HARD_TO_DRAW.has(word)), ...EXTRA_SKETCH_WORDS[pack.id] ?? []];
-	if (packId === "mix") return uniquePrompts(SKETCH_PACKS.flatMap(fromPack));
-	const pack = SKETCH_PACKS.find((entry) => entry.id === sketchPackId(packId));
-	return pack ? fromPack(pack) : [];
-}
-var PACK_OPTIONS = [
-	{
-		id: "art",
-		label: "Art gallery"
-	},
-	...PACKS$1.map((p) => ({
-		id: p.id,
-		label: p.label
-	})),
-	{
-		id: "mix",
-		label: "Mix of everything"
-	}
-];
-var LINK_PUZZLE_COUNTS = [4, 6];
-var RIDDLE_COUNTS = [8, 12];
-var RIDDLE_LEVELS = [
-	"climb",
-	"200",
-	"400",
-	"600"
-];
-var THINK_COUNTS = [8, 12];
-var TUG_LIMITS = [15, 25];
-var TUG_LEVELS = [
-	"mixed",
-	"1",
-	"2",
-	"3"
-];
-var TUG_KINDS = [
-	"all",
-	"words",
-	"pictures"
-];
-var CLOCK_ROUNDS = [3, 5];
-var CLOCK_OPTIONS = [30, 60];
-var PACK_CHOICES = [
-	"mixed",
-	"mixed-words",
-	"mixed-pictures",
-	...PACK_IDS
-];
-var HANGMAN_ROUNDS = [3, 5];
-var LB_ROUNDS = [
-	8,
-	5,
-	12
-];
-var LB_LEVELS = [
-	"medium",
-	"challenging",
-	"hard",
-	"adaptive"
-];
-var GS_CARDS = [
-	16,
-	10,
-	24
-];
-var GS_MODES = [
-	"matched",
-	"1",
-	"2",
-	"3",
-	"climb",
-	"adaptive"
-];
-var MV_CARDS_OPT = [
-	9,
-	6,
-	12
-];
-var MV_STUDY = [
-	15,
-	10,
-	20
-];
-var PATTERNS = [
-	"line",
-	"corners",
-	"full"
-];
-var DAUBS = ["auto", "self"];
-var DOMINO_TARGETS = [
-	1,
-	3,
-	6
-];
-var ONLINE_GAME_IDS = [
-	"settable",
-	"stash",
-	"five-dice",
-	"spades",
-	"ultimate-ttt",
-	"checkers",
-	"morris",
-	"go",
-	"cornered",
-	"imposter",
-	"mystery",
-	"sketch",
-	"gofish",
-	"four",
-	"ttt",
-	"war",
-	"ludi",
-	"dominoes",
-	"hangman",
-	"bingo",
-	"riddles",
-	"thinktwice",
-	"hiddenlink",
-	"clockclash",
-	"tug",
-	"lowbattery",
-	"memoryvault",
-	"grammar",
-	"crosswords",
-	"redherring"
-];
-function isOnlineGame(id) {
-	return ONLINE_GAME_IDS.includes(id);
-}
-var pick$2 = (list, raw, fallback) => list.includes(Number(raw)) ? Number(raw) : fallback;
-var pickText = (list, raw, fallback) => list.includes(raw) ? raw : fallback;
-/** Puzzles in a Hidden Link game; unknown values become 6. */
-var linkPuzzles = (raw) => pick$2(LINK_PUZZLE_COUNTS, raw, 6);
-/** Crosswise puzzle ids, easiest first (kept here so the lobby never loads the grids). */
-var CROSS_PUZZLE_IDS = [
-	"animal-kingdom",
-	"around-the-house",
-	"baby-shower",
-	"computer-terms",
-	"cookout",
-	"holidays",
-	"kitchen",
-	"old-time-sayings",
-	"school-days",
-	"90s-nostalgia",
-	"ai",
-	"cartoon-characters",
-	"coffee-and-chat",
-	"family-photos",
-	"jamaican-kitchen",
-	"late-night",
-	"laugh-lines",
-	"nappy-roots",
-	"new-dad",
-	"new-york",
-	"online-banking",
-	"riddles",
-	"sports-talk",
-	"cartoon-legends",
-	"cartoon-villains",
-	"cooking-pro",
-	"hip-hop-rnb",
-	"lovers-lane",
-	"seasons-sights-sounds",
-	"social-media",
-	"work-from-home"
-];
-var crossPuzzle = (raw) => pickText(["random", ...CROSS_PUZZLE_IDS], raw, "random");
-var CROSS_MODES = [
-	"shared",
-	"duel15",
-	"duel20"
-];
-var crossMode = (raw) => pickText(CROSS_MODES, raw, "shared");
-/** Red Herring Table level, set by the host: 1 Apprentice, 2 Tactician, 3 Grandmaster. Unknown values become Apprentice. */
-var RH_LEVEL_IDS = [
-	"apprentice",
-	"tactician",
-	"grandmaster"
-];
-var redHerringLevel = (raw) => RH_LEVEL_IDS.indexOf(raw) + 1 || 1;
-/** Riddles in a Riddle Me This game; unknown values become 8. */
-var riddleCount = (raw) => pick$2(RIDDLE_COUNTS, raw, 8);
-/** Riddle difficulty; unknown values become The Climb. */
-var riddleLevel = (raw) => pickText(RIDDLE_LEVELS, raw, "climb");
-/** Puzzles in a Think Twice game; unknown values become 8. */
-var thinkCount = (raw) => pick$2(THINK_COUNTS, raw, 8);
-/** Tug of War puzzle limit; unknown values become 15. */
-var tugLimit = (raw) => pick$2(TUG_LIMITS, raw, 15);
-/** Tug of War level; unknown values become Mixed. */
-var tugLevel = (raw) => pickText(TUG_LEVELS, raw, "mixed");
-/** Tug of War puzzle kinds; unknown values become All. */
-var tugKinds = (raw) => pickText(TUG_KINDS, raw, "all");
-/** Clock Clash rounds; unknown values become 3. */
-var clockRounds = (raw) => pick$2(CLOCK_ROUNDS, raw, 3);
-/** Clock Clash seconds per bank; unknown values become 30. */
-var clockBank = (raw) => pick$2(CLOCK_OPTIONS, raw, 30);
-/** Clock Clash pack; unknown values become Mixed. */
-var clockPack = (raw) => pickText(PACK_CHOICES, raw, "mixed");
-/** Words in a Balloon Pop game; unknown values become 3. */
-var hangmanRounds = (raw) => pick$2(HANGMAN_ROUNDS, raw, 3);
-/** Puzzles in a Low Battery match; unknown values become 8. */
-var lbRounds = (raw) => pick$2(LB_ROUNDS, raw, 8);
-/** Low Battery difficulty; unknown values become Medium. */
-var lbLevel = (raw) => pickText(LB_LEVELS, raw, "medium");
-/** Questions in a Grammar & Spelling match; unknown values become 16. */
-var gsCards = (raw) => pick$2(GS_CARDS, raw, 16);
-/** Grammar & Spelling difficulty; unknown values become matched levels. */
-var gsMode = (raw) => pickText(GS_MODES, raw, "matched");
-/** Cards in a Memory Vault match; unknown values become 9. */
-var mvCards = (raw) => pick$2(MV_CARDS_OPT, raw, 9);
-/** Memory Vault study seconds; unknown values become 15. */
-var mvStudy = (raw) => pick$2(MV_STUDY, raw, 15);
-/** Bingo marking; unknown values become automatic. */
-var bingoDaub = (raw) => pickText(DAUBS, raw, "auto");
-/** Bingo winning pattern; unknown values become a line. */
-var bingoPattern = (raw) => pickText(PATTERNS, raw, "line");
-/** Hands to win a Dominoes game; unknown values become 6 (six love). */
-var dominoTarget = (raw) => pick$2(DOMINO_TARGETS, raw, 6);
-function spadesSettings(raw = {}) {
-	return {
-		removed: [
-			"CH",
-			"CD",
-			"HD"
-		].includes(raw.removed ?? "") ? raw.removed : "CH",
-		bagPenalty: raw.bagPenalty === "0" ? 0 : 100,
-		target: raw.target === "300" ? 300 : 500
-	};
-}
-/** Murder Mystery options from the host's setup; unknown cases become a random one. */
-function mysteryOptions(variant, names = []) {
-	return {
-		caseId: CASE_OPTIONS.some((c) => c.id === variant) ? variant : "random",
-		names: names.map((n) => String(n).slice(0, 40))
-	};
-}
-/** Imposter options from the host's setup; unknown values fall back to the defaults. */
-function imposterOptions(variant, settings = {}) {
-	return {
-		pack: PACK_OPTIONS.some((p) => p.id === variant) ? variant : "art",
-		rounds: settings.rounds === "3" ? "3" : "each"
-	};
-}
 var ALL = Array.from({ length: 4 }, (_, g) => g);
 var boardOf = (s) => s.boards[s.idx];
 var puzzleOf$4 = (s) => PUZZLES$2[boardOf(s).p];
@@ -56212,6 +56659,17 @@ var ONLINE_GAMES = {
 		},
 		concurrent: true
 	},
+	chess: {
+		rules: chessRules,
+		turnSeconds: 15,
+		options: (c) => ({
+			mode: chessMode(c.variant),
+			minutes: chessMinutes(c.settings?.minutes),
+			computers: c.seats.map((s) => s !== "remote")
+		}),
+		redact: same,
+		concurrent: true
+	},
 	morris: {
 		rules: morrisRules,
 		turnSeconds: 15,
@@ -56553,11 +57011,43 @@ var ALL_GAMES = [
 		id: "chess",
 		category: "board",
 		name: "Chess",
-		tagline: "Play Classic, race the clock, or earn time in Chess Press.",
+		tagline: "Head to head on a live clock. Move, then tap your clock.",
 		minPlayers: 2,
 		maxPlayers: 2,
 		theme: "theme-checkers",
-		ready: true
+		ready: true,
+		liveOnly: true,
+		alwaysTimed: true,
+		timerLabel: "Every move is on the clock. After you move, tap your clock to pass the turn.",
+		variantLabel: "Mode",
+		variants: [{
+			id: "race",
+			label: "Chess Race",
+			hint: "Both players get the same time. Move, tap your clock, outlast the other side."
+		}, {
+			id: "press",
+			label: "Chess Press",
+			hint: "Start with 5 minutes. Each move adds 15 seconds, a capture adds 30, a promotion adds 45."
+		}],
+		settings: [{
+			id: "minutes",
+			label: "Chess Race clock",
+			hint: "Time per player in Chess Race. Chess Press always starts at 5 minutes.",
+			options: [
+				{
+					id: "15",
+					label: "15 minutes"
+				},
+				{
+					id: "12",
+					label: "12 minutes"
+				},
+				{
+					id: "20",
+					label: "20 minutes"
+				}
+			]
+		}]
 	},
 	{
 		id: "ultimate-ttt",
@@ -58286,6 +58776,10 @@ function createRoomService(store, deps = {
 					const lowBatterySeen = lowBatteryHistory(room);
 					let options = game.options(room.config);
 					if (room.config.game === "sketch") options = sketchRoomOptions(room.config.variant, sketchHistory(room), room.config.settings?.rounds);
+					if (room.config.game === "chess" && isChessState(room.session?.game)) options = {
+						...options,
+						previous: carryOver(room.session.game)
+					};
 					if (room.config.game === "lowbattery") options = {
 						...options,
 						seen: lowBatterySeen

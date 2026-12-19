@@ -3,6 +3,7 @@ import { lazy, useEffect, useRef, useState, type JSX, type RefObject } from 'rea
 import { gameById, turnSeconds, type GameInfo } from '../games/catalog';
 import { checkersVariant } from '../games/checkers/rules';
 import { fourVariant } from '../games/four/rules';
+import { chessMinutes, chessMode } from '../games/options';
 import { bingoDaub, bingoPattern, linkPuzzles, crossMode, crossPuzzle, redHerringLevel, riddleCount, riddleLevel, thinkCount, dominoTarget, hangmanRounds, lbRounds, lbLevel, gsCards, gsMode, mvCards, mvStudy, clockRounds, clockBank, clockPack, tugLimit, tugLevel, tugKinds, isOnlineGame, imposterOptions, mysteryOptions, spadesSettings } from '../games/options';
 import { warLength } from '../games/war/rules';
 import type { BoardSize } from '../games/go/rules';
@@ -12,7 +13,7 @@ import { localFixtureMode, onlineAvailable, roomCall } from '../online/client';
 import type { SeatView } from '../online/protocol';
 import { defaultProfile } from './players';
 import { Lobby } from './Lobby';
-import { StashScreen, FiveDiceScreen, SolitaireScreen, GameLoader, UtttScreen, UtttTutorial, CheckersScreen, CheckersTutorial, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, LowBatteryScreen, LowBatteryRoomScreen, GrammarRoomScreen, MemoryVaultScreen, HiddenLinkScreen, CrossWordsScreen, RedHerringScreen, RedHerringTableScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, MorrisTutorial, GoScreen, GoTutorial, SketchScreen, SketchTutorial, CorneredScreen, CorneredTutorial, SpadesScreen, ImposterScreen, MysteryScreen, SpadesTutorial } from './screens';
+import { StashScreen, FiveDiceScreen, SolitaireScreen, GameLoader, UtttScreen, UtttTutorial, CheckersScreen, CheckersTutorial, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, LowBatteryScreen, LowBatteryRoomScreen, GrammarRoomScreen, MemoryVaultScreen, HiddenLinkScreen, CrossWordsScreen, RedHerringScreen, RedHerringTableScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, ChessScreen, GoFishScreen, MorrisTutorial, GoScreen, GoTutorial, SketchScreen, SketchTutorial, CorneredScreen, CorneredTutorial, SpadesScreen, ImposterScreen, MysteryScreen, SpadesTutorial } from './screens';
 import { Setup, type SetupResult } from './Setup';
 
 const DailyLink = lazy(() => import('../games/hiddenlink/DailyLink').then((m) => ({ default: m.DailyLink })));
@@ -28,13 +29,12 @@ import { isMuted, play, playEntry, primeSound, setMuted } from './sound';
 
 const TableScreen = lazy(() => import('../games/settable/TableScreen').then((m) => ({ default: m.TableScreen })));
 const WarPlaytest = lazy(() => import('../games/hold/WarPlaytest').then((m) => ({ default: m.WarPlaytest })));
-const ChessScreen = lazy(() => import('../games/chess/ChessScreen').then((m) => ({ default: m.ChessScreen })));
 const HoldemScreen = lazy(() => import('../games/holdem/HoldemScreen').then((m) => ({ default: m.HoldemScreen })));
 
 type Screen =
   | { name: 'settable'; date?: string; dash?: boolean }
   | { name: 'war-playtest'; fromWar?: boolean }
-  | { name: 'chess' | 'holdem' }
+  | { name: 'holdem' }
   | { name: 'dailylink'; date?: string }
   | { name: 'rhdaily' }
   | { name: 'lobby'; intro?: boolean }
@@ -70,7 +70,7 @@ function screenFromSearch(search: string, allowSavedRoom: boolean): Screen {
     if (g) {
       if (g.id === 'settable') return { name: 'settable' };
       if (g.id === 'war' || g.id === 'hold-release') return { name: 'war-playtest', fromWar: g.id === 'war' };
-      if (g.id === 'chess' || g.id === 'holdem') return { name: 'chess' === g.id ? 'chess' : 'holdem' };
+      if (g.id === 'holdem') return { name: 'holdem' };
       if (g.id === 'solitaire') {
         return { name: 'play', game: g, round: Date.now(), setup: { profiles: [defaultProfile(0)], seats: [{ kind: 'human' }], timerOn: false } };
       }
@@ -99,7 +99,6 @@ function urlForScreen(s: Screen): string | null {
     case 'lobby': return base;
     case 'create': return `${base}?view=create`;
     case 'join': return s.code ? `${base}?view=join` : `${base}?view=join`;
-    case 'chess': return `${base}?game=chess`;
     case 'holdem': return `${base}?game=holdem`;
     case 'war-playtest': return `${base}?game=${s.fromWar ? 'war' : 'hold-release'}`;
     case 'settable': return s.dash ? `${base}?table=dash` : s.date ? `${base}?table=${encodeURIComponent(s.date)}` : `${base}?game=settable`;
@@ -198,7 +197,7 @@ export function App() {
   const [roomGame, setRoomGame] = useState<string | null>(null);
   // The game whose rules the "?" button shows, on screens where a game is in play.
   const rulesGame =
-    screen.name === 'chess' || screen.name === 'holdem' || screen.name === 'settable' ? gameById(screen.name) :
+    screen.name === 'holdem' || screen.name === 'settable' ? gameById(screen.name) :
     screen.name === 'rhdaily' ? gameById('redherring') :
     screen.name === 'play' || screen.name === 'practice' || screen.name === 'setup'
       ? screen.game
@@ -213,7 +212,7 @@ export function App() {
       setScreen({ name: 'play', game, round: Date.now(), setup: { profiles: [defaultProfile(0)], seats: [{ kind: 'human' }], timerOn: false } });
     } else if (game.id === 'settable') setScreen({ name: 'settable' });
     else if (game.id === 'war' || game.id === 'hold-release') setScreen({ name: 'war-playtest', fromWar: game.id === 'war' });
-    else if (game.id === 'chess' || game.id === 'holdem') setScreen({ name: game.id });
+    else if (game.id === 'holdem') setScreen({ name: game.id });
     else setScreen({ name: 'setup', game });
   };
   const leaveTable = () => {
@@ -266,7 +265,6 @@ export function App() {
         </GameLoader>
       )}
       {screen.name === 'war-playtest' && <GameLoader onExit={toLobby}><WarPlaytest onExit={toLobby} fromWar={screen.fromWar} /></GameLoader>}
-      {screen.name === 'chess' && <GameLoader onExit={toLobby}><ChessScreen onExit={toLobby} /></GameLoader>}
       {screen.name === 'dailylink' && (
         <GameLoader onExit={toLobby}>
           <DailyLink date={screen.date} onExit={toLobby} onPlayFull={() => { const g = gameById('hiddenlink'); if (g) { leaveLink(); setScreen({ name: 'setup', game: g }); } }} />
@@ -433,6 +431,8 @@ function playFor(game: GameInfo, setup: SetupResult, onExit: () => void, sketchP
       return <MorrisScreen {...common} />;
     case 'four':
       return <FourScreen {...common} variant={fourVariant(setup.variant)} />;
+    case 'chess':
+      return <ChessScreen {...common} mode={chessMode(setup.variant)} minutes={chessMinutes(setup.settings?.minutes)} />;
     case 'stash':
       return <StashScreen {...common} />;
     case 'five-dice':

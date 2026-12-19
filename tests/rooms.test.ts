@@ -75,7 +75,7 @@ describe('online rooms', () => {
     expect(await svc.handle('a', { action: 'join', code: 'NOPE!', name: 'x' })).toMatchObject({ ok: false });
     expect(await svc.handle('a', { action: 'join', code: 'ABCDE', name: 'x' })).toMatchObject({ ok: false, error: expect.stringContaining('No room') });
     expect(await svc.handle('a', { action: 'create', config: config('morris', ['remote', 'remote']), name: '   ' })).toMatchObject({ ok: false });
-    expect(await svc.handle('a', { action: 'create', config: { ...config('morris', ['remote', 'remote']), game: 'chess' as never }, name: 'A' })).toMatchObject({ ok: false });
+    expect(await svc.handle('a', { action: 'create', config: { ...config('morris', ['remote', 'remote']), game: 'holdem' as never }, name: 'A' })).toMatchObject({ ok: false });
     expect(await svc.handle('a', { action: 'create', config: config('morris', ['simple', 'simple']), name: 'A' })).toMatchObject({ ok: false });
     expect(await svc.handle('a', { action: 'create', config: config('morris', ['remote', 'remote', 'remote']), name: 'A' })).toMatchObject({ ok: false });
   });

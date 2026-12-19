@@ -3,7 +3,6 @@ import { chooseChessMove } from '../src/games/chess/computer';
 import { describe, expect, it } from 'vitest';
 import { seededRng } from '../src/engine/rng';
 import { FLAGSHIP_GAMES, GAMES } from '../src/games/catalog';
-import { rewardMove, startChessClock, switchChessClock, timeLeft } from '../src/games/chess/clock';
 import { actInHoldem, choosePokerAction, bestPokerHand, comparePokerHands, dealHoldem, optionsForPoker } from '../src/games/holdem/rules';
 
 describe('Experienced Players', () => {
@@ -11,17 +10,6 @@ describe('Experienced Players', () => {
     const cat = (name: string) => GAMES.find((g) => g.name === name)!.category;
     expect([cat('Spades'), cat('Hold or Play'), cat('Chess')]).toEqual(['cards', 'cards', 'board']);
     expect(FLAGSHIP_GAMES.some((g) => g.id === 'chess')).toBe(true);
-  });
-
-  it('charges the player through manual handoff and awards Press time once', () => {
-    const clock = startChessClock(5, 0);
-    const quiet = rewardMove(clock, 'press', false, 1000);
-    expect(timeLeft(quiet, 'w', 2000)).toBe(328000);
-    const capture = rewardMove(clock, 'press', true, 1000);
-    const switched = switchChessClock(capture, 3000);
-    expect(timeLeft(switched, 'w', 4500)).toBe(387000);
-    expect(timeLeft(switched, 'b', 4500)).toBe(298500);
-    expect(switchChessClock(startChessClock(10, 0), 600000).side).toBe('w');
   });
 
   it('ranks a wheel below a six-high straight and separates equal-ranked pairs', () => {

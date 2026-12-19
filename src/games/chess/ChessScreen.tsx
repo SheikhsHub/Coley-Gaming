@@ -1,316 +1,292 @@
-import { BoardStamp } from '../../ui/BoardStamp';
-import { Confetti } from '../../ui/Confetti';
-import { ConfirmSheet } from '../../ui/ConfirmSheet';
-import { haptic } from '../../ui/feedback';
-import { useEffect, useRef, useState } from 'react';
+/**
+ * Chess, head to head. The board is the screen: opponent's name and a small
+ * clock on top, the board in the middle, your own big clock under your thumb.
+ * After every move you tap your clock to pass the turn.
+ */
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Chess, type PieceSymbol, type Square } from 'chess.js';
-import { cryptoRng } from '../../engine/rng';
-import type { AiLevel } from '../../engine/types';
-import { OpponentPicker } from '../../ui/ComputerOptions';
-import { chooseChessMove } from './computer';
-import { play } from '../../ui/sound';
-import { opponent, rewardMove, startChessClock, switchChessClock, timeLeft, type ChessClock, type ChessMode, type Side } from './clock';
-import { BOARDS, PIECE_COLOURS, boardOf, loadLook, pieceOf, saveLook, type ChessLook } from './looks';
-import type { CSSProperties } from 'react';
-import { canStillMate } from './timeout';
-import { gameNow, isGameClockPaused } from '../../ui/gameClock';
+import type { GameEvent } from '../../engine/types';
+import type { SeatController } from '../../engine/session';
+import { ResultPanel } from '../../ui/GameChrome';
+import { haptic } from '../../ui/feedback';
+import type { SoundName } from '../../ui/sound';
+import type { PlayerProfile } from '../../ui/players';
+import { useGame, type OnlineHandle } from '../../online/useGame';
+import type { ChessMode } from '../options';
+import { BOARDS, PIECE_COLOURS, boardOf, pieceOf } from './palette';
+import { loadLook, saveLook, type ChessLook } from './looks';
+import { carryOver, chessRules, colourAllowed, sideOf, timeLeftMs, type ChessCarry, type ChessMove, type ChessOptions, type ChessState, type Pair, type Promotion } from './rules';
 import '../experienced.css';
 
-const MODES = [
-  { id: 'classic', title: 'Classic', note: 'Take your time. The board decides.' },
-  { id: 'race', title: 'Chess Race', note: 'Each side gets 10 or 15 minutes. Move, then tap your clock.' },
-  { id: 'press', title: 'Chess Press', note: 'Start with 5 minutes. Each move adds 30 seconds. A capture adds another minute.' },
-] as const;
-const SIDES: Side[] = ['w', 'b'];
-let NAMES: Record<Side, string> = { w: 'White', b: 'Black' };
-const PIECES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+const NAMES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' } as const;
 // \uFE0E asks for the plain text glyph, so phones never swap in a colour emoji that ignores the piece colour.
-const GLYPHS = { p: '♟\uFE0E', n: '♞\uFE0E', b: '♝\uFE0E', r: '♜\uFE0E', q: '♛\uFE0E', k: '♚\uFE0E' };
-const PROMOTIONS: PieceSymbol[] = ['q', 'r', 'b', 'n'];
+const GLYPHS = { p: '♟\uFE0E', n: '♞\uFE0E', b: '♝\uFE0E', r: '♜\uFE0E', q: '♛\uFE0E', k: '♚\uFE0E' } as const;
+const PROMOTIONS: Promotion[] = ['q', 'r', 'b', 'n'];
+const PROMOTION_MS = 1000;
 
-function minutesSeconds(milliseconds: number) {
-  const remaining = Math.ceil(milliseconds / 1000);
-  return `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, '0')}`;
+export function soundFor(e: GameEvent): SoundName | null {
+  switch (e.kind) {
+    case 'mate': return 'win';
+    case 'promotion': return 'promotion';
+    case 'capture': return 'capture';
+    case 'check': return 'good';
+    case 'tap': return 'close';
+    case 'flag': return 'timeout';
+    case 'move': return 'move';
+    default: return null;
+  }
 }
 
-function outcome(game: Chess) {
-  if (game.isCheckmate()) return `${NAMES[opponent(game.turn())]} wins by checkmate.`;
-  if (game.isStalemate()) return 'Draw by stalemate.';
-  if (game.isInsufficientMaterial()) return 'Draw by insufficient material.';
-  if (game.isThreefoldRepetition()) return 'Draw by repetition.';
-  if (game.isDrawByFiftyMoves()) return 'Draw by the fifty-move rule.';
-  return '';
+export function clockText(ms: number): string {
+  const total = Math.ceil(Math.max(0, ms) / 1000);
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
 }
 
-export function ChessScreen({ onExit }: { onExit: () => void }) {
-  const [mode, setMode] = useState<ChessMode>('classic');
-  const [minutes, setMinutes] = useState<10 | 15>(10);
-  const [level, setLevel] = useState<AiLevel | null>(null);
-  const [started, setStarted] = useState(false);
-  const [game, setGame] = useState(() => new Chess());
-  const [clock, setClock] = useState<ChessClock | null>(null);
-  const [pendingSwitch, setPendingSwitch] = useState(false);
-  const [time, setTime] = useState(0);
-  const [result, setResult] = useState('');
-  const [selected, setSelected] = useState<Square | null>(null);
-  const [last, setLast] = useState<Square[]>([]);
-  const [promotion, setPromotion] = useState<Square | null>(null);
-  const [award, setAward] = useState('');
-  const [notation, setNotation] = useState('');
-  const [confirmLeave, setConfirmLeave] = useState(false);
-  const lowWarned = useRef<Record<string, boolean>>({});
+const isChessState = (s: ChessState | null | undefined): s is ChessState => !!s && typeof s.fen === 'string';
+
+export function ChessScreen({
+  profiles,
+  seats,
+  timerOn,
+  turnSeconds,
+  mode,
+  minutes,
+  onExit,
+  online,
+}: {
+  profiles: PlayerProfile[];
+  seats: SeatController[];
+  timerOn: boolean;
+  turnSeconds: number;
+  mode: ChessMode;
+  minutes: number;
+  onExit: () => void;
+  online?: OnlineHandle;
+}) {
+  // One options object for the whole screen: Play again on this device carries the last result into it.
+  const options = useMemo<ChessOptions>(
+    () => ({ mode, minutes, computers: seats.map((s) => s.kind === 'computer'), previous: null as ChessCarry | null }),
+    [mode, minutes, seats],
+  );
+  const config = useMemo(() => ({ seats, options, timerOn, turnSeconds, soundFor }), [seats, options, timerOn, turnSeconds]);
+  const game = useGame(chessRules, config, false, online);
+  const s = game.session.game;
+  const me: Pair = (online ? online.mySeat : Math.max(0, seats.findIndex((x) => x.kind === 'human'))) === 1 ? 1 : 0;
+  const opp: Pair = me === 0 ? 1 : 0;
+  const over = game.session.status.kind !== 'playing';
+
   const [look, setLookState] = useState<ChessLook>(loadLook);
   const setLook = (next: ChessLook) => { setLookState(next); saveLook(next); };
-  NAMES = { w: pieceOf(look.w).name, b: pieceOf(look.b).name };
-  const boardStyle = {
-    '--sq-light': boardOf(look.board).light, '--sq-dark': boardOf(look.board).dark,
-    '--pc-w': pieceOf(look.w).fill, '--pc-w-edge': pieceOf(look.w).edge,
-    '--pc-b': pieceOf(look.b).fill, '--pc-b-edge': pieceOf(look.b).edge,
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  const [selected, setSelected] = useState<Square | null>(null);
+  const [asking, setAsking] = useState<{ from: Square; to: Square } | null>(null);
+  const [banner, setBanner] = useState<{ seat: number; piece: string } | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+
+  // Carry the result into the next game on this device (a room server does this itself).
+  useEffect(() => {
+    if (!online && over) options.previous = carryOver(s);
+  }, [online, over, s, options]);
+
+  // New game: forget any half-made selection.
+  useEffect(() => { setSelected(null); setAsking(null); }, [s.white, s.moves === 0]);
+
+  // Smooth clock: the running seat counts down from its own balance.
+  useEffect(() => {
+    if (over) return;
+    const id = setInterval(() => setNow(Date.now()), 200);
+    return () => clearInterval(id);
+  }, [over]);
+
+  // "Promotion": a full-screen flash on both players' screens for one second.
+  const stamp = 'view' in game ? game.view.version : game.session.lastEvents;
+  const shown = useRef(stamp);
+  useEffect(() => {
+    if (shown.current === stamp) return;
+    shown.current = stamp;
+    const event = game.session.lastEvents.find((e) => e.kind === 'promotion');
+    if (!event) return;
+    setBanner({ seat: event.seat ?? 0, piece: String(event.piece ?? 'q') });
+    const id = setTimeout(() => setBanner(null), PROMOTION_MS);
+    return () => clearTimeout(id);
+  }, [stamp, game.session.lastEvents]);
+
+  // Pick my saved colour once, before the first move, if the rules allow it.
+  const triedColour = useRef('');
+  useEffect(() => {
+    if (s.moves > 0 || !look.colour || s.colours[me] === look.colour) return;
+    const key = `${s.white}:${look.colour}:${s.colours[opp]}`;
+    if (triedColour.current === key || !colourAllowed(s, me, look.colour)) return;
+    triedColour.current = key;
+    game.humanMove(me, { kind: 'colour', id: look.colour } satisfies ChessMove);
+  }, [s, me, opp, look.colour, game]);
+
+  const chess = useMemo(() => new Chess(s.fen), [s.fen]);
+  const mySide = sideOf(s, me);
+  const myTurn = !over && s.side === me;
+  const canMove = myTurn && s.phase === 'move';
+  const mustTap = myTurn && s.phase === 'tap';
+  const targets = selected && canMove ? chess.moves({ square: selected, verbose: true }) : [];
+  const board = boardOf(look.board);
+  const mine = pieceOf(s.colours[me]);
+  const theirs = pieceOf(s.colours[opp]);
+  const white = pieceOf(s.colours[s.white]);
+  const black = pieceOf(s.colours[s.white === 0 ? 1 : 0]);
+  const style = {
+    '--sq-light': board.light, '--sq-dark': board.dark,
+    '--pc-w': white.fill, '--pc-w-edge': white.edge, '--pc-b': black.fill, '--pc-b-edge': black.edge,
   } as CSSProperties;
-  const timed = mode !== 'classic';
-  const computerTurn = level !== null && game.turn() === 'b';
-  const modeTitle = MODES.find((entry) => entry.id === mode)!.title;
 
-  useEffect(() => {
-    if (!clock || result) return;
-    const update = () => {
-      const now = gameNow();
-      setTime(now);
-      const rem = timeLeft(clock, clock.side, now);
-      if (rem === 0) {
-        play('timeout', 'chess');
-        haptic('error');
-        setResult(timeoutResult(clock.side));
-        return;
-      }
-      for (const mark of [30_000, 10_000]) {
-        const key = `${clock.side}:${mark}`;
-        if (rem <= mark && !lowWarned.current[key]) {
-          lowWarned.current[key] = true;
-          play('wrong', 'chess');
-          haptic('tap');
-        } else if (rem > mark && lowWarned.current[key]) {
-          lowWarned.current[key] = false;
-        }
-      }
-    };
-    const timer = window.setInterval(update, 150);
-    return () => window.clearInterval(timer);
-  }, [clock, result]);
+  const remaining = (seat: Pair) => {
+    if (over || s.side !== seat) return s.balances[seat] ?? 0;
+    // The room's own deadline is the truth for the seat on the clock (it survives pauses).
+    return game.remaining ?? timeLeftMs(s, seat, now);
+  };
+  const myTime = remaining(me);
+  const theirTime = remaining(opp);
+  const oppName = profiles[opp]?.name ?? 'Opponent';
+  const myName = profiles[me]?.name ?? 'You';
 
-  useEffect(() => {
-    if (typeof window.scrollTo === 'function') window.scrollTo(0, 0);
-  }, [started]);
-
-  function start() {
-    const now = gameNow();
-    lowWarned.current = {};
-    setGame(new Chess());
-    setClock(timed ? startChessClock(mode === 'press' ? 5 : minutes, now) : null);
-    setTime(now);
-    setResult('');
-    setPendingSwitch(false);
-    setSelected(null);
-    setLast([]);
-    setPromotion(null);
-    setAward('');
-    setNotation('');
-    setStarted(true);
-  }
-
-  function timeoutResult(flagged: Side): string {
-    const other = opponent(flagged);
-    return canStillMate(game, other) ? `${NAMES[other]} wins on time.` : `Draw: ${NAMES[flagged]} ran out of time, but ${NAMES[other]} cannot checkmate.`;
-  }
-
-  function flagAt(now: number) {
-    if (!clock || timeLeft(clock, clock.side, now) > 0) return false;
-    setTime(now);
-    play('timeout', 'chess');
-    haptic('error');
-    setResult(timeoutResult(clock.side));
-    return true;
-  }
-
-  const targets = selected && !pendingSwitch && !result ? game.moves({ square: selected, verbose: true }) : [];
-
-  function move(to: Square, promote?: PieceSymbol) {
-    if (!selected || result || pendingSwitch) return;
-    const now = gameNow();
-    if (flagAt(now)) return;
-    const legal = targets.filter((item) => item.to === to);
-    if (!legal.length) return;
-    if (legal.some((item) => item.promotion) && !promote) {
-      setPromotion(to);
+  function tapSquare(square: Square) {
+    if (!canMove || asking) return;
+    const target = targets.find((m) => m.to === square);
+    if (target) {
+      if (target.promotion) { setAsking({ from: target.from, to: target.to }); return; }
+      setSelected(null);
+      game.humanMove(me, { kind: 'move', from: target.from, to: target.to });
+      haptic(target.captured ? 'success' : 'tap');
       return;
     }
-    commitMove(selected, to, promote, now);
+    const piece = chess.get(square);
+    setSelected(piece && piece.color === mySide && selected !== square ? square : null);
   }
 
-  function commitMove(from: Square, to: Square, promote: PieceSymbol | undefined, now: number) {
-    const played = game.move({ from, to, promotion: promote });
-    setLast([played.from, played.to]);
-    setNotation(played.san);
+  function promoteTo(piece: Promotion) {
+    if (!asking) return;
+    game.humanMove(me, { kind: 'move', from: asking.from, to: asking.to, promotion: piece });
+    setAsking(null);
     setSelected(null);
-    setPromotion(null);
-    setTime(now);
-    const end = outcome(game);
-    if (clock) {
-      const rewarded = rewardMove(clock, mode, Boolean(played.captured), now);
-      setClock(level !== null && !end ? switchChessClock(rewarded, now) : rewarded);
-      setAward(mode === 'press' ? (played.captured ? '+1:30 for capturing' : '+0:30 for moving') : '');
-    }
-    play(end && game.isCheckmate() ? 'win' : game.isCheck() ? 'good' : played.captured ? 'capture' : 'move', 'chess');
-    haptic(end && game.isCheckmate() ? 'win' : played.captured ? 'success' : 'tap');
-    if (end) setResult(end);
-    else if (clock && level === null) setPendingSwitch(true);
+    haptic('success');
   }
 
-  function tap(square: Square) {
-    if (result || pendingSwitch || promotion || computerTurn || flagAt(gameNow())) return;
-    if (targets.some((item) => item.to === square)) move(square);
-    else setSelected(selected !== square && game.get(square)?.color === game.turn() ? square : null);
-  }
-
-  function handoff() {
-    if (!clock || !pendingSwitch || result) return;
-    const now = gameNow();
-    if (flagAt(now)) return;
-    setTime(now);
-    setClock(switchChessClock(clock, now));
-    setPendingSwitch(false);
-    setAward('');
-    play('close', 'chess');
+  function tapClock() {
+    if (!mustTap) return;
+    game.humanMove(me, { kind: 'tap' });
     haptic('tap');
   }
 
-  useEffect(() => {
-    if (!started || !level || !computerTurn || result) return;
-    const timer = window.setTimeout(() => {
-      if (isGameClockPaused() || flagAt(gameNow())) return;
-      const answer = chooseChessMove(game, level, cryptoRng());
-      const now = gameNow();
-      if (answer && !flagAt(now)) commitMove(answer.from, answer.to, answer.promotion, now);
-    }, 340);
-    return () => window.clearTimeout(timer);
-  }, [started, level, computerTurn, result, game, clock]);
+  const toMove = over ? '' : s.side === me ? (s.phase === 'tap' ? 'Tap your clock' : 'Your move') : `${oppName}’s move`;
+  const check = !over && chess.isCheck() && s.phase === 'move';
+  // Black is shown from the other side, so each player always has their own pieces at the bottom.
+  const flip = mySide === 'b';
+  const rows = flip ? [...chess.board()].reverse().map((r) => [...r].reverse()) : chess.board();
+  const squareAt = (rank: number, file: number) => {
+    const f = flip ? 7 - file : file;
+    const r = flip ? 7 - rank : rank;
+    return `${'abcdefgh'[f]}${8 - r}` as Square;
+  };
 
-  if (!started) {
-    return (
-      <main className="setup strategy-page">
-        <div className="play-bar"><button className="re-back" aria-label="Back to games" onClick={onExit}>‹ Games</button><h1>Chess</h1></div>
-        <section className="strategy-panel strategy-intro">
-          <h2>Choose how to play</h2>
-          <p>Checkmate to win.</p>
-          <OpponentPicker level={level} onChange={setLevel} />
-          <div className="strategy-modes" aria-label="Chess mode">
-            {MODES.map((entry) => (
-              <button key={entry.id} type="button" className="strategy-choice" aria-pressed={mode === entry.id} onClick={() => setMode(entry.id)}>
-                <strong>{entry.title}</strong><span>{entry.note}</span>
+  const preStart = s.moves === 0 && !over;
+  const tooSmall = myTime <= 30_000 && myTurn;
+
+  return (
+    <main className="chess-live" style={style}>
+      <header className="cl-top">
+        <button className="cl-back" aria-label="Leave the game" onClick={onExit}>‹</button>
+        <button className="cl-gear" aria-label="Board options" aria-expanded={optionsOpen} onClick={() => setOptionsOpen(!optionsOpen)}>⚙</button>
+        <div className="cl-opp" aria-label={`${oppName}’s clock`}>
+          <span className="cl-opp-name" style={{ '--chip': theirs.fill } as CSSProperties}>{oppName}</span>
+          <span className="cl-opp-clock">{clockText(theirTime)}</span>
+        </div>
+      </header>
+
+      <div className={`cl-turn${s.side === me && !over ? ' mine' : ''}`} role="status">
+        <strong>{toMove}</strong>
+        {check && <span className="cl-check">Check</span>}
+        {!over && s.mode === 'press' && s.bonus > 0 && s.side === me && s.phase === 'tap' && <span className="cl-bonus">+{s.bonus}s</span>}
+      </div>
+
+      <div className="cl-board" aria-label="Chess board">
+        {rows.flatMap((row, rank) => row.map((piece, file) => {
+          const square = squareAt(rank, file);
+          const hint = look.legal && targets.some((m) => m.to === square);
+          const last = s.last?.includes(square);
+          return (
+            <button key={square} type="button" disabled={over || !canMove || !!asking}
+              className={`cl-square ${(rank + file) % 2 ? 'dark' : 'light'}${last ? ' last' : ''}${hint ? ' legal' : ''}${selected === square ? ' picked' : ''}`}
+              aria-label={`${square}${piece ? `, ${piece.color === mySide ? 'your' : 'their'} ${NAMES[piece.type]}` : ''}`}
+              onClick={() => tapSquare(square)}>
+              {piece && <span aria-hidden className={`cl-piece side-${piece.color}`}>{GLYPHS[piece.type]}</span>}
+            </button>
+          );
+        }))}
+        {asking && (
+          <div className="cl-promote" role="dialog" aria-label="Choose your new piece">
+            {PROMOTIONS.map((p) => (
+              <button key={p} type="button" aria-label={NAMES[p as PieceSymbol]} onClick={() => promoteTo(p)}>
+                <span className={`cl-piece side-${mySide}`}>{GLYPHS[p as PieceSymbol]}</span>
               </button>
             ))}
           </div>
-          {mode === 'race' && <fieldset className="strategy-options">
-            <legend>Clock per player</legend>
-            {[10, 15].map((n) => (
-              <button key={n} className="chip" type="button" aria-pressed={minutes === n} onClick={() => setMinutes(n as 10 | 15)}>{n} minutes</button>
-            ))}
-          </fieldset>}
-          <fieldset className="strategy-options chess-look">
-            <legend>Board</legend>
-            <div className="chess-swatches">
+        )}
+      </div>
+
+      {(preStart || optionsOpen) && (
+        <section className="cl-options" aria-label="Board options">
+          {preStart && (
+            <div className="cl-row">
+              <span>Your pieces</span>
+              <div className="cl-swatches">
+                {PIECE_COLOURS.map((c) => (
+                  <button key={c.id} type="button" className="cl-swatch" title={c.name} aria-label={c.name}
+                    aria-pressed={s.colours[me] === c.id} disabled={s.colours[me] !== c.id && !colourAllowed(s, me, c.id)}
+                    style={{ background: c.fill, borderColor: c.edge === '#f5f1e8' ? c.fill : c.edge } as CSSProperties}
+                    onClick={() => { setLook({ ...look, colour: c.id }); game.humanMove(me, { kind: 'colour', id: c.id }); }} />
+                ))}
+              </div>
+              <small>{s.white === me ? 'You move first, so your pieces are the lighter ones.' : `${oppName} moves first with the lighter pieces.`}</small>
+            </div>
+          )}
+          <div className="cl-row">
+            <span>Board</span>
+            <div className="cl-swatches">
               {BOARDS.map((b) => (
-                <button key={b.id} type="button" className="chess-board-swatch" aria-pressed={look.board === b.id} aria-label={b.name} title={b.name}
+                <button key={b.id} type="button" className="cl-board-swatch" title={b.name} aria-label={b.name} aria-pressed={look.board === b.id}
                   style={{ background: `conic-gradient(${b.dark} 0 25%, ${b.light} 0 50%, ${b.dark} 0 75%, ${b.light} 0)` }}
                   onClick={() => setLook({ ...look, board: b.id })} />
               ))}
             </div>
-            {(['w', 'b'] as const).map((side) => (
-              <div key={side} className="chess-piece-row">
-                <span>{side === 'w' ? 'Moves first' : level ? 'Computer' : 'Moves second'}</span>
-                <div className="chess-swatches">
-                  {PIECE_COLOURS.map((c) => (
-                    <button key={c.id} type="button" className="chess-piece-swatch" aria-label={`${side === 'w' ? 'First' : 'Second'} player: ${c.name}`} title={c.name}
-                      aria-pressed={look[side] === c.id} disabled={look[side === 'w' ? 'b' : 'w'] === c.id}
-                      style={{ color: c.fill, WebkitTextStroke: `1px ${c.edge}` } as CSSProperties}
-                      onClick={() => setLook({ ...look, [side]: c.id })}>{'♚\uFE0E'}</button>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </fieldset>
-          <button className="primary strategy-start" onClick={start}>Start {mode === 'classic' ? 'Classic' : modeTitle}</button>
+          </div>
+          <label className="cl-toggle">
+            <input type="checkbox" checked={look.legal} onChange={(e) => setLook({ ...look, legal: e.target.checked })} />
+            Show legal moves
+          </label>
         </section>
-      </main>
-    );
-  }
-
-  const turnSide = pendingSwitch && clock ? clock.side : game.turn();
-  return (
-    <main className="play strategy-page chess-page">
-      <Confetti active={result.includes('wins')} />
-      <div className="play-bar">
-        <button className="re-back" aria-label="Back to Chess setup" onClick={() => { if (result) setStarted(false); else setConfirmLeave(true); }}>‹ Setup</button>
-        <h1>{mode === 'classic' ? 'Classic Chess' : modeTitle}</h1>
-      </div>
-      {confirmLeave && (
-        <ConfirmSheet
-          title="Leave this match?"
-          message="Your current Chess game will end."
-          confirmLabel="Leave match"
-          cancelLabel="Stay"
-          onConfirm={() => { setConfirmLeave(false); setStarted(false); }}
-          onCancel={() => setConfirmLeave(false)}
-        />
       )}
-      {clock && <div className="strategy-clocks">
-        {SIDES.map((side) => {
-          const active = !result && clock.side === side;
-          const pressable = active && pendingSwitch;
-          const remaining = timeLeft(clock, side, time);
-          const low = active && remaining <= 30_000;
-          return (
-            <button className={`strategy-clock${active ? ' active' : ''}${pressable ? ' handoff' : ''}${low ? ' low' : ''}`} key={side} disabled={!pressable}
-              aria-label={pressable ? `Switch clock after ${NAMES[side]} moves` : undefined} onClick={handoff}>
-              <span className="strategy-clock-side">{side === 'b' && level ? `${NAMES.b} · Computer` : NAMES[side]}<span aria-hidden>{pressable ? '↪' : active ? '●' : ''}</span></span>
-              <strong>{minutesSeconds(remaining)}</strong>
-              <span className="strategy-clock-state">{pressable ? 'Tap to switch' : low ? 'Time running low' : active ? 'On the clock' : 'Waiting'}</span>
-            </button>
-          );
-        })}
-      </div>}
-      <div className={`strategy-turn${result ? ' strategy-outcome' : ''}`} role="status">
-        <strong>{result || (pendingSwitch ? `Tap to pass to ${NAMES[opponent(turnSide)]}` : `${computerTurn ? 'Computer' : NAMES[turnSide]} to move`)}</strong>
-        {!result && (award
-          ? <span className="strategy-award">{award}</span>
-          : game.isCheck() && !pendingSwitch && <span className="strategy-check">Check</span>)}
-      </div>
-      <div className="strategy-chess-board" aria-label="Chess board" style={boardStyle}>
-        <BoardStamp size="24%" />
-        {game.board().flatMap((row, rank) => row.map((piece, file) => {
-          const square = `${'abcdefgh'[file]}${8 - rank}` as Square;
-          const target = targets.some((item) => item.to === square);
-          return (
-            <button key={square} disabled={Boolean(result) || pendingSwitch || promotion !== null || computerTurn} type="button"
-              className={`strategy-square ${(rank + file) % 2 ? 'dark' : 'light'} ${last.includes(square) ? 'last' : ''} ${target ? 'legal' : ''}`}
-              aria-label={`${square}${piece ? `, ${NAMES[piece.color]} ${PIECES[piece.type]}` : ''}${target ? ', legal move' : ''}`}
-              aria-pressed={selected === square} onClick={() => tap(square)}>
-              {file === 0 && <span aria-hidden className="strategy-coordinate rank">{8 - rank}</span>}
-              {rank === 7 && <span aria-hidden className="strategy-coordinate file">{square[0]}</span>}
-              {piece && <span aria-hidden className={`strategy-chess-piece side-${piece.color}`}>{GLYPHS[piece.type]}</span>}
-            </button>
-          );
-        }))}
-      </div>
-      {promotion && !result && <section className="strategy-panel" aria-label="Promote pawn">
-        <h2>Promote your pawn</h2>
-        <div className="actions">
-          {PROMOTIONS.map((type) => <button key={type} className="chip" onClick={() => move(promotion, type)}>{PIECES[type]}</button>)}
-          <button className="chip" onClick={() => setPromotion(null)}>Cancel</button>
+
+      <footer className="cl-bottom">
+        <button type="button" className={`cl-clock${mustTap ? ' tap' : ''}${myTurn ? ' running' : ''}${tooSmall ? ' low' : ''}`}
+          disabled={!mustTap} aria-label={mustTap ? 'Tap your clock to pass the turn' : 'Your clock'} onClick={tapClock}>
+          <span className="cl-clock-name" style={{ '--chip': mine.fill } as CSSProperties}>{myName}</span>
+          <strong>{clockText(myTime)}</strong>
+          <span className="cl-clock-hint">{mustTap ? 'TAP' : myTurn ? 'Your move' : ' '}</span>
+        </button>
+      </footer>
+
+      {banner && (
+        <div className="cl-promotion" role="status" aria-live="assertive">
+          <span className="cl-promotion-crown" aria-hidden>♛</span>
+          <strong>Promotion</strong>
+          <span>{profiles[banner.seat]?.name ?? ''} · {NAMES[banner.piece as PieceSymbol] ?? 'queen'}</span>
         </div>
-      </section>}
-      {notation && <p className="strategy-last-move">Last move <strong>{notation}</strong></p>}
-      {result && <button className="primary strategy-start" onClick={start}>Play again</button>}
+      )}
+
+      {isChessState(s) && over && (
+        <ResultPanel status={game.session.status} profiles={profiles} onAgain={game.restart} onExit={onExit}>
+          <p className="cl-reason">{s.result.kind === 'won' ? `${profiles[s.result.winners[0]!]?.name ?? 'Winner'} ${s.reason}.` : s.reason}</p>
+          {s.result.kind === 'won' && <p className="note">{profiles[s.result.winners[0]!]?.name} moves first next game.</p>}
+        </ResultPanel>
+      )}
     </main>
   );
 }

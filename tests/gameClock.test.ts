@@ -2,7 +2,6 @@ import { describe, expect, it, vi, afterEach } from 'vitest';
 import { Chess } from 'chess.js';
 import { gameNow, isGameClockPaused, pauseGameClock, resumeGameClock } from '../src/ui/gameClock';
 import { canStillMate } from '../src/games/chess/timeout';
-import { startChessClock, timeLeft } from '../src/games/chess/clock';
 
 afterEach(() => { resumeGameClock(); vi.useRealTimers(); });
 
@@ -20,16 +19,6 @@ describe('same-screen game clock', () => {
     resumeGameClock();
     vi.advanceTimersByTime(1_000);
     expect(gameNow() - t0).toBe(6_000);
-  });
-
-  it('keeps a chess clock from running down during a pause', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(2_000_000);
-    const clock = startChessClock(1, gameNow());
-    pauseGameClock();
-    vi.advanceTimersByTime(5 * 60_000);
-    expect(timeLeft(clock, clock.side, gameNow())).toBe(60_000);
-    resumeGameClock();
   });
 });
 

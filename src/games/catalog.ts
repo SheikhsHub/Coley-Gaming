@@ -60,6 +60,8 @@ export interface GameInfo {
   sharedDifficulty?: boolean;
   /** Secret hands: two or more people must each play on their own phone (owner decision 2026-12-11). */
   privateHands?: boolean;
+  /** Head to head only: two people must each play on their own phone; one device plays the computer. */
+  liveOnly?: boolean;
   /** Variant ids that need a typed word list before starting. */
   wordsInputVariant?: string;
   /** Kept playable for existing rooms, but not offered in the lobby or for new rooms. */
@@ -90,7 +92,14 @@ export const ALL_GAMES: readonly GameInfo[] = [
     seatLabels: ['Team 1 · partners with the 3rd seat', 'Team 2 · partners with the 4th seat', 'Team 1 · partners with the 1st seat', 'Team 2 · partners with the 2nd seat'] },
   { id: 'holdem', category: 'cards', name: 'Hold’em', tagline: 'Build your best five-card hand. Play chips on one device.', minPlayers: 2, maxPlayers: 4, theme: 'theme-spades', ready: true, retired: true },
   { id: 'hold-release', category: 'cards', name: 'Hold or Play', tagline: 'Play one secret card. Bank the pile or play it on the next reveal.', minPlayers: 3, maxPlayers: 4, theme: 'theme-war', ready: true },
-  { id: 'chess', category: 'board', name: 'Chess', tagline: 'Play Classic, race the clock, or earn time in Chess Press.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', ready: true },
+  { id: 'chess', category: 'board', name: 'Chess', tagline: 'Head to head on a live clock. Move, then tap your clock.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', ready: true,
+    liveOnly: true, alwaysTimed: true, timerLabel: 'Every move is on the clock. After you move, tap your clock to pass the turn.', variantLabel: 'Mode', variants: [
+    { id: 'race', label: 'Chess Race', hint: 'Both players get the same time. Move, tap your clock, outlast the other side.' },
+    { id: 'press', label: 'Chess Press', hint: 'Start with 5 minutes. Each move adds 15 seconds, a capture adds 30, a promotion adds 45.' },
+  ],
+    settings: [
+      { id: 'minutes', label: 'Chess Race clock', hint: 'Time per player in Chess Race. Chess Press always starts at 5 minutes.', options: [{ id: '15', label: '15 minutes' }, { id: '12', label: '12 minutes' }, { id: '20', label: '20 minutes' }] },
+    ] },
   { id: 'ultimate-ttt', category: 'board', name: 'Ultimate Tic Tac Toe', tagline: 'Nine boards, hidden mines.', minPlayers: 2, maxPlayers: 4, theme: 'theme-uttt', ready: true },
   { id: 'checkers', category: 'board', name: 'Flying Kings', tagline: 'Fly your kings across any diagonal, map multi-jumps, and huff missed captures.', minPlayers: 2, maxPlayers: 2, theme: 'theme-checkers', ready: true },
   { id: 'ttt', category: 'board', name: 'Tic Tac Toe', tagline: 'Classic 3×3, or Modern 6×6 for up to four.', minPlayers: 2, maxPlayers: 4, theme: 'theme-ttt', ready: true, retired: true, variants: [

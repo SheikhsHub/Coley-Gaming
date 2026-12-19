@@ -20,6 +20,7 @@ import { ONLINE_GAMES, isOnlineGame } from '../src/online/registry';
 import { gameById } from '../src/games/catalog';
 import type { LbRoomState } from '../src/games/lowbattery/room';
 import { sketchRoomOptions, type SketchRoomState } from '../src/games/sketch/room';
+import { carryOver, isChessState } from '../src/games/chess/rules';
 import { issuedPrompts } from '../src/games/sketch/rules';
 import { StatsError, outcomes, type ResultRow, type StatsService } from './stats';
 import {
@@ -519,6 +520,7 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
             const lowBatterySeen = lowBatteryHistory(room);
             let options = game.options(room.config);
             if (room.config.game === 'sketch') options = sketchRoomOptions(room.config.variant, sketchHistory(room), room.config.settings?.rounds);
+            if (room.config.game === 'chess' && isChessState(room.session?.game)) options = { ...(options as object), previous: carryOver(room.session!.game) };
             if (room.config.game === 'lowbattery') options = { ...(options as object), seen: lowBatterySeen };
             const session = startSession(game.rules, controllers(room.config), options, timer, deps.rng, now);
             const map = game.hiddenMap?.(session.game) ?? [];

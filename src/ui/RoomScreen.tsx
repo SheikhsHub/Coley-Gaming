@@ -11,6 +11,7 @@ import { checkersVariant } from '../games/checkers/rules';
 import { fourVariant } from '../games/four/rules';
 import { sketchPackId } from '../games/sketch/words';
 import { DROPDOWN_THRESHOLD, OptionDropdown } from './OptionDropdown';
+import { chessMinutes, chessMode } from '../games/options';
 import { bingoDaub, bingoPattern, linkPuzzles, crossMode, crossPuzzle, redHerringLevel, riddleCount, riddleLevel, thinkCount, dominoTarget, hangmanRounds, clockRounds, clockBank, clockPack, tugLimit, tugLevel, tugKinds, isOnlineGame, imposterOptions, mysteryOptions, spadesSettings } from '../games/options';
 import { warLength } from '../games/war/rules';
 import type { BoardSize } from '../games/go/rules';
@@ -18,7 +19,7 @@ import { roomCall } from '../online/client';
 import { LockInSheet, StatsSheet } from './Stats';
 import { CODE_RE, OPEN_ROOM_MAX, PAUSE_BANK_MS, isOpenRoom, isTableSeat, type OnlineGameId, type RoomConfig, type SeatView } from '../online/protocol';
 import { seatControllers, useRoomView, type OnlineHandle } from '../online/useOnlineGame';
-import { DashRoomScreen, StashScreen, FiveDiceScreen, GameLoader, UtttScreen, CheckersScreen, ImposterScreen, MysteryScreen, SketchRoomScreen, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, LowBatteryRoomScreen, MemoryVaultRoomScreen, GrammarRoomScreen, HiddenLinkScreen, CrossWordsScreen, RedHerringTableScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, GoFishScreen, GoScreen, CorneredScreen, SpadesScreen } from './screens';
+import { DashRoomScreen, StashScreen, FiveDiceScreen, GameLoader, UtttScreen, CheckersScreen, ImposterScreen, MysteryScreen, SketchRoomScreen, MorrisScreen, LudiScreen, DominoScreen, HangmanScreen, LowBatteryRoomScreen, MemoryVaultRoomScreen, GrammarRoomScreen, HiddenLinkScreen, CrossWordsScreen, RedHerringTableScreen, RiddleScreen, ThinkScreen, ClockClashScreen, TugScreen, BingoScreen, WarScreen, TttScreen, FourScreen, ChessScreen, GoFishScreen, GoScreen, CorneredScreen, SpadesScreen } from './screens';
 import { colourHex, defaultProfile } from './players';
 import { Icon } from './Icon';
 import type { AiLevel } from '../engine/types';
@@ -1186,6 +1187,8 @@ function GameFor({ view, online, onExit }: { view: SeatView; online: OnlineHandl
       return <MorrisScreen {...common} />;
     case 'four':
       return <FourScreen {...common} variant={fourVariant(config.variant)} />;
+    case 'chess':
+      return <ChessScreen {...common} mode={chessMode(config.variant)} minutes={chessMinutes(config.settings?.minutes)} />;
     case 'stash':
       return <StashScreen {...common} />;
     case 'five-dice':

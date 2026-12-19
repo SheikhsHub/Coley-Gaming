@@ -16,6 +16,7 @@ export const ClockClashScreen = lazy(() => import('../games/clockclash/ClockClas
 export const CorneredScreen = lazy(() => import('../games/cornered/CorneredScreen').then((m) => ({ default: m.CorneredScreen })));
 export const CorneredTutorial = lazy(() => import('../games/cornered/Tutorial').then((m) => ({ default: m.CorneredTutorial })));
 export const DominoScreen = lazy(() => import('../games/dominoes/DominoScreen').then((m) => ({ default: m.DominoScreen })));
+export const ChessScreen = lazy(() => import('../games/chess/ChessScreen').then((m) => ({ default: m.ChessScreen })));
 export const FourScreen = lazy(() => import('../games/four/FourScreen').then((m) => ({ default: m.FourScreen })));
 export const GoScreen = lazy(() => import('../games/go/GoScreen').then((m) => ({ default: m.GoScreen })));
 export const GoTutorial = lazy(() => import('../games/go/Tutorial').then((m) => ({ default: m.GoTutorial })));

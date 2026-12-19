@@ -14,7 +14,7 @@ export function playEventSounds(events: GameEvent[], soundFor: (e: GameEvent) =>
     const s = e.kind === 'timeout' ? 'timeout' : soundFor(e);
     if (s) sounds.add(s);
   }
-  for (const s of ['win', 'explosion', 'surprise', 'capture', 'good', 'close', 'wrong', 'timeout', 'move'] as SoundName[]) {
+  for (const s of ['win', 'promotion', 'explosion', 'surprise', 'capture', 'good', 'close', 'wrong', 'timeout', 'move'] as SoundName[]) {
     if (sounds.has(s)) {
       play(s, gameId);
       break;

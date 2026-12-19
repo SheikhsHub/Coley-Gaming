@@ -10,6 +10,7 @@ import { stashRules } from '../games/stash/rules';
 import type { GameEvent, GameRules, Seat } from '../engine/types';
 import { utttRules, type UtttState } from '../games/uttt/rules';
 import { checkersRules, checkersVariant, type CheckersState } from '../games/checkers/rules';
+import { chessRules } from '../games/chess/rules';
 import { morrisRules } from '../games/morris/rules';
 import { fourRules, fourVariant } from '../games/four/rules';
 import { tttRules } from '../games/ttt/rules';
@@ -115,6 +116,15 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
       return { ...s, mines: own(s.mines), planted } satisfies CheckersState;
     },
     // Both players plant at the same time; the rules check every move against the live state.
+    concurrent: true,
+  },
+  chess: {
+    rules: chessRules,
+    turnSeconds: 15,
+    // The game's own clocks set every deadline.
+    options: (c) => ({ mode: chessMode(c.variant), minutes: chessMinutes(c.settings?.minutes), computers: c.seats.map((s) => s !== 'remote') }),
+    redact: same,
+    // Colour picks and clock taps are checked by the rules, so a stale version never blocks them.
     concurrent: true,
   },
   morris: { rules: morrisRules, turnSeconds: 15, options: () => ({}), redact: same },
@@ -293,10 +303,10 @@ export const ONLINE_GAMES: Record<OnlineGameId, OnlineGame> = {
 
 
 export {
-  linkPuzzles, riddleCount, riddleLevel, thinkCount, tugLimit, tugLevel, tugKinds, clockRounds, clockBank, clockPack,
+  chessMinutes, chessMode, linkPuzzles, riddleCount, riddleLevel, thinkCount, tugLimit, tugLevel, tugKinds, clockRounds, clockBank, clockPack,
   hangmanRounds, bingoDaub, bingoPattern, dominoTarget, isOnlineGame, spadesSettings, mysteryOptions, imposterOptions,
 } from '../games/options';
 import {
-  crossMode, crossPuzzle, redHerringLevel, linkPuzzles, riddleCount, riddleLevel, thinkCount, tugLimit, tugLevel, tugKinds, clockRounds, clockBank, clockPack,
+  chessMinutes, chessMode, crossMode, crossPuzzle, redHerringLevel, linkPuzzles, riddleCount, riddleLevel, thinkCount, tugLimit, tugLevel, tugKinds, clockRounds, clockBank, clockPack,
   hangmanRounds, bingoDaub, bingoPattern, dominoTarget, spadesSettings, mysteryOptions, imposterOptions, lbLevel, lbRounds, mvCards, mvStudy, gsCards, gsMode,
 } from '../games/options';

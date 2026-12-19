@@ -48,8 +48,14 @@ export const DOMINO_TARGETS = [1, 3, 6] as const;
 export const ONLINE_GAME_IDS = [
   'settable', 'stash', 'five-dice',
   'spades', 'ultimate-ttt', 'checkers', 'morris', 'go', 'cornered', 'imposter', 'mystery', 'sketch', 'gofish', 'four',
-  'ttt', 'war', 'ludi', 'dominoes', 'hangman', 'bingo', 'riddles', 'thinktwice', 'hiddenlink', 'clockclash', 'tug', 'lowbattery', 'memoryvault', 'grammar', 'crosswords', 'redherring',
+  'ttt', 'war', 'ludi', 'dominoes', 'hangman', 'bingo', 'riddles', 'thinktwice', 'hiddenlink', 'clockclash', 'tug', 'lowbattery', 'memoryvault', 'grammar', 'crosswords', 'redherring', 'chess',
 ] as const satisfies readonly OnlineGameId[];
+
+export type ChessMode = 'race' | 'press';
+export const RACE_MINUTES = [12, 15, 20] as const;
+export const chessMode = (raw: unknown): ChessMode => (raw === 'press' ? 'press' : 'race');
+/** Chess Race minutes per player; unknown values become 15. */
+export const chessMinutes = (raw: unknown): number => ((RACE_MINUTES as readonly number[]).includes(Number(raw)) ? Number(raw) : 15);
 
 export function isOnlineGame(id: string): id is OnlineGameId {
   return (ONLINE_GAME_IDS as readonly string[]).includes(id);

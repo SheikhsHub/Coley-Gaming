@@ -21,8 +21,8 @@ export const QUICK_RULES: Record<string, RuleSection[]> = {
     { title: 'Tips for moving cards', items: ['Build columns down in alternating colors. A king can fill an empty column. Tap a card or run, then tap its destination.'] },
   ],
   chess: [
-    { title: 'Rules', items: ['Give checkmate to win. Classic has no clock. Race starts at 10 or 15 minutes each. Press starts at five minutes each.'] },
-    { title: 'Tips', items: ['When playing another person, tap the running clock after you move. Against the computer, the clock switches automatically. Press earns 30 seconds per move and an extra minute for a capture.'] },
+    { title: 'Rules', items: ['Give checkmate to win. Every move is on the clock: move, then tap your clock to pass the turn. Chess Race gives each player 12, 15 or 20 minutes. Chess Press starts at 5 minutes and adds 15 seconds a move, 30 for a capture, 45 for a promotion.', 'The first game goes to whoever started the room, then to the winner. First to move holds the lighter pieces. A lone king that survives 20 moves is a stalemate draw.'] },
+    { title: 'Tips', items: ['Play a friend live from your own phone, or the computer on this one. Your clock keeps running until you tap it. Turn on legal-move hints from the board options if you want them.'] },
   ],
   holdem: [
     { title: 'Rules', items: ['Use any five of your two private cards and the five shared cards. The best hand wins, or the last player left wins when others fold.'] },

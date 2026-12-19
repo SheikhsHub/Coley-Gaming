@@ -296,3 +296,39 @@ describe('re-audit 3b: a repeated event does not replay its sound', () => {
     expect(isNewEvents({ version: 5 }, { version: 6 })).toBe(true); // old server
   });
 });
+
+// ---- Re-audit 4 (post-merge): a queued computer move after the deadline -----------------
+describe('re-audit 4: Low Battery computer move queued past its deadline', () => {
+  async function lbRoom(seats: RoomConfig['seats']) {
+    const t = { now: 7_000_000 };
+    const store = memoryStore();
+    const svc = createRoomService(store, { now: () => t.now, rng: seededRng(4) });
+    const config: RoomConfig = { game: 'lowbattery', seats, profiles: seats.map((_, i) => defaultProfile(i)), timerOn: true, settings: { level: 'medium' } };
+    const v = ok(await svc.handle('host', { action: 'create', config, name: 'Host' }));
+    ok(await svc.handle('host', { action: 'ready', code: v.code, ready: true }));
+    ok(await svc.handle('host', { action: 'start', code: v.code }));
+    return { t, svc, store, code: v.code };
+  }
+  it('step applies the timeout (drains a bar) instead of playing the computer’s letter and keeping the bar', async () => {
+    const r = await lbRoom(['remote', 'simple']);
+    const view = async () => ok(await r.svc.handle('host', { action: 'view', code: r.code }));
+    // Run the intro (ready) phase, then find a computer turn in the play phase.
+    let v = await view();
+    for (let i = 0; i < 12; i++) {
+      const g = (r.store.rooms.get(r.code)!.session!.game as any).g;
+      if (g.phase === 'play' && v.turnSeat === 1) break;
+      r.t.now = Math.max(r.t.now, v.deadline ?? 0, v.resumeAt) + 1;
+      v = ok(await r.svc.handle('host', { action: 'tick', code: r.code }));
+    }
+    const before = (r.store.rooms.get(r.code)!.session!.game as any).g;
+    expect(before.phase).toBe('play');
+    expect(v.turnSeat).toBe(1); // a computer seat is on the clock
+    // The queued step arrives after the deadline, with no tick in between.
+    r.t.now = v.deadline! + 5_000;
+    ok(await r.svc.handle('host', { action: 'step', code: r.code }));
+    const after = (r.store.rooms.get(r.code)!.session!.game as any).g;
+    // Timeout: the bar drained and no letter was called by the late computer move.
+    expect(after.called.length).toBe(before.called.length);
+    expect(after.bars).toBeLessThan(before.bars);
+  });
+});

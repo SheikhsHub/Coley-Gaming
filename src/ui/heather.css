@@ -123,7 +123,7 @@ html body .setup .primary {
   border: 0;
   color: var(--sk-on-cta);
 }
-html body .setup .primary:hover:not(:disabled) { background: #b3402f; }
+html body .setup .primary:hover:not(:disabled) { background: color-mix(in srgb, var(--sk-cta) 82%, var(--sk-ink)); }
 html body .setup .primary:disabled { background: #cbc8d1; color: #ffffff; opacity: 1; }
 html body .setup .secondary {
   border: 1px solid var(--sk-line);
@@ -242,12 +242,12 @@ html body .setup .primary {
 html body button.primary:hover:not(:disabled),
 html body .play .primary:hover:not(:disabled),
 html body .setup .primary:hover:not(:disabled) {
-  background: #b3402f;
-  border-color: #b3402f;
+  background: color-mix(in srgb, var(--sk-cta) 82%, var(--sk-ink));
+  border-color: color-mix(in srgb, var(--sk-cta) 82%, var(--sk-ink));
 }
 html body button.primary.wr-leave-yes {
-  background: #8a2f3a;
-  border-color: #8a2f3a;
+  background: color-mix(in srgb, var(--sk-cta) 65%, var(--sk-ink));
+  border-color: color-mix(in srgb, var(--sk-cta) 65%, var(--sk-ink));
 }
 html body .play .sk-pass button.primary {
   background: #ffffff;
@@ -576,7 +576,7 @@ html body .hp-page .hp-segment > .chip { width: 100%; min-height: 48px; padding:
 /* Share: one bright yellow button on every score screen. */
 html body .share-btn {
   display: block; width: 100%; margin: 10px 0 0; min-height: 50px; border: 0; border-radius: 14px;
-  background: #ffd60a; color: #142b36; font: inherit; font-weight: 800; font-size: 1.05rem; letter-spacing: 0.01em;
+  background: var(--sk-butter); color: #142b36; font: inherit; font-weight: 800; font-size: 1.05rem; letter-spacing: 0.01em;
   box-shadow: 0 2px 0 rgba(37, 36, 42, 0.18); cursor: pointer;
 }
 html body .share-btn:active { transform: translateY(1px); box-shadow: none; }
@@ -614,7 +614,7 @@ html body .home-top-pair .daily-row-rh {
 html body .home-top-pair .tile.featured:hover,
 html body .home-top-pair .daily-row-rh:hover {
   opacity: 1;
-  border-color: #6b245c;
+  border-color: var(--sk-ink);
   transform: translateY(-1px);
 }
 html body .home-top-pair .tile.featured .featured-photo,

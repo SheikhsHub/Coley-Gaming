@@ -14,7 +14,7 @@
 .strategy-options { border: 0; margin: 16px 0; padding: 0; }
 .strategy-options legend { font-weight: 700; margin-bottom: 8px; }
 .strategy-start { width: 100%; margin-top: 12px; background: var(--sk-cta); color: var(--sk-on-cta); border-radius: 14px; font-weight: 800; box-shadow: 0 8px 18px rgba(224, 90, 71, 0.22); }
-.strategy-start:hover:not(:disabled) { background: #b3402f; }
+.strategy-start:hover:not(:disabled) { background: color-mix(in srgb, var(--sk-cta) 82%, var(--sk-ink)); }
 .strategy-clocks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .strategy-clock {
   display: grid; justify-items: start; gap: 1px; min-height: 95px; border-radius: 15px;

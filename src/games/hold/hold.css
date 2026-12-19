@@ -196,8 +196,8 @@
   color: var(--ink);
 }
 .hp-timer-pill.low {
-  background: #c81e32;
-  border-color: #c81e32;
+  background: var(--sk-bad);
+  border-color: var(--sk-bad);
   color: #ffffff;
 }
 .hp-timer-bar {
@@ -216,7 +216,7 @@
   transition: transform 150ms linear;
 }
 .hp-timer-bar span.low {
-  background: #c81e32;
+  background: var(--sk-bad);
 }
 
 /* Privacy Handoff Screen */

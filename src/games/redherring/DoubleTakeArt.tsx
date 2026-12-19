@@ -30,7 +30,7 @@ export function DoubleTakeArt({ className = 'cover-art' }: { className?: string 
 
   return (
     <svg className={className} viewBox="0 0 120 120" fill="none" aria-hidden>
-      <rect width="120" height="120" rx="22" fill="#131218" />
+      <rect width="120" height="120" rx="22" style={{ fill: 'var(--sk-ink)' }} />
       <g transform="rotate(-7 60 60)">
         {tiles.map(({ idx, row, col }) => {
           if (idx === pink) return null;
@@ -38,25 +38,25 @@ export function DoubleTakeArt({ className = 'cover-art' }: { className?: string 
           const y = 14 + row * 24;
           const isWhite = whites.has(idx);
           const isYellow = idx === yellow;
-          const fill = isWhite ? '#FFFFFF' : isYellow ? '#E8B84B' : '#22212A';
-          const stroke = isWhite ? '#FFFFFF' : isYellow ? '#E8B84B' : '#343240';
-          const ink = isWhite || isYellow ? '#142B36' : '#6A6778';
+          const fill = isWhite ? '#FFFFFF' : isYellow ? 'var(--sk-butter)' : 'color-mix(in srgb, var(--sk-ink) 88%, #fff)';
+          const stroke = isWhite ? '#FFFFFF' : isYellow ? 'var(--sk-butter)' : 'color-mix(in srgb, var(--sk-ink) 75%, #fff)';
+          const ink = isWhite || isYellow ? '#142B36' : 'color-mix(in srgb, var(--sk-ink) 45%, #fff)';
           return (
             <g key={idx}>
-              <rect x={x} y={y} width="20" height="20" rx="5" fill={fill} stroke={stroke} strokeWidth="1" />
-              <line x1={x + 5} y1={y + 10.5} x2={x + 15} y2={y + 10.5} stroke={ink} strokeWidth="1.8" strokeLinecap="round" />
-              <line x1={x + 7.2} y1={y + 14} x2={x + 12.8} y2={y + 14} stroke={ink} strokeWidth="1.4" strokeLinecap="round" opacity="0.7" />
+              <rect x={x} y={y} width="20" height="20" rx="5" style={{ fill, stroke }} strokeWidth="1" />
+              <line x1={x + 5} y1={y + 10.5} x2={x + 15} y2={y + 10.5} style={{ stroke: ink }} strokeWidth="1.8" strokeLinecap="round" />
+              <line x1={x + 7.2} y1={y + 14} x2={x + 12.8} y2={y + 14} style={{ stroke: ink }} strokeWidth="1.4" strokeLinecap="round" opacity="0.7" />
             </g>
           );
         })}
         {/* The tilted House Pink Double Take decoy tile */}
         <g transform="translate(62 38) rotate(13 11 11)">
-          <rect x="-1.5" y="-1.5" width="25" height="25" rx="6.5" fill="#E05A47" opacity="0.28" />
-          <rect x="0" y="0" width="22" height="22" rx="5.5" fill="#E05A47" stroke="#F58BB6" strokeWidth="1" />
+          <rect x="-1.5" y="-1.5" width="25" height="25" rx="6.5" style={{ fill: 'var(--sk-cta)' }} opacity="0.28" />
+          <rect x="0" y="0" width="22" height="22" rx="5.5" style={{ fill: 'var(--sk-cta)' }} stroke="#fff" strokeWidth="1" />
           <rect x="4.5" y="5.5" width="7.5" height="9.5" rx="1.6" stroke="#FFFFFF" strokeWidth="1.5" opacity="0.7" />
           <rect x="9.5" y="6.8" width="7.5" height="9.5" rx="1.6" fill="#FFFFFF" stroke="#FFFFFF" strokeWidth="1.2" />
-          <circle cx="13.2" cy="11.5" r="1.4" fill="#E05A47" />
-          <circle cx="18.2" cy="4" r="1.8" fill="#E8B84B" />
+          <circle cx="13.2" cy="11.5" r="1.4" style={{ fill: 'var(--sk-cta)' }} />
+          <circle cx="18.2" cy="4" r="1.8" style={{ fill: 'var(--sk-butter)' }} />
         </g>
       </g>
     </svg>

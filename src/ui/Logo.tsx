@@ -154,37 +154,37 @@ export function WaxSeal({ size = 64, className }: { size?: number; className?: s
   const press = `translate(${c} ${c}) scale(0.68) translate(${-c} ${-c})`;
   const shapes = (fill: string, stroke?: string) => (
     <>
-      <rect x={t.x} y={t.y} width={t.size} height={t.size} rx={t.r} fill={stroke ? 'none' : fill} stroke={stroke} strokeWidth={stroke ? 22 : undefined} />
+      <rect x={t.x} y={t.y} width={t.size} height={t.size} rx={t.r} style={{ fill: stroke ? 'none' : fill, stroke }} strokeWidth={stroke ? 22 : undefined} />
       {TURNS.map((deg) => (
-        <g key={deg} transform={deg ? `rotate(${deg} ${c} ${c})` : undefined} fill={fill}>
+        <g key={deg} transform={deg ? `rotate(${deg} ${c} ${c})` : undefined} style={{ fill }}>
           <path d={MARK.shoulders} />
           <circle cx={MARK.head.cx} cy={MARK.head.cy} r={MARK.head.r} />
         </g>
       ))}
-      <rect x={rim.x} y={rim.y} width={rim.size} height={rim.size} rx={rim.r} fill="none" stroke={stroke ?? '#a8323e'} strokeWidth={rim.width} />
+      <rect x={rim.x} y={rim.y} width={rim.size} height={rim.size} rx={rim.r} style={{ fill: 'none', stroke: stroke ?? 'color-mix(in srgb, var(--sk-pink) 70%, var(--sk-ink))' }} strokeWidth={rim.width} />
     </>
   );
   return (
     <svg className={['wax-seal', className].filter(Boolean).join(' ')} viewBox={`0 0 ${MARK.size} ${MARK.size}`} width={size} height={size} aria-hidden focusable="false">
       <defs>
         <radialGradient id="wax-body" cx="38%" cy="32%" r="75%">
-          <stop offset="0" stopColor="#ec7a66" />
-          <stop offset="0.55" stopColor="#c94a37" />
-          <stop offset="1" stopColor="#8e2e20" />
+          <stop offset="0" style={{ stopColor: 'color-mix(in srgb, var(--sk-pink) 70%, #fff)' }} />
+          <stop offset="0.55" style={{ stopColor: 'var(--sk-pink)' }} />
+          <stop offset="1" style={{ stopColor: 'color-mix(in srgb, var(--sk-pink) 62%, var(--sk-ink))' }} />
         </radialGradient>
         <radialGradient id="wax-well" cx="50%" cy="50%" r="50%">
-          <stop offset="0.75" stopColor="#a93b2a" />
-          <stop offset="1" stopColor="#86301f" />
+          <stop offset="0.75" style={{ stopColor: 'color-mix(in srgb, var(--sk-pink) 82%, var(--sk-ink))' }} />
+          <stop offset="1" style={{ stopColor: 'color-mix(in srgb, var(--sk-pink) 66%, var(--sk-ink))' }} />
         </radialGradient>
       </defs>
       <path d={WAX_EDGE} fill="url(#wax-body)" />
       <circle cx={c} cy={c} r={372} fill="url(#wax-well)" />
-      <circle cx={c} cy={c} r={372} fill="none" stroke="#f4a08f" strokeOpacity={0.45} strokeWidth={10} transform={`translate(-5 -6)`} />
-      <circle cx={c} cy={c} r={372} fill="none" stroke="#5c1d14" strokeOpacity={0.5} strokeWidth={8} transform={`translate(6 7)`} />
+      <circle cx={c} cy={c} r={372} fill="none" style={{ stroke: 'color-mix(in srgb, var(--sk-pink) 55%, #fff)' }} strokeOpacity={0.45} strokeWidth={10} transform={`translate(-5 -6)`} />
+      <circle cx={c} cy={c} r={372} fill="none" style={{ stroke: 'color-mix(in srgb, var(--sk-pink) 30%, var(--sk-ink))' }} strokeOpacity={0.5} strokeWidth={8} transform={`translate(6 7)`} />
       <g transform={press}>
-        <g transform="translate(14 16)" opacity={0.55}>{shapes('#5c1d14')}</g>
-        <g transform="translate(-8 -9)" opacity={0.6}>{shapes('#f8c0b2')}</g>
-        {shapes('#d65a45')}
+        <g transform="translate(14 16)" opacity={0.55}>{shapes('color-mix(in srgb, var(--sk-pink) 30%, var(--sk-ink))')}</g>
+        <g transform="translate(-8 -9)" opacity={0.6}>{shapes('color-mix(in srgb, var(--sk-pink) 40%, #fff)')}</g>
+        {shapes('color-mix(in srgb, var(--sk-pink) 88%, var(--sk-ink))')}
       </g>
     </svg>
   );

@@ -203,6 +203,10 @@ export function Lobby({
                 <button className="chess-press-tile" aria-label="Chess Press. Fast Pace Strategy. 2 players." onClick={() => onPick(chess, 'press')}>
                   <img className="chess-press-art" src="/covers/chess-press.webp" alt="" loading="lazy" />
                   <span className="chess-press-kicker">Fast Pace Strategy</span>
+                  <span className="chess-press-text">
+                    <strong className="chess-press-title">Chess Press</strong>
+                    <span className="chess-press-sub">Strategy. Pressure. Repeat.</span>
+                  </span>
                   <span className="daily-row-play" aria-hidden="true">Play</span>
                 </button>
               )}

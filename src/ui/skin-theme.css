@@ -110,3 +110,158 @@ html body .folder-yellow { --accent: var(--sk-sig1); }
 html body .folder-grey { --accent: var(--sk-sig3); }
 html body .folder.folder-grey .folder-back { fill: var(--sk-sig7); }
 html body .folder .folder-mark { color: var(--sk-ink); }
+
+/* Chess Press: the art has a dark baked-in panel, so the skin colour washes over it. */
+html body .chess-press-tile { background: var(--sig); }
+html body .chess-press-tile::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, var(--sig) 42%, color-mix(in srgb, var(--sig) 88%, transparent) 48%, transparent 65%);
+}
+@media (max-width: 520px) {
+  html body .chess-press-tile::after {
+    background: linear-gradient(90deg, var(--sig) 52%, color-mix(in srgb, var(--sig) 92%, transparent) 60%, transparent 78%);
+  }
+}
+html body .chess-press-tile,
+html body .chess-press-tile * { color: var(--sk-ink); }
+
+/* In-game accents: every game wears its signature colour instead of fixed pink/yellow/grey. */
+html body [class*="theme-"],
+html body .room[class*="theme-"] {
+  --accent: color-mix(in srgb, var(--sig, var(--sk-pink)) 62%, var(--sk-ink));
+  --accent-2: var(--sig, var(--sk-butter));
+  --surface: color-mix(in srgb, var(--sig, var(--sk-slate)) 30%, var(--sk-ink));
+}
+
+/* The cover art has a dark panel with baked-in text on its left: push the board into view and set real text. */
+html body .chess-press-art { transform: scale(1.5); transform-origin: 88% 58%; object-position: right center; }
+html body .chess-press-text { position: absolute; left: 14px; top: 42px; right: 46%; display: flex; flex-direction: column; gap: 2px; text-align: left; }
+html body .chess-press-title { font-family: 'Fraunces', Georgia, serif; font-size: 1.45rem; line-height: 1.05; font-weight: 800; }
+html body .chess-press-sub { font-size: 0.82rem; font-weight: 600; line-height: 1.25; }
+
+/* ---- Boards and tables: every game surface takes its colours from the skin ---- */
+:root {
+  --sk-ok: color-mix(in srgb, var(--sk-slate) 45%, var(--sk-ink));
+  --sk-ok-bright: color-mix(in srgb, var(--sk-slate) 80%, #fff);
+  --sk-ok-soft: color-mix(in srgb, var(--sk-slate) 22%, #fff);
+  --sk-bad: var(--sk-cta-ink);
+  --sk-bad-soft: color-mix(in srgb, var(--sk-pink) 22%, #fff);
+}
+html body {
+  --sk-deep: color-mix(in srgb, var(--sk-slate) 55%, var(--sk-ink));
+  --sk-deep-2: color-mix(in srgb, var(--sk-slate) 38%, var(--sk-ink));
+  --sk-wood: color-mix(in srgb, var(--sk-butter-deep) 50%, var(--sk-ink));
+}
+/* Ultimate Tic Tac Toe */
+html body .uttt-big, html body .uttt-grid { background: linear-gradient(135deg, var(--sk-deep-2), var(--sk-deep)); }
+html body .uttt-small, html body .uttt-grid .cell { background: color-mix(in srgb, var(--sk-slate) 22%, #fff); }
+html body .uttt-small.active { background: color-mix(in srgb, var(--sk-butter) 35%, #fff); box-shadow: 0 0 0 3px var(--sk-butter), 0 0 22px color-mix(in srgb, var(--sk-butter) 70%, transparent); }
+html body .uttt-big.focus .uttt-small.target { box-shadow: 0 0 0 3px var(--sk-butter), 0 0 26px color-mix(in srgb, var(--sk-butter) 70%, transparent); }
+/* Flying Kings (checkers) */
+html body .ck-sq.light { background: color-mix(in srgb, var(--sk-butter) 14%, #fff); }
+html body .ck-sq.dark { background: var(--sk-deep); }
+html body .ck-sq.dark.last { background: color-mix(in srgb, var(--sk-deep) 70%, var(--sk-slate)); }
+html body .ck-sq.selected { background: var(--sk-butter-deep); }
+html body .ck-sq.target { background: color-mix(in srgb, var(--sk-butter) 70%, var(--sk-deep)); }
+/* Four in a Row */
+html body .f4-board { background: linear-gradient(170deg, var(--sk-deep), var(--sk-deep-2)); }
+/* Ludi */
+html body .lu-board { background: linear-gradient(145deg, var(--sk-wood), color-mix(in srgb, var(--sk-wood) 70%, var(--sk-ink))); }
+html body .lu-sq { background: color-mix(in srgb, var(--sk-butter) 10%, #fff); }
+/* Dominoes chips */
+html body .dm-chip { color: var(--sk-ink); background: color-mix(in srgb, var(--sk-slate) 25%, #fff); border-color: var(--sk-line-strong); }
+html body .dm-chip.score { background: var(--sk-butter); color: var(--sk-ink); border-color: var(--sk-ink); }
+html body .dm-chip.active { color: var(--sk-ink); }
+/* Set the Table */
+html body .dash-countdown { background: var(--sk-deep-2); color: var(--sk-paper); }
+/* Double Take: a light, skin-coloured canvas instead of the night table */
+html body .rh-page {
+  --rh-canvas: var(--sk-paper);
+  --rh-surface: #fff;
+  --rh-tile: var(--sk-card2);
+  --rh-line: var(--sk-line);
+  --rh-cream: var(--sk-ink);
+  --rh-muted: color-mix(in srgb, var(--sk-ink) 62%, #fff);
+  --rh-crimson: var(--sk-cta);
+  --rh-crimson-hi: color-mix(in srgb, var(--sk-cta) 80%, #fff);
+  --rh-yellow: var(--sk-butter);
+  --rh-yellow-hi: color-mix(in srgb, var(--sk-butter) 70%, #fff);
+  --rh-t1: var(--sk-sig3);
+  --rh-t2: var(--sk-sig1);
+  --rh-t3: var(--sk-sig2);
+  --rh-t4: var(--sk-sig4);
+}
+html body .rh-id, html body .rh-page .rules-btn { color: var(--sk-cta-ink); }
+html body .folder .folder-mark, html body .folder-mark { color: var(--sk-ink); }
+html body .mm-prompt { color: var(--sk-cta-ink); }
+/* Flying Kings default look follows the skin (Walnut and Contrast stay as player-chosen looks) */
+html body .ck-board.ck-look-rose .ck-sq.light { background: color-mix(in srgb, var(--sk-butter) 14%, #fff); }
+html body .ck-board.ck-look-rose .ck-sq.dark { background: var(--sk-deep); }
+html body .ck-board.ck-look-rose .ck-sq.dark.last { background: color-mix(in srgb, var(--sk-deep) 70%, var(--sk-slate)); }
+html body .ck-board.ck-look-rose .ck-sq.target { background: color-mix(in srgb, var(--sk-butter) 70%, var(--sk-deep)); }
+html body .lu-board { background: linear-gradient(145deg, var(--sk-deep), var(--sk-deep-2)); }
+html body .theme-four .f4-board {
+  background: linear-gradient(170deg, var(--sk-deep), var(--sk-deep-2));
+  border: 2px solid var(--sk-slate);
+  box-shadow: 0 10px 0 color-mix(in srgb, var(--sk-deep-2) 60%, #000), 0 16px 28px rgba(20, 43, 54, 0.28);
+}
+html body .rh-word b { color: var(--sk-cta-ink); }
+html body .rh-page .mute { background: var(--sk-card2); color: var(--sk-ink); border-color: var(--sk-line-strong); }
+
+/* Waiting room invite card, status chips, Dominoes night room, Tic Tac Toe board */
+html body .room-code.wr-invite {
+  background:
+    radial-gradient(circle at 92% 18%, color-mix(in srgb, var(--sk-butter) 28%, transparent), transparent 52%),
+    radial-gradient(circle at 12% 90%, color-mix(in srgb, var(--sk-pink) 22%, transparent), transparent 48%),
+    linear-gradient(135deg, var(--sk-ink) 0%, var(--sk-deep-2) 62%, var(--sk-ink) 100%);
+}
+html body:has(.dm-page) { background: var(--sk-deep-2); }
+html body .dm-page {
+  --dm-navy: var(--sk-deep-2);
+  --dm-felt: var(--sk-deep);
+  --dm-L: var(--sk-slate);
+  background: radial-gradient(ellipse at 50% 0%, var(--sk-deep) 0%, var(--sk-deep-2) 72%);
+}
+html body .dm-felt {
+  border-color: color-mix(in srgb, var(--sk-butter) 45%, transparent);
+  background:
+    radial-gradient(circle, rgba(255,255,255,.06) 1px, transparent 1.4px) 0 0 / 14px 14px,
+    radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--sk-deep) 85%, var(--sk-slate)) 0%, var(--sk-deep) 60%, var(--sk-deep-2) 100%);
+}
+html body .dm-feltlabel, html body .dm-feltfoot, html body .dm-table .note { color: color-mix(in srgb, var(--sk-slate) 35%, #fff); }
+html body:has(.dm-page) .mute { background: color-mix(in srgb, var(--sk-deep) 90%, transparent); }
+html body .t3-cell { background: color-mix(in srgb, var(--sk-slate) 22%, #fff); }
+html body .t3-cell.can:hover, html body .t3-cell.can:focus-visible { background: color-mix(in srgb, var(--sk-slate) 40%, #fff); }
+html body .t3-cell.win { background: color-mix(in srgb, var(--sk-butter) 40%, #fff); }
+html body .t3-board { background: var(--sk-deep); }
+
+/* Leftovers from the audit */
+html body .folder.folder-red .folder-mark,
+html body .folder.folder-yellow .folder-mark,
+html body .folder.folder-grey .folder-mark { color: var(--sk-ink); }
+html body .dm-dockcount { color: color-mix(in srgb, var(--sk-slate) 35%, #fff); }
+html body .dash-bonuses b { color: var(--sk-cta-ink); }
+html body .rh-top .mute, html body:has(.rh-page) .mute { background: var(--sk-card2); color: var(--sk-ink); border: 1px solid var(--sk-line-strong); }
+html body .rh-top .rules-btn, html body .rh-page .mute.rules-btn { color: var(--sk-cta-ink); border-color: var(--sk-cta-ink); }
+/* Set the Table art: linen and oak take the skin's colours */
+html body .tile-art .table-art, html body .fan-cover .table-art, html body .stack-cover .table-art {
+  background: radial-gradient(ellipse at 36% 20%, color-mix(in srgb, var(--sig, var(--sk-butter)) 30%, #fff), var(--sig, var(--sk-butter)) 80%);
+}
+html body .table-dish-C i {
+  border-color: var(--sk-ok);
+  background: linear-gradient(158deg, var(--sk-ok), var(--sk-ok-bright) 66%, var(--sk-ok-soft));
+  box-shadow: inset 0 0 0 .055em var(--sk-ok-soft);
+}
+html body .table-art-board {
+  border-color: var(--sk-wood);
+  background: linear-gradient(150deg, color-mix(in srgb, var(--sk-butter-deep) 45%, #fff), color-mix(in srgb, var(--sk-butter-deep) 80%, var(--sk-ink)) 78%);
+  box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--sk-butter) 55%, #fff), 0 7px 0 var(--sk-wood), 0 13px 22px rgba(20, 43, 54, 0.22);
+}
+html body .table-felt { background: var(--sk-deep-2); }
+html body .table-seat.served, html body .table-result.won { background: var(--sk-ok-soft); }
+html body .table-seat-name b { color: var(--sk-ok); }
+html body .dash-intro { background: var(--sk-blush); }
+html body .table-grid, html body .table-board {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--sk-deep) 80%, var(--sk-slate)), var(--sk-deep));
+  box-shadow: inset 0 1px 2px rgba(20, 43, 54, 0.4);
+}

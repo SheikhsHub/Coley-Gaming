@@ -9,7 +9,7 @@ export type CheckersBoardLook = 'rose' | 'walnut' | 'contrast';
 export type CheckersPieceColour = 'pink' | 'yellow' | 'black' | 'red';
 
 export const CHECKERS_BOARD_LOOKS: readonly { id: CheckersBoardLook; label: string; light: string; dark: string }[] = [
-  { id: 'rose', label: 'Rose & Gray', light: '#f5f1e8', dark: '#8f4d6b' },
+  { id: 'rose', label: 'Rose & Gray', light: '#f5f1e8', dark: 'var(--sk-deep)' },
   { id: 'walnut', label: 'Walnut & Ivory', light: '#f6efe2', dark: '#7b5239' },
   { id: 'contrast', label: 'Black & White', light: '#f5f1e8', dark: '#142b36' },
 ];
@@ -194,7 +194,7 @@ export function CheckersBoard({
             <polyline
               points={trailPoints.map(([x, y]) => `${x},${y}`).join(' ')}
               fill="none"
-              stroke="#e05a47"
+              style={{ stroke: 'var(--sk-cta)' }}
               strokeWidth="12"
               strokeLinecap="round"
               strokeLinejoin="round"

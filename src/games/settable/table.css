@@ -215,7 +215,7 @@
 .dash-score { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .dash-score p { margin: 3px 0 0; font-size: .85rem; color: var(--grey); }
 .dash-meter { display: flex; align-items: center; gap: 8px; min-height: 28px; }
-.dash-progress { flex: 1; min-width: 0; height: 10px; accent-color: #8a2f3a; }
+.dash-progress { flex: 1; min-width: 0; height: 10px; accent-color: color-mix(in srgb, var(--sk-cta) 65%, var(--sk-ink)); }
 .dash-meter-feedback { flex: 0 0 48px; text-align: right; }
 .dash-bonuses, .dash-standings { display: grid; gap: 5px; list-style: none; padding: 0; margin: 8px 0; }
 .dash-bonuses { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -288,7 +288,7 @@
 .dash-tally small { color: var(--grey); font-size: .8rem; font-weight: 700; }
 .dash-newbest { justify-self: start; padding: 1px 9px; border-radius: 9px; background: var(--sk-cta); color: var(--sk-on-cta); font-size: .78rem; animation: dash-bump 420ms cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes dash-bump { 0% { transform: scale(.6); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
-.dash-clock.last { animation: dash-pulse 1s ease-in-out infinite; background: #8a2f3a; color: #fff; }
+.dash-clock.last { animation: dash-pulse 1s ease-in-out infinite; background: color-mix(in srgb, var(--sk-cta) 65%, var(--sk-ink)); color: #fff; }
 .dash-clock.last span { color: inherit; }
 @keyframes dash-pulse { 0%, 100% { transform: scale(1); } 12% { transform: scale(1.09); } 30% { transform: scale(1); } }
 .dash-tip { padding: 8px 11px; border-radius: 10px; background: #fff6dc; font-size: .86rem; }

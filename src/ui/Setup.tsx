@@ -35,6 +35,7 @@ function toController(c: ControllerChoice): SeatController {
 
 export function Setup({
   game,
+  initialVariant,
   onBack,
   onStart,
   onCreateRoom,
@@ -47,6 +48,8 @@ export function Setup({
   /** Red Herring only: the gentler Hidden Link mode. */
   onEasy?: () => void;
   game: GameInfo;
+  /** Preselect this mode (e.g. Chess Press from the home tile). */
+  initialVariant?: string;
   /** Switch to another mode of the same lobby game (Think Twice: trick questions, riddles, tug of war). */
   onMode?: (game: GameInfo) => void;
   onBack: () => void;
@@ -63,7 +66,7 @@ export function Setup({
   );
   // Off by default so a beginner is never rushed; switch it on for a clock.
   const [timerOn, setTimerOn] = useState(false);
-  const [variant, setVariant] = useState(game.variants?.[0]?.id);
+  const [variant, setVariant] = useState(initialVariant && game.variants?.some((v) => v.id === initialVariant) ? initialVariant : game.variants?.[0]?.id);
   const [wordText, setWordText] = useState('');
   const [settings, setSettings] = useState<Record<string, string>>(() =>
     Object.fromEntries((game.settings ?? []).map((st) => [st.id, st.options[0]!.id])),

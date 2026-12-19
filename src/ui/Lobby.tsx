@@ -33,7 +33,7 @@ export function Lobby({
   onLaunchDaily,
 }: {
   intro?: boolean;
-  onPick: (game: GameInfo) => void;
+  onPick: (game: GameInfo, variant?: string) => void;
   onDailyRh?: () => void;
   onLaunchDaily?: (id: DailyAnchorId) => void;
   onCreateRoom?: () => void;
@@ -53,6 +53,7 @@ export function Lobby({
   });
   const featured = visibleGames.find((g) => g.featured === 'lead')!;
   const doubleTake = visibleGames.find((g) => g.id === 'redherring')!;
+  const chess = visibleGames.find((g) => g.id === 'chess');
   const [stack, setStack] = useState<LobbyShelfDef | null>(null);
   // The folder button that opened the stack gets focus back when it closes.
   const launcher = useRef<HTMLElement | null>(null);
@@ -184,6 +185,7 @@ export function Lobby({
                   <Players game={featured} />
                 </span>
               </button>
+              <div className="home-top-stack">
               <button className={`daily-row daily-row-rh ${daily.solved ? 'solved' : ''}`} onClick={() => launchDaily('redherring')}>
                 <img className="rh-daily-photo" src="/covers/doubletake.webp" alt="" fetchPriority="high" />
                 <span className="daily-row-text">
@@ -197,6 +199,14 @@ export function Lobby({
                   {daily.solved ? 'Solved' : 'Play'}
                 </span>
               </button>
+              {chess && (
+                <button className="chess-press-tile" aria-label="Chess Press. Fast Pace Strategy. 2 players." onClick={() => onPick(chess, 'press')}>
+                  <img className="chess-press-art" src="/covers/chess-press.webp" alt="" loading="lazy" />
+                  <span className="chess-press-kicker">Fast Pace Strategy</span>
+                  <span className="daily-row-play" aria-hidden="true">Play</span>
+                </button>
+              )}
+              </div>
             </div>
           </section>
         )}

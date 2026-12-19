@@ -7,7 +7,7 @@ import type { PlayerProfile } from '../../ui/players';
 import { play } from '../../ui/sound';
 import { Countdown, LastTen, PassScreen, RoundBurst } from './RoundFx';
 import { PLAYER_COLOURS } from '../../ui/players';
-import { SketchCanvas, Tools } from './Canvas';
+import { SketchCanvas, Tools, type ShapeId } from './Canvas';
 import { ROUND_MS, canSkipWord, countingDown, drawerEarned, createGame, giveUp, issuedPrompts, markCorrect, matchOver, nextRound, parseSketchMatch, skipWord, startDrawing, tick, winners, type SketchState, type Stroke } from './rules';
 import { gameNow } from '../../ui/gameClock';
 
@@ -49,6 +49,7 @@ export function SketchScreen({
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [ink, setInk] = useState('#111827');
   const [brush, setBrush] = useState(0.018);
+  const [shape, setShape] = useState<ShapeId>('free');
   const [now, setNow] = useState(() => gameNow());
 
   useEffect(() => {
@@ -194,10 +195,10 @@ export function SketchScreen({
             <span className="sk-canvaspill">
               {s.targetScore ? `Point Race · First to ${s.targetScore}` : `Round ${Math.min(s.round, s.totalRounds)} / ${s.totalRounds}`}
             </span>
-            <SketchCanvas strokes={strokes} onStroke={(st) => setStrokes((ss) => [...ss, st])} ink={ink} brush={brush} disabled={counting} />
+            <SketchCanvas strokes={strokes} onStroke={(st) => setStrokes((ss) => [...ss, st])} ink={ink} brush={brush} shape={shape} disabled={counting} />
             {counting && <Countdown msToGo={(s.startedAt ?? now) - now} />}
           </div>
-          <Tools ink={ink} brush={brush} onInk={setInk} onBrush={setBrush} onUndo={() => setStrokes((ss) => ss.slice(0, -1))} onClear={() => setStrokes([])} />
+          <Tools ink={ink} brush={brush} shape={shape} onInk={setInk} onBrush={setBrush} onShape={setShape} onUndo={() => setStrokes((ss) => ss.slice(0, -1))} onClear={() => setStrokes([])} />
           <section className="sk-who">
             <h2>Got it? Tap who guessed first:</h2>
             <div className="sk-names">

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { play } from '../../ui/sound';
-import { SketchCanvas, Tools } from './Canvas';
+import { SketchCanvas, Tools, type ShapeId } from './Canvas';
 import { DRAWER_POINTS, GUESS_POINTS, QUICK_BONUS, QUICK_MS, type Stroke } from './rules';
 
 const STEPS = [
@@ -27,6 +27,7 @@ export function SketchTutorial({ onDone }: { onDone: () => void }) {
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [ink, setInk] = useState('#f59e0b');
   const [brush, setBrush] = useState(0.018);
+  const [shape, setShape] = useState<ShapeId>('free');
   const step = STEPS[i]!;
   const finish = () => {
     setDone(true);
@@ -62,7 +63,7 @@ export function SketchTutorial({ onDone }: { onDone: () => void }) {
               if (!done) finish();
             }}
           />
-          <Tools ink={ink} brush={brush} onInk={setInk} onBrush={setBrush} onUndo={() => setStrokes((ss) => ss.slice(0, -1))} onClear={() => setStrokes([])} />
+          <Tools ink={ink} brush={brush} onInk={setInk} onBrush={setBrush} shape={shape} onShape={setShape} onUndo={() => setStrokes((ss) => ss.slice(0, -1))} onClear={() => setStrokes([])} />
         </>
       )}
       {i === 1 && (

@@ -3468,3 +3468,27 @@ h1, h2,
 .wr-leave { color: #8a2f3a; font-weight: 800; }
 .wr-leave-yes { background: #8a2f3a; }
 .wr-departed { margin: 8px 0; padding: 10px 14px; border-radius: 12px; background: #fde4ef; color: #7a1d47; font-weight: 800; text-align: center; animation: rm-in .3s ease-out; }
+
+/* ---- Sketch It: wrapping rainbow inks + shape picker ---- */
+.theme-sketch .sk-canvaswrap ~ .sk-tools .sk-inks { flex-wrap: wrap; justify-content: flex-start; gap: 6px; }
+.theme-sketch .sk-canvaswrap ~ .sk-tools .sk-ink { width: 32px; height: 32px; }
+.sk-shapes { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+.sk-shape { display: inline-flex; align-items: center; gap: 5px; min-height: 38px; padding: 0 10px; border-radius: 10px; border: 2px solid var(--grey-soft, #d8d3c6); background: var(--white); color: var(--ink); font-size: 0.78rem; font-weight: 750; touch-action: manipulation; }
+.sk-shape.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--white)); }
+@media (max-width: 420px) { .sk-shape span { display: none; } .sk-shape { padding: 0 12px; } }
+
+/* ---- Pause time folded away (extra detail) ---- */
+.ah-pause-strip { flex: none; padding: 0 12px; min-height: 36px; justify-content: center; border-radius: 18px; }
+.ah-pause-strip[open] { padding: 6px 12px; }
+.ah-pause-strip-list { flex-wrap: wrap; margin-top: 4px; }
+
+/* ---- Home: Chess Press tile under Double Take ---- */
+html body .home-top-stack { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+html body .home-top-stack .daily-row-rh { flex: 1 1 auto; height: auto; }
+html body .chess-press-tile {
+  position: relative; overflow: hidden; isolation: isolate; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px;
+  width: 100%; aspect-ratio: 16 / 9; flex: none; padding: 12px 14px; border-radius: 22px; border: 1.5px solid #e8b84b; background: #1d1c22; color: #f5f1e8; text-align: left; box-shadow: var(--shadow);
+}
+html body .chess-press-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; z-index: -1; pointer-events: none; }
+html body .chess-press-kicker { position: absolute; top: 12px; left: 14px; padding: 2px 9px; border-radius: 8px; background: #e8b84b; color: #142b36; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.4; }
+html body .chess-press-tile .daily-row-play { padding: 6px 16px; border-radius: 10px; background: #c94a37; color: #fff; font-size: 0.82rem; font-weight: 800; }

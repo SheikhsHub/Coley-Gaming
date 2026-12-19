@@ -6,7 +6,7 @@ import { PlayerBar, ResultPanel } from '../../ui/GameChrome';
 import type { PlayerProfile } from '../../ui/players';
 import type { SoundName } from '../../ui/sound';
 import { useGame, type OnlineHandle } from '../../online/useGame';
-import { SketchCanvas, Tools } from './Canvas';
+import { SketchCanvas, Tools, type ShapeId } from './Canvas';
 import { COUNTDOWN_MS, ROUND_MS, drawerEarned, matchOver, type Stroke } from './rules';
 import { PLAYER_COLOURS } from '../../ui/players';
 import { Countdown, LastTen, PassScreen, RoundBurst, buzz } from './RoundFx';
@@ -69,6 +69,7 @@ export function SketchRoomScreen({
 
   const [ink, setInk] = useState('#111827');
   const [brush, setBrush] = useState(0.018);
+  const [shape, setShape] = useState<ShapeId>('free');
   const [text, setText] = useState('');
   // Hiding the prompt only covers it on this phone; guessers never receive the word.
   const [hidePrompt, setHidePrompt] = useState(false);
@@ -257,7 +258,7 @@ export function SketchRoomScreen({
             <span className="sk-canvaspill">
               {s.targetScore ? `Point Race · First to ${s.targetScore}` : `Round ${Math.min(s.round, s.totalRounds)} / ${s.totalRounds}`}
             </span>
-            <SketchCanvas strokes={shown} onStroke={drawing && !counting ? onStroke : undefined} ink={ink} brush={brush} disabled={!drawing || counting} />
+            <SketchCanvas strokes={shown} onStroke={drawing && !counting ? onStroke : undefined} ink={ink} brush={brush} shape={shape} disabled={!drawing || counting} />
             {counting && game.remaining !== null && <Countdown msToGo={game.remaining - ROUND_MS} />}
           </div>
           {!drawing && latestFeed && (
@@ -277,7 +278,7 @@ export function SketchRoomScreen({
               ink={ink}
               brush={brush}
               onInk={setInk}
-              onBrush={setBrush}
+              onBrush={setBrush} shape={shape} onShape={setShape}
               onUndo={() => {
                 setPending([]);
                 send({ type: 'undo' });

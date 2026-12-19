@@ -55552,15 +55552,15 @@ var INKS = [
 		label: "Black"
 	},
 	{
-		id: "#e8478b",
-		label: "Pink"
-	},
-	{
 		id: "#dc2626",
 		label: "Red"
 	},
 	{
-		id: "#f59e0b",
+		id: "#f97316",
+		label: "Orange"
+	},
+	{
+		id: "#facc15",
 		label: "Yellow"
 	},
 	{
@@ -55570,6 +55570,18 @@ var INKS = [
 	{
 		id: "#2563eb",
 		label: "Blue"
+	},
+	{
+		id: "#4f46e5",
+		label: "Indigo"
+	},
+	{
+		id: "#9333ea",
+		label: "Violet"
+	},
+	{
+		id: "#e8478b",
+		label: "Pink"
 	},
 	{
 		id: "#7c2d12",

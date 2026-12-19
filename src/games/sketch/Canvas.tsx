@@ -3,11 +3,15 @@ import type { Point, Stroke } from './rules';
 
 export const INKS = [
   { id: '#111827', label: 'Black' },
-  { id: '#e8478b', label: 'Pink' },
+  // Rainbow, in order.
   { id: '#dc2626', label: 'Red' },
-  { id: '#f59e0b', label: 'Yellow' },
+  { id: '#f97316', label: 'Orange' },
+  { id: '#facc15', label: 'Yellow' },
   { id: '#16a34a', label: 'Green' },
   { id: '#2563eb', label: 'Blue' },
+  { id: '#4f46e5', label: 'Indigo' },
+  { id: '#9333ea', label: 'Violet' },
+  { id: '#e8478b', label: 'Pink' },
   { id: '#7c2d12', label: 'Brown' },
   { id: '#ffffff', label: 'Eraser' },
 ] as const;
@@ -16,6 +20,43 @@ export const BRUSHES = [
   { width: 0.018, label: 'Medium' },
   { width: 0.04, label: 'Thick' },
 ] as const;
+
+export const SHAPES = [
+  { id: 'free', label: 'Pen' },
+  { id: 'circle', label: 'Circle' },
+  { id: 'square', label: 'Square' },
+  { id: 'triangle', label: 'Triangle' },
+  { id: 'oval', label: 'Oval' },
+  { id: 'rectangle', label: 'Rectangle' },
+] as const;
+export type ShapeId = (typeof SHAPES)[number]['id'];
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+/** Outline of a shape dragged from corner a to corner b, as canvas fractions. Circle and square stay equal-sided in pixels. */
+export function shapeOutline(a: Point, b: Point, shape: ShapeId, aspect = 4 / 3): Point[] {
+  let x2 = b.x;
+  let y2 = b.y;
+  if (shape === 'circle' || shape === 'square') {
+    // Equal width and height in real pixels (canvas is wider than tall).
+    const dx = (b.x - a.x) * aspect;
+    const dy = b.y - a.y;
+    const side = Math.max(Math.abs(dx), Math.abs(dy));
+    x2 = a.x + (Math.sign(dx || 1) * side) / aspect;
+    y2 = a.y + Math.sign(dy || 1) * side;
+  }
+  const x1 = a.x;
+  const y1 = a.y;
+  const P = (x: number, y: number): Point => ({ x: clamp01(x), y: clamp01(y) });
+  if (shape === 'square' || shape === 'rectangle') return [P(x1, y1), P(x2, y1), P(x2, y2), P(x1, y2), P(x1, y1)];
+  if (shape === 'triangle') return [P((x1 + x2) / 2, y1), P(x2, y2), P(x1, y2), P((x1 + x2) / 2, y1)];
+  const cx = (x1 + x2) / 2;
+  const cy = (y1 + y2) / 2;
+  const rx = Math.abs(x2 - x1) / 2;
+  const ry = Math.abs(y2 - y1) / 2;
+  const n = 40;
+  return Array.from({ length: n + 1 }, (_, i) => P(cx + rx * Math.cos((i / n) * Math.PI * 2), cy + ry * Math.sin((i / n) * Math.PI * 2)));
+}
 
 /** Dot-grid paper: one dot every 1/24 of the width, so it lines up the same on every screen. */
 export const DOT_GRID = 24;
@@ -78,16 +119,19 @@ export function SketchCanvas({
   onStroke,
   ink = '#111827',
   brush = 0.018,
+  shape = 'free',
   disabled = false,
 }: {
   strokes: Stroke[];
   onStroke?: (s: Stroke) => void;
   ink?: string;
   brush?: number;
+  shape?: ShapeId;
   disabled?: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const live = useRef<Stroke | null>(null);
+  const origin = useRef<Point | null>(null);
   const strokesRef = useRef(strokes);
   strokesRef.current = strokes;
 
@@ -137,17 +181,24 @@ export function SketchCanvas({
       onPointerDown={(e) => {
         if (disabled || !onStroke) return;
         e.currentTarget.setPointerCapture(e.pointerId);
-        live.current = { colour: ink, width: brush, points: [at(e)] };
+        const start = at(e);
+        origin.current = shape === 'free' ? null : start;
+        live.current = { colour: ink, width: brush, points: [start] };
         redraw();
       }}
       onPointerMove={(e) => {
         if (!live.current) return;
-        live.current.points.push(at(e));
+        const here = at(e);
+        if (origin.current) {
+          const r = e.currentTarget.getBoundingClientRect();
+          live.current.points = shapeOutline(origin.current, here, shape, r.width / r.height);
+        } else live.current.points.push(here);
         redraw();
       }}
       onPointerUp={() => {
         const s = live.current;
         live.current = null;
+        origin.current = null;
         if (s && onStroke) onStroke(s);
       }}
       onPointerCancel={() => {
@@ -164,11 +215,15 @@ export function Tools({
   brush,
   onInk,
   onBrush,
+  shape = 'free',
+  onShape,
   onUndo,
   onClear,
 }: {
   ink: string;
   brush: number;
+  shape?: ShapeId;
+  onShape?: (s: ShapeId) => void;
   onInk: (c: string) => void;
   onBrush: (w: number) => void;
   onUndo: () => void;
@@ -192,6 +247,16 @@ export function Tools({
           </button>
         ))}
       </div>
+      {onShape && (
+        <div className="sk-shapes" role="radiogroup" aria-label="Pen or shape">
+          {SHAPES.map((sh) => (
+            <button key={sh.id} role="radio" aria-checked={shape === sh.id} aria-label={sh.label} title={sh.label} className={`sk-shape ${shape === sh.id ? 'on' : ''}`} onClick={() => onShape(sh.id)}>
+              <ShapeIcon id={sh.id} />
+              <span>{sh.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
       <div className="sk-brushes" role="radiogroup" aria-label="Brush size">
         {BRUSHES.map((b) => (
           <button key={b.label} role="radio" aria-checked={brush === b.width} aria-label={b.label} className={`sk-brush ${brush === b.width ? 'on' : ''}`} onClick={() => onBrush(b.width)}>
@@ -206,5 +271,19 @@ export function Tools({
         </button>
       </div>
     </div>
+  );
+}
+
+function ShapeIcon({ id }: { id: ShapeId }) {
+  const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinejoin: 'round', strokeLinecap: 'round' } as const;
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden>
+      {id === 'free' && <path d="M4 19c3-9 6 3 9-6s5-4 7-8" {...common} />}
+      {id === 'circle' && <circle cx="12" cy="12" r="8" {...common} />}
+      {id === 'square' && <rect x="5" y="5" width="14" height="14" {...common} />}
+      {id === 'triangle' && <path d="M12 4l9 16H3z" {...common} />}
+      {id === 'oval' && <ellipse cx="12" cy="12" rx="9" ry="6" {...common} />}
+      {id === 'rectangle' && <rect x="3" y="7" width="18" height="10" {...common} />}
+    </svg>
   );
 }

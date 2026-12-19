@@ -38,7 +38,7 @@ type Screen =
   | { name: 'dailylink'; date?: string }
   | { name: 'rhdaily' }
   | { name: 'lobby'; intro?: boolean }
-  | { name: 'setup'; game: GameInfo }
+  | { name: 'setup'; game: GameInfo; variant?: string }
   | { name: 'tutorial'; game: GameInfo }
   | { name: 'practice'; game: GameInfo }
   | { name: 'play'; game: GameInfo; setup: SetupResult; round: number }
@@ -206,14 +206,14 @@ export function App() {
         : undefined;
   // Rules never block the start: they sit behind the How to play button.
   useEffect(() => setShareGame(rulesGame?.name), [rulesGame?.name]);
-  const toSetup = (game: GameInfo) => {
+  const toSetup = (game: GameInfo, variant?: string) => {
     playEntry(game.id);
     if (game.id === 'solitaire') {
       setScreen({ name: 'play', game, round: Date.now(), setup: { profiles: [defaultProfile(0)], seats: [{ kind: 'human' }], timerOn: false } });
     } else if (game.id === 'settable') setScreen({ name: 'settable' });
     else if (game.id === 'war' || game.id === 'hold-release') setScreen({ name: 'war-playtest', fromWar: game.id === 'war' });
     else if (game.id === 'holdem') setScreen({ name: game.id });
-    else setScreen({ name: 'setup', game });
+    else setScreen({ name: 'setup', game, variant });
   };
   const leaveTable = () => {
     const url = new URL(window.location.href);
@@ -354,6 +354,7 @@ export function App() {
         <Setup
           key={screen.game.id}
           game={screen.game}
+          initialVariant={screen.variant}
           onMode={(game) => setScreen({ name: 'setup', game })}
           onDaily={screen.game.id === 'hiddenlink' ? () => setScreen({ name: 'dailylink' }) : screen.game.id === 'redherring' ? () => setScreen({ name: 'rhdaily' }) : undefined}
           onEasy={screen.game.id === 'redherring' ? () => { const g = gameById('hiddenlink'); if (g) setScreen({ name: 'setup', game: g }); } : undefined}

@@ -85,23 +85,27 @@ export function PauseBankStrip({
   activeSeat?: number | null;
 }) {
   if (entries.length < 2) return null;
+  // Pause banks are extra detail, not vital to play: folded away until tapped.
   return (
-    <ul className="ah-pause-strip-list" aria-label="Pause bank: time left for each player">
-      {entries.map((e) => {
-        const empty = e.remainingMs <= 0;
-        const low = !empty && e.remainingMs <= 60_000;
-        const isPaused = activeSeat === e.seat;
-        return (
-          <li
-            key={e.seat}
-            className={`ah-pause-pill${isPaused ? ' is-paused' : ''}${low ? ' is-low' : ''}${empty ? ' is-empty' : ''}`}
-          >
-            <span>{e.name}</span>
-            <b>{formatPauseClock(e.remainingMs)}</b>
-          </li>
-        );
-      })}
-    </ul>
+    <details className="ah-pause-strip">
+      <summary className="ah-pause-strip-label">Pause time</summary>
+      <ul className="ah-pause-strip-list" aria-label="Pause bank: time left for each player">
+        {entries.map((e) => {
+          const empty = e.remainingMs <= 0;
+          const low = !empty && e.remainingMs <= 60_000;
+          const isPaused = activeSeat === e.seat;
+          return (
+            <li
+              key={e.seat}
+              className={`ah-pause-pill${isPaused ? ' is-paused' : ''}${low ? ' is-low' : ''}${empty ? ' is-empty' : ''}`}
+            >
+              <span>{e.name}</span>
+              <b>{formatPauseClock(e.remainingMs)}</b>
+            </li>
+          );
+        })}
+      </ul>
+    </details>
   );
 }
 

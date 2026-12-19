@@ -1,0 +1,155 @@
+{
+  "default": "summer",
+  "skins": {
+    "summer": {
+      "name": "Summer Breeze",
+      "theme": "#FFFBF2",
+      "vars": {
+        "butter": "#FFEB3B",
+        "butterDeep": "#D4BE00",
+        "pink": "#F88379",
+        "slate": "#82C8E5",
+        "paper": "#FFFBF2",
+        "card2": "#F3ECDD",
+        "blush": "#FDDAD6",
+        "line": "#E6D8C4",
+        "lineStrong": "#D2C3AA",
+        "cta": "#F88379",
+        "onCta": "#142B36",
+        "ctaInk": "#C93B30"
+      },
+      "logo": {
+        "light": {
+          "tile": "#FFEB3B",
+          "table": "#142B36",
+          "rim": "#FFF7A8",
+          "seats": [
+            "#142b36",
+            "#FFFBF2",
+            "#82C8E5",
+            "#F88379"
+          ]
+        },
+        "dark": {
+          "tile": "#142B36",
+          "table": "#FFEB3B",
+          "rim": "#F88379",
+          "seats": [
+            "#FFFBF2",
+            "#FFEB3B",
+            "#82C8E5",
+            "#F88379"
+          ]
+        },
+        "dot": "#F88379"
+      },
+      "confetti": [
+        "#F88379",
+        "#FFEB3B",
+        "#82C8E5",
+        "#FFFBF2",
+        "#142B36"
+      ]
+    },
+    "tropical": {
+      "name": "Tropical Punch",
+      "theme": "#FFFBF2",
+      "vars": {
+        "butter": "#FCE883",
+        "butterDeep": "#D6BE4A",
+        "pink": "#FF8243",
+        "slate": "#069494",
+        "paper": "#FFFBF2",
+        "card2": "#F5EBDD",
+        "blush": "#FFD9E0",
+        "line": "#F0DFCC",
+        "lineStrong": "#DCC8B0",
+        "cta": "#FF8243",
+        "onCta": "#142B36",
+        "ctaInk": "#C4531A"
+      },
+      "logo": {
+        "light": {
+          "tile": "#FF8243",
+          "table": "#142B36",
+          "rim": "#FFA877",
+          "seats": [
+            "#142b36",
+            "#FFFBF2",
+            "#069494",
+            "#FFC0CB"
+          ]
+        },
+        "dark": {
+          "tile": "#142B36",
+          "table": "#FCE883",
+          "rim": "#FF8243",
+          "seats": [
+            "#FFFBF2",
+            "#FCE883",
+            "#069494",
+            "#FF8243"
+          ]
+        },
+        "dot": "#FF8243"
+      },
+      "confetti": [
+        "#FF8243",
+        "#FCE883",
+        "#069494",
+        "#FFC0CB",
+        "#142B36"
+      ]
+    },
+    "beaches": {
+      "name": "California Beaches",
+      "theme": "#FFFBF2",
+      "vars": {
+        "butter": "#FFC067",
+        "butterDeep": "#E0A040",
+        "pink": "#66C4FF",
+        "slate": "#7D99AA",
+        "paper": "#FFFBF2",
+        "card2": "#EFEAE0",
+        "blush": "#CFFBFF",
+        "line": "#DDE6EA",
+        "lineStrong": "#C3D0D6",
+        "cta": "#66C4FF",
+        "onCta": "#142B36",
+        "ctaInk": "#1F7FBF"
+      },
+      "logo": {
+        "light": {
+          "tile": "#FFC067",
+          "table": "#142B36",
+          "rim": "#FFD79A",
+          "seats": [
+            "#142b36",
+            "#FFFBF2",
+            "#66F4FF",
+            "#66C4FF"
+          ]
+        },
+        "dark": {
+          "tile": "#142B36",
+          "table": "#FFC067",
+          "rim": "#66C4FF",
+          "seats": [
+            "#FFFBF2",
+            "#FFC067",
+            "#66F4FF",
+            "#66C4FF"
+          ]
+        },
+        "dot": "#66C4FF"
+      },
+      "confetti": [
+        "#66C4FF",
+        "#FFC067",
+        "#66F4FF",
+        "#FFFBF2",
+        "#142B36"
+      ]
+    }
+  }
+}

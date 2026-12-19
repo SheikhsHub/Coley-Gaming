@@ -1,5 +1,5 @@
 /* Double Take: All Here house palette on a dark night-table canvas —
-   Charcoal Grey, Crisp White, House Pink (#E05A47), and House Yellow (#E8B84B).
+   Charcoal Grey, Crisp White, House Pink (var(--sk-pink)), and House Yellow (var(--sk-butter)).
    Solved Links step cleanly through White, Yellow, Pink, and Slate Grey. */
 .rh-page {
   --rh-canvas: #121116;
@@ -8,12 +8,12 @@
   --rh-line: #343240;
   --rh-cream: #ffffff;
   --rh-muted: #b9b3bd;
-  --rh-crimson: #e05a47;
+  --rh-crimson: var(--sk-pink);
   --rh-crimson-hi: #f46da6;
-  --rh-yellow: #e8b84b;
+  --rh-yellow: var(--sk-butter);
   --rh-yellow-hi: #fce395;
   --rh-t1: #ffffff;
-  --rh-t2: #e8b84b;
+  --rh-t2: var(--sk-butter);
   --rh-t3: #f39dc0;
   --rh-t4: #363442;
   --rh-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
@@ -219,11 +219,11 @@
 /* The app's shared "?" and sound buttons float at the top right: leave them room, and dress them for the dark board. */
 .rh-top { padding-right: 128px; }
 html body:has(.rh-page) .mute { background: transparent; color: #ffffff; border-color: #343240; box-shadow: none; }
-html body:has(.rh-page) .mute.rules-btn { color: #f46da6; border-color: #e05a47; }
+html body:has(.rh-page) .mute.rules-btn { color: #f46da6; border-color: var(--sk-pink); }
 html body:has(.rh-page) .sheet { background: #1b1a22; color: #ffffff; border: 1px solid #343240; }
 html body:has(.rh-page) .sheet-head { background: #1b1a22; border-bottom-color: #343240; }
 html body:has(.rh-page) .sheet-head .ghost { color: #ffffff; border-color: #343240; background: #24232d; }
-html body:has(.rh-page) .sheet-section h3 { color: #e8b84b; }
+html body:has(.rh-page) .sheet-section h3 { color: var(--sk-butter); }
 html body:has(.rh-page) .sheet-section li { color: #e2dfe6; }
 
 /* Table mode: a Links-solved bar per player, and the end-of-round reveal. */

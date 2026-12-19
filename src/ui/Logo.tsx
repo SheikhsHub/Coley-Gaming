@@ -1,3 +1,4 @@
+import { skin } from './skin';
 import { LOCKUP_WIDTH, MARK, WORDMARK_D, WORDMARK_DOT } from './brandPaths';
 
 /**
@@ -20,10 +21,8 @@ export const HEADS: readonly (readonly [number, number])[] = TURNS.map((deg) => 
   return [Math.round(c + dx * Math.cos(a) - dy * Math.sin(a)), Math.round(c + dx * Math.sin(a) + dy * Math.cos(a))] as const;
 });
 
-export const BRAND_PALETTES = {
-  light: { tile: '#F5F1E8', table: '#142B36', rim: '#E2DCCD', seats: ['#142b36', '#E8B84B', '#6E8FA3', '#E05A47'] },
-  dark: { tile: '#142B36', table: '#E8B84B', rim: '#E05A47', seats: ['#F5F1E8', '#E8B84B', '#6E8FA3', '#E05A47'] },
-} as const;
+/** Mark colours come from the active skin (src/ui/skins.json). */
+export const BRAND_PALETTES = { light: skin.logo.light, dark: skin.logo.dark };
 
 type Tone = keyof typeof BRAND_PALETTES;
 
@@ -123,7 +122,7 @@ export function BrandLockup({ height = 40, className, intro = false, tone = 'dar
         ))}
       </g>
       <path className="brand-word" d={WORDMARK_D} fill="currentColor" />
-      <circle className="brand-dot" cx={WORDMARK_DOT.cx} cy={WORDMARK_DOT.cy} r={WORDMARK_DOT.r} fill="#E05A47" />
+      <circle className="brand-dot" cx={WORDMARK_DOT.cx} cy={WORDMARK_DOT.cy} r={WORDMARK_DOT.r} fill={skin.logo.dot} />
     </svg>
   );
 }

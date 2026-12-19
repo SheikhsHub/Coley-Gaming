@@ -103,9 +103,9 @@
 .five-score small { font-size: .72rem; line-height: 1.2; }
 .five-score b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 .five-score.zero b { color: var(--grey); }
-.five-score.best { border-color: #e05a47; background: #fde4ef; }
+.five-score.best { border-color: var(--sk-pink); background: #fde4ef; }
 .five-score.best b { color: #b31d5c; }
-.five-celebrate { margin: 8px auto 0; padding: 6px 14px; border-radius: 999px; background: #142b36; color: #e8b84b; font-family: 'Fraunces', Georgia, serif; font-size: 1.3rem; animation: ah-bump 480ms cubic-bezier(.3, 1.6, .5, 1); width: fit-content; }
+.five-celebrate { margin: 8px auto 0; padding: 6px 14px; border-radius: 999px; background: #142b36; color: var(--sk-butter); font-family: 'Fraunces', Georgia, serif; font-size: 1.3rem; animation: ah-bump 480ms cubic-bezier(.3, 1.6, .5, 1); width: fit-content; }
 .five-total { display: flex; justify-content: space-between; margin-top: 8px; font-weight: 900; }
 @media (prefers-reduced-motion: reduce) { .five-die.tumble, .five-celebrate { animation: none; } }
 
@@ -119,6 +119,6 @@
 .stash-balance.bump { animation: ah-bump 380ms cubic-bezier(.3, 1.6, .5, 1); }
 .stash-winner { display: grid; justify-items: center; gap: 2px; margin: 10px 0; padding: 16px; border-radius: 16px; background: #142b36; color: #fff6dc; text-align: center; animation: ah-bump 500ms cubic-bezier(.3, 1.6, .5, 1); }
 .stash-winner strong { font-size: 1.3rem; }
-.stash-winner-amount { font-family: 'Fraunces', Georgia, serif; font-size: 3.2rem; line-height: 1; color: #e8b84b; }
+.stash-winner-amount { font-family: 'Fraunces', Georgia, serif; font-size: 3.2rem; line-height: 1; color: var(--sk-butter); }
 .stash-winner small { color: #d8d4dc; }
 @media (prefers-reduced-motion: reduce) { .stash-balance.bump, .stash-winner { animation: none; } }

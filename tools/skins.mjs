@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // node tools/skins.mjs css            -> src/ui/skin.css (all skins, from src/ui/skins.json)
-// node tools/skins.mjs icons [chrome] -> public icons, iOS app icon, manifest colours (default skin)
+// node tools/skins.mjs icons [chrome] -> public icons, iOS app icon, og-card.png, manifest colours (default skin)
 import { readFileSync, writeFileSync, mkdirSync, mkdtempSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -27,6 +27,41 @@ function markSvg(p, { tile = 'round' } = {}) {
   return `${bg}${rimRing}<rect x="317" y="317" width="390" height="390" rx="92" fill="${p.table}"/><rect x="368" y="368" width="288" height="288" rx="62" fill="none" stroke="${p.tile}" stroke-width="25"/>${seats}`;
 }
 
+
+function ogCard(chrome, tmp) {
+  const s = data.skins[data.default];
+  const v = s.vars;
+  const L = s.logo.light;
+  const fonts = join(root, 'src/assets/fonts');
+  const chip = (label, bg) => `<span class="chip" style="background:${bg}">${label}</span>`;
+  const html = `<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:F;src:url(file://${fonts}/fraunces-latin-full-normal.woff2);font-weight:100 900}
+@font-face{font-family:N;src:url(file://${fonts}/nunito-latin-wght-normal.woff2);font-weight:200 1000}
+html,body{margin:0}body{width:1200px;height:630px;background:${v.paper};position:relative;overflow:hidden;font-family:N,sans-serif;color:#142b36}
+.b{position:absolute;border-radius:50%}
+.card{position:absolute;left:40px;top:40px;right:40px;bottom:40px;background:#fff;border:4px solid #142b36;border-radius:44px;box-shadow:0 10px 0 #142b36}
+.mark{position:absolute;left:96px;top:150px;width:290px;height:290px}
+.t{position:absolute;left:430px;top:128px}
+h1{font:900 150px/1 F,Georgia,serif;margin:0;letter-spacing:-3px}
+.dot{color:${s.logo.dot}}
+.p{font-weight:900;font-size:38px;margin:14px 0 4px}
+.s{font-weight:700;font-size:30px;opacity:.7;margin:0 0 26px}
+.chip{display:inline-block;padding:10px 22px;border-radius:99px;border:3px solid #142b36;font-weight:900;font-size:24px;margin-right:12px}
+.g{font-weight:800;font-size:24px;opacity:.55;margin-top:26px}
+</style>
+<div class="b" style="width:520px;height:520px;right:-120px;top:-160px;background:${v.sig1}"></div>
+<div class="b" style="width:420px;height:420px;left:-140px;bottom:-190px;background:${v.sig3}"></div>
+<div class="b" style="width:300px;height:300px;right:80px;bottom:-190px;background:${v.sig2}"></div>
+<div class="card"></div>
+<svg class="mark" viewBox="0 0 1024 1024">${markSvg(L)}</svg>
+<div class="t"><h1>All Here<span class="dot">.</span></h1><div class="p">Pull up a chair.</div><div class="s">One screen or every phone. No login.</div>
+${chip('Table Classics', v.sig1)}${chip('Daily &amp; Brain', v.sig2)}${chip('Party &amp; Social', v.sig3)}
+<div class="g">Double Take &nbsp;·&nbsp; Spades &nbsp;·&nbsp; Dominoes &nbsp;·&nbsp; Sketch It &nbsp;·&nbsp; &amp; more</div></div>`;
+  const file = join(tmp, 'og.html');
+  writeFileSync(file, html);
+  execFileSync(chrome, ['--headless', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--hide-scrollbars', '--force-device-scale-factor=1', '--window-size=1200,630', '--virtual-time-budget=3000', `--screenshot=${join(root, 'public/og-card.png')}`, `file://${file}`], { stdio: 'ignore', timeout: 60000 });
+}
+
 function icons(chrome) {
   const s = data.skins[data.default];
   const L = s.logo.light, D = s.logo.dark;
@@ -46,6 +81,7 @@ function icons(chrome) {
   shot(32, 'public/favicon-32.png');
   shot(16, 'public/favicon-16.png');
   shot(1024, 'ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png');
+  ogCard(chrome, tmp);
   const mf = join(root, 'public/site.webmanifest');
   writeFileSync(mf, readFileSync(mf, 'utf8').replace(/("background_color": ")#[0-9a-fA-F]{6}/, `$1${s.theme}`).replace(/("theme_color": ")#[0-9a-fA-F]{6}/, `$1${s.theme}`));
   const ix = join(root, 'index.html');

@@ -12,6 +12,13 @@
   --sk-cta: #F88379;
   --sk-on-cta: #142B36;
   --sk-cta-ink: #C93B30;
+  --sk-sig1: #FFEB3B;
+  --sk-sig2: #F88379;
+  --sk-sig3: #82C8E5;
+  --sk-sig4: #E6D8C4;
+  --sk-sig5: #FFF6A8;
+  --sk-sig6: #FCC5BF;
+  --sk-sig7: #CDE9F5;
 }
 :root[data-skin='summer'] {
   --sk-butter: #FFEB3B;
@@ -26,6 +33,13 @@
   --sk-cta: #F88379;
   --sk-on-cta: #142B36;
   --sk-cta-ink: #C93B30;
+  --sk-sig1: #FFEB3B;
+  --sk-sig2: #F88379;
+  --sk-sig3: #82C8E5;
+  --sk-sig4: #E6D8C4;
+  --sk-sig5: #FFF6A8;
+  --sk-sig6: #FCC5BF;
+  --sk-sig7: #CDE9F5;
 }
 :root[data-skin='tropical'] {
   --sk-butter: #FCE883;
@@ -40,6 +54,13 @@
   --sk-cta: #FF8243;
   --sk-on-cta: #142B36;
   --sk-cta-ink: #C4531A;
+  --sk-sig1: #FCE883;
+  --sk-sig2: #FF8243;
+  --sk-sig3: #FFC0CB;
+  --sk-sig4: #5CC5C5;
+  --sk-sig5: #FFF3B8;
+  --sk-sig6: #FFD9BF;
+  --sk-sig7: #BDEBEB;
 }
 :root[data-skin='beaches'] {
   --sk-butter: #FFC067;
@@ -54,4 +75,11 @@
   --sk-cta: #66C4FF;
   --sk-on-cta: #142B36;
   --sk-cta-ink: #1F7FBF;
+  --sk-sig1: #FFC067;
+  --sk-sig2: #66C4FF;
+  --sk-sig3: #66F4FF;
+  --sk-sig4: #7D99AA;
+  --sk-sig5: #FFDDAA;
+  --sk-sig6: #B5E1FF;
+  --sk-sig7: #B8FBFF;
 }

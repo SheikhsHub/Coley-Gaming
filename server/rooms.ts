@@ -725,6 +725,9 @@ export function createRoomService(store: RoomStore, deps: RoomDeps = { now: Date
             const game = gameOf(room);
             const delay = game.rules.computerDelayMs?.(room.session.game) ?? COMPUTER_DELAY_MS;
             if (now < room.resumeAt || now < room.updatedAt + delay) return null;
+            // A queued computer move must not play after the deadline: the timeout comes first.
+            const flagged = settleExpiredClock(room, now);
+            if (flagged) return flagged;
             const session = playComputerTurn(game.rules, room.session, deps.rng, now);
             return session === room.session ? null : advance(room, session, now);
           });

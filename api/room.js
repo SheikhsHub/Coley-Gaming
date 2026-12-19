@@ -59046,6 +59046,8 @@ function createRoomService(store, deps = {
 					const game = gameOf(room);
 					const delay = game.rules.computerDelayMs?.(room.session.game) ?? 700;
 					if (now < room.resumeAt || now < room.updatedAt + delay) return null;
+					const flagged = settleExpiredClock(room, now);
+					if (flagged) return flagged;
 					const session = playComputerTurn(game.rules, room.session, deps.rng, now);
 					return session === room.session ? null : advance(room, session, now);
 				});
